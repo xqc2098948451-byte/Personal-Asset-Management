@@ -25,6 +25,7 @@ def read_yield_health():
 
 def _read():
     from pam.market.yield_models import YieldCollectionAttempt, YieldCollectionResult, YieldWireReceipt
+    from pam.market.yield_runtime import latest_retry_success, retry_receipt
     from pam.market.yield_store import curve_capture_value
     attempt = (YieldCollectionAttempt.objects.filter(source_key=SOURCE_KEY)
         .annotate(curve_capture=Subquery(curve_capture_value()[:1]))
@@ -41,6 +42,16 @@ def _read():
         snapshot__isnull=False, completed_at__gte=F('attempt__claimed_at'),
         snapshot__business_date__lte=F('attempt__local_date'))
         .order_by('-completed_at', '-id').values('completed_at', 'snapshot__business_date').first())
+    retry_success = latest_retry_success()
+    if retry_success and (success is None or retry_success['completed_at'] > success['completed_at']):
+        success = dict(completed_at=retry_success['completed_at'], snapshot__business_date=retry_success['business_date'])
+    retry = retry_receipt(attempt['local_date'])
+    if retry is not None:
+        attempt.update(id=retry['id'], claimed_at=retry['claimed_at'])
+        sequences = range(1, retry['request_count'] + 1)
+        result = retry['result']
+        if result is not None:
+            result = dict(result, snapshot__business_date=result['business_date'])
     value = dict(status='UNKNOWN', reason='YIELD_RESULT_UNVERIFIED', source_key=SOURCE_KEY,
         last_attempt_at=attempt['claimed_at'], last_outcome=None, request_count=len(sequences),
         business_date=success['snapshot__business_date'] if success else None,

@@ -374,7 +374,7 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
     run = _Run('metadata' if work == 'metadata' else 'nav', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
     parents = run.ordered()
-    scoped = selected_codes is not None and not run.initial
+    scoped = work != 'metadata' and selected_codes is not None and not run.initial
     if work == 'nav':
         from .nav_collection_scope import nav_parents
         selected = nav_parents(parents, catalog()['shares'], selected_codes - {'000307'})
@@ -388,7 +388,23 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
         selected = parent_nav_plan(parents, catalog()['shares'], selected_codes - {'000307'}, checks, slot)
         parents = sorted((parent for parent in parents if parent in selected), key=lambda parent: not selected[parent])
         run.totals.update(targets=sum(map(len, selected.values())), profiles=sum(not wanted for wanted in selected.values()))
-    for parent in parents:
+    for index, parent in enumerate(parents):
+        if getattr(run.reader, 'blocked', False):
+            from pam.jobs.collection_diagnostics import source_result
+
+            if work != 'metadata':
+                remaining_parents = set(parents[index:])
+                remaining = ({code for p in remaining_parents for code in selected[p]} if scoped else {
+                    code for code, share in catalog()['shares'].items() if share['parent_code'] in remaining_parents
+                })
+                if run.initial:
+                    remaining &= set(run.initial.activity.codes)
+                remaining.discard('000307')
+                for code in sorted(remaining):
+                    source_result(code, 'update', 'SKIPPED', 'FUND_RETURN_GOLD_NAV_UNATTEMPTED_HOST_BLOCK')
+                run.totals['unattempted'] = len(remaining)
+            run.totals['host_deferred'] = True
+            break
         wanted = selected[parent] if scoped else None
         item = run.get(GoldEIDRequest('detail', parent))
         if item:
@@ -452,8 +468,6 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
                            'CURRENCY_IDENTITY_PENDING' if pending else 'NAV_PARSED')
             except ERRORS:
                 run.finish(attempt, evidence, 'FAILED', 'NAV_PARSE_FAILED')
-        if getattr(run.reader, 'blocked', False):
-            break
     return run.totals
 
 

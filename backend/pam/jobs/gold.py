@@ -33,7 +33,8 @@ def gold_handler(profile, job_key, *, scope_checker=None, owner_ids=None):
                        if weekly.active_at(slot) else collection_nav_codes(owner_ids=books, at=slot))
             result=gold_collectors.run_nav(**args,owners=OwnerRegistry(),selected_codes=targets,
                                            work='nav' if weekly.active_at(slot) else 'legacy')
-            record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'])
+            record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'],
+                         host_blocked_shares=result.get('unattempted', 0))
         elif job_key=='gold-fee-refresh':result=gold_collectors.run_fees(**args)
         else:result=gold_collectors.run_returns(**args)
         guard()

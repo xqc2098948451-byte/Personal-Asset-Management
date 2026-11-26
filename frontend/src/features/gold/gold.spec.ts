@@ -11,19 +11,18 @@ afterEach(() => { api.state.authenticated = null })
 const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
 
 describe('WU034 current gold fund facts', () => {
-  it('retains gold holding metrics and their missing states without displaying unit NAV', async () => {
+  it('retains gold holding metrics and their missing states', async () => {
     const transport = fixtureTransport(), w = mount(GoldView, options(transport)); await flushPromises()
     expect(w.get('[aria-label="黄金持仓摘要"]').findAll('.metric-label').map(node => node.text()))
       .toEqual(['黄金市值', '总成本', '浮动盈亏', '浮动收益率'])
     const table = w.get('[aria-label="基金持仓明细"]')
     for (const text of ['GOLD-HELD', '份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) expect(table.text()).toContain(text)
-    expect(table.text()).not.toContain('单位净值')
     expect(transport.calls.some(call => call.path === '/api/v1/gold/fund-pool/?kind=quarter')).toBe(true)
     const profitLabel = table.findAll('dt').find(dt => dt.text() === '浮动盈亏')
     expect(profitLabel?.element.nextElementSibling?.textContent).not.toBe('0.00 元')
     w.unmount()
   })
-  it('keeps NAV out of the holdings table while retaining zero-cost and pending facts', async () => {
+  it('displays the NAV and its business date alongside zero-cost and pending facts', async () => {
     const gold = clone(wire.assets.gold), row = gold.data.funds[0]!
     Object.assign(row.nav, { value: '2.5000', as_of_date: '2026-09-01', reason: null, valuation_binding: 'IN_CURRENT_RUN' })
     row.total_cost = '0'; row.unrealized_return.not_evaluated_reason = 'ZERO_COST'
@@ -34,8 +33,7 @@ describe('WU034 current gold fund facts', () => {
     const holdings = w.get('.holding-list')
     const returnLabel = holdings.findAll('dt').find(dt => dt.text() === '浮动收益率')
     expect(returnLabel?.element.nextElementSibling?.textContent).toContain('成本为零，收益率不可评估')
-    expect(holdings.text()).not.toContain('2.5000')
-    expect(holdings.text()).not.toContain('2026-09-01')
+    expect(holdings.text()).toContain('2.5000（2026-09-01）')
     expect(returnLabel?.element.nextElementSibling?.textContent).not.toContain('0 %'); w.unmount()
   })
   it('renders actual plan frequency and dates without implying execution', async () => {

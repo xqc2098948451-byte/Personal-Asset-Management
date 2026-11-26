@@ -50,7 +50,7 @@ summary::-webkit-details-marker { display: none; }
 .problem-body { margin: 0 0 14px 84px; padding: 4px 0 4px 14px; border-left: 2px solid var(--pam-border); font-size: 13px; overflow-wrap: anywhere; }
 .monitor-facts { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px 22px; line-height: 1.75; margin: 0; }
 .monitor-facts dt { color: var(--pam-muted); }.monitor-facts dd { margin: 0; }
-.window-facts { margin-bottom: 12px; }.window-state b { color: #936012; font-weight: 600; }
+.window-facts { margin-bottom: 12px; }.window-state b { color: var(--pam-warning); font-weight: 600; }
 .monitor-technical { border-top: 1px solid var(--pam-border); padding-top: 14px; margin-top: 16px; color: var(--pam-muted); }.monitor-technical summary { cursor: pointer; }.monitor-technical p { margin: 8px 0; }
 @media(max-width: 700px) { .monitor-problem > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 18px 0; }.problem-tag { grid-column: 1; }.problem-text { grid-column: 1 / -1; grid-row: 2; }.disclosure-hint { grid-column: 2; grid-row: 1; }.problem-body { margin-left: 0; padding: 15px; }.monitor-facts { grid-template-columns: 1fr; gap: 3px; }.monitor-facts dd { margin-bottom: 9px; } }
 </style>

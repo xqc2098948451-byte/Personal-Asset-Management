@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { api } from '../../api/client'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
+import NavReading from '../read/NavReading.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
 import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
@@ -127,7 +128,7 @@ function feeLabel(reason: string | null) {
           <th class="numeric pool-fee-column" :aria-sort="ariaSort(feeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('fee')">综合费率（年化）<span aria-hidden="true">{{ arrow(feeOrder) }}</span></button></th>
           <th class="numeric" :aria-sort="ariaSort(comparisonOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按${comparisonLabel}${comparisonOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('comparison')">{{ comparisonLabel }}<span aria-hidden="true">{{ arrow(comparisonOrder) }}</span></button><small>{{ tracksIndex ? '百分点' : '百分点 · H00922' }}</small></th>
           <th class="purchase-column">当前申购状态 / 限额</th>
-        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_name }}<small>{{ row.share_code }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : `${fixedDecimal(row.fee.comprehensive_rate, 2)} %` }}</td><td class="numeric">{{ returnText(returnRows.get(row.share_code)) }}</td>
+        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_name }}<small>{{ row.share_code }}</small><small v-if="row.live_nav?.unit_nav != null"><NavReading show-label :value="row.live_nav.unit_nav" :date="row.live_nav.as_of_date" /></small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : `${fixedDecimal(row.fee.comprehensive_rate, 2)} %` }}</td><td class="numeric">{{ returnText(returnRows.get(row.share_code)) }}</td>
           <PurchaseStatusCell v-bind="notices.get(row.share_code).cell" />
         </tr></tbody>
       </table></div>

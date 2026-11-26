@@ -23,6 +23,8 @@ test('an account administrator lands in account management and issues, reissues 
     return route.fulfill({ json: { authenticated: true } })
   })
   const account = { id: 15, username: '5550100', status: 'PENDING' }
+  const pagedAccount = { id: 13, username: 'separate-account', status: 'PENDING' }
+  let issued = false
   let reissues = 0
   await page.route('**/api/v1/admin/accounts/**', async route => {
     const request = route.request()
@@ -31,12 +33,13 @@ test('an account administrator lands in account management and issues, reissues 
     if (request.method() === 'GET') {
       const olderAccount = { id: 1, username: 'sample-user', status: 'ACTIVE' }
       const earlierPage = { accounts: [olderAccount], next_after: 1 }
-      const nextPage = { accounts: [account], next_after: null }
+      const nextPage = { accounts: issued ? [pagedAccount, account] : [pagedAccount], next_after: null }
       return route.fulfill({ json: url.searchParams.get('after') === '1' ? nextPage : earlierPage })
     }
     expect(request.headers()['x-csrftoken']).toBe('synthetic-read-tests')
     if (url.pathname === accountPath) {
       expect(request.postDataJSON()).toEqual({ username: account.username })
+      issued = true
       return route.fulfill({ status: 201, json: { account, token: firstToken, expires_at: expiresAt } })
     }
     if (url.pathname === `${accountPath}15/reissue/`) {
@@ -54,14 +57,18 @@ test('an account administrator lands in account management and issues, reissues 
   await expect(page).toHaveURL(/\/admin\/accounts$/)
   await expect(page.getByRole('navigation').getByRole('link', { name: '债券' })).toHaveCount(0)
   await expect(page.getByRole('row', { name: /sample-user.*已激活/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^总数/ })).toHaveText('总数2')
   await page.getByRole('button', { name: '开通账号', exact: true }).click()
   const dialog = page.getByRole('dialog')
+  await expect(dialog.getByLabel('用户名', { exact: true })).toHaveAttribute('placeholder', '例如：alice_01（英文字母或数字开头）')
   await dialog.getByLabel('用户名', { exact: true }).fill(account.username)
   await dialog.getByRole('button', { name: '签发激活链接' }).click()
   const link = dialog.getByLabel('激活链接', { exact: true })
   await expect(link).toHaveValue(`${baseURL}/activate#token=${firstToken}`)
   await dialog.getByRole('button', { name: '完成', exact: true }).click()
   await expect(link).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^总数/ })).toHaveText('总数3')
+  await expect(page.getByRole('button', { name: /^待激活/ })).toHaveText('待激活2')
   await page.getByRole('button', { name: '载入更多' }).click()
   const row = page.getByRole('row', { name: /5550100/ })
   await expect(row).toHaveCount(1)
@@ -79,6 +86,9 @@ test('an account administrator lands in account management and issues, reissues 
   await expect(dialog).toContainText('现有会话失效')
   await dialog.getByRole('button', { name: '确认停用' }).click()
   await expect(row).toContainText('已停用')
+  await expect(page.getByRole('button', { name: /^总数/ })).toHaveText('总数3')
+  await expect(page.getByRole('button', { name: /^待激活/ })).toHaveText('待激活1')
+  await expect(page.getByRole('button', { name: /^已停用/ })).toHaveText('已停用1')
   await expect(row.getByRole('button')).toHaveCount(0)
   await expect(link).toHaveCount(0)
   await expect(page.getByLabel('搜索用户名')).toBeFocused()
@@ -103,7 +113,6 @@ test('account search and status apply before pagination and fit on a narrow disp
   await expect(page.getByRole('row', { name: /existing-user/ })).toBeVisible()
   await page.getByLabel('搜索用户名').fill('team')
   await page.getByLabel('账号状态').selectOption('PENDING')
-  await page.getByRole('button', { name: '查询', exact: true }).click()
   await expect(page.getByRole('row', { name: /team-one.*待激活/ })).toBeVisible()
   await expect(page.getByRole('row', { name: /existing-user/ })).toHaveCount(0)
   await page.getByRole('button', { name: '载入更多' }).click()
@@ -164,6 +173,8 @@ test('account tiles apply status filters and show pending invitation expiry', as
   await expect(page.getByLabel('账号状态')).toHaveValue('PENDING')
   await expect(page.getByRole('row', { name: /activated-account/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^待激活/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /^总数/ })).toHaveText('总数3')
+  await expect(page.getByRole('button', { name: /^已激活/ })).toHaveText('已激活1')
   await page.getByRole('button', { name: /^总数/ }).click()
   await expect(page.getByLabel('账号状态')).toHaveValue('')
   await expect(page.getByRole('row', { name: /activated-account/ })).toBeVisible()
@@ -237,6 +248,16 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(failure).toHaveCount(0)
   await expect(page.getByText('数据库', { exact: true })).toBeVisible()
   await expect(page.getByText('调度与租约', { exact: true })).toBeVisible()
+  const readings = page.locator('.monitor-readings')
+  const themeToggle = page.getByRole('button', { name: '深色模式' })
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') await themeToggle.click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await expect(readings.getByText('数据库', { exact: true })).toHaveCSS('color', 'rgb(194, 200, 212)')
+    await expect(readings.getByRole('button', { name: '复查', exact: true })).toHaveCSS('color', 'rgb(244, 243, 238)')
+    await expect(readings.locator('.issue-alert strong')).toHaveCSS('color', 'rgb(239, 196, 137)')
+  }
+  await themeToggle.click()
   await page.getByRole('button', { name: /需处理事项/ }).click()
   const issues = page.getByRole('dialog', { name: '当前运行问题' })
   await expect(issues).toBeVisible()
@@ -250,11 +271,16 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(collection.getByRole('row', { name: /标普500参考行情/ })).toContainText('待接入')
   await expect(collection.getByRole('row', { name: /账号估值与展示更新/ })).toContainText('最近成功 09:00:10')
   await expect(collection.getByRole('row', { name: /纳指100基金净值/ })).toContainText('待接入')
+  await expect(collection.getByRole('row', { name: /标普500参考行情/ })).toContainText('新浪财经')
+  await collection.getByRole('button', { name: '成功', exact: true }).click()
+  await expect(job).toHaveCount(0)
+  await collection.getByRole('button', { name: '重置筛选' }).click()
+  await expect(job).toBeVisible()
   await expect(collection.getByRole('searchbox', { name: '搜索任务或来源' })).toBeVisible()
   await job.getByRole('button', { name: '查看fund-nav-refresh详情' }).click()
   const jobDetails = page.getByRole('dialog', { name: 'fund-nav-refresh' })
   await expect(jobDetails).toContainText('来源采集失败')
-  await expect(jobDetails).toContainText('配置版本')
+  await expect(jobDetails).toContainText('配置版本v7')
   await jobDetails.getByRole('button', { name: '关闭任务详情' }).click()
   const backup = page.getByRole('region', { name: '数据备份' })
   await expect(backup).toContainText('本机备份')

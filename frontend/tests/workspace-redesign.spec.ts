@@ -147,7 +147,7 @@ test('asset pages preserve selection and layout across background reads without 
   if(['equity','gold'].includes(route)) {
    const holding=page.getByRole('list',{name:'基金持仓明细'})
    expect(await holding.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
-   await expect(holding).not.toContainText('最新净值')
+   await expect(holding).toContainText('最新净值')
   }
   await page.screenshot({path:info.outputPath(route+'-1440.png'),fullPage:true})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)

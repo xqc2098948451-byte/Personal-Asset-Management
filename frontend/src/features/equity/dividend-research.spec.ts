@@ -30,7 +30,7 @@ function response(path: string, research = body) {
   return research
 }
 
-it('omits NAV and sorts comprehensive fees with unknown values last', async () => {
+it('shows the NAV business date and sorts comprehensive fees with unknown values last', async () => {
   const calls: string[] = []
   const transport = { async request<T = unknown>(path: string): Promise<T> {
     calls.push(path); return response(path) as T } }
@@ -38,7 +38,7 @@ it('omits NAV and sorts comprehensive fees with unknown values last', async () =
   await flushPromises()
   expect(calls).toHaveLength(3)
   expect(w.text()).not.toContain('2026-11-06')
-  expect(w.text()).not.toContain('1.2500')
+  expect(w.text()).toContain('最新净值 1.2500（2026-11-07）')
   expect(w.text()).toContain('+3.36')
   expect(w.text()).not.toContain('+1.45')
   const codes = () => w.findAll('tbody tr').map(row => row.get('th[scope="row"] small').text())

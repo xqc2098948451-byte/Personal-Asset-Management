@@ -54,7 +54,7 @@ def managed_nav_demand(*, owner_ids, at):
 def _nav_inputs(codes, day, at):
     from pam.market.freshness import DataEvaluation
     from pam.market.models import MarketSource
-    from pam.market.nav_disclosure_policy import REASON
+    from pam.market import nav_disclosure_policy
     from pam.market.observations import select_latest
 
     observations, freshness = [], []
@@ -62,16 +62,16 @@ def _nav_inputs(codes, day, at):
     for code in sorted(codes):
         contract = contracts[code]
         source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
-        selection = select_latest(source.pk, contract.key) if source is not None else None
+        selection = (select_latest(source.pk, contract.key, through_date=day, captured_by=at)
+                     if source is not None else None)
         if not selection or not selection.rows:
-            freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
-            continue
-        if any(row.as_of_date > day or row.created_at > at for row in selection.rows):
-            freshness.append(DataEvaluation('MISSING', 'FUTURE_INPUT_DATE', None))
+            future = source is not None and select_latest(source.pk, contract.key).rows
+            freshness.append(DataEvaluation('MISSING', 'FUTURE_INPUT_DATE' if future else 'NO_ACCEPTED_OBSERVATION', None))
             continue
         observations.extend(row.pk for row in selection.rows)
         freshness.append(DataEvaluation('CONFLICT', 'UNRESOLVED_CONFLICT', selection.rows[0].as_of_date)
-                         if selection.status == 'CONFLICT' else DataEvaluation('FRESH', REASON, selection.rows[0].as_of_date))
+                         if selection.status == 'CONFLICT' else nav_disclosure_policy.evaluate(
+                             contract, selection.rows[0].as_of_date, at))
     return tuple(sorted(set(observations), key=str)), freshness
 
 
@@ -81,7 +81,6 @@ def managed_input_config(owner_id, *, at):
     from pam.market.bond_metric_store import current_metrics
     from pam.market.freshness import DataEvaluation
     from pam.market.models import BondQuoteCurrent, MarketState
-    from pam.market.nav_disclosure_policy import NOT_ASSESSED
     from pam.market.yield_models import YieldBenchmarkSnapshot
     from pam.risk.rules import DataStatus, aggregate_data_status
     from pam.strategy.service import configuration, current_activation
@@ -123,7 +122,7 @@ def managed_input_config(owner_id, *, at):
     reason = next(row.reason for row in freshness if row.status == status)
     return dict(owner_id=owner_id, strategy_version_id=strategy.pk, valuation_date=day, valuation_at=at,
         observation_ids=observations, bond_quote_ids=tuple(quotes), bond_metric_ids=metrics,
-        bond_metrics_enabled=True, data_status=status, data_status_reason=reason, nav_disclosure_policy=NOT_ASSESSED,
+        bond_metrics_enabled=True, data_status=status, data_status_reason=reason,
         execution_policy=EXECUTION_PROMPT_POLICY, expected_generation=generation, expected_market_generation=market_generation,
         calculation_closure_enabled=True, yield_benchmark_id=benchmark, financial_state_enabled=True,
         active_nav_only=True, **purchase_input_ids(accounts, at))

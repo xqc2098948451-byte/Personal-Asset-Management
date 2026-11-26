@@ -145,13 +145,13 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         return self.detail_cache[parent]
 
     def _publish_nav(self, context, contract, nav, source, ev):
-        before=select_latest(source.pk,contract.key)
         payload = nav.payload()
         digest = sha256(canonical(payload).encode()).hexdigest()
         def save():
             previous = select_latest(source.pk, contract.key)
             siblings=list(Observation.objects.filter(source=source,semantic_key=contract.key,as_of_date=nav.as_of_date))
             row=next((r for r in siblings if r.payload_hash==digest),None)
+            inserted = row is None
             if row is None:
                 row=Observation.objects.create(source=source,evidence=ev,kind='nav',retention_class='B',
                     semantic_key=contract.key,as_of_date=nav.as_of_date,calendar_id=contract.spec.calendar_id,
@@ -163,13 +163,19 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             selection=select_latest(source.pk,contract.key)
             self.manager._protect_current(selection.rows,conflict=selection.status=='CONFLICT')
             self.manager._retire_superseded(affected_rows=(*previous.rows, *siblings))
-            newest=row.as_of_date>max((r.as_of_date for r in previous.rows),default=date.min)
+            previous_day = max((r.as_of_date for r in previous.rows), default=date.min)
+            newest = row.as_of_date > previous_day
+            status = ('NAV_CONFLICT' if selection.status == 'CONFLICT' else
+                      'NAV_LATEST_ADVANCED' if newest else
+                      'NAV_HISTORICAL_BACKFILL' if row.as_of_date < previous_day and inserted else
+                      'NAV_OLDER_DATE_RETURNED' if row.as_of_date < previous_day else 'NAV_UNCHANGED_RECHECK')
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
                 new_data_date=row.as_of_date if newest and selection.status!='CONFLICT'else None,validation_status='NOT_VALIDATED')
-            return row
-        row=self._batch(context,'nav:'+contract.code,'SOURCE01',save,day=nav.as_of_date)
-        if select_latest(source.pk,contract.key).status=='CONFLICT':raise ValueError('NAV_CONFLICT')
-        return row,not before.rows or any(r.payload_hash!=row.payload_hash or r.as_of_date!=row.as_of_date for r in before.rows)
+            return row, status
+        row, status = self._batch(context,'nav:'+contract.code,'SOURCE01',save,day=nav.as_of_date)
+        if status == 'NAV_CONFLICT':
+            raise ValueError(status)
+        return row, status
 
     def nav(self, context):
         from pam.jobs.collection_diagnostics import request_item, source_result, stage
@@ -212,11 +218,14 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                             self._batch(context,'nav:'+c,'SOURCE01',operation,day=data_date))
                     if result.reason=='REFRESH_FAILED'or result.status=='CONFLICT':raise ValueError('MANAGER_NAV_FAILED')
                     manager_received+=1
-                    evs=list(RawMarketEvidence.objects.filter(evidenceparse__observation_identity__in=[r.pk for r in result.rows],fetched_at__gte=started))
+                    evs=[result.capture] if result.capture is not None else []
                     if not evs:raise ValueError('NO_ACTUAL_CAPTURE')
-                    evidence.extend(evs);current_refs=[dict(kind='nav',id=str(r.pk))for r in result.rows];refs.extend(current_refs)
-                    items.append(self._item(code,'PUBLISHED'if result.changed else'UNCHANGED_RECONFIRMED',
-                        day=result.nav.as_of_date,evidence=evs,refs=current_refs));continue
+                    evidence.extend(evs)
+                    current_refs = [dict(kind='nav', id=str(result.capture.evidenceparse.observation_identity))]
+                    refs.extend(current_refs)
+                    items.append(self._item(code, 'PUBLISHED' if result.publication == 'NAV_LATEST_ADVANCED'
+                        else 'UNCHANGED_RECONFIRMED', day=result.capture.as_of_date, evidence=evs, refs=current_refs,
+                        reason=result.publication));continue
                 parent=catalog()['shares'][code]['parent_code']
                 confirmed = code in confirmed_nav_codes()
                 use_detail = not confirmed and contract.metadata['route'] == 'DETAIL_HTML'
@@ -238,10 +247,11 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                         if not request.start<=nav.as_of_date<=request.end:raise ValueError('NAV_OUTSIDE_REQUEST')
                 if confirmed:_detail_nav(code,detail.body,nav)
                 ev=self._archive(source,response,request,day=nav.as_of_date);evidence.append(ev)
-                row,changed=self._publish_nav(context,contract,nav,source,ev)
+                row,status=self._publish_nav(context,contract,nav,source,ev)
                 current_refs=[dict(kind='nav',id=str(row.pk))];refs.extend(current_refs)
-                items.append(self._item(code,'PUBLISHED'if changed else'UNCHANGED_RECONFIRMED',day=nav.as_of_date,
-                    evidence=(ev, detail_ev) if detail_required else (ev,),refs=current_refs))
+                items.append(self._item(code,'PUBLISHED'if status == 'NAV_LATEST_ADVANCED' else'UNCHANGED_RECONFIRMED',
+                    day=nav.as_of_date, evidence=(ev, detail_ev) if detail_required else (ev,), refs=current_refs,
+                    reason=status))
             except ERRORS:
                 source_result(code, 'update', 'FAILED', 'EXACT_CNY_NAV_VALIDATION_FAILED')
                 items.append(self._item(code,'FAILED',reason='EXACT_CNY_NAV_VALIDATION_FAILED'))

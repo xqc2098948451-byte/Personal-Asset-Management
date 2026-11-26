@@ -15,8 +15,12 @@ class Selection:
     rows: tuple
 
 
-def select_latest(source_id, semantic_key):
+def select_latest(source_id, semantic_key, *, through_date=None, captured_by=None):
     observations = Observation.objects.filter(source_id=source_id, semantic_key=semantic_key)
+    if through_date is not None:
+        observations = observations.filter(as_of_date__lte=through_date)
+    if captured_by is not None:
+        observations = observations.filter(created_at__lte=captured_by)
     latest_day = observations.order_by("-as_of_date").values("as_of_date")[:1]
     rows = list(observations.filter(as_of_date=Subquery(latest_day)).order_by("id"))
     if not rows:

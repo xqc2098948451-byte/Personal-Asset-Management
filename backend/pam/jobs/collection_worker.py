@@ -11,7 +11,7 @@ from pam.market.formal_collection_window import is_supplemental_slot
 from . import collection_scope as scope
 from .collection_context import worker_context
 from .collection_diagnostics import collection_trace, error_code, record, stage
-from .collection_schedule import JOB_LANES,SHANGHAI,dispatch_eligible,eligible,next_slot,deadline,slots
+from .collection_schedule import JOB_LANES,SHANGHAI,YIELD_RETRY_LOCAL_TIME,dispatch_eligible,eligible,next_slot,deadline,slots
 from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
 from .models import JobDefinition,JobRun
@@ -201,6 +201,15 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True,
                                                 next_slot=job.next_slot).update(next_slot=following)!=1:
                     raise ValueError('COLLECTION_DEFINITION_MOVED')
+            if lane == 'yield-curve' and slot.astimezone(SHANGHAI).time() == YIELD_RETRY_LOCAL_TIME:
+                from pam.market.yield_runtime import retry_is_due
+                if not retry_is_due(slot):
+                    run_short_write(advance, idempotent=True, max_attempts=3)
+                    if following is None:
+                        self.due.pop(key, None)
+                    else:
+                        self.due[key] = following
+                    continue
             context = None
             if worker_active or not window_open:
                 skip_reason = pause_reason or 'MISSED_SLOT'

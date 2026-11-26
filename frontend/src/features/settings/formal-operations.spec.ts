@@ -1,13 +1,37 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { wire } from '../../../tests/fixtures/read'
-import { adminSettingsData, settingsData } from './contracts'
+import { adminHealthData, adminSettingsData, settingsData } from './contracts'
 import FormalOperations from './FormalOperations.vue'
 
 const settings = wire.assets.settings.data
 const occurredAt = '2026-11-26T13:09:00Z'
 const release = { ...settings.software_release, status: 'HEALTHY', reason: null, event: 'RELEASE',
   release_ref: 'be23a92170fc5e1fef912e7483f1e80b436c1ce0', occurred_at: occurredAt }
+
+describe('formal operations severity', () => {
+  it.each([
+    [0, 'danger'], [1, 'warn'], [7 * 86_400_000, 'warn'], [7 * 86_400_000 + 1, 'normal'],
+  ])('marks TLS with %i ms remaining as %s', (milliseconds, level) => {
+    const now = Date.parse(occurredAt)
+    const health = adminHealthData({
+      ...wire.assets.health.data,
+      formal_runtime: {
+        status: 'HEALTHY', reason: null, sampled_at: null, https_reachable: true,
+        tls_not_after: new Date(now + milliseconds).toISOString(),
+        memory_available_bytes: 25, memory_total_bytes: 100, disk_free_bytes: 10, disk_total_bytes: 100,
+        storage_guard: null, stop_requested: null, units: {},
+      },
+      formal_business: { accounts: 4, assessed: 3, bond_duration: 1, bond_ytm: 0, purchase_execution: 2,
+        snapshot_period: '2026-10', snapshot_due: true, snapshot_missing: 3 },
+    })
+    const wrapper = mount(FormalOperations, { props: { health, settings: null, now } })
+    expect(wrapper.get('.tls-expiry').attributes('data-level')).toBe(level)
+    expect(wrapper.findAll('progress').map(bar => bar.attributes('data-level'))).toEqual(['warn', 'danger'])
+    expect(wrapper.findAll('.business-gap').map(gap => gap.text())).toEqual(['1 个账户', '2 个账户', '3 个账户'])
+    wrapper.unmount()
+  })
+})
 
 describe('formal software release', () => {
   it.each([

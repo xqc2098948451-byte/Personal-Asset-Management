@@ -1,6 +1,7 @@
 """Read the formal market schedule and its own per-source collection evidence."""
 
 from datetime import datetime
+import logging
 
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError
@@ -13,16 +14,32 @@ from pam.market.fund_product_summary_scope import enabled as summaries_enabled
 from .collection_lane_health import read_lanes
 from .fund_product_summary_health import product_summary_health
 
+logger = logging.getLogger(__name__)
+
 
 def _reports(profile):
     reports = {}
-    if (profile.data_root / 'source-collection').exists():
-        for source in ('SOURCE01', 'SOURCE02', 'SOURCE04', 'SOURCE05', 'SOURCE06'):
-            try:
-                reports.update(read_collection_reports(profile, sources=(source,)))
-            except (OSError, ValueError, KeyError, TypeError, ValidationError, DatabaseError):
-                # An unavailable source receipt must not hide the other lanes.
-                continue
+    try:
+        (profile.data_root / 'source-collection').lstat()
+    except FileNotFoundError:
+        logger.debug('COLLECTION_RECEIPT_MISSING')
+        return reports
+    except OSError:
+        logger.warning('COLLECTION_RECEIPT_READ_FAILED')
+        return reports
+    for source in ('SOURCE01', 'SOURCE02', 'SOURCE04', 'SOURCE05', 'SOURCE06'):
+        try:
+            receipt = read_collection_reports(profile, sources=(source,))
+        except DatabaseError:
+            logger.warning('COLLECTION_RECEIPT_DB_FAILED %s', source)
+        except OSError:
+            logger.warning('COLLECTION_RECEIPT_READ_FAILED %s', source)
+        except (ValueError, ValidationError):
+            logger.warning('COLLECTION_RECEIPT_INVALID %s', source)
+        else:
+            if not receipt:
+                logger.debug('COLLECTION_RECEIPT_MISSING %s', source)
+            reports.update(receipt)
     return reports
 
 

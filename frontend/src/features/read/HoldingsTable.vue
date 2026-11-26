@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { Holding } from './assets'
 import MetricCell from './MetricCell.vue'
+import NavReading from './NavReading.vue'
 import { amount, label } from './format'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
@@ -8,12 +10,16 @@ import { missingPurchaseEvidence } from './fund-evidence'
 import './holdings.css'
 
 const goldIdentity = useGoldIdentity()
-defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; purchaseGaps?: ReadonlySet<string> }>()
+const props = defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; purchaseGaps?: ReadonlySet<string> }>()
 defineEmits<{ manage: [row: Holding] }>()
+const navDates = computed(() => [...new Set(props.rows.map(row => row.nav?.as_of_date).filter(Boolean))].sort())
 </script>
 <template>
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
-  <ul v-else class="holding-list" role="list" aria-label="基金持仓明细">
+  <p v-if="navDates.length > 1" class="read-note holding-nav-range">
+    持仓净值日期范围：{{ navDates[0] }} 至 {{ navDates.at(-1) }}
+  </p>
+  <ul v-if="rows.length" class="holding-list" role="list" aria-label="基金持仓明细">
     <li v-for="row in rows" :key="row.holding_id" class="holding-row">
       <div class="holding-identity">
         <strong>{{ row.asset_code ?? '代码未提供' }}</strong>
@@ -23,6 +29,7 @@ defineEmits<{ manage: [row: Holding] }>()
       </div>
       <dl class="holding-metrics holding-market">
         <div><dt>当前市值</dt><dd><MetricCell :compact="compact" :metric="row.market_value" /></dd></div>
+        <div class="holding-nav"><dt>最新净值</dt><dd><NavReading :value="row.nav?.value" :date="row.nav?.as_of_date" /></dd></div>
       </dl>
       <dl class="holding-metrics holding-facts">
         <div><dt>份额</dt><dd>{{ amount(row.units, 'fund_units') }}</dd></div>

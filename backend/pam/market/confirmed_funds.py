@@ -262,8 +262,9 @@ class ConfirmedFundCollectors:
         if failures:
             from pam.jobs.market_refresh import MarketJobFailure
             raise MarketJobFailure('SOURCE_FAILED')
-        return JobOutcome(True, latest_source_as_of=None,
-            last_success_data_date=max(map(date.fromisoformat, days)) if days else None)
+        current_days = [date.fromisoformat(item['business_date']) for item in items if item['business_date']
+                        and item['reason'] not in ('NAV_OLDER_DATE_RETURNED', 'NAV_HISTORICAL_BACKFILL')]
+        return JobOutcome(True, latest_source_as_of=None, last_success_data_date=max(current_days, default=None))
 
     @staticmethod
     def _item(code, status, *, day=None, evidence=(), refs=(), reason=''):

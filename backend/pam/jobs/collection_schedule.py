@@ -8,6 +8,7 @@ from pam.market.intraday_reference_contracts import session
 from pam.market.trading_calendars import evaluate_calendar
 
 SHANGHAI=ZoneInfo('Asia/Shanghai')
+YIELD_RETRY_LOCAL_TIME = time(18, 30)
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
@@ -115,7 +116,8 @@ def _regular_slots(lane, day):
             local=[at for at in local if policy.active_at(at.astimezone(timezone.utc))]
     elif lane in ('abc-bond','yield-curve'):
         if evaluate_calendar('abc_counter_bond' if lane=='abc-bond' else 'cn_interbank_bond',day).status!='OPEN':return ()
-        local=[start+timedelta(hours=h,minutes=30)for h in range(9,18)]if lane=='abc-bond' else[start+timedelta(hours=18)]
+        local = ([start + timedelta(hours=h, minutes=30) for h in range(9, 18)] if lane == 'abc-bond'
+                 else [start + timedelta(hours=18), datetime.combine(day, YIELD_RETRY_LOCAL_TIME, SHANGHAI)])
     else:
         interval=5 if lane=='valuation' else 30
         if lane=='valuation':start+=timedelta(minutes=3,seconds=25,microseconds=531503)

@@ -41,6 +41,9 @@
 }
 .holding-market { text-align: end; }
 .holding-market dd { font-size: clamp(16px, 2.6cqi, 20px); font-weight: 600; }
+.holding-nav { margin-top: 4px; }
+.holding-nav dd { font-size: 12px; font-weight: 400; }
+.holding-nav-range { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
 .holding-facts, .holding-details {
   display: grid;
   grid-column: 1 / -1;

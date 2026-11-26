@@ -17,7 +17,7 @@ const props = defineProps<{
   jobVersions?: ReadonlyMap<string, number>
   formalHistory?: Check[] | null
 }>()
-const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A 股红利基金', GOLD: '黄金基金' }
+const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A股红利基金', GOLD: '黄金基金' }
 const cadences = {
   REFERENCE: ['交易时段 · 每 30 分钟', '按各市场交易时段'],
   HOURLY: ['交易日 · 每小时', '农行柜台 09:30–17:30'],
@@ -31,7 +31,7 @@ const cadences = {
 } as const
 const cadenceDescriptions = Object.entries(cadences).map(([key, [label, rule]]) => ({ key, label, rule }))
 const sourceNames: Record<string, string> = {
-  SP500: '东方财富', NASDAQ100: '东方财富', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
+  SP500: '新浪财经', NASDAQ100: '新浪财经', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
   'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
   valuation: '持仓与估值输入', 'fund-nav': '基金管理人 · 证监会基金披露',
   'fund-returns': '证监会基金披露 · Vanguard · Invesco · 外汇局',
@@ -54,7 +54,10 @@ function cadence(lane: Lane): keyof typeof cadences {
   return lane.frequency ?? 'UNKNOWN'
 }
 const group = ref(''), frequency = ref(''), term = ref(''), status = ref('')
-const statuses = computed(() => ['异常', '已发布', '未变化', '未到期', '月度完成', ...(props.formal ? ['待接入'] : [])])
+const hasFilters = computed(() => Boolean(group.value || frequency.value || term.value || status.value))
+function resetFilters() {
+  group.value = frequency.value = term.value = status.value = ''
+}
 function laneStatus(lane: Check) {
   if (props.unconnected?.has(lane.lane)) return '待接入'
   const job = lane.job
@@ -72,6 +75,7 @@ function laneStatus(lane: Check) {
   if (lane.today?.status === 'UNKNOWN') return '待核验'
   return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', FAILED: '异常', UNKNOWN: '待核验' }[lane.status]
 }
+const statuses = computed(() => [...new Set(props.lanes.map(laneStatus))])
 const scoped = computed(() => props.lanes.filter(lane =>
   (!group.value || (group.value === 'OTHER' ? !lane.groups?.length : lane.groups?.includes(group.value))) &&
   (!frequency.value || cadence(lane) === frequency.value)))
@@ -150,6 +154,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         <div class="task-selects">
           <select v-model="group" aria-label="基金组"><option value="">全部采集</option><option v-for="(name,key) in groups" :key="key" :value="key">{{ name }}</option><option value="OTHER">非基金任务</option></select>
           <select v-model="frequency" aria-label="频率"><option value="">全部频率</option><option v-for="{ key, label } in cadenceDescriptions" :key="key" :value="key">{{ label }}</option></select>
+          <button v-if="hasFilters" type="button" @click="resetFilters">重置筛选</button>
         </div>
         <ul v-if="statusDistribution.length" class="status-distribution" aria-label="状态分布">
           <li v-for="[label, count] in statusDistribution" :key="label" class="outcome" :data-outcome="label">{{ label }} <strong class="number">{{ count }}</strong></li>
@@ -189,7 +194,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
             <dt>最近实际检查</dt><dd>{{ when(check.checked_at) }}</dd>
             <template v-if="check.job">
               <dt>最近成功</dt><dd>{{ when(check.job.last_success_at) }}</dd>
-              <template v-if="jobVersions?.has(check.lane)"><dt>配置版本</dt><dd>{{ jobVersions.get(check.lane) }}</dd></template>
+              <template v-if="jobVersions?.has(check.lane)"><dt>配置版本</dt><dd>v{{ jobVersions.get(check.lane) }}</dd></template>
             </template>
             <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
             <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
@@ -215,8 +220,9 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .task-heading small, .task-count { color: var(--pam-muted); font-size: 12px; }
 .task-filters { display: grid; gap: 8px; margin: 12px 0; }
 .filter-row { gap: 8px 12px; flex-wrap: wrap; }
-.task-selects { gap: 8px; max-width: 100%; }
+.task-selects { flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .task-filters select, .task-filters input { min-height: 34px; border-radius: var(--pam-control-radius); }
+.task-filters :is(select, input):is(:focus, :focus-visible) { border-color: var(--pam-ink); }
 .task-filters select { padding: 5px 8px; width: 125px; min-width: 0; font-size: 12px; }
 .task-filters select + select { width: 178px; }
 .task-filters input { flex: 1 1 145px; min-width: 0; max-width: 230px; margin-left: auto; padding: 6px 10px; line-height: 1.55; }

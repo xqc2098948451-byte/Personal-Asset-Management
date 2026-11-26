@@ -5,10 +5,11 @@ module registers no source or job and sends nothing. SOURCE03 admission and the
 other official-source budgets are deliberately independent of these records.
 """
 from contextlib import contextmanager
-from datetime import date, time as wall_time
+from datetime import date, datetime, time as wall_time
 from time import monotonic, sleep
 from types import SimpleNamespace
 from urllib.parse import parse_qsl, urlsplit
+from uuid import uuid4
 
 import h11
 
@@ -28,6 +29,8 @@ SOURCE_KEY = "UDR015_CLOSING_YIELD"
 MAX_BYTES = 1024 * 1024
 MAX_REQUESTS = 6
 HOST_INTERVAL = 5
+EXPECTED_REQUEST_CODES = (None, *(code for code, _ in CURVE_WEIGHTS))
+RETRYABLE_TRANSPORT = frozenset(("YIELD_NETWORK_FAILED", "YIELD_DNS_TRANSIENT", "YIELD_HTTP_TRANSIENT"))
 _REASONS = {"YIELD_COMPLETE", "YIELD_COLLECTION_FAILED", "YIELD_TRANSPORT_REJECTED",
     "YIELD_SCOPE_OR_WINDOW_REVOKED", "YIELD_METADATA_INVALID", "YIELD_CAPTURE_DAY_ALREADY_SUCCEEDED",
     "YIELD_BUSINESS_DATE_ALREADY_PRESENT"}
@@ -141,14 +144,18 @@ class BoundedYieldTransport:
                     from .host_admission import defer
                     from .daily_reference_runtime import _retry
                     defer('www.chinamoney.com.cn',_retry(feedback,utc_now()))
+            if status in (502, 503, 504) and not feedback:
+                raise TransportRejected("YIELD_HTTP_TRANSIENT")
             if status != 200 or feedback or mime.split(";", 1)[0].strip().lower() != "application/json":
                 raise TransportRejected("YIELD_HTTP_REJECTED")
             self.guard()
             return body
         except TransportRejected as exc:
             code = str(exc)
+            if code in ("DNS_TIME", "DNS_BUSY"):
+                raise TransportRejected("YIELD_DNS_TRANSIENT") from None
             raise TransportRejected(code if code.startswith("YIELD_") else "YIELD_WIRE_REJECTED") from None
-        except Exception:
+        except (TimeoutError, ConnectionError):
             raise TransportRejected("YIELD_NETWORK_FAILED") from None
         finally:
             if tls is not None:
@@ -205,8 +212,81 @@ def validate_result(row):
         raise ValueError("YIELD_RESULT_SNAPSHOT_UNEXPECTED")
 
 
+def _retry_key(day):
+    return 'yield-retry-v1:' + day.isoformat()
+
+
+def _retry_ticket(day):
+    from pam.jobs.models import SystemSetting
+
+    return SystemSetting.objects.filter(pk=_retry_key(day)).values_list('value', flat=True).first()
+
+
+def retry_is_due(slot):
+    """The second ordinary slot is conditional on a completed first attempt."""
+    ticket = _retry_ticket(slot.astimezone(SHANGHAI).date())
+    return bool(ticket and 'attempt_id' not in ticket and datetime.fromisoformat(ticket['completed_at']) < slot)
+
+
+def retry_receipt(day):
+    value = _retry_ticket(day)
+    if not value or 'attempt_id' not in value:
+        return None
+    claimed = datetime.fromisoformat(value['claimed_at'])
+    slot = datetime.fromisoformat(value['slot'])
+    if claimed.astimezone(SHANGHAI).date() != day or claimed < slot:
+        raise ValueError("YIELD_RETRY_RECEIPT_INVALID")
+    last = None
+    for index, wire in enumerate(value['wires']):
+        code, target = _url(wire['url'])
+        stamp = datetime.fromisoformat(wire['at'])
+        if (index >= MAX_REQUESTS or code != EXPECTED_REQUEST_CODES[index] or target is not None and target > day
+                or stamp < claimed or stamp.astimezone(SHANGHAI).date() != day
+                or last is not None and (stamp - last).total_seconds() < HOST_INTERVAL):
+            raise ValueError("YIELD_RETRY_RECEIPT_INVALID")
+        last = stamp
+    receipt = dict(id=value['attempt_id'], claimed_at=claimed, local_date=day, slot=slot,
+                   request_count=len(value['wires']), result=None)
+    result = value.get('result')
+    if result is not None:
+        completed = datetime.fromisoformat(result['completed_at'])
+        if (result['status'] not in ('SUCCEEDED', 'FAILED', 'SKIPPED') or result['reason'] not in _REASONS
+                or result['request_count'] != receipt['request_count'] or completed < (last or claimed)):
+            raise ValueError("YIELD_RETRY_RESULT_INVALID")
+        business_date = None
+        if result['status'] == 'SUCCEEDED':
+            from .yield_models import YieldBenchmarkSnapshot
+
+            snapshot = YieldBenchmarkSnapshot.objects.filter(pk=result['snapshot_id']).first()
+            if (snapshot is None or receipt['request_count'] != MAX_REQUESTS or result['reason'] != 'YIELD_COMPLETE'
+                    or not claimed <= snapshot.captured_at <= completed or snapshot.business_date > day):
+                raise ValueError("YIELD_RETRY_RESULT_INVALID")
+            snapshot.clean()
+            if [wire['url'] for wire in value['wires']] != [
+                    METADATA_URL, *(capture['request_url'] for capture in snapshot.payload['captures'])]:
+                raise ValueError("YIELD_RETRY_RESULT_INVALID")
+            business_date = snapshot.business_date
+        elif result['snapshot_id'] is not None:
+            raise ValueError("YIELD_RETRY_RESULT_INVALID")
+        receipt['result'] = dict(result, completed_at=completed, business_date=business_date)
+    return receipt
+
+
+def latest_retry_success():
+    from pam.jobs.models import SystemSetting
+
+    key = (SystemSetting.objects.filter(key__startswith='yield-retry-v1:', value__result__status='SUCCEEDED')
+           .order_by('-key').values_list('key', flat=True).first())
+    if key is None:
+        return None
+    return retry_receipt(date.fromisoformat(key.rsplit(':', 1)[1]))['result']
+
+
 def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
-    """One durable batch per open local day, never retry a failed/unknown batch."""
+    """Allow one fresh batch in a later scheduled slot after a clean transient failure."""
+    from pam.jobs.collection_context import current
+    from pam.jobs.collection_schedule import YIELD_RETRY_LOCAL_TIME, slots
+    from pam.jobs.models import SystemSetting
     from .yield_models import YieldCollectionAttempt, YieldWireReceipt, YieldCollectionResult
     require_utc(at)
     guard()
@@ -214,22 +294,52 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
     if reason:
         return {"status": "SKIPPED", "reason": reason, "requests": 0, "source_key": SOURCE_KEY}
     day = at.astimezone(SHANGHAI).date()
+    worker = current()
+    slot = worker[1] if worker and worker[0] == 'yield-curve' and worker[1] in slots('yield-curve', day) else None
+    is_retry_slot = slot is not None and slot.astimezone(SHANGHAI).time() == YIELD_RETRY_LOCAL_TIME
+    retry_key = _retry_key(day)
 
     def claim():
         write_guard()
         now = utc_now()
         if _window(now) or now.astimezone(SHANGHAI).date() != day or now < at:
             raise ValueError("YIELD_SCOPE_OR_WINDOW_REVOKED")
-        if YieldCollectionAttempt.objects.filter(local_date=day).exists():
-            return None
-        return YieldCollectionAttempt.objects.create(local_date=day, claimed_at=now)
-    attempt = run_short_write(claim)
+        if not is_retry_slot and not YieldCollectionAttempt.objects.filter(local_date=day).exists():
+            attempt = YieldCollectionAttempt.objects.create(local_date=day, claimed_at=now)
+            return attempt, None
+        if not is_retry_slot or not slot <= now < worker[2]:
+            return None, None
+        ticket = SystemSetting.objects.filter(pk=retry_key).first()
+        if ticket is None or 'attempt_id' in ticket.value:
+            return None, None
+        if datetime.fromisoformat(ticket.value['completed_at']) >= slot:
+            return None, None
+        result = YieldCollectionResult.objects.filter(
+            attempt__local_date=day, attempt_id=ticket.value['initial_attempt'],
+            status='FAILED', reason='YIELD_TRANSPORT_REJECTED').first()
+        if result is None or result.completed_at.isoformat() != ticket.value['completed_at']:
+            return None, None
+        retry = dict(ticket.value, attempt_id=str(uuid4()), claimed_at=now.isoformat(),
+                     slot=slot.isoformat(), wires=[])
+        ticket.value = retry
+        ticket.version += 1
+        ticket.save(update_fields=['value', 'version', 'updated_at'])
+        return SimpleNamespace(pk=retry['attempt_id'], claimed_at=now), retry
+    attempt, retry = run_short_write(claim)
     if attempt is None:
         return {"status": "SKIPPED", "reason": "YIELD_DAILY_ALREADY_SPENT", "requests": 0, "source_key": SOURCE_KEY}
     highest = attempt.claimed_at
     highest_mono = monotonic()
     last_closed = None
     sequence = 0
+
+    def update_retry(**changes):
+        ticket = SystemSetting.objects.get(pk=retry_key)
+        if ticket.value['attempt_id'] != str(attempt.pk) or 'result' in ticket.value:
+            raise ValueError("YIELD_RETRY_FENCE")
+        ticket.value = dict(ticket.value, **changes)
+        ticket.version += 1
+        ticket.save(update_fields=['value', 'version', 'updated_at'])
 
     def checked_guard():
         nonlocal highest, highest_mono
@@ -255,7 +365,10 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
         nonlocal sequence, last_closed
         checked_guard()
         with _request_check("request_binding", "YIELD_REQUEST_URL_REJECTED"):
-            _url(url)
+            code, target = _url(url)
+            if (sequence >= MAX_REQUESTS or code != EXPECTED_REQUEST_CODES[sequence]
+                    or target is not None and target > day):
+                raise ValueError("YIELD_REQUEST_SEQUENCE")
         if last_closed is not None:
             until = last_closed + HOST_INTERVAL
             waits = 0
@@ -273,13 +386,24 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
         next_sequence = sequence + 1
         def reserve_wire():
             write_guard()
-            reason = _window(utc_now())
+            now = utc_now()
+            reason = _window(now)
             if reason:
                 raise ValueError(reason)
+            if retry is not None:
+                if (not slot <= now < worker[2] or next_sequence > MAX_REQUESTS
+                        or next_sequence != len(retry['wires']) + 1
+                        or retry['wires'] and (now - datetime.fromisoformat(retry['wires'][-1]['at'])).total_seconds() < HOST_INTERVAL):
+                    raise ValueError("YIELD_RETRY_REQUEST_BUDGET")
+                wires = [*retry['wires'], dict(url=url, at=now.isoformat())]
+                update_retry(wires=wires)
+                return wires
             return YieldWireReceipt.objects.create(attempt=attempt, sequence=next_sequence,
-                request_url=url, claimed_at=utc_now())
+                request_url=url, claimed_at=now)
         with _request_check("request_reserve", "YIELD_REQUEST_RESERVATION_FAILED"), stage("budget"):
-            run_short_write(reserve_wire)
+            reserved = run_short_write(reserve_wire)
+            if retry is not None:
+                retry['wires'] = reserved
         sequence = next_sequence
         checked_guard()
         body = wire_transport(url, method=method, timeout=timeout)
@@ -294,14 +418,24 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
         if _window(utc_now()):
             raise ValueError("YIELD_SCOPE_OR_WINDOW_REVOKED")
 
-    def finish(status, reason, snapshot_id=None):
+    def finish(status, reason, snapshot_id=None, *, transient=False):
         guard()
         completed_at = utc_now()
         def save():
             write_guard()
-            return YieldCollectionResult.objects.create(attempt=attempt, status=status, reason=reason,
+            if retry is not None:
+                if status == 'SUCCEEDED' and (sequence != MAX_REQUESTS or snapshot_id is None):
+                    raise ValueError("YIELD_RESULT_SNAPSHOT_REQUIRED")
+                update_retry(result=dict(status=status, reason=reason, request_count=sequence,
+                                         snapshot_id=snapshot_id, completed_at=completed_at.isoformat()))
+                return SimpleNamespace(status=status, reason=reason, request_count=sequence)
+            result = YieldCollectionResult.objects.create(attempt=attempt, status=status, reason=reason,
                 request_count=YieldWireReceipt.objects.filter(attempt=attempt).count(), snapshot_id=snapshot_id,
                 completed_at=completed_at)
+            if transient and slot is not None and not is_retry_slot:
+                SystemSetting.objects.create(key=retry_key, value=dict(
+                    initial_attempt=str(attempt.pk), completed_at=completed_at.isoformat()))
+            return result
         return run_short_write(save)
 
     try:
@@ -322,7 +456,7 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
             persisted = False
         else:
             try:
-                finish("FAILED", reason)
+                finish("FAILED", reason, transient=isinstance(exc, TransportRejected) and str(exc) in RETRYABLE_TRANSPORT)
                 persisted = True
             except Exception:
                 persisted = False

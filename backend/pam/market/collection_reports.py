@@ -400,16 +400,24 @@ def read_collection_reports(profile,*,sources=None):
     if not set(selected)<=set(SOURCES):raise ValueError('Unknown collection source.')
     for source in sorted(selected):
         pointer = root / source / 'latest.json'
-        if not pointer.exists(): continue
         if pointer.parent.is_symlink(): raise ValueError('Source directory symlink rejected.')
-        latest = _bounded(pointer)
-        if (set(latest) != {'file', 'sha256'} or not re.fullmatch(r'[0-9a-f-]{36}-[1-3]\.json', latest['file'])
-            or not re.fullmatch('[0-9a-f]{64}', latest['sha256'])):
-            raise ValueError('Invalid source latest pointer.')
-        path = pointer.parent / latest['file']; report = _bounded(path)
-        if sha256(path.read_bytes()).hexdigest() != latest['sha256'] or report['source_id'] != source:
-            raise ValueError('Source latest hash/identity mismatch.')
-        result[source] = _validate(report)
+        try:
+            pointer.lstat()
+        except FileNotFoundError:
+            continue
+        try:
+            latest = _bounded(pointer)
+            if (type(latest) is not dict or set(latest) != {'file', 'sha256'}
+                    or not re.fullmatch(r'[0-9a-f-]{36}-[1-3]\.json', latest['file'])
+                    or not re.fullmatch('[0-9a-f]{64}', latest['sha256'])):
+                raise ValueError('Invalid source latest pointer.')
+            path = pointer.parent / latest['file']
+            report = _bounded(path)
+            if sha256(path.read_bytes()).hexdigest() != latest['sha256'] or report['source_id'] != source:
+                raise ValueError('Source latest hash/identity mismatch.')
+            result[source] = _validate(report)
+        except (KeyError, TypeError, AttributeError, FileNotFoundError) as exc:
+            raise ValueError('Invalid source latest receipt.') from exc
     return result
 
 

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { api } from '../../api/client'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
+import NavReading from '../read/NavReading.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
 import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
@@ -88,7 +89,7 @@ defineExpose({ refresh })
           </th>
           <th class="purchase-column">当前申购状态 / 限额</th>
         </tr></thead>
-        <tbody><template v-for="row in visible" :key="row.code"><tr><th scope="row">{{ row.name }}<small>{{ row.code }}</small><small>{{ row.share_class === 'BASE' ? '未分级' : row.share_class + '类' }} / 人民币</small><small v-if="row.identity_reason">{{ goldReason(row.identity_reason) }}</small></th>
+        <tbody><template v-for="row in visible" :key="row.code"><tr><th scope="row">{{ row.name }}<small>{{ row.code }}</small><small v-if="row.nav?.unit_nav != null"><NavReading show-label :value="row.nav.unit_nav" :date="row.nav.as_of_date" /></small><small>{{ row.share_class === 'BASE' ? '未分级' : row.share_class + '类' }} / 人民币</small><small v-if="row.identity_reason">{{ goldReason(row.identity_reason) }}</small></th>
           <td>{{ row.manager ?? '管理公司待采集' }}</td>
           <td class="numeric">{{ number(row.fees?.comprehensive_rate ?? null, '%') }}<small>{{ goldReason(row.fee_reason) }}</small></td>
           <td class="numeric" :class="deviationTone(row.comparison[comparisonKey].deviation_pp)">

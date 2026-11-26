@@ -143,13 +143,15 @@ def run_monitor(collector, context):
         return
     if not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
         return
+    from pam.authentication import managed_accounts
     from pam.authentication.owner import get_owner
     from .nav_collection_scope import collection_nav_codes
 
     now = collector.clock()
     day = now.astimezone(SHANGHAI).date()
     owner = get_owner()
-    preferred = collection_nav_codes(owner_ids=(owner.pk,), at=now) if owner else set()
+    owners = (owner.pk,) if owner else tuple(managed_accounts.investor_ids())
+    preferred = collection_nav_codes(owner_ids=owners, at=now) if owners else set()
     parents, previous_checks = universe(), checks_state()
     requests = 0
 

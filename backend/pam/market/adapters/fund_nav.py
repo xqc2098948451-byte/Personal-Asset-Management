@@ -20,7 +20,7 @@ from pam.market.funds import (MORGAN_IDENTITIES, NAV_CONTRACTS, NAV_SOURCES, PAR
                               require_contract)
 from pam.market.http import PublicHTTP
 from pam.market.models import (ActiveScope, EvidenceParse, FundMetadataRevision, MarketSource,
-    Observation, PinRelease, RetentionPin, SourceAdmission, SourceValidationRecord)
+    Observation, PinRelease, RawMarketEvidence, RetentionPin, SourceAdmission, SourceValidationRecord)
 from pam.market.observations import record_attempt, select_latest
 from pam.market.registry import SourceRegistry, register_source
 from pam.market.retention import _pin_rows
@@ -44,6 +44,8 @@ class NAVResult:
     rows: tuple = ()
     metadata: object | None = None
     changed: bool = False
+    publication: str | None = None
+    capture: RawMarketEvidence | None = None
 
 @dataclass(frozen=True)
 class DisclosureSchedule:
@@ -356,11 +358,16 @@ class FundNAVAdapter:
             conflict = selected.status == 'CONFLICT'
             self._protect_current(selected.rows,conflict=conflict)
             self._retire_superseded(affected_rows=(*before.rows, *siblings))
-            newest = row.as_of_date > max((r.as_of_date for r in before.rows),default=date.min)
+            previous_day = max((r.as_of_date for r in before.rows), default=date.min)
+            newest = row.as_of_date > previous_day
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
                 new_data_date=row.as_of_date if newest and not conflict else None,validation_status='NOT_VALIDATED')
-            return not before.rows or any(r.payload_hash != digest or r.as_of_date != row.as_of_date for r in before.rows)
-        changed = (_commit(publish, data_date=parsed.nav.as_of_date) if _commit is not None
-                   else run_short_write(publish))
+            changed = not before.rows or any(r.payload_hash != digest or r.as_of_date != row.as_of_date for r in before.rows)
+            publication = ('NAV_LATEST_ADVANCED' if newest else
+                           'NAV_HISTORICAL_BACKFILL' if row.as_of_date < previous_day and not siblings else
+                           'NAV_OLDER_DATE_RETURNED' if row.as_of_date < previous_day else 'NAV_UNCHANGED_RECHECK')
+            return changed, publication
+        changed, publication = (_commit(publish, data_date=parsed.nav.as_of_date) if _commit is not None
+                                else run_short_write(publish))
         result = self.current(code,now=now,calendar=calendar)
-        return NAVResult(result.status,result.reason,result.nav,result.rows,result.metadata,changed)
+        return NAVResult(result.status, result.reason, result.nav, result.rows, result.metadata, changed, publication, ev)

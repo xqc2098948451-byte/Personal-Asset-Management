@@ -117,7 +117,7 @@ def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date, n
         share_name = title.rsplit('(', 1)[0].rsplit('（', 1)[0].removeprefix('净值日报').strip()
         if not share_name:
             raise ValueError('DIVIDEND_DETAIL_SHARE_NAME_MISSING')
-        navs, headers = [], None
+        navs, headers = {}, None
         nav_nodes = section.walk() if nav_codes is None or code in nav_codes else ()
         for node in nav_nodes:
             if node.tag != 'tr':
@@ -138,12 +138,20 @@ def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date, n
                     cumulative = Decimal(cumulative_text) if cumulative_text else None
                 except (ValueError, InvalidOperation):
                     raise ValueError('DIVIDEND_DETAIL_NAV_VALUE') from None
-                if day > observed_on or unit <= 0 or cumulative is not None and cumulative <= 0:
+                if (day > observed_on or not unit.is_finite() or unit <= 0
+                        or cumulative is not None and (not cumulative.is_finite() or cumulative <= 0)):
                     raise ValueError('DIVIDEND_DETAIL_NAV_RANGE')
-                navs.append(dict(as_of_date=day.isoformat(), unit_nav=str(unit),
-                                 cumulative_nav=str(cumulative) if cumulative is not None else None))
+                if day in navs and navs[day] != (unit, cumulative):
+                    raise ValueError('DIVIDEND_DETAIL_NAV_CONFLICT')
+                navs[day] = unit, cumulative
+        latest = None
+        if navs:
+            day = max(navs)
+            unit, cumulative = navs[day]
+            latest = dict(as_of_date=day.isoformat(), unit_nav=str(unit),
+                          cumulative_nav=str(cumulative) if cumulative is not None else None)
         rows[code] = dict(code=code, share_name=share_name, classification=query['classification'][0],
-                          nav=max(navs, key=lambda value: value['as_of_date']) if navs else None)
+                          nav=latest)
     return dict(parent_code=parent, eid_fund_id=fund_id, fund_name=name,
                 shares=[rows[code] for code in sorted(rows)])
 

@@ -2,7 +2,7 @@ import { bool, day, decimal, list, nullable, oneOf, record, shape, text } from '
 import { metric, reference } from './contracts'
 import { decodePurchaseTerms } from '../fund-fees/contracts'
 export const confirmation = shape({ id: text, module: text, as_of_date: day, confirmed_at: text })
-export const nav = shape({ value: nullable(decimal), unit: text, as_of_date: nullable(day), reason: nullable(text),
+export const nav = shape({ value: nullable(decimal), unit: text, as_of_date: value => value == null ? null : day(value), reason: nullable(text),
   valuation_binding: oneOf('IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN') })
 const holdingBase = shape({ module: oneOf('equity', 'gold', 'bond', 'cash'), asset_id: text, asset_code: nullable(text), holding_id: text,
   position_id: nullable(text), revision_id: text, revision_reference: reference, confirmation_id: text, confirmation,
@@ -19,7 +19,7 @@ export function holding(value: unknown) {
     market_value: base.module === 'cash' ? null : metric(input.market_value),
     unrealized_pl: base.module === 'cash' ? null : metric(input.unrealized_pl),
     unrealized_return: base.module === 'cash' ? null : metric(input.unrealized_return),
-    nav: ['gold', 'equity'].includes(base.module) ? nav(input.nav) : null,
+    nav: ['gold', 'equity'].includes(base.module) && input.nav != null ? nav(input.nav) : null,
     ytm: base.module === 'bond' ? metric(input.ytm) : null,
     cost_xirr: base.module === 'bond' && input.cost_xirr != null ? metric(input.cost_xirr) : null,
     modified_duration: base.module === 'bond' ? metric(input.modified_duration) : null,

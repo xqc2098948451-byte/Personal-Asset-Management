@@ -23,6 +23,7 @@ const accountErrors: Record<string, string> = {
 }
 const username = ref('')
 const accounts = ref<ManagedAccount[]>([])
+const allAccountStatuses = ref<Map<number, ManagedAccount['status']> | null>(null)
 const defaultFilters: AccountFilters = { query: '', status: '' }
 const draftFilters = ref({ ...defaultFilters })
 const filters = ref(defaultFilters)
@@ -47,7 +48,7 @@ let disposed = false
 const hasFilters = computed(() => Boolean(filters.value.query || filters.value.status))
 const accountCounts = computed(() => {
   const counts = { ACTIVE: 0, PENDING: 0, DISABLED: 0 }
-  for (const account of accounts.value) counts[account.status]++
+  for (const status of allAccountStatuses.value?.values() ?? []) counts[status]++
   return counts
 })
 const activationLink = computed(() => invite.value
@@ -62,6 +63,7 @@ function updateAccounts(rows: ManagedAccount[]) {
 }
 
 function updateAccount(row: ManagedAccount) {
+  allAccountStatuses.value?.set(row.id, row.status)
   const { query, status } = filters.value
   if ((!query || row.username.toLowerCase().includes(query)) && (!status || status === row.status)) {
     updateAccounts([row])
@@ -119,6 +121,21 @@ function loadAccounts(after: number | null = null, target = filters.value) {
     } else updateAccounts(page.accounts)
     nextAfter.value = page.next_after
     loaded.value = true
+    if (!target.query && !target.status) {
+      if (after === null) {
+        const statuses = new Map(page.accounts.map(account => [account.id, account.status]))
+        let cursor = page.next_after
+        // The list API exposes totals through pagination only.
+        while (cursor !== null && !disposed) {
+          const next = await listAccounts(cursor, target)
+          for (const account of next.accounts) statuses.set(account.id, account.status)
+          cursor = next.next_after
+        }
+        if (!disposed) allAccountStatuses.value = statuses
+      } else {
+        for (const account of page.accounts) allAccountStatuses.value?.set(account.id, account.status)
+      }
+    }
   }, listError, '账号列表读取失败，请重试。')
 }
 
@@ -210,12 +227,12 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; invite.value = nu
     <header class="page-heading">
       <h1>账号管理</h1>
     </header>
-    <section v-if="loaded" class="account-summary" aria-label="账号状态快捷筛选与当前列表计数">
+    <section v-if="loaded" class="account-summary" aria-label="账号总数与状态快捷筛选">
       <div class="stat-tiles">
         <button v-for="{ status, label } in quickFilters" :key="status" type="button"
           :disabled="busy" :aria-pressed="draftFilters.status === status" @click="quickFilter(status)">
           <span class="stat-label">{{ label }}</span>
-          <span class="stat-value">{{ status ? accountCounts[status] : accounts.length }}</span>
+          <span class="stat-value">{{ allAccountStatuses ? (status ? accountCounts[status] : allAccountStatuses.size) : '—' }}</span>
         </button>
       </div>
     </section>
@@ -225,7 +242,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; invite.value = nu
           <input ref="accountSearch" v-model="draftFilters.query" type="search" aria-label="搜索用户名" placeholder="搜索用户名"
             maxlength="150" autocomplete="off" :disabled="busy" />
           <button type="submit" :disabled="busy">查询</button>
-          <select v-model="draftFilters.status" aria-label="账号状态" :disabled="busy">
+          <select v-model="draftFilters.status" aria-label="账号状态" :disabled="busy" @change="searchAccounts">
             <option value="">全部状态</option>
             <option v-for="(label, status) in labels" :key="status" :value="status">{{ label }}</option>
           </select>
@@ -313,6 +330,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; invite.value = nu
         <h2 id="account-dialog-title">开通投资账号</h2>
         <label for="managed-username">用户名
           <input id="managed-username" ref="usernameInput" v-model="username" type="text" name="username" maxlength="150"
+            placeholder="例如：alice_01（英文字母或数字开头）"
             autocapitalize="none" autocomplete="off" spellcheck="false" required :disabled="busy" />
         </label>
         <p>用户通过激活链接自行设置密码。</p>
@@ -349,6 +367,7 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 input, select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: inherit; background: var(--pam-surface);
   border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); font: inherit; }
 .list-tools :is(input, select, button) { height: 32px; min-height: 32px; padding: 4px 8px; font-size: 12px; }
+:is(input, select):is(:focus, :focus-visible) { border-color: var(--pam-ink); }
 .list-filters input { flex: 1 1 125px; min-width: 100px; max-width: 320px; }
 .list-filters select { width: auto; }
 .list-tools .action-primary:hover:not(:disabled) { background: var(--pam-ink); border-color: var(--pam-ink); }
@@ -366,6 +385,7 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .status-note, dialog p:not(.error-message) { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
 .status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); border-color: var(--pam-success-border); }
 .status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
+.status-badge[data-state="DISABLED"] { background: var(--pam-paper); color: var(--pam-muted); border-color: var(--pam-border); }
 .load-more { justify-self: start; }
 dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 4vw, 24px);
   color: var(--pam-text); background: var(--pam-surface); border: 1px solid var(--pam-border-soft);

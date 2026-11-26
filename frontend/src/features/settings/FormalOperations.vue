@@ -25,14 +25,19 @@ const remaining = computed(() => {
   const expiry = runtime.value?.tls_not_after
   if (!expiry) return null
   const milliseconds = Date.parse(expiry) - props.now
-  if (milliseconds <= 0) return { label: '已到期', expired: true }
-  const hours = Math.floor(milliseconds / 3_600_000)
-  return { label: hours ? `剩余 ${Math.floor(hours / 24)} 天 ${hours % 24} 小时` : '剩余不足 1 小时', expired: false }
+  if (milliseconds <= 0) return { label: '已到期', level: 'danger' }
+  const hoursLeft = milliseconds / 3_600_000
+  const hours = Math.floor(hoursLeft)
+  return {
+    label: hours ? `剩余 ${Math.floor(hours / 24)} 天 ${hours % 24} 小时` : '剩余不足 1 小时',
+    level: hoursLeft <= 7 * 24 ? 'warn' : 'normal',
+  }
 })
 
 function resource(label: string, remainderLabel: string, free?: number | null, total?: number | null) {
   const usage = free != null && total && free <= total ? Math.round((1 - free / total) * 1000) / 10 : null
-  return { label, remainderLabel, free, total, usage }
+  const level = usage != null && usage >= 90 ? 'danger' : usage != null && usage >= 75 ? 'warn' : 'normal'
+  return { label, remainderLabel, free, total, usage, level }
 }
 
 const resources = computed(() => [
@@ -67,7 +72,7 @@ const resources = computed(() => [
           <div>
             <dt>TLS 证书到期（北京时间）</dt>
             <dd v-if="remaining && runtime?.tls_not_after">
-              <span :class="{ 'expired': remaining.expired }">{{ remaining.label }}</span>
+              <span class="tls-expiry" :data-level="remaining.level">{{ remaining.label }}</span>
               <small><time :datetime="runtime.tls_not_after">{{ compactTime(runtime.tls_not_after) }}</time></small>
             </dd>
             <dd v-else>待核实</dd>
@@ -84,10 +89,10 @@ const resources = computed(() => [
           </div>
         </dl>
         <dl class="host-usage">
-          <div v-for="{ label, remainderLabel, free, total, usage } in resources" :key="label">
+          <div v-for="{ label, remainderLabel, free, total, usage, level } in resources" :key="label">
             <dt>{{ label }}</dt>
             <dd class="usage-value">{{ usage == null ? '待核实' : usage + '%' }}</dd>
-            <dd v-if="usage != null" class="usage-bar"><progress :aria-label="label" :value="usage" max="100"></progress></dd>
+            <dd v-if="usage != null" class="usage-bar"><progress :aria-label="label" :value="usage" :data-level="level" max="100"></progress></dd>
             <dd class="usage-detail"><small>{{ remainderLabel }} {{ size(free) }} / {{ size(total) }}</small></dd>
           </div>
         </dl>
@@ -119,11 +124,11 @@ const resources = computed(() => [
       <h3 id="formal-business">业务检查汇总</h3>
       <dl v-if="business" class="facts facts-five">
         <div><dt>已取得估值评估</dt><dd>{{ business.assessed }} / {{ business.accounts }} 个启用账户</dd></div>
-        <div><dt>债券久期待核对</dt><dd>{{ cohortLabel(business.bond_duration) }}</dd></div>
-        <div><dt>债券收益率待核对</dt><dd>{{ cohortLabel(business.bond_ytm) }}</dd></div>
-        <div><dt>基金申购规则待核对</dt><dd>{{ cohortLabel(business.purchase_execution) }}</dd></div>
+        <div><dt>债券久期待核对</dt><dd :class="{ 'business-gap': (business.bond_duration ?? 0) > 0 }">{{ cohortLabel(business.bond_duration) }}</dd></div>
+        <div><dt>债券收益率待核对</dt><dd :class="{ 'business-gap': (business.bond_ytm ?? 0) > 0 }">{{ cohortLabel(business.bond_ytm) }}</dd></div>
+        <div><dt>基金申购规则待核对</dt><dd :class="{ 'business-gap': (business.purchase_execution ?? 0) > 0 }">{{ cohortLabel(business.purchase_execution) }}</dd></div>
         <div><dt>{{ business.snapshot_period }} 月末快照缺项</dt>
-          <dd>{{ business.snapshot_due ? cohortLabel(business.snapshot_missing) : '尚无对应正式作业回执' }}</dd></div>
+          <dd :class="{ 'business-gap': business.snapshot_due && (business.snapshot_missing ?? 0) > 0 }">{{ business.snapshot_due ? cohortLabel(business.snapshot_missing) : '尚无对应正式作业回执' }}</dd></div>
       </dl>
       <p v-else class="read-note">业务汇总待核验。</p>
     </section>
@@ -154,14 +159,18 @@ small { display: block; font-weight: 400; }
 .status-badge[data-state="active"] { background: var(--pam-success-soft); border-color: var(--pam-success-border); color: var(--pam-success); }
 .status-badge:is([data-state="activating"], [data-state="deactivating"]) { background: var(--pam-warning-soft); border-color: var(--pam-warning-border); color: var(--pam-warning); }
 .status-badge:is([data-state="inactive"], [data-state="failed"]) { background: var(--pam-danger-soft); border-color: var(--pam-danger-border); color: var(--pam-danger); }
-.expired { color: var(--pam-danger); }
+.tls-expiry[data-level="danger"] { color: var(--pam-danger); }
+.tls-expiry[data-level="warn"], .business-gap { color: var(--pam-warning); }
+.business-gap { font-weight: 650; }
 .host-usage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; margin-top: 8px; }
 .host-usage > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; border-top: 1px solid var(--pam-border-soft); }
 .usage-bar, .usage-detail { grid-column: 1 / -1; }
-progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; background: var(--pam-inset); }
+progress { --usage-fill: var(--pam-success); display: block; width: 100%; height: 5px; appearance: none; border: 0; background: var(--pam-inset); }
+progress[data-level="warn"] { --usage-fill: var(--pam-warning); }
+progress[data-level="danger"] { --usage-fill: var(--pam-danger); }
 progress::-webkit-progress-bar { background: var(--pam-inset); }
-progress::-webkit-progress-value { background: var(--pam-success); }
-progress::-moz-progress-bar { background: var(--pam-success); }
+progress::-webkit-progress-value { background: var(--usage-fill); }
+progress::-moz-progress-bar { background: var(--usage-fill); }
 @media (max-width: 650px) {
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .facts > div { padding-inline: 8px; }

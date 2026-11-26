@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api } from '../../api/client'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
+import NavReading from '../read/NavReading.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
 import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { useResource, problem, type ReadTransport } from '../read/resource'
@@ -98,7 +99,7 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
           <th class="numeric pool-fee-column" :aria-sort="feeOrder === 'ASC' ? 'ascending' : feeOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="feeOrder = feeOrder === 'ASC' ? 'DESC' : 'ASC'">综合费率（年化）<span aria-hidden="true">{{ feeOrder === 'ASC' ? '↑' : feeOrder === 'DESC' ? '↓' : '↕' }}</span></button></th>
           <th class="numeric pool-return-column" :aria-sort="returnOrder === 'ASC' ? 'ascending' : returnOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按收益偏差${returnOrder === 'ASC' ? '降序' : '升序'}排序`" @click="returnOrder = returnOrder === 'ASC' ? 'DESC' : 'ASC'">收益偏差<span aria-hidden="true">{{ returnOrder === 'ASC' ? '↑' : returnOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>百分点</small></th>
           <th class="purchase-column">当前申购状态 / 限额</th></tr></thead>
-        <tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ fundName(row) }}<small>{{ row.share_code }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric pool-fee-column">{{ feeText(row.share_code) }}</td><td class="numeric pool-return-column">{{ percent(returnRows.get(row.share_code)?.deviation_pp ?? null, true) }}<small v-if="returnRows.get(row.share_code)?.reason">{{ reasonText[returnRows.get(row.share_code)!.reason!] ?? '收益输入尚未核实' }}</small></td>
+        <tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ fundName(row) }}<small>{{ row.share_code }}</small><small v-if="row.candidate_nav?.value != null"><NavReading show-label :value="row.candidate_nav.value" :date="row.candidate_nav.as_of_date" /></small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric pool-fee-column">{{ feeText(row.share_code) }}</td><td class="numeric pool-return-column">{{ percent(returnRows.get(row.share_code)?.deviation_pp ?? null, true) }}<small v-if="returnRows.get(row.share_code)?.reason">{{ reasonText[returnRows.get(row.share_code)!.reason!] ?? '收益输入尚未核实' }}</small></td>
           <PurchaseStatusCell :status="label(row.purchase_status)" :limit="purchaseLimit(row)" :checked-at="row.catalog_check?.checked_at"
             :check-note="row.catalog_check?.status === 'UNCHANGED_RECONFIRMED' && row.catalog_check.checked_at ? '未变化' : undefined" />
         </tr></tbody>

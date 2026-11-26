@@ -359,12 +359,24 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
                             'FAILED' if coverage['reason']=='EID_SUMMARY_COLLECTION_FAILED' else 'PENDING',
                             checked_at=run.finished_at,reason=coverage['reason'])
             if lane=='yield-curve' and run.status in ('SUCCEEDED', 'FAILED'):
+                from pam.market.yield_runtime import SHANGHAI, retry_receipt
+
                 result = YieldCollectionResult.objects.filter(attempt__claimed_at__gte=run.started_at,
                     completed_at__lte=min(run.finished_at or at, at)).select_related('snapshot').order_by('-completed_at').first()
-                if result and (run.status == 'SUCCEEDED' or result.status == 'FAILED'):
-                    row.update(status={'SUCCEEDED': 'CHANGED', 'SKIPPED': 'UNCHANGED', 'FAILED': 'FAILED'}[result.status],
-                               checked_at=result.completed_at, business_date=result.snapshot.business_date if result.snapshot else None,
-                               reason=None if result.status == 'SUCCEEDED' else result.reason)
+                terminal = None
+                if result:
+                    terminal = dict(status=result.status, completed_at=result.completed_at, reason=result.reason,
+                                    business_date=result.snapshot.business_date if result.snapshot else None)
+                else:
+                    retry = retry_receipt(run.scheduled_slot.astimezone(SHANGHAI).date())
+                    if (retry and retry['slot'] == run.scheduled_slot and retry['result']
+                            and run.started_at <= retry['claimed_at']
+                            <= retry['result']['completed_at'] <= min(run.finished_at or at, at)):
+                        terminal = retry['result']
+                if terminal and (run.status == 'SUCCEEDED' or terminal['status'] == 'FAILED'):
+                    row.update(status={'SUCCEEDED': 'CHANGED', 'SKIPPED': 'UNCHANGED', 'FAILED': 'FAILED'}[terminal['status']],
+                               checked_at=terminal['completed_at'], business_date=terminal['business_date'],
+                               reason=None if terminal['status'] == 'SUCCEEDED' else terminal['reason'])
                 elif active_from is not None and run.status == 'SUCCEEDED':
                     row.update(status='PENDING', reason='YIELD_RESULT_UNVERIFIED', business_date=None)
             if lane=='valuation' and run.status=='SUCCEEDED':

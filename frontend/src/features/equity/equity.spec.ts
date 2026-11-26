@@ -6,7 +6,7 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { poolData } from './contracts'
 
 describe('equity page contract', () => {
-  it('hides candidate NAV fields while retaining the underlying decoded contract', async () => {
+  it('displays the candidate NAV with its business date', async () => {
     const pool = clone(wire.assets.pool)
     pool.data.members = pool.data.members.filter(row => row.currency === 'CNY' && row.target_index === 'sp500'); pool.pagination.count = pool.data.members.length
     Object.assign(pool.data.members[0]!, { candidate_nav: { status: 'ACCEPTED', reason: null, value: '1.234', unit: 'NAV_PER_FUND_UNIT',
@@ -16,7 +16,8 @@ describe('equity page contract', () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     const row = w.findAll('.pool-table tbody tr').find(item => item.get('th small').text() === pool.data.members[0]!.share_code)!
-    for (const value of ['1.234', '2026-10-28', '2026-10-30']) expect(row.text()).not.toContain(value)
+    expect(row.text()).toContain('最新净值 1.2340（2026-10-28）')
+    expect(row.text()).not.toContain('2026-10-30')
     expect(w.get('.pool-table thead').text()).not.toContain('候选净值 / 业务日')
     w.unmount()
   })

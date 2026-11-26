@@ -93,7 +93,7 @@ test('gold DCA offers visible filters alongside its add action', async ({ page }
   await assertViewport(page, 390)
 })
 
-test('WU034 stale NAV keeps its source date off the holding page without repeated risk analysis', async ({ page }, info) => {
+test('WU034 stale NAV retains its business date without repeated risk analysis', async ({ page }, info) => {
   const gold = clone(wire.assets.gold), risk = clone(wire.assets.risk)
   gold.data.data_status = 'STALE'; Object.assign(gold.data.funds[0]!.nav, { value: '2.55', as_of_date: '2026-09-01', reason: null })
   Object.assign(risk.data, wire.risk_cases[1]!.data)
@@ -101,7 +101,9 @@ test('WU034 stale NAV keeps its source date off the holding page without repeate
   await expect(page.getByRole('status', { name: '数据状态：数据陈旧', exact: true })).toHaveCount(0)
   await expect(page.getByRole('status', { name: '投资风险：无法可靠评估', exact: true })).toHaveCount(0)
   await expect(page.getByText(/已知最严重风险：需关注/)).toHaveCount(0)
-  await expect(page.getByText('2026-09-01', { exact: true })).toHaveCount(0)
+  const nav = page.getByRole('list', { name: '基金持仓明细' }).locator('.holding-nav')
+  await expect(nav).toContainText('2.5500（2026-09-01）')
+  await expect(nav.locator('time')).toHaveAttribute('datetime', '2026-09-01')
   await page.screenshot({ path: info.outputPath('gold-stale.png'), fullPage: true })
 })
 

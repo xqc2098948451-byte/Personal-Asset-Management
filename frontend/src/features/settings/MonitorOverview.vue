@@ -95,16 +95,20 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-stats:not(.monitor-readings) > div { padding:1px 16px; border-left:1px solid var(--pam-border); min-width:0; }
 .monitor-stats:not(.monitor-readings) > div:first-child { padding-left:0; border:0; }
 .monitor-readings {
+  --readings-ink: #f4f3ee;
+  --readings-muted: #c2c8d4;
+  --readings-divider: rgba(255, 255, 255, 0.16);
+  --readings-warning: #efc489;
   grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) auto;
   align-items: start;
   padding: 14px 16px;
   gap: 10px 0;
   background: #131827;
-  color: var(--pam-surface);
+  color: var(--readings-ink);
 }
 .monitor-readings > div { display: grid; grid-template-rows: 18px auto; min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
 .monitor-readings > div:first-child { padding-left: 0; }
-.monitor-readings > div + div { border-left: 1px solid var(--pam-accent-border); }
+.monitor-readings > div + div { border-left: 1px solid var(--readings-divider); }
 .monitor-readings time { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .monitor-readings .monitor-checked > span { white-space: nowrap; }
 .lease-generation { margin-left: 4px; font-size: 12px; font-weight: 400; white-space: nowrap; }
@@ -113,23 +117,23 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; font-variant-numeric: tabular-nums; }
 .monitor-stats .issue-count { display:block; margin-top:3px; padding:0; min-height:0; background:transparent; border:0; border-radius:var(--pam-control-radius); text-align: left; }
 .monitor-stats .issue-count strong { margin-top:0; color:var(--pam-link); }
-.monitor-readings span { color: var(--pam-inset); }
+.monitor-readings span, .monitor-readings .lease-generation { color: var(--readings-muted); }
 .monitor-readings .issue-count { justify-self: start; }
-.monitor-readings strong, .monitor-readings .issue-count strong { color: var(--pam-surface); }
+.monitor-readings strong, .monitor-readings .issue-count strong { color: var(--readings-ink); }
 .monitor-readings .issue-count strong { text-decoration: underline; text-underline-offset: 3px; }
-.monitor-readings .issue-alert { padding-inline-start: 7px; border-inline-start: 2px solid #f2b55f; }
-.monitor-readings .issue-alert strong { color: #f2b55f; }
+.monitor-readings .issue-alert { padding-inline-start: 7px; border-inline-start: 2px solid var(--readings-warning); }
+.monitor-readings .issue-alert strong { color: var(--readings-warning); }
 .monitor-recheck, .monitor-recheck:hover:not(:disabled) {
   align-self: center;
   min-height: 32px;
   padding: 4px 10px;
-  border-color: var(--pam-border);
+  border-color: var(--readings-divider);
   background: transparent;
-  color: var(--pam-surface);
+  color: var(--readings-ink);
   white-space: nowrap;
 }
-.monitor-recheck:hover:not(:disabled) { background: var(--pam-accent); }
-.monitor-readings button:focus-visible { outline-color: var(--pam-surface); }
+.monitor-recheck:hover:not(:disabled) { background: var(--readings-divider); }
+.monitor-readings button:focus-visible { outline-color: var(--readings-ink); }
 .issue-count:hover strong { text-decoration:underline; text-decoration-color: currentColor; }
 .monitor-issues { position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); border-start-start-radius:var(--pam-radius); border-end-start-radius:var(--pam-radius); background:var(--pam-surface); color:var(--pam-ink); box-shadow:var(--pam-dialog-shadow); }
 .monitor-issues::backdrop { background:var(--pam-backdrop); }
