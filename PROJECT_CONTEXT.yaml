@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 140,
-      "summary": "QQQM 官方季度序列获原报告窗口的专用主机准入，先于基金披露目录采集；国内份额和汇率齐备时及时更新比较。20:00 正式轮由发布重启中断，新增采集空闲检查。自然轮次留待现场核验。",
+      "revision": 141,
+      "summary": "QQQM 官方季度序列按原报告窗口优先采集。发布前通过采集空闲检查，11 月 26 日 21:09 正式切换至修复版并取得第 18 代租约。三季度 41 个份额回读正常，11 月 29 日 20:00 的自动采集和入库待自然核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -430,9 +430,10 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "正式外采和日备待启用。原试运行排期保留，红利年度报告与部分指数历史待补。",
+      "summary": "正式外采已启用。QQQM 修复上线后首个自然报告窗口为 11 月 29 日 20:00，届时核验协议、原件入库与收益对比。日备自然回执、红利年度报告与部分指数历史仍待核对。",
       "refs": [
         "docs/DEVELOPMENT_STATUS.md",
+        "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
         "docs/evidence/project-review-remediation-release-20261118.json"
       ]
     },
@@ -504,7 +505,7 @@
       "frontend": "abc38882085a1e39879f3c6a3fca2cbb7db5fee3b72a7e76730bf590e953d22c",
       "tooling": "ea721e36bcb894a26154b10abff9807675f0cdbd702e7a6e1169803006106d35",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "d611a0ae7be2c8168b9faef24b64310e1f3140f6b8c3ecfbdf19c87e8fd45a4d"
+      "references": "561cedb398c11b38958eaa7083288a7e7e0d4654f1582e760bdd982821d432dc"
     }
   }
 }

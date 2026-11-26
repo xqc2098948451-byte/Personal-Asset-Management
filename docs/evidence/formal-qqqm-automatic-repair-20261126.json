@@ -18,6 +18,23 @@
     "restart_check": "Check running market work, collection systemd units and job definitions due within 90 seconds"
   },
   "previous_formal_data_evidence": "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
-  "deployment": "PENDING",
-  "natural_run_verification": "PENDING"
+  "targeted_tests": {"backend": 82, "project_context": 22},
+  "deployment": {
+    "status": "DEPLOYED",
+    "release": "69c28c92104f2fe4c3d0fb0f108d75ebc7479152",
+    "idle_check_at": "2026-11-26T21:09:26+08:00",
+    "activated_at": "2026-11-26T21:09:57+08:00",
+    "checks": ["release_paths", "public_https", "database", "web", "scheduler", "intraday_and_observer_timers"],
+    "prior_dividend_return_slot_status": "SUCCEEDED",
+    "scheduler_generation": 18,
+    "scheduler_heartbeat": "2026-11-26T21:10:10.810698+08:00",
+    "formal_postgresql_verified_at": "2026-11-26T21:10:14.619449+08:00",
+    "verified_existing_comparable_shares": 41,
+    "verified_existing_source_sha256": "57f1856c713e6561089e5f95f668a020896b2523c2b22bc05641cc1686a9d76c"
+  },
+  "natural_run_verification": {
+    "status": "PENDING",
+    "enabled_in_formal_database": true,
+    "next_formal_slot": "2026-11-29T20:00:00+08:00"
+  }
 }
