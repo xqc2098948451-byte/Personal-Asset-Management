@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 143,
-      "summary": "QQQM 官方季度序列按原报告窗口优先采集。发布前通过采集空闲检查，11 月 26 日 21:09 正式切换至修复版并取得第 18 代租约。三季度 41 个份额回读正常，11 月 29 日 20:00 的自动采集和入库待自然核验。本地 Batch 2 将活跃净值范围与定投日历解耦，校验红利同日冲突，区分旧日回包与最新净值推进，按活跃账户排序申购监控。黄金记录主机拦截后的未尝试份额，曲线可在 18:30 条件重试。回归测试使用独立迁移数据库，并覆盖黄金 QDII 共用采集范围。批量历史补录待备份原件按日期复核。",
+      "revision": 146,
+      "summary": "11 月 26 日 21:09 发布 QQQM 原报告链路修复，三季度 41 个份额已回读，自动入库及批量补录待原件核对。Batch 2 按活跃份额采集，处理红利冲突和黄金主机拦截，区分旧日回包与净值推进，曲线支持 18:30 条件重试。作业记录单调时钟耗时。11 月 27 日 06:00 起切换错峰槽，净值按最近业务日补缺，周日重任务串行。空闲账户五分钟刷新，输入变化按分钟检查。美股基金费率仅周六、周日 18:00，沿用既有守卫。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -49,7 +49,8 @@
         "backend/pam/jobs/formal_collection_scope.py",
         "backend/pam/market/universe_store.py",
         "backend/pam/market/formal_collection_window.py",
-        "backend/pam/jobs/management/commands/check_formal_release_idle.py"
+        "backend/pam/jobs/management/commands/check_formal_release_idle.py",
+        "backend/tests/jobs/test_staggered_schedule.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -186,8 +187,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 141,
-      "summary": "股票和黄金持仓显示现有净值及业务日期，当前页日期不同时显示范围。标普、纳指、红利及黄金基金池逐份额显示可用净值和业务日期，沿用原估值与数据口径。系统监控改善双主题对比度，强调证书到期、主机水位及业务缺项，采集任务补全状态筛选并校正指数来源标签。账号管理按未筛选列表计算各状态总数，开通及停用后同步更新。以上为本地前端实现。本地 Batch 2 后端区分回执缺失、损坏、读取及数据库错误，并读取曲线重试回执。",
+      "revision": 144,
+      "summary": "v1.2.0 候选版的监控标明美股基金周末 18:00 费率槽。持仓及基金池显示份额净值与业务日期。监控改进双主题、预警、筛选及指数标签，账号状态总数自动同步。后端标识回执缺失、损坏、读取及数据库错误，并读取曲线重试回执。慢请求和错误记录脱敏路由，首次手工确认和快照修正记录审计。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -217,7 +218,8 @@
         "docs/context/display-snapshots.yaml",
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
         "backend/pam/api/formal_collection_health.py",
-        "frontend/src/features/bonds/BondFilterRow.vue"
+        "frontend/src/features/bonds/BondFilterRow.vue",
+        "frontend/src/features/settings/CollectionTasks.vue"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -252,8 +254,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 135,
-      "summary": "正式发布操作说明增加采集空闲检查，在切换链接或重启前复核作业与运行单元。既有正式备用和恢复流程沿用。",
+      "revision": 137,
+      "summary": "发布前复核采集空闲。本地增加登录和账号审计，正式巡检仅输出异常。日备份模板改为北京时间 06:05，待现场核验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -277,7 +279,8 @@
         "backend/pam/backup/trial_v2.py",
         "backend/tests/backup/",
         "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
-        "ops/server/formal/pam-formal-collection.slice"
+        "ops/server/formal/pam-formal-collection.slice",
+        "ops/server/pam-trial-backup-check.timer.in"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -298,8 +301,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 81,
-      "summary": "金融索引记录 QQQM 原窗口优先采集与原件入库后的比较更新条件，分别保留人工补录、定时中断和自动修复的回执。",
+      "revision": 83,
+      "summary": "金融索引保留 QQQM 补录、中断和修复回执。增加正式巡检测试，发布账本测试使用临时锁。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -317,7 +320,8 @@
         ".github/workflows/backend-contracts.yml",
         ".github/workflows/frontend-contracts.yml",
         ".github/workflows/source05-transport-admission.yml",
-        "docs/superpowers/plans/2026-11-26-formal-market-collection.md"
+        "docs/superpowers/plans/2026-11-26-formal-market-collection.md",
+        "ops/tests/test_release_baselines.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -335,7 +339,7 @@
     }
   ],
   "collection_refs": {
-    "summary": "资料按周，交易费率按月，申购公告每日五槽，净值按活跃份额。历史轮次保留。",
+    "summary": "资料按周，费率按月，美股基金费率周末 18:00。工作日公告三槽，净值按活跃份额补缺。历史轮次保留。",
     "refs": [
       "docs/CURRENT_VERSION.md",
       "backend/pam/market/calendar_scope.py",
@@ -346,6 +350,22 @@
     ]
   },
   "decisions": [
+    {
+      "id": "staggered-collection-cutover",
+      "summary": "11 月 27 日 06:00 起切换错峰排期。美股基金费率周末 18:00，沿用既有守卫。",
+      "refs": [
+        "docs/CURRENT_VERSION.md",
+        "backend/tests/jobs/test_staggered_schedule.py"
+      ]
+    },
+    {
+      "id": "redacted-runtime-logging",
+      "summary": "请求默认慢阈值 500 ms，审计使用伪名标识，巡检仅输出异常。",
+      "refs": [
+        "backend/tests/unit/test_logging_granularity.py",
+        "ops/tests/test_formal_runtime_observer.py"
+      ]
+    },
     {
       "id": "owner-software-versioning-20261126",
       "summary": "软件发布统一采用 SemVer，仓库 VERSION 为版本来源，正式 Git Tag 与之对应。配置、公共数据、策略历史及内部标识沿用各自的版本或审计规则。",
@@ -487,7 +507,7 @@
     {
       "id": "formal-runtime-unit-rollout",
       "status": "PENDING",
-      "summary": "仓库声明式模板待现场核对运行时、发布路径、角色和计时器后按授权切换。",
+      "summary": "仓库声明式模板待现场核对运行时、发布路径、角色和计时器后按授权切换。待现场核验错峰轮次、周末晚间费率、日备份时间及巡检日志。",
       "refs": [
         "ops/server/formal/README.md",
         "docs/evidence/formal-reference-collection-20261125.json"
@@ -540,11 +560,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "600bbbe434ce8f7cf8f79101ef3cb89867ab28d97ec611d6a5b85f23fcd83316",
-      "frontend": "8c45d752d1720cf93bcab1bb280d6f9e34982bbc12a752e5d4b51b7ee603fcd3",
-      "tooling": "ea721e36bcb894a26154b10abff9807675f0cdbd702e7a6e1169803006106d35",
+      "backend": "2025e7a7e52b695ed8475ecd547b58f23911470965dcab3da7d880b874fa7867",
+      "frontend": "44e3c2032333c3e5f513624326abe04037f2a764ff77ac2b6aa9286118fec34d",
+      "tooling": "2ee6c82ecd1e3e01b6de34accfb6dda0fb30cf5230a6d69247a3fddbf502f386",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "1dcd40a326c515acb3d1da81b423becea8fcb7c44f8bb3e01fbe0a517b1c9bab"
+      "references": "38d0e2c5eb29221e8ac99cde1829a30f6d14f638f6a4b0f5ca60e7cdeaa8fb94"
     }
   }
 }

@@ -67,6 +67,8 @@ def test_fund_worker_honors_first_fifteen_minute_claim_limit(
     from pam.jobs import collection_context, weekly_fund_policy as weekly
 
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    # The database-bound evening fixture exercises the legacy claim window.
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     monkeypatch.setattr(forward[1], 'domestic_state', lambda _: domestic_state)
     _, clock = active
     at = clock[0].replace(day=day, hour=hour)
@@ -126,7 +128,7 @@ def test_dividend_forward_window_accepts_16_minutes(env, setup_collector, forwar
     assert result['attempted'] == 0
 
 
-@pytest.mark.parametrize('scheduled_slot', [SLOT, SLOT.replace(day=29, hour=11)])
+@pytest.mark.parametrize('scheduled_slot', [SLOT, SLOT.replace(day=29, hour=7)])
 def test_dividend_monthly_fee_publishes_under_scheduler_wire_fence(
         env, setup_collector, forward, monkeypatch, scheduled_slot):
     from pam.core.transactions import require_short_write_transaction, run_short_write
@@ -326,6 +328,7 @@ def test_existing_weekend_backoff_does_not_consume_dividend_fee_opportunity(
 
     collector, row, _ = setup_collector
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     at = SLOT.replace(day=29)
     reader = Reader({'009051': [row]})
     reader.fetched_at = at + timedelta(seconds=30)

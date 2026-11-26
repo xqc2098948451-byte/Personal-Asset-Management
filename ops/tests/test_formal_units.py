@@ -76,6 +76,11 @@ class FormalUnitsTest(unittest.TestCase):
                 self.assertEqual(timer['Install']['WantedBy'], 'timers.target')
                 self.assertEqual(formal_unit(role)['Service']['Type'], 'oneshot')
 
+    def test_daily_backup_timer_starts_at_0605_beijing(self):
+        timer = read_unit(SERVER / 'pam-trial-backup-check.timer.in')['Timer']
+        self.assertEqual(timer['OnCalendar'], '*-*-* 06:05:00 Asia/Shanghai')
+        self.assertEqual(timer['Unit'], 'pam-trial-backup-check.service')
+
     def test_https_orders_after_web_without_coupling_their_lifecycle(self):
         https = formal_unit('https')['Unit']
         self.assertIn('pam-formal-web.service', https['After'].split())

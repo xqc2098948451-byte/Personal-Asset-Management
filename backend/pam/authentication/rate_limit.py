@@ -4,7 +4,7 @@ from datetime import timedelta
 import math
 
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import authenticate
 from django.db import transaction
 from django.db.models import Q
 from django.utils.crypto import salted_hmac
@@ -40,8 +40,9 @@ def authenticate_attempt(request, username, password, current):
         expired_ip_buckets(current).delete()
         dimensions = [("ip", source_key, settings.PAM_LOGIN_IP_LIMIT)]
         if formal:
-            identity = get_user_model().objects.filter(username=username, managedaccount__isnull=False
-                                                       ).values_list('pk', flat=True).first()
+            from pam.managed_accounts.models import ManagedAccount
+
+            identity = ManagedAccount.objects.filter(user__username=username).values_list('user_id', flat=True).first()
             if identity is not None:
                 identifier = salted_hmac('pam.authentication.account', str(identity), algorithm='sha256').hexdigest()
                 dimensions.insert(0, ('account', identifier, settings.PAM_LOGIN_ACCOUNT_LIMIT))
@@ -55,7 +56,7 @@ def authenticate_attempt(request, username, password, current):
             )
             if bucket.cooldown_until is not None and bucket.cooldown_until > current:
                 # Account is checked first: blocked traffic cannot grow the IP table.
-                return None, math.ceil((bucket.cooldown_until - current).total_seconds())
+                return None, None, math.ceil((bucket.cooldown_until - current).total_seconds())
             elif (bucket.cooldown_until is not None
                   or (current - bucket.last_attempt_at).total_seconds() >= settings.PAM_LOGIN_FAILURE_WINDOW_SECONDS):
                 bucket.failures = 0
@@ -65,8 +66,15 @@ def authenticate_attempt(request, username, password, current):
 
         # Keep Argon2 inside the writer boundary so concurrent attempts cannot pass a stale threshold.
         user = authenticate(request=request, username=username, password=password)
-        accepted = user is not None and (managed.role_for(user) in (managed.ACCOUNT_ADMIN, managed.INVESTOR)
-                                         if formal else is_owner(user))
+        role = None
+        if user is not None:
+            if formal:
+                managed_role = managed.role_for(user)
+                if managed_role in (managed.ACCOUNT_ADMIN, managed.INVESTOR):
+                    role = managed_role
+            elif is_owner(user):
+                role = "OWNER"
+        accepted = role is not None
         for bucket, limit in buckets:
             bucket.last_attempt_at = current
             if accepted:
@@ -77,4 +85,4 @@ def authenticate_attempt(request, username, password, current):
                 if bucket.failures >= limit:
                     bucket.cooldown_until = current + timedelta(seconds=settings.PAM_LOGIN_COOLDOWN_SECONDS)
             bucket.save(update_fields=["failures", "last_attempt_at", "cooldown_until"])
-        return user if accepted else None, 0
+        return (user, role, 0) if accepted else (None, None, 0)

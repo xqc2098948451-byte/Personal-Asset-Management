@@ -129,8 +129,17 @@ class _Run:
         if not callable(guard) or not callable(write_guard):
             raise ValueError('GOLD_COLLECTOR_GUARD')
         from .gold_initial import current
+        from pam.jobs.collection_schedule import deadline, staggered_lane_slot
+
         self.initial=current()
-        self.parents = self.initial.activity.parents if self.initial else gold_scope.slot_parents(slot)
+        schedule_lane = 'gold-' + {'fee': 'fees', 'report': 'returns'}.get(lane, lane)
+        staggered = self.initial is None and staggered_lane_slot(schedule_lane, slot)
+        if self.initial:
+            self.parents = self.initial.activity.parents
+        elif staggered:
+            self.parents = gold_scope.slot_parents(slot, lane=schedule_lane)
+        else:
+            self.parents = gold_scope.slot_parents(slot)
         self.lane, self.slot, self.store = lane, slot, store
         self.guard, self.write_guard = guard, write_guard
         self.reader = transport or EIDHTTP(scheme='http')
@@ -142,6 +151,8 @@ class _Run:
         if self.initial:
             if slot!=self.initial.activity.start:raise ValueError('GOLD_INITIAL_SLOT')
             self.until=self.initial.activity.deadline
+        elif staggered:
+            self.until = deadline(schedule_lane, slot, slot + timedelta(days=1))
         self.totals = dict(attempted=0, accepted=0, published=0, failed=0, cached=0, unchanged=0, identity_pending=0)
         self.check()
 
@@ -514,7 +525,7 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
         from pam.jobs.collection_context import current
         if current() is not None and not run.initial and not changed:
             from .fee_monthly_policy import regular_fee_slot
-            if not regular_fee_slot(slot):continue
+            if not regular_fee_slot(slot, 'gold-fees'):continue
         if weekly.weekend_active_at(slot) and not run.initial:
             try:
                 assert_eid_host_available(utc_now())
@@ -598,15 +609,37 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
 
 
 def run_returns(*, slot, store, guard, write_guard, transport=None):
+    from pam.jobs.report_collection_schedule import report_check_due, report_gap_slot
+    from pam.jobs.weekly_fund_policy import staggered_active_at
     from .fund_return_collection import target_periods
+    from .fund_return_contracts import period_bounds
     from .fund_return_parsers import extract_report_pdf
+    from .gold_data_models import GoldFundDataRevision
     from .gold_returns import parse_report, parse_report_catalogue
     from .gold_store import identity_from_report, verified_summary_for_report
     from .fund_return_models import FundReturnResult
     run = _Run('report', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     periods = target_periods(slot)
+    from .formal_collection_window import is_supplemental_slot
+    if staggered_active_at(slot) and not run.initial and not is_supplemental_slot('gold-returns', slot):
+        periods = tuple(period for period in periods if report_check_due(
+            slot, report_kind=period_bounds(period)['kind'], period_complete=False, lane='gold-returns'))
+    latest = {}
+    if report_gap_slot(slot) and not run.initial:
+        for key, payload in GoldFundDataRevision.objects.filter(
+                kind='RETURN', payload__period__in=periods, observed_at__lte=slot
+        ).order_by('-observed_at', '-id').values_list('key', 'payload'):
+            latest.setdefault(key, payload)
+    shares = catalog()['shares']
     summary_texts = {}
     for parent in run.ordered():
+        expected = {code for code, row in shares.items() if row['parent_code'] == parent}
+        due_periods = tuple(period for period in periods if not all(
+            latest.get(code + ':' + period, {}).get('status') == 'AVAILABLE'
+            or latest.get(code + ':' + period, {}).get('reason') == 'REPORT_PERIOD_NOT_COVERED'
+            for code in expected))
+        if not due_periods:
+            continue
         item = run.get(GoldEIDRequest('report', parent))
         if item:
             attempt, evidence, cached = item
@@ -618,7 +651,7 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
             except ERRORS:
                 run.finish(attempt, evidence, 'FAILED', 'REPORT_CATALOG_INVALID')
                 reports = []
-            for period in periods:
+            for period in due_periods:
                 versions = [r for r in reports if r['period'] == period]
                 if not versions:
                     # Only this successful, period-specific absence may say not disclosed.
@@ -647,8 +680,6 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
                 parsing, report, cached = item
                 try:
                     if cached:
-                        from .gold_data_models import GoldFundDataRevision
-                        expected = {c for c, s in catalog()['shares'].items() if s['parent_code'] == parent}
                         saved = list(GoldFundDataRevision.objects.filter(kind='RETURN', evidence=report,
                             payload__period=period, payload__publication_date=selected['publication_date']).select_related('evidence__body'))
                         if {r.payload['share_code'] for r in saved} == expected:

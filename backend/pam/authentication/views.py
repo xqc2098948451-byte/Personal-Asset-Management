@@ -56,7 +56,7 @@ def login(request):
     from pam.authentication.rate_limit import authenticate_attempt
 
     try:
-        user, retry_after = authenticate_attempt(
+        user, role, retry_after = authenticate_attempt(
             request, credentials["username"], credentials["password"], now(),
         )
         if retry_after:
@@ -74,6 +74,8 @@ def login(request):
         request.session.set_expiry(min(settings.PAM_SESSION_IDLE_SECONDS, settings.PAM_SESSION_ABSOLUTE_SECONDS))
     except OperationalError:
         return error(request, "AUTH_UNAVAILABLE", "Authentication temporarily unavailable.", 503)
+    request.pam_user_role = role
+    request.pam_subject_id = user.pk
     return JsonResponse({"authenticated": True})
 
 

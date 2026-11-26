@@ -35,6 +35,7 @@ def test_weekend_rolls_unattempted_and_failed_shares_into_later_slots(policy, mo
     from pam.jobs import weekly_fund_policy as weekly
 
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     first = policy.Progress(lane, slot(28), lambda: None)
     assert first.due('017641')
     assert first.claim(['017641', '019172'])
@@ -52,6 +53,7 @@ def test_weekend_regular_gold_fee_check_accepts_later_closed_day(policy, monkeyp
     from pam.jobs import weekly_fund_policy as weekly
 
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     assert policy.regular_fee_slot(slot(29, 13))
     assert not policy.regular_fee_slot(slot(29, 12))
     assert not policy.regular_fee_slot(slot(27, 13))

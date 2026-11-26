@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 
+from pam.core.security_audit import audit_event
 from pam.core.transactions import run_short_write
 
 INVESTOR = 'INVESTOR'
@@ -125,7 +126,9 @@ def open_account(actor, username):
         user = users.create_user(username=username, is_active=False)
         return _issue(ManagedAccount(user=user, state=ManagedAccount.PENDING), timezone.now(), actor, 'OPEN')
 
-    return run_short_write(write)
+    result = run_short_write(write)
+    audit_event('account_issued', actor_role=ACCOUNT_ADMIN, subject_id=result['account']['id'], status=201)
+    return result
 
 
 def change_pending_account(actor, identity, *, reissue):
@@ -139,8 +142,9 @@ def change_pending_account(actor, identity, *, reissue):
         if reissue:
             if account.state != ManagedAccount.PENDING:
                 raise AccountRejected('ACCOUNT_NOT_PENDING', 409)
-            return _issue(account, timezone.now(), actor, 'REISSUE')
-        if account.state != ManagedAccount.DISABLED:
+            return _issue(account, timezone.now(), actor, 'REISSUE'), 'account_reissued'
+        changed = account.state != ManagedAccount.DISABLED
+        if changed:
             account.state = ManagedAccount.DISABLED
             account.activation_digest = account.activation_expires_at = None
             account.user.is_active = False
@@ -148,9 +152,12 @@ def change_pending_account(actor, identity, *, reissue):
             account.user.save(update_fields=('is_active', 'password'))
             account.save(update_fields=('state', 'activation_digest', 'activation_expires_at'))
             _audit(account, 'DISABLE', actor)
-        return {'account': account_view(account)}
+        return {'account': account_view(account)}, 'account_disabled' if changed else None
 
-    return run_short_write(write)
+    result, event = run_short_write(write)
+    if event is not None:
+        audit_event(event, actor_role=ACCOUNT_ADMIN, subject_id=result['account']['id'], status=200)
+    return result
 
 
 @sensitive_variables('token', 'password', 'encoded')

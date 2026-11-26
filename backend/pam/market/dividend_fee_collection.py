@@ -35,6 +35,14 @@ from . import dividend_fee_scope, fee_monthly_policy as monthly
 MAX_PARENTS_PER_SLOT = 14
 MAX_REQUESTS_PER_SLOT = 32
 SHANGHAI = ZoneInfo('Asia/Shanghai')
+
+
+def _fee_slot_valid(slot):
+    from pam.jobs.collection_schedule import staggered_lane_slot
+
+    local = slot.astimezone(SHANGHAI)
+    return (staggered_lane_slot('dividend-fees', slot)
+            or local.hour in range(18, 23) and not any((local.minute, local.second, local.microsecond)))
 PREFIX = 'dividend-fee/'
 ERRORS = (ValueError, TypeError, KeyError, UnicodeError, ArithmeticError,
           ValidationError, httpx.HTTPError)
@@ -206,7 +214,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
     if tuple(parents) != tuple(sorted(scope['parents'])) or not callable(guard) or not callable(write_guard):
         raise ValueError('DIVIDEND_FEE_JOB_SCOPE')
     local = slot.astimezone(SHANGHAI)
-    if local.hour not in (18, 19, 20, 21, 22) or local.minute or local.second or local.microsecond:
+    if not _fee_slot_valid(slot):
         raise ValueError('DIVIDEND_FEE_SLOT')
     checked_on = local.date()
     reader = transport or EIDHTTP(scheme='http')
@@ -633,11 +641,9 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
     from .fund_return_models import FundReturnAttempt, FundReturnResult
 
     require_utc(slot)
-    local = slot.astimezone(SHANGHAI)
     if (tuple(parents) != tuple(sorted(catalog()['parents']))
             or not callable(guard) or not callable(write_guard)
-            or local.hour not in (18, 19, 20, 21, 22)
-            or local.minute or local.second or local.microsecond):
+            or not _fee_slot_valid(slot)):
         raise ValueError('DIVIDEND_FEE_JOB_SCOPE_OR_SLOT')
     if target_codes is not None:
         extension = dividend_fee_scope.catalog_extension()

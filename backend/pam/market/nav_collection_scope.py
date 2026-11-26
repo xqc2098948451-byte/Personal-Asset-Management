@@ -1,6 +1,6 @@
 """Scope scheduled NAV reads to the inputs used by valuation and DCA reconciliation."""
 from collections import defaultdict
-from datetime import timedelta
+from datetime import time, timedelta
 
 from django.db.models import Exists, OuterRef, Q
 
@@ -89,10 +89,77 @@ def scheduled_nav_codes(context, *, owner_ids, slot):
             return candidate
         saved = run_short_write(freeze,idempotent=True,max_attempts=3)
     from pam.jobs.collection_context import current
+    from pam.jobs.collection_schedule import nav_catchup_slot
+
     lane = current()[0]
     commit_batch(context,'scheduled-nav-demand',dict(unmapped=saved['unmapped'] if lane=='fund-nav' else 0,
         calendar_unknown=0,closed=0),BatchResult)
-    return set(saved['codes']) | set(saved['unknown']) | set(saved['closed'])
+    codes = set(saved['codes']) | set(saved['unknown']) | set(saved['closed'])
+    return catchup_nav_codes(lane, codes, slot) if nav_catchup_slot(slot) else codes
+
+
+def catchup_nav_codes(lane, codes, slot):
+    """Use admitted exact-share observations before requesting a catch-up."""
+    from pam.jobs.collection_schedule import SHANGHAI
+    from . import confirmed_funds, dividend_live_nav, fund_live_nav, gold_nav
+    from .gold_catalog import catalog as gold_catalog
+    from .models import MarketSource
+    from .observations import select_latest
+
+    local = slot.astimezone(SHANGHAI)
+    day = local.date()
+    latest_day = day - timedelta(days=local.time() == time(9, 5))
+    if lane == 'fund-nav':
+        catalog = confirmed_funds.catalog()['shares']
+        contracts = {contract.code: contract for contract in fund_live_nav.nav_targets()}
+        calendars = {}
+        for code in codes & contracts.keys():
+            if code == '000307':
+                calendars[code] = ('cn_sge',)
+            elif code in catalog:
+                market = 'us_nyse' if catalog[code]['target_index'] == 'SP500' else 'us_nasdaq'
+                calendars[code] = ('cn_sse', market)
+            else:
+                calendars[code] = ('cn_sse',)
+    elif lane == 'dividend-nav':
+        contracts = {code: dividend_live_nav.resolve_contract(code) for code in codes & set(dividend_live_nav.new_codes())}
+        calendars = dict.fromkeys(contracts, ('cn_sse',))
+    elif lane == 'gold-nav':
+        shares = gold_catalog()['shares']
+        contracts = {code: gold_nav.resolve_contract(code) for code in codes & shares.keys() - {'000307'}}
+        calendars = {code: ('cn_sse',) if shares[code]['group'] == 'gold_qdii' else ('cn_sge',)
+                     for code in contracts}
+    else:
+        raise ValueError('NAV_COLLECTION_LANE')
+
+    expected_dates = {}
+    pending = set()
+    for code, calendar_ids in calendars.items():
+        if calendar_ids not in expected_dates:
+            # At 23:30 the same-date US session has yet to finish.
+            through = min(latest_day, day - timedelta(days=1)) if len(calendar_ids) > 1 else latest_day
+            expected_dates[calendar_ids] = _latest_business_date(calendar_ids, through, slot)
+        expected = expected_dates[calendar_ids]
+        contract = contracts[code]
+        source = MarketSource.objects.filter(identifier=contract.spec.identifier,
+                                             version=contract.spec.version).first()
+        latest = select_latest(source.pk, contract.key, through_date=day) if source is not None and expected else None
+        if latest is None or latest.status != 'ACCEPTED' or latest.rows[0].as_of_date < expected:
+            pending.add(code)
+    return pending
+
+
+def _latest_business_date(calendar_ids, through, slot):
+    from .trading_calendars import evaluate_calendar, get_calendar
+
+    calendars = tuple(get_calendar(identifier, at=slot) for identifier in calendar_ids)
+    for offset in range(31):
+        day = through - timedelta(days=offset)
+        states = {evaluate_calendar(calendar, day).status for calendar in calendars}
+        if 'CLOSED' in states:
+            continue
+        return day if states == {'OPEN'} else None
+    return None
 
 
 def parse_selected_navs(parse, parent, body, today, wanted):

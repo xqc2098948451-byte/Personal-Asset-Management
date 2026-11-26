@@ -91,6 +91,8 @@ def weekend_schedule(monkeypatch):
     from pam.jobs import calendar_collection_policy, weekly_fund_policy as weekly
     from pam.market import gold_scope
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    # Exercise the original weekend candidate independently of the newer grid.
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     monkeypatch.setattr(calendar_collection_policy, 'active_at', lambda slot: True)
     monkeypatch.setattr(gold_scope, 'enabled', lambda: True)
     monkeypatch.setattr(gold_scope, 'active_at', lambda slot: True)

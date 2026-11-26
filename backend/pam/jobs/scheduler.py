@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass
 from datetime import timedelta
 import json
 import threading
+from time import monotonic
 import uuid
 
 from apscheduler.executors.pool import ThreadPoolExecutor
@@ -419,7 +420,6 @@ class SchedulerRuntime:
 
     def _heartbeat(self):
         from .health import log_event
-        from time import monotonic
         close_old_connections()
         last_success = monotonic()
         retrying_lock = False
@@ -482,6 +482,7 @@ class SchedulerRuntime:
         run = resume or pending.order_by("-scheduled_slot").first()
         if run is None:
             return
+        started = monotonic()
         try:
             context = self.storage.write(lambda: begin_run(job.id, run.scheduled_slot, self.token,
                 versions=run.version_bindings, check_schedule=True, startup=startup))
@@ -492,7 +493,8 @@ class SchedulerRuntime:
             # Persist recovery refusal and defer to the next tick;
             # one obsolete run must not terminate the entire startup process.
             self.storage.write(lambda: reconcile_pending(definition_id, self.token, startup=startup, run_id=run.id))
-            log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id), error_category=self.storage.classify(exc))
+            log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id),
+                error_category=self.storage.classify(exc), elapsed_ms=int((monotonic() - started) * 1000))
             return
         log_event(self.logger, "job_started", job_key=job.job_key, run_id=str(run.id), attempt=context.ref.attempt)
         try:
@@ -502,10 +504,11 @@ class SchedulerRuntime:
             self.storage.write(lambda: finish_run(context, succeeded=outcome.complete,
                 latest_source_as_of=outcome.latest_source_as_of, last_success_data_date=outcome.last_success_data_date))
             log_event(self.logger, "job_finished", job_key=job.job_key, run_id=str(run.id),
-                status="SUCCEEDED" if outcome.complete else "FAILED")
+                status="SUCCEEDED" if outcome.complete else "FAILED", elapsed_ms=int((monotonic() - started) * 1000))
         except Exception as exc:
             category = self.storage.classify(exc)
-            log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id), error_category=category)
+            log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id),
+                error_category=category, elapsed_ms=int((monotonic() - started) * 1000))
             try:
                 self.storage.write(lambda: finish_run(context, succeeded=False, error_category=category))
             except Exception as finish_error:

@@ -1,5 +1,6 @@
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -123,13 +124,20 @@ class ReleaseHistoryTest(unittest.TestCase):
             (candidate / 'plan.json').write_bytes(packed(plan))
             (candidate / 'payload.zip').write_bytes(body.getvalue())
             (candidate / 'staged.json').write_bytes(packed({'roles': {}, 'ui': target, 'plan_sha256': seal}))
+            git = ledger.rb.git
+
+            def isolated_git(*args, **kwargs):
+                if args == ('rev-parse', '--path-format=absolute', '--git-path', 'pam-release-ledger.lock'):
+                    return os.fsencode(root / 'pam-release-ledger.lock')
+                return git(*args, **kwargs)
+
             for reverse, live in ((False, final), (True, initial)):
                 receipt = {'https': 'alive', 'caddy_sha256': '9'*64, 'ui': live['ui'], 'roles': {}}
                 (candidate / ('rollback.json' if reverse else 'apply.json')).write_bytes(packed(receipt))
                 ledger.import_record(base, ledger.record_release(base, candidate, live, rollback=reverse))
                 expected = installed['source_commit'] if reverse else plan['source']
                 self.assertEqual(base.ui['source_commit'], expected)
-                with patch.object(ledger, 'HISTORY', root / 'history'):
+                with patch.object(ledger, 'HISTORY', root / 'history'), patch.object(ledger.rb, 'git', isolated_git):
                     first = ledger.append_record(candidate, live, rollback=reverse)
                     self.assertEqual(ledger.append_record(candidate, live, rollback=reverse), first)
                     wrong_host = {**live, 'caddy': {'sha256': '0' * 64}}

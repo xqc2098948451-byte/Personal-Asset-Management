@@ -21,11 +21,11 @@ const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金
 const cadences = {
   REFERENCE: ['交易时段 · 每 30 分钟', '按各市场交易时段'],
   HOURLY: ['交易日 · 每小时', '农行柜台 09:30–17:30'],
-  DAILY: ['每日检查', '基金净值与申购公告 18:00–22:00，曲线 18:00'],
-  WEEKLY: ['每周 · 基金资料', '按资料采集窗口检查，缺项在后续窗口补查'],
-  MONTHLY: ['每月 · 费率复核', '按费率采集窗口核验版本和缺项'],
-  REPORT: ['每周及集中披露期间 · 收益报告', '季度和年度各独立核验'],
-  CALENDAR: ['按来源周期 · 交易日历', '每小时 :15 检查到期来源'],
+  DAILY: ['每日检查', '工作日晚间净值安排为黄金 18:00、22:00，红利 19:00、20:00、21:00，美股基金 19:15、20:15、21:15、22:15。工作日 09:05、23:30 补缺，周末 19:00、21:00 补缺。工作日公告 18:20、20:20、22:20，曲线开市日 18:00、18:30 条件重试'],
+  WEEKLY: ['每周 · 基金资料', '周六 09:00 美股基金、11:00 红利基金、15:00 黄金基金'],
+  MONTHLY: ['每月 · 费率复核', '美股基金周六、周日 18:00。红利基金周六 14:00，黄金基金周六 16:00，两类均在周日 15:00 补缺'],
+  REPORT: ['每周及集中披露期间 · 收益报告', '周日 09:00 美股基金、10:00 黄金、11:00 和 14:00 红利，16:00 补缺。集中披露工作日 10:10 美股基金、14:10 黄金、16:10 红利'],
+  CALENDAR: ['按来源周期 · 交易日历', '每天 08:15、13:15、20:15 检查到期来源'],
   INTRADAY: ['日内多次', '按各任务计划窗口'],
   UNKNOWN: ['频率待核验', ''],
 } as const
@@ -165,7 +165,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
       <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col /></colgroup>
       <thead><tr><th scope="col">任务 / 来源</th><th scope="col">计划轮次</th><th scope="col">{{ historical ? '上次状态' : '状态' }}</th><th scope="col">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col">数据日期</th><th scope="col">操作</th></tr></thead>
       <tbody v-for="section in sections" :key="section.key">
-        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !formal">{{ section.rule }}</span></th></tr>
+        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical">{{ section.rule }}</span></th></tr>
         <tr v-for="lane in section.rows" :key="lane.lane" :data-status="laneStatus(lane)">
           <th scope="row"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small></th>
           <td class="number">{{ slot(lane) }}</td>
@@ -181,7 +181,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
-        <p class="schedule">{{ formal ? cadences[cadence(selected)][0] : cadences[cadence(selected)].join(' · ') }}</p>
+        <p class="schedule">{{ historical ? cadences[cadence(selected)][0] : cadences[cadence(selected)].filter(Boolean).join(' · ') }}</p>
         <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
         <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
           <div v-if="selected.source_checks" class="check-heading">

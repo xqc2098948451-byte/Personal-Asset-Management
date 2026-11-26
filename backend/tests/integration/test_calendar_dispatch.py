@@ -54,6 +54,7 @@ def activate_weekend(monkeypatch):
     from pam.jobs import collection_schedule, collection_worker, weekly_fund_policy as weekly
 
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     monkeypatch.setattr(collection_worker, 'next_slot', collection_schedule.next_slot)
 
 
@@ -85,6 +86,7 @@ def test_replaced_due_cursor_moves_to_next_window_without_new_failed_run(strateg
     activate_weekend(monkeypatch)
     sunday_20 = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
     job = JobDefinition.objects.get(job_key='fund-product-summary-refresh')
+    runtime.handlers[job.job_key] = lambda _: None
     job.next_slot = sunday_20
     job.save(update_fields=('next_slot',))
     try:
@@ -103,6 +105,7 @@ def test_restart_can_pick_up_open_weekend_window_with_no_cursor(strategy_disk, m
     activate_weekend(monkeypatch)
     saturday_19 = datetime(2026, 11, 28, 11, tzinfo=timezone.utc)
     job = JobDefinition.objects.get(job_key='fund-universe-refresh')
+    runtime.handlers[job.job_key] = lambda _: None
     job.next_slot = None
     job.save(update_fields=('next_slot',))
     try:

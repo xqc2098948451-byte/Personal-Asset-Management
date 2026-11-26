@@ -65,6 +65,7 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
 
 
 def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=None, selected_codes=None, work="legacy"):
+    from pam.jobs.weekly_fund_policy import staggered_active_at
     from .dividend_live_scope import slot_parents
     from .adapters.fund_nav import FundNAVAdapter
     from .fund_return_models import FundReturnAttempt, FundReturnResult
@@ -97,7 +98,8 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
     if work not in ('legacy','nav','metadata') or work == 'nav' and selected_codes is None:
         raise ValueError('DIVIDEND_COLLECTION_WORK')
     prefix = 'dividend-metadata/' if work == 'metadata' else 'dividend-nav/'
-    parents = slot_parents(slot)
+    parents = (slot_parents(slot, lane='dividend-metadata')
+               if work == 'metadata' and staggered_active_at(slot) else slot_parents(slot))
     # Fair progress after a partial previous window; never discard spent attempts.
     last = {}
     for attempt in FundReturnAttempt.objects.filter(request_key__startswith=prefix).order_by('slot_at'):

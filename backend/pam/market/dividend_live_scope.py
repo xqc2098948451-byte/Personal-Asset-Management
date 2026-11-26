@@ -82,12 +82,15 @@ def require_setting(database):
         raise ValueError('DIVIDEND_NAV_SETTING_MISMATCH')
 
 
-def slot_parents(slot):
+def slot_parents(slot, *, lane='dividend-nav'):
     from zoneinfo import ZoneInfo
+    from pam.jobs.collection_schedule import staggered_lane_slot
+
     if not isinstance(slot, datetime) or slot.tzinfo is None:
         raise ValueError('DIVIDEND_NAV_SLOT')
     local = slot.astimezone(ZoneInfo('Asia/Shanghai'))
-    if (local.hour not in (18, 19, 20, 21, 22) or local.minute or local.second or local.microsecond):
+    if (not staggered_lane_slot(lane, slot) and
+            (local.hour not in (18, 19, 20, 21, 22) or any((local.minute, local.second, local.microsecond)))):
         raise ValueError('DIVIDEND_NAV_SLOT')
     parents = sorted(catalog()['parents'])
     return tuple(parents)

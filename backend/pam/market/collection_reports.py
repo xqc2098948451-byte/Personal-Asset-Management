@@ -76,7 +76,8 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
         raise ValueError('SOURCE_BUDGET')
     local = now.astimezone(ZoneInfo('Asia/Shanghai'))
     from pam.jobs.collection_context import current
-    from pam.jobs.collection_schedule import eligible
+    from pam.jobs.collection_schedule import WEEKDAY_NAV_CATCHUP, WEEKDAY_NAV_TIMES, eligible
+    from pam.jobs.weekly_fund_policy import staggered_active_at
     worker=current()
     scheduled=worker is not None
     if scheduled:
@@ -88,7 +89,9 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
     # owns opportunities; receipt files never authorize a subsequent wire call.
     from pam.jobs.models import SystemSetting
     key = 'source-collection-budget:' + source_id
-    maximum = min(max_per_day,5 if scheduled else 1 if source_id == 'SOURCE06' else 12)
+    scheduled_max = (len(WEEKDAY_NAV_TIMES['fund-nav']) + len(WEEKDAY_NAV_CATCHUP)
+                     if scheduled and source_id == 'SOURCE01' and staggered_active_at(worker[1]) else 5)
+    maximum = min(max_per_day, scheduled_max if scheduled else 1 if source_id == 'SOURCE06' else 12)
     def claim():
         row = SystemSetting.objects.filter(pk=key).first()
         value = _budget_value(row.value if row else None)
@@ -121,10 +124,15 @@ def _budget_value(value):
     if value is None:
         return dict(schema_version=1, day=None, hours=[], run_ids=[], highest_utc=None,
                     last_claimed_at=None, backoff_until=None)
+    from pam.jobs.collection_schedule import SHANGHAI
+    from pam.jobs.weekly_fund_policy import STAGGERED_EFFECTIVE_FROM
+
+    first_staggered_day = STAGGERED_EFFECTIVE_FROM.astimezone(SHANGHAI).date().isoformat()
+    max_hour = 23 if isinstance(value, dict) and isinstance(value.get('day'), str) and value['day'] >= first_staggered_day else 22
     if (type(value) is not dict or set(value) != {'schema_version', 'day', 'hours', 'run_ids', 'highest_utc', 'last_claimed_at', 'backoff_until'}
         or type(value['schema_version']) is not int or value['schema_version'] != 1 or type(value['hours']) is not list or type(value['run_ids']) is not list
         or len(value['hours']) != len(value['run_ids']) or len(value['hours']) > 12
-        or any(type(hour) is not int or not 8 <= hour <= 22 for hour in value['hours'])
+        or any(type(hour) is not int or not 8 <= hour <= max_hour for hour in value['hours'])
         or len(set(value['hours'])) != len(value['hours']) or len(set(value['run_ids'])) != len(value['run_ids'])
         or any(type(run) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', run) for run in value['run_ids'])):
         raise ValueError('SOURCE_BUDGET_STATE')

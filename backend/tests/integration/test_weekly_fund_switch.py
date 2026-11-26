@@ -13,6 +13,7 @@ def test_reviewed_switch_is_forward_idempotent_and_stop_preserves_receipts(strat
     for attr in ('_value','_binding','_stop'):
         monkeypatch.setattr(weekly,attr,None)
     monkeypatch.setattr(weekly, 'WEEKEND_EFFECTIVE_FROM', weekly.TRIAL_END)
+    monkeypatch.setattr(weekly, 'STAGGERED_EFFECTIVE_FROM', weekly.TRIAL_END)
     for key in sorted(weekly.BOUND | {'valuation-risk-refresh'}):
         JobDefinition.objects.create(job_key=key,handler_key=key,start_at=at-timedelta(days=10),
             interval_seconds=3600,next_slot=at-timedelta(minutes=3))

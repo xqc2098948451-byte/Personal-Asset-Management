@@ -1,6 +1,5 @@
 """Daily exact-share collection with durable budget and immutable PDF caching."""
 from contextlib import nullcontext
-from datetime import timedelta
 from types import SimpleNamespace
 import re
 
@@ -33,6 +32,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
         raise ValueError('EID_SUMMARY_SCOPE')
     high=at
     from pam.jobs.collection_context import current
+    from pam.jobs.calendar_collection_policy import fund_fee_claim_deadline
     worker=current()
     slot=worker[1] if worker and worker[0]=='fund-fees' else None
     from . import fee_monthly_policy as monthly
@@ -83,7 +83,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     wire=client if client is not None else EIDHTTP(clock=utc_now,scheme='http')
     catalog_cache={}
     totals['status']='COMPLETED'
-    claim_until = slot + timedelta(minutes=15) if slot is not None else None
+    claim_until = fund_fee_claim_deadline(slot) if slot is not None else None
     for code in targets:
         check()
         changed=signals[code]['changed'] if progress else None

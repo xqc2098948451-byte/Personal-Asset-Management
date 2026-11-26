@@ -118,6 +118,11 @@ def effective_deadline(lane,slot,end=None):
     return min(slot+timedelta(seconds=window_seconds(lane,slot)),TRIAL_END,end or TRIAL_END)
 
 
+def fund_fee_claim_deadline(slot):
+    require_utc(slot)
+    return slot + timedelta(minutes=15)
+
+
 def domestic_state(day):
     if type(day)is not date:raise ValueError('COLLECTION_POLICY_LOCAL_DATE')
     from pam.market.trading_calendars import evaluate_calendar

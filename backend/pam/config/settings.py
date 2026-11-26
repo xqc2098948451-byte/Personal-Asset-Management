@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "pam.backup.apps.BackupConfig",
 ]
 MIDDLEWARE = [
+    "pam.core.request_logging.RequestLoggingMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "pam.authentication.middleware.SecurityHeadersMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -46,6 +47,28 @@ MIDDLEWARE = [
     "pam.authentication.middleware.OwnerSessionMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "message": {"format": "%(message)s"},
+        "waitress": {"()": "pam.core.request_logging.WaitressLogFormatter"},
+    },
+    "handlers": {
+        "json_stdout": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout", "formatter": "message"},
+        "transport_stderr": {"class": "logging.StreamHandler", "stream": "ext://sys.stderr", "formatter": "waitress"},
+        "discard": {"class": "logging.NullHandler"},
+    },
+    "loggers": {
+        "pam.http": {"handlers": ["json_stdout"], "level": "INFO", "propagate": False},
+        "pam.audit": {"handlers": ["json_stdout"], "level": "INFO", "propagate": False},
+        "waitress": {"handlers": ["transport_stderr"], "level": "WARNING", "propagate": False},
+        # Django's request/security records can include raw paths, headers and exception details.
+        "django.request": {"handlers": ["discard"], "propagate": False},
+        "django.security": {"handlers": ["discard"], "propagate": False},
+        "django.server": {"handlers": ["discard"], "propagate": False},
+    },
+}
 # Single auth/core database. Keep the WU-002 default filename; no implicit move/copy/migration.
 # PAM_DB_PATH is canonical; PAM_AUTH_DB_PATH is a legacy environment compatibility name.
 _canonical_db_path = os.environ.get("PAM_DB_PATH")
@@ -103,6 +126,7 @@ PAM_LOGIN_ACCOUNT_LIMIT = positive_security_value("PAM_LOGIN_ACCOUNT_LIMIT", 5)
 PAM_LOGIN_IP_LIMIT = positive_security_value("PAM_LOGIN_IP_LIMIT", 10)
 PAM_LOGIN_COOLDOWN_SECONDS = positive_security_value("PAM_LOGIN_COOLDOWN_SECONDS", 300)
 PAM_LOGIN_FAILURE_WINDOW_SECONDS = positive_security_value("PAM_LOGIN_FAILURE_WINDOW_SECONDS", 900)
+PAM_HTTP_SLOW_REQUEST_MS = positive_security_value("PAM_HTTP_SLOW_REQUEST_MS", 500)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 32768  # Bounded complete typed strategy + preview binding.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],

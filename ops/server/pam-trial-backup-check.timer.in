@@ -2,7 +2,7 @@
 Description=PAM daily split LOCAL_ONLY backup
 
 [Timer]
-OnCalendar=*-*-* 03:10:00 Asia/Shanghai
+OnCalendar=*-*-* 06:05:00 Asia/Shanghai
 Persistent=yes
 Unit=pam-trial-backup-check.service
 

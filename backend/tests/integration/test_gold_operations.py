@@ -164,6 +164,7 @@ def test_gold_fee_worker_retries_on_sunday_after_saturday_source_failure(env, mo
 
     setup_collection(monkeypatch, '160719')
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     monkeypatch.setattr(calendar_collection_policy, 'domestic_state', lambda _: 'CLOSED')
     class Reader:
         def get(self, request, *, guard):

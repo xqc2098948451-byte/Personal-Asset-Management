@@ -121,10 +121,13 @@ def require_setting(database):
         raise ValueError('GOLD_SETTING_MISMATCH')
 
 
-def slot_parents(slot):
+def slot_parents(slot, *, lane='gold-nav'):
+    from pam.jobs.collection_schedule import staggered_lane_slot
+
     if not isinstance(slot, datetime) or slot.tzinfo is None:
         raise ValueError('GOLD_SLOT')
     local = slot.astimezone(ZoneInfo('Asia/Shanghai'))
-    if local.hour not in (18, 19, 20, 21, 22) or any((local.minute, local.second, local.microsecond)):
+    if (not staggered_lane_slot(lane, slot) and
+            (local.hour not in (18, 19, 20, 21, 22) or any((local.minute, local.second, local.microsecond)))):
         raise ValueError('GOLD_SLOT')
     return tuple(sorted(catalog()['parents']))

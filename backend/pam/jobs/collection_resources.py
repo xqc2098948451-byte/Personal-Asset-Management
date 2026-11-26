@@ -25,7 +25,10 @@ def ordered_due(pending):
             elif lane.endswith('-returns'):
                 priority = 1
         limit = slot + timedelta(days=1) if formal_policy_active() else policy.TRIAL_END
-        return deadline(lane, slot, limit), priority
+        until = deadline(lane, slot, limit)
+        if lane == 'fund-fees' and weekly.staggered_active_at(slot):
+            until = min(until, policy.fund_fee_claim_deadline(slot))
+        return until, priority
 
     ordered=sorted((pending[index]for index in positions),
         key=order)
@@ -47,6 +50,10 @@ def limits(lane,slot):
 
 def can_start(lane,slot,running):
     from . import weekly_fund_policy as weekly
+    from .collection_schedule import uses_gap_window
+
+    if uses_gap_window(lane, slot) and any(other in HEAVY for other in running):
+        return False
     if weekly.active_at(slot) and lane in ('dividend-nav','dividend-metadata','gold-nav','gold-metadata'):
         family = lane.split('-')[0]
         if any(running.get(family+'-'+kind)==slot for kind in ('nav','metadata')):

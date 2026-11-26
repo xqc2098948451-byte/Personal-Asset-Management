@@ -1,7 +1,9 @@
 """Bounded, fenced account valuation and display work in formal mode."""
+from datetime import timedelta
 from hashlib import sha256
 import json
 
+from django.db import connections
 from django.utils import timezone
 
 from pam.authentication import managed_accounts
@@ -12,16 +14,19 @@ from .cash_simulation import process_due_simulations
 from .formal_inputs import MAX_ACCOUNTS, investors, managed_input_config
 from .health import JobFailure, StorageHealth
 from .lease import FenceLost, assert_fence
-from .models import JobBatch, JobDefinition, SystemSetting
+from .models import JobBatch, JobDefinition, JobRun, SystemSetting
 from .scheduler import (BatchResult, JobOutcome, RunUnavailable, SchedulerRuntime, VersionChanged,
                         _check_context, commit_batch)
 from .valuation_refresh import ValuationRefreshJob
+from .weekly_fund_policy import STAGGERED_EFFECTIVE_FROM
 
 JOB_KEY = 'formal-account-refresh'
 CURSOR_KEY = 'formal-account-cursor-v1'
 SCOPE_KEY = 'account-scope'
 DEFAULT_ACCOUNT_LIMIT = 4
 RESULT_KEY = 'formal-account-refresh-result:'
+VALUATION_KEY = 'formal-account-valuation:'
+IDLE_REFRESH_INTERVAL = timedelta(minutes=5)
 DEFINITION = dict(handler_key=JOB_KEY, enabled=True, config_version=1, config={}, version_bindings={},
                   interval_seconds=60, missed_policy='LATEST', misfire_grace_seconds=120, max_attempts=3)
 
@@ -51,6 +56,40 @@ def _fingerprint(config):
     # The time of an otherwise unchanged same-day attempt is not new evidence.
     values = {key: value for key, value in config.items() if key != 'valuation_at'}
     return sha256(json.dumps(values, default=str, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def _refresh_due(definition_id, at):
+    """Check for work before reconciling an interval slot or writing a receipt."""
+    from pam.calculation.models import CurrentAssessment
+
+    if at < STAGGERED_EFFECTIVE_FROM:
+        return True
+    runs = JobRun.objects.filter(definition_id=definition_id, scheduled_slot__lte=at)
+    if runs.filter(status__in=('QUEUED', 'FAILED'), attempt__lt=DEFINITION['max_attempts'],
+                   config_version=DEFINITION['config_version']).exclude(error_category='VERSION_CHANGED').exists():
+        return True
+    previous_slot = runs.filter(status='SUCCEEDED').order_by('-scheduled_slot').values_list(
+        'scheduled_slot', flat=True).first()
+    if previous_slot is None or at >= previous_slot + IDLE_REFRESH_INTERVAL:
+        return True
+    owners = list(investors().values_list('pk', flat=True))
+    assessments = dict(CurrentAssessment.objects.filter(owner_id__in=owners).values_list('owner_id', 'assessment_id'))
+    fingerprints = dict(SystemSetting.objects.filter(pk__in=[f'{VALUATION_KEY}{owner}' for owner in owners])
+                        .values_list('pk', 'value'))
+    for owner in owners:
+        assessment = assessments.get(owner)
+        previous = fingerprints.get(f'{VALUATION_KEY}{owner}')
+        if assessment is None or not previous or previous.get('assessment_id') != str(assessment):
+            return True
+        try:
+            current = _fingerprint(managed_input_config(owner, at=at))
+        except Exception:
+            # The fenced handler records typed per-account failures and keeps
+            # processing the other accounts in the batch.
+            return True
+        if previous.get('inputs') != current:
+            return True
+    return False
 
 
 class ManagedAccountRefresh:
@@ -107,7 +146,7 @@ class ManagedAccountRefresh:
         owner = self._checked(lambda: _require_investor(owner_id), None, errors, 'account')
         cash = {'status': 'SKIPPED', 'recorded': 0, 'skipped': []}
         valuation, latest, snapshots = 'SKIPPED', None, {}
-        key = f'formal-account-valuation:{owner_id}'
+        key = f'{VALUATION_KEY}{owner_id}'
         if owner is not None:
             guard = lambda: _require_investor(owner_id)
             cash = self._checked(lambda: process_due_simulations(owner, context, at=timezone.now(),
@@ -213,6 +252,19 @@ class FormalSchedulerRuntime(SchedulerRuntime):
                     job.save(update_fields=['enabled', 'config_version'])
 
         self.storage.write(lambda: run_short_write(prepare, idempotent=True, max_attempts=3))
+
+    def _tick(self, definition_id):
+        from .health import log_event
+
+        try:
+            due = _refresh_due(definition_id, timezone.now())
+        except Exception as exc:
+            log_event(self.logger, 'scheduler_write_failed', error_category=self.storage.classify(exc))
+            return
+        finally:
+            connections.close_all()
+        if due:
+            super()._tick(definition_id)
 
     def close(self):
         self._stop.set()

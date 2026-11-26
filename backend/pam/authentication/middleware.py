@@ -2,7 +2,6 @@
 
 import math
 from time import time
-from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth import logout
@@ -54,7 +53,6 @@ class SecurityHeadersMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        request.request_id = uuid4().hex
         try:
             request.get_host()
         except DisallowedHost:
@@ -110,6 +108,8 @@ class OwnerSessionMiddleware(MiddlewareMixin):
                     if not public_path:
                         return error(request, "SESSION_EXPIRED", "Session expired.", 403)
                     return None
+                request.pam_user_role = role if formal else "OWNER"
+                request.pam_subject_id = request.user.pk
                 if formal and request.path_info.startswith('/api/v1/'):
                     expected_account = request.headers.get('X-PAM-Account-ID')
                     mutation = request.method not in ('GET', 'HEAD', 'OPTIONS')

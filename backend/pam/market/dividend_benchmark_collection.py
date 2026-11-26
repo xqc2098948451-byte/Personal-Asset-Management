@@ -85,9 +85,12 @@ class BenchmarkHTTP:
 
 
 def _slot(slot):
+    from pam.jobs.collection_schedule import staggered_lane_slot
+
     require_utc(slot)
     local = slot.astimezone(SHANGHAI)
-    if local.hour not in range(18, 23) or (local.minute, local.second, local.microsecond) != (0, 0, 0):
+    if (not staggered_lane_slot('dividend-returns', slot)
+            and (local.hour not in range(18, 23) or any((local.minute, local.second, local.microsecond)))):
         raise ValueError('DIVIDEND_BENCHMARK_SLOT')
 
 

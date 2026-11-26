@@ -87,6 +87,7 @@ def test_weekend_fund_windows_do_not_need_a_trading_day_confirmation(monkeypatch
     from pam.jobs import weekly_fund_policy as weekly
 
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(weekly, 'staggered_active_at', lambda slot: False)
     calendar_unknown = lambda *_: SimpleNamespace(status='UNKNOWN')
     monkeypatch.setattr(health, 'evaluate_calendar', calendar_unknown)
     monkeypatch.setattr(health.schedule, 'evaluate_calendar', calendar_unknown)

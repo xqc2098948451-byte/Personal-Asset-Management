@@ -9,6 +9,7 @@ from django.core.exceptions import ObjectDoesNotExist, RequestDataTooBig, Valida
 from django.utils.crypto import salted_hmac
 
 from pam.calculation.context import digest
+from pam.core.security_audit import audit_event
 from pam.core.idempotency import (REQUEST_SCHEMA, MutationResult, IntegrityFailure,
     canonical_request_hash, execute_idempotent_mutation, validate_idempotency_key)
 from pam.core.models import API_SHA256
@@ -280,6 +281,9 @@ def _commit(request, identity, kind):
     result, replayed = execute_idempotent_mutation(owner=request.user, mutation_kind='HISTORY_' + kind + '_AMENDMENT',
         idempotency_key=key, request_hash=request_hash, first_execution_callback=first_execution,
         typed_result_resolver=resolve)
+    if kind == 'SNAPSHOT' and not replayed:
+        audit_event('history_correction_committed', actor_role=getattr(request, 'pam_user_role', None),
+                    subject_id=request.user.pk, status=201)
     return response(request, amendment_dto(result, kind), status=200 if replayed else 201, replayed=replayed)
 
 

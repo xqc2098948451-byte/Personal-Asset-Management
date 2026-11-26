@@ -1,6 +1,6 @@
 """Forward-only schedule and scope for the reviewed worktree candidate."""
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 from hashlib import sha256
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
@@ -19,6 +19,7 @@ _binding = None
 _stop = None
 STOP_KEY = 'fund-collection-weekly-stop-v1'
 WEEKEND_EFFECTIVE_FROM = datetime(2026, 11, 27, 16, tzinfo=timezone.utc)
+STAGGERED_EFFECTIVE_FROM = datetime(2026, 11, 26, 22, tzinfo=timezone.utc)
 WEEKEND_MATERIAL_HOURS = {
     'fund-metadata': (19, 19),
     'dividend-metadata': (20, 21),
@@ -26,6 +27,12 @@ WEEKEND_MATERIAL_HOURS = {
 }
 FEE_LANES = frozenset(('fund-fees', 'dividend-fees', 'gold-fees'))
 WEEKEND_CHANGED_LANES = frozenset(WEEKEND_MATERIAL_HOURS) | FEE_LANES | {'dividend-returns'}
+SATURDAY_MATERIAL_HOURS = {'fund-metadata': 9, 'dividend-metadata': 11, 'gold-metadata': 15}
+STAGGERED_WEEKEND_FEE_HOURS = {
+    'fund-fees': (18, 18),
+    'dividend-fees': (14, 15),
+    'gold-fees': (16, 15),
+}
 
 
 def expected_manifest(start):
@@ -53,6 +60,24 @@ def weekend_active_at(slot):
     return WEEKEND_EFFECTIVE_FROM <= slot and (slot < TRIAL_END or formal_policy_active()) and active_at(slot)
 
 
+def staggered_active_at(slot):
+    from .formal_collection_scope import formal_policy_active
+    return (slot >= STAGGERED_EFFECTIVE_FROM and (slot < TRIAL_END or formal_policy_active())
+            and active_at(slot))
+
+
+def staggered_fee_times(lane, day):
+    if day.weekday() < 5 or lane not in STAGGERED_WEEKEND_FEE_HOURS:
+        return ()
+    return (time(STAGGERED_WEEKEND_FEE_HOURS[lane][day.weekday() - 5]),)
+
+
+def staggered_fee_slot(lane, slot):
+    """Recognize the forward fee grid independently of live configuration for archives."""
+    local = slot.astimezone(SHANGHAI)
+    return slot >= STAGGERED_EFFECTIVE_FROM and local.time() in staggered_fee_times(lane, local.date())
+
+
 def weekend_fee_hours(day):
     if day.weekday() == 5:
         return (18, 19, 20, 21, 22)
@@ -61,7 +86,9 @@ def weekend_fee_hours(day):
     return ()
 
 
-def weekend_fee_slot(slot):
+def weekend_fee_slot(slot, lane='fund-fees'):
+    if staggered_active_at(slot):
+        return staggered_fee_slot(lane, slot)
     local = slot.astimezone(SHANGHAI)
     return local.hour in weekend_fee_hours(local.date()) and not any(
         (local.minute, local.second, local.microsecond))

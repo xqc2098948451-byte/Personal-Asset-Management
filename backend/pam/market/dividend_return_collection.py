@@ -1,5 +1,5 @@
 """Scheduled EID quarter/year report collection for same-report benchmark deviation."""
-from datetime import timedelta, timezone
+from datetime import timedelta
 from hashlib import sha256
 from urllib.parse import urlsplit
 
@@ -22,14 +22,21 @@ from .dividend_return_store import publish, report_version
 
 
 def selected_periods(slot):
+    from pam.jobs.weekly_fund_policy import staggered_active_at
+    from pam.jobs.report_collection_schedule import staggered_report_times
+
     require_utc(slot)
     local = slot.astimezone(SHANGHAI)
+    if is_supplemental_slot('dividend-returns', slot):
+        return target_periods(slot)
+    if staggered_active_at(slot):
+        if local.time() not in staggered_report_times('dividend-returns', local.date()):
+            raise ValueError('DIVIDEND_RETURN_SLOT')
+        return tuple(period for period in target_periods(slot) if report_check_due(
+            slot, report_kind=period_bounds(period)['kind'], period_complete=False, lane='dividend-returns'))
     if local.hour not in range(18, 23) or (local.minute, local.second, local.microsecond) != (0, 0, 0):
         raise ValueError('DIVIDEND_RETURN_SLOT')
-    report_at = local.replace(hour=20).astimezone(timezone.utc)
-    periods = target_periods(report_at)
-    if is_supplemental_slot('dividend-returns', slot):
-        return periods
+    periods = target_periods(slot)
     from pam.jobs.collection_schedule import dividend_report_due
     due = list(periods) if dividend_report_due(local.date(),at=slot) else []
     return tuple(due)
@@ -50,6 +57,7 @@ def _report_complete(row):
 
 
 def run_collection(*, slot, parents, store, guard, write_guard, transport=None, request_budget=None):
+    from pam.jobs.report_collection_schedule import report_gap_slot
     from .dividend_return_scope import require_live_setting, recheck_config
     from .fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
     from .disclosure_reuse import slot_detail
@@ -65,6 +73,19 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
     checked_on = slot.astimezone(SHANGHAI).date()
     share_scope = {code: dict(parent_code=row['parent_code'], share_class=row['share_class'],
                               target_index=row['index_code']) for code, row in catalog()['shares'].items()}
+    missing = dict.fromkeys(parents, periods)
+    if report_gap_slot(slot):
+        from .dividend_return_models import DividendReturnObservation
+
+        latest = {}
+        for period, code, payload in DividendReturnObservation.objects.filter(
+                period__in=periods, share_code__in=share_scope, observed_at__lte=slot
+        ).order_by('-observed_at', '-id').values_list('period', 'share_code', 'payload'):
+            latest.setdefault((period, code), payload)
+        for parent in parents:
+            codes = [code for code, row in share_scope.items() if row['parent_code'] == parent]
+            missing[parent] = tuple(period for period in periods if any(
+                not _report_complete(latest.get((period, code), {'status': None, 'reason': None})) for code in codes))
     totals = dict(periods=list(periods), attempted=0, published=0, failed=0)
     until = effective_deadline('dividend-returns', slot)
 
@@ -175,7 +196,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
                                                           detail.captured_at.astimezone(SHANGHAI).date()))
             catalog_rows = parse_report_catalogue(parent, store.read(detail.body_id), catalog_day,
                                                     allowed_parents=parents)
-            for period in periods:
+            for period in missing[parent]:
                 versions = [row for row in catalog_rows if row['period'] == period]
                 if not versions:
                     continue
@@ -266,7 +287,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
     last = {}
     for attempt in FundReturnAttempt.objects.filter(request_key__startswith='dividend-report/').order_by('slot_at'):
         last[attempt.request_key.split('/')[1]] = attempt.slot_at
-    ordered = sorted(parents, key=lambda p: (last.get(p, slot-timedelta(days=36500)), p))
+    ordered = sorted((p for p in parents if missing[p]), key=lambda p: (last.get(p, slot-timedelta(days=36500)), p))
     for parent in ordered:
         check()
         process_parent(parent, archive_only=True)

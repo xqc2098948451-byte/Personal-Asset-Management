@@ -11,7 +11,8 @@ from pam.market.formal_collection_window import is_supplemental_slot
 from . import collection_scope as scope
 from .collection_context import worker_context
 from .collection_diagnostics import collection_trace, error_code, record, stage
-from .collection_schedule import JOB_LANES,SHANGHAI,YIELD_RETRY_LOCAL_TIME,dispatch_eligible,eligible,next_slot,deadline,slots
+from .collection_schedule import (JOB_LANES, SHANGHAI, STAGGERED_LANES, YIELD_RETRY_LOCAL_TIME,
+                                  dispatch_eligible, eligible, next_slot, deadline, slots)
 from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
 from .models import JobDefinition,JobRun
@@ -69,6 +70,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 after = max(after,datetime.fromisoformat(weekly._value['effective_from_utc']))
             slot = next_slot(lane,after)
             if (lane in weekly.HOURS and weekly.active_at(slot) and not weekly.weekend_active_at(slot)
+                    and not weekly.staggered_active_at(slot)
                     and not is_supplemental_slot(lane, slot)):
                 start, end = weekly.week_bounds(slot)
                 job = next(job for job, key in JOB_LANES.items() if key == lane)
@@ -88,7 +90,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def _dispatch_floor(self, lane, now):
         from . import weekly_fund_policy as weekly
         after = now + timedelta(microseconds=1)
-        if lane in weekly.WEEKEND_CHANGED_LANES and weekly.weekend_active_at(now):
+        if (lane in STAGGERED_LANES and weekly.staggered_active_at(now)
+                or lane in weekly.WEEKEND_CHANGED_LANES and weekly.weekend_active_at(now)):
             return next((slot for slot in slots(lane, now.astimezone(SHANGHAI).date())
                          if dispatch_eligible(lane, slot, now)), after)
         return after
@@ -97,17 +100,20 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         from . import weekly_fund_policy as weekly
         from pam.market import calendar_scope,calendar_runtime
         if not calendar_scope.enabled():return
-        epoch=calendar_runtime.epoch()
+        staggered = weekly.staggered_active_at(now)
+        epoch = (calendar_runtime.epoch(), staggered)
         if self._calendar_epoch==epoch:return
         affected={'fund-universe-refresh','dividend-metadata-refresh','gold-metadata-refresh','bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
             'dividend-fee-refresh','dividend-return-refresh','gold-fee-refresh'}
         if weekly.enabled():
-            affected.update(key for key, lane in JOB_LANES.items() if lane in weekly.WEEKEND_CHANGED_LANES)
+            changed = STAGGERED_LANES if staggered else weekly.WEEKEND_CHANGED_LANES
+            affected.update(key for key, lane in JOB_LANES.items() if lane in changed)
         for job in JobDefinition.objects.filter(enabled=True,job_key__in=affected & self.handlers.keys()):
             lane = JOB_LANES[job.job_key]
             previous=job.next_slot
             weekend_lane = lane in weekly.WEEKEND_CHANGED_LANES
-            replaced = (previous is not None and weekend_lane and weekly.weekend_active_at(previous)
+            replaced = (previous is not None and (weekly.staggered_active_at(previous) and lane in STAGGERED_LANES
+                        or weekend_lane and weekly.weekend_active_at(previous))
                         and previous not in slots(lane, previous.astimezone(SHANGHAI).date()))
             if previous is not None and previous<=now and not replaced:continue
             last=JobRun.objects.filter(definition=job).order_by('-scheduled_slot').values_list('scheduled_slot',flat=True).first()
@@ -182,7 +188,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             worker_active = lane in self.running or lane in self.supervisor.active
             pause_reason = self._slot_pause_reason(slot, lane)
             window_open = pause_reason is None and dispatch_eligible(lane, slot, now)
-            if window_open and (worker_active and weekly.weekend_active_at(slot)
+            if window_open and (worker_active and (weekly.weekend_active_at(slot) or weekly.staggered_active_at(slot))
                     or lane not in self.supervisor.active
                     and (connection_wait or not can_start(lane,slot,self.running_slots))):
                 # Keep the real pending slot. Do not spend an attempt, advance

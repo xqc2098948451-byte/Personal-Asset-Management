@@ -22,9 +22,9 @@ def active(slot):
     return calendar.enabled() and calendar.active_at(slot)
 
 
-def regular_fee_slot(slot):
-    if weekly.weekend_active_at(slot):
-        return weekly.weekend_fee_slot(slot)
+def regular_fee_slot(slot, lane='fund-fees'):
+    if weekly.weekend_active_at(slot) or weekly.staggered_active_at(slot):
+        return weekly.weekend_fee_slot(slot, lane)
     local = slot.astimezone(SHANGHAI)
     return local.hour == 18 and local.minute == 0 and calendar.domestic_state(local.date()) == 'OPEN'
 
@@ -33,6 +33,7 @@ class Progress:
     def __init__(self, lane, slot, write_guard):
         if lane not in ('fund-fees', 'dividend-fees'):
             raise ValueError('FEE_MONTHLY_LANE')
+        self.lane = lane
         self.key = 'fee-monthly-v2/' + lane
         self.slot, self.write_guard = slot, write_guard
         self.local = slot.astimezone(SHANGHAI)
@@ -75,7 +76,8 @@ class Progress:
         return not row.get('debt', False) and (row.get('month') == self.month or existing)
 
     def due(self, code, *, success_at=None, last_attempt_at=None, changed=None, require_refresh=False):
-        if weekly.weekend_active_at(self.slot) and not weekly.weekend_fee_slot(self.slot):
+        if (weekly.weekend_active_at(self.slot) or weekly.staggered_active_at(self.slot)) and not weekly.weekend_fee_slot(
+                self.slot, self.lane):
             return False
         row = self.read()['items'].get(code, {})
         if row.get('deferred_day') == self.day:
@@ -87,7 +89,7 @@ class Progress:
         if self.complete(code, success_at=success_at,require_refresh=require_refresh):
             return False
         last_day = last_attempt_at.astimezone(SHANGHAI).date().isoformat() if last_attempt_at else None
-        return (regular_fee_slot(self.slot)
+        return (regular_fee_slot(self.slot, self.lane)
                 and row.get('attempt_day') != self.day and last_day != self.day)
 
     def claim(self, codes, *, changed=None, recheck=()):
