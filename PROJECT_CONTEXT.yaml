@@ -162,8 +162,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 125,
-      "summary": "投资页沿用现行样式。股票持仓类别使用横向选项，窄屏可左右滑动；股票定投直接显示频率与渠道筛选。",
+      "revision": 126,
+      "summary": "股票持仓类别横向选择、定投筛选常驻已发布。普通账号线上验证两处筛选和红利跟踪指数。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -196,7 +196,8 @@
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-account-admin-release-20261125.json",
           "docs/evidence/formal-operations-rollout-20261125.json",
-          "docs/evidence/EVIDENCE_ARCHIVE.md"
+          "docs/evidence/EVIDENCE_ARCHIVE.md",
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
@@ -484,7 +485,7 @@
       "frontend": "fc6b7810fc19e0445603446e4feabd652ac9412ef6bbd4dec36fdd28ea1e8b21",
       "tooling": "9de8da881718a5ded122e2f7488386efbe911c033b2ec2c655ca938de4d15bd9",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "c991154c3a0e7b8aabae226cbfc37635fbadb3cf291d7989cc5a15117a706e94"
+      "references": "385d605b49178c7a3be058998852a02f404249d9df9d01e76882e64b44558fce"
     }
   }
 }
