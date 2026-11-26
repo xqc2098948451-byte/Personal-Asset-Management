@@ -48,6 +48,26 @@ def archive_context(objects):
 
 def enabled():
     if _archive.get()is not None:return True
+    from django.conf import settings
+    if settings.ENVIRONMENT == 'formal':
+        from pam.jobs.formal_collection_scope import formal_policy_active
+        from .calendar_models import CalendarRevision
+        from .formal_reference_schedule import deployment_binding
+
+        if formal_policy_active():
+            return True
+        cache = _snapshot_calendars.get()
+        if cache is not None and 'formal-admission' in cache:
+            return cache['formal-admission']
+        try:
+            deployment_binding()
+        except (OSError, ValueError, KeyError, TypeError):
+            published = False
+        else:
+            published = CalendarRevision.objects.exists()
+        if cache is not None:
+            cache['formal-admission'] = published
+        return published
     from . import calendar_scope
     return calendar_scope.enabled()
 

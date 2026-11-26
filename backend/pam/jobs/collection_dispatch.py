@@ -5,7 +5,9 @@ from uuid import UUID
 
 
 class ProcessSupervisor:
-    def __init__(self,*,systemd=False):self.active={};self.systemd=systemd;self.units={};self.timed_out=set()
+    def __init__(self,*,systemd=False,formal=False):
+        self.active={};self.systemd=systemd;self.units={};self.timed_out=set()
+        self.formal=formal
     def __enter__(self):return self
     def __exit__(self,*exc):self.close()
 
@@ -17,17 +19,29 @@ class ProcessSupervisor:
             if re.fullmatch(r'[a-z][a-z0-9-]{0,40}',lane)is None:raise ValueError('COLLECTION_UNIT_LANE')
             packet=json.loads(env['PAM_COLLECTION_RUN']);run_id=UUID(packet['run_id']).hex
             if set(packet)!={'run_id','owner','generation'}:raise ValueError('COLLECTION_UNIT_PACKET')
-            unit=f'pam-collection-{lane}-{run_id}.service'
+            unit=f'pam-{"formal-" if self.formal else ""}collection-{lane}-{run_id}.service'
             seconds=max(.001,(deadline-datetime.now(timezone.utc)).total_seconds())
+            scheduler = 'pam-formal-scheduler.service' if self.formal else 'pam-scheduler.service'
+            runtime = [
+                '-p', 'Slice=pam-formal-collection.slice',
+                '-p', 'WorkingDirectory=/home/pamtest/pam-formal-current/backend',
+                '-p', 'EnvironmentFile=/home/pamtest/pam-formal/config/web.env',
+                '--setenv=PAM_ENVIRONMENT=formal', '--setenv=DJANGO_SETTINGS_MODULE=pam.config.formal',
+                '--setenv=PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations',
+                '--setenv=PAM_FORMAL_SCHEDULER_ENABLED=1',
+                '--setenv=TMPDIR=/home/pamtest/pam-formal/operations/collection-data/tmp',
+            ] if self.formal else [
+                '-p', 'Slice=pam-trial-collection.slice',
+                '-p', 'WorkingDirectory=/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend',
+                '-p', 'Environment=TMPDIR=/home/pamtest/pam-wu040/data/tmp',
+                '-p', 'EnvironmentFile=/home/pamtest/pam-wu040/config/web.env',
+            ]
             command=['systemd-run','--user','--wait','--pipe','--service-type=exec','--collect','--unit='+unit,
-                '-p','Slice=pam-trial-collection.slice','-p','Requisite=pam-scheduler.service',
-                '-p','PartOf=pam-scheduler.service','-p','After=pam-scheduler.service',
+                '-p','Requisite='+scheduler,'-p','PartOf='+scheduler,'-p','After='+scheduler,
                 '-p','KillMode=control-group','-p','KillSignal=SIGKILL',
                 '-p','TimeoutStopSec=1s','-p',f'RuntimeMaxSec={seconds:.3f}s',
                 '-p','NoNewPrivileges=yes','-p','UMask=0077',
-                '-p','WorkingDirectory=/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend',
-                '-p','Environment=TMPDIR=/home/pamtest/pam-wu040/data/tmp',
-                '-p','EnvironmentFile=/home/pamtest/pam-wu040/config/web.env',
+                *runtime,
                 '--setenv=PAM_COLLECTION_RUN='+env['PAM_COLLECTION_RUN'],'--',*command]
             if env.get('PAM_DATABASE_BACKEND') == 'postgresql':
                 command.insert(command.index('--'), '--setenv=PAM_DATABASE_BACKEND=postgresql')

@@ -145,22 +145,79 @@ class ManagedAccountRefresh:
 
 
 class FormalSchedulerRuntime(SchedulerRuntime):
+    interval_job_keys = frozenset((JOB_KEY,))
+
     def __init__(self, *, account_limit=DEFAULT_ACCOUNT_LIMIT, log_path=None):
+        self.market = None
+        self.market_stopped = False
         super().__init__(handlers={JOB_KEY: ManagedAccountRefresh(account_limit=account_limit)}, log_path=log_path)
 
     def prepare(self):
         if not managed_accounts.enabled():
             raise JobFailure('FORMAL_ACCOUNT_MODE_REQUIRED')
-        return super().prepare()
+        from django.conf import settings
+        from .formal_collection_scope import require_collection
+        from .formal_collection_runtime import FormalMarketRuntime
+
+        if settings.ENVIRONMENT == 'formal' and getattr(settings, 'PAM_FORMAL_OPERATIONS_ROOT', None):
+            try:
+                profile = require_collection(timezone.now())
+                with profile.policy_context():
+                    self.market = FormalMarketRuntime(profile)
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                from .health import log_event
+
+                self.market_stopped = True
+                log_event(self.logger, 'formal_collection_deferred', status='UNAVAILABLE',
+                          error_category=self.storage.classify(exc))
+        super().prepare()
+        if self.market is not None:
+            from apscheduler.executors.pool import ThreadPoolExecutor
+
+            try:
+                self.market.prepare_bound(self.token)
+                self.scheduler.add_executor(ThreadPoolExecutor(max_workers=1), alias='public_market')
+                self.scheduler.add_job(self.market.tick, 'interval', seconds=2, executor='public_market',
+                                       id='formal-public-collection', max_instances=1, coalesce=True)
+            except BaseException:
+                self.close()
+                raise
 
     def _prepare_definitions(self):
+        from .formal_collection_scope import JOBS, definition_fields, definition_matches
+
+        expected = {}
+        if self.market is not None:
+            profile = self.market.profile
+            with profile.policy_context():
+                expected = definition_fields(profile.active_from)
+
         def prepare():
             assert_fence(self.token)
-            if JobDefinition.objects.filter(enabled=True).exclude(job_key=JOB_KEY).exists():
+            allowed = {JOB_KEY, *(JOBS if self.market_stopped else expected)}
+            if JobDefinition.objects.filter(enabled=True).exclude(job_key__in=allowed).exists():
                 raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
             definition, _ = JobDefinition.objects.get_or_create(job_key=JOB_KEY,
                 defaults={**DEFINITION, 'start_at': timezone.now()})
             if any(getattr(definition, key) != value for key, value in DEFINITION.items()):
                 raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
+            for key, fields in expected.items():
+                job, _ = JobDefinition.objects.get_or_create(job_key=key, defaults=fields)
+                if not definition_matches(job, fields):
+                    raise JobFailure('FORMAL_COLLECTION_JOB_SCOPE')
+                if not job.enabled:
+                    job.enabled = True
+                    job.config_version += 1
+                    job.save(update_fields=['enabled', 'config_version'])
 
         self.storage.write(lambda: run_short_write(prepare, idempotent=True, max_attempts=3))
+
+    def close(self):
+        self._stop.set()
+        if self.scheduler.running:
+            self.scheduler.shutdown(wait=True)
+        if self.market is not None:
+            self.market.supervisor.close()
+        super().close()

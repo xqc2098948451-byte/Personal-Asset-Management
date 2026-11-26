@@ -146,7 +146,8 @@ def record_maintenance(*, release_ref, event, occurred_at):
 
 
 EVENTS = {"job_failed", "job_started", "job_finished", "job_finish_failed", "heartbeat_failed",
-    "scheduler_write_failed", "handler_unavailable", "lease_release_failed", "scheduler_stopped"}
+    "scheduler_write_failed", "handler_unavailable", "lease_release_failed", "scheduler_stopped",
+    "formal_collection_deferred"}
 FIELDS = {"run_id", "job_key", "source_id", "attempt", "status", "error_category", "elapsed_ms"}
 
 

@@ -45,7 +45,7 @@ def _nav_scope(run):
         ).values_list('checkpoint', flat=True).first()
 
 
-def _gold_result(row,run):
+def _gold_result(row,run, *, formal=False):
     from django.db.models import Q
     from pam.market.fund_return_models import FundReturnResult
     from pam.market.gold_data_models import GoldFundDataRevision
@@ -73,8 +73,13 @@ def _gold_result(row,run):
                 row.update(status='UNCHANGED', reason='NO_ACTIVE_NAV_TARGETS')
                 return
         from pam.market.models import Observation
-        changed=Observation.objects.filter(source__identifier__startswith='official-gold-nav-',
-            evidence__fetched_at__gte=run.started_at,evidence__fetched_at__lte=at).exists()
+        observed = Observation.objects.filter(source__identifier__startswith='official-gold-nav-',
+            evidence__fetched_at__range=(run.started_at, at))
+        if formal:
+            row['business_date'] = observed.order_by('-as_of_date').values_list('as_of_date', flat=True).first()
+            changed = row['business_date'] is not None
+        else:
+            changed = observed.exists()
     elif row['lane']=='gold-fees':
         from pam.market.fee_monthly_policy import SHANGHAI
         values=pool('quarter',at=at,include_fee_checks=True)['rows']
@@ -144,7 +149,7 @@ def _calendar_result(row, run):
         row.update(status='UNKNOWN', reason='CALENDAR_CHECKS_UNAVAILABLE', checked_at=None)
 
 
-def _unresolved_calendar_check(at):
+def _unresolved_calendar_check(at, *, active_from=None):
     from django.db.models import Exists, OuterRef
     from pam.market.calendar_models import CalendarCheck
     from pam.market.calendar_store import current_calendar_checks
@@ -154,6 +159,8 @@ def _unresolved_calendar_check(at):
         status__in=('SUCCESS', 'NOT_MODIFIED'))
     from pam.jobs import weekly_fund_policy as weekly
     failures = current_calendar_checks(CalendarCheck.objects.all(), at)
+    if active_from is not None:
+        failures = failures.filter(slot_at__gte=active_from)
     if weekly.active_at(at):
         failures = failures.filter(source_key__in=weekly.CALENDAR_SOURCES)
     failed = failures.filter(~Exists(recovered), status='FAILED',
@@ -263,9 +270,11 @@ def _fee_recovery(lane,terminals,first_fault):
     return None,uncertain
 
 
-def read_lanes(profile,*,reports=None,at=None,fee_items=()):
+def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, active_from=None):
     from pam.jobs import collection_scope
-    if not collection_scope.enabled(profile):return None
+    if job_lanes is None:
+        if not collection_scope.enabled(profile):return None
+        job_lanes = collection_scope.active_lanes()
     from pam.jobs.models import JobDefinition,JobRun
     from pam.market.collection_reports import read_collection_reports
     from pam.market.intraday_reference_models import IntradayReferenceAttempt,IntradayReferenceResult
@@ -280,21 +289,24 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
     at=at or timezone.now()
     from pam.jobs import weekly_fund_policy as weekly
     rows=[]
-    for job,lane in collection_scope.active_lanes().items():
+    for job,lane in job_lanes.items():
         definition=JobDefinition.objects.filter(job_key=job).first()
-        run=JobRun.objects.filter(definition=definition,started_at__lte=at).order_by('-started_at','-id').first()if definition else None
+        runs = JobRun.objects.filter(definition=definition)
+        if active_from is not None:
+            runs = runs.filter(scheduled_slot__range=(active_from, at))
+        run = runs.filter(started_at__lte=at).order_by('-started_at', '-id').first() if definition else None
         row=dict(lane=lane,name=LABELS[lane],status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
             next_slot=definition.next_slot if definition else None,checked_at=None,business_date=None,reason=None)
-        scheduled=JobRun.objects.filter(definition=definition,scheduled_slot__lte=at).order_by('-scheduled_slot','-id').first() if definition else None
+        scheduled = runs.filter(scheduled_slot__lte=at).order_by('-scheduled_slot', '-id').first() if definition else None
         if lane == 'fund-announcements':
-            rows.extend(additional_notice_rows(row, definition, run, scheduled, at))
+            rows.extend(additional_notice_rows(row, definition, run, scheduled, at, active_from=active_from))
         if weekly.active_at(at):
             if lane in ('dividend-nav','gold-nav'):
                 row['name'] = {'dividend-nav':'红利基金净值','gold-nav':'黄金基金净值'}[lane]
-        split = weekly.active_at(at) and lane in FREQUENCIES
+        split = (active_from is not None or weekly.active_at(at)) and lane in FREQUENCIES
         if split:
-            rows.extend(index_rows(row, definition, run, scheduled, reports, at, fee_items))
-        if run and lane=='fund-nav':
+            rows.extend(index_rows(row, definition, run, scheduled, reports, at, fee_items, active_from=active_from))
+        if run and lane=='fund-nav' and active_from is None:
             from pam.jobs.models import JobBatch
             gap = JobBatch.objects.filter(run=run,batch_key='scheduled-nav-demand',checkpoint__unmapped__gt=0).first()
             if gap:
@@ -324,7 +336,7 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
             if lane in ('gold-metadata','dividend-metadata'):
                 _weekly_profile(row,run)
             elif lane.startswith('gold-'):
-                _gold_result(row,run)
+                _gold_result(row, run, formal=active_from is not None)
             if lane=='fund-fees' and run.status=='SUCCEEDED':
                 results=FundProductSummaryResult.objects.filter(attempt__slot_at=run.scheduled_slot)
                 latest=results.order_by('-completed_at').first()
@@ -346,10 +358,15 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
                         row.update(status=
                             'FAILED' if coverage['reason']=='EID_SUMMARY_COLLECTION_FAILED' else 'PENDING',
                             checked_at=run.finished_at,reason=coverage['reason'])
-            if lane=='yield-curve' and run.status=='SUCCEEDED':
-                result=YieldCollectionResult.objects.filter(completed_at__gte=run.started_at).select_related('snapshot').order_by('-completed_at').first()
-                if result:row.update(status='CHANGED'if result.status=='SUCCEEDED'else'UNCHANGED',
-                    checked_at=result.completed_at,business_date=result.snapshot.business_date if result.snapshot else None)
+            if lane=='yield-curve' and run.status in ('SUCCEEDED', 'FAILED'):
+                result = YieldCollectionResult.objects.filter(attempt__claimed_at__gte=run.started_at,
+                    completed_at__lte=min(run.finished_at or at, at)).select_related('snapshot').order_by('-completed_at').first()
+                if result and (run.status == 'SUCCEEDED' or result.status == 'FAILED'):
+                    row.update(status={'SUCCEEDED': 'CHANGED', 'SKIPPED': 'UNCHANGED', 'FAILED': 'FAILED'}[result.status],
+                               checked_at=result.completed_at, business_date=result.snapshot.business_date if result.snapshot else None,
+                               reason=None if result.status == 'SUCCEEDED' else result.reason)
+                elif active_from is not None and run.status == 'SUCCEEDED':
+                    row.update(status='PENDING', reason='YIELD_RESULT_UNVERIFIED', business_date=None)
             if lane=='valuation' and run.status=='SUCCEEDED':
                 from pam.jobs.models import JobBatch
                 batches=JobBatch.objects.filter(run=run)
@@ -401,8 +418,14 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
                             if checked is None:
                                 row['checked_at'] = None
                         from pam.market.models import Observation
-                        changed=Observation.objects.filter(source__identifier__startswith='official-dividend-nav-',
-                            evidence__fetched_at__gte=run.started_at).exists()
+                        observed = Observation.objects.filter(source__identifier__startswith='official-dividend-nav-',
+                            evidence__fetched_at__range=(run.started_at, run.finished_at))
+                        if active_from is not None:
+                            latest = observed.aggregate(latest=Max('as_of_date'))['latest']
+                            row['business_date'] = latest
+                            changed = latest is not None
+                        else:
+                            changed = observed.exists()
                     elif lane=='dividend-fees':
                         from pam.market.dividend_data_store import current_fee_payloads
                         current=current_fee_payloads(run.finished_at)
@@ -441,15 +464,17 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
                 if diagnostic['checked_at']:
                     row.update(checked_at=diagnostic['checked_at'])
                     if diagnostic['outcome']in('FAILED','PARTIAL'):row.update(status='FAILED',reason=diagnostic['reason'])
-                    elif diagnostic['outcome']=='SUCCEEDED':
+                    elif diagnostic['outcome']=='SUCCEEDED' and (active_from is None or run.status != 'FAILED'):
                         row.update(status={'NO_RECORDS':'UNCHANGED','UNCHANGED':'UNCHANGED','CHANGED':'CHANGED'}.get(diagnostic['update_state'],'PENDING'),
                             reason=diagnostic['reason'])
-                elif diagnostic['reason']in('SOURCE05_DIAGNOSTIC_INVALID','SOURCE05_NOT_OBSERVED'):row.update(status='UNKNOWN',reason=diagnostic['reason'])
+                elif (diagnostic['reason'] in ('SOURCE05_DIAGNOSTIC_INVALID', 'SOURCE05_NOT_OBSERVED')
+                      and (active_from is None or run.status != 'FAILED')):
+                    row.update(status='UNKNOWN', reason=diagnostic['reason'])
         unresolved=None
         calendar_no_check = lane=='calendar' and row['reason']=='CALENDAR_NO_CHECK_DUE'
         if run and (calendar_no_check or row['status'] not in ('CHANGED','UNCHANGED')
                 and (run.status!='SUCCEEDED' or lane in ('fund-fees','dividend-fees'))):
-            terminals=JobRun.objects.filter(definition=definition,finished_at__lte=at)
+            terminals=runs.filter(finished_at__lte=at)
             faults=terminals.filter(status='FAILED')
             first_fault=faults.order_by('scheduled_slot','id').first()
             # A completed fee job can cover a subset, including zero shares.
@@ -481,7 +506,7 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
                 elif lane in ('fund-fees','dividend-fees') and row['status']=='PENDING':
                     row.update(status='FAILED',reason=unresolved['reason'],checked_at=unresolved['checked_at'])
         if lane=='calendar' and run:
-            unresolved = _unresolved_calendar_check(at) or unresolved
+            unresolved = _unresolved_calendar_check(at, active_from=active_from) or unresolved
         if run and lane in ('fund-nav','dividend-nav','gold-nav') and run.status=='SUCCEEDED':
             from pam.jobs.models import JobBatch
             demand = JobBatch.objects.filter(run=run,batch_key='scheduled-nav-demand').values_list('checkpoint',flat=True).first()
@@ -490,12 +515,12 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
             elif demand and demand['closed'] and row['reason']=='NO_ACTIVE_NAV_TARGETS':
                 row.update(reason='NAV_MARKET_CLOSED')
         row['today']=day_state(row,at=at,enabled=getattr(definition,'enabled',None),
-            start_at=getattr(definition,'start_at',None),run=scheduled,unresolved=unresolved)
+            start_at=getattr(definition,'start_at',None),run=scheduled,unresolved=unresolved,active_from=active_from)
         if lane in SHARED_FUND_TASKS and weekly.active_at(at):
             apply_component_skip(row, scheduled)
         row.pop('verified_fee_month',None)
         rows.append(row)
-    for lane in REFERENCE_LANES:
+    for lane in REFERENCE_LANES if active_from is None else ():
         attempt=IntradayReferenceAttempt.objects.filter(feed_key=lane).order_by('-claimed_at').first()
         result=IntradayReferenceResult.objects.filter(attempt=attempt).select_related('snapshot').first()if attempt else None
         rows.append(dict(lane=lane,name=LABELS[lane],status=(('UNCHANGED'if result.reason=='INTRADAY_UNCHANGED'else'CHANGED')if result.status=='SUCCEEDED'else'FAILED')if result else'UNKNOWN'if attempt else'PENDING',

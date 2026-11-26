@@ -1,4 +1,5 @@
 import type { Health } from './contracts'
+import { collectionJobLane, scheduleRoot } from './problem-first'
 
 type Collectors = Pick<Health['collectors'], 'jobs' | 'lanes'>
 type Lane = NonNullable<Collectors['lanes']>[number]
@@ -54,7 +55,9 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
     rows.push(lane)
     known.add(lane.lane)
   }
-  for (const job of jobs) if (!known.has(job.job_key)) {
+  const representedLanes = new Set(lanes.flatMap(lane => [lane.lane, ...(lane.source_checks ?? []).map(check => check.lane)])
+    .map(scheduleRoot))
+  for (const job of jobs) if (!known.has(job.job_key) && !representedLanes.has(collectionJobLane(job.job_key))) {
     rows.push(row({ lane: job.job_key, name: formalJobName(job.job_key), frequency: null, groups: [] }))
   }
   return { rows, unconnected }

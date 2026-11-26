@@ -17,14 +17,19 @@ def serial_bond(quote,reference):
     return run
 
 
-def yield_handler(profile):
+def yield_handler(profile, *, scope_checker=None):
     def run(context):
         from django.utils import timezone
         from pam.market.yield_runtime import run_daily_yield_collection
         from pam.market.calculation_closure_scope import require_live_setting
         from .trial_runtime import check_job_scope
         from .scheduler import _check_context,JobOutcome
-        def guard():check_job_scope(profile,context,'wire');require_live_setting()
+        def guard():
+            if scope_checker is None:
+                check_job_scope(profile,context,'wire')
+            else:
+                scope_checker(context,'wire')
+            require_live_setting()
         def writing():_check_context(context);require_live_setting()
         result=run_daily_yield_collection(at=timezone.now(),guard=guard,write_guard=writing)
         if result.get('status')=='FAILED':raise MarketJobFailure('SOURCE_FAILED')

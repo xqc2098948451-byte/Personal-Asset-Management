@@ -88,7 +88,7 @@ def claim_reference_inventory(context,inventory,*,clock):
         SystemSetting.objects.create(key=key,version=1,value=value)
     run_short_write(claim)
 
-def sync_scope(store,owners,*,as_of):
+def sync_scope(store,owners,*,as_of,owner_ids=None):
     """Read codes only. Existing personal quantities/costs are never read."""
     from pam.accounts.models import BondHolding
     from .models import BondQuoteSide
@@ -104,7 +104,10 @@ def sync_scope(store,owners,*,as_of):
                 snapshots.setdefault(snapshot,[]).append(identity)
             for snapshot,identities in snapshots.items():
                 adapter.enrich_quote_snapshot(identities,protected_codes=(),reference=str(snapshot),as_of=as_of,collect=False)
-    protected=tuple(BondHolding.objects.filter(archived_at__isnull=True).values_list('instrument__bond_code',flat=True).distinct()[:1025])
+    holdings = BondHolding.objects.filter(archived_at__isnull=True)
+    if owner_ids is not None:
+        holdings = holdings.filter(owner_id__in=owner_ids)
+    protected=tuple(holdings.values_list('instrument__bond_code',flat=True).distinct()[:1025])
     if len(protected)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
     if protected:adapter.enrich_codes(protected,protected_codes=(),origin='PROTECTED',reference='ACTIVE_HOLDINGS_REFERENCE_V1',as_of=as_of,collect=False)
     # The current admitted quotation profile binds exactly bank0002. A future
@@ -121,7 +124,8 @@ def sync_scope(store,owners,*,as_of):
 def collect_references(collector,context):
     collector._start(context)
     started=collector.clock();day=shanghai_day(started)
-    codes=sync_scope(collector.store,collector.owners,as_of=day)
+    owner_ids = getattr(collector, 'reference_owner_ids', None)
+    codes=sync_scope(collector.store,collector.owners,as_of=day,owner_ids=owner_ids() if owner_ids is not None else None)
     if not codes:
         collector._report(context,'SOURCE06','SKIPPED',started=started,reason='NO_CURRENT_QUOTE_OR_PROTECTED_CODE')
         return JobOutcome(True)

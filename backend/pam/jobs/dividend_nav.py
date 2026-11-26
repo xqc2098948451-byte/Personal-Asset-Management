@@ -4,7 +4,11 @@ from .scheduler import _check_context, JobRun, JobOutcome
 from .market_refresh import MarketJobFailure
 
 
-def dividend_nav_handler(profile, *, metadata=False):
+def dividend_nav_handler(profile, *, metadata=False, scope_checker=None, owner_ids=None):
+    if scope_checker is None:
+        scope_checker = lambda context, operation: check_job_scope(profile, context, operation)
+    if owner_ids is None:
+        owner_ids = lambda: (profile.synthetic_owner_id,)
     def run(context):
         from pam.market.evidence import BodyStore
         from pam.market.dividend_live_nav import new_codes
@@ -14,7 +18,7 @@ def dividend_nav_handler(profile, *, metadata=False):
         from .calculation_closure import _fenced_context
 
         def guard():
-            check_job_scope(profile, context, 'wire')
+            scope_checker(context, 'wire')
             recheck_config(); require_live_setting(); _fenced_context(context)
 
         def writing():
@@ -29,8 +33,9 @@ def dividend_nav_handler(profile, *, metadata=False):
         work = 'metadata' if metadata else 'nav' if weekly.active_at(slot) else 'legacy'
         targets = None
         if not metadata:
-            targets = (scheduled_nav_codes(context,owner_ids=(profile.synthetic_owner_id,),slot=slot)
-                       if work=='nav' else collection_nav_codes(owner_ids=(profile.synthetic_owner_id,),at=slot))
+            books = owner_ids()
+            targets = (scheduled_nav_codes(context, owner_ids=books, slot=slot)
+                       if work=='nav' else collection_nav_codes(owner_ids=books, at=slot))
         result = run_collection(slot=slot, codes=new_codes(), store=BodyStore(root),
                                 owners=OwnerRegistry(), guard=guard, write_guard=writing, selected_codes=targets, work=work)
         guard()

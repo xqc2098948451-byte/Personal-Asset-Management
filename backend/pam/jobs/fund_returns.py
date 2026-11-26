@@ -5,14 +5,16 @@ from .scheduler import _check_context,JobRun,JobOutcome
 from .market_refresh import MarketJobFailure
 
 
-def return_handler(profile):
+def return_handler(profile, *, scope_checker=None):
+    if scope_checker is None:
+        scope_checker = lambda context, operation: check_job_scope(profile, context, operation)
     def run(context):
         from pam.market.evidence import BodyStore
         from pam.market.fund_return_collection import run_fund_return_collection
         from pam.market.fund_return_scope import require_live_setting
         from .calculation_closure import _fenced_context
         def guard():
-            check_job_scope(profile,context,'wire');require_live_setting();_fenced_context(context)
+            scope_checker(context,'wire');require_live_setting();_fenced_context(context)
         def writing():_check_context(context);require_live_setting()
         root=profile.data_root/'raw-bodies'
         if not root.is_dir() or root.is_symlink():raise ValueError('FUND_RETURN_BODY_ROOT')

@@ -140,7 +140,7 @@ class ScopedContractClient:
 class ConfirmedBondCollectors:
     def __init__(self, store, owners, *, scope_checker, clock, quote_capture=None,
                   reporter=None, batch_claimer=None, contract_client=None, timezone_policy=None,
-                  reference_enrichment=False,reference_client=None):
+                  reference_enrichment=False,reference_client=None,reference_owner_ids=None):
         if not callable(scope_checker) or not callable(clock):raise ValueError('Guarded bond collector required.')
         self.store,self.owners,self.scope_checker,self.clock=store,owners,scope_checker,clock
         self.quote_capture=quote_capture or SandboxedQuoteCapture(store)
@@ -148,6 +148,7 @@ class ConfirmedBondCollectors:
         self.timezone_policy=timezone_policy
         self.reference_enrichment=reference_enrichment
         self.reference_client=reference_client
+        self.reference_owner_ids=reference_owner_ids
         if reference_enrichment:
             from .bond_reference import register_reference_owner
             register_reference_owner(owners)

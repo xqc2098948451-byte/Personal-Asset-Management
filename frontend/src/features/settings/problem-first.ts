@@ -50,7 +50,8 @@ const waits = new Set(['SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'S
   'WEEKLY_FUND_NO_SLOT_TODAY', 'ORIGINAL_FACT_DATES_RETAINED', 'EID_SUMMARY_MONTHLY_CHECK_PENDING',
   'FUND_GROUP_NO_FEE_ATTEMPT', 'PURCHASE_MONITOR_NOT_YET_CHECKED', 'PURCHASE_MONITOR_IN_PROGRESS'])
 const rank: Record<ProblemKind, number> = { 运行异常: 4, 采集异常: 3, 无法判断: 2, 资料待补: 1 }
-const scheduleRoot = (lane: string) => lane.startsWith('fund-') ? lane.replace(/-(SP500|NASDAQ100|DIVIDEND|GOLD)$/, '')
+export const collectionJobLane = (key: string) => sourceRoots[key] ?? key
+export const scheduleRoot = (lane: string) => lane.startsWith('fund-') ? lane.replace(/-(SP500|NASDAQ100|DIVIDEND|GOLD)$/, '')
   : ['dividend-announcements', 'gold-announcements'].includes(lane) ? 'fund-announcements' : lane
 export function collectionImpact(root: string) {
   if (root === 'fund-announcements-SP500' || root === 'fund-announcements-NASDAQ100')

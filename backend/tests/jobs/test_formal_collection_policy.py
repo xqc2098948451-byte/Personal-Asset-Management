@@ -1,0 +1,41 @@
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+
+import pytest
+
+from pam.jobs import calendar_collection_policy, formal_collection_scope, weekly_fund_policy
+from pam.jobs.collection_schedule import next_slot, slots
+
+
+def test_sixteen_collectors_exclude_private_and_superseded_lanes():
+    keys = formal_collection_scope.JOBS
+    assert len(keys) == 16
+    assert {'calendar-refresh', 'bond-quote-refresh', 'fund-nav-refresh'} <= keys
+    assert not keys & {'valuation-risk-refresh', 'formal-account-refresh', 'bond-contract-refresh'}
+
+
+def test_formal_cadence_extends_beyond_trial_without_changing_trial(monkeypatch, tmp_path):
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
+    monkeypatch.setattr(weekly_fund_policy, '_value', {'effective_from_utc': '2026-11-26T12:00:00+00:00'})
+    monkeypatch.setattr(calendar_collection_policy, '_value', {'effective_from_utc': '2026-11-26T12:00:00+00:00'})
+    active = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    profile = formal_collection_scope.FormalMarketProfile(active, tmp_path)
+    monday = datetime(2026, 11, 30, 12, tzinfo=timezone.utc)
+    assert calendar_collection_policy.effective_deadline('fund-fees', monday) < monday
+    with profile.policy_context():
+        assert weekly_fund_policy.weekend_active_at(monday)
+        assert not slots('fund-fees', monday.date())
+        assert next_slot('fund-fees', monday) == datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
+        saturday = next_slot('fund-fees', monday)
+        assert calendar_collection_policy.effective_deadline('fund-fees', saturday) == saturday + timedelta(minutes=50)
+        with calendar_collection_policy.validation_policy(None):
+            assert calendar_collection_policy.effective_deadline('fund-fees', saturday) < saturday
+    assert not weekly_fund_policy.weekend_active_at(monday)
+
+
+def test_rollback_version_is_allowed_but_configuration_drift_is_rejected():
+    fields = {'enabled': True, 'config_version': 2, 'config': {'sources': ['nasdaq']}}
+    job = SimpleNamespace(enabled=False, config_version=3, config={'sources': ['nasdaq']})
+    assert formal_collection_scope.definition_matches(job, fields)
+    job.config['sources'].append('unexpected')
+    assert not formal_collection_scope.definition_matches(job, fields)

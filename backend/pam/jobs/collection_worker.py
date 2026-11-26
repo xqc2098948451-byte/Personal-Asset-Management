@@ -41,6 +41,25 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         self.packet=os.environ.get('PAM_COLLECTION_RUN')
         self._calendar_epoch=None
 
+    def _collection_end(self, slot):
+        return scope.TRIAL_END
+
+    def _worker_command(self):
+        if _entry is None:
+            raise ValueError('COLLECTION_NATIVE_ENTRY_NOT_CONFIGURED')
+        return [sys.executable, '-I', '-B', *_entry]
+
+    def _worker_guard(self, context):
+        from .trial_runtime import _metric_progress_scope
+        _metric_progress_scope(self.profile, at=timezone.now())
+        scope.require_live_setting()
+        if connection.in_atomic_block:
+            _check_context(context)
+        elif connection.vendor == 'postgresql':
+            check_context_readonly(context)
+        else:
+            run_short_write(lambda: _check_context(context))
+
     def _next_calendar_slot(self,lane,after):
         from . import weekly_fund_policy as weekly
         bound = weekly.enabled() and lane in {JOB_LANES[job] for job in weekly.BOUND | weekly.EXTRA.keys()}
@@ -59,7 +78,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                         end = weekly.WEEKEND_EFFECTIVE_FROM
                     slot = next_slot(lane,end)
             bounded = bound or weekly.enabled() and lane in weekly.WEEKEND_CHANGED_LANES
-            return None if bounded and slot >= scope.TRIAL_END else slot
+            return None if bounded and slot >= self._collection_end(slot) else slot
         except ValueError as exc:
             if str(exc)!='COLLECTION_CALENDAR_UNCOVERED':raise
             return None
@@ -82,7 +101,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             'dividend-fee-refresh','dividend-return-refresh','gold-fee-refresh'}
         if weekly.enabled():
             affected.update(key for key, lane in JOB_LANES.items() if lane in weekly.WEEKEND_CHANGED_LANES)
-        for job in JobDefinition.objects.filter(enabled=True,job_key__in=affected):
+        for job in JobDefinition.objects.filter(enabled=True,job_key__in=affected & self.handlers.keys()):
             lane = JOB_LANES[job.job_key]
             previous=job.next_slot
             weekend_lane = lane in weekly.WEEKEND_CHANGED_LANES
@@ -198,7 +217,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             else:self.due[key]=following
             if context is None:
                 continue
-            until=deadline(lane,slot,scope.TRIAL_END)
+            until=deadline(lane,slot,self._collection_end(slot))
             packet=dict(run_id=str(context.ref.run_id),owner=self.token.owner,generation=self.token.generation)
             env={**os.environ,'PAM_COLLECTION_RUN':json.dumps(packet,separators=(',',':')),
                 'PAM_COLLECTION_SLOT':slot.isoformat()}
@@ -206,8 +225,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                                   context.ref.attempt,origin='scheduler'):
                 try:
                     with stage('dispatch',default_error='WORKER_LAUNCH'):
-                        if _entry is None:raise ValueError('COLLECTION_NATIVE_ENTRY_NOT_CONFIGURED')
-                        launched=self.supervisor.launch(lane,[sys.executable,'-I','-B',*_entry],until,env=env)
+                        launched=self.supervisor.launch(lane,self._worker_command(),until,env=env)
                         if not launched:raise ValueError('COLLECTION_WORKER_NOT_STARTED')
                     self.running[lane]=context;self.running_slots[lane]=slot;started.append(lane)
                 except Exception:
@@ -256,20 +274,13 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         context=JobContext(JobRunRef(run.pk,run.attempt),FencingToken(packet['owner'],packet['generation']),
             run.config_version,run.version_bindings,run.checkpoint,run.definition.config)
         self.token=context.token;lane=JOB_LANES[run.definition.job_key]
-        until=deadline(lane,run.scheduled_slot,scope.TRIAL_END)
+        until=deadline(lane,run.scheduled_slot,self._collection_end(run.scheduled_slot))
         with collection_trace(getattr(self.profile,'data_root',None),lane,run.scheduled_slot,run.pk,run.attempt):
             return self._run_collection_worker(context,run,lane,until)
 
     def _run_collection_worker(self,context,run,lane,until):
         def guard():
-            from .trial_runtime import _metric_progress_scope
-            _metric_progress_scope(self.profile,at=timezone.now());scope.require_live_setting()
-            if connection.in_atomic_block:
-                _check_context(context)
-            elif connection.vendor == 'postgresql':
-                check_context_readonly(context)
-            else:
-                run_short_write(lambda:_check_context(context))
+            self._worker_guard(context)
         try:
             record('worker','START')
             with worker_context(lane,run.scheduled_slot,until,guard):

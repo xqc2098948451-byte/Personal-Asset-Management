@@ -1,0 +1,172 @@
+"""Install or withdraw an exact public collection admission on the formal host."""
+
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+from tempfile import NamedTemporaryFile
+
+from django.core.management.base import BaseCommand, CommandError
+from django.db import connection
+
+from pam.api.formal_evidence import read_formal_evidence
+from pam.core.transactions import run_short_write
+from pam.core.values import utc_now
+from pam.jobs.formal_collection_runtime import verify_live_host
+from pam.jobs.formal_collection_scope import (
+    FILENAME, JOBS, SETTING_KEY, STOP_MARKER, FormalMarketProfile, admission_manifest, policy_settings,
+    require_collection, verify_policy_bindings,
+)
+from pam.jobs.models import JobDefinition, SystemSetting
+from pam.market.evidence import BodyStore
+from pam.market.formal_calendar_seed import MAX_BUNDLE_BYTES, import_calendar_seed
+from pam.market.formal_reference_schedule import deployment_binding
+from pam.market.models import MarketState, SourceRefreshPolicy, SourceRefreshState
+from pam.market.retention import Policy, configure_policy as configure_retention
+from pam.market.source_policy import configure_policy as configure_source
+
+
+def _scheduler_inactive():
+    state = subprocess.check_output(
+        ['/usr/bin/systemctl', '--user', 'show', 'pam-formal-scheduler.service',
+         '-p', 'ActiveState', '--value'], text=True, timeout=3).strip()
+    if state != 'inactive':
+        raise CommandError('Stop the formal scheduler before changing collection admission.')
+
+
+def _read_seed(path):
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+                or stat.S_IMODE(info.st_mode) != 0o600 or not 0 < info.st_size <= MAX_BUNDLE_BYTES):
+            raise CommandError('The public calendar seed must be a bounded private file.')
+        return stream.read(MAX_BUNDLE_BYTES + 1)
+
+
+def _write_manifest(root, manifest):
+    try:
+        current = read_formal_evidence(root, FILENAME)
+    except FileNotFoundError:
+        with NamedTemporaryFile(mode='w', dir=root, delete=False, encoding='utf-8') as stream:
+            temporary = Path(stream.name)
+            try:
+                json.dump(manifest, stream, sort_keys=True)
+                stream.flush()
+                os.fsync(stream.fileno())
+                os.replace(temporary, root / FILENAME)
+            finally:
+                temporary.unlink(missing_ok=True)
+        return
+    if current != manifest:
+        raise CommandError('Formal admission file differs from its database binding.')
+
+
+def _bind_settings(values):
+    for key, (version, value) in values.items():
+        row, _ = SystemSetting.objects.get_or_create(pk=key, defaults={'version': version, 'value': value})
+        if row.version != version or row.value != value:
+            raise CommandError(f'Existing collection policy differs for {key}.')
+
+
+def _set_bond_refresh(enabled):
+    policy = SourceRefreshPolicy.objects.get(pk='bond_refresh')
+    cadence = {'min_interval_seconds': 3600, 'max_opportunities_per_day': 12}
+    if policy.enabled and any(getattr(policy, key) != value for key, value in cadence.items()):
+        raise CommandError('The active bond source cadence differs from the previous working policy.')
+    if policy.enabled != enabled:
+        configure_source('bond_refresh', expected_version=policy.version, enabled=enabled, **cadence)
+
+
+def _bond_ready():
+    return SourceRefreshState.objects.filter(pk='policy:bond_refresh', status='READY', pending_id=None).exists()
+
+
+class Command(BaseCommand):
+    help = 'Bind public market collection policies and seed verified calendar evidence on the formal host.'
+
+    def add_arguments(self, parser):
+        parser.add_argument('action', choices=['activate', 'withdraw'])
+        parser.add_argument('--database', required=True)
+        parser.add_argument('--calendar-seed', type=Path)
+        parser.add_argument('--calendar-sha256')
+
+    def handle(self, *args, **options):
+        origin, database, root = deployment_binding()
+        if os.name != 'posix' or database != options['database']:
+            raise CommandError('Formal collection database binding differs.')
+        _scheduler_inactive()
+        if options['action'] == 'withdraw':
+            return self._withdraw(root)
+
+        if options['calendar_seed'] is None or options['calendar_sha256'] is None:
+            raise CommandError('A verified public calendar seed and its SHA-256 are required.')
+        if (root / STOP_MARKER).exists() or (root / STOP_MARKER).is_symlink() or not _bond_ready():
+            raise CommandError('Clear the verified formal stop or resolve native bond source state before activation.')
+        now = utc_now()
+        existing = SystemSetting.objects.filter(pk=SETTING_KEY).values_list('value', flat=True).first()
+        active_from = (datetime.fromisoformat(existing['active_from']) if existing is not None
+                       else now.replace(second=0, microsecond=0))
+        profile = FormalMarketProfile(active_from, root)
+        verify_live_host(profile)
+        manifest = admission_manifest(origin, database, active_from, profile.policy_root)
+        if existing is not None and existing != manifest:
+            raise CommandError('The previously bound formal collection admission differs.')
+        try:
+            current = read_formal_evidence(root, FILENAME)
+        except FileNotFoundError:
+            current = None
+        if current is not None and current != manifest:
+            raise CommandError('Existing collection admission file differs.')
+        values = {**policy_settings(profile.policy_root), SETTING_KEY: (1, manifest),
+                  'formal-calendar-seed-v1': (1, {'sha256': options['calendar_sha256']})}
+        for key, version, value in SystemSetting.objects.filter(pk__in=values).values_list('key', 'version', 'value'):
+            if values[key] != (version, value):
+                raise CommandError(f'Existing collection policy differs for {key}.')
+
+        def guard():
+            _scheduler_inactive()
+            config = connection.settings_dict
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT current_database(), host(inet_server_addr()), inet_server_port(), current_user')
+                if cursor.fetchone() != (database, '127.0.0.1', int(config['PORT']), config['USER']):
+                    raise CommandError('The calendar seed target differs from the formal binding.')
+
+        seed = import_calendar_seed(_read_seed(options['calendar_seed']), BodyStore(profile.data_root / 'raw-bodies'),
+                                    verified_sha256=options['calendar_sha256'], write_guard=guard,
+                                    observed_at=now)
+        active_policy = MarketState.objects.select_related('policy').get(pk=1).policy
+        if active_policy is None:
+            raise CommandError('The verified calendar import did not initialize a retention policy.')
+        if active_policy.created_at <= datetime.fromisoformat(seed['snapshot_at']):
+            policy = Policy(**{**active_policy.payload, 'version': 'FORMAL-PUBLIC-COLLECTION-V1'})
+            configure_retention(policy)
+        run_short_write(lambda: _bind_settings(values))
+        verify_policy_bindings(profile.policy_root)
+        _set_bond_refresh(True)
+        _write_manifest(root, manifest)
+        require_collection(utc_now())
+        self.stdout.write(json.dumps({'admission': 'ACTIVE', 'jobs': len(JOBS),
+                                      'active_from': manifest['active_from'], 'calendar': seed}))
+
+    def _withdraw(self, root):
+        try:
+            read_formal_evidence(root, FILENAME)
+        except FileNotFoundError:
+            pass
+        else:
+            os.rename(root / FILENAME, root / f'{FILENAME}.withdrawn-{utc_now():%Y%m%dT%H%M%S%fZ}')
+
+        def disable():
+            for job in JobDefinition.objects.filter(job_key__in=JOBS, enabled=True):
+                job.enabled = False
+                job.config_version += 1
+                job.save(update_fields=['enabled', 'config_version'])
+
+        run_short_write(disable)
+        if SystemSetting.objects.filter(pk=SETTING_KEY).exists() and _bond_ready():
+            _set_bond_refresh(False)
+        elif SystemSetting.objects.filter(pk=SETTING_KEY).exists():
+            self.stderr.write('Native bond source state retained. Resolve it before another activation.')
+        self.stdout.write('FORMAL_PUBLIC_COLLECTION_WITHDRAWN')

@@ -49,7 +49,8 @@ def active_at(slot):
 
 
 def weekend_active_at(slot):
-    return WEEKEND_EFFECTIVE_FROM <= slot < TRIAL_END and active_at(slot)
+    from .formal_collection_scope import formal_policy_active
+    return WEEKEND_EFFECTIVE_FROM <= slot and (slot < TRIAL_END or formal_policy_active()) and active_at(slot)
 
 
 def weekend_fee_hours(day):

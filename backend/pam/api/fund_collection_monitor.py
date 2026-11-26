@@ -87,14 +87,15 @@ def apply_component_skip(row, scheduled):
         today.update(status='NOT_DUE', reason=scheduled.error_category)
 
 
-def _window(row, definition, scheduled, at):
+def _window(row, definition, scheduled, at, *, active_from=None):
     if scheduled is not None and scheduled.status == 'FAILED':
         scheduled = None
     today = day_state(row, at=at, enabled=getattr(definition, 'enabled', None),
-                      start_at=getattr(definition, 'start_at', None), run=scheduled)
+                      start_at=getattr(definition, 'start_at', None), run=scheduled, active_from=active_from)
     if row['scheduled_slot'] and row['scheduled_slot'] == today['window_start'] and row['reason'] in SOURCE_SKIPS:
         today.update(status='NOT_DUE', reason=row['reason'])
-    elif today['status'] == 'OVERDUE' and row['reason'] in ROLLING_PENDING:
+    elif (today['status'] == 'OVERDUE' and row['reason'] in ROLLING_PENDING
+          and (active_from is None or scheduled is not None and scheduled.started_at is not None)):
         today.update(status='NOT_DUE', reason=row['reason'])
     elif (today['phase'] in ('WITHIN', 'BETWEEN', 'AFTER') and
             (today['status'] == 'COMPLETED' or row['scheduled_slot'] == today['window_start']) and
@@ -211,14 +212,17 @@ def _return_state(group, run, shares, at):
                 reason=None if complete else 'FUND_GROUP_RETURN_COVERAGE_INCOMPLETE', business_date=day, checked_at=checked)
 
 
-def index_rows(base, definition, run, scheduled, reports, at, fee_items):
+def index_rows(base, definition, run, scheduled, reports, at, fee_items, *, active_from=None):
     lane = base['lane']
     frozen = receipts = current = None
     if lane == 'fund-nav' and run:
         frozen = SystemSetting.objects.filter(pk='scheduled-nav-union-v1').values_list('value', flat=True).first()
-    if lane == 'fund-announcements':
+    if lane == 'fund-announcements' and (active_from is None or run is not None):
         from pam.market.announcement_checks import for_run, group_state, latest
         current, receipts = for_run(run, at), latest(at)
+        if active_from is not None:
+            receipts = {code: receipt for code, receipt in receipts.items()
+                        if receipt['checked_at'] >= active_from}
     rows = []
     groups = [(group, name + base['name'], share_scope(group)) for group, name in GROUP_NAMES.items()]
     if lane in ('fund-nav', 'fund-fees'):
@@ -249,7 +253,7 @@ def index_rows(base, definition, run, scheduled, reports, at, fee_items):
             else:
                 facts = _return_state(group, run, shares, at)
             row.update(facts or dict(status='PENDING', reason='FUND_GROUP_RECEIPT_UNAVAILABLE'))
-        row['today'] = _window(row, definition, scheduled, at)
+        row['today'] = _window(row, definition, scheduled, at, active_from=active_from)
         row.pop('verified_fee_month', None)
         row.update(lane=f'{lane}-{group}', name=name, groups=[group], frequency=FREQUENCIES[lane])
         if group in ('DIVIDEND', 'GOLD'):
@@ -258,22 +262,25 @@ def index_rows(base, definition, run, scheduled, reports, at, fee_items):
     return rows
 
 
-def additional_notice_rows(base, definition, run, scheduled, at):
+def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=None):
     from pam.market.models import FundDisclosure
     from pam.market.purchase_monitor_collection import ACTIVATION_KEY, SHANGHAI, checks_state
     from pam.market.purchase_monitor_scope import universe
     from pam.market.purchase_monitor_store import SOURCE_PREFIX, PARSER_VERSION
 
-    if not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
+    if active_from is None and not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
         return []
-    checks = checks_state()
+    checks = checks_state() if active_from is None or run is not None else {}
     universe_by_parent = universe()
     included = {parent for parent, entry in universe_by_parent.items() if entry['pool'] in ('DIVIDEND', 'GOLD')}
     local_day = at.astimezone(SHANGHAI).date().isoformat()
     pending, source_dates, seen, changed = set(), {}, set(), set()
     disclosures = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code__in=included, observed_at__lte=at,
         source__identifier__startswith=SOURCE_PREFIX, payload__parser_version=PARSER_VERSION
-    ).order_by('parent_code', 'document_id', '-observed_at', '-id')
+    )
+    if active_from is not None:
+        disclosures = disclosures.filter(observed_at__gte=active_from) if run else disclosures.none()
+    disclosures = disclosures.order_by('parent_code', 'document_id', '-observed_at', '-id')
     for parent, document, disposition, day, observed in disclosures.values_list(
             'parent_code', 'document_id', 'payload__disposition', 'payload__source_date', 'observed_at').iterator(chunk_size=500):
         if (parent, document) in seen or day > local_day:
@@ -298,7 +305,7 @@ def additional_notice_rows(base, definition, run, scheduled, at):
             fact = checks.get(parent, {})
             value = fact.get('attempt_at') or fact.get('checked_at')
             stamp = datetime.fromisoformat(value) if value else None
-            if fact and (stamp is None or stamp <= at):
+            if fact and (stamp is None or stamp <= at) and (active_from is None or stamp and stamp >= active_from):
                 facts.append((fact, stamp))
         failed, failed_at = max(((fact, stamp) for fact, stamp in facts if fact['status'] == 'CHECK_FAILED'),
             key=lambda x: x[1] or datetime.min.replace(tzinfo=at.tzinfo), default=(None, None))
@@ -314,7 +321,7 @@ def additional_notice_rows(base, definition, run, scheduled, at):
                'business_date': max((source_dates[parent] for parent in parents.keys() & source_dates.keys()), default=None),
                'round_checked': sum(len(shares) for parent, shares in parents.items() if parent in completed),
                'round_expected': sum(map(len, parents.values()))}
-        row['today'] = _window(row, definition, scheduled, at)
+        row['today'] = _window(row, definition, scheduled, at, active_from=active_from)
         row.update(lane=lane, name=name + base['name'], groups=[group], frequency='DAILY')
         rows.append(row)
     return rows

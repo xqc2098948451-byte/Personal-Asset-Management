@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 126,
-      "summary": "正式指数已切新浪，首轮开市入库待核验；历史采集回执已归档，盘中窗口沿用。",
+      "revision": 127,
+      "summary": "正式接续 16 个原公共作业与 23 个监控项，复用原来源和排期。导入经校验的公开日历证据，正式自然运行与入库按轮核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -43,7 +43,8 @@
         "backend/pam/market/formal_reference_schedule.py",
         "backend/tests/jobs/",
         "backend/tests/market/test_yield_runtime.py",
-        "backend/pam/market/bond_quote_store.py"
+        "backend/pam/market/bond_quote_store.py",
+        "backend/pam/jobs/formal_collection_scope.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -93,8 +94,8 @@
     },
     {
       "id": "finance",
-      "revision": 36,
-      "summary": "正式策略及估值按账号隔离，691 项守卫通过候选核验。本次复核整理证据引用，沿用现行金融口径。",
+      "revision": 37,
+      "summary": "正式估值按账号隔离并共用经守卫发布的公共市场数据。接续旧日历依据及原基金、债券处理口径。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -109,7 +110,8 @@
         "backend/pam/calculation/allocation.py",
         "backend/pam/calculation/goals.py",
         "backend/pam/calculation/bonds/cost_xirr.py",
-        "backend/tests/calculation/"
+        "backend/tests/calculation/",
+        "backend/pam/market/formal_calendar_seed.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -117,7 +119,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-24",
+        "as_of": "2026-11-26",
         "refs": [
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
@@ -158,8 +160,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 120,
-      "summary": "公网监控已核新浪与旧来源回执。仓库侧七个次级页面改按路由加载，保留原导航及访问控制。",
+      "revision": 121,
+      "summary": "正式监控关联 23 项公共采集与实际作业、排期和产出回执。区分首次待跑、无须采集、过期和发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -177,7 +179,8 @@
         "backend/pam/api/runtime_observation.py",
         "backend/pam/api/fund_collection_monitor.py",
         "docs/context/display-snapshots.yaml",
-        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md"
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
+        "backend/pam/api/formal_collection_health.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -196,8 +199,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 128,
-      "summary": "盘中定时器已按第二版绑定上线。正式配置测试已以真实 Django 复核错误口径并保持独立单元隔离。",
+      "revision": 129,
+      "summary": "正式账号和公共采集共用数据库租约，市场作业在独立受限单元执行。原试运行服务和历史备份边界独立保留。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -220,7 +223,8 @@
         "backend/pam/backup/split_all_sources_contract.py",
         "backend/pam/backup/trial_v2.py",
         "backend/tests/backup/",
-        "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
+        "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+        "ops/server/formal/pam-formal-collection.slice"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -239,8 +243,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 77,
-      "summary": "复核正式单元与调度隔离单测；前后端契约覆盖主分支推送，历史证据已归档。",
+      "revision": 78,
+      "summary": "补充正式市场接续、公共日历保护及各类自然窗口验收入口，区分测试和线上证据。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -257,7 +261,8 @@
         "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
         ".github/workflows/backend-contracts.yml",
         ".github/workflows/frontend-contracts.yml",
-        ".github/workflows/source05-transport-admission.yml"
+        ".github/workflows/source05-transport-admission.yml",
+        "docs/superpowers/plans/2026-11-26-formal-market-collection.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -471,11 +476,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "b4aaea21577d3546705461a543dcea3876f5cc9b9394a298191ee2489910ed71",
-      "frontend": "69a8dcb18817810e411e4681382f316ae0fb5993d66b4e7b97e2f2022b4956d1",
+      "backend": "c1a34546a2b4a1b982ba7fa233229eaba6b8ea3c345d0c617f616db091f4df16",
+      "frontend": "5a75fb2d39da8c9b5de508f91542725cf54bd1cebcd4d976a0fd5e14beaadae4",
       "tooling": "4bebd2c675731cecfe8282afb0824c70f012de0b21e1bd6b4f1215582c40a48d",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "1169283cca0fe2ebe4e7f3c43771503e9bfb50944871fdce1826f35b00f48c47"
+      "references": "89e8f648ce02cd0720af3be7d8ab5dfe671c21700d9ed103ee36ccb8c344288a"
     }
   }
 }

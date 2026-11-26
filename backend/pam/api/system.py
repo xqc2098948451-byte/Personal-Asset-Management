@@ -100,11 +100,13 @@ def _health(owner_id):
         result.pop('_display_runtime_binding', None)
         if getattr(app_settings, 'ENVIRONMENT', None) == 'formal':
             from django.utils import timezone
+            from pam.jobs.formal_collection_scope import require_collection
             from pam.market.formal_reference_schedule import require_schedule
             from pam.market.formal_references import read_formal_reference_lanes, scheduled_reference_lanes
             from .collection_lane_health import LABELS
             from .formal_backup_health import read_formal_backup
             from .formal_business_health import read_formal_business
+            from .formal_collection_health import read_formal_collection_lanes
             from .formal_runtime_observation import read_formal_runtime
 
             at = timezone.now()
@@ -114,6 +116,13 @@ def _health(owner_id):
                 database=app_settings.DATABASES['default']['NAME'], now=at)
             result['formal_business'] = read_formal_business(at=at)
             collectors = result['collectors']
+            collectors.pop('lanes', None)
+            try:
+                profile = require_collection(at)
+                collectors['lanes'] = read_formal_collection_lanes(profile, at=at)
+            except (ValueError, OSError, TypeError, KeyError, RecursionError):
+                # Pending formal admission must leave the independent reads available.
+                pass
             history = read_formal_reference_lanes(at=at)
             collectors['formal_reference_history'] = [
                 dict(row, name=LABELS[row['lane']]) for row in history

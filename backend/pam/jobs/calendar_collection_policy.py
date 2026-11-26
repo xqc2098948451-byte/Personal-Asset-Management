@@ -111,6 +111,10 @@ def window_seconds(lane,slot):
 def effective_deadline(lane,slot,end=None):
     require_utc(slot)
     if end is not None:require_utc(end)
+    from .formal_collection_scope import formal_policy_active
+    if _validation_policy.get() is _LIVE_POLICY and formal_policy_active():
+        deadline = slot + timedelta(seconds=window_seconds(lane, slot))
+        return min(deadline, end) if end is not None else deadline
     return min(slot+timedelta(seconds=window_seconds(lane,slot)),TRIAL_END,end or TRIAL_END)
 
 

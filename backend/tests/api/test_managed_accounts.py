@@ -65,6 +65,28 @@ def test_formal_monitor_projects_aggregate_data_without_account_details(managed,
     assert not {'account_confirmations', 'snapshot', 'backup_restore'} & data.keys()
 
 
+def test_formal_monitor_includes_market_jobs_and_independent_reference_feed_lanes(managed, settings, tmp_path, monkeypatch):
+    from pam.jobs import formal_collection_scope
+    from pam.market import formal_reference_schedule
+
+    settings.ENVIRONMENT = 'formal'
+    settings.ORIGIN = 'https://testserver'
+    settings.PAM_FORMAL_OPERATIONS_ROOT = None
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _root: None)
+    monkeypatch.setattr(formal_collection_scope, 'require_collection', lambda at:
+                        formal_collection_scope.FormalMarketProfile(at, tmp_path))
+    monkeypatch.setattr(formal_reference_schedule, 'require_schedule', lambda at: at)
+
+    response = managed.get('/api/v1/system/health/', secure=True)
+    assert response.status_code == 200, response.json()
+    collectors = response.json()['data']['collectors']
+    rows = {row['lane']: row for row in collectors['lanes']}
+    assert len(collectors['lanes']) == len(rows) == 27
+    assert rows['gold-announcements']['status'] == 'PENDING'
+    assert rows['SP500']['reason'] == 'FORMAL_REFERENCE_FIRST_RECEIPT_PENDING'
+    assert collectors['formal_reference_history'] == []
+
+
 def test_managed_open_activate_and_disable_leaves_other_account_valid(managed):
     from pam.managed_accounts.models import ManagedAccount
 

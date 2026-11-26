@@ -4,7 +4,9 @@ from .scheduler import _check_context, JobRun, JobOutcome
 from .market_refresh import MarketJobFailure
 
 
-def dividend_fee_handler(profile):
+def dividend_fee_handler(profile, *, scope_checker=None):
+    if scope_checker is None:
+        scope_checker = lambda context, operation: check_job_scope(profile, context, operation)
     def run(context):
         from pam.market.evidence import BodyStore
         from pam.market.dividend_live_nav import catalog
@@ -12,7 +14,7 @@ def dividend_fee_handler(profile):
         from pam.market.dividend_fee_scope import require_live_setting, recheck_config
         from .calculation_closure import _fenced_context
         def guard():
-            check_job_scope(profile, context, 'wire')
+            scope_checker(context, 'wire')
             recheck_config(); require_live_setting(); _fenced_context(context)
         def writing():
             _check_context(context); require_live_setting()

@@ -4,14 +4,16 @@ from .scheduler import _check_context,JobRun,JobOutcome,BatchResult,commit_batch
 from .market_refresh import MarketJobFailure
 
 
-def calendar_handler(profile):
+def calendar_handler(profile, *, scope_checker=None):
+    if scope_checker is None:
+        scope_checker = lambda context, operation: check_job_scope(profile, context, operation)
     def run(context):
         from pam.market.evidence import BodyStore
         from pam.market.calendar_collection import run_collection
         from pam.market.calendar_scope import require_live_setting,recheck_config
         from .calculation_closure import _fenced_context
         def guard():
-            check_job_scope(profile,context,'wire');recheck_config();require_live_setting();_fenced_context(context)
+            scope_checker(context,'wire');recheck_config();require_live_setting();_fenced_context(context)
         def writing():_check_context(context);require_live_setting()
         root=profile.data_root/'raw-bodies'
         if not root.is_dir()or root.is_symlink():raise ValueError('CALENDAR_BODY_ROOT')

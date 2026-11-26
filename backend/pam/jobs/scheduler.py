@@ -271,7 +271,7 @@ def recover_interrupted(token):
     return run_short_write(recover, idempotent=True, max_attempts=3)
 
 
-def reconcile_slots(token, *, now=None, startup=True):
+def reconcile_slots(token, *, now=None, startup=True, job_keys=None):
     """At most one run per definition per scan; arithmetic coalesces old slots.
 
     A SKIPPED/QUEUED record carries the count of omitted earlier slots; no massive
@@ -281,7 +281,10 @@ def reconcile_slots(token, *, now=None, startup=True):
     """
     now = now or timezone.now()
     count = 0
-    for job_id in JobDefinition.objects.filter(enabled=True).values_list("id", flat=True):
+    definitions = JobDefinition.objects.filter(enabled=True)
+    if job_keys is not None:
+        definitions = definitions.filter(job_key__in=job_keys)
+    for job_id in definitions.values_list("id", flat=True):
         def reconcile():
             assert_fence(token)
             job = JobDefinition.objects.get(pk=job_id)
@@ -357,6 +360,7 @@ def verify_scheduler_database(*, component="scheduler"):
 
 class SchedulerRuntime:
     """No listeners or web hooks. Handlers are explicitly registered reviewed code."""
+    interval_job_keys = None
     def __init__(self, *, handlers=None, ttl_seconds=30, heartbeat_seconds=5, log_path=None):
         from .health import StorageHealth, configure_logging
         if type(heartbeat_seconds) is not int or not 1 <= heartbeat_seconds < ttl_seconds / 2:
@@ -391,8 +395,8 @@ class SchedulerRuntime:
             self._prepare_definitions()
             while self.storage.write(lambda: recover_interrupted(self.token)):
                 pass
-            self.storage.write(lambda: reconcile_slots(self.token))
-            for job in JobDefinition.objects.filter(enabled=True):
+            self.storage.write(lambda: reconcile_slots(self.token, job_keys=self.interval_job_keys))
+            for job in self._interval_definitions():
                 identifier(job.job_key)
                 if job.handler_key not in self.handlers:
                     # Unknown handlers produce no false collector/source success.
@@ -406,6 +410,12 @@ class SchedulerRuntime:
 
     def _prepare_definitions(self):
         """An explicitly selected runtime can prepare its own definitions under the lease."""
+
+    def _interval_definitions(self):
+        definitions = JobDefinition.objects.filter(enabled=True)
+        if self.interval_job_keys is not None:
+            definitions = definitions.filter(job_key__in=self.interval_job_keys)
+        return definitions
 
     def _heartbeat(self):
         from .health import log_event
@@ -443,7 +453,7 @@ class SchedulerRuntime:
         from .health import log_event
         close_old_connections()
         try:
-            self.storage.write(lambda: reconcile_slots(self.token, startup=False))
+            self.storage.write(lambda: reconcile_slots(self.token, startup=False, job_keys=self.interval_job_keys))
             self._execute_pending(definition_id)
         except Exception as exc:
             log_event(self.logger, "scheduler_write_failed", error_category=self.storage.classify(exc))
@@ -507,7 +517,7 @@ class SchedulerRuntime:
         self._heartbeat_thread = threading.Thread(target=self._heartbeat, name="scheduler-heartbeat", daemon=True)
         self._heartbeat_thread.start()
         try:
-            for job_id in JobDefinition.objects.filter(enabled=True).values_list("id", flat=True):
+            for job_id in self._interval_definitions().values_list("id", flat=True):
                 if self._stop.is_set():
                     break
                 self._execute_pending(job_id, startup=True)

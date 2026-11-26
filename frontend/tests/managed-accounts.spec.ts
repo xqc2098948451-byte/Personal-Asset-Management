@@ -249,9 +249,10 @@ test('formal monitoring displays reported collection evidence and labels the pre
     return route.fulfill({ json: { schema_version: 'system-read-v1', data: {
       database: health.database, scheduler: health.scheduler,
       market_refresh: { status: 'HEALTHY', reason: null, last_success_data_date: '2026-11-25' },
-      collectors: { jobs: [{ job_id: 'fixture-overlap', job_key: 'fund-nav-NASDAQ100', enabled: true,
+      collectors: { jobs: ['fund-nav-NASDAQ100', 'fund-nav-refresh'].map((jobKey, index) => ({
+        job_id: `fixture-overlap-${index}`, job_key: jobKey, enabled: true,
         status: 'SUCCEEDED', reason: null, last_attempt_at: checkedAt, last_success_at: checkedAt, scheduled_slot: null,
-        last_success_data_date: null, last_outcome: 'SUCCEEDED', error_category: null, schema_validation_status: 'NOT_APPLICABLE' }], lanes: [
+        last_success_data_date: null, last_outcome: 'SUCCEEDED', error_category: null, schema_validation_status: 'NOT_APPLICABLE' })), lanes: [
       { lane: 'fund-nav-SP500', name: '标普500基金净值', frequency: 'DAILY',
         groups: ['SP500'], status: 'CHANGED', scheduled_slot: '2026-11-25T10:00:00Z', next_slot: null,
         checked_at: checkedAt, business_date: '2026-11-25', reason: null },

@@ -1,17 +1,21 @@
 """Three gold lanes under the original scheduler, lease and shared resource guards."""
-def gold_handler(profile, job_key):
+def gold_handler(profile, job_key, *, scope_checker=None, owner_ids=None):
     from pam.market import gold_scope
+    from .trial_runtime import check_job_scope
+    if scope_checker is None:
+        scope_checker = lambda context, operation: check_job_scope(profile, context, operation)
+    if owner_ids is None:
+        owner_ids = lambda: (profile.synthetic_owner_id,)
     if job_key not in (*gold_scope.JOB_KEYS, 'gold-metadata-refresh'):raise ValueError('GOLD_JOB_KEY')
     def run(context):
         from pam.market import gold_collectors
         from pam.market.evidence import BodyStore
         from pam.market.retention import OwnerRegistry
-        from .trial_runtime import check_job_scope
         from .scheduler import JobRun,JobOutcome,_check_context
         from .calculation_closure import _fenced_context
         from .market_refresh import MarketJobFailure
         def guard():
-            check_job_scope(profile,context,'wire')
+            scope_checker(context,'wire')
             gold_scope.recheck_config();gold_scope.require_live_setting();_fenced_context(context)
         def writing():
             _check_context(context);gold_scope.require_live_setting()
@@ -24,8 +28,9 @@ def gold_handler(profile, job_key):
         elif job_key=='gold-nav-refresh':
             from pam.market.nav_collection_scope import collection_nav_codes, scheduled_nav_codes, record_scope
             from . import weekly_fund_policy as weekly
-            targets = (scheduled_nav_codes(context,owner_ids=(profile.synthetic_owner_id,),slot=slot)
-                       if weekly.active_at(slot) else collection_nav_codes(owner_ids=(profile.synthetic_owner_id,),at=slot))
+            books = owner_ids()
+            targets = (scheduled_nav_codes(context, owner_ids=books, slot=slot)
+                       if weekly.active_at(slot) else collection_nav_codes(owner_ids=books, at=slot))
             result=gold_collectors.run_nav(**args,owners=OwnerRegistry(),selected_codes=targets,
                                            work='nav' if weekly.active_at(slot) else 'legacy')
             record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'])

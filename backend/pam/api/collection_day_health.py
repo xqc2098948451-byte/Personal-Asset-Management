@@ -34,7 +34,7 @@ def _calendar_known(lane, day):
     return True
 
 
-def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None):
+def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None, active_from=None):
     require_utc(at)
     day = at.astimezone(schedule.SHANGHAI).date()
     value = dict(date=day, evaluated_at=at, phase='UNKNOWN', status='UNKNOWN',
@@ -42,7 +42,7 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
                  continuing=False, reason=None, unresolved=unresolved)
     if enabled is None:
         return {**value, 'reason': 'TODAY_DEFINITION_UNAVAILABLE'}
-    if not enabled or at >= TRIAL_END:
+    if not enabled or (active_from is None and at >= TRIAL_END):
         return {**value, 'phase': 'DISABLED', 'status': 'DISABLED',
                 'reason': 'TODAY_DISABLED' if not enabled else 'COLLECTION_AUTHORIZATION_ENDED'}
     lane = row['lane']
@@ -73,10 +73,13 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
         if not (weekend and lane in weekly.FEE_LANES) and not _calendar_known(lane, day):
             return {**value, 'reason': 'TODAY_CALENDAR_UNAVAILABLE'}
         midnight = datetime.combine(day, time(), schedule.SHANGHAI)
+        horizon = TRIAL_END if active_from is None else midnight.astimezone(at.tzinfo) + timedelta(days=2)
+        if active_from is not None:
+            start_at = max(start_at or active_from, active_from)
         previous = schedule.slots(lane, day - timedelta(days=1))[-1:]
-        carry = tuple(slot for slot in previous if schedule.deadline(lane, slot, TRIAL_END) > midnight)
-        windows = [(slot, schedule.deadline(lane, slot, TRIAL_END)) for slot in carry + schedule.slots(lane, day)
-                   if (start_at is None or slot >= start_at) and slot < TRIAL_END]
+        carry = tuple(slot for slot in previous if schedule.deadline(lane, slot, horizon) > midnight)
+        windows = [(slot, schedule.deadline(lane, slot, horizon)) for slot in carry + schedule.slots(lane, day)
+                   if (start_at is None or slot >= start_at) and slot < horizon]
     except (DatabaseError, ValueError, TypeError, KeyError):
         return {**value, 'reason': 'TODAY_SCHEDULE_UNAVAILABLE'}
     if not windows:
@@ -107,6 +110,8 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
             status = 'FAILED'
             value['reason'] = getattr(run, 'error_category', None) or 'TODAY_ATTEMPT_FAILED'
         elif run.status == 'SUCCEEDED' and run.finished_at and run.finished_at <= at:
+            if active_from is not None and row['status'] in ('PENDING', 'UNKNOWN'):
+                return {**value, 'status': 'UNKNOWN', 'reason': row.get('reason')}
             status = 'COMPLETED'
         elif at >= end:
             status = 'OVERDUE'

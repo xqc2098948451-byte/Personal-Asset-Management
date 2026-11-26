@@ -2,6 +2,7 @@
 
 import os
 import re
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
@@ -21,6 +22,8 @@ if ENVIRONMENT != 'formal' or not PAM_AUTH_KEY_CONFIGURED or len(SECRET_KEY) < 5
 
 ORIGIN = required('PAM_FORMAL_ORIGIN', r'https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?')
 PAM_FORMAL_OPERATIONS_ROOT = os.environ.get('PAM_FORMAL_OPERATIONS_ROOT') or None
+PAM_PG_COLLECTION_DATA_ROOT = (str(Path(PAM_FORMAL_OPERATIONS_ROOT) / 'collection-data')
+                               if PAM_FORMAL_OPERATIONS_ROOT else None)
 try:
     origin = urlsplit(ORIGIN)
     if origin.port is not None and origin.port == 0:

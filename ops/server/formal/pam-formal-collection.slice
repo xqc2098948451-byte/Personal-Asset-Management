@@ -1,0 +1,7 @@
+[Unit]
+Description=PAM formal public market collection
+
+[Slice]
+MemoryMax=1280M
+CPUQuota=120%
+TasksMax=160
