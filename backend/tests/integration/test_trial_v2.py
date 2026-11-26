@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 from types import SimpleNamespace
 
 import pytest
@@ -137,7 +138,7 @@ def runtime_profile(history_env, tmp_path, monkeypatch, request):
     p = SimpleNamespace(schema_version=2, test_root=tmp_path, data_root=data, db_path=e['db'],
         config_root=tmp_path / 'config', synthetic_owner_id=e['owner'].pk,
         profile_sha256='1'*64, scope_sha256='2'*64, rc_manifest_sha256='3'*64,
-        contract_sha256='4'*64, limits={'minimum_free_bytes': 10 * 1024**3, 'private_bytes': 2 * 1024**3},
+        contract_sha256='4'*64, limits={'minimum_free_bytes': min(10 * 1024**3, shutil.disk_usage(tmp_path).free // 2), 'private_bytes': 2 * 1024**3},
         monitor={'report_root': str(tmp_path / 'reports')},
         backup=backup_contract(tmp_path, 'age1qypqxpq9qcrsszg2pvxq6rs0zqg3yyc5z5tpwxqergd3c8g7rusqmwn7f2'))
     # Fixture BodyStore uses its own exact private root.
