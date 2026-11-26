@@ -196,8 +196,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 126,
-      "summary": "盘中定时器已按第二版绑定上线。仓库侧补充正式独立单元模板、严格开关及连接寿命校验。",
+      "revision": 127,
+      "summary": "盘中定时器已按第二版绑定上线。正式单元限定仅调度器启用调度标志并保留代理与库路径配置。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -239,8 +239,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 76,
-      "summary": "复核盘中参考来源与金融索引，并归档历史证据引用；前后端契约覆盖主分支推送，前端加 lint，SOURCE05 两个基础 Action 复用已验证固定版本。",
+      "revision": 77,
+      "summary": "复核正式单元与调度隔离单测；前后端契约覆盖主分支推送，历史证据已归档。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -473,9 +473,9 @@
     "fingerprints_lf_sha256": {
       "backend": "b4aaea21577d3546705461a543dcea3876f5cc9b9394a298191ee2489910ed71",
       "frontend": "69a8dcb18817810e411e4681382f316ae0fb5993d66b4e7b97e2f2022b4956d1",
-      "tooling": "f224a5449072f8fc633f30b08afdee4285c75cf0198ac4963b87460f30cffd47",
+      "tooling": "4bebd2c675731cecfe8282afb0824c70f012de0b21e1bd6b4f1215582c40a48d",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "cc5086e9aed7846f96161d93b4ec138398e8628f1a1d4f060fb5929b7806fda1"
+      "references": "094823259aecd96217677232df9d045b7fd5051ae7983130cacad2f70ee955f5"
     }
   }
 }

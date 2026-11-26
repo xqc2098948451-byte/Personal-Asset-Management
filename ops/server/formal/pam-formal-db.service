@@ -5,6 +5,7 @@ Description=PAM formal PostgreSQL cluster
 Type=forking
 UMask=0077
 NoNewPrivileges=yes
+Environment=LD_LIBRARY_PATH=/home/pamtest/pam-formal-runtime/postgresql/lib/x86_64-linux-gnu
 PIDFile=/home/pamtest/pam-formal/data/postgresql/postmaster.pid
 ExecStart=/home/pamtest/pam-formal-runtime/postgresql/bin/pg_ctl -D /home/pamtest/pam-formal/data/postgresql -o "-c listen_addresses=127.0.0.1" -w -t 60 start
 ExecStop=/home/pamtest/pam-formal-runtime/postgresql/bin/pg_ctl -D /home/pamtest/pam-formal/data/postgresql -m fast -w -t 60 stop

@@ -11,7 +11,7 @@
 | `/home/pamtest/pam-formal/data` | 现有正式 PostgreSQL 数据目录的模板位置 `postgresql/` 和 Caddy 数据目录 `caddy/` |
 | `/home/pamtest/pam-formal/operations` | 由 `pamtest` 持有的 `0700` 正式回执目录 |
 
-`web.env` 使用 `PAM_ENVIRONMENT=formal`、`DJANGO_SETTINGS_MODULE=pam.config.formal` 及正式 Django 配置所需的数据库和密钥变量。`PAM_FORMAL_PG_PORT` 须匹配 `postgresql.conf` 中的正式环回端口，`PAM_FORMAL_WEB_PORT` 须匹配 Caddy 的环回 upstream。正式账号调度需显式配置 `PAM_FORMAL_SCHEDULER_ENABLED=1`。`PAM_FORMAL_CONN_MAX_AGE` 默认 `0`，设置大于 `0` 时按正式库连接预算评估。`observer.env` 仅需与 `web.env` 一致的 `PAM_FORMAL_ORIGIN`。
+`web.env` 使用 `PAM_ENVIRONMENT=formal`、`DJANGO_SETTINGS_MODULE=pam.config.formal` 及正式 Django 配置所需的数据库和密钥变量。`PAM_FORMAL_PG_PORT` 须匹配 `postgresql.conf` 中的正式环回端口，`PAM_FORMAL_WEB_PORT` 须匹配 Caddy 的环回 upstream。`PAM_FORMAL_SCHEDULER_ENABLED=1` 仅在 `pam-formal-scheduler.service` 单元内启用，避免在 `web` 与采集进程开启调度器标志。`PAM_FORMAL_CONN_MAX_AGE` 默认 `0`，设置大于 `0` 时按正式库连接预算评估。`observer.env` 仅需与 `web.env` 一致的 `PAM_FORMAL_ORIGIN`。
 
 Caddy 继续使用受审的证书、监听和静态文件配置。切换前核对 HTTPS 上游、版本化静态文件和低端口权限。盘中参考与巡检由各自计时器触发，沿用 UTC 半小时窗口和五分钟巡检间隔。盘中命令继续执行原采集器静止和正式库绑定检查。
 

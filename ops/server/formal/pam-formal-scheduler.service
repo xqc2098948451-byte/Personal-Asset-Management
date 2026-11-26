@@ -9,7 +9,7 @@ UMask=0077
 NoNewPrivileges=yes
 WorkingDirectory=/home/pamtest/pam-formal-current/backend
 EnvironmentFile=/home/pamtest/pam-formal/config/web.env
-Environment=PAM_ENVIRONMENT=formal DJANGO_SETTINGS_MODULE=pam.config.formal PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations
+Environment=PAM_ENVIRONMENT=formal DJANGO_SETTINGS_MODULE=pam.config.formal PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations PAM_FORMAL_SCHEDULER_ENABLED=1
 ExecStart=/home/pamtest/pam-formal-runtime/venv/bin/python -B manage.py run_scheduler --managed-accounts
 Restart=on-failure
 RestartSec=5s

@@ -59,6 +59,10 @@ class FormalUnitsTest(unittest.TestCase):
                 self.assertEqual(args[1], '-B')
                 self.assertEqual(tuple(args[2:2 + len(command)]), command)
                 self.assertIn('pam-formal-db.service', unit['Unit']['After'].split())
+                if role == 'scheduler':
+                    self.assertIn('PAM_FORMAL_SCHEDULER_ENABLED=1', service['Environment'].split())
+                else:
+                    self.assertNotIn('PAM_FORMAL_SCHEDULER_ENABLED=1', service['Environment'].split())
 
     def test_capture_and_observer_timers_keep_existing_cadences(self):
         previous_units = {
