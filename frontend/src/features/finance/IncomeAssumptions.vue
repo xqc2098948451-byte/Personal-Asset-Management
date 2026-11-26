@@ -188,10 +188,13 @@ async function rebase(){
 .income-assumptions fieldset {border:0;padding:0;min-width:0;margin:0;}
 .income-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;}
 .income-fields label {display:grid;gap:5px;color:var(--pam-muted);font-size:12px;min-width:0;}
-.income-fields input {box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--pam-border);border-radius:4px;padding:7px 8px;background:var(--pam-surface);font-size:14px;}
+.income-fields input {box-sizing:border-box;min-width:0;width:100%;min-height:38px;border:1px solid var(--pam-border);border-radius:var(--pam-control-radius);padding:7px 8px;background:var(--pam-surface);font-size:14px;font-variant-numeric:tabular-nums;}
+.income-fields input:is(:focus,:focus-visible) {border-color:var(--pam-ink);outline-color:var(--pam-ink);}
+.income-fields input[aria-invalid=true] {border-color:var(--pam-danger);}
+.income-assumptions button[data-test="retry-income"]:enabled {background:var(--pam-ink);color:var(--pam-surface);border-color:var(--pam-ink);}
 .expense-source {display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;border-top:1px solid var(--pam-border);padding-top:10px;margin-top:12px;font-size:12px;}
 .expense-source a {margin-left:auto;color:var(--pam-link);}
-.income-summary {border:1px solid var(--pam-border);border-radius:5px;background:var(--pam-surface);padding:11px 14px;}
+.income-summary {border:1px solid var(--pam-border);border-radius:var(--pam-control-radius);background:var(--pam-surface);padding:11px 14px;}
 .income-summary dl {margin:8px 0 0;}.income-summary dl>div {display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--pam-border);}
 .income-summary dd {margin:0;text-align:right;font-variant-numeric:tabular-nums;}
 @media(max-width:800px){.income-scenario{grid-template-columns:1fr}}

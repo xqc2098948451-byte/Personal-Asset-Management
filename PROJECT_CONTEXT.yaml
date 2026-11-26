@@ -66,8 +66,8 @@
     },
     {
       "id": "holdings",
-      "revision": 34,
-      "summary": "正式持仓按账号隔离，交易撤回校验原账号。手动录入与弹窗样式统一为白底直角报刊风。",
+      "revision": 35,
+      "summary": "正式持仓按账号隔离，交易撤回校验原账号。手动录入增加计算结果栏和输入示例，显式预览后滚动至变更与保存操作。持仓计算口径及保存流程沿用现行规则。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -164,8 +164,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 131,
-      "summary": "管理员监控首屏直出四项服务、TLS 倒计时、主机水位与业务汇总，账号页支持状态筛选。投资者五页统一报刊式视觉（样式收归标准样式表）：总览配置与提示采用语义色，股票子类显示区间状态，黄金单只持仓也显示四项摘要，债券整理市场指标与回款缺项，现金账户增加行内修改入口。金融公式与接口沿用现行口径。",
+      "revision": 132,
+      "summary": "管理员监控首屏直出四项服务、TLS 倒计时、主机水位与业务汇总，账号页支持状态筛选。投资者录入补充输入示例、等宽数字、焦点边框、实时计算提示及手动预览滚动引导。固定支出、投资结算、收入与负债表单统一直角控件与墨色主操作视觉。金融公式与接口沿用现行口径。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -181,6 +181,8 @@
         "frontend/src/views/",
         "frontend/tests/fund-holding-display.spec.ts",
         "frontend/src/features/",
+        "frontend/src/features/manual/entry-components.spec.ts",
+        "frontend/tests/cash.spec.ts",
         "backend/pam/api/runtime_observation.py",
         "backend/pam/api/fund_collection_monitor.py",
         "docs/context/display-snapshots.yaml",
@@ -487,10 +489,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1093a00378261ee4c07c4c2682c8ec2e029bece1e46ce3d0fee17070334c7c58",
-      "frontend": "5c101d604b1add34b543fb07e0b14b7fe0f75ece59657ee43c192dc6a033da26",
+      "frontend": "7aea1d4936e5474062c051b9fde637ffafecc07a860ac1666663113b0eba1a3a",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "55b24f776cfca30288ab400d6f7bf58272bf33e5b7ad417e9dd26dcaef01b04c"
+      "references": "807183617239ec405d4aa0ccbcbba5a99518d56611670ba543837cfe01e23168"
     }
   }
 }

@@ -194,8 +194,8 @@ async function save(){
   <p v-if="item&&removalTarget">删除 {{ month }} 的「{{ removalTarget.name }}」（{{ showMinor(removalTarget.amount_minor) }} 元）？<template v-if="currentItems.length===1">确认后该月固定支出合计为零。</template></p>
   <fieldset v-else-if="item" class="asset-form-fields" :disabled="busy||!!pending||!ready">
     <legend>{{ month }} 固定支出</legend>
-    <label>支出项目<input v-model="item.name" maxlength="80" required></label>
-    <label>本月金额（元）<input v-model="item.amount" data-expense-amount inputmode="decimal" required></label>
+    <label>支出项目<input v-model="item.name" placeholder="如 房租、水电" maxlength="80" required></label>
+    <label>本月金额（元）<input v-model="item.amount" data-expense-amount placeholder="如 3500.00" inputmode="decimal" required></label>
     <details>
       <summary>已扣支出依据</summary>
       <label v-if="receipts.some(r=>r.kind==='EXPENSE')">已记账支出<select v-model="item.expense_event_ids" multiple>
@@ -204,7 +204,7 @@ async function save(){
       <label>余额校对依据<select v-model="item.calibration_event_id"><option :value="null">未确认已扣</option>
         <option v-for="r in receipts.filter(v=>v.kind!=='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ showMinor(r.amount_minor) }} 元</option>
       </select></label>
-      <label v-if="item.calibration_event_id">截至该次校对已扣合计（元）<input v-model="item.paid" inputmode="decimal"></label>
+      <label v-if="item.calibration_event_id">截至该次校对已扣合计（元）<input v-model="item.paid" placeholder="如 1500.00" inputmode="decimal"></label>
     </details>
   </fieldset>
 <div class="asset-form-actions"><button class="manual-primary" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>

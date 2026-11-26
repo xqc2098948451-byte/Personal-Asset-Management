@@ -9,7 +9,20 @@
 .debt-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
 .liability-editor :deep(.debt-fields) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); align-items: end; gap: 8px 12px; margin-top: 10px; }
 .liability-editor :deep(.debt-field) { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--pam-muted); }
-.liability-editor :deep(.debt-field input),.liability-editor :deep(.debt-field select) { box-sizing: border-box; min-width: 0; width: 100%; min-height: 34px; padding: 5px 7px; color: var(--pam-ink); background-color: var(--pam-surface); font: 14px/1.4 var(--pam-font); }
+.liability-editor :deep(.debt-field :is(input, select)) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 7px;
+  border: 1px solid var(--pam-border);
+  border-radius: var(--pam-control-radius);
+  color: var(--pam-ink);
+  background: var(--pam-surface);
+  font: 14px/1.4 var(--pam-font);
+  font-variant-numeric: tabular-nums;
+}
+.liability-editor :deep(.debt-field :is(input, select):is(:focus, :focus-visible)) { border-color: var(--pam-ink); outline-color: var(--pam-ink); }
 .liability-editor :deep(.installments button) { margin-top: 10px; }
 .liability-editor :deep(.installments .table-scroll) { margin-top: 8px; overflow: auto; max-height: 20rem; }
 .liability-editor :deep(.installments table) { width: 100%; min-width: 375px; }
@@ -25,7 +38,7 @@
 .save-actions { border-top: 1px solid var(--pam-border); margin-top: 12px; padding-top: 12px; }
 .liability-editor input[type="checkbox"] { margin: 0; }
 .liability-editor :deep(button) { min-height: 32px; padding: 5px 10px; background: var(--pam-inset); border: 1px solid var(--pam-accent-border); color: var(--pam-link); border-radius: var(--pam-control-radius); }
-.liability-editor button[data-test="save-finance"]:enabled { color: white; background: var(--pam-accent); }
+.liability-editor button[data-test="save-finance"]:enabled { color: var(--pam-surface); background: var(--pam-ink); border-color: var(--pam-ink); }
 .liability-editor :deep(button:disabled) { color: var(--pam-muted); opacity: .65; }
 .settings-toolbar > label { flex: 0 1 12rem; }
 .settings-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 0 16px; }

@@ -41,6 +41,24 @@ beforeEach(() => draftMemory.clear())
 afterEach(() => { mounted.splice(0).forEach(view => view.unmount()); document.body.innerHTML = '' })
 
 describe('new holding entry uses reported amounts instead of requiring an undisplayed cost', () => {
+  it('scrolls the rendered preview and confirmation controls into view after previewing', async () => {
+    const h = setup()
+    await addFund(h, '1350.15', '100.01')
+    const previous = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+    const scroll = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scroll })
+    try {
+      await h.view.get('form').trigger('submit'); await flushPromises()
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ behavior: 'smooth', block: 'nearest' })
+      const target = scroll.mock.contexts[0] as HTMLElement
+      expect(target.contains(h.view.get('.manual-preview').element)).toBe(true)
+      expect(target.contains(h.button('确认保存').element)).toBe(true)
+    } finally {
+      if (previous) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', previous)
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+    }
+  })
+
   it.each([
     ['equity', '1350.15', '100.01', '1250.14'],
     ['gold', '1350.15', '-100.01', '1450.16'],

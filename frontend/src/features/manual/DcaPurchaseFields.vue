@@ -46,17 +46,17 @@ onBeforeUnmount(() => { requestKey++ })
     <option value="MANAGER_OWN_DIRECT">基金公司官方直销</option><option value="OTHER">其他渠道</option>
   </select></label>
   <label v-if="terms?.channel === 'MANAGER_OWN_DIRECT'">申购费用（元 / 笔）
-    <input v-model="terms.fee_amount" aria-label="申购费用（元 / 笔）" inputmode="decimal" required @input="emit('edited')">
+    <input v-model="terms.fee_amount" aria-label="申购费用（元 / 笔）" placeholder="如 0.15" inputmode="decimal" required @input="emit('edited')">
   </label>
   <template v-else-if="terms?.channel === 'OTHER'">
     <label>渠道名称<input v-model="terms.channel_name" aria-label="渠道名称" maxlength="80" placeholder="如支付宝、银行" required @input="emit('edited')"></label>
-    <label>渠道折扣（折）<input v-model="terms.discount" aria-label="渠道折扣（折）" inputmode="decimal" required @input="emit('edited')"></label>
-    <p class="manual-note">1 折为官方标准的 10%，10 折为原价；按本笔含费申购金额匹配官方档位。</p>
+    <label>渠道折扣（折）<input v-model="terms.discount" aria-label="渠道折扣（折）" placeholder="1 折填 1，原价填 10" inputmode="decimal" required @input="emit('edited')"></label>
+    <p class="manual-note">按含费申购金额匹配官方费率档位，1 折为标准费率的 10%。</p>
     <p v-if="reading" role="status" class="manual-note">正在读取该份额的官方申购费资料…</p>
     <p v-else-if="problem" role="status" class="manual-entry-error">{{ problem }} <button type="button" @click="readSummary">重试读取官方资料</button></p>
   </template>
   <p v-if="!terms" class="manual-note">渠道和申购费用未知，保留旧记录；选择渠道后再确认费用。</p>
   <p v-else-if="plan.amount.value && 'fee' in quote" class="manual-purchase-quote">实际申购费 <strong>{{ quote.fee }} 元</strong> · 净申购金额 <strong>{{ quote.net }} 元</strong></p>
   <p v-else-if="plan.amount.value && !reading && !problem && 'error' in quote" class="manual-entry-error" role="status">{{ quote.error }}</p>
-  <p v-if="terms" class="manual-note">计划金额包含申购费。运作费用已包含在基金净值中，不重复扣除。</p>
+  <p v-if="terms" class="manual-note">计划金额含申购费，基金净值已计入运作费用。</p>
 </template>

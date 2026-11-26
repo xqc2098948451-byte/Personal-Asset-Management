@@ -300,13 +300,13 @@ async function resolve() {
   <form @submit.prevent="preview"><fieldset :disabled="busy || !!form.pending" class="asset-form-fields field-grid">
     <template v-if="!saleHolding"><label>结算类型<select v-model="form.kind" aria-label="投资结算类型"><option value="BUY">买入</option><option value="SELL">卖出</option><template v-if="module === 'bond'"><option value="COUPON">票息到账</option><option value="REDEMPTION">本金兑付到账</option></template></select></label>
     <label>持仓<select v-model="form.holding" aria-label="交易持仓"><option value="" :disabled="form.kind !== 'BUY'">新增持仓</option><option v-for="row in holdings" :key="row.id" :value="row.id">{{ row.code }}</option></select></label>
-    <label v-if="!form.holding">代码<input v-model="form.code" aria-label="交易代码" maxlength="32" /></label>
+    <label v-if="!form.holding">代码<input v-model="form.code" aria-label="交易代码" :placeholder="module === 'bond' ? '如 019749' : '如 050025'" maxlength="32" /></label>
     <label v-if="!form.holding && module === 'equity'">权益桶<select v-model="form.bucket"><option value="sp500">标普500</option><option value="nasdaq100">纳斯达克100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>
     </template>
     <label>{{ saleHolding ? '实际到账日期' : '实际结算日期' }}<input v-model="form.day" type="date" aria-label="投资结算日期" :max="today" required /></label>
-    <label v-if="!closeHolding && form.kind !== 'COUPON'">{{ reduceHolding ? '卖出份额' : '成交份额' }}{{ module === 'bond' ? '（每份面值100元）' : '' }}<input v-model="form.units" inputmode="decimal" aria-label="交易份额" /></label>
-    <label v-if="saleHolding">净到账金额（元）<input v-model.trim="form.amount" inputmode="decimal" aria-label="净到账金额（元）" required /></label>
-    <label v-else>实付或实收总额（元）<input v-model="form.amount" inputmode="decimal" aria-label="实付或实收总额（元）" /></label>
+    <label v-if="!closeHolding && form.kind !== 'COUPON'">{{ reduceHolding ? '卖出份额' : '成交份额' }}{{ module === 'bond' ? '（每份面值100元）' : '' }}<input v-model="form.units" inputmode="decimal" aria-label="交易份额" placeholder="如 100.00" /></label>
+    <label v-if="saleHolding">净到账金额（元）<input v-model.trim="form.amount" inputmode="decimal" aria-label="净到账金额（元）" placeholder="如 10125.00" required /></label>
+    <label v-else>实付或实收总额（元）<input v-model="form.amount" inputmode="decimal" aria-label="实付或实收总额（元）" placeholder="如 10125.00" /></label>
     <label v-if="saleHolding">资金去向<select v-model="form.destination" aria-label="资金去向" required>
       <option value="" disabled>请选择收款账户</option>
       <option v-for="(row, index) in accounts" :key="row.id" :value="row.id">{{ row.name || '现金账户 ' + (index + 1) }} · {{ display(row.balance, 'CNY', 2) }}</option>

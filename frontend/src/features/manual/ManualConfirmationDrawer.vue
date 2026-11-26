@@ -28,11 +28,17 @@ const blockedAction = ref(false)
 const savingFromBackdrop = ref(false)
 const closeAfterReview = ref(false)
 const formElement = ref<HTMLFormElement | null>(null)
+const previewElement = ref<HTMLElement | null>(null)
 let startedOnBackdrop: boolean | null = null
 let dismissedPreview: ConfirmationPreview | null = null
 let returnFocus: HTMLElement | null = null
 const canAutoSave = computed(() => !props.archiveHoldingId && props.initialAction?.kind !== 'dca-remove')
 const state = computed(() => session.value?.state)
+watch(() => state.value?.preview, preview => {
+  if (preview && props.modelValue && !savingFromBackdrop.value) {
+    previewElement.value?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+  }
+}, { flush: 'post' })
 const busy = computed(() => props.alternateTitle ? !!props.alternateBusy : !!state.value?.busy || savingFromBackdrop.value)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const datedId = computed(() => (props.module === 'gold' || props.module === 'equity') && props.initialAction?.kind === 'holding-edit'
@@ -413,9 +419,9 @@ function dcaCode(plan: DcaChange): string {
             <section v-for="plan in state.draft.dca_changes.filter(plan => plan.operation !== 'REMOVE')" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields">
               <h3 v-if="plan.operation === 'REVISE' || plan.holding_id">{{ labels[dcaIdentity(plan)] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
               <p v-if="!initialAction && !archiveHoldingId" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
-              <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed(true)"></label>
+              <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" placeholder="如 050025" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed(true)"></label>
               <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed(true)"></label>
-              <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed(true)"></label>
+              <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" placeholder="如 500.00" inputmode="decimal" required @input="session.changed(true)"></label>
               <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed(true)"><option value="DAILY">每日（自然日）</option><option value="WORKDAY">每个申购开放日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <p v-if="module === 'gold'" class="manual-note">{{ goldIdentity(dcaCode(plan))?.name ?? '名称未提供' }} · {{ goldIdentity(dcaCode(plan))?.category ?? '分类待核验' }}</p>
               <GoldNameSource v-if="module === 'gold'" :code="dcaCode(plan)" />
@@ -431,9 +437,13 @@ function dcaCode(plan: DcaChange): string {
         <button type="button" :disabled="state.busy" @click="useLatest">保留草稿值，采用最新事实基线重新预览</button>
       </section>
       <button v-else-if="state.phase === 'conflict'" type="button" :disabled="state.busy" @click="session.load()">重试读取最新事实以比较</button>
-      <ChangePreview v-if="state.preview && state.preview.fund_check?.mode !== 'HISTORICAL'" :preview="state.preview" :labels="labels" />
-      <button v-if="state.phase === 'uncertain'" type="button" :disabled="state.busy" @click="session.retrySave()">{{ state.queryOnly ? '查询保存结果（预览已过期，结果仍未知）' : '查询保存结果，再使用相同操作重试' }}</button>
-      <button v-if="state.phase !== 'saved' && (!initialAction || state.preview)" type="button" class="manual-primary" :disabled="!state.preview || locked" @click="session.requestSave()">确认保存</button>
+      <div ref="previewElement" :class="{ 'manual-preview-flow': state.preview }">
+        <ChangePreview v-if="state.preview && state.preview.fund_check?.mode !== 'HISTORICAL'" :preview="state.preview" :labels="labels" />
+        <div :class="{ 'manual-preview-actions': state.preview }">
+          <button v-if="state.phase === 'uncertain'" type="button" :disabled="state.busy" @click="session.retrySave()">{{ state.queryOnly ? '查询保存结果（预览已过期，结果仍未知）' : '查询保存结果，再使用相同操作重试' }}</button>
+          <button v-if="state.phase !== 'saved' && (!initialAction || state.preview)" type="button" class="manual-primary" :disabled="!state.preview || locked" @click="session.requestSave()">确认保存</button>
+        </div>
+      </div>
       <DatedFundCheck v-if="datedId && state.context && datedEntry" :key="datedId" :holding-id="datedId" :as-of="state.draft.as_of"
         :nav-date="datedEntry.navDate" :generation="state.context.data_generation" :reload="dateReload" :transport="transport" :preview="state.preview" :saved="state.saved?.id"
         @basis="setBasis" @use="useValues" />
