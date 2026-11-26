@@ -44,6 +44,13 @@ function editFundCode(event: Event) {
   props.change.fund_code = input.value
   emit('edited')
 }
+function editBondCode(event: Event) {
+  if (!('quantity' in props.change)) return
+  const input = event.target as HTMLInputElement
+  input.value = input.value.trim().toUpperCase()
+  props.change.bond_code = input.value
+  emit('edited')
+}
 function transit(event: Event) {
   if (!('in_transit' in props.change)) return
   const kind = (event.target as HTMLSelectElement).value as 'NONE' | 'AMOUNT' | 'UNITS'
@@ -114,7 +121,7 @@ function cashCategory(event: Event) {
       </details>
     </template>
     <template v-else-if="'quantity' in change">
-      <label v-if="change.operation === 'CREATE'">债券代码<input v-model="change.bond_code" aria-label="债券代码" placeholder="如 019749" required maxlength="32" @input="emit('edited')"></label>
+      <label v-if="change.operation === 'CREATE'">债券代码<input :value="change.bond_code" aria-label="债券代码" placeholder="如 019749" required maxlength="32" @input="editBondCode"></label>
       <label v-if="entry?.kind === 'BOND_TRADE' || entry?.kind === 'BOND_TOPUP'">本次买入结算日<input v-model="entry.settlementDate" type="date" aria-label="本次买入结算日" :max="asOf" :aria-invalid="!!errors.settlementDate" required @input="emit('edited')"></label>
       <template v-if="entry?.kind === 'BOND_TOPUP'">
         <label>本次加仓份额（份，每份面值100元）<input v-model="entry.addedUnits" aria-label="本次加仓份额（份，每份面值100元）" placeholder="如 100.00" :aria-invalid="!!errors.addedUnits" inputmode="decimal" required @input="emit('edited')"></label>

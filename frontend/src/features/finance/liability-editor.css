@@ -22,7 +22,11 @@
   font: 14px/1.4 var(--pam-font);
   font-variant-numeric: tabular-nums;
 }
-.liability-editor :deep(.debt-field :is(input, select):is(:focus, :focus-visible)) { border-color: var(--pam-ink); outline-color: var(--pam-ink); }
+.liability-editor :deep(.debt-field :is(input, select):is(:focus, :focus-visible)) {
+  border-color: var(--pam-ink);
+  outline: 1px solid var(--pam-ink);
+  outline-offset: 0;
+}
 .liability-editor :deep(.installments button) { margin-top: 10px; }
 .liability-editor :deep(.installments .table-scroll) { margin-top: 8px; overflow: auto; max-height: 20rem; }
 .liability-editor :deep(.installments table) { width: 100%; min-width: 375px; }

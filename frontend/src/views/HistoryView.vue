@@ -58,6 +58,10 @@ function choosePeriod(event: Event) {
   if (item) void select(item)
 }
 const assetNames = { equity: '股票基金', bond: '债券', gold: '黄金基金', cash: '现金余额' }
+function changeTone(value: string | null) {
+  const sign = Math.sign(Number(value))
+  return sign === 1 ? 'positive' : sign === -1 ? 'negative' : undefined
+}
 const movementNames: Record<string,string> = { SALARY: '工资到账', INCOME: '其他收入', EXPENSE: '实际支出', INVESTMENT_BUY: '投资买入', INVESTMENT_SELL: '投资卖出', BOND_COUPON: '债券票息', BOND_REDEMPTION: '债券还本' }
 const report = computed(() => reportOf(data.value)), snapshots = computed(() => data.value ? months(data.value) : [])
 const correctionRows = reactive<Correction[]>([{ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }])
@@ -225,9 +229,9 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
         <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
         <section v-if="data.review && data.integrity_status === 'VALID'" class="common-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
         <p>期初 {{ data.review.opening_date ?? data.review.opening_period + ' 原件缺失或无同月估值' }} · 期末 {{ data.review.closing_date ?? data.review.closing_period + ' 估值待核对' }}</p>
-        <dl class="report-totals"><div v-for="(value,key) in data.review.totals" :key="key"><dt>{{ key === 'net' ? '期末净资产' : '期末总资产' }}</dt><dd>{{ amount(value.closing, 'CNY', 2) }}<small>较期初 {{ amount(value.change, 'CNY', 2) }}</small></dd></div></dl>
-        <div class="table-scroll"><table><thead><tr><th>资产</th><th>期初（元）</th><th>期末（元）</th><th>变动（元）</th><th>战略配置 / 目标</th><th>期末评价</th></tr></thead>
-        <tbody><tr v-for="asset in data.review.assets" :key="asset.scope"><th>{{ assetNames[asset.scope] }}</th><td>{{ amount(asset.opening, 'CNY', 2) }}</td><td>{{ amount(asset.closing, 'CNY', 2) }}</td><td>{{ amount(asset.change, 'CNY', 2) }}</td><td>{{ amount(asset.strategy_weight, 'fraction', 2) }} / {{ asset.target ? explain(asset.target, 'fraction', 2) : '未提供' }}</td><td>{{ label(asset.status) }}</td></tr></tbody></table></div>
+        <dl class="report-totals"><div v-for="(value,key) in data.review.totals" :key="key"><dt>{{ key === 'net' ? '期末净资产' : '期末总资产' }}</dt><dd>{{ amount(value.closing, 'CNY', 2) }}<small>较期初 <span class="asset-change" :class="changeTone(value.change)">{{ amount(value.change, 'CNY', 2) }}</span></small></dd></div></dl>
+        <div class="table-scroll"><table class="asset-changes"><thead><tr><th>资产</th><th class="numeric">期初（元）</th><th class="numeric">期末（元）</th><th class="numeric">变动（元）</th><th>战略配置 / 目标</th><th>期末评价</th></tr></thead>
+        <tbody><tr v-for="asset in data.review.assets" :key="asset.scope"><th>{{ assetNames[asset.scope] }}</th><td class="numeric">{{ amount(asset.opening, 'CNY', 2) }}</td><td class="numeric">{{ amount(asset.closing, 'CNY', 2) }}</td><td class="numeric asset-change" :class="changeTone(asset.change)">{{ amount(asset.change, 'CNY', 2) }}</td><td>{{ amount(asset.strategy_weight, 'fraction', 2) }} / {{ asset.target ? explain(asset.target, 'fraction', 2) : '未提供' }}</td><td>{{ label(asset.status) }}</td></tr></tbody></table></div>
         <details><summary>期末负债明细</summary><div v-if="data.review.liabilities?.length" class="table-scroll"><table><thead><tr><th>负债</th><th>未偿本金</th><th>首期还款日</th><th>已还 / 总期数</th></tr></thead><tbody><tr v-for="(debt,index) in data.review.liabilities" :key="index"><th>{{ debt.name }}</th><td>{{ amount(debt.principal,'CNY',2) }}</td><td>{{ debt.first_due }}</td><td>{{ debt.paid }} / {{ debt.periods }}</td></tr></tbody></table></div><p v-else>{{ data.review.liabilities ? '已确认无负债。' : '本期原件未确认负债。' }}</p></details>
         <h3>资金变动</h3><p class="read-note">从 {{ data.review.movement_after }} 日终至 {{ data.review.closing_date ?? '期末' }}，按已确认的现金流水汇总。</p>
         <ul v-if="data.review.cash_movements && Object.keys(data.review.cash_movements).length"><li v-for="(value,key) in data.review.cash_movements" :key="key">{{ movementNames[key] ?? key }} · {{ amount(value, 'CNY', 2) }}</li></ul><p v-else>{{ data.review.cash_movements ? '期间无已记录的实际收付。' : '当期缺少冻结流水。' }}</p><p>余额变动待核对差额 {{ amount(data.review.unexplained_cash_change, 'CNY', 2) }}</p>
@@ -248,9 +252,9 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
       </section>
       <section v-if="data.integrity_status === 'VALID'" class="common-card"><h2>创建历史更正</h2><p class="read-note">先选择可验证来源并预览，再明确确认；保存创建新的更正记录。不会删除原件或使用当前策略重判。</p>
         <form @submit.prevent="makePreview"><fieldset :disabled="formLocked"><legend>{{ selected.artifact_kind === 'SNAPSHOT' ? '已接受的历史账户事实修订' : '已保存的月度快照更正' }}</legend>
-          <template v-if="selected.artifact_kind === 'SNAPSHOT'"><p>输入已通过人工确认的修订 ID；修订必须属于相同账户、历史日期与业务上下文。服务端验证来源，无直接金额写入。</p><div v-for="(row, index) in correctionRows" :key="index" class="correction-row"><label>来源类型<select v-model="row.entity_type" :name="`entity-${index}`"><option value="cash_position">现金账户事实</option><option value="holding">基金持仓事实</option><option value="bond_holding">债券持仓事实</option><option value="dca_plan">定投计划事实</option></select></label><label>已接受修订 ID<input v-model="row.revision_id" :name="`revision-${index}`" maxlength="36" autocomplete="off" spellcheck="false" required /></label><label>更正字段<select v-model="row.field" :name="`field-${index}`"><option value="amount_minor">金额</option><option value="units_scaled">份额</option><option value="total_cost_minor">总成本</option><option value="face_amount_minor">债券面额</option></select></label><button type="button" :disabled="correctionRows.length === 1" @click="correctionRows.splice(index, 1)">移除来源 {{ index + 1 }}</button></div><button type="button" :disabled="correctionRows.length >= 32" @click="correctionRows.push({ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' })">添加修订来源</button></template>
-          <template v-else><p>仅引用已保存的月度快照更正 ID（最多十二份、同月一份）；这不会自动采用随后产生的其他更正。</p><label v-for="(_, index) in amendmentIds" :key="index">月度快照更正 ID {{ index + 1 }}<input v-model="amendmentIds[index]" :name="`snapshot-amendment-${index}`" maxlength="36" autocomplete="off" spellcheck="false" /></label><button type="button" :disabled="amendmentIds.length >= 12" @click="amendmentIds.push('')">添加月度更正来源</button><label><input v-model="includeNew" type="checkbox" name="include-new-snapshots" />明确纳入报告缺月中新到达的原始快照</label></template>
-          <label>更正原因（选填，最多 512 字）<textarea v-model="correctionReason" name="correction-reason" maxlength="512" rows="2" /></label><label><input v-model="requiresRecompute" type="checkbox" name="requires-recompute" />此更正需要完整历史重算（当前能力不可用）</label>
+          <template v-if="selected.artifact_kind === 'SNAPSHOT'"><p>输入已通过人工确认的修订 ID；修订必须属于相同账户、历史日期与业务上下文。服务端验证来源，无直接金额写入。</p><div v-for="(row, index) in correctionRows" :key="index" class="correction-row"><label>来源类型<select v-model="row.entity_type" :name="`entity-${index}`"><option value="cash_position">现金账户事实</option><option value="holding">基金持仓事实</option><option value="bond_holding">债券持仓事实</option><option value="dca_plan">定投计划事实</option></select></label><label>已接受修订 ID<input v-model="row.revision_id" :name="`revision-${index}`" placeholder="粘贴已接受的修订 UUID" maxlength="36" autocomplete="off" spellcheck="false" required /></label><label>更正字段<select v-model="row.field" :name="`field-${index}`"><option value="amount_minor">金额</option><option value="units_scaled">份额</option><option value="total_cost_minor">总成本</option><option value="face_amount_minor">债券面额</option></select></label><button type="button" :disabled="correctionRows.length === 1" @click="correctionRows.splice(index, 1)">移除来源 {{ index + 1 }}</button></div><button type="button" :disabled="correctionRows.length >= 32" @click="correctionRows.push({ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' })">添加修订来源</button></template>
+          <template v-else><p>仅引用已保存的月度快照更正 ID（最多十二份、同月一份）；这不会自动采用随后产生的其他更正。</p><label v-for="(_, index) in amendmentIds" :key="index">月度快照更正 ID {{ index + 1 }}<input v-model="amendmentIds[index]" :name="`snapshot-amendment-${index}`" placeholder="粘贴已保存的月度更正 UUID" maxlength="36" autocomplete="off" spellcheck="false" /></label><button type="button" :disabled="amendmentIds.length >= 12" @click="amendmentIds.push('')">添加月度更正来源</button><label><input v-model="includeNew" type="checkbox" name="include-new-snapshots" />明确纳入报告缺月中新到达的原始快照</label></template>
+          <label>更正原因（选填，最多 512 字）<textarea v-model="correctionReason" name="correction-reason" placeholder="例如：补录已确认的月末持仓修订" maxlength="512" rows="2" /></label><label><input v-model="requiresRecompute" type="checkbox" name="requires-recompute" />此更正需要完整历史重算（当前能力不可用）</label>
         </fieldset><button type="submit" data-preview :disabled="formLocked || !requestValid || detail.busy.value">{{ mutationBusy ? '正在处理…' : '预览更正' }}</button></form>
         <div v-if="preview" class="correction-preview"><h3>更正预览 · {{ preview.status === 'READY' ? '待明确确认' : '无法重算' }}</h3><p v-if="preview.status === 'RECOMPUTE_UNAVAILABLE'" role="alert">服务端无法重算历史，本预览不可提交。</p><p>更正范围：明确可验证来源；原估值结果未重算。原件及历史策略绑定保持保留。</p><dl class="fact-list"><dt>更正时间</dt><dd>{{ preview.corrected_at }}</dd><dt>来源</dt><dd v-if="previewRequest && 'corrections' in previewRequest"><span v-for="(row, index) in previewRequest.corrections" :key="index">已接受修订 {{ row.revision_id }} · {{ row.entity_type }} / {{ row.field }}</span></dd><dd v-else-if="previewRequest && 'snapshot_amendment_ids' in previewRequest">月度更正 {{ previewRequest.snapshot_amendment_ids.join('、') || '无' }} · 纳入缺月新原件：{{ previewRequest.include_new_snapshots ? '是' : '否' }}</dd><dt>原因</dt><dd>{{ preview.reason || '未填写' }}</dd><dt>基准更正</dt><dd>{{ preview.base_latest_amendment_id ?? '原件' }}</dd><dt>基准视图哈希</dt><dd>{{ preview.original_effective_view_hash }}</dd><dt>更正后哈希</dt><dd>{{ preview.corrected_payload_hash }}</dd><dt>预览有效至</dt><dd>{{ preview.challenge_expires_at }}</dd></dl>
           <details><summary>预览来源与历史版本依据</summary><p>预览哈希 {{ preview.preview_hash }}</p><p>来源清单哈希 {{ preview.manifest_hash }}</p><p>更正输入哈希 {{ preview.correction_input_hash }}</p><p>更正合同 {{ preview.correction_version }} / {{ preview.original_schema_version }}</p><p>原历史策略版本仍绑定于上方历史策略清单。</p></details>
@@ -264,6 +268,10 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
 .report-totals { display:flex; gap:2rem; flex-wrap:wrap; }
 .report-totals dd { margin:0; font-size:1.2rem; font-variant-numeric:tabular-nums; }
 .report-totals small { font-size:.85rem; color:var(--pam-muted); }
+.report-totals small .asset-change { display:inline; }
+.asset-changes .numeric { text-align:right; font-variant-numeric:tabular-nums; }
+.asset-change.positive { color:var(--pam-success); }
+.asset-change.negative { color:var(--pam-danger); }
 .history-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block: 12px; }
 .history-controls:not([aria-label="历史类别"]) button[aria-pressed="true"] { background: var(--pam-accent-soft); color: var(--pam-link); border-color: var(--pam-accent-border); }
 .history-page dd, .history-page p, .history-page li, small { overflow-wrap: anywhere; }
@@ -273,6 +281,16 @@ legend { font-weight: 600; }
 label { display: block; margin-block: 12px; }
 input:not([type="checkbox"]), select, textarea { display: block; width: 100%; max-width: 640px; box-sizing: border-box; padding: 9px; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); background: var(--pam-surface); color: var(--pam-text); font: inherit; }
 input[type="checkbox"] { margin-right: 6px; }
+:is(input, select, textarea):is(:focus, :focus-visible) {
+  border-color: var(--pam-ink);
+  outline: 1px solid var(--pam-ink);
+  outline-offset: 0;
+}
+button:is([data-preview], [data-commit]) {
+  background: var(--pam-ink);
+  color: var(--pam-surface);
+  border-color: var(--pam-ink);
+}
 .correction-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(180px, 2fr) minmax(120px, 1fr) auto; align-items: center; gap: 12px; }
 .correction-preview { margin-top: 18px; padding: 14px 0; border-top: 1px solid var(--pam-border); }
 @media (max-width: 900px) { .correction-row { grid-template-columns: 1fr; gap: 0; } }

@@ -62,6 +62,15 @@ function setup() {
 beforeEach(() => { draftMemory.clear() })
 
 describe('UDR015 current cash configuration wording', () => {
+  it('shows the active date with the full version ID available on hover', async () => {
+    const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
+    await flushPromises()
+    const version = w.get('[data-current-version]')
+    expect(version.text()).toBe(`当前生效 · ${contract.current.activation.effective_at.slice(0, 10)}`)
+    expect(version.attributes('title')).toBe(contract.current.data.id)
+    w.unmount()
+  })
+
   it('groups the editable allocation sheets with unit-labelled columns and shows additional goal assumptions', async () => {
     const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
     await flushPromises()

@@ -105,7 +105,8 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
 
   it('uses the confirmed CNY100 denomination and actual trade total despite a price-product difference', async () => {
     const h = setup('bond'); await flushPromises(); await h.button('新增债券事实').trigger('click')
-    await h.input('债券代码').setValue('BONDENTRY')
+    await h.input('债券代码').setValue('  bondEntry  ')
+    expect((h.input('债券代码').element as HTMLInputElement).value).toBe('BONDENTRY')
     await h.input('本次买入结算日').setValue('2026-10-10')
     await h.input('成交份额（份，每份面值100元）').setValue('100')
     await h.input('交易单价（元/每百元面额）').setValue('100.1234')
@@ -115,7 +116,7 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
     expect(h.view.find('input[aria-label="总成本（元）"]').exists()).toBe(false)
     expect(h.view.find('select[aria-label="债券余额计量方式"]').exists()).toBe(false)
     await h.view.get('form').trigger('submit'); await flushPromises()
-    expect(h.body()!.candidate.changes[0]).toMatchObject({ quantity: { basis: 'UNITS_CONVERSION', face_amount: { value: '10000' },
+    expect(h.body()!.candidate.changes[0]).toMatchObject({ bond_code: 'BONDENTRY', quantity: { basis: 'UNITS_CONVERSION', face_amount: { value: '10000' },
       original_units: { value: '100' }, face_value_per_unit: { value: '100' }, unit_source: { kind: 'USER_MANUAL' } },
       total_cost: { value: '10012.35' } })
     expect(h.request.mock.calls.some(([path]) => path.endsWith('/commit/'))).toBe(false)

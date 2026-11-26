@@ -48,6 +48,24 @@ describe('bond overview weighted reference and duration target', () => {
     expect(view.text()).toContain('久期上下限尚未设置')
     expect(view.get('[data-reference="weighted-benchmark"]').attributes('data-reference-reason')).toBe('YIELD_NO_COMPLETE_BUNDLE')
     expect(view.get('[data-reference="duration-target"]').attributes('data-reference-reason')).toBe('DURATION_BOUNDS_UNSET')
+    expect(view.find('.duration-gap').exists()).toBe(false)
+    view.unmount()
+  })
+
+  it.each([
+    ['2.875', '偏短 0.13 年'],
+    ['3.125', '偏长 0.13 年'],
+    ['3.000', '达标'],
+    [null, null],
+  ])('shows the gap to the target for a duration of %s', async (duration, expected) => {
+    const response = withReferences()
+    Object.assign(response.data.modified_duration, { value: duration, state: duration === null ? 'NOT_EVALUATED' : 'EVALUATED' })
+    const view = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': response }) },
+      global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    const gap = view.get('[data-reference="duration-target"]').find('.duration-gap')
+    if (expected === null) expect(gap.exists()).toBe(false)
+    else expect(gap.text()).toBe(expected)
     view.unmount()
   })
 

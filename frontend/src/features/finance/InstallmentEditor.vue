@@ -66,8 +66,8 @@ async function preview() {
       </select></label>
       <slot v-if="rule === 'FIXED'" />
       <template v-else>
-        <label class="debt-field">计划起始本金（元）<input v-model="opening" inputmode="decimal" @input="invalidate"></label>
-        <label v-if="rule !== 'CONTRACT'" class="debt-field">合同名义年利率（%）<input v-model="rate" inputmode="decimal" @input="invalidate"></label>
+        <label class="debt-field">计划起始本金（元）<input v-model="opening" inputmode="decimal" placeholder="例如：100000.00" @input="invalidate"></label>
+        <label v-if="rule !== 'CONTRACT'" class="debt-field">合同名义年利率（%）<input v-model="rate" inputmode="decimal" placeholder="例如：3.50" @input="invalidate"></label>
       </template>
     </div>
     <template v-if="rule !== 'FIXED'">
@@ -76,8 +76,8 @@ async function preview() {
           <legend>第 {{ index + 1 }} 期</legend>
           <div class="debt-fields">
             <label class="debt-field">到期日<input v-model="row.date" type="date" :readonly="index === 0" @input="invalidate"></label>
-            <label class="debt-field">本金（元）<input v-model="row.principal" inputmode="decimal" @input="invalidate"></label>
-            <label class="debt-field">利息（元）<input v-model="row.interest" inputmode="decimal" @input="invalidate"></label>
+            <label class="debt-field">本金（元）<input v-model="row.principal" inputmode="decimal" placeholder="填本期应还本金" @input="invalidate"></label>
+            <label class="debt-field">利息（元）<input v-model="row.interest" inputmode="decimal" placeholder="填本期应还利息" @input="invalidate"></label>
           </div>
         </fieldset>
       </div>

@@ -101,9 +101,9 @@ async function submit() {
 
         <template v-if="terminal">
           <label>待确认模拟记录<select v-model="form.simulation" aria-label="待确认模拟记录" required><option value="" disabled>请选择</option><option v-for="id in pendingIds" :key="id" :value="id">{{ id }}</option></select></label>
-          <label v-if="form.kind === 'RECONCILE_INVESTMENT'">实际持仓修订编号<input v-model="form.actual" aria-label="实际持仓修订编号" required></label>
+          <label v-if="form.kind === 'RECONCILE_INVESTMENT'">实际持仓修订编号<input v-model="form.actual" aria-label="实际持仓修订编号" placeholder="粘贴已确认的持仓修订编号" required></label>
         </template>
-        <label>备注<input v-model="form.label" aria-label="现金记录备注" maxlength="160"></label>
+        <label>备注<input v-model="form.label" aria-label="现金记录备注" placeholder="例如：补记银行到账" maxlength="160"></label>
       </fieldset>
       <p class="read-note">模拟金额与频率来自已确认的定投计划，未启用时不扣款。模拟扣款同时保留等额投资在途，不生成真实份额。校对前须逐笔关联实际投资或撤销未发生的模拟；撤销返还原额并冲减当月支出，原记录保持不变。</p>
       <button class="manual-primary" type="submit" :disabled="busy || commands.busy.value || (!form.pending && (generation === null || !!commands.error.value))">{{ busy ? '正在记录' : form.pending ? '重试原请求' : '确认记录' }}</button>

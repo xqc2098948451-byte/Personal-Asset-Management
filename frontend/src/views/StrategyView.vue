@@ -25,7 +25,7 @@ const tabs = { allocation:'配置目标', bond:'债券控制', goals:'长期目�
 const groups = { allocation:'资产配置目标', equity:'股票子类配置', bond:'债券控制', cash:'现金口径', rebalance:'再平衡检查' }
 const mainGoalFields = ['target_assets', 'target_date', 'annual_contribution']
 const otherGoalFields = Object.keys(goalFields).filter(name => !['enabled', 'monthly_living_expense', ...mainGoalFields].includes(name))
-const rows = { allocation:{equity:'股票',bond:'债券',gold:'黄金',investment_cash:'投资现金'}, equity:{sp500:'标普 500',nasdaq100:'纳斯达克 100',china_low_vol_dividend:'A 股红利'} }
+const rows = { allocation:{equity:'股票',bond:'债券',gold:'黄金',investment_cash:'投资现金'}, equity:{sp500:'标普 500',nasdaq100:'纳斯达克 100',china_low_vol_dividend:'A股红利'} }
 const columns = { lower:'目标下限（%）',upper:'目标上限（%）',lower_tolerance:'下限容忍（百分点）',upper_tolerance:'上限容忍（百分点）' }
 const errors = computed(()=>({...state.validationErrors,...Object.fromEntries(Object.entries(state.fieldErrors).filter(([,v])=>v))}))
 const specs = {...parameterFields,...benchmarkFields,...groupSwitchFields}
@@ -77,7 +77,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
 <template>
   <section class="strategy-page">
     <h1 class="visually-hidden">计算参数</h1>
-    <div class="strategy-status" role="status"><span>{{ tab==='income' ? incomeStatus : status }}</span><small v-if="state.current && tab!=='income'" data-current-version>生效版本 {{ state.current.id.slice(0,8) }} · {{ state.activationDate.slice(0,10) }}</small></div>
+    <div class="strategy-status" role="status"><span>{{ tab==='income' ? incomeStatus : status }}</span><small v-if="state.current && tab!=='income'" data-current-version :title="state.current.id">当前生效 · <time :datetime="state.activationDate.slice(0, 10)">{{ state.activationDate.slice(0, 10) }}</time></small></div>
     <div v-if="state.error" class="error-message" role="alert">{{ state.error }} <button :disabled="state.pending" @click="model.load(true)">查询当前参数</button></div>
     <p v-if="state.notice" class="session-message">{{ state.notice }}</p>
     <div v-if="state.recovery" class="common-card"><p>上次保存结果待确认，草稿和原请求已保留。</p><button :disabled="state.pending" @click="model.load(true)">查询当前版本</button><button :disabled="state.pending||!state.recoveryReady" @click="model.retryOriginal()">按原请求重试</button></div>

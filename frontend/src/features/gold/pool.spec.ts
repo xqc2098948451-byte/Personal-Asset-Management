@@ -108,10 +108,12 @@ describe('gold pool readonly contract and presentation', () => {
     expect(cells[0]!.text()).toBe(sample.rows.find(row => row.code === '161116')!.manager ?? '管理公司待采集')
     expect(w.get('[aria-label="黄金基金分类"]').text()).toContain('黄金QDII')
     expect(cells[2]!.text()).toBe('-8.47 个百分点')
+    expect(cells[2]!.classes()).toContain('negative')
     expect(w.findAll('thead th')[3]!.text()).toContain('Au99.99相对收益')
     await w.findAll('button').find(button => button.text() === '黄金QDII')!.trigger('click')
     const comparison = w.get('tbody tr').findAll('td')[2]!
     expect(comparison.text()).toContain('-0.43 个百分点')
+    expect(comparison.classes()).toContain('negative')
     expect(comparison.find('a').exists()).toBe(false)
     expect(comparison.text()).toContain('期间基准变更')
     expect(comparison.text()).not.toContain(sample.rows.find(row => row.code === '161116')!.comparison.report.benchmark_name)

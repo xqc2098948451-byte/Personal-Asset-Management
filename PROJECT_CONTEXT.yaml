@@ -75,8 +75,8 @@
     },
     {
       "id": "holdings",
-      "revision": 38,
-      "summary": "股票持仓与独立定投录入即时规范基金代码并显示已确认名称。可选在途资料集中在可展开区段，有在途事实时默认展开。本次调整在本地实现。",
+      "revision": 39,
+      "summary": "新增债券持仓时即时去除代码首尾空白并转为大写，预览与确认沿用规范后的代码。股票持仓与独立定投录入沿用基金代码规范和名称提示。本次债券录入调整在本地实现。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -104,6 +104,7 @@
           "backend/tests/database/test_fund_confirmation.py",
           "frontend/src/features/manual/manual-language.spec.ts",
           "frontend/src/features/manual/manual-components.spec.ts",
+          "frontend/src/features/manual/entry-components.spec.ts",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
@@ -146,8 +147,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 28,
-      "summary": "正式现金写入在事务内重验账号有效状态。本次复核归档旧状态入口，沿用现行现金和负债规则。",
+      "revision": 29,
+      "summary": "正式现金写入在事务内重验账号有效状态。现金流水补充修订编号和备注提示，负债计划补充本金、名义年利率及逐期金额提示，输入使用等宽数字和墨色焦点边框。已在本地实现，复核沿用现行现金和负债规则。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -171,14 +172,16 @@
         "refs": [
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
           "docs/evidence/backup-liability-release-20261115.json",
+          "frontend/src/features/cash/cashflow-form.spec.ts",
+          "frontend/src/features/finance/financial-state.spec.ts",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 138,
-      "summary": "股票页持仓盈亏与参考行情涨跌采用主题语义色，行情摘要显示涨跌幅，定投可直接修改并保留详情中的删除入口，基金池基准使用内嵌面板样式，配置偏离显示距离。结算表单统一 A股红利 标签并按已实现盈亏着色。本次调整在本地实现。",
+      "revision": 139,
+      "summary": "债券持仓盈亏和成本 XIRR 按正负着色，组合显示距目标久期的差值。黄金基金池按比较偏差着色并统一主题控件。现金和负债表单补充输入提示，策略页显示激活生效日期并保留版本 ID，历史报告统一变动列和更正表单样式。本次调整在本地实现，沿用原金融计算口径。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -223,6 +226,10 @@
           "frontend/src/features/read/dca-filters.spec.ts",
           "frontend/src/features/market-references/market-references.spec.ts",
           "frontend/src/features/finance/investment-settlement.spec.ts",
+          "frontend/src/features/bonds/weighted-benchmark.spec.ts",
+          "frontend/src/features/gold/pool.spec.ts",
+          "frontend/src/features/strategy/strategy.spec.ts",
+          "frontend/src/features/history/history.spec.ts",
           "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -525,10 +532,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "bf866ed89797d097517b95e901f6b926644dcd112eb8a15f750f3c421a4f7fbb",
-      "frontend": "5c05442a988dbee70c655f922b50f8deb2e193e45fd815ecbfef3a11c8edd5ac",
+      "frontend": "c46964d24f103df9f3485258686f821f3f7cc3584a0839ffbc828066d2226225",
       "tooling": "ea721e36bcb894a26154b10abff9807675f0cdbd702e7a6e1169803006106d35",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "9b3de245be30d722a1b7bb8f243b5dddb513a0ddd17586b9c4d85889ae8adecb"
+      "references": "fde164c86c11605af1f7536c6f2f259b776e5a4d814859010f1533adee9ab9ae"
     }
   }
 }

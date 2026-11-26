@@ -33,6 +33,12 @@
 .validation-summary button { color:var(--pam-danger);text-align:left;background:none;border:0;padding:4px; }
 :deep(.strategy-field) { min-width:0; }:deep(.strategy-field label) { display:block;font-size:12px;color:var(--pam-muted);margin-bottom:5px; }
 :deep(.strategy-field input:not([type=checkbox])),:deep(.strategy-field select) { text-align:left;min-height:34px;width:100%;max-width:100%;min-width:0;background:var(--pam-surface);border:1px solid var(--pam-border);border-radius:var(--pam-control-radius);padding:5px 7px;color:var(--pam-text);font-family:inherit;font-size:14px;font-weight:400; }
+.strategy-page :deep(:is(input, select)) { font-variant-numeric: tabular-nums; }
+.strategy-page :deep(:is(input, select):is(:focus, :focus-visible)) {
+  border-color: var(--pam-ink);
+  outline: 1px solid var(--pam-ink);
+  outline-offset: 0;
+}
 :deep(.field-help) { display:block;color:var(--pam-muted);font-size:11px;margin-top:4px; }
 .strategy-page :deep(.income-fields input) { border-radius: var(--pam-control-radius); }
 .strategy-page :deep(.income-summary) { border: 0; border-top: 1px solid var(--pam-border); border-radius: var(--pam-radius); padding: 12px 0; }

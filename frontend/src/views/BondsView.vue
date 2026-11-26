@@ -15,6 +15,7 @@ import { bondTypeFilters, useBondQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
 import { record } from '../features/read/decode'
 import { amount, fixedDecimal, reason } from '../features/read/format'
+import { intervalPosition } from '../features/read/interval'
 import { problem, useResource, type ReadTransport } from '../features/read/resource'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 const props=defineProps<{transport?:ReadTransport}>(), client=props.transport??api
@@ -52,6 +53,15 @@ const holdingTypeOptions = computed(() => data.value?.holdings.some(row => !row.
   ? [...bondTypeFilters, { value: 'UNKNOWN', name: '类型待核验' }] : bondTypeFilters)
 const bandNames:Record<string,string>={UP_TO_ONE:'1年及以内',ONE_TO_THREE:'1–3年',THREE_TO_FIVE:'3–5年',FIVE_TO_SEVEN:'5–7年',SEVEN_TO_TEN:'7–10年',OVER_TEN:'10年以上'}
 const bands=computed(()=>data.value?.presentation?.bands??[])
+const durationGap = computed(() => {
+  const target = data.value?.duration_target.value
+  const gap = intervalPosition(data.value?.modified_duration.value, { lower: target, upper: target })
+  if (!gap) return null
+  if (gap.direction === 'WITHIN') return { text: '达标', atTarget: true }
+  const distance = fixedDecimal(gap.distance, 2)
+  const direction = gap.direction === 'LOW' ? '偏短' : '偏长'
+  return { text: `${direction} ${distance === '0.00' ? '< 0.01' : distance} 年`, atTarget: false }
+})
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
 const chartableBands = computed(() => bands.value.every(b => b.proportion.value !== null) ? occupiedBands.value : [])
 const visibleBands = computed(() => bands.value.filter(b => b.proportion.value === null || Number(b.proportion.value) !== 0))
@@ -85,7 +95,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <template v-if="data">
  <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
   <section class="common-card">
-   <div class="metrics-four"><MetricValue compact label="债券市值" :metric="data.market_value"/><MetricValue compact label="持仓面额" :metric="data.face_amount"/><MetricValue compact label="总成本" :metric="data.total_cost"/><MetricValue compact label="成本年化 XIRR" :metric="data.cost_xirr"/></div>
+   <div class="metrics-four"><MetricValue compact label="债券市值" :metric="data.market_value"/><MetricValue compact label="持仓面额" :metric="data.face_amount"/><MetricValue compact label="总成本" :metric="data.total_cost"/><MetricValue compact signed label="成本年化 XIRR" :metric="data.cost_xirr"/></div>
    <div class="bond-market-summary">
      <div>
        <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/>
@@ -99,7 +109,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
      </div>
      <div>
        <MetricValue compact label="修正久期" :metric="data.modified_duration"/>
-       <small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template></small>
+       <small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template><template v-if="durationGap"> · <span class="duration-gap" :class="{ 'at-target': durationGap.atTarget }">{{ durationGap.text }}</span></template></small>
      </div>
      <MetricValue compact label="组合 DV01" :metric="data.dv01"/>
    </div>
@@ -156,3 +166,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <div v-show="tab==='trial'" role="tabpanel" aria-label="组合试算"><BondPortfolioTrial :transport="client" :active="tab === 'trial'"/></div>
 
 </div></template>
+<style scoped>
+.duration-gap { color: var(--pam-warning); font-variant-numeric: tabular-nums; }
+.duration-gap.at-target { color: var(--pam-success); }
+</style>

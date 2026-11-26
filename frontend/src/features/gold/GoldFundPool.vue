@@ -61,6 +61,10 @@ function order(column: 'fee' | 'comparison') {
   sortByFee.value = fee
 }
 function number(value: string | null, unit: string) { return value === null ? '—' : `${fixedDecimal(value, 2)} ${unit}` }
+function deviationTone(value: string | null) {
+  const sign = Math.sign(Number(value))
+  return sign === 1 ? 'positive' : sign === -1 ? 'negative' : undefined
+}
 function refresh() { return Promise.all([resource.refresh(), notices.refresh()]) }
 defineExpose({ refresh })
 </script>
@@ -87,7 +91,7 @@ defineExpose({ refresh })
         <tbody><template v-for="row in visible" :key="row.code"><tr><th scope="row">{{ row.name }}<small>{{ row.code }}</small><small>{{ row.share_class === 'BASE' ? '未分级' : row.share_class + '类' }} / 人民币</small><small v-if="row.identity_reason">{{ goldReason(row.identity_reason) }}</small></th>
           <td>{{ row.manager ?? '管理公司待采集' }}</td>
           <td class="numeric">{{ number(row.fees?.comprehensive_rate ?? null, '%') }}<small>{{ goldReason(row.fee_reason) }}</small></td>
-          <td class="numeric">
+          <td class="numeric" :class="deviationTone(row.comparison[comparisonKey].deviation_pp)">
             {{ number(row.comparison[comparisonKey].deviation_pp, '个百分点') }}
             <small v-if="row.comparison[comparisonKey].reason">{{ goldReason(row.comparison[comparisonKey].reason) }}</small>
             <small v-if="comparisonKey === 'report' && row.comparison.report.benchmark_changed">期间基准变更</small>
@@ -102,5 +106,7 @@ defineExpose({ refresh })
 </template>
 <style scoped>
 .gold-pool-table .numeric small{white-space:normal;overflow-wrap:anywhere}
-.gold-filters{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin:20px 0}.gold-filters label{display:grid;gap:6px;font-size:.875rem;color:var(--pam-muted)}.gold-filters select{max-width:310px}.gold-groups{display:flex;gap:6px;flex-wrap:wrap}.gold-groups [aria-pressed=true]{background:var(--pam-accent);color:white}.gold-pool-table{width:100%;min-width:900px;table-layout:fixed}.gold-pool-table th,.gold-pool-table td{padding:16px;vertical-align:top;overflow-wrap:anywhere}.gold-pool-table th:first-child{width:25%}.gold-pool-table small{display:block;font-size:.8rem;font-weight:400;color:var(--pam-muted);margin:5px 0}.gold-pool-table .numeric{text-align:right;font-variant-numeric:tabular-nums}.gold-pool-table thead button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit}.gold-pool-table tbody th button{margin-top:8px}.gold-fee-detail{background:var(--pam-bg)}.gold-fee-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8rem}.gold-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;font-size:.8rem;color:var(--pam-muted)}.gold-pager>div{display:flex;gap:12px;align-items:center}@media(max-width:640px){.gold-filters label,.gold-filters select{width:100%;max-width:100%}.gold-pager>div{width:100%;justify-content:space-between}}
+.gold-pool-table .positive{color:var(--pam-success)}
+.gold-pool-table .negative{color:var(--pam-danger)}
+.gold-filters{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin:20px 0}.gold-filters label{display:grid;gap:6px;font-size:.875rem;color:var(--pam-muted)}.gold-filters select{max-width:310px}.gold-groups{display:flex;gap:6px;flex-wrap:wrap}.gold-groups [aria-pressed=true]{background:var(--pam-ink);color:var(--pam-surface);border-color:var(--pam-ink)}.gold-pool-table{width:100%;min-width:900px;table-layout:fixed}.gold-pool-table th,.gold-pool-table td{padding:16px;vertical-align:top;overflow-wrap:anywhere}.gold-pool-table th:first-child{width:25%}.gold-pool-table small{display:block;font-size:.8rem;font-weight:400;color:var(--pam-muted);margin:5px 0}.gold-pool-table .numeric{text-align:right;font-variant-numeric:tabular-nums}.gold-pool-table thead button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit}.gold-pool-table tbody th button{margin-top:8px}.gold-fee-detail{background:var(--pam-inset)}.gold-fee-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8rem}.gold-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;font-size:.8rem;color:var(--pam-muted)}.gold-pager>div{display:flex;gap:12px;align-items:center}@media(max-width:640px){.gold-filters label,.gold-filters select{width:100%;max-width:100%}.gold-pager>div{width:100%;justify-content:space-between}}
 </style>

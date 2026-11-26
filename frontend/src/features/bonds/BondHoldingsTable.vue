@@ -43,10 +43,10 @@ function toggle(id: string) {
       </div>
       <dl v-if="expanded.has(row.holding_id)" class="holding-metrics holding-details">
         <div><dt>面额</dt><dd>{{ amount(row.face_amount, 'CNY', 2) }}</dd></div>
-        <div><dt>浮动盈亏</dt><dd><MetricCell :metric="row.unrealized_pl" /></dd></div>
-        <div><dt>浮动收益率</dt><dd><MetricCell :metric="row.unrealized_return" /></dd></div>
+        <div><dt>浮动盈亏</dt><dd><MetricCell :metric="row.unrealized_pl" signed /></dd></div>
+        <div><dt>浮动收益率</dt><dd><MetricCell :metric="row.unrealized_return" signed /></dd></div>
         <div><dt>成本年化回报 XIRR</dt><dd>
-          <MetricCell v-if="row.cost_xirr?.value != null" :metric="row.cost_xirr" />
+          <MetricCell v-if="row.cost_xirr?.value != null" :metric="row.cost_xirr" signed />
           <template v-else>未知<small>{{ row.cost_xirr ? reason(row.cost_xirr.not_evaluated_reason) : '未提供买入成本回报指标' }}</small></template>
         </dd></div>
         <div><dt>DV01</dt><dd><MetricCell :metric="row.dv01" /></dd></div>
