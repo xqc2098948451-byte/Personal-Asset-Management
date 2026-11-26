@@ -51,6 +51,14 @@
     "change": "STOP_NEW_CLAIMS_AFTER_FIRST_15_MINUTES_FOR_EVERY_SCHEDULED_SLOT",
     "processing_deadline_changed": false,
     "directed_tests_passed": 45,
+    "release": "6957609cf5bef2685e43be967714e7ca7985ea2b",
+    "release_verified_at": "2026-11-26T18:26:55+08:00",
+    "scheduler_readback_at": "2026-11-26T18:27:50+08:00",
+    "scheduler_generation": 15,
+    "native_guard_matches_cutoff": true,
+    "target_shares": 58,
+    "shares_with_subscription_and_operating_fee_evidence": 25,
+    "next_regular_fee_eligible_slot": "2026-11-27T18:00:00+08:00",
     "live_retry": "AWAITING_NEXT_ELIGIBLE_SLOT"
   },
   "fresh_fund_metadata_and_return_comparisons": "AWAITING_SCHEDULED_WINDOWS"
