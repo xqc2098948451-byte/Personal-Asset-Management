@@ -7,6 +7,7 @@ import csv
 import importlib.util
 import json
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 from django.db import connection, IntegrityError
@@ -18,6 +19,22 @@ DOCS = ROOT / 'docs/work-units'
 NOW = datetime(2026, 10, 19, 3, tzinfo=timezone.utc)
 MATRIX = 'SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv'
 FREEZE = 'FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv'
+
+
+@pytest.mark.parametrize(('vendor', 'stored_id'), [
+    ('sqlite', '00000001000040008000000000000001'),
+    ('postgresql', '00000001-0000-4000-8000-000000000001'),
+])
+def test_protection_reference_matches_native_uuid_concatenation(monkeypatch, vendor, stored_id):
+    from pam.market.universe_store import _protection_references
+
+    monkeypatch.setattr(connection, 'vendor', vendor)
+    key = UUID('00000001-0000-4000-8000-000000000001')
+    for kind in ('WU014_CURRENT', 'WU014_VALIDATION'):
+        issued = _protection_references(kind, key)
+        assert issued[0] == f'{kind}:{key.hex}'
+        assert issued[-1] == f'{kind}:{stored_id}'
+        assert _protection_references(kind, key, include_both=True) == (f'{kind}:{key.hex}', f'{kind}:{key}')
 
 
 def api():

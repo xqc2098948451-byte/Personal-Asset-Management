@@ -17,5 +17,16 @@
   "all_requested_work_lanes_armed": true,
   "monitor_slots_read_back": true,
   "directed_tests_passed": 19,
-  "external_collection_result": "AWAITING_SCHEDULED_TIME"
+  "external_collection_result": "RUNNING_WITH_PARTIAL_OUTPUT",
+  "first_round_readback": {
+    "at": "2026-11-26T18:05:51+08:00",
+    "product_summary_snapshots": 8,
+    "gold_fee_revisions": 21,
+    "formal_fund_universe_current": 0
+  },
+  "fund_universe_initial_publication": {
+    "guard": "INCOMPLETE_UNIVERSE_PUBLICATION",
+    "cause": "NATIVE_POSTGRESQL_UUID_REFERENCE_SPELLING",
+    "repair": "DUAL_ALIAS_GROUPS_FOR_NATIVE_GUARD_AND_SQLITE_ARCHIVE_REPLAY"
+  }
 }

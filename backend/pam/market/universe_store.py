@@ -18,6 +18,15 @@ from .universe import (ArtifactBinding, canonical, digest, manifest_payload, val
 OWNER = 'wu014-fund-universe'
 
 
+def _protection_references(kind, identity, *, include_both=False):
+    # Keep the compact reference for SQLite archive replay. PostgreSQL's
+    # publication triggers also match the native hyphenated UUID spelling.
+    compact = f'{kind}:{identity.hex}'
+    if include_both or connection.vendor == 'postgresql':
+        return compact, f'{kind}:{identity}'
+    return (compact,)
+
+
 def _official_dates(members):
     result = []
     for member in members:
@@ -222,8 +231,10 @@ class UniverseStore:
             window, _ = FundUniverseValidationWindow.objects.get_or_create(
                 review_sha256=snapshot.acceptance['review_sha256'], defaults={'opened_at': created_at})
             if not FundUniverseValidationClosure.objects.filter(window=window).exists():
-                self._pin(snapshot, f'WU014_VALIDATION:{window.pk.hex}', 'SOURCE_VALIDATION')
-            self._pin(snapshot, f'WU014_CURRENT:{snapshot.pk.hex}', 'LATEST_ACCEPTED_FALLBACK')
+                for reference in _protection_references('WU014_VALIDATION', window.pk):
+                    self._pin(snapshot, reference, 'SOURCE_VALIDATION')
+            for reference in _protection_references('WU014_CURRENT', snapshot.pk):
+                self._pin(snapshot, reference, 'LATEST_ACCEPTED_FALLBACK')
             validate_persisted_snapshot(snapshot, require_present=True)
             previous_id = pointer.publication.snapshot_id if pointer else None
             with _permit(('universe-publish', snapshot.pk.hex)):
@@ -253,11 +264,11 @@ class UniverseStore:
             with _permit(('universe-validation-close', window.pk.hex)):
                 closure, _ = FundUniverseValidationClosure.objects.get_or_create(window=window,
                     defaults=dict(reason=reason, authorization_reference=authorization_reference, closed_at=closed_at))
-            reference = f'WU014_VALIDATION:{window.pk.hex}'
+            references = _protection_references('WU014_VALIDATION', window.pk, include_both=True)
             released = PinRelease.objects.values_list('group', flat=True)
-            for group in RetentionPin.objects.filter(owner_id=OWNER, reference=reference).exclude(group__in=released).values_list('group', flat=True).distinct():
-                if self._resolve(reference) is not False:
-                    raise ValueError('Active or unknown validation window cannot release evidence.')
+            if self._resolve(references[0]) is not False:
+                raise ValueError('Active or unknown validation window cannot release evidence.')
+            for group in RetentionPin.objects.filter(owner_id=OWNER, reference__in=references).exclude(group__in=released).values_list('group', flat=True).distinct():
                 with _permit(('release', group.hex)):
                     PinRelease.objects.create(group=group, owner_id=OWNER, reason=reason)
             return closure
