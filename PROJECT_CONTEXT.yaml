@@ -58,7 +58,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-26",
+        "as_of": "2026-11-27",
         "refs": [
           "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-fund-supplement-20261126.json",
@@ -104,7 +104,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-26",
+        "as_of": "2026-11-27",
         "refs": [
           "docs/evidence/formal-bond-dca-ui-20261126.json",
           "docs/evidence/account-feature-production-20261123.json",
@@ -144,7 +144,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-26",
+        "as_of": "2026-11-27",
         "refs": [
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
@@ -192,8 +192,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 155,
-      "summary": "定投折叠明细并移除黄金名称来源链接，拆分图表与名称目录，校准前端断言。",
+      "revision": 156,
+      "summary": "新增手机竖屏四季浅/暗 8 张水墨背景，SeasonalBackdrop 按视口与方向响应式切换并补单测。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -228,7 +228,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-26",
+        "as_of": "2026-11-27",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
           "frontend/src/features/managed-accounts/",
@@ -287,7 +287,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-26",
+        "as_of": "2026-11-27",
         "refs": [
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-reference-collection-20261125.json",
@@ -326,7 +326,7 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-26",
+        "as_of": "2026-11-27",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/project-context-20261108.json",
@@ -568,10 +568,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1ef56a95fe403ea2c8551c47b7ab6b3a7d3215e439bb34e9bb0c9d94007bd450",
-      "frontend": "cb52fd5bc3978b36c914db98edb4e0eef8969e4b365d691e4458b5da482df271",
+      "frontend": "15baaea793db2148df58468d85dc485fefd907a662e6c0b08349c4fb69f8456a",
       "tooling": "fcaac3bb4bdd67c087d551e8ee614d9cb16943a687aa65b2118cf043228c65f8",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "08d041ed23d9fb66698930e74d600378f1645d07e8b72784e4566f1607290fbc"
+      "references": "e89cf4fdc5e552fab82658590737d9ce79fb00724028a761bcc03eb720d34e14"
     }
   }
 }
