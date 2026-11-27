@@ -4,7 +4,6 @@ import type { Dca, Holding } from './assets'
 import { amount, label } from './format'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
-import GoldNameSource from '../gold/GoldNameSource.vue'
 import { quotePurchase } from '../manual/purchase'
 import { missingPurchaseEvidence } from './fund-evidence'
 const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string; purchaseGaps?: ReadonlySet<string> }>()
@@ -42,13 +41,19 @@ function fee(row: Dca): string {
       <tbody><tr v-for="row in filteredRows" :key="row.plan_id">
         <th scope="row">
           <strong>{{ fundTitle(row) }}</strong>
-          <small>基金代码 {{ code(row) ?? '未提供' }} · 生效日期 {{ row.effective_date }}</small>
-          <small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" />
-          <small>{{ channel(row) }}</small><small>{{ fee(row) }}</small>
-          <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
-            费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
-            · {{ row.purchase_terms.official_summary.publication_date }}</small>
-        <small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
+          <small>代码 {{ code(row) ?? '未提供' }} · {{ channel(row) }}</small>
+          <details class="dca-row-details">
+            <summary>明细</summary>
+            <small>生效日期 {{ row.effective_date }}</small>
+            <small>{{ fee(row) }}</small>
+            <small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small>
+            <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
+              费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
+              · {{ row.purchase_terms.official_summary.publication_date }}
+            </small>
+            <small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small>
+          </details>
+        </th>
         <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
         <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>
         <td><span class="plan-status" :class="{active:row.active}">{{ row.active ? '启用' : '停用' }}</span></td>
@@ -65,6 +70,8 @@ function fee(row: Dca): string {
 .dca-scroll.table-scroll table.dca-table { min-width: 440px; }
 .dca-table .dca-frequency-column, .dca-table .dca-amount-column { min-width: 0; }
 .dca-table small { display:block; color:var(--pam-muted); font-size:11px; font-weight:400; line-height:1.6; }
+.dca-row-details { font-size: 12px; font-weight: 400; }
+.dca-row-details summary { width: fit-content; cursor: pointer; color: var(--pam-link); }
 .dca-toolbar .dca-filters, .dca-toolbar .dca-title { margin: 0 auto 0 0; }
 .dca-filters { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
 .dca-toolbar .dca-filters .filter-choices { gap: 4px; margin: 0; }

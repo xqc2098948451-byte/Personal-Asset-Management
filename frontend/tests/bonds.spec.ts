@@ -2,6 +2,41 @@ import { test, expect } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import { quotedBonds } from './fixtures/bond-quotes'
 import { clone, wire } from './fixtures/read'
+import { money, type ManualContext } from '../src/features/manual/types'
+
+test('bond management uses the quote name and aligns its dates with the trade fields', async ({ page }) => {
+  const row = wire.assets.bonds.data.holdings[0]!
+  const quotes = quotedBonds()
+  const quote = quotes.data.find(item => item.instrument_code === row.asset_code)!
+  const context: ManualContext = {
+    schema_version: 1, module: 'bond', period: '2026-11', data_generation: 7,
+    previous_period: '2026-10', last_confirmation: null, previous_period_facts: [], carry_forward_candidates: [],
+    base_revisions: { [row.holding_id]: { holding_revision: row.revision_id, dca_revision: null } },
+    holdings: [{
+      holding_id: row.holding_id, revision_id: row.revision_id, confirmation_id: row.confirmation_id,
+      as_of_date: '2026-11-01', module: 'bond', bond_code: row.asset_code, archived: false,
+      quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money('10000') }, total_cost: money('9900'),
+      purchase_lots: [{ settlement_date: '2026-10-20', face_amount: money('10000'), total_cost: money('9900') }],
+    }],
+  }
+  await page.clock.setFixedTime(new Date('2026-11-27T09:00:00Z'))
+  await installReads(page, {
+    '/api/v1/bonds/quotes/?limit=50&offset=0': quotes,
+    '/api/v1/manual-confirmations/context/': { data: context },
+  })
+  await page.goto('/bonds')
+  await page.getByRole('button', { name: '管理持仓，' + row.asset_code }).click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByRole('heading', { name: `${quote.name} ${row.asset_code}`, exact: true })).toBeVisible()
+  const [month, asOf, settlement, shares] = await drawer.evaluate(element =>
+    ['确认月份', '本模块事实截至日期', '本次买入结算日', '本次加仓份额（份，每份面值100元）']
+      .map(label => element.querySelector(`input[aria-label="${label}"]`)!.getBoundingClientRect()))
+  expect(month!.y).toBeCloseTo(asOf!.y, 0)
+  expect(month!.x).toBeCloseTo(settlement!.x, 0)
+  expect(asOf!.x).toBeCloseTo(shares!.x, 0)
+  await drawer.getByRole('button', { name: '补录历史批次 / 余额纠错' }).click()
+  await expect(drawer.getByLabel('债券余额计量方式')).toBeVisible()
+})
 
 test('holding type choices stay on one row and filter known and unknown types', async ({ page }) => {
   const response = clone(wire.assets.bonds)

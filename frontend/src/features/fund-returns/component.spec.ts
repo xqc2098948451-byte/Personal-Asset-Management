@@ -28,9 +28,11 @@ describe('actual persisted comparison contract and screen',()=>{
     await header.get('button').trigger('click')
     expect(header.attributes('aria-sort')).toBe('ascending')
     const expected=[...actual.find(r=>r.data.index==='SP500'&&r.data.period==='2026Q3')!.data.rows].sort((a,b)=>Number(a.deviation_pp)-Number(b.deviation_pp)||a.code.localeCompare(b.code)).map(row=>row.code)
-    expect(table.findAll('tbody th').map(row=>row.element.firstChild?.textContent?.trim())).toEqual(expected.slice(0,10))
+    const visibleCodes = () => table.findAll('tbody th[scope="row"]').map(row => row.get('small').text())
+    expect(visibleCodes()).toEqual(expected.slice(0,10))
+    expect(table.get('tbody th').element.firstChild?.textContent?.trim()).toBe('易方达标普500指数（QDII-LOF）C')
     await paging.findAll('button')[1]!.trigger('click');expect(table.findAll('tbody tr')).toHaveLength(4)
-    expect(table.findAll('tbody th').map(row=>row.element.firstChild?.textContent?.trim())).toEqual(expected.slice(10))
+    expect(visibleCodes()).toEqual(expected.slice(10))
     await view.get('th.pool-fee-column button').trigger('click');await flushPromises()
     expect(header.attributes('aria-sort')).toBe('none')
     await view.get('[aria-label="基金池申购状态"]').setValue('LIMITED');await flushPromises()
@@ -58,7 +60,7 @@ describe('actual persisted comparison contract and screen',()=>{
     }}
     const view=mount(EquityView,{props:{transport},global:{stubs:{ManualConfirmationDrawer:true}}})
     await flushPromises()
-    const pool=view.findAll('section.common-card').find(card=>card.findAll('h2').some(title=>title.text()==='基金池'))!
+    const pool=view.get('section.unified-fund-pool')
     const comparison=view.get('.fund-pool-benchmark')
     expect(comparison.element.closest('.common-card')).toBe(pool.element)
     expect(view.find('[aria-label="收益对比指数"]').exists()).toBe(false)

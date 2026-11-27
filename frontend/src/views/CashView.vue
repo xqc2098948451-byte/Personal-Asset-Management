@@ -45,15 +45,13 @@ const history = useResource(() => loadMonthly(client), { key: 'assets:monthly-tr
 const value = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
 const data = computed(() => value.value?.cash.data)
 useAutoRefresh(() => Promise.all([refreshBudget(), history.refresh()]), () => page.busy.value || history.busy.value || expenseList.busy.value)
-const activeTab = ref('accounts'), calibrating = ref(false), investmentOpen = ref(false)
-const liabilitiesVisited = ref(false), investmentVisited = ref(false)
+const activeTab = ref('accounts'), calibrating = ref(false)
+const liabilitiesVisited = ref(false)
 watch(activeTab, tab => { if (tab === 'liabilities') liabilitiesVisited.value = true }, { flush: 'sync' })
-watch(investmentOpen, open => { if (open) investmentVisited.value = true }, { flush: 'sync' })
 const expenseEditor = ref<InstanceType<typeof ExpenseBudgetEditor> | null>(null)
 const route=inject(routeLocationKey,null)
 watch(() => route?.query.tab, tab => {
   activeTab.value = tab === 'liabilities' ? 'liabilities' : 'accounts'
-  investmentOpen.value = tab === 'dca'
 }, { immediate: true })
 watch(()=>[route?.hash,activeTab.value,!!data.value],async()=>{
   if(route?.hash==='#fixed-expenses'&&activeTab.value==='accounts'){await nextTick();document.getElementById('fixed-expenses')?.scrollIntoView?.()}
@@ -154,9 +152,11 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
           <p v-if="cashBasis?.mismatch" class="read-notice" role="status" data-cash-basis>账本余额与账户快照合计（{{ amount(cashBasis.accountTotal, 'CNY', 2) }}）不同。请在“余额校对”中逐项核对存放位置。</p>
           <p v-if="!flow || flow.state === 'UNSET'" class="cash-caption">尚未校对现金基准。请逐账户核对余额和工资到账状态。</p>
         </section>
-        <details class="cash-extra" :open="investmentOpen" @toggle="investmentOpen=($event.currentTarget as HTMLDetailsElement).open"><summary>定投扣款管理</summary>
-          <CashflowForm v-if="investmentVisited" :transport="client" @saved="page.refresh" /><InvestmentHistory :transport="client" />
-        </details>
+        <section id="dca-deductions" class="cash-extra" aria-labelledby="dca-manager-title">
+          <h2 id="dca-manager-title">定投扣款管理</h2>
+          <CashflowForm :transport="client" @saved="page.refresh" />
+          <InvestmentHistory :transport="client" />
+        </section>
     <section class="cash-extra common-card" aria-labelledby="cash-monthly-trend"><h2 id="cash-monthly-trend">月度余额与收支趋势</h2><p class="cash-caption">数据来自已保存的月度快照，缺失月份留空。</p>
       <ResourceFeedback :busy="history.busy.value" :error="history.error.value?'历史暂不可用 · '+history.error.value:''" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
       <p v-if="!history.busy.value && !history.error.value && !value.monthly.points.length" class="read-empty">尚无月度原始快照。</p>

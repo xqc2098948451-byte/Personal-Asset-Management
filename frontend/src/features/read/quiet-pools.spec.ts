@@ -33,12 +33,28 @@ it('restores each dividend report period and both benchmark modes independently'
   } }
   const wrapper = mount(DividendResearch, { props: { transport } })
   try {
-    await flushPromises(); expect(wrapper.get('.fund-pool-filter-summary').text()).toContain('2026年第3季度')
-    await wrapper.get('select[aria-label="基金池偏差数据"]').setValue('year'); await flushPromises()
-    expect(wrapper.get('.fund-pool-filter-summary').text()).toContain('2025年度')
-    await wrapper.get('select[aria-label="基金池偏差数据"]').setValue('quarter'); await flushPromises()
-    expect(wrapper.get('.fund-pool-filter-summary').text()).toContain('2026年第3季度')
-    expect(calls).toHaveLength(5)
+    const period = wrapper.get('select[aria-label="基金池偏差数据"]')
+    const index = wrapper.get('select[aria-label="红利跟踪指数"]')
+    const summary = wrapper.get('.fund-pool-filter-summary')
+    const benchmark = wrapper.get('.fund-pool-benchmark')
+    await flushPromises()
+    expect(summary.text()).toContain('2026年第3季度')
+    await period.setValue('year'); await flushPromises()
+    expect(summary.text()).toContain('2025年度')
+    await index.setValue('1'); await flushPromises()
+    expect(summary.text()).toContain('2025年度')
+    expect(benchmark.text()).toContain('跟踪偏差以所选指数')
+    await period.setValue('quarter'); await flushPromises()
+    expect(summary.text()).toContain('2026年第3季度')
+    await index.setValue('ALL'); await flushPromises()
+    expect(summary.text()).toContain('2026年第3季度')
+    expect(benchmark.text()).toContain('中证红利全收益（H00922）')
+    expect(calls.filter(path => path.includes('/dividend-returns/'))).toEqual([
+      '/api/v1/equity/dividend-returns/?kind=quarter&mode=COMMON_TOTAL_RETURN',
+      '/api/v1/equity/dividend-returns/?kind=year&mode=COMMON_TOTAL_RETURN',
+      '/api/v1/equity/dividend-returns/?kind=year&mode=TRACKED_TOTAL_RETURN',
+      '/api/v1/equity/dividend-returns/?kind=quarter&mode=TRACKED_TOTAL_RETURN',
+    ])
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
   } finally { wrapper.unmount() }
 })

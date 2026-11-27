@@ -9,8 +9,10 @@ import type { ManualTransport } from '../manual/types'
 import CashflowForm from './CashflowForm.vue'
 
 const planId = '11111111-1111-4111-8111-111111111111'
+const secondPlanId = '11111111-1111-4111-8111-111111111112'
 const accountId = '22222222-2222-4222-8222-222222222222'
 const path = '/api/v1/cash/dca-deductions/'
+const bindingPath = '/api/v1/cash/dca-bindings/'
 const envelope = { schema_version: 'dca-deductions-v1', request_id: 'synthetic-dca', data_generation: 7 }
 const statuses = ['PENDING_NAV', 'CONFIRMED', 'REVERSED', 'SKIPPED'] as const
 const baseRecords = statuses.map((status, index) => ({
@@ -25,17 +27,20 @@ const baseRecords = statuses.map((status, index) => ({
   reversible: status === 'PENDING_NAV' || status === 'CONFIRMED',
 }))
 
-function ledger() {
-  let binding: string | null = null
+function ledger(rejectPlan?: string) {
+  const bindings = new Map<string, string | null>([[planId, null], [secondPlanId, null]])
   const records = baseRecords.map(row => ({ ...row }))
   const request = vi.fn(async (url: string, options?: { method?: string; body?: unknown }) => {
     if (url === path) return { ...envelope, data: {
-      plans: [{ plan_id: planId, fund_code: 'TEST001', frequency_kind: 'WORKDAY', amount_minor: '12345', cash_position_id: binding }],
+      plans: [...bindings].map(([plan_id, cash_position_id], index) => ({
+        plan_id, fund_code: index === 0 ? 'TEST001' : 'TEST002', frequency_kind: 'WORKDAY', amount_minor: '12345', cash_position_id,
+      })),
       cash_accounts: [{ id: accountId, name: '合成现金账户', cash_kind: 'INVESTMENT' }], records,
     } }
-    if (url === '/api/v1/cash/dca-bindings/') {
+    if (url === bindingPath) {
       const body = options?.body as { plan_id: string; cash_position_id: string | null }
-      binding = body.cash_position_id
+      if (body.plan_id === rejectPlan) throw new ApiError(409, 'DCA_CASH_ACCOUNT_UNAVAILABLE')
+      bindings.set(body.plan_id, body.cash_position_id)
       return { ...envelope, data: body }
     }
     const row = records.find(row => url === path + row.id + '/reverse/')
@@ -46,34 +51,45 @@ function ledger() {
   return { request, transport: { request } as ManualTransport }
 }
 
+const planSelect = 'select[aria-label="TEST001扣款现金账户"]'
+const secondSelect = 'select[aria-label="TEST002扣款现金账户"]'
+const batchSave = 'button[data-save-bindings]'
+
 afterEach(() => { vi.useRealTimers(); draftMemory.clear() })
 
 describe('自动定投扣款', () => {
-  it('saves a binding, then unbinds via a null account and emits saved each time', async () => {
+  it('applies drafts to both plans, saves them together, and only sends changed plans when unbinding', async () => {
     const { request, transport } = ledger()
     const wrapper = mount(CashflowForm, { props: { transport } })
     await flushPromises()
     expect(request).toHaveBeenNthCalledWith(1, path)
-    const select = wrapper.get('select')
-    const save = wrapper.get('button')
+    const select = wrapper.get<HTMLSelectElement>(planSelect)
+    const save = wrapper.get(batchSave)
     expect(select.text()).toContain('不自动扣款')
     expect(wrapper.text()).toContain('每个申购开放日')
     expect(save.attributes('disabled')).toBeDefined()
-    await select.setValue(accountId)
+    await wrapper.get('select[aria-label="全部设为"]').setValue(accountId)
+    await wrapper.findAll('button').find(button => button.text() === '应用到全部')!.trigger('click')
+    expect(select.element.value).toBe(accountId)
+    expect(wrapper.get<HTMLSelectElement>(secondSelect).element.value).toBe(accountId)
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(save.text()).toBe('批量保存（已改 2 项）')
     await save.trigger('click')
     await flushPromises()
-    expect(request).toHaveBeenCalledWith('/api/v1/cash/dca-bindings/', {
-      method: 'POST', body: { plan_id: planId, cash_position_id: accountId },
-    })
-    expect(wrapper.get('[role="status"]').text()).toBe('已保存扣款账户。')
+    expect(request.mock.calls.filter(([url]) => url === bindingPath)).toEqual([planId, secondPlanId].map(plan_id => [
+      bindingPath, { method: 'POST', body: { plan_id, cash_position_id: accountId } },
+    ]))
+    expect(wrapper.get('[role="status"]').text()).toBe('已保存 2 项扣款账户绑定。')
+    expect(request.mock.calls.filter(([url]) => url === path)).toHaveLength(2)
+    expect(save.attributes('disabled')).toBeDefined()
     expect(select.element.value).toBe(accountId)
     await select.setValue('')
     await save.trigger('click')
     await flushPromises()
-    expect(request).toHaveBeenCalledWith('/api/v1/cash/dca-bindings/', {
+    expect(request).toHaveBeenCalledWith(bindingPath, {
       method: 'POST', body: { plan_id: planId, cash_position_id: null },
     })
-    expect(wrapper.get('[role="status"]').text()).toBe('已解绑扣款账户。')
+    expect(request.mock.calls.filter(([url]) => url === bindingPath)).toHaveLength(3)
     expect(wrapper.emitted('saved')).toHaveLength(2)
     wrapper.unmount()
   })
@@ -124,13 +140,30 @@ describe('自动定投扣款', () => {
     const { request, transport } = ledger()
     const wrapper = mount(CashflowForm, { props: { transport } })
     await flushPromises()
-    await wrapper.get('select').setValue(accountId)
+    await wrapper.get(planSelect).setValue(accountId)
     request.mockRejectedValueOnce(new ApiError(409, 'DCA_CASH_ACCOUNT_UNAVAILABLE'))
-    await wrapper.get('button').trigger('click')
+    await wrapper.get(batchSave).trigger('click')
     await flushPromises()
-    expect(wrapper.get('[role="alert"]').text()).toBe('该扣款账户已停用，请选择其他账户。')
-    expect(wrapper.get('select').element.value).toBe(accountId)
+    expect(wrapper.get('[role="alert"]').text()).toContain('该扣款账户已停用，请选择其他账户。')
+    expect(wrapper.get<HTMLSelectElement>(planSelect).element.value).toBe(accountId)
     expect(wrapper.emitted('saved')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('refreshes after partial success and keeps only the rejected plan dirty', async () => {
+    const { request, transport } = ledger(secondPlanId)
+    const wrapper = mount(CashflowForm, { props: { transport } })
+    await flushPromises()
+    await wrapper.get(planSelect).setValue(accountId)
+    await wrapper.get(secondSelect).setValue(accountId)
+    await wrapper.get(batchSave).trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="status"]').text()).toBe('已保存 1 项扣款账户绑定。')
+    expect(wrapper.get('[role="alert"]').text()).toContain('TEST002')
+    expect(wrapper.get<HTMLSelectElement>(secondSelect).element.value).toBe(accountId)
+    expect(wrapper.get(batchSave).text()).toBe('批量保存（已改 1 项）')
+    expect(request.mock.calls.filter(([url]) => url === path)).toHaveLength(2)
+    expect(wrapper.emitted('saved')).toHaveLength(1)
     wrapper.unmount()
   })
 
@@ -151,6 +184,7 @@ describe('自动定投扣款', () => {
       remaining_fixed_minor: 0, remaining_dca_minor: 0, balance_minor: -1025, available_minor: -1025 } })
     const request = vi.fn(async (url: string) => {
       if (url === '/api/v1/cash/') return cash
+      if (url === path) return { ...envelope, data: { plans: [], cash_accounts: [], records: [] } }
       if (url === '/api/v1/finance/state/') return { data: null, business_date: '2026-11-27' }
       if (url.startsWith('/api/v1/history/')) return wire.history.list
       throw new Error('Unexpected path ' + url)
@@ -159,6 +193,10 @@ describe('自动定投扣款', () => {
       stubs: { ChartPanel: true, ManualControls: true, ExpenseBudgetEditor: true, InvestmentHistory: true },
     } })
     await flushPromises()
+    const manager = wrapper.get('section[aria-labelledby="dca-manager-title"]')
+    expect(manager.get('h2').text()).toBe('定投扣款管理')
+    expect(manager.element.closest('details')).toBeNull()
+    expect(manager.text()).toContain('近 30 天暂无定投扣款记录。')
     const account = wrapper.get('td .negative-balance')
     expect(account.text()).toBe('-10.25')
     expect(account.element.parentElement?.textContent).toContain('余额为负')

@@ -4,7 +4,7 @@
 
 ## 开始工作时
 
-1. 先读取根`PROJECT_CONTEXT.yaml`，按任务选择模块；金融任务再读`docs/context/finance.yaml`。
+1. 先读取根`PROJECT_CONTEXT.yaml`与`docs/AI_HANDOFF.md`（跨 AI 维护与发布交接索引），按任务选择模块；金融任务再读`docs/context/finance.yaml`。
 2. 以模块refs定位代码、测试和设计；状态任务先读`docs/DEVELOPMENT_STATUS.md`最新相关段。不要默认重读整个历史日志或大型机器架构文件。
 3. 索引是摘要和导航，不是部署/恢复/采集授权。当前用户精确指令、有效基线、实际代码和现场回执存在差异时明确核对，不执行历史命令或假设线上等于当前分支。
 

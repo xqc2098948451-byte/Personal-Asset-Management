@@ -18,10 +18,12 @@ import './manual.css'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
+import { readQuotes } from '../bonds/quotes'
+import { useResource } from '../read/resource'
 const goldIdentity = useGoldIdentity()
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
   archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport;
-  alternateTitle?: string; alternateBusy?: boolean }>()
+  alternateTitle?: string; alternateBusy?: boolean; bondNames?: ReadonlyMap<string, string> }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; 'update:period': [value: string];
   saved: [id: string]; recorded: [receipt: FactReceipt]; 'archive-request': [holdingId: string]; 'resume-pending': [operation: PendingManualOperation]; closed: [] }>()
 const session = shallowRef<ManualSession | null>(null)
@@ -141,6 +143,21 @@ async function saveOnBackdrop(event: MouseEvent) {
   } finally { savingFromBackdrop.value = false }
 }
 const current = computed(() => state.value?.context ? facts(state.value.context) : [])
+const managedBond = computed(() => {
+  const action = props.initialAction
+  if (props.module !== 'bond' || action?.kind !== 'holding-edit') return undefined
+  return current.value.find(row => row.holding_id === action.holdingId)
+})
+const needsBondQuotes = computed(() => props.modelValue && typeof managedBond.value?.bond_code === 'string'
+  && !bondShortName(managedBond.value))
+const bondQuotes = useResource(() => needsBondQuotes.value ? readQuotes(props.transport) : Promise.resolve(null),
+  { key: () => needsBondQuotes.value ? 'bonds:quotes' : 'bonds:drawer-idle', transport: props.transport }, { immediate: false })
+
+function bondShortName(row: Fact) {
+  if (typeof row.bond_code !== 'string') return undefined
+  return props.bondNames?.get(row.bond_code)?.trim()
+    || (typeof row.bond_name === 'string' ? row.bond_name.trim() : undefined)
+}
 const eligibleDcaHoldings = computed(() => current.value.filter(row => !row.archived && row.holding_id &&
   !state.value?.context?.dca_plans?.some(plan => plan.holding_id === row.holding_id || plan.fund_code === row.fund_code)))
 watch(() => state.value?.draft.dca_changes[0]?.holding_id, draftId => {
@@ -268,13 +285,21 @@ watch(() => state.value?.saved?.id, id => {
   }
 })
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
-function rowTitle(row: Fact) { return String(row.fund_code ?? row.bond_code ?? row.storage_label ?? cashNames[row.cash_kind as CashKind] ?? rowId(row)) }
+function rowTitle(row: Fact) {
+  if (props.module === 'bond' && typeof row.bond_code === 'string') {
+    const code = row.bond_code
+    const name = bondShortName(row) || bondQuotes.value.value?.data.find(quote => quote.instrument_code === code)?.name.trim()
+    return name && name !== code ? `${name} ${code}` : code
+  }
+  return String(row.fund_code ?? row.bond_code ?? row.storage_label ?? cashNames[row.cash_kind as CashKind] ?? rowId(row))
+}
 function dcaHoldingLabel(row: Fact) {
   const code = rowTitle(row)
   return `${goldIdentity(code)?.name ?? holdingFundName(code)} · ${code}`
 }
 const drawerTitle = computed(() => {
   const action = props.initialAction
+  if (managedBond.value) return `债券 · ${rowTitle(managedBond.value)}`
   if (datedId.value) return `${titles[props.module]} · 校对持仓`
   if (props.module === 'cash' && action?.kind === 'holding-edit') {
     const row = current.value.find(item => rowId(item) === action.holdingId)
@@ -354,7 +379,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
     <slot name="actions" :disabled="busy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />
     <slot v-if="alternateTitle" name="alternate" />
-    <div v-else-if="state && session" class="manual-form-panel asset-form-panel">
+    <div v-else-if="state && session" class="manual-form-panel asset-form-panel" :class="{ 'bond-edit-panel': bondEditDates }">
       <p v-if="!initialAction && !archiveHoldingId" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
       <label v-if="showPeriodSelector && !archiveHoldingId && (!groupedEntryDates || (state.saved && !cashEntry))" class="manual-date">确认月份
         <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
@@ -427,7 +452,8 @@ function editDcaCode(plan: DcaChange, event: Event) {
             <section v-for="change in state.draft.changes" :key="identity(change)" class="manual-draft-card">
               <h3 v-if="initialAction?.kind === 'holding-edit'">{{ labels[identity(change)] }}</h3>
               <h3 v-else-if="!initialAction">未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
-              <button v-if="module === 'bond' && state.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'" type="button" @click="session.selectCurrent(identity(change))">补录历史批次 / 余额纠错</button>
+              <button v-if="module === 'bond' && state.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'"
+                type="button" class="bond-correction" @click="session.selectCurrent(identity(change))">补录历史批次 / 余额纠错</button>
               <ManualFactFields :as-of="state.draft.as_of" :change="change" :module="module" :cash-entry="cashEntry" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
                 :entry="state.entryInputs[identity(change)]" :show-errors="state.entryValidationAttempted" @edited="session.changed(true)" />
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
@@ -473,3 +499,21 @@ function editDcaCode(plan: DcaChange, event: Event) {
   </ElDrawer>
   </div>
 </template>
+
+<style scoped>
+.bond-edit-panel .bond-edit-dates { max-width: none; margin-inline: 0; gap: 10px 20px; }
+.bond-edit-panel .manual-draft-card { margin-block: 12px; padding-block: 8px; }
+.bond-edit-panel .manual-draft-card h3 { margin-top: 0; }
+.bond-edit-panel .manual-date, .bond-edit-panel :deep(.manual-fields label) { gap: 3px; }
+.bond-edit-panel :deep(.manual-fields) { row-gap: 10px; }
+.bond-edit-panel .bond-correction {
+  margin-bottom: 8px;
+  padding: 3px 8px;
+  background: transparent;
+  color: var(--pam-link);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .bond-edit-panel .bond-edit-dates { grid-template-columns: minmax(0, 1fr); }
+}
+</style>

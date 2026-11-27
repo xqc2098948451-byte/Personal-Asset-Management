@@ -11,6 +11,23 @@ export default defineConfig({
   plugins: [vue()],
   server: { host: '127.0.0.1', strictPort: true, proxy: authProxy },
   preview: { host: '127.0.0.1', strictPort: true, proxy: authProxy },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Preserve vendor initialization order when a package spans multiple chunks.
+        strictExecutionOrder: true,
+        codeSplitting: {
+          groups: [
+            { name: 'confirmed-fund-names', test: /[\\/]confirmed-fund-names\.json$/ },
+            { name: 'code-labels', test: /[\\/]code-labels\.json$/ },
+            { name: 'zrender', test: /[\\/]node_modules[\\/]zrender[\\/]/ },
+            { name: 'echarts', test: /[\\/]node_modules[\\/]echarts[\\/]/, maxSize: 1_200_000 },
+            { name: 'element-plus', test: /[\\/]node_modules[\\/]element-plus[\\/]/, maxSize: 1_000_000 },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.spec.ts'],

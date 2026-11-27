@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, ApiError } from '../../api/client'
 import { holdingFundName } from '../equity/fund-names'
 import { showMinor } from '../finance/contracts'
@@ -15,11 +15,18 @@ const path = '/api/v1/cash/dca-deductions/'
 const ledger = useResource(async () => dcaDeductions(await props.transport.request(path)).data)
 const { value: data, busy: loading, error: readError } = ledger
 const edits = reactive(new Map<string, string>())
+const allAccount = ref<string | null>(null)
 const pending = ref(false), status = ref(''), writeError = ref('')
+const disabled = computed(() => loading.value || pending.value || !!readError.value)
+const canApplyAll = computed(() => !disabled.value && allAccount.value !== null
+  && (allAccount.value === '' || data.value?.cash_accounts.some(account => account.id === allAccount.value)))
+const changedPlans = computed(() => (data.value?.plans ?? []).filter(plan =>
+  edits.has(plan.plan_id) && edits.get(plan.plan_id) !== (plan.cash_position_id ?? '')))
 let alive = true
 onBeforeUnmount(() => { alive = false })
 watch(() => api.state.sessionEpoch, () => {
   edits.clear()
+  allAccount.value = null
   status.value = ''
   writeError.value = ''
 }, { flush: 'sync' })
@@ -45,41 +52,63 @@ function units(micro: string) {
   return (negative ? '-' : '') + digits.slice(0, -6) + (fraction ? '.' + fraction : '')
 }
 
-async function change(action: () => Promise<() => string>) {
-  if (loading.value || readError.value || pending.value) return
+function writeProblem(error: unknown) {
+  return error instanceof ApiError ? errors[error.code] ?? problem(error) : problem(error)
+}
+
+async function change(action: (current: () => boolean) => Promise<() => string>) {
+  if (disabled.value) return
   const epoch = api.state.sessionEpoch
   const current = () => alive && epoch === api.state.sessionEpoch
   pending.value = true
   status.value = ''
   writeError.value = ''
   try {
-    const accept = await action()
+    const accept = await action(current)
     if (!current()) return
     status.value = accept()
-    emit('saved')
+    if (status.value) emit('saved')
   } catch (error) {
     if (!current()) return
-    writeError.value = error instanceof ApiError && errors[error.code]
-      ? errors[error.code] : problem(error)
+    writeError.value = writeProblem(error)
   } finally {
     if (current()) await ledger.refresh()
     pending.value = false
   }
 }
 
-function saveBinding(planId: string, selected: string) {
-  const account = selected || null
-  void change(async () => {
-    const { data: result } = dcaBindingResult(await props.transport.request('/api/v1/cash/dca-bindings/', {
-      method: 'POST', body: { plan_id: planId, cash_position_id: account },
-    }))
-    if (result.plan_id !== planId || result.cash_position_id !== account) throw new ApiError(0, 'INVALID_RESPONSE')
+function applyAll() {
+  const account = allAccount.value
+  if (!canApplyAll.value || account === null) return
+  for (const plan of data.value?.plans ?? []) edits.set(plan.plan_id, account)
+}
+
+function saveBindings() {
+  const changes = changedPlans.value.map(plan => ({
+    plan, body: { plan_id: plan.plan_id, cash_position_id: edits.get(plan.plan_id) || null },
+  }))
+  if (!changes.length) return
+  void change(async current => {
+    const saved = new Map<string, string | null>()
+    const failures: string[] = []
+    for (const { plan, body } of changes) {
+      if (!current()) break
+      try {
+        const { data: result } = dcaBindingResult(await props.transport.request('/api/v1/cash/dca-bindings/', { method: 'POST', body }))
+        if (result.plan_id !== body.plan_id || result.cash_position_id !== body.cash_position_id) throw new ApiError(0, 'INVALID_RESPONSE')
+        saved.set(result.plan_id, result.cash_position_id)
+      } catch (error) {
+        failures.push(`${fundTitle(plan.fund_code)}：${writeProblem(error)}`)
+      }
+    }
     return () => {
-      const current = data.value!
-      data.value = { ...current, plans: current.plans.map(plan => plan.plan_id === planId
-        ? { ...plan, cash_position_id: account } : plan) }
-      edits.delete(planId)
-      return account ? '已保存扣款账户。' : '已解绑扣款账户。'
+      if (failures.length) writeError.value = `${failures.length} 项保存失败。${failures.join(' ')}`
+      if (!saved.size) return ''
+      const snapshot = data.value!
+      data.value = { ...snapshot, plans: snapshot.plans.map(plan => saved.has(plan.plan_id)
+        ? { ...plan, cash_position_id: saved.get(plan.plan_id) ?? null } : plan) }
+      for (const id of saved.keys()) edits.delete(id)
+      return `已保存 ${saved.size} 项扣款账户绑定。`
     }
   })
 }
@@ -98,7 +127,7 @@ function reverse(id: string) {
 </script>
 
 <template>
-  <section class="deduction-manager" aria-label="定投扣款管理">
+  <div class="deduction-manager">
     <p v-if="loading && !data" class="read-note" role="status">正在读取定投扣款…</p>
     <p v-if="readError" class="read-note" role="alert">定投扣款读取失败。{{ readError }}
       <button type="button" :disabled="loading || pending" @click="ledger.refresh">重试读取</button>
@@ -108,10 +137,24 @@ function reverse(id: string) {
 
     <h3 id="dca-bindings-title">定投扣款账户绑定</h3>
     <p v-if="data && !data.plans.length" class="read-empty">暂无生效中的定投计划。</p>
+    <div v-if="data?.plans.length" class="binding-actions">
+      <label>全部设为
+        <select v-model="allAccount" aria-label="全部设为" :disabled="disabled">
+          <option :value="null" disabled>选择扣款账户</option>
+          <option value="">不自动扣款</option>
+          <option v-for="account in data.cash_accounts" :key="account.id" :value="account.id">
+            {{ account.name === account.cash_kind ? label(account.cash_kind) : account.name }}
+          </option>
+        </select>
+      </label>
+      <button type="button" :disabled="!canApplyAll" @click="applyAll">应用到全部</button>
+      <button type="button" class="binding-save" data-save-bindings :disabled="disabled || !changedPlans.length"
+        @click="saveBindings">批量保存（已改 {{ changedPlans.length }} 项）</button>
+    </div>
     <div v-if="data?.plans.length" class="table-scroll" tabindex="0" aria-label="定投扣款账户绑定表">
       <table aria-labelledby="dca-bindings-title">
         <thead><tr><th scope="col">基金</th><th scope="col">频率</th><th scope="col" class="numeric">每期金额（元）</th>
-          <th scope="col">扣款现金账户</th><th scope="col">操作</th></tr></thead>
+          <th scope="col">扣款现金账户</th></tr></thead>
         <tbody>
           <tr v-for="plan in data.plans" :key="plan.plan_id">
             <th scope="row">{{ fundTitle(plan.fund_code) }}</th>
@@ -119,7 +162,7 @@ function reverse(id: string) {
             <td class="numeric">{{ showMinor(plan.amount_minor) }}</td>
             <td>
               <select :aria-label="fundTitle(plan.fund_code) + '扣款现金账户'"
-                :value="edits.get(plan.plan_id) ?? plan.cash_position_id ?? ''" :disabled="pending || !!readError"
+                :value="edits.get(plan.plan_id) ?? plan.cash_position_id ?? ''" :disabled="disabled"
                 @change="edits.set(plan.plan_id, ($event.target as HTMLSelectElement).value)">
                 <option value="">不自动扣款</option>
                 <option v-if="plan.cash_position_id && !data.cash_accounts.some(account => account.id === plan.cash_position_id)"
@@ -129,8 +172,6 @@ function reverse(id: string) {
                 </option>
               </select>
             </td>
-            <td><button type="button" :disabled="pending || loading || !!readError || !edits.has(plan.plan_id) || edits.get(plan.plan_id) === (plan.cash_position_id ?? '')"
-              @click="saveBinding(plan.plan_id, edits.get(plan.plan_id) ?? '')">保存</button></td>
           </tr>
         </tbody>
       </table>
@@ -162,7 +203,7 @@ function reverse(id: string) {
         </tbody>
       </table>
     </div>
-  </section>
+  </div>
 </template>
 
 <style scoped>
@@ -174,6 +215,10 @@ small { display: block; margin-top: .2rem; }
 select, button { font: inherit; border-radius: 0; }
 select { padding: 6px; max-width: 12rem; min-width: 8rem; border: 1px solid var(--pam-border); background: var(--pam-surface); color: var(--pam-ink); }
 button { padding: 5px 10px; white-space: nowrap; }
+.binding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.binding-actions label { display: inline-flex; align-items: center; gap: 6px; }
+.binding-actions .binding-save { margin-inline-start: auto; background: var(--pam-ink); color: var(--pam-surface); }
+.binding-actions button:disabled { opacity: .55; }
 select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outline: 2px solid var(--pam-ink); outline-offset: 2px; }
 .deduction-badge { display: inline-block; padding: 1px 6px; font-size: .8rem; background: var(--pam-surface); color: var(--pam-muted); border: 1px solid var(--pam-border); }
 .deduction-badge[data-status="PENDING_NAV"] { color: var(--pam-warning); background: var(--pam-warning-soft); border-color: currentColor; }

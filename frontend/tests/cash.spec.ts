@@ -254,7 +254,7 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
   expect(await history.textContent()).toBe(historyBefore)
 })
 
-test('DCA binding and reversal refresh the cash balance using the Stage 1 API', async ({ page }) => {
+test('expanded DCA manager batch saves bindings and refreshes cash after a reversal', async ({ page }) => {
   const cash = clone(wire.assets.cash)
   const account = cash.data.categories[0]!
   account.amount = '-25.00'
@@ -262,6 +262,8 @@ test('DCA binding and reversal refresh the cash balance using the Stage 1 API', 
   Object.assign(account, { storage_label: accountName })
   const plan = { plan_id: '11111111-1111-4111-8111-111111111111', fund_code: 'TEST001',
     frequency_kind: 'WORKDAY', amount_minor: '10000', cash_position_id: null as string | null }
+  const secondPlan = { ...plan, plan_id: '11111111-1111-4111-8111-111111111112', fund_code: 'TEST002' }
+  const plans = [plan, secondPlan]
   const record = { id: '22222222-2222-4222-8222-222222222222', plan_id: plan.plan_id, fund_code: plan.fund_code,
     cash_position_id: account.position_id, cash_account_name: accountName, deduction_date: '2026-11-26',
     amount_minor: plan.amount_minor, status: 'PENDING_NAV', skip_reason: null, confirmation_nav_date: null,
@@ -279,16 +281,18 @@ test('DCA binding and reversal refresh the cash balance using the Stage 1 API', 
       await route.fulfill({ json: cash })
     } else if (path === '/api/v1/cash/dca-deductions/') {
       expect(route.request().method()).toBe('GET')
-      await route.fulfill({ json: { ...envelope, data: { plans: [plan],
+      await route.fulfill({ json: { ...envelope, data: { plans,
         cash_accounts: [{ id: account.position_id, name: accountName, cash_kind: account.classification }],
         records: [record] } } })
     } else if (path === '/api/v1/cash/dca-bindings/') {
       expect(route.request().method()).toBe('POST')
       expect(route.request().headers()['x-csrftoken']).toBe('synthetic-read-tests')
       const body = route.request().postDataJSON()
-      expect(body).toEqual({ plan_id: plan.plan_id, cash_position_id: account.position_id })
-      plan.cash_position_id = body.cash_position_id
-      writes.push('binding')
+      const target = plans.find(row => row.plan_id === body.plan_id)!
+      expect(target).toBeDefined()
+      expect(body).toEqual({ plan_id: target.plan_id, cash_position_id: account.position_id })
+      target.cash_position_id = body.cash_position_id
+      writes.push(target.fund_code)
       await route.fulfill({ json: { ...envelope, data: body } })
     } else if (path === '/api/v1/cash/dca-deductions/' + record.id + '/reverse/') {
       expect(route.request().method()).toBe('POST')
@@ -300,7 +304,7 @@ test('DCA binding and reversal refresh the cash balance using the Stage 1 API', 
     } else await route.fallback()
   })
 
-  await page.goto('/cash?tab=dca')
+  await page.goto('/cash')
   const accounts = page.getByRole('region', { name: '现金账户' })
   const negative = accounts.getByText('-25.00', { exact: true })
   await expect(negative).toHaveClass('negative-balance')
@@ -315,13 +319,23 @@ test('DCA binding and reversal refresh the cash balance using the Stage 1 API', 
   })).toBe(true)
 
   const manager = page.getByRole('region', { name: '定投扣款管理' })
+  await expect(manager.getByRole('heading', { name: '定投扣款管理', exact: true })).toBeVisible()
   const select = manager.getByRole('combobox', { name: 'TEST001扣款现金账户' })
+  const secondSelect = manager.getByRole('combobox', { name: 'TEST002扣款现金账户' })
+  const save = manager.getByRole('button', { name: /^批量保存/ })
+  await expect(save).toBeDisabled()
   await expect(select).toHaveValue('')
   await expect(select).toHaveCSS('border-radius', '0px')
-  await select.selectOption(account.position_id)
-  await manager.getByRole('button', { name: '保存', exact: true }).click()
-  await expect(manager.getByText('已保存扣款账户。')).toBeVisible()
+  await manager.getByRole('combobox', { name: '全部设为' }).selectOption(account.position_id)
+  await manager.getByRole('button', { name: '应用到全部' }).click()
+  await expect(secondSelect).toHaveValue(account.position_id)
+  await expect(select).toHaveValue(account.position_id)
+  expect(writes).toEqual([])
+  await expect(save).toHaveText('批量保存（已改 2 项）')
+  await save.click()
+  await expect(manager.getByText('已保存 2 项扣款账户绑定。')).toBeVisible()
   await expect.poll(() => cashReads).toBe(2)
+  await expect(save).toBeDisabled()
 
   const records = manager.getByRole('table', { name: '近期定投扣款流水（近 30 天）' })
   await expect(records.getByText('待净值确认', { exact: true })).toBeVisible()
@@ -331,7 +345,7 @@ test('DCA binding and reversal refresh the cash balance using the Stage 1 API', 
   await expect(accounts.getByText('75.00', { exact: true })).toBeVisible()
   await expect(accounts.getByText('余额为负', { exact: true })).toHaveCount(0)
   expect(cashReads).toBe(3)
-  expect(writes).toEqual(['binding', 'reversal'])
+  expect(writes).toEqual(['TEST001', 'TEST002', 'reversal'])
   await assertViewport(page, 390)
 
   await page.getByRole('button', { name: '余额校对', exact: true }).click()

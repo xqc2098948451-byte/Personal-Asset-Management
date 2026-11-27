@@ -21,8 +21,8 @@ describe('overview attention and compact presentation', () => {
   })
   it('presents the balance, trend and allocation, four attention items and goal in reading order', async () => {
     const w = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
-    const titles = w.findAll('h2').map(node => node.text())
-    expect(titles.slice(0, 5)).toEqual(['净资产', '资产走势', '战略配置', '需要关注', '长期目标进度'])
+    const sections = w.findAll('h2, .attention-card').map(node => node.attributes('aria-label') ?? node.text())
+    expect(sections).toEqual(['净资产', '资产走势', '战略配置', '资产与偿债提示', '长期目标进度'])
     expect(w.get('.attention-card').findAll('article h3').map(node => node.text())).toEqual(['资产配置', '债券久期', '收益', '偿债覆盖'])
     expect(w.findAll('.strategic-table tbody th').map(cell => cell.text())).toEqual(['股票', '债券', '黄金', '现金'])
     const periods = w.get('[aria-label="走势区间"]').findAll('button')

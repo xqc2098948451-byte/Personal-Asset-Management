@@ -7,7 +7,7 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
 const stubs = { ManualConfirmationDrawer: true }
-it.each(['IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN'])('shows equity cost and returns directly with %s NAV hidden', async binding => {
+it.each(['IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN'])('shows equity cost, returns and dated latest NAV for %s', async binding => {
   const equity = clone(wire.assets.equity)
   const row = equity.data.holdings[0]!
   Object.assign(row.nav, { value: '7.4321', valuation_binding: binding })
@@ -23,7 +23,8 @@ it.each(['IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN'])('shows equity cost and returns
   expect(amount('当前市值')).toBe('98.75 元')
   expect(amount('浮动盈亏')).toBe('-1.25 元')
   expect(amount('浮动收益率')).toBe('-1.25 %')
-  expect(holding.text()).not.toContain('7.4321')
+  expect(amount('最新净值')).toBe('7.4321（2026-10-12）')
+  expect(holding.get('.holding-nav time').attributes('datetime')).toBe('2026-10-12')
   w.unmount()
 })
 it.each([['equity', EquityView], ['gold', GoldView], ['bonds', BondsView]] as const)('uses the captured valuation date for %s', async (key, view) => {
