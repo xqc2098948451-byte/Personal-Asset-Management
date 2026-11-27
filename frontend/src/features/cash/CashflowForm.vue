@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, ApiError } from '../../api/client'
+import { holdingFundName } from '../equity/fund-names'
 import { showMinor } from '../finance/contracts'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { label } from '../read/format'
@@ -32,6 +33,11 @@ const errors: Record<string, string> = {
   DCA_CASH_ACCOUNT_UNAVAILABLE: '该扣款账户已停用，请选择其他账户。',
   DCA_DEDUCTION_NOT_REVERSIBLE: '该笔扣款已无法撤销，请重试读取。',
 }
+function fundTitle(code: string) {
+  const name = holdingFundName(code)
+  return name === '名称未提供' ? code : name
+}
+
 function units(micro: string) {
   const negative = micro.startsWith('-')
   const digits = (negative ? micro.slice(1) : micro).padStart(7, '0')
@@ -108,11 +114,11 @@ function reverse(id: string) {
           <th scope="col">扣款现金账户</th><th scope="col">操作</th></tr></thead>
         <tbody>
           <tr v-for="plan in data.plans" :key="plan.plan_id">
-            <th scope="row">{{ plan.fund_code }}</th>
+            <th scope="row">{{ fundTitle(plan.fund_code) }}</th>
             <td>{{ frequencies[plan.frequency_kind] }}</td>
             <td class="numeric">{{ showMinor(plan.amount_minor) }}</td>
             <td>
-              <select :aria-label="plan.fund_code + '扣款现金账户'"
+              <select :aria-label="fundTitle(plan.fund_code) + '扣款现金账户'"
                 :value="edits.get(plan.plan_id) ?? plan.cash_position_id ?? ''" :disabled="pending || !!readError"
                 @change="edits.set(plan.plan_id, ($event.target as HTMLSelectElement).value)">
                 <option value="">不自动扣款</option>
@@ -139,7 +145,7 @@ function reverse(id: string) {
         <tbody>
           <tr v-for="row in data.records" :key="row.id">
             <td><time :datetime="row.deduction_date">{{ row.deduction_date }}</time></td>
-            <th scope="row">{{ row.fund_code }}</th>
+            <th scope="row">{{ fundTitle(row.fund_code) }}</th>
             <td>{{ row.cash_account_name }}</td>
             <td class="numeric">{{ showMinor(row.amount_minor) }}</td>
             <td>

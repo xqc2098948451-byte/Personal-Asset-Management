@@ -102,6 +102,24 @@ describe('自动定投扣款', () => {
     wrapper.unmount()
   })
 
+  it('displays fund names instead of raw codes when known', async () => {
+    const request = vi.fn(async () => ({ ...envelope, data: {
+      plans: [
+        { plan_id: planId, fund_code: '020602', frequency_kind: 'DAILY', amount_minor: '1000', cash_position_id: accountId },
+        { plan_id: '11111111-1111-4111-8111-111111111112', fund_code: '009504', frequency_kind: 'DAILY', amount_minor: '1000', cash_position_id: accountId },
+      ],
+      cash_accounts: [{ id: accountId, name: '建设银行', cash_kind: 'INVESTMENT' }],
+      records: [{ ...baseRecords[0]!, fund_code: '021707' }],
+    } }))
+    const wrapper = mount(CashflowForm, { props: { transport: { request } as ManualTransport } })
+    await flushPromises()
+    const bindingHeads = wrapper.findAll('table[aria-labelledby="dca-bindings-title"] tbody th').map(cell => cell.text())
+    expect(bindingHeads[0]).toBe('易方达中证红利低波动ETF联接发起式A')
+    expect(bindingHeads[1]).toBe('富国上海金ETF联接A')
+    expect(wrapper.get('table[aria-labelledby="dca-records-title"] tbody th').text()).toBe('富国中证红利低波动ETF发起式联接A')
+    wrapper.unmount()
+  })
+
   it('reports a rejected binding without emitting saved or discarding the selection', async () => {
     const { request, transport } = ledger()
     const wrapper = mount(CashflowForm, { props: { transport } })
