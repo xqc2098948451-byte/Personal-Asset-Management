@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import EquityView from '../../views/EquityView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
+import comparisons from '../fund-returns/fixtures/accepted-response.json' with { type: 'json' }
 
 const mountPage = () => mount(EquityView, { props: { transport: fixtureTransport() },
   global: { stubs: { ManualConfirmationDrawer: true } } })
@@ -20,10 +21,14 @@ describe('unified fund pool', () => {
     view.unmount()
   })
   it('shows only five US columns and one shared latest-period filter bar', async () => {
-    const view = mountPage()
+    const returns = comparisons.find(response => response.data.index === 'SP500' && response.data.period === '2026Q3')
+    const view = mount(EquityView, { props: { transport: fixtureTransport({
+      '/api/v1/equity/fund-returns/?index=SP500&kind=quarter': returns,
+    }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     expect(view.get('.pool-table thead').findAll('th').map(node => node.text().replace(/[↕↑↓]/g, '').trim()))
       .toEqual(['基金代码 / 基金名称', '管理公司', '综合费率（年化）', '收益偏差百分点', '当前申购状态 / 限额'])
+    expect(view.get('tbody td.pool-return-column.negative').text()).toMatch(/^-/)
     expect(view.findAll('[aria-label="基金池筛选"]')).toHaveLength(1)
     expect(view.get('[aria-label="基金池偏差数据"]').findAll('option').map(node => node.text()))
       .toEqual(['最近完整季度', '最近完整年度'])

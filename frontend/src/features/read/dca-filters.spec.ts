@@ -18,15 +18,15 @@ it('filters frequency and official channel independently without changing plan a
  expect(w.text()).toContain('100')
  w.unmount()
 })
-it('lists both plan actions in the editable column with fund details collapsed',async()=>{
+it('lists both plan actions with fund details visible inline',async()=>{
  const w=mount(DcaTable,{props:{rows,holdings:[],editable:true}})
  expect(w.findAll('thead th').map(th=>th.text())).toEqual(['基金','频率','每期金额','状态','操作'])
  const row=w.get('tbody tr')
  expect(row.findAll('td').slice(0, 3).map(td=>td.text())).toEqual(['每日（自然日）','100.00 元','启用'])
- const detail=row.get('th details')
- expect(detail.text()).toContain('2026-11-01')
+ const detail=row.get('th')
+ expect(detail.text()).toContain('基金代码 017641 · 生效日期 2026-11-01')
  expect(detail.text()).toContain('申购费')
- expect(detail.attributes('open')).toBeUndefined()
+ expect(detail.find('details').exists()).toBe(false)
  expect(detail.find('button').exists()).toBe(false)
  const [edit, remove] = row.get('td.dca-actions-column').findAll('button')
  expect(edit?.text()).toBe('修改')
@@ -40,6 +40,6 @@ it('lists both plan actions in the editable column with fund details collapsed',
 })
 it('identifies a fund by its confirmed code when its name is unavailable',()=>{
  const w=mount(DcaTable,{props:{rows:[{...rows[0]!,fund_code:'UNKNOWN-CODE'}],holdings:[]}})
- expect(w.get('tbody summary').text()).toBe('UNKNOWN-CODE')
+ expect(w.get('tbody th strong').text()).toBe('UNKNOWN-CODE')
  w.unmount()
 })

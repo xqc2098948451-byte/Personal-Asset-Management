@@ -18,6 +18,11 @@ export const names: Record<string, string> = { equity: '股票', bond: '债券',
   account: '账户事实', nav: '基金净值', valuation_reference: '估值参考',
 }
 export const label = (value: string | null | undefined): string => value == null || value === '' ? '未提供' : value.startsWith('holding_') ? '持仓' : names[value] ?? value
+export function deviationTone(value: string | null | undefined) {
+  const sign = Math.sign(Number(value))
+  return sign === 1 ? 'positive' : sign === -1 ? 'negative' : undefined
+}
+
 /** Decimal shift for presentation only, never Number() on monetary text. */
 export function percent(value: string | null, decimalPlaces?: number): string {
   if (value === null) return '—'

@@ -40,15 +40,14 @@ function fee(row: Dca): string {
   <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
     <table class="dca-table"><thead><tr><th scope="col">基金</th><th scope="col" class="dca-frequency-column">频率</th><th scope="col" class="numeric dca-amount-column">每期金额</th><th scope="col">状态</th><th v-if="editable" scope="col" class="dca-actions-column">操作</th></tr></thead>
       <tbody><tr v-for="row in filteredRows" :key="row.plan_id">
-        <th scope="row"><details class="plan-details">
-          <summary>{{ fundTitle(row) }}</summary>
-          <small>基金代码 {{ code(row) ?? '未提供' }}</small>
+        <th scope="row">
+          <strong>{{ fundTitle(row) }}</strong>
+          <small>基金代码 {{ code(row) ?? '未提供' }} · 生效日期 {{ row.effective_date }}</small>
           <small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" />
-          <small>生效日期 {{ row.effective_date }}</small><small>{{ channel(row) }}</small><small>{{ fee(row) }}</small>
+          <small>{{ channel(row) }}</small><small>{{ fee(row) }}</small>
           <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
             费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
             · {{ row.purchase_terms.official_summary.publication_date }}</small>
-        </details>
         <small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
         <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
         <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>
@@ -74,7 +73,8 @@ function fee(row: Dca): string {
 .dca-row-actions { display: flex; justify-content: flex-end; gap: 4px; }
 .dca-table .dca-row-actions button { min-height: 32px; padding: 3px 8px; background: transparent; color: var(--pam-link); font-size: 12px; }
 .dca-table .dca-row-actions .dca-remove { color: var(--pam-danger); }
-.plan-details summary { cursor:pointer; }
+.dca-table .dca-amount-column { padding-inline-end: 14px; white-space: nowrap; }
+.dca-table .dca-amount-column + :is(th, td) { padding-inline-start: 14px; }
 .plan-status { display:inline-flex; align-items:center; gap:6px; color:var(--pam-muted); font-size:12px; white-space:nowrap; }
 .plan-status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
 .plan-status.active { color:var(--pam-success); }

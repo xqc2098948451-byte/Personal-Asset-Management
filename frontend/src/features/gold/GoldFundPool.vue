@@ -9,7 +9,7 @@ import { usePurchaseMonitor } from '../read/purchase-monitor'
 import { matchesPurchase } from '../equity/pool'
 import { useResource } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
-import { fixedDecimal } from '../read/format'
+import { deviationTone, fixedDecimal } from '../read/format'
 import { decodeGoldPool, goldReason, selectRows } from './pool'
 import type { GoldPool, Sort } from './pool'
 const props = withDefaults(defineProps<{ transport?: ReadTransport; active?: boolean }>(), { active: true })
@@ -62,9 +62,9 @@ function order(column: 'fee' | 'comparison') {
   sortByFee.value = fee
 }
 function number(value: string | null, unit: string) { return value === null ? '—' : `${fixedDecimal(value, 2)} ${unit}` }
-function deviationTone(value: string | null) {
-  const sign = Math.sign(Number(value))
-  return sign === 1 ? 'positive' : sign === -1 ? 'negative' : undefined
+function deviationText(value: string | null) {
+  if (value === null) return '—'
+  return `${deviationTone(value) === 'positive' ? '+' : ''}${fixedDecimal(value, 2)}`
 }
 function refresh() { return Promise.all([resource.refresh(), notices.refresh()]) }
 defineExpose({ refresh })
@@ -86,6 +86,7 @@ defineExpose({ refresh })
           <th class="numeric" :aria-sort="sortByFee ? sortDirection : 'none'"><button type="button" @click="order('fee')">综合费率（年化） ↕</button></th>
           <th class="numeric" :aria-sort="sortByFee ? 'none' : absoluteDeviation ? 'other' : sortDirection">
             <button type="button" @click="order('comparison')">{{ comparisonKey === 'report' ? '报告基准偏差' : 'Au99.99相对收益' }} ↕</button>
+            <small>百分点</small>
           </th>
           <th class="purchase-column">当前申购状态 / 限额</th>
         </tr></thead>
@@ -93,7 +94,7 @@ defineExpose({ refresh })
           <td>{{ row.manager ?? '管理公司待采集' }}</td>
           <td class="numeric">{{ number(row.fees?.comprehensive_rate ?? null, '%') }}<small>{{ goldReason(row.fee_reason) }}</small></td>
           <td class="numeric" :class="deviationTone(row.comparison[comparisonKey].deviation_pp)">
-            {{ number(row.comparison[comparisonKey].deviation_pp, '个百分点') }}
+            {{ deviationText(row.comparison[comparisonKey].deviation_pp) }}
             <small v-if="row.comparison[comparisonKey].reason">{{ goldReason(row.comparison[comparisonKey].reason) }}</small>
             <small v-if="comparisonKey === 'report' && row.comparison.report.benchmark_changed">期间基准变更</small>
           </td>

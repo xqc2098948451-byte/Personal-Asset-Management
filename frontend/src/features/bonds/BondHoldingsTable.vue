@@ -5,7 +5,7 @@ import MetricCell from '../read/MetricCell.vue'
 import { amount, fixedDecimal, reason } from '../read/format'
 import '../read/holdings.css'
 
-defineProps<{ rows: readonly Holding[] }>()
+defineProps<{ rows: readonly Holding[]; names?: ReadonlyMap<string, string> }>()
 defineEmits<{ manage: [row: Holding] }>()
 const expanded = ref(new Set<string>())
 function money(value: string | null | undefined) {
@@ -20,35 +20,38 @@ function toggle(id: string) {
 <template>
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
   <ul v-else class="holding-list" role="list" aria-label="债券持仓明细">
-    <li v-for="row in rows" :key="row.holding_id" class="holding-row">
-      <div class="holding-identity"><strong>{{ row.asset_code ?? '代码未提供' }}</strong></div>
+    <li v-for="row in rows" :key="row.holding_id" class="holding-row bond-holding-row">
+      <div class="holding-identity">
+        <strong>{{ row.asset_code ?? '代码未提供' }}</strong>
+        <small v-if="row.asset_code && names?.has(row.asset_code)">{{ names.get(row.asset_code) }}</small>
+      </div>
       <dl class="holding-metrics holding-market">
-        <div><dt>市值（元）</dt><dd>{{ money(row.market_value?.value) }}</dd></div>
+        <div><dt>市值（元）</dt><dd class="holding-market-value" :data-empty="row.market_value?.value == null || undefined">{{ money(row.market_value?.value) }}</dd></div>
       </dl>
       <dl class="holding-metrics holding-facts">
-        <div><dt>到期日期</dt><dd>{{ row.maturity_date ?? (row.maturity_reason === 'MATURITY_SOURCE_CONFLICT' ? '资料日期冲突' : '未提供') }}</dd></div>
-        <div><dt>买入成本（元）</dt><dd>{{ money(row.total_cost) }}</dd></div>
-        <div><dt>修正久期</dt><dd>{{ amount(row.modified_duration?.value ?? null, 'years', 2) }}</dd></div>
-      </dl>
-      <div class="holding-footer">
-        <button type="button" class="holding-details-toggle" :aria-expanded="expanded.has(row.holding_id)"
-          :aria-label="'持仓详情，' + (row.asset_code ?? '代码未提供')" @click="toggle(row.holding_id)">
-          <span aria-hidden="true">{{ expanded.has(row.holding_id) ? '▾' : '▸' }}</span> 持仓详情
-        </button>
-        <div class="holding-actions">
-          <span v-if="row.archived">已归档</span>
-          <button v-else type="button" :aria-label="'管理持仓，' + (row.asset_code ?? '代码未提供')"
-            @click="$emit('manage', row)">管理持仓</button>
-        </div>
-      </div>
-      <dl v-if="expanded.has(row.holding_id)" class="holding-metrics holding-details">
-        <div><dt>面额</dt><dd>{{ amount(row.face_amount, 'CNY', 2) }}</dd></div>
         <div><dt>浮动盈亏</dt><dd><MetricCell :metric="row.unrealized_pl" signed /></dd></div>
         <div><dt>浮动收益率</dt><dd><MetricCell :metric="row.unrealized_return" signed /></dd></div>
         <div><dt>成本年化回报 XIRR</dt><dd>
           <MetricCell v-if="row.cost_xirr?.value != null" :metric="row.cost_xirr" signed />
           <template v-else>未知<small>{{ row.cost_xirr ? reason(row.cost_xirr.not_evaluated_reason) : '未提供买入成本回报指标' }}</small></template>
         </dd></div>
+      </dl>
+      <div class="holding-actions">
+        <span v-if="row.archived">已归档</span>
+        <button v-else type="button" :aria-label="'管理持仓，' + (row.asset_code ?? '代码未提供')"
+          @click="$emit('manage', row)">管理持仓</button>
+      </div>
+      <div class="holding-footer">
+        <button type="button" class="holding-details-toggle" :aria-expanded="expanded.has(row.holding_id)"
+          :aria-label="'持仓详情，' + (row.asset_code ?? '代码未提供')" @click="toggle(row.holding_id)">
+          <span aria-hidden="true">{{ expanded.has(row.holding_id) ? '▾' : '▸' }}</span> 持仓详情
+        </button>
+      </div>
+      <dl v-if="expanded.has(row.holding_id)" class="holding-metrics holding-details">
+        <div><dt>买入成本（元）</dt><dd>{{ money(row.total_cost) }}</dd></div>
+        <div><dt>面额</dt><dd>{{ amount(row.face_amount, 'CNY', 2) }}</dd></div>
+        <div><dt>修正久期</dt><dd>{{ amount(row.modified_duration?.value ?? null, 'years', 2) }}</dd></div>
+        <div><dt>到期日期</dt><dd>{{ row.maturity_date ?? (row.maturity_reason === 'MATURITY_SOURCE_CONFLICT' ? '资料日期冲突' : '未提供') }}</dd></div>
         <div><dt>DV01</dt><dd><MetricCell :metric="row.dv01" /></dd></div>
         <div v-if="row.market_value?.value == null && row.market_value?.not_evaluated_reason">
           <dt>市值未提供原因</dt><dd>{{ reason(row.market_value.not_evaluated_reason) }}</dd>

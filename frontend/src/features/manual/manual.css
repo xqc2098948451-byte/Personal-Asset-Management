@@ -7,6 +7,7 @@
 .manual-form-panel fieldset { border: 0; padding: 0; margin: 18px 0; min-width: 0; }
 .manual-form-panel legend { font-weight: 650; }
 .manual-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 20px; }
+.manual-cash-fields { align-items: start; }
 .manual-fields p, .manual-fields h3, .manual-fields details { grid-column: 1 / -1; }
 .manual-fields label:has(> input[type=checkbox]),
 .compact-entry-drawer label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: 8px; }
@@ -57,7 +58,10 @@ button.manual-primary {
 .compact-entry-drawer .manual-date { margin: 8px 0; }
 .entry-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .bond-edit-dates { max-width: 494px; margin-inline: auto; }
-.bond-edit-dates > .manual-date { max-width: none; min-width: 0; margin: 0; }
+:is(.bond-edit-dates, .cash-confirmation-dates) > .manual-date { max-width: none; min-width: 0; margin: 0; }
+.cash-confirmation-dates { gap: 13px 20px; margin-top: 12px; }
+.cash-confirmation-actions { border-top: 1px solid var(--pam-border-soft); padding-top: 12px; }
+.cash-confirmation-actions .manual-primary { margin-block: 0; }
 .manual-dca-select .manual-date { max-width: none; }
 .compact-entry-drawer .manual-fields > small { grid-column: 1 / -1; }
 .compact-entry-drawer .manual-preview table { min-width: 0; }
@@ -65,7 +69,7 @@ button.manual-primary {
 .compact-entry-drawer .manual-fields p { margin: 0; }
 .manual-high-impact { border: 1px solid var(--pam-border); border-radius: var(--pam-radius); }
 @media (max-width: 600px) {
-  .manual-fields, .compact-entry-drawer .entry-dates { grid-template-columns: minmax(0, 1fr); }
+  .manual-fields, .compact-entry-drawer .entry-dates, .cash-confirmation-dates { grid-template-columns: minmax(0, 1fr); }
 }
 
 .manual-bond-lots { grid-column: 1 / -1; min-width: 0; }

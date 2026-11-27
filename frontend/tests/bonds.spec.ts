@@ -26,21 +26,34 @@ test('holding type choices stay on one row and filter known and unknown types', 
 
 test('WU033 bond sections, buy quotes and responsive wide-table display', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
+  const bonds = clone(wire.assets.bonds)
+  const { dv01 } = bonds.data.holdings[0]!
+  Object.assign(bonds.data, { presentation: { bands: [], positions: [{
+    holding_id: bonds.data.holdings[0]!.holding_id, code: '999000', dv01, duration_contribution: dv01, risk_share: dv01,
+  }] } })
   const context = { data: { context_hash:'fixture-only', run_id:'synthetic-run', as_of:'2026-10-12', benchmark:'0.02',
     missing_holdings:[], holdings:[{code:'999000',units:'10'}], instruments:[{code:'999000',name:'合成债券',buy:'100.50',sell:'99.50'}],
     basis:'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } }
-  await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds(), '/api/v1/bonds/trial/context/': context }); await page.goto('/bonds')
+  await installReads(page, { '/api/v1/bonds/': bonds, '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds(), '/api/v1/bonds/trial/context/': context }); await page.goto('/bonds')
   for (const section of ['期限结构', '风险贡献']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '再平衡检查', exact: true })).toHaveCount(0)
   const holding = page.getByRole('list', { name: '债券持仓明细' }).getByRole('listitem').first()
-  for (const label of ['到期日期', '买入成本（元）', '市值（元）', '修正久期']) {
+  const bondName = quotedBonds().data.find(row => row.instrument_code === '999000')!.name
+  await expect(holding.getByText(bondName, { exact: true })).toBeVisible()
+  await expect(page.locator('.risk-breakdown').getByText(bondName, { exact: true })).toBeVisible()
+  for (const label of ['市值（元）', '浮动盈亏', '浮动收益率', '成本年化回报 XIRR']) {
     await expect(holding.getByText(label, { exact: true }).locator('..').locator('dd')).toBeVisible()
   }
   const expand = holding.getByRole('button', { name: '持仓详情，999000', exact: true })
   await expect(holding.getByRole('button', { name: '管理持仓，999000', exact: true })).toBeVisible()
+  await expect(holding.locator('.holding-actions')).toHaveCSS('grid-column-start', '4')
+  await expect(holding.locator('.holding-market-value')).toHaveCSS('font-size', '13px')
   await expand.click()
-  await expect(holding.getByText('DV01', { exact: true })).toBeVisible()
+  for (const label of ['到期日期', '买入成本（元）', '面额', '修正久期', 'DV01']) {
+    await expect(holding.getByText(label, { exact: true })).toBeVisible()
+  }
   await expand.click()
+  await expect(holding.getByText('买入成本（元）', { exact: true })).toHaveCount(0)
   await page.getByRole('tab', { name: '行情' }).click()
   await expect(page.locator('[data-price-side="CLIENT_BUY"]')).toContainText('101.25')
   await expect(page.getByRole('columnheader').filter({ hasText: 'DV01' })).toContainText(/百元面额/)

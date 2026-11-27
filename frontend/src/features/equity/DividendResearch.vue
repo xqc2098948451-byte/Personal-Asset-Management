@@ -8,7 +8,8 @@ import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
 import { useResource, type ReadTransport } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
-import { fixedDecimal } from '../read/format'
+import { deviationTone, fixedDecimal } from '../read/format'
+import { percent } from '../fund-returns/sort'
 import { sortPoolByFee, type FeeOrder } from './fee-sort'
 import { decodeDividendResearch } from './dividend-research'
 import { decodeDividendReturns, type DividendBenchmarkMode } from './dividend-returns'
@@ -76,9 +77,6 @@ function toggleSort(column: 'fee' | 'comparison') {
 }
 function ariaSort(order: FeeOrder) { return order === 'ASC' ? 'ascending' : order === 'DESC' ? 'descending' : 'none' }
 function arrow(order: FeeOrder) { return order === 'ASC' ? '↑' : order === 'DESC' ? '↓' : '↕' }
-function numberText(value: string | null | undefined, signed = false) {
-  return value == null ? '—' : `${signed && Number(value) > 0 ? '+' : ''}${Number(value).toFixed(2)}`
-}
 const returnReasonLabels: Record<string, string> = {
   OFFICIAL_REPORT_NOT_COLLECTED: '报告待核验',
   REPORT_PERIOD_NOT_COVERED: '报告未覆盖完整期间',
@@ -91,7 +89,11 @@ const returnReasonLabels: Record<string, string> = {
 }
 function returnText(row: ReturnType<typeof decodeDividendReturns>['rows'][number] | undefined) {
   if (row?.reason) return returnReasonLabels[row.reason] ?? '待核验'
-  return numberText(row?.deviation_pp, true)
+  return percent(row?.deviation_pp ?? null, true)
+}
+function returnTone(code: string) {
+  const row = returnRows.value.get(code)
+  return row?.reason ? undefined : deviationTone(row?.deviation_pp)
 }
 const feeReasonLabels: Record<string, string> = {
   EID_COMPREHENSIVE_NOT_MEASURED: '官方暂无测算',
@@ -131,7 +133,7 @@ function feeLabel(reason: string | null) {
           <th class="numeric pool-fee-column" :aria-sort="ariaSort(feeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('fee')">综合费率（年化）<span aria-hidden="true">{{ arrow(feeOrder) }}</span></button></th>
           <th class="numeric" :aria-sort="ariaSort(comparisonOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按${comparisonLabel}${comparisonOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('comparison')">{{ comparisonLabel }}<span aria-hidden="true">{{ arrow(comparisonOrder) }}</span></button><small>{{ tracksIndex ? '百分点' : '百分点 · H00922' }}</small></th>
           <th class="purchase-column">当前申购状态 / 限额</th>
-        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_name }}<small>{{ row.share_code }}</small><small v-if="row.live_nav?.unit_nav != null"><NavReading show-label :value="row.live_nav.unit_nav" :date="row.live_nav.as_of_date" /></small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : `${fixedDecimal(row.fee.comprehensive_rate, 2)} %` }}</td><td class="numeric">{{ returnText(returnRows.get(row.share_code)) }}</td>
+        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_name }}<small>{{ row.share_code }}</small><small v-if="row.live_nav?.unit_nav != null"><NavReading show-label :value="row.live_nav.unit_nav" :date="row.live_nav.as_of_date" /></small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : `${fixedDecimal(row.fee.comprehensive_rate, 2)} %` }}</td><td class="numeric" :class="returnTone(row.share_code)">{{ returnText(returnRows.get(row.share_code)) }}</td>
           <PurchaseStatusCell v-bind="notices.get(row.share_code).cell" />
         </tr></tbody>
       </table></div>

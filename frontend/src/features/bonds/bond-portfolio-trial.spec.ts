@@ -3,6 +3,19 @@ import { mount,flushPromises } from '@vue/test-utils'
 import BondPortfolioTrial from './BondPortfolioTrial.vue'
 const context={context_hash:'frozen',run_id:'run',as_of:'2026-11-08',benchmark:'0.02',missing_holdings:[],holdings:[{code:'T',units:'1'}],instruments:[{code:'T',name:'合成债券',buy:'100.5',sell:'99.5'}],basis:'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY'}
 describe('temporary bond portfolio trial',()=>{
+ it('condenses repeated quote and contract gaps into one note counted by bond', async () => {
+  const holdings = ['2604103', '2604104', '2604105', '2604106'].map(code => ({ code, units: '1' }))
+  const missing_holdings = holdings.flatMap(({ code }) => [code, `CAPTURED_CONTRACT_MISSING:${code}`])
+  const request = vi.fn().mockResolvedValue({ data: { ...context, holdings, missing_holdings } })
+  const wrapper = mount(BondPortfolioTrial, { props: { transport: { request }, active: true } })
+  await flushPromises()
+  expect(wrapper.findAll('p').map(note => note.text()).filter(note => note.includes('空组合'))).toEqual([
+    '当前 4 只持仓的有效报价或合同资料待核实，可先从空组合选择资料齐全的债券试算。',
+  ])
+  expect(wrapper.text()).not.toContain('2604103')
+  expect(wrapper.get('[data-test="trial-mode"]').isVisible()).toBe(true)
+  wrapper.unmount()
+ })
  it('shows the missing-holding guidance without exposing the technical diagnostic',async()=>{
   const request=vi.fn().mockResolvedValue({data:{...context, missing_holdings:['UNKNOWN_REASON:260000']}})
   const wrapper=mount(BondPortfolioTrial,{props:{transport:{request},active:true}})

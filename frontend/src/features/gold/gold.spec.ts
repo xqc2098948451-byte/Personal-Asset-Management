@@ -43,7 +43,7 @@ describe('WU034 current gold fund facts', () => {
     const plan = w.get('[aria-label="当前定投计划"] tbody tr')
     expect(plan.findAll('td').slice(0, 3).map(td => td.text())).toEqual(['每月','55.25 元','启用'])
     expect(plan.get('.dca-actions-column').findAll('button').map(button => button.text())).toEqual(['修改', '删除'])
-    expect(plan.get('details').text()).toContain('生效日期 2026-09-01')
+    expect(plan.get('th').text()).toContain('生效日期 2026-09-01')
     expect(w.text()).toContain('实际成交以确认记录为准')
     expect(w.find('details.dca-filters').exists()).toBe(false)
     await w.get('[data-dca-frequency="DAILY"]').trigger('click')

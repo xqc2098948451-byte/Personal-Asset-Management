@@ -29,6 +29,8 @@ const kind = ref<ReturnKind>('quarter')
 .unified-fund-pool :deep(.unified-pool-table th), .unified-fund-pool :deep(.unified-pool-table td) { padding: 16px; vertical-align: middle; overflow-wrap: anywhere; }
 .unified-fund-pool :deep(.unified-pool-table small) { display: block; font-size: .8rem; font-weight: 400; color: var(--pam-muted); margin-top: 5px; }
 .unified-fund-pool :deep(.unified-pool-table .numeric) { text-align: right; font-variant-numeric: tabular-nums; }
+.unified-fund-pool :deep(.unified-pool-table .positive) { color: var(--pam-success); }
+.unified-fund-pool :deep(.unified-pool-table .negative) { color: var(--pam-danger); }
 .unified-fund-pool :deep(.unified-pool-table .purchase-column) { padding-left: 28px; }
 .unified-fund-pool :deep(.pool-fee-sort) { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
 .unified-fund-pool :deep(.pool-fee-sort:hover) { color: var(--pam-accent); }

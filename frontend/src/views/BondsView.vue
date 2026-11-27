@@ -24,6 +24,9 @@ const tab=ref('holdings'),holdingType=ref('ALL')
 const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'},{value:'cashflows',name:'现金流'}]
 const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData), { key: 'bonds:overview', transport: client })
 const quotes = useBondQuotes(client)
+const bondNames = computed(() => new Map((quotes.value.value?.data ?? [])
+  .filter(row => row.name.trim())
+  .map(row => [row.instrument_code, row.name.trim()])))
 const flow=useResource(async()=>{
   const bond=page.value.value
   if(!bond)return null
@@ -128,7 +131,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
     <section class="analysis-box"><div class="analysis-heading"><h2>风险贡献</h2><small>占组合 DV01</small></div>
       <dl v-if="data.presentation?.positions.length" class="risk-breakdown">
         <div v-for="row in data.presentation.positions" :key="row.holding_id">
-          <dt><span>{{ row.code }}</span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
+          <dt><span class="holding-identity"><strong>{{ row.code }}</strong><small v-if="bondNames.has(row.code)">{{ bondNames.get(row.code) }}</small></span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
           <dd>
             <div class="risk-metrics">
               <span>久期贡献 {{ amount(row.duration_contribution.value, 'years', 2) }}</span>
@@ -146,7 +149,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
     <BondFilterRow v-model="holdingType" class="bond-holding-filter" label="持仓债券类型" :options="holdingTypeOptions" />
     <small class="bond-holding-count" role="status">{{ visibleHoldings.length }} 只债券</small>
     <button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
-   <BondHoldingsTable :rows="visibleHoldings" @manage="manual?.manageHolding($event)"/>
+   <BondHoldingsTable :rows="visibleHoldings" :names="bondNames" @manage="manual?.manageHolding($event)"/>
   </section>
  </div>
  <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>

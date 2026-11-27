@@ -24,6 +24,20 @@ const form=reactive({mode:'ADD',buys:[emptyBuy()],sells:[] as {code:string;units
 const listId = useId()
 const instruments = computed(() => new Map(source.value?.instruments.map(bond => [bond.code, bond])))
 const heldCodes = computed(() => new Set(source.value?.holdings.map(bond => bond.code)))
+const holdingWarning = computed(() => {
+  const issues = source.value?.missing_holdings ?? []
+  if (!issues.length) return ''
+
+  const affected = new Set<string>()
+  for (const issue of issues) {
+    const code = issue.replace(/^(CAPTURED_CONTRACT_MISSING|CAPTURED_QUOTE_MISSING|CONTRACT_CHANGED):/, '')
+    if (heldCodes.value.has(code)) affected.add(code)
+  }
+  const message = affected.size && !issues.includes('ACTUAL_HOLDINGS_AHEAD_OF_CAPTURE')
+    ? `当前 ${affected.size} 只持仓的有效报价或合同资料待核实`
+    : '当前持仓资料尚未齐备'
+  return `${message}，可先从空组合选择资料齐全的债券试算。`
+})
 function buyIssue(row: {code: string; units: string; total: string}) {
   if (!row.code && !row.units && !row.total) return ''
   return instruments.value.has(row.code) ? '' : '请输入或选择具有本期买卖报价和合同资料的债券代码。'
@@ -52,7 +66,7 @@ watch(() => props.active, active => {
  </div>
  <p v-if="error" role="alert">{{ error }}</p>
  <template v-if="source">
- <div v-if="source.missing_holdings.length"><p v-for="item in source.missing_holdings" :key="item">{{ trialReason(item) }}</p><p class="read-note">可先从空组合选择资料齐全的债券试算；加仓与骑乘需等待持仓资料完整。</p></div>
+ <p v-if="holdingWarning" class="read-note">{{ holdingWarning }}</p>
  <fieldset :disabled="busy">
  <datalist :id="listId+'-buy'"><option v-for="bond in source.instruments" :key="bond.code" :value="bond.code"
    :label="bond.name + ' · 买入 ' + bond.buy + ' / 卖出 ' + bond.sell"></option></datalist>

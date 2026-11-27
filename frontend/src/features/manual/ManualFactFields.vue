@@ -89,7 +89,7 @@ function cashCategory(event: Event) {
 </script>
 
 <template>
-  <div class="manual-fields">
+  <div class="manual-fields" :class="{ 'manual-cash-fields': module === 'cash' }">
     <template v-if="'units' in change">
       <label v-if="change.operation === 'CREATE'">基金代码<input :value="change.fund_code" aria-label="基金代码" placeholder="如 050025" required maxlength="32" @input="editFundCode"></label>
       <p v-if="equityFundName !== '名称未提供'" class="manual-note">{{ equityFundName }}</p>
@@ -173,8 +173,9 @@ function cashCategory(event: Event) {
         <option v-if="change.operation === 'REVISE' && (change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'" value="PENDING_ALLOCATION">待分配现金（旧记录）</option>
       </select></label>
       <label>账户 / 存放<input v-model="change.storage_label" aria-label="账户 / 存放" maxlength="160" placeholder="例如：招商银行活期" @input="emit('edited')"></label>
-      <label>{{ (change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '每月固定支出（元）' : '现金金额（元）' }}<input v-model="change.amount.value" :aria-label="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '每月固定支出（元）' : '现金金额（元）'" inputmode="decimal" required @input="emit('edited')"></label>
-      <p>币种：人民币（CNY）</p>
+      <label>{{ (change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '每月固定支出（元）' : '现金金额（元）' }}<input v-model="change.amount.value" :aria-label="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '每月固定支出（元）' : '现金金额（元）'" inputmode="decimal" required @input="emit('edited')">
+        <small class="manual-note">币种：人民币（CNY）</small>
+      </label>
       <template v-if="(change.cash_kind ?? cashKind) !== 'PENDING_ALLOCATION'">
         <label>计划用途<input v-model="change.planned_use" aria-label="计划用途" maxlength="160" :placeholder="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '例如：房租、水电' : '例如：债券投资'" @input="emit('edited')"></label>
       </template>

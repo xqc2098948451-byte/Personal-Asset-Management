@@ -1,6 +1,6 @@
 import { expect, test as base } from '@playwright/test'
 import type { APIRequestContext, Page, TestInfo } from '@playwright/test'
-import { spawn, spawnSync, execFileSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +11,7 @@ import { clone, wire } from './fixtures/read'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const backend = 'http://127.0.0.1:8000'
+const ownerSetupTimeout = 120_000
 const password = `Synthetic-only-030-${randomBytes(16).toString('hex')}!`
 const money = (value: string) => ({ value, unit: 'CNY' as const, scale: 2 as const })
 const units = (value: string) => ({ value, unit: 'fund_units' as const, scale: 6 as const })
@@ -20,7 +21,7 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
   let occupied = false
   try { await fetch(`${backend}/alive/`); occupied = true } catch { /* refuse unrelated listeners */ }
   expect(occupied, 'Test port 8000 must be free.').toBe(false)
-  const directory = path.join(root, 'ops/local/.artifacts', `wu-030-manual-${randomUUID()}`)
+  const directory = path.join(process.env.PAM_MANUAL_TEST_SCRATCH ?? path.join(root, 'ops/local/.artifacts'), `wu-030-manual-${randomUUID()}`)
   mkdirSync(directory, { recursive: true })
   const python = process.env.PAM_TEST_PYTHON ?? path.join(root, 'backend/.venv-current', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
   const env = { ...process.env, DJANGO_SETTINGS_MODULE: 'pam.config.settings', PAM_ENVIRONMENT: 'test',
@@ -30,7 +31,8 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
     'import django,getpass', 'django.setup()', 'from django.core.management import call_command',
     'call_command("migrate",interactive=False,verbosity=0)',
     `getpass.getpass=lambda prompt: ${JSON.stringify(password)}`, 'call_command("bootstrap_owner",verbosity=0)',
-  ].join('\n')], { cwd: path.join(root, 'backend'), env, windowsHide: true, encoding: 'utf8', timeout: 30000 })
+  ].join('\n')], { cwd: path.join(root, 'backend'), env, windowsHide: true, encoding: 'utf8', timeout: ownerSetupTimeout })
+  expect(setup.error?.message).toBeUndefined()
   expect(setup.status, setup.stderr).toBe(0)
   const server = spawn(python, ['-m', 'waitress', '--listen=127.0.0.1:8000', 'pam.config.wsgi:application'],
     { cwd: path.join(root, 'backend'), env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
@@ -39,7 +41,7 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
   server.stderr.on('data', chunk => { if (serverOutput.length < 8000) serverOutput += chunk.toString().slice(0, 8000 - serverOutput.length) })
   try {
     let ready = false
-    for (let attempt = 0; attempt < 60; attempt += 1) {
+    for (let attempt = 0; attempt < 200; attempt += 1) {
       try { if ((await fetch(`${backend}/alive/`)).ok) { ready = true; break } } catch { /* bounded startup */ }
       await new Promise(resolve => setTimeout(resolve, 100))
     }
@@ -50,10 +52,12 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
     await browserContext.addCookies((await request.storageState()).cookies)
     await use()
   } finally {
-    if (server.pid && server.exitCode === null) {
-      if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(server.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
-      else server.kill('SIGTERM')
-      await new Promise<void>(resolve => { if (server.exitCode !== null) resolve(); else server.once('exit', () => resolve()) })
+    if (server.pid && server.exitCode === null && server.signalCode === null) {
+      const exited = new Promise<void>(resolve => server.once('exit', () => resolve()))
+      const stopped = process.platform === 'win32'
+        && spawnSync('taskkill', ['/PID', String(server.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 5000 }).status === 0
+      if (!stopped) server.kill('SIGTERM')
+      await exited
     }
     const integrity = spawnSync(python, ['-c', [
       'import os,sqlite3', 'connection=sqlite3.connect(os.environ["PAM_DB_PATH"])',
@@ -62,7 +66,7 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
     ].join('\n')], { cwd: path.join(root, 'backend'), env, windowsHide: true, encoding: 'utf8', timeout: 15000 })
     expect(integrity.status, integrity.stderr).toBe(0)
   }
-}, { auto: true }] })
+}, { auto: true, timeout: ownerSetupTimeout + 30_000 }] })
 
 async function context(request: APIRequestContext, module: ManualModule): Promise<ManualContext> {
   const response = await request.get(`${backend}/api/v1/manual-confirmations/context/?module=${module}&period=2026-10`)
@@ -277,6 +281,11 @@ for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module
     await expect(page.getByLabel('债券面额（元）')).toHaveValue('1250')
   } else if (module === 'cash') {
     await page.getByRole('button', { name: '改为编辑', exact: true }).click()
+    const amount = (await page.getByLabel('现金金额（元）').boundingBox())!
+    const purpose = (await page.getByLabel('计划用途', { exact: true }).boundingBox())!
+    expect(amount.y).toBeCloseTo(purpose.y, 0)
+    expect(amount.x).toBeLessThan(purpose.x)
+    await expect(page.getByText('币种：人民币（CNY）', { exact: true })).toBeVisible()
     await page.getByLabel('计划用途').selectOption('equity')
     await page.getByLabel('用途基金类别').selectOption('nasdaq100')
     await expect(page.getByText(/待配置资金仍计入现金/)).toBeVisible()

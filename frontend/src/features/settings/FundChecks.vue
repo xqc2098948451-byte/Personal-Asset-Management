@@ -37,7 +37,8 @@ function measurement(value: string | null, unit: string, difference = false) {
     <h2>{{ section === 'holdings' ? '持仓校对记录' : '预计定投安排' }}</h2>
     <ResourceFeedback :busy="view.busy" :error="view.error" :has-value="!!view.data" :received-at="view.receivedAt" @retry="$emit('retry')" />
     <template v-if="section === 'dca'">
-      <div v-if="upcoming.length" class="table-scroll" tabindex="0"><table>
+      <div v-if="upcoming.length" class="table-scroll" tabindex="0"><table class="upcoming-dca">
+        <colgroup><col style="width:36%"><col style="width:14%"><col style="width:15%"><col style="width:15%"><col style="width:20%"></colgroup>
         <thead><tr><th>基金</th><th class="numeric">计划金额</th><th>预计申请日</th><th>预计确认日</th><th>申购费用依据</th></tr></thead>
         <tbody><tr v-for="plan in upcoming" :key="plan.plan_id">
           <th scope="row">{{ fund(plan.fund_code) }}</th><td class="numeric">{{ amount(plan.amount, 'CNY', 2) }}</td>
@@ -74,6 +75,8 @@ function measurement(value: string | null, unit: string, difference = false) {
 <style scoped>
 .fund-checks { min-width: 0; }
 .fund-checks h2 { margin-top: 0; }
+.upcoming-dca .numeric { padding-inline-end: 14px; white-space: nowrap; }
+.upcoming-dca .numeric + :is(th, td) { padding-inline-start: 14px; }
 .check-record { border-top: 1px solid var(--pam-border); padding: 10px 0; }
 .check-record > summary { cursor: pointer; }
 .fund-checks td:is(.numeric, .check-date) { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }

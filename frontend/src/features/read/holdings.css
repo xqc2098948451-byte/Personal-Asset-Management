@@ -88,12 +88,15 @@
 .holding-row .holding-pending summary { min-height: 32px; padding: 7px 0; }
 .fund-holding-row > .holding-footer { grid-column: 1; }
 .fund-holding-row > .holding-actions { grid-column: 2; align-self: center; }
+.bond-holding-row > .holding-footer { grid-area: 3 / 1; }
+.bond-holding-row > .holding-actions { grid-area: 3 / 2; align-self: center; }
 
 @container (min-width: 640px) {
   .holding-row { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 3.1fr); }
-  .fund-holding-row { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 3.1fr) auto; }
-  .fund-holding-row > .holding-actions { grid-area: 1 / 4; }
+  :is(.fund-holding-row, .bond-holding-row) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 3.1fr) auto; }
+  :is(.fund-holding-row, .bond-holding-row) > .holding-actions { grid-area: 1 / 4; }
   .fund-holding-row > .holding-footer { grid-column: 1 / -1; }
+  .bond-holding-row > .holding-footer { grid-area: 2 / 1 / auto / -1; }
   .holding-market { text-align: start; }
   .holding-facts {
     grid-column: auto;

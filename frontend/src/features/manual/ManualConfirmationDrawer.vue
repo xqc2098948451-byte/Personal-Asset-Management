@@ -52,7 +52,8 @@ const cashEntry = computed(() => props.module === 'cash' && props.initialAction?
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
   || cashEntry.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
 const bondEditDates = computed(() => props.module === 'bond' && props.initialAction?.kind === 'holding-edit')
-const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value)
+const cashConfirmationDates = computed(() => props.module === 'cash' && !cashEntry.value && !props.archiveHoldingId)
+const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value || cashConfirmationDates.value)
 const basis = ref<string | null>(null)
 const dateReload = ref(0)
 function useLatest() { session.value?.useLatestBaseline(); dateReload.value++ }
@@ -374,7 +375,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
       <form v-if="!state.saved" ref="formElement" @submit.prevent="prepare">
         <fieldset :disabled="locked"><legend v-if="!initialAction && !archiveHoldingId">本次 {{ period }} 确认</legend>
           <p v-if="cashEntry" class="manual-note">余额日期 {{ state.draft.as_of }}</p>
-          <div v-else-if="!archiveHoldingId && initialAction?.kind !== 'dca-remove'" :class="{ 'entry-dates': groupedEntryDates, 'bond-edit-dates': bondEditDates }">
+          <div v-else-if="!archiveHoldingId && initialAction?.kind !== 'dca-remove'" :class="{ 'entry-dates': groupedEntryDates, 'bond-edit-dates': bondEditDates, 'cash-confirmation-dates': cashConfirmationDates }">
             <label v-if="groupedEntryDates && showPeriodSelector" class="manual-date">确认月份
               <input :value="period" type="month" aria-label="确认月份" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
             </label>
@@ -445,7 +446,9 @@ function editDcaCode(plan: DcaChange, event: Event) {
             </section>
           </template>
         </fieldset>
-        <button v-if="state.phase !== 'saved'" type="submit" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary">预览变更</button>
+        <div :class="{ 'cash-confirmation-actions': module === 'cash' }">
+          <button type="submit" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary">预览变更</button>
+        </div>
       </form>
       <section v-if="state.latestContext" class="manual-conflict"><h3>最新事实已变化，草稿未覆盖</h3>
         <ChangePreview :summary="conflictSummary" :labels="labels" title="当前草稿与最新事实比较" />

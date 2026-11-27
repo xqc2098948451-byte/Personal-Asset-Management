@@ -81,8 +81,8 @@
     },
     {
       "id": "holdings",
-      "revision": 39,
-      "summary": "新增债券持仓时即时去除代码首尾空白并转为大写，预览与确认沿用规范后的代码。股票持仓与独立定投录入沿用基金代码规范和名称提示。本次债券录入调整在本地实现。",
+      "revision": 40,
+      "summary": "现金人工确认日期及字段按两列排布，币种随金额提示，预览区增加分隔线。本地复核沿用现行确认规则。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -187,8 +187,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 146,
-      "summary": "本地优化股票及共享基金界面。过期快照在页面可见时限频刷新，保留读取失败与估值批次异常。调整缺失值、持仓与定投操作、基金池说明和校对数字排版。",
+      "revision": 147,
+      "summary": "本地统一股票与黄金基金池偏差正负色及单位。债券持仓突出市值和成本回报，持仓及风险贡献补充行情简称，试算汇总资料缺口。定投明细平铺，预计安排调列宽。复核沿用原估值与试算规则。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -240,6 +240,7 @@
           "frontend/src/features/finance/investment-settlement.spec.ts",
           "frontend/src/features/bonds/weighted-benchmark.spec.ts",
           "frontend/src/features/gold/pool.spec.ts",
+          "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
           "frontend/src/features/strategy/strategy.spec.ts",
           "frontend/src/features/history/history.spec.ts",
           "docs/evidence/formal-single-round-20261126.json",
@@ -562,10 +563,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "2025e7a7e52b695ed8475ecd547b58f23911470965dcab3da7d880b874fa7867",
-      "frontend": "7ffde4dc5bc6a02083d132ece6d0b3dddd4ae34f8c9784d7dbcdc44be9c00e1e",
+      "frontend": "6d94b1c298b88ec655d12871182cd51648eb0ef2e21f61eb795c67d1735cbdad",
       "tooling": "e42b0a6eb634369affb1869bc636c6de48557267a373f1771e7779e82804372a",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "0b551eaf22cf24ebeb2e2df39ed75a83925a71d44650f58d89b4ba0539826d14"
+      "references": "e7e8f49a1e7fe1d9a30d39c35e11de0043541fdc87cfebe8871de83f752b437e"
     }
   }
 }
