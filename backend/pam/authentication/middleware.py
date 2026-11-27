@@ -20,7 +20,9 @@ from . import managed_accounts as managed
 
 PUBLIC_PATHS = frozenset({"/alive/", "/auth/csrf/", "/auth/login/"})
 ADMIN_PATHS = frozenset({'csrf', 'login', 'logout', 'session', 'managed-accounts',
-    'managed-account-activate', 'managed-account-reissue', 'managed-account-disable', 'system-health', 'system-settings'})
+    'managed-account-activate', 'managed-account-reset-complete', 'managed-account-reissue',
+    'managed-account-disable', 'managed-account-note', 'managed-account-enable',
+    'managed-account-reset-password', 'managed-account-delete', 'system-health', 'system-settings'})
 STARTED_AT = "_pam_started_at"
 LAST_SEEN = "_pam_last_seen"
 
@@ -95,7 +97,7 @@ class OwnerSessionMiddleware(MiddlewareMixin):
         try:
             authenticated = request.user.is_authenticated
             formal = managed.enabled()
-            public_path = request.path_info in PUBLIC_PATHS or (formal and request.path_info == '/auth/activate/')
+            public_path = request.path_info in PUBLIC_PATHS or (formal and request.path_info in ('/auth/activate/', '/auth/reset-password/'))
             if authenticated:
                 role = managed.role_for(request.user) if formal else None
                 valid = role in (managed.ACCOUNT_ADMIN, managed.INVESTOR) if formal else is_owner(request.user)

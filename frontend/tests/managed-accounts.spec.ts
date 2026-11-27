@@ -6,6 +6,9 @@ const accountPath = '/api/v1/admin/accounts/'
 const firstToken = 'f'.repeat(43)
 const secondToken = 's'.repeat(43)
 const expiresAt = '2026-11-26T01:00:00Z'
+const emptyCounts = { total: 0, ACTIVE: 0, PENDING: 0, DISABLED: 0 }
+const accountFields = { note: '', has_asset_data: false, created_at: null, activated_at: null,
+  last_login_at: null, invite_expires_at: null, reset_expires_at: null }
 
 test('an account administrator lands in account management and issues, reissues and disables accounts', async ({ page, baseURL }) => {
   await installReads(page)
@@ -22,8 +25,8 @@ test('an account administrator lands in account management and issues, reissues 
     authenticated = true
     return route.fulfill({ json: { authenticated: true } })
   })
-  const account = { id: 15, username: '5550100', status: 'PENDING' }
-  const pagedAccount = { id: 13, username: 'separate-account', status: 'PENDING' }
+  const account = { ...accountFields, id: 15, username: '5550100', status: 'PENDING', note: '家庭投资' }
+  const pagedAccount = { ...accountFields, id: 13, username: 'separate-account', status: 'PENDING' }
   let issued = false
   let reissues = 0
   await page.route('**/api/v1/admin/accounts/**', async route => {
@@ -31,14 +34,15 @@ test('an account administrator lands in account management and issues, reissues 
     const url = new URL(request.url())
     expect(request.headers()['x-pam-account-id']).toBe('3')
     if (request.method() === 'GET') {
-      const olderAccount = { id: 1, username: 'sample-user', status: 'ACTIVE' }
-      const earlierPage = { accounts: [olderAccount], next_after: 1 }
-      const nextPage = { accounts: issued ? [pagedAccount, account] : [pagedAccount], next_after: null }
+      const olderAccount = { ...accountFields, id: 1, username: 'sample-user', status: 'ACTIVE' }
+      const counts = { total: issued ? 3 : 2, ACTIVE: 1, PENDING: issued ? 2 : 1, DISABLED: 0 }
+      const earlierPage = { accounts: [olderAccount], next_after: 1, counts }
+      const nextPage = { accounts: issued ? [pagedAccount, account] : [pagedAccount], next_after: null, counts }
       return route.fulfill({ json: url.searchParams.get('after') === '1' ? nextPage : earlierPage })
     }
     expect(request.headers()['x-csrftoken']).toBe('synthetic-read-tests')
     if (url.pathname === accountPath) {
-      expect(request.postDataJSON()).toEqual({ username: account.username })
+      expect(request.postDataJSON()).toEqual({ username: account.username, note: account.note })
       issued = true
       return route.fulfill({ status: 201, json: { account, token: firstToken, expires_at: expiresAt } })
     }
@@ -60,8 +64,9 @@ test('an account administrator lands in account management and issues, reissues 
   await expect(page.getByRole('button', { name: /^总数/ })).toHaveText('总数2')
   await page.getByRole('button', { name: '开通账号', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.getByLabel('用户名', { exact: true })).toHaveAttribute('placeholder', '例如：alice_01（英文字母或数字开头）')
-  await dialog.getByLabel('用户名', { exact: true }).fill(account.username)
+  await expect(dialog.getByLabel('账号', { exact: true })).toHaveAttribute('placeholder', '例如：alice_01（英文字母或数字开头）')
+  await dialog.getByLabel('账号', { exact: true }).fill(account.username)
+  await dialog.getByLabel('备注（可选）').fill(account.note)
   await dialog.getByRole('button', { name: '签发激活链接' }).click()
   const link = dialog.getByLabel('激活链接', { exact: true })
   await expect(link).toHaveValue(`${baseURL}/activate#token=${firstToken}`)
@@ -73,7 +78,7 @@ test('an account administrator lands in account management and issues, reissues 
   const row = page.getByRole('row', { name: /5550100/ })
   await expect(row).toHaveCount(1)
   await row.getByRole('button', { name: `管理 ${account.username}` }).click()
-  await dialog.getByRole('button', { name: '重新签发', exact: true }).click()
+  await dialog.getByRole('button', { name: '重新签发激活链接', exact: true }).click()
   await expect(dialog).toContainText('原激活链接立即失效')
   await expect(dialog.getByRole('button', { name: '返回', exact: true })).toBeFocused()
   expect(reissues).toBe(0)
@@ -89,9 +94,9 @@ test('an account administrator lands in account management and issues, reissues 
   await expect(page.getByRole('button', { name: /^总数/ })).toHaveText('总数3')
   await expect(page.getByRole('button', { name: /^待激活/ })).toHaveText('待激活1')
   await expect(page.getByRole('button', { name: /^已停用/ })).toHaveText('已停用1')
-  await expect(row.getByRole('button')).toHaveCount(0)
+  await expect(row.getByRole('button', { name: `管理 ${account.username}` })).toBeVisible()
   await expect(link).toHaveCount(0)
-  await expect(page.getByLabel('搜索用户名')).toBeFocused()
+  await expect(page.getByLabel('搜索账号或备注')).toBeFocused()
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
   expect(assetRequests).toEqual([])
 })
@@ -104,23 +109,24 @@ test('account search and status apply before pagination and fit on a narrow disp
   await page.route('**/api/v1/admin/accounts/**', route => {
     const params = Object.fromEntries(new URL(route.request().url()).searchParams)
     queries.push(params)
-    const accounts = params.q === 'team' ? [{ id: params.after ? 98 : 75,
+    const accounts = params.q === '团队' ? [{ ...accountFields, id: params.after ? 98 : 75, note: '团队',
       username: params.after ? 'team-two' : 'team-one', status: 'PENDING' }]
-      : [{ id: 15, username: 'existing-user', status: 'ACTIVE' }]
-    return route.fulfill({ json: { accounts, next_after: params.q === 'team' && !params.after ? 75 : null } })
+      : [{ ...accountFields, id: 15, username: 'existing-user', status: 'ACTIVE' }]
+    return route.fulfill({ json: { accounts, next_after: params.q === '团队' && !params.after ? 75 : null,
+      counts: { total: 3, ACTIVE: 1, PENDING: 2, DISABLED: 0 } } })
   })
   await page.goto('/admin/accounts')
   await expect(page.getByRole('row', { name: /existing-user/ })).toBeVisible()
-  await page.getByLabel('搜索用户名').fill('team')
+  await page.getByLabel('搜索账号或备注').fill('团队')
   await page.getByLabel('账号状态').selectOption('PENDING')
   await expect(page.getByRole('row', { name: /team-one.*待激活/ })).toBeVisible()
   await expect(page.getByRole('row', { name: /existing-user/ })).toHaveCount(0)
   await page.getByRole('button', { name: '载入更多' }).click()
   await expect(page.getByRole('row', { name: /team-two.*待激活/ })).toBeVisible()
-  expect(queries).toEqual([{}, { q: 'team', status: 'PENDING' }, { q: 'team', status: 'PENDING', after: '75' }])
+  expect(queries).toEqual([{}, { q: '团队', status: 'PENDING' }, { q: '团队', status: 'PENDING', after: '75' }])
   await assertViewport(page, 375, 740)
   await page.getByRole('button', { name: '管理 team-two' }).click()
-  const dialog = page.getByRole('dialog', { name: 'team-two' })
+  const dialog = page.getByRole('dialog', { name: '管理账号 · team-two' })
   await expect(dialog.getByRole('button', { name: '停用账号' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
@@ -152,16 +158,17 @@ test('account tiles apply status filters and show pending invitation expiry', as
   await installReads(page)
   await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
   const rows = [
-    { id: 15, username: 'expired-invite', status: 'PENDING', created_at: '2000-01-01T01:00:00+00:00',
+    { ...accountFields, id: 15, username: 'expired-invite', status: 'PENDING', created_at: '2000-01-01T01:00:00+00:00',
       activated_at: null, last_login_at: null, invite_expires_at: '2000-01-02T01:00:00+00:00' },
-    { id: 16, username: 'current-invite', status: 'PENDING', invite_expires_at: '2099-01-02T01:00:00Z' },
-    { id: 17, username: 'activated-account', status: 'ACTIVE', last_login_at: '2026-11-25T00:30:00.123456Z' },
+    { ...accountFields, id: 16, username: 'current-invite', status: 'PENDING', invite_expires_at: '2099-01-02T01:00:00Z' },
+    { ...accountFields, id: 17, username: 'activated-account', status: 'ACTIVE', last_login_at: '2026-11-25T00:30:00.123456Z' },
   ]
   const queries: string[] = []
   await page.route('**/api/v1/admin/accounts/**', route => {
     const status = new URL(route.request().url()).searchParams.get('status') ?? ''
     queries.push(status)
-    return route.fulfill({ json: { accounts: rows.filter(row => !status || row.status === status), next_after: null } })
+    return route.fulfill({ json: { accounts: rows.filter(row => !status || row.status === status), next_after: null,
+      counts: { total: 3, ACTIVE: 1, PENDING: 2, DISABLED: 0 } } })
   })
   await page.goto('/admin/accounts')
   const expired = page.getByRole('row', { name: /expired-invite/ })
@@ -187,7 +194,7 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await installReads(page)
   const requests: string[] = []
   await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
-  await page.route('**/api/v1/admin/accounts/', route => route.fulfill({ json: { accounts: [], next_after: null } }))
+  await page.route('**/api/v1/admin/accounts/', route => route.fulfill({ json: { accounts: [], next_after: null, counts: emptyCounts } }))
   page.on('request', request => {
     const path = new URL(request.url()).pathname
     if (path.startsWith('/api/v1/') && path !== accountPath) requests.push(path)
@@ -400,5 +407,28 @@ test('activation removes the fragment before submitting the token and new passwo
   await expect(page).toHaveURL(/\/activate$/)
   await expect(page.getByRole('alert')).toContainText('激活链接无效或已过期')
   await expect(page.getByLabel('新密码', { exact: true })).toHaveCount(0)
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+})
+
+test('a public reset link removes its fragment before submitting the new password with CSRF', async ({ page }) => {
+  await installReads(page)
+  const password = 'synthetic-new-password'
+  await page.route('**/auth/reset-password/', route => {
+    const request = route.request()
+    expect(request.method()).toBe('POST')
+    expect(request.headers()['x-csrftoken']).toBe('synthetic-read-tests')
+    expect(request.postDataJSON()).toEqual({ token: secondToken, password })
+    return route.fulfill({ json: { reset: true } })
+  })
+  await page.goto(`/reset-password#token=${secondToken}`)
+  await expect(page).toHaveURL(/\/reset-password$/)
+  await page.getByLabel('新密码', { exact: true }).fill(password)
+  await page.getByLabel('确认新密码', { exact: true }).fill(password)
+  await page.getByRole('button', { name: '重置密码' }).click()
+  await expect(page.getByRole('status')).toContainText('密码已重置')
+  await page.getByRole('link', { name: '前往登录' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await page.goBack()
+  await expect(page.getByRole('alert')).toContainText('密码重置链接无效或已过期')
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
 })

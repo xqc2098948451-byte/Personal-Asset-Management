@@ -1,47 +1,57 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ApiError } from '../api/client'
-import { activateAccount } from '../features/managed-accounts/contracts'
+import { activateAccount, resetPassword } from '../features/managed-accounts/contracts'
 
-const props = defineProps<{ token: string | null; clearActivationToken: () => void }>()
+const props = defineProps<{ token: string | null; clearToken: () => void; reset?: boolean }>()
 const password = ref('')
 const confirmation = ref('')
 const busy = ref(false)
-const activated = ref(false)
+const completed = ref(false)
 const error = ref('')
-const invalidLink = '激活链接无效或已过期。请向管理员索取新的激活链接。'
-const passwordGuidance = '请使用至少 12 个字符，并避开常见密码、纯数字和与用户名相似的密码。'
+const title = computed(() => props.reset ? '重置密码' : '激活账号')
+const action = computed(() => props.reset ? '重置' : '激活')
+const linkLabel = computed(() => props.reset ? '密码重置链接' : '激活链接')
+const invalidLink = computed(() => `${linkLabel.value}无效或已过期。请向管理员索取新的${linkLabel.value}。`)
+const passwordGuidance = '请使用至少 12 个字符，并避开常见密码、纯数字和与账号相似的密码。'
 
 watch(() => props.token, token => {
   if (!token) return
   password.value = confirmation.value = error.value = ''
-  activated.value = false
+  completed.value = false
 })
 
-async function activate() {
+async function submitPassword() {
   const token = props.token
   if (busy.value || !token) return
   if (password.value !== confirmation.value) {
     error.value = '两次输入的密码不同，请核对。'
     return
   }
+  const length = [...password.value].length
+  if (length < 12 || length > 1024) {
+    error.value = '请输入 12 至 1024 个字符的密码。'
+    return
+  }
   busy.value = true
   error.value = ''
   try {
-    await activateAccount(token, password.value)
+    const submit = props.reset ? resetPassword : activateAccount
+    await submit(token, password.value)
     if (token !== props.token) return
-    activated.value = true
-    props.clearActivationToken()
+    completed.value = true
+    props.clearToken()
   } catch (cause) {
     if (token !== props.token) return
-    if (cause instanceof ApiError && (cause.status === 404 || cause.code === 'ACTIVATION_INVALID')) {
-      error.value = invalidLink
-      props.clearActivationToken()
+    const invalidCode = props.reset ? 'RESET_INVALID' : 'ACTIVATION_INVALID'
+    if (cause instanceof ApiError && (cause.status === 404 || cause.code === invalidCode)) {
+      error.value = invalidLink.value
+      props.clearToken()
     } else {
       error.value = cause instanceof ApiError && cause.code === 'PASSWORD_POLICY' ? passwordGuidance
-        : cause instanceof ApiError && cause.code === 'CSRF_FAILED' ? '激活验证已失效，请重新提交。'
-        : '暂时无法激活，请稍后重试。'
+        : cause instanceof ApiError && cause.code === 'CSRF_FAILED' ? `${action.value}验证已失效，请重新提交。`
+        : `暂时无法${action.value}，请稍后重试。`
     }
   } finally {
     password.value = confirmation.value = ''
@@ -52,23 +62,23 @@ async function activate() {
 
 <template>
   <main class="login-entry">
-    <section aria-labelledby="activation-title">
-      <h1 id="activation-title">激活账号</h1>
-      <p v-if="activated" role="status">账号已激活，可以使用刚设置的密码登录。</p>
-      <form v-else-if="token" @submit.prevent="activate">
-        <label for="activation-password">新密码
-          <input id="activation-password" v-model="password" type="password" name="password"
+    <section aria-labelledby="password-entry-title">
+      <h1 id="password-entry-title">{{ title }}</h1>
+      <p v-if="completed" role="status">{{ reset ? '密码已重置，可以使用新密码登录。' : '账号已激活，可以使用刚设置的密码登录。' }}</p>
+      <form v-else-if="token" @submit.prevent="submitPassword">
+        <label for="entry-password">新密码
+          <input id="entry-password" v-model="password" type="password" name="password"
             autocomplete="new-password" minlength="12" maxlength="1024" required :disabled="busy" />
         </label>
-        <label for="activation-confirmation">确认新密码
-          <input id="activation-confirmation" v-model="confirmation" type="password" name="password-confirmation"
+        <label for="entry-confirmation">确认新密码
+          <input id="entry-confirmation" v-model="confirmation" type="password" name="password-confirmation"
             autocomplete="new-password" minlength="12" maxlength="1024" required :disabled="busy" />
         </label>
         <p v-if="error" role="alert" class="error-message">{{ error }}</p>
-        <button type="submit" class="primary-button" :disabled="busy">{{ busy ? '正在激活…' : '激活账号' }}</button>
+        <button type="submit" class="primary-button" :disabled="busy">{{ busy ? `正在${action}…` : title }}</button>
       </form>
       <p v-else role="alert" class="error-message">{{ error || invalidLink }}</p>
-      <RouterLink v-if="activated || !token" :to="{ name: 'login' }" class="login-link">前往登录</RouterLink>
+      <RouterLink v-if="completed || !token" :to="{ name: 'login' }" class="login-link">前往登录</RouterLink>
     </section>
   </main>
 </template>

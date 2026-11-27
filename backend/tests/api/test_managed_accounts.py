@@ -88,6 +88,8 @@ def test_formal_monitor_includes_market_jobs_and_independent_reference_feed_lane
 
 
 def test_managed_open_activate_and_disable_leaves_other_account_valid(managed):
+    from django.contrib.sessions.models import Session
+
     from pam.managed_accounts.models import ManagedAccount
 
     assert managed.get('/auth/session/', secure=True).json()['role'] == 'ACCOUNT_ADMIN'
@@ -111,7 +113,9 @@ def test_managed_open_activate_and_disable_leaves_other_account_valid(managed):
     route = '/api/v1/strategies/current/'
     assert managed.get(route, secure=True).status_code == 403
     assert first.get(route, secure=True).status_code == 200
+    first_key = first.session.session_key
     assert post(managed, f"{ACCOUNTS}{a['account']['id']}/disable/", {}).json()['account']['status'] == 'DISABLED'
+    assert not Session.objects.filter(session_key=first_key).exists()
     assert first.get('/auth/session/', secure=True).status_code == 403
     assert second.get('/auth/session/', secure=True).status_code == 200
 
@@ -148,6 +152,7 @@ def test_account_lifecycle_is_read_only_and_matches_persisted_timestamps(managed
         'id': identity, 'username': username, 'status': 'PENDING',
         'created_at': account.created_at.isoformat(), 'activated_at': None, 'last_login_at': None,
         'invite_expires_at': account.activation_expires_at.isoformat(),
+        'note': '', 'has_asset_data': False, 'reset_expires_at': None,
     }
     assert opened['account'] == pending
     assert opened['expires_at'] == pending['invite_expires_at']
@@ -181,13 +186,14 @@ def test_account_search_combines_status_and_cursor_without_exposing_credentials(
 
     response = managed.get(ACCOUNTS, {'q': 'TEAM', 'status': 'PENDING', 'after': first['id']}, secure=True)
     assert response.status_code == 200
-    assert response.json() == {'accounts': [second], 'next_after': None}
+    assert response.json() == {'accounts': [second], 'next_after': None,
+                               'counts': {'total': 3, 'ACTIVE': 0, 'PENDING': 2, 'DISABLED': 1}}
     assert managed.get(ACCOUNTS, {'q': 'team', 'after': second['id']}, secure=True).json()['accounts'] == []
     assert managed.get(ACCOUNTS, {'status': 'DISABLED'}, secure=True).json()['accounts'] == [
         {**first, 'status': 'DISABLED', 'invite_expires_at': None},
     ]
     assert managed.get(ACCOUNTS, {'after': second['id']}, secure=True).json()['accounts'] == [unrelated]
-    for invalid_query in ('status=UNKNOWN', 'q=team&q=other', 'q=%25', 'status=PENDING&status=ACTIVE'):
+    for invalid_query in ('status=UNKNOWN', 'q=team&q=other', 'q=%25', 'q=%00', 'status=PENDING&status=ACTIVE'):
         assert managed.get(f'{ACCOUNTS}?{invalid_query}', secure=True).status_code == 400
 
 
@@ -269,3 +275,258 @@ def test_only_issuing_account_can_abandon_investment_preview(managed):
     assert post(a, path, body).json()['data']['lookup'] == 'ABANDONED'
     assert post(a, path, body).json()['data']['lookup'] == 'ABANDONED'
     assert post(b, path, body).json()['code'] == 'INVALID_PREVIEW'
+
+
+def test_notes_and_counts_are_available_on_filtered_pages(managed):
+    from pam.managed_accounts.models import ManagedAccountEvent
+
+    opened = post(managed, ACCOUNTS, {'username': 'note-person', 'note': '  家庭 Team  '})
+    assert opened.status_code == 201
+    account = opened.json()['account']
+    assert account['note'] == '家庭 Team'
+    assert account['has_asset_data'] is False
+    provision(managed, 'no-note')
+    assert managed.get(ACCOUNTS, {'q': '家庭 team'}, secure=True).json() == {
+        'accounts': [account], 'next_after': None,
+        'counts': {'total': 2, 'ACTIVE': 0, 'PENDING': 2, 'DISABLED': 0},
+    }
+    path = f"{ACCOUNTS}{account['id']}/note/"
+    assert post(managed, path, {'note': '  Second  '}).json() == {'account': {**account, 'note': 'Second'}}
+    assert ManagedAccountEvent.objects.filter(account_id=account['id'], action='NOTE').count() == 1
+    assert managed.get(ACCOUNTS, {'q': 'NOTE-PERSON'}, secure=True).json()['accounts'][0]['note'] == 'Second'
+    for invalid_note in (None, 'x' * 121, 'internal\x00control'):
+        assert post(managed, path, {'note': invalid_note}).json()['code'] == 'INVALID_NOTE'
+    assert post(managed, path, {'note': '   '}).json()['account']['note'] == ''
+
+
+def test_password_reset_is_single_use_and_revokes_existing_sessions(managed):
+    from django.contrib.sessions.models import Session
+    from pam.managed_accounts.models import ManagedAccount, ManagedAccountEvent
+
+    username = 'candidate-reset'
+    opened = provision(managed, username)
+    identity = opened['account']['id']
+    issue_url = f'{ACCOUNTS}{identity}/reset-password/'
+    reset_url = '/auth/reset-password/'
+    new_password = 'Replacement personal passphrase 59!'
+    visitor = Client(enforce_csrf_checks=True)
+    assert post(managed, issue_url, {}).json()['code'] == 'ACCOUNT_NOT_ACTIVE'
+    assert activate(opened['token']).status_code == 200
+    sessions = [client_for(username, INVESTOR_PASSWORD) for _ in range(2)]
+    keys = [client.session.session_key for client in sessions]
+    administrator_key = managed.session.session_key
+
+    earliest = timezone.now() + timedelta(hours=24)
+    expired = post(managed, issue_url, {}).json()
+    assert len(expired['token']) == 43
+    account = ManagedAccount.objects.get(pk=identity)
+    assert account.reset_digest == sha256(expired['token'].encode()).hexdigest()
+    assert earliest <= account.reset_expires_at <= timezone.now() + timedelta(hours=24)
+    assert expired['expires_at'] == expired['account']['reset_expires_at']
+    ManagedAccount.objects.filter(pk=identity).update(reset_expires_at=timezone.now() - timedelta(seconds=1))
+
+    def reset(token, *, client=visitor, password=new_password):
+        return post(client, reset_url, {'token': token, 'password': password})
+
+    assert reset(expired['token']).json()['code'] == 'RESET_INVALID'
+    assert reset('invalid').json()['code'] == 'RESET_INVALID'
+    assert reset('a' * 43).json()['code'] == 'RESET_INVALID'
+    superseded = post(managed, issue_url, {}).json()['token']
+    current = post(managed, issue_url, {}).json()['token']
+    assert reset(superseded).json()['code'] == 'RESET_INVALID'
+    assert reset(current, password='short').json()['code'] == 'PASSWORD_POLICY'
+    assert visitor.post(reset_url, {'token': current, 'password': new_password}, content_type='application/json',
+                        secure=True).status_code == 403
+    assert reset(current, client=sessions[0]).json() == {'reset': True}
+    assert reset(current).json()['code'] == 'RESET_INVALID'
+    assert not Session.objects.filter(session_key__in=keys).exists()
+    assert Session.objects.filter(session_key=administrator_key).exists()
+    account.refresh_from_db()
+    assert account.reset_digest is None and account.reset_expires_at is None
+    assert ManagedAccountEvent.objects.filter(account_id=identity, action='RESET_COMPLETE').count() == 1
+    assert post(visitor, '/auth/login/', {'username': username, 'password': INVESTOR_PASSWORD}).status_code == 403
+    assert client_for(username, new_password).get('/auth/session/', secure=True).status_code == 200
+
+
+@pytest.mark.parametrize('previously_active', [False, True])
+def test_enable_disabled_account_requires_a_new_password(managed, previously_active):
+    from django.contrib.sessions.models import Session
+    from pam.managed_accounts.models import ManagedAccount, ManagedAccountEvent
+
+    username = 'candidate-reenabled'
+    opened = provision(managed, username)
+    path = f"{ACCOUNTS}{opened['account']['id']}/"
+    assert post(managed, path + 'enable/', {}).status_code == 409
+    if previously_active:
+        assert activate(opened['token']).status_code == 200
+        client = client_for(username, INVESTOR_PASSWORD)
+        key = client.session.session_key
+        token = post(managed, path + 'reset-password/', {}).json()['token']
+    assert post(managed, path + 'disable/', {}).json()['account']['status'] == 'DISABLED'
+    assert post(managed, path + 'reset-password/', {}).json()['code'] == 'ACCOUNT_NOT_ACTIVE'
+    if previously_active:
+        assert not Session.objects.filter(session_key=key).exists()
+        assert post(Client(enforce_csrf_checks=True), '/auth/reset-password/',
+                    {'token': token, 'password': INVESTOR_PASSWORD}).json()['code'] == 'RESET_INVALID'
+    result = post(managed, path + 'enable/', {}).json()
+    assert set(result) == {'account'}
+    assert result['account']['status'] == 'ACTIVE'
+    account = ManagedAccount.objects.get(pk=opened['account']['id'])
+    assert account.user.is_active and not account.user.has_usable_password()
+    assert account.activation_digest is None and account.reset_digest is None and account.reset_expires_at is None
+    assert ManagedAccountEvent.objects.filter(account=account, action='ENABLE').count() == 1
+    assert post(managed, path + 'reset-password/', {}).status_code == 200
+
+
+def _accept_financial_data(client, candidate, idempotency_key):
+    from pam.core.transactions import read_generation
+    from tests.account_fixtures import commit_body
+
+    root = '/api/v1/manual-confirmations/'
+    preview = post(client, root + 'preview/', {'candidate': candidate, 'base_revisions': {},
+                                               'base_generation': read_generation()})
+    assert preview.status_code == 200, preview.json()
+    committed = post(client, root + 'commit/', commit_body(preview.json()['data']),
+                     HTTP_IDEMPOTENCY_KEY=idempotency_key)
+    assert committed.status_code == 201, committed.json()
+    return committed.json()['data']
+
+
+def test_purge_physically_removes_owner_financial_data_and_preserves_guards(managed, monkeypatch):
+    from datetime import datetime, timezone as utc
+
+    from django.apps import apps
+    from django.contrib.sessions.backends.db import SessionStore
+    from django.contrib.sessions.models import Session
+    from django.db import DatabaseError, connection
+
+    from pam.accounts.dca_deduction import refresh_deductions
+    from pam.accounts.models import (AccountConfirmation, CashPosition, CashPositionRevision, DCACashBinding,
+                                     DCADeductionRecord, DCAPlan, Holding, HoldingRevision)
+    from pam.authentication.account_purge import _PLAN
+    from pam.backup.models import BackupLease, BackupRecord, RestoreTestRecord
+    from tests.account_fixtures import candidate, money, quantity
+    from tests.cash_fixtures import candidate as cash_candidate
+
+    username = 'candidate-purge'
+    opened = provision(managed, username)
+    other = provision(managed, 'candidate-retained')
+    identity = opened['account']['id']
+    assert activate(opened['token']).status_code == activate(other['token']).status_code == 200
+    investor = client_for(username, INVESTOR_PASSWORD)
+    survivor = client_for(other['account']['username'], INVESTOR_PASSWORD)
+    value = candidate(bucket='china_low_vol_dividend', code='021707')
+    value['changes'][0].update(units=quantity('0'), total_cost=money('0'))
+    value['dca_changes'][0].update(frequency={'schema_version': 1, 'kind': 'DAILY'},
+                                   purchase_terms={'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT',
+                                                   'fee_amount': '0.25'})
+    fund = _accept_financial_data(investor, value, 'purge-fund')
+    cash = _accept_financial_data(investor, cash_candidate(), 'purge-cash')
+    retained = _accept_financial_data(survivor, cash_candidate(), 'retained-cash')
+    plan = fund['dca_plans'][0]['plan_id']
+    position = cash['cash_positions'][0]['position_id']
+    cutoff = datetime(2026, 10, 1, 9, tzinfo=utc.utc)
+    with monkeypatch.context() as patch:
+        patch.setattr('django.utils.timezone.now', lambda: cutoff - timedelta(minutes=1))
+        assert post(investor, '/api/v1/cash/dca-bindings/',
+                    {'plan_id': plan, 'cash_position_id': position}).status_code == 200
+        refresh_deductions(identity, at=cutoff)
+    assert DCADeductionRecord.objects.filter(plan_id=plan).exists()
+    assert Holding.objects.filter(owner_id=identity).exists()
+    assert HoldingRevision.objects.filter(holding__owner_id=identity).exists()
+    assert CashPosition.objects.filter(owner_id=identity).exists()
+    assert CashPositionRevision.objects.filter(position__owner_id=identity).exists()
+    assert DCAPlan.objects.filter(owner_id=identity).exists()
+    assert DCACashBinding.objects.filter(plan_id=plan).exists()
+    assert AccountConfirmation.objects.filter(owner_id=identity).count() == 2
+    backup = BackupRecord.objects.create(owner_id=identity)
+    BackupLease.objects.create(record=backup)
+    RestoreTestRecord.objects.create(backup=backup)
+    assets = managed.get(ACCOUNTS, {'status': 'ACTIVE'}, secure=True).json()['accounts']
+    assert next(row for row in assets if row['id'] == identity)['has_asset_data'] is True
+
+    def inventory():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT name, sql FROM sqlite_master WHERE type='trigger' ORDER BY name")
+            return cursor.fetchall()
+
+    before = inventory()
+    assert before
+    keys = {model._meta.db_table: connection.ops.quote_name(model._meta.pk.column)
+            for model in apps.get_models(include_auto_created=True)}
+    with connection.cursor() as cursor:
+        owned_rows = {}
+        for table, predicate in _PLAN:
+            params = [identity] * predicate.count('@owner@')
+            pk = keys[table]
+            cursor.execute(f"SELECT {pk} FROM {table} WHERE {predicate.replace('@owner@', '%s')}", params)
+            owned_rows[table] = (pk, [row[0] for row in cursor.fetchall()])
+    path = f'{ACCOUNTS}{identity}/'
+    assert post(managed, path + 'disable/', {}).status_code == 200
+    stale = SessionStore()
+    stale['_auth_user_id'] = str(identity)
+    stale.save()
+    assert post(managed, path + 'delete/', {'username': username}).json() == {
+        'deleted': True, 'username': username, 'id': identity,
+    }
+    assert not Session.objects.filter(session_key=stale.session_key).exists()
+    assert inventory() == before
+    with connection.cursor() as cursor:
+        for table, (pk, rows) in owned_rows.items():
+            for row in rows:
+                cursor.execute(f'SELECT 1 FROM {table} WHERE {pk} = %s', [row])
+                assert cursor.fetchone() is None, table
+        cursor.execute('PRAGMA foreign_key_check')
+        assert cursor.fetchall() == []
+        remaining = CashPositionRevision.objects.get(position_id=retained['cash_positions'][0]['position_id'])
+        with pytest.raises(DatabaseError):
+            cursor.execute('DELETE FROM accounts_cashpositionrevision WHERE revision_id = %s', [remaining.pk.hex])
+    assert survivor.get('/auth/session/', secure=True).status_code == 200
+    reopened = provision(managed, username)['account']
+    assert reopened['id'] != identity and reopened['has_asset_data'] is False
+
+
+def test_purge_refuses_wrong_state_confirmation_and_administrator(managed):
+    opened = provision(managed, 'candidate-confirm-delete')
+    identity = opened['account']['id']
+    path = f'{ACCOUNTS}{identity}/'
+    body = {'username': opened['account']['username']}
+    assert post(managed, path + 'delete/', body).json()['code'] == 'ACCOUNT_NOT_DISABLED'
+    assert activate(opened['token']).status_code == 200
+    assert post(managed, path + 'delete/', body).json()['code'] == 'ACCOUNT_NOT_DISABLED'
+    assert post(managed, path + 'disable/', {}).status_code == 200
+    assert post(managed, path + 'delete/', {'username': body['username'].upper()}).json()['code'] == 'CONFIRMATION_MISMATCH'
+    admin_id = managed.get('/auth/session/', secure=True).json()['account_id']
+    response = post(managed, f'{ACCOUNTS}{admin_id}/delete/', {'username': 'candidate-admin'})
+    assert response.status_code == 404
+    assert managed.get(ACCOUNTS, {'status': 'DISABLED'}, secure=True).json()['accounts'][0]['id'] == identity
+
+
+def test_purge_plan_covers_every_fk_to_the_owner_in_child_first_order(managed):
+    from django.apps import apps
+    from pam.authentication.account_purge import _PLAN
+
+    parents = {model._meta.db_table: {field.related_model._meta.db_table
+               for field in model._meta.local_concrete_fields if field.related_model}
+               for model in apps.get_models(include_auto_created=True)}
+    position = {table: index for index, (table, _) in enumerate(_PLAN)}
+    owner_tables = {'auth_user'}
+    for table in reversed(tuple(position)):
+        if parents[table] & owner_tables:
+            owner_tables.add(table)
+    assert not {table for table, refs in parents.items() if refs & owner_tables} - position.keys()
+    for child, index in position.items():
+        for parent in (parents[child] & position.keys()) - {child}:
+            assert index < position[parent], (child, parent)
+
+
+def test_managed_archive_accepts_the_pre_enhancement_migration_suffix(settings):
+    from django.db.migrations.loader import MigrationLoader
+    from pam.backup.schema_compat import ACCOUNT_ADMIN_MIGRATION, trusted_migrations
+
+    settings.INSTALLED_APPS = [*settings.INSTALLED_APPS, 'pam.managed_accounts']
+    disk = set(MigrationLoader(None).disk_migrations)
+    assert ACCOUNT_ADMIN_MIGRATION in disk
+    assert trusted_migrations([list(key) for key in sorted(disk)])
+    assert trusted_migrations([list(key) for key in sorted(disk - {ACCOUNT_ADMIN_MIGRATION})])
+    assert not trusted_migrations([list(key) for key in sorted(disk - {('managed_accounts', '0001_initial')})])

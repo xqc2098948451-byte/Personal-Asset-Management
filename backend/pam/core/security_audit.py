@@ -10,7 +10,9 @@ from django.utils.crypto import salted_hmac
 logger = logging.getLogger("pam.audit")
 EVENTS = frozenset({
     "auth_login_failed", "auth_login_succeeded", "auth_logout", "account_issued",
-    "account_reissued", "account_disabled", "manual_commit", "history_correction_committed",
+    "account_reissued", "account_disabled", "account_note_updated", "account_enabled",
+    "account_reset_issued", "account_reset_completed", "account_deleted",
+    "manual_commit", "history_correction_committed",
 })
 ROLES = frozenset({"OWNER", "ACCOUNT_ADMIN", "INVESTOR", "ANONYMOUS"})
 

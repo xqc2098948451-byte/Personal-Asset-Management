@@ -118,8 +118,8 @@
     },
     {
       "id": "finance",
-      "revision": 41,
-      "summary": "估值按账号隔离，取已发布数据。定投按扣款日起首个已核实开放日净值确认，费用入成本，确认前原额在途。试算用报价日锚定同日或前7日内收盘曲线，按买入YTM滚动（≤1.5年）及一年曲线滚降估算骑乘。",
+      "revision": 42,
+      "summary": "估值按账号隔离，取已发布数据。定投按扣款日起首个已核实开放日净值确认，费用入成本，确认前原额在途。试算用报价日锚定同日或前7日内收盘曲线，按买入YTM滚动（≤1.5年）及一年曲线滚降估算骑乘。账号新增备注与重置字段。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -192,8 +192,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 153,
-      "summary": "债券回款分型汇总及到期续作预算；试算展示短端滚动、曲线骑乘及盘中依据。",
+      "revision": 154,
+      "summary": "债券回款分型及续作预算，试算展示短端滚动、骑乘和盘中依据。账号管理接入服务端计数、备注查询与编辑、启用、密码重置及停用账号删除。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -203,8 +203,6 @@
         "docs/VERSIONING.md"
       ],
       "refs": [
-        "VERSION",
-        "docs/VERSIONING.md",
         "backend/pam/api/system_health.py",
         "frontend/src/features/settings/FormalOperations.vue",
         "backend/pam/api/urls.py",
@@ -216,8 +214,6 @@
         "frontend/tests/fund-holding-display.spec.ts",
         "frontend/tests/managed-accounts.spec.ts",
         "frontend/src/features/",
-        "frontend/src/features/manual/entry-components.spec.ts",
-        "frontend/tests/cash.spec.ts",
         "backend/pam/api/runtime_observation.py",
         "backend/pam/api/fund_collection_monitor.py",
         "docs/context/display-snapshots.yaml",
@@ -235,6 +231,7 @@
         "as_of": "2026-11-26",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
+          "frontend/src/features/managed-accounts/",
           "frontend/src/features/settings/formal-operations.spec.ts",
           "frontend/src/features/read/workspace-redesign.spec.ts",
           "frontend/src/features/equity/dividend-live.spec.ts",
@@ -249,21 +246,15 @@
           "frontend/src/features/bonds/bonds.spec.ts",
           "frontend/src/features/strategy/strategy.spec.ts",
           "frontend/src/features/history/history.spec.ts",
-          "docs/evidence/formal-single-round-20261126.json",
-          "docs/evidence/formal-market-collection-20261126.json",
-          "docs/evidence/formal-index-source-repair-20261126.json",
-          "docs/evidence/formal-bond-dca-ui-20261126.json",
           "docs/evidence/formal-account-admin-release-20261125.json",
-          "docs/evidence/formal-operations-rollout-20261125.json",
-          "docs/evidence/EVIDENCE_ARCHIVE.md",
-          "docs/DEVELOPMENT_STATUS.md"
+          "docs/evidence/formal-operations-rollout-20261125.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 138,
-      "summary": "发布前复核空闲；含登录审计、异常巡检、0022 迁移兼容与 06:05 日备份模板。",
+      "revision": 139,
+      "summary": "发布前复核空闲，含登录审计、异常巡检、0022 兼容和 06:05 日备。账号后端新增备注、重置、启用、计数及清除；旧归档兼容，路由权限、审计及新库安装待接入。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -286,7 +277,7 @@
         "backend/pam/backup/split_all_sources_contract.py",
         "backend/pam/backup/trial_v2.py",
         "backend/tests/backup/",
-        "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+        "backend/pam/authentication/account_purge.py",
         "ops/server/formal/pam-formal-collection.slice",
         "ops/server/pam-trial-backup-check.timer.in"
       ],
@@ -298,11 +289,9 @@
       "evidence": {
         "as_of": "2026-11-26",
         "refs": [
-          "docs/evidence/formal-single-round-20261126.json",
-          "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-reference-collection-20261125.json",
-          "docs/evidence/formal-operations-rollout-20261125.json",
+          "backend/tests/api/test_managed_accounts.py",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
@@ -455,6 +444,14 @@
   },
   "open_work": [
     {
+      "id": "managed-account-admin-stage-2",
+      "status": "PARTIAL",
+      "summary": "账号管理与公开密码重置前端已本地接入，待部署和现场验收。",
+      "refs": [
+        "frontend/tests/managed-accounts.spec.ts"
+      ]
+    },
+    {
       "id": "postgresql-migration",
       "status": "PARTIAL",
       "summary": "账户 0021 已发布并现场核对。迁移后的日备按原排期等待回执。",
@@ -565,16 +562,16 @@
       "core": "0003_display_snapshots",
       "history": "0006_history_guards",
       "jobs": "0002_execution_guards",
-      "managed_accounts": "0001_initial",
+      "managed_accounts": "0002_account_admin_enhancements",
       "market": "0036_gold_fund_data_revisions",
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "192e45867db6013b6cd5587bbc1b4a794c7e9e316c505fc83665a7da5d28c149",
-      "frontend": "11f50a7164a0eea0cf19578657652685f3a27f5d78608fa657f8c93950208809",
+      "backend": "1ef56a95fe403ea2c8551c47b7ab6b3a7d3215e439bb34e9bb0c9d94007bd450",
+      "frontend": "2119b13464da3c7ab5d0b3f80ea4f55b4fdd18ab99190671b1e50c627db41f0d",
       "tooling": "e42b0a6eb634369affb1869bc636c6de48557267a373f1771e7779e82804372a",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "a135245ee29b16d165434bdfc1e6a8be019de50b01cd9f5187e42e772e5f8381"
+      "references": "de54389f8818e2bf9b976dab8e16ea0d03bc22a8ea948c0cde123774bde24d7f"
     }
   }
 }

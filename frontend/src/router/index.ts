@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue'
+import { reactive } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouterHistory } from 'vue-router'
 import { api, ApiClient } from '../api/client'
@@ -27,17 +27,28 @@ export function nextRoute(value: unknown): string {
   return [...navigation, ...adminNavigation].find(item => item.path === value)?.path ?? '/overview'
 }
 
+function isTokenRoute(name: unknown): name is 'activate' | 'reset-password' {
+  return name === 'activate' || name === 'reset-password'
+}
+
 export function createAppRouter(history?: RouterHistory, client: ApiClient = api) {
-  const activationToken = shallowRef<string | null>(null)
-  const clearActivationToken = () => { activationToken.value = null }
-  if (!history && /^\/activate\/?$/i.test(window.location.pathname) && (window.location.hash || window.location.search)) {
-    activationToken.value = tokenFromHash(window.location.hash)
-    window.history.replaceState(window.history.state, '', '/activate')
+  const tokens = reactive({ activate: null as string | null, 'reset-password': null as string | null })
+  const tokenProps = (name: keyof typeof tokens) => () => ({
+    token: tokens[name], clearToken: () => { tokens[name] = null },
+  })
+  if (!history) {
+    const entry = window.location.pathname.toLowerCase().slice(1).replace(/\/$/, '')
+    if (isTokenRoute(entry) && (window.location.hash || window.location.search)) {
+      tokens[entry] = tokenFromHash(window.location.hash)
+      window.history.replaceState(window.history.state, '', `/${entry}`)
+    }
   }
   const router = createRouter({ history: history ?? createWebHistory(), routes: [
     { path: '/login', name: 'login', component: LoginView },
     { path: '/activate', name: 'activate', component: () => import('../views/ActivateView.vue'),
-      meta: { title: '激活账号' }, props: () => ({ token: activationToken.value, clearActivationToken }) },
+      meta: { title: '激活账号' }, props: tokenProps('activate') },
+    { path: '/reset-password', name: 'reset-password', component: () => import('../views/ResetPasswordView.vue'),
+      meta: { title: '重置密码' }, props: tokenProps('reset-password') },
     { path: '/auth/login', redirect: to => ({ name: 'login', query: to.query }) },
     { path: '/risk', redirect: '/overview' },
     { path: '/', component: AppShell, children: [
@@ -50,9 +61,9 @@ export function createAppRouter(history?: RouterHistory, client: ApiClient = api
     { path: '/:pathMatch(.*)*', redirect: '/overview' },
   ] })
   router.beforeEach(async to => {
-    if (to.name === 'activate' && (to.hash || Object.keys(to.query).length)) {
-      activationToken.value = tokenFromHash(to.hash)
-      return { name: 'activate', replace: true }
+    if (isTokenRoute(to.name) && (to.hash || Object.keys(to.query).length)) {
+      tokens[to.name] = tokenFromHash(to.hash)
+      return { name: to.name, replace: true }
     }
     if (!to.meta.requiresSession) return true
     try {
@@ -70,7 +81,7 @@ export function createAppRouter(history?: RouterHistory, client: ApiClient = api
   })
   router.afterEach((to, from, failure) => {
     if (failure) return
-    if (from.name === 'activate' && to.name !== 'activate') clearActivationToken()
+    if (isTokenRoute(from.name) && to.name !== from.name) tokens[from.name] = null
     document.title = `${typeof to.meta.title === 'string' ? to.meta.title : '登录'} · 个人资产管理`
   })
   return router

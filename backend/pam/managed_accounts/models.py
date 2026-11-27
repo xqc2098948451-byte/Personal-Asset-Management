@@ -20,11 +20,17 @@ class ManagedAccount(models.Model):
     state = models.CharField(max_length=10, choices=[(PENDING, PENDING), (ACTIVE, ACTIVE), (DISABLED, DISABLED)])
     activation_digest = models.CharField(max_length=64, unique=True, null=True, editable=False)
     activation_expires_at = models.DateTimeField(null=True)
+    note = models.CharField(max_length=120, default='', blank=True)
+    reset_digest = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    reset_expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     activated_at = models.DateTimeField(null=True)
 
     class Meta:
-        constraints = [models.CheckConstraint(name='managed_account_state', condition=(
+        constraints = [models.CheckConstraint(name='managed_account_reset_state', condition=(
+            models.Q(reset_digest__isnull=True, reset_expires_at__isnull=True)
+            | models.Q(state='ACTIVE', role='INVESTOR', reset_digest__isnull=False, reset_expires_at__isnull=False)
+        )), models.CheckConstraint(name='managed_account_state', condition=(
             models.Q(state='PENDING', role='INVESTOR', activation_digest__isnull=False,
                      activation_expires_at__isnull=False, activated_at__isnull=True)
             | models.Q(state='ACTIVE', role__in=('INVESTOR', 'ACCOUNT_ADMIN'), activation_digest__isnull=True,
