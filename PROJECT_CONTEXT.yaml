@@ -261,8 +261,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 137,
-      "summary": "发布前复核采集空闲。本地增加登录和账号审计，正式巡检仅输出异常。日备份模板改为北京时间 06:05，待现场核验。",
+      "revision": 138,
+      "summary": "发布前复核采集空闲。本地增加登录和账号审计，正式巡检仅输出异常，备份历史模式兼容链已纳入 accounts.0022_dca_deductions。日备份模板改为北京时间 06:05，待现场核验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -568,7 +568,7 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "3273ca54c1448dcefb3469c8fb02188c927986572ff0fe66aa8ac8f5e0987534",
+      "backend": "3c091f1f519181d942126815eca65964810c133cbc91e2ea871cbf7abdda31be",
       "frontend": "6100f9e0936b055709e3c004cc8436faf8da3497825c2dcbdf348aac4ce9fb05",
       "tooling": "e42b0a6eb634369affb1869bc636c6de48557267a373f1771e7779e82804372a",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
