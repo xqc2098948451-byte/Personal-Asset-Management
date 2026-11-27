@@ -262,7 +262,7 @@
     {
       "id": "backup-runtime",
       "revision": 138,
-      "summary": "发布前复核采集空闲。本地增加登录和账号审计，正式巡检仅输出异常，备份历史模式兼容链已纳入 accounts.0022_dca_deductions。日备份模板改为北京时间 06:05，待现场核验。",
+      "summary": "发布前复核空闲；含登录审计、异常巡检、0022 迁移兼容与 06:05 日备份模板。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
