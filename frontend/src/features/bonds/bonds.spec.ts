@@ -100,12 +100,65 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     const timeline = w.get('[aria-label="合同回款日期"]')
     expect(timeline.findAll('time').map(node => node.text())).toEqual(['2027-05-15', '2028-05-15'])
     const table = w.get('[aria-label="所选日期回款明细"] table')
-    expect(table.findAll('thead th').map(th => th.text())).toEqual(['债券','回款类型','预计金额（元）'])
+    expect(table.findAll('thead th').map(th => th.text())).toEqual(['债券','回款类型','预计金额（元）','操作'])
     expect(table.findAll('tbody tr')).toHaveLength(2)
-    expect(table.findAll('tbody tr')[0]!.findAll('th,td').map(cell=>cell.text())).toEqual(['250420','未提供','89.00'])
+    expect(table.findAll('tbody tr')[0]!.findAll('th,td').map(cell=>cell.text())).toEqual(['250420','未提供','89.00','—'])
     await timeline.findAll('button')[1]!.trigger('click')
     expect(table.findAll('tbody tr')).toHaveLength(1)
     expect(table.get('tbody tr').text()).toContain('未提供')
+    w.unmount()
+  })
+  it('summarizes signed contract dates, classifies payments, and hands off the chosen maturity budget', async () => {
+    const bonds = clone(wire.assets.bonds)
+    const holding = bonds.data.holdings[0]!
+    Object.assign(holding, { maturity_date: '2027-05-15', face_amount: '90000' })
+    bonds.data.holdings.push(Object.assign({ ...holding }, { asset_code: '999001', face_amount: '45000', maturity_date: '2028-05-15' }))
+    const quote = quotedBonds()
+    const amount = { ...bonds.data.market_value, state: 'EVALUATED', not_evaluated_reason: null }
+    const payment = (date: string, instrument_code: string, value: string) => ({
+      date, instrument_code, amount: { ...amount, value }, date_basis: 'CONTRACTUAL_DATE_ESTIMATE', received: false,
+    })
+    const cashflows = clone(wire.assets.cashflows)
+    const response = { ...cashflows, pagination: { offset: 0, limit: 50, count: 3 }, data: { ...cashflows.data, coverage: 'FULL', cashflows: [
+      payment('2028-05-15', '999001', '45000.00'), payment('2027-05-15', holding.asset_code, '90500.00'),
+      payment('2027-01-15', holding.asset_code, '350.25'),
+    ] } }
+    const w = mount(BondsView, { props: { transport: fixtureTransport({
+      '/api/v1/bonds/': { ...bonds, valuation_date: '2026-11-01' },
+      '/api/v1/bonds/cashflows/?limit=50&offset=0': response,
+      '/api/v1/bonds/quotes/?limit=50&offset=0': quote,
+      '/api/v1/bonds/trial/context/': { data: { context_hash: 'test', run_id: null, as_of: null, benchmark: null,
+        missing_holdings: [], holdings: [], instruments: [], basis: 'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } },
+    }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    await w.get('[data-tab=cashflows]').trigger('click')
+    const summary = w.get('.flow-summary')
+    expect(summary.findAll('dt').map(node => node.text())).toEqual(['近 12 个月预计回款', '最近一笔本金到期', '全周期累计预计回款'])
+    const [upcoming, nearest, full] = summary.findAll('dd')
+    expect(upcoming!.get('strong').text()).toBe('90,850.25 元')
+    expect(upcoming!.get('small').text()).toBe('到期还本 90,500.00 元 · 期间付息 350.25 元')
+    const name = quote.data[0]!.name
+    expect(nearest!.get('strong').text()).toBe(name)
+    expect(nearest!.get('small').text()).toBe('2027-05-15 · 90,500.00 元 · 195 天后')
+    expect(full!.text()).toBe('135,850.25 元')
+
+    const timeline = w.get('[aria-label="合同回款日期"]')
+    const table = w.get('[aria-label="所选日期回款明细"] table')
+    expect(timeline.findAll('button[data-maturity=true] time').map(node => node.text())).toEqual(['2027-05-15', '2028-05-15'])
+    expect(table.get('tbody .bond-identity').findAll('strong,small').map(node => node.text())).toEqual([name, holding.asset_code])
+    expect(table.findAll('tbody td').map(node => node.text())).toEqual(['期间付息', '350.25', '—'])
+    await w.get('.flow-filters button:last-child').trigger('click')
+    expect(timeline.findAll('time').map(node => node.text())).toEqual(['2027-05-15', '2028-05-15'])
+    expect(table.findAll('tbody td').map(node => node.text())).toEqual(['到期还本付息', '90,500.00', '去组合试算续作'])
+    await timeline.findAll('button')[1]!.trigger('click')
+    expect(table.findAll('tbody td').map(node => node.text())).toEqual(['到期还本', '45,000.00', '去组合试算续作'])
+    await timeline.findAll('button')[0]!.trigger('click')
+    await table.get('tbody button').trigger('click')
+    expect(w.get('[data-tab=trial]').attributes('aria-selected')).toBe('true')
+    expect(w.get('.trial-budget').get('p').text()).toBe(`续作预算：来自 ${name}（2027-05-15 到期），预计回款 90,500.00 元`)
+    await w.get('.trial-budget button').trigger('click')
+    expect(w.find('.trial-budget').exists()).toBe(false)
+    await flushPromises()
     w.unmount()
   })
 })

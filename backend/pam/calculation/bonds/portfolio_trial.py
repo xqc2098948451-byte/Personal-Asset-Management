@@ -1,6 +1,5 @@
 """Temporary, bounded portfolio comparisons. No persistence or source IO."""
 from copy import deepcopy
-from datetime import date
 from decimal import Decimal, localcontext
 import re
 
@@ -49,6 +48,16 @@ def interpolate_curve(points,years):
     raise ValueError('CURVE_TENOR_OUTSIDE')
 
 
+def curve_freshness(curve_date, as_of):
+    if curve_date is None or as_of is None:
+        return 'UNAVAILABLE'
+    if curve_date == as_of:
+        return 'SAME_DAY_CLOSE'
+    if 0 < (as_of - curve_date).days <= 7:
+        return 'PREVIOUS_CLOSE_SHAPE'
+    return 'STALE'
+
+
 def _lot(face,cost,day):
     money=lambda value:dict(value=format(value,'f'),unit='CNY',scale=2)
     return dict(settlement_date=day.isoformat(),face_amount=money(face),total_cost=money(cost))
@@ -78,7 +87,11 @@ def portfolio_metrics(holdings,instruments,as_of,market=True):
 
 def _terminal(holdings,data,end,shift,multiplier):
     total=ZERO
-    if data['curve_date']!=data['as_of']:raise ValueError('CURVE_QUOTE_DATE_MISMATCH')
+    basis = curve_freshness(data.get('curve_date'), data['as_of'])
+    if basis == 'UNAVAILABLE':
+        raise ValueError('APPLICABLE_CURVE_MISSING')
+    if basis == 'STALE':
+        raise ValueError('CURVE_QUOTE_DATE_MISMATCH')
     for row in holdings:
         check_budget()
         if not row['face']:continue
@@ -175,4 +188,6 @@ def trial_portfolio(data,request):
                     initial_capital=initial,hold_net_return=before/initial-1 if initial else None,
                     switched_net_return=after/initial-1 if initial else None,excess_profit=after-before)
             except ValueError as exc:result['scenario']=dict(state='UNKNOWN',reason=str(exc),end=end.isoformat())
+            curve_date = data.get('curve_date')
+            result['scenario'].update(curve_date=curve_date, curve_basis=curve_freshness(curve_date, data['as_of']))
         return result

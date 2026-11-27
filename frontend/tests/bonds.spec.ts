@@ -95,21 +95,26 @@ test('WU033 independently unavailable sell price and missing source do not creat
 
 test('contractual cashflows form a date timeline on narrow screens', async ({ page }, info) => {
   const cashflows = clone(wire.assets.cashflows)
+  const bonds = clone(wire.assets.bonds)
+  const holding = bonds.data.holdings[0]!
+  Object.assign(holding, { maturity_date: '2028-05-15', face_amount: '89.00' })
   const amount = { ...clone(wire.assets.bonds.data.market_value), value: '89.00', state: 'EVALUATED', not_evaluated_reason: null }
   const entry = (date: string, instrument_code: string) => ({ date, instrument_code, amount, date_basis: 'CONTRACTUAL_DATE_ESTIMATE', received: false })
   const response = { ...cashflows, pagination: {limit:50,offset:0,count:3}, data: { ...cashflows.data, cashflows: [
-    entry('2028-05-15', '250420'), entry('2027-05-15', '250420'), entry('2027-05-15', '250421'),
+    entry('2028-05-15', holding.asset_code), entry('2027-05-15', '250420'), entry('2027-05-15', '250421'),
   ] } }
-  await installReads(page, { '/api/v1/bonds/cashflows/?limit=50&offset=0': response }); await page.goto('/bonds')
+  await installReads(page, { '/api/v1/bonds/': bonds, '/api/v1/bonds/cashflows/?limit=50&offset=0': response }); await page.goto('/bonds')
   await page.getByRole('tab', { name: '现金流' }).click()
   const timeline = page.getByRole('group', { name: '合同回款日期' })
   await expect(timeline.locator('time')).toHaveText(['2027-05-15', '2028-05-15'])
   const rows=page.getByRole('tabpanel', { name: '现金流' }).locator('tbody tr')
-  await expect(page.getByLabel('所选日期回款明细').getByRole('columnheader')).toHaveText(['债券','回款类型','预计金额（元）'])
+  await expect(page.getByLabel('所选日期回款明细').getByRole('columnheader')).toHaveText(['债券','回款类型','预计金额（元）','操作'])
   await expect(rows).toHaveCount(2)
   await expect(rows.first().getByRole('cell', { name: '未提供', exact: true })).toBeVisible()
   await timeline.getByRole('button').last().click()
   await expect(rows).toHaveCount(1)
+  await expect(timeline.getByRole('button').last()).toHaveAttribute('data-maturity', 'true')
+  await expect(rows.getByRole('button', { name: '去组合试算续作' })).toBeVisible()
   await assertViewport(page, 390)
   await timeline.screenshot({ path: info.outputPath('cashflow-timeline-390.png') })
 })

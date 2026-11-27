@@ -12,6 +12,7 @@ from pam.accounts.api import endpoint, _body, _response
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.financial_state import digest
 from pam.calculation.bonds.portfolio_trial import trial_portfolio
+from pam.calculation.bonds.rollover_recommendations import rollover_recommendations
 from pam.market.bond_calculation_terms import from_payload, term_payload
 from pam.market.bond_metric_store import current_metrics, digest as metric_digest, input_key
 from pam.market.models import BondQuoteCurrent
@@ -60,7 +61,7 @@ def _materialize(ctx):
         buy,terms=sides['CLIENT_BUY'];sell,other=sides['CLIENT_SELL']
         if terms!=other or buy.snapshot.quote_date!=latest or sell.snapshot.quote_date!=latest:continue
         instruments[code]=dict(code=code,name=buy.bond_name,terms=terms,buy=Decimal(buy.price),sell=Decimal(sell.price),
-            date=latest,curve_id=CURVES[buy.category])
+            date=latest,category=buy.category,curve_id=CURVES[buy.category])
     holdings=[];missing=[];identities=[]
     for account in ctx.manifest['accounts']:
         if account['reference']['entity_type']!='bond_holding_revision' or account['data']['operation']=='ARCHIVE':continue
@@ -85,7 +86,11 @@ def _materialize(ctx):
     current_terms={code:term_payload(value['terms']) for code,value in instruments.items()}
     conflicts=baseline_conflicts(captured,actual,captured_terms,current_terms) if owner else []
     for holding in holdings:
-        if holding['code'] not in captured_terms:conflicts.append('CAPTURED_CONTRACT_MISSING:'+holding['code'])
+        code = holding['code']
+        if code not in captured_terms:
+            conflicts.append('CAPTURED_CONTRACT_MISSING:'+code)
+        elif code not in instruments:
+            holding['maturity_date'] = date.fromisoformat(captured_terms[code]['maturity'])
     bundles=[l for l in ctx.manifest['market'] if l['model']=='yield_benchmark_snapshot']
     bundle=bundles[0]['data'] if len(bundles)==1 else None
     from pam.market.weighted_yield import benchmark_for_strategy
@@ -108,12 +113,15 @@ def fingerprint(data,run_id):
 def context(request):
     if request.GET:raise ConfirmationError()
     try:
-        with trial_admission(request.user.pk,record_attempt=False),calculation_budget(),read_transaction():
-            ctx=_context(request.user.pk);data=_materialize(ctx)
+        with trial_admission(request.user.pk,record_attempt=False),calculation_budget():
+            with read_transaction():
+                ctx=_context(request.user.pk);data=_materialize(ctx)
+            recommendations = rollover_recommendations(data)
         return _response(request,public_value(dict(context_hash=fingerprint(data,ctx.run_id),run_id=ctx.run_id,
             as_of=data['as_of'],benchmark=data['benchmark'],missing_holdings=data['missing']+data.get('conflicts',[]),
             instruments=[dict(code=k,name=v['name'],buy=v['buy'],sell=v['sell']) for k,v in sorted(data['instruments'].items())],
             holdings=[dict(code=h['code'],units=h['face']/100) for h in data['holdings']],
+            curve_date=recommendations['curve_date'],curve_basis=recommendations['curve_basis'],recommendations=recommendations,
             basis='QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY')))
     except (ValueError,KeyError,AssetReadError,DecimalException):
         raise ConfirmationError('BOND_TRIAL_INPUT_UNAVAILABLE',503) from None

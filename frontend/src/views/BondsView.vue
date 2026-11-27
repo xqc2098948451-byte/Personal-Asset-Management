@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { api } from '../api/client'
 import AssetTabs from '../components/AssetTabs.vue'
 import InvestmentDate from '../components/InvestmentDate.vue'
 import MetricValue from '../components/MetricValue.vue'
+import BondCashflowsPanel from '../features/bonds/BondCashflowsPanel.vue'
 import BondFilterRow from '../features/bonds/BondFilterRow.vue'
 import BondPortfolioTrial from '../features/bonds/BondPortfolioTrial.vue'
 import BondQuotesPanel from '../features/bonds/BondQuotesPanel.vue'
@@ -21,6 +22,15 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 const props=defineProps<{transport?:ReadTransport}>(), client=props.transport??api
 const manual=ref<InstanceType<typeof ManualControls>>()
 const tab=ref('holdings'),holdingType=ref('ALL')
+const rolloverDraft = ref<InstanceType<typeof BondPortfolioTrial>['$props']['rolloverDraft']>(null)
+const trialPanel = ref<HTMLElement>()
+async function openRollover(draft: NonNullable<typeof rolloverDraft.value>) {
+  rolloverDraft.value = draft
+  tab.value = 'trial'
+  await nextTick()
+  trialPanel.value?.focus()
+}
+watch(() => api.state.sessionEpoch, () => { rolloverDraft.value = null }, { flush: 'sync' })
 const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'},{value:'cashflows',name:'现金流'}]
 const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData), { key: 'bonds:overview', transport: client })
 const quotes = useBondQuotes(client)
@@ -68,22 +78,6 @@ const durationGap = computed(() => {
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
 const chartableBands = computed(() => bands.value.every(b => b.proportion.value !== null) ? occupiedBands.value : [])
 const visibleBands = computed(() => bands.value.filter(b => b.proportion.value === null || Number(b.proportion.value) !== 0))
-const groups=computed(()=>{
- const result:{date:string;rows:NonNullable<NonNullable<typeof data.value>['flows']>['cashflows']}[]=[]
- for(const r of [...(data.value?.flows?.cashflows??[])].sort((a,b)=>a.date.localeCompare(b.date)||a.instrument_code.localeCompare(b.instrument_code))){
-  const last=result.at(-1);if(last?.date===r.date)last.rows.push(r);else result.push({date:r.date,rows:[r]})
- }
- return result
-})
-const selectedDate = ref('')
-const selectedGroup = computed(() => groups.value.find(group => group.date === selectedDate.value) ?? groups.value[0])
-function total(rows:{amount:{value:string|null}}[]){
- if(rows.some(r=>r.amount.value===null))return '未提供'
- const values=rows.map(r=>r.amount.value!),scale=Math.max(0,...values.map(v=>(v.split('.')[1]??'').length))
- const sum=values.reduce((s,v)=>{const [whole,f='']=v.replace('-','').split('.');return s+BigInt(whole+f.padEnd(scale,'0'))*(v.startsWith('-')?-1n:1n)},0n)
- const digits=(sum<0n?-sum:sum).toString().padStart(scale+1,'0')
- return amount(`${sum<0n?'-':''}${scale?digits.slice(0,-scale)+'.'+digits.slice(-scale):digits}`,'CNY',2)
-}
 useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.refresh()},()=>page.busy.value||flow.busy.value)
 </script>
 <template><div class="read-page asset-page investment-page">
@@ -152,21 +146,14 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    <BondHoldingsTable :rows="visibleHoldings" :names="bondNames" @manage="manual?.manageHolding($event)"/>
   </section>
  </div>
- <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
- <div v-if="selectedGroup" class="flow-timeline"><header><strong role="status"><span class="visually-hidden">预计回款 </span>{{total(selectedGroup.rows)}}</strong><time :datetime="selectedGroup.date">{{selectedGroup.date}}</time></header>
-    <div class="flow-dates" role="group" aria-label="合同回款日期"><button v-for="group in groups" :key="group.date" type="button" :aria-pressed="group.date === selectedGroup.date" @click="selectedDate = group.date"><time :datetime="group.date">{{group.date}}</time><small>{{total(group.rows)}}</small></button></div>
-    <div class="table-scroll" tabindex="0" aria-label="所选日期回款明细">
-      <table><thead><tr><th scope="col">债券</th><th scope="col">回款类型</th><th scope="col" class="numeric">预计金额（元）</th></tr></thead>
-        <tbody><tr v-for="(row,index) in selectedGroup.rows" :key="index"><th scope="row">{{ row.instrument_code }}</th>
-          <!-- The published schedule aggregates every payment on a date without a coupon/principal breakdown. -->
-          <td><span class="visually-hidden">未提供</span><span class="missing-payment-type" aria-hidden="true"></span></td><td class="numeric">{{ row.amount.value === null ? '未提供' : fixedDecimal(row.amount.value, 2) }}</td></tr></tbody>
-      </table>
-    </div>
-  </div><p v-if="data.flows && !groups.length && !flow.busy.value && !data.flowProblem" class="read-empty">当前批次没有未来现金流计划。</p>
- </section>
+ <BondCashflowsPanel v-show="tab==='cashflows'" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
+   :flow-received-at="flow.receivedAt.value" :holdings="data.holdings" :bond-names="bondNames" :valuation-date="page.value.value?.valuation_date"
+   @retry="flow.refresh" @rollover="openRollover" />
  </template>
  <BondQuotesPanel v-show="tab==='quotes'" :transport="client" :quotes="quotes" role="tabpanel" aria-label="行情"/>
- <div v-show="tab==='trial'" role="tabpanel" aria-label="组合试算"><BondPortfolioTrial :transport="client" :active="tab === 'trial'"/></div>
+ <div v-show="tab==='trial'" ref="trialPanel" role="tabpanel" aria-label="组合试算" tabindex="-1">
+  <BondPortfolioTrial :transport="client" :active="tab === 'trial'" :rollover-draft="rolloverDraft" @clear-rollover="rolloverDraft = null" />
+ </div>
 
 </div></template>
 <style scoped>

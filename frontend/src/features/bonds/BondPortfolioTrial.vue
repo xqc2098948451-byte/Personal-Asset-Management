@@ -1,27 +1,84 @@
 <script setup lang="ts">
-import { computed,ref,reactive,useId,watch,onBeforeUnmount } from 'vue'
+import { computed,ref,reactive,useId,watch,onBeforeUnmount,nextTick } from 'vue'
 import { api } from '../../api/client'
+import AssetTabs from '../../components/AssetTabs.vue'
 import type { ReadTransport } from '../read/resource'
 import { problem } from '../read/resource'
-import { shape,list,text,decimal,day,nullable,record,oneOf } from '../read/decode'
-import { amount } from '../read/format'
+import { useAutoRefresh } from '../read/auto-refresh'
+import { shape,list,text,decimal,day,nullable,record,oneOf,bool,type Decoder } from '../read/decode'
+import { amount, chinaToday, fixedDecimal, percent } from '../read/format'
 import { trialReason } from './trial-reasons'
-const props=defineProps<{transport:ReadTransport;active?:boolean}>()
+import { bondTypeName } from './quotes'
+
+const props=defineProps<{
+  transport: ReadTransport
+  active?: boolean
+  rolloverDraft?: { code: string; name: string; amount: string; maturityDate: string } | null
+}>()
+const emit = defineEmits<{ clearRollover: [] }>()
+const optional = <T,>(decode: Decoder<T>) => (value: unknown) => value === undefined ? undefined : decode(value)
+const curveBasis = oneOf('SAME_DAY_CLOSE', 'PREVIOUS_CLOSE_SHAPE', 'UNAVAILABLE', 'STALE')
+const optionalCurve = { curve_date: optional(nullable(day)), curve_basis: optional(curveBasis) }
+const candidateFields = { code: text, name: text, bond_type: text, buy_price: decimal, maturity_date: day,
+  remaining_years: decimal, buy_ytm: decimal, modified_duration: decimal }
+const recommendationsDecoder = shape({
+  curve_date: nullable(day), curve_basis: curveBasis,
+  rolling: list(shape({ ...candidateFields, same_quarter_overlap: bool })),
+  riding: list(shape({ ...candidateFields, curve_roll_yield: decimal, estimated_roll_return: decimal, estimated_1y_total_return: decimal })),
+  riding_status: oneOf('READY', 'EMPTY', 'UNAVAILABLE'), riding_reason: nullable(text),
+  steepest_segments: list(shape({ curve_id: text, from_years: decimal, to_years: decimal, annual_slope: decimal })),
+})
 const contextDecoder=shape({context_hash:text,run_id:nullable(text),as_of:nullable(day),benchmark:nullable(decimal),missing_holdings:list(text),
- instruments:list(shape({code:text,name:text,buy:decimal,sell:decimal})),holdings:list(shape({code:text,units:decimal})),basis:text})
+ instruments:list(shape({code:text,name:text,buy:decimal,sell:decimal})),holdings:list(shape({code:text,units:decimal})),basis:text,
+ ...optionalCurve,recommendations:optional(recommendationsDecoder)})
 const metrics=shape({cost:decimal,market_value:decimal,cost_xirr:nullable(decimal),cost_reason:nullable(text),duration:nullable(decimal),dv01:decimal,
  market_ytm:(value:unknown)=>value===undefined?null:nullable(decimal)(value)})
 const resultDecoder=shape({mode:oneOf('ADD','EMPTY','RIDE'),as_of:day,benchmark:nullable(decimal),before:metrics,after:metrics,
  purchase_total:decimal,sale_total:decimal,cash_after:decimal,basis:text,scenario:(value:unknown)=>{
   if(value===null)return null;const row=record(value)
-  return row.state==='READY'?{state:'READY',reason:null,end:day(row.end),hold_terminal:decimal(row.hold_terminal),switched_terminal:decimal(row.switched_terminal),
+  const curve = shape(optionalCurve)(row)
+  return row.state==='READY'?{...curve,state:'READY',reason:null,end:day(row.end),hold_terminal:decimal(row.hold_terminal),switched_terminal:decimal(row.switched_terminal),
     initial_capital:decimal(row.initial_capital),hold_net_return:nullable(decimal)(row.hold_net_return),switched_net_return:nullable(decimal)(row.switched_net_return),excess_profit:decimal(row.excess_profit)}:
-    {state:text(row.state),reason:text(row.reason),end:day(row.end),hold_terminal:null,switched_terminal:null,initial_capital:null,hold_net_return:null,switched_net_return:null,excess_profit:null}
+    {...curve,state:text(row.state),reason:text(row.reason),end:day(row.end),hold_terminal:null,switched_terminal:null,initial_capital:null,hold_net_return:null,switched_net_return:null,excess_profit:null}
  }})
 const source=ref<ReturnType<typeof contextDecoder>|null>(null),result=ref<ReturnType<typeof resultDecoder>|null>(null)
 const emptyBuy = () => ({ code: '', units: '', total: '' })
 const form=reactive({mode:'ADD',buys:[emptyBuy()],sells:[] as {code:string;units:string}[],months:6,shift_bp:'0',spread_multiplier:'1',extra_cash:'0'})
 const listId = useId()
+const orderFields = ref<HTMLElement>()
+const recommendationTab = ref('rolling')
+const recommendationTabs = [{ value: 'rolling', name: '短端滚动（≤1.5 年）' }, { value: 'riding', name: '曲线骑乘甜点' }]
+const recommendations = computed(() => source.value?.recommendations)
+const contextCurve = computed(() => source.value?.curve_basis ? source.value : recommendations.value)
+const contextCurveHint = computed(() => curveHint(contextCurve.value))
+const scenarioCurveHint = computed(() => curveHint(result.value?.scenario))
+const chinaHour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', hourCycle: 'h23' })
+const curveNames: Record<string, string> = { CYCC000: '国债', CYCC021: '国开债', CYCC023: '农发债', CYCC024: '口行债', CYCC84A: '地方债' }
+function curveHint(curve: { curve_date?: string | null | undefined; curve_basis?: ReturnType<typeof curveBasis> | undefined } | null | undefined) {
+  if (!curve?.curve_date) return ''
+  if (curve.curve_basis === 'PREVIOUS_CLOSE_SHAPE') return `盘中估算：锚定今日报价，骑乘斜率暂用上一交易日收盘曲线（${curve.curve_date}），18:00 后自动切当日曲线。`
+  if (curve.curve_basis === 'SAME_DAY_CLOSE') return `曲线基准：当日收盘 ${curve.curve_date}`
+  return ''
+}
+function signed(value: string) {
+  return value.startsWith('-') ? value : `+${value}`
+}
+function rollReturn(value: string) {
+  return `${signed(percent(value, 2))}% / ${signed(percent(percent(value), 1))} bp`
+}
+const budgetAmount = computed(() => props.rolloverDraft && fixedDecimal(props.rolloverDraft.amount, 2).replace(/\B(?=(\d{3})+\.)/g, ','))
+const emptyBuyIndex = computed(() => form.buys.findIndex(row => !row.code && !row.units && !row.total))
+const canFillBuy = computed(() => emptyBuyIndex.value >= 0 || form.buys.length < 20)
+async function fillBuy(candidate: { code: string; buy_price: string }) {
+  if (busy.value || !canFillBuy.value) return
+  const price = Number(candidate.buy_price)
+  const budget = props.rolloverDraft?.amount
+  const units = budget && price > 0 ? Math.max(1, Math.floor(Number(budget) / price)).toString() : '10'
+  const index = emptyBuyIndex.value >= 0 ? emptyBuyIndex.value : form.buys.length
+  form.buys[index] = { code: candidate.code, units, total: '' }
+  await nextTick()
+  orderFields.value?.querySelectorAll<HTMLInputElement>('[data-test="trial-code"]')[index]?.focus()
+}
 const instruments = computed(() => new Map(source.value?.instruments.map(bond => [bond.code, bond])))
 const heldCodes = computed(() => new Set(source.value?.holdings.map(bond => bond.code)))
 const holdingWarning = computed(() => {
@@ -52,7 +109,26 @@ const busy=ref(false),error=ref('');let alive=true
 onBeforeUnmount(()=>{alive=false})
 watch(()=>api.state.sessionEpoch,()=>{source.value=null;result.value=null;form.buys=[emptyBuy()];form.sells=[];error.value='登录已变化，请重新载入。'},{flush:'sync'})
 watch(form,()=>{result.value=null},{deep:true,flush:'sync'})
-async function load(){if(busy.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=contextDecoder(record(await props.transport.request('/api/v1/bonds/trial/context/')).data);if(alive&&epoch===api.state.sessionEpoch){source.value=data;result.value=null}}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
+async function load(refreshClose = false) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  const epoch = api.state.sessionEpoch
+  try {
+    const data = contextDecoder(record(await props.transport.request('/api/v1/bonds/trial/context/')).data)
+    if (alive && epoch === api.state.sessionEpoch) {
+      if (!refreshClose || source.value?.context_hash !== data.context_hash) result.value = null
+      source.value = data
+    }
+  } catch (cause) {
+    if (alive && epoch === api.state.sessionEpoch) error.value = problem(cause)
+  } finally {
+    busy.value = false
+  }
+}
+useAutoRefresh(() => load(true), () => !props.active || busy.value
+  || contextCurve.value?.curve_basis !== 'PREVIOUS_CLOSE_SHAPE' || source.value?.as_of !== chinaToday()
+  || Number(chinaHour.format(new Date())) < 18)
 async function calculate(){if(!source.value?.as_of||busy.value||invalidCodes.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=resultDecoder(record(await props.transport.request('/api/v1/bonds/trial/',{method:'POST',body:{context_hash:source.value.context_hash,trial:structuredClone({...form,buys:form.buys.filter(b => b.code || b.units || b.total).map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
 const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'DECIMAL_RATE'}, {key:'duration',label:'修正久期',unit:'years'},{key:'dv01',label:'DV01',unit:'CNY_PER_1BP'}] as const
 watch(() => props.active, active => {
@@ -60,17 +136,54 @@ watch(() => props.active, active => {
 }, { immediate: true })
 </script>
 <template><section class="common-card bond-trial" aria-label="债券组合试算">
+ <div v-if="rolloverDraft" class="trial-budget">
+  <p><strong>续作预算</strong>：来自 {{ rolloverDraft.name }}（{{ rolloverDraft.maturityDate }} 到期），预计回款 {{ budgetAmount }} 元</p>
+  <button type="button" class="bond-trial-action" @click="emit('clearRollover')">清除预算</button>
+ </div>
  <div class="trial-context">
   <span v-if="source">报价日 {{ source.as_of ?? '尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark, 'DECIMAL_RATE', 2) }}</span>
-  <button data-test="load-trial" type="button" :disabled="busy" @click="load">{{ source ? '刷新试算资料' : '载入试算资料' }}</button>
+  <button data-test="load-trial" type="button" :disabled="busy" @click="load()">{{ source ? '刷新试算资料' : '载入试算资料' }}</button>
+  <p v-if="contextCurveHint" class="trial-curve-basis">{{ contextCurveHint }}</p>
  </div>
  <p v-if="error" role="alert">{{ error }}</p>
  <template v-if="source">
  <p v-if="holdingWarning" class="read-note">{{ holdingWarning }}</p>
+ <section v-if="recommendations" class="trial-recommendations" aria-label="滚动与骑乘候选推荐">
+  <h2>滚动与骑乘候选推荐</h2>
+  <AssetTabs v-model="recommendationTab" :items="recommendationTabs" aria-label="候选推荐类型" />
+  <p v-if="recommendationTab === 'riding' && recommendations.riding_status === 'READY' && recommendations.steepest_segments.length" class="read-note">
+    曲线最陡区间：{{ recommendations.steepest_segments.map(segment => `${curveNames[segment.curve_id] ?? segment.curve_id} ${segment.from_years}–${segment.to_years} 年`).join(' · ') }}
+  </p>
+  <p v-if="recommendationTab === 'riding' && recommendations.riding_status !== 'READY'" class="read-empty">{{ trialReason(recommendations.riding_reason) }}</p>
+  <p v-else-if="!(recommendationTab === 'rolling' ? recommendations.rolling : recommendations.riding).length" class="read-empty">
+    {{ recommendationTab === 'rolling' ? '当前暂无剩余期限 ≤1.5 年的短端滚动候选。' : '当前暂无曲线骑乘候选。' }}
+  </p>
+  <div v-else class="table-scroll" tabindex="0" aria-label="候选债券明细">
+    <table>
+      <thead><tr>
+        <th scope="col">债券</th><th scope="col">剩余期限 / 到期日</th><th scope="col" class="numeric">买入 YTM</th>
+        <template v-if="recommendationTab === 'riding'"><th scope="col" class="numeric">估算 1 年骑乘增厚</th><th scope="col" class="numeric">预计 1 年综合回报</th></template>
+        <th scope="col" class="numeric">修正久期</th><th v-if="recommendationTab === 'rolling'" scope="col">到期分布</th><th scope="col">操作</th>
+      </tr></thead>
+      <tbody>
+        <tr v-for="candidate in recommendationTab === 'rolling' ? recommendations.rolling : recommendations.riding" :key="candidate.code">
+          <th scope="row"><span class="holding-identity bond-identity"><strong>{{ candidate.name || candidate.code }}</strong><small v-if="candidate.name && candidate.name !== candidate.code">{{ candidate.code }}</small></span><small>{{ bondTypeName(candidate.bond_type) }}</small></th>
+          <td>{{ amount(candidate.remaining_years, 'years', 2) }}<br><time :datetime="candidate.maturity_date">{{ candidate.maturity_date }}</time></td>
+          <td class="numeric">{{ amount(candidate.buy_ytm, 'DECIMAL_RATE', 2) }}</td>
+          <template v-if="'estimated_roll_return' in candidate"><td class="numeric">{{ rollReturn(candidate.estimated_roll_return) }}</td><td class="numeric">{{ amount(candidate.estimated_1y_total_return, 'DECIMAL_RATE', 2) }}</td></template>
+          <td class="numeric">{{ amount(candidate.modified_duration, 'years', 2) }}</td>
+          <td v-if="'same_quarter_overlap' in candidate">{{ candidate.same_quarter_overlap ? '同季重叠' : '错峰' }}</td>
+          <td><button class="bond-trial-action" type="button" :disabled="busy || !canFillBuy" @click="fillBuy(candidate)">填入试算</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <p v-if="!canFillBuy" class="read-note">已填满 20 行拟买入债券，移除一行后可继续填入。</p>
+  </div>
+ </section>
  <fieldset :disabled="busy">
  <datalist :id="listId+'-buy'"><option v-for="bond in source.instruments" :key="bond.code" :value="bond.code"
    :label="bond.name + ' · 买入 ' + bond.buy + ' / 卖出 ' + bond.sell"></option></datalist>
- <div class="trial-order">
+ <div ref="orderFields" class="trial-order">
   <label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">骑乘调仓</option></select></label>
   <div v-for="(row,index) in form.buys" :key="index" class="read-controls buy-order">
    <label>买入债券代码 <input v-model.trim="row.code" :list="listId+'-buy'" data-test="trial-code" placeholder="输入或选择代码" autocomplete="off" spellcheck="false" :aria-invalid="!!buyIssue(row)"></label>
@@ -112,6 +225,7 @@ watch(() => props.active, active => {
  <tr v-if="result.mode==='RIDE'"><td>市场组合YTM</td><td>{{ amount(result.before.market_ytm,'DECIMAL_RATE',2) }}</td><td>{{ amount(result.after.market_ytm,'DECIMAL_RATE',2) }}</td></tr></tbody></table></div>
  <p>拟买入总支出 {{ amount(result.purchase_total,'CNY',2) }}；拟卖出实收 {{ amount(result.sale_total,'CNY',2) }}；保留现金 {{ amount(result.cash_after,'CNY',2) }}。</p></details>
  <template v-if="result.scenario"><h3>持有至 {{ result.scenario.end }} 的情景比较</h3>
+ <p v-if="scenarioCurveHint" class="read-note">{{ scenarioCurveHint }}</p>
  <p v-if="result.scenario.state!=='READY'">情景不可评估：{{ trialReason(result.scenario.reason) }}</p>
  <div v-else class="table-scroll"><table><thead><tr><th>路径</th><th>期末合计</th><th>同起始资金净收益率</th></tr></thead><tbody><tr><td>继续持有</td><td>{{ amount(result.scenario.hold_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.hold_net_return,'fraction',2) }}</td></tr><tr><td>卖旧买新</td><td>{{ amount(result.scenario.switched_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.switched_net_return,'fraction',2) }}</td></tr></tbody></table><p>调仓相对收益差 {{ amount(result.scenario.excess_profit,'CNY',2) }}。</p></div>
  </template>

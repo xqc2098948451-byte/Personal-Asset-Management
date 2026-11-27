@@ -1,8 +1,9 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from types import SimpleNamespace
 
 from tests.account_fixtures import post
-from tests.calculation.test_portfolio_trial import data,request
+from tests.calculation.test_portfolio_trial import data,instrument,request
 
 
 def test_trial_context_keeps_real_frozen_asset_context_immutable(monkeypatch):
@@ -20,17 +21,26 @@ def test_trial_context_keeps_real_frozen_asset_context_immutable(monkeypatch):
 def test_trial_post_is_owner_csrf_read_only_and_binds_context(strategy_owner,strategy_browser,monkeypatch):
     from pam.api import bond_trial
     from pam.core.transactions import read_generation
-    monkeypatch.setattr(bond_trial,'_materialize',lambda ctx:data())
+    sample = data()
+    sample['curve_date'] = sample['as_of'] - timedelta(days=1)
+    monkeypatch.setattr(bond_trial,'_materialize',lambda ctx:sample)
     monkeypatch.setattr(bond_trial.CurrentAssetReadContext,'load',lambda owner:SimpleNamespace(run_id='synthetic',manifest={}))
     from contextlib import contextmanager
     @contextmanager
     def admitted(*args,**kwargs):yield
     monkeypatch.setattr(bond_trial,'trial_admission',admitted)
     before=read_generation()
-    body=dict(context_hash=bond_trial.fingerprint(data(),'synthetic'),trial=request('EMPTY'))
+    body=dict(context_hash=bond_trial.fingerprint(sample,'synthetic'),trial=request('EMPTY'))
     result=post(strategy_browser,'/api/v1/bonds/trial/',body,'no-mutation')
     assert result.status_code==200,result.content
     assert result.json()['data']['purchase_total']=='100.5'
+    assert read_generation()==before
+    ride = post(strategy_browser, '/api/v1/bonds/trial/', dict(body, trial=request('RIDE', buys=[])), 'intraday')
+    assert ride.status_code == 200, ride.content
+    scenario = ride.json()['data']['scenario']
+    assert scenario['state'] == 'READY'
+    assert scenario['curve_basis'] == 'PREVIOUS_CLOSE_SHAPE'
+    assert scenario['curve_date'] == sample['curve_date'].isoformat()
     assert read_generation()==before
     body['trial']['buys'][0]['code']='UNKNOWN'
     rejected=post(strategy_browser,'/api/v1/bonds/trial/',body,'unknown-quote')
@@ -50,10 +60,10 @@ def test_materialization_reads_accepted_sides_and_persisted_terms(all_sources):
     assert len(result['instruments'])==1
     item=next(iter(result['instruments'].values()))
     assert item['buy']>0 and item['sell']>0 and item['terms'].code==item['code']
+    assert item['category'] == 'TREASURY'
 
 
 def test_materialization_uses_real_weighted_bundle_provenance(all_sources):
-    from decimal import Decimal
     from tests.integration.test_bond_metric_snapshot import publish
     from tests.market.test_yield_store import actual_bundle
     from pam.market.yield_store import build_bundle_payload
@@ -79,9 +89,32 @@ def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,stra
     monkeypatch.setattr(bond_trial.CurrentAssetReadContext,'load',unavailable)
     sample=data();sample.update(missing=[],holdings=[])
     sample['instruments']['T']['name']='合成债券'
+    sample['instruments']['SHORT'] = instrument(code='SHORT', maturity=sample['as_of'].replace(year=2027))
+    sample['curve_date'] = sample['as_of'] - timedelta(days=1)
+    sample['curves']['CYCC000'] = [(Decimal('.25'), Decimal('.02')), (Decimal(10), Decimal('.03'))]
     monkeypatch.setattr(bond_trial,'_materialize',lambda ctx:sample)
     result=strategy_browser.get('/api/v1/bonds/trial/context/')
     assert result.status_code==200,result.content
+    payload = result.json()['data']
+    assert payload == dict(
+        context_hash=bond_trial.fingerprint(sample, None), run_id=None, as_of=sample['as_of'].isoformat(),
+        benchmark='0.0218', missing_holdings=[], holdings=[],
+        instruments=[dict(code=code, name=sample['instruments'][code]['name'], buy='100.5', sell='99.5')
+                     for code in ('SHORT', 'T')],
+        basis='QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY', curve_date=sample['curve_date'].isoformat(),
+        curve_basis='PREVIOUS_CLOSE_SHAPE', recommendations=payload['recommendations'],
+    )
+    recommendations = payload['recommendations']
+    assert recommendations['curve_date'] == payload['curve_date']
+    assert recommendations['curve_basis'] == payload['curve_basis']
+    assert recommendations['riding_status'] == 'READY' and recommendations['riding_reason'] is None
+    assert [row['code'] for row in recommendations['rolling']] == ['SHORT']
+    assert recommendations['rolling'][0]['bond_type'] == 'TREASURY'
+    assert recommendations['rolling'][0]['buy_price'] == '100.5'
+    assert recommendations['rolling'][0]['maturity_date'] == '2027-01-01'
+    assert recommendations['rolling'][0]['same_quarter_overlap'] is False
+    assert [row['code'] for row in recommendations['riding']] == ['T']
+    assert recommendations['steepest_segments'][0]['curve_id'] == 'CYCC000'
 
 
 def test_trial_blocks_real_facts_forward_or_captured_contract_conflict():

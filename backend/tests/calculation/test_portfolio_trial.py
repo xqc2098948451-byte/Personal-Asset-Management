@@ -1,15 +1,15 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal as D
 import pytest
 
 from pam.calculation.bonds.market_metrics import ContractualBond
-from pam.calculation.bonds.portfolio_trial import portfolio_cost_return, trial_portfolio, interpolate_curve
+from pam.calculation.bonds.portfolio_trial import curve_freshness, portfolio_cost_return, trial_portfolio, interpolate_curve
 
 
 DAY=date(2026,1,1)
 def instrument(code='T',maturity=date(2028,1,1)):
     terms=ContractualBond(code,DAY,maturity,D('.02'),12,tuple(date(y,1,1) for y in range(2026,maturity.year+1)),D(100))
-    return dict(code=code,terms=terms,buy=D('100.5'),sell=D('99.5'),date=DAY,curve_id='CYCC000')
+    return dict(code=code,name=code,category='TREASURY',terms=terms,buy=D('100.5'),sell=D('99.5'),date=DAY,curve_id='CYCC000')
 
 
 def lot(face='100',cost='100.5',settlement='2026-01-01'):
@@ -56,6 +56,35 @@ def test_riding_compares_same_capital_and_includes_bid_ask_drag_without_extra_fe
     assert r['cash_after']==0
     assert r['scenario']['hold_terminal']>r['scenario']['switched_terminal']
     assert 'market_ytm' in r['after']
+    assert r['scenario']['curve_date']==DAY
+    assert r['scenario']['curve_basis']=='SAME_DAY_CLOSE'
+
+
+@pytest.mark.parametrize('days, state, basis, reason', [
+    (1, 'READY', 'PREVIOUS_CLOSE_SHAPE', None),
+    (7, 'READY', 'PREVIOUS_CLOSE_SHAPE', None),
+    (10, 'UNKNOWN', 'STALE', 'CURVE_QUOTE_DATE_MISMATCH'),
+    (-1, 'UNKNOWN', 'STALE', 'CURVE_QUOTE_DATE_MISMATCH'),
+    (None, 'UNKNOWN', 'UNAVAILABLE', 'APPLICABLE_CURVE_MISSING'),
+])
+def test_riding_curve_date_bands(days, state, basis, reason):
+    sample = data()
+    if days is None:
+        del sample['curve_date']
+    else:
+        sample['curve_date'] = DAY - timedelta(days=days)
+    scenario = trial_portfolio(sample, request('RIDE', buys=[]))['scenario']
+    assert (scenario['state'], scenario['curve_basis'], scenario['reason']) == (state, basis, reason)
+    assert scenario['curve_date'] == sample.get('curve_date')
+
+
+def test_riding_requires_applicable_points_and_freshness_requires_quote_date():
+    sample = data()
+    sample['curves'] = {}
+    scenario = trial_portfolio(sample, request('RIDE', buys=[]))['scenario']
+    assert scenario['reason'] == 'APPLICABLE_CURVE_MISSING'
+    assert scenario['curve_basis'] == 'SAME_DAY_CLOSE'
+    assert curve_freshness(DAY, None) == 'UNAVAILABLE'
 
 
 def test_matured_principal_only_once_and_cash_does_not_compound():
