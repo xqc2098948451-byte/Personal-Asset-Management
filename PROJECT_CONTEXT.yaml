@@ -192,8 +192,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 150,
-      "summary": "现金页定投扣款管理对接绑定、近 30 天流水与冲销接口，基金列统一显示正式名称；写入后刷新余额与流水，沿用现行鉴权与 CSRF。",
+      "revision": 151,
+      "summary": "现金页定投扣款以基金名展示绑定与流水；债券页改为简称在前且期限与风险上下排布；总览净资产字号收敛。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -569,10 +569,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "3c091f1f519181d942126815eca65964810c133cbc91e2ea871cbf7abdda31be",
-      "frontend": "5e8a13b19c6ba1c8af19467596c03c5f9cbc8828a254f7336273cdc5e853b51d",
+      "frontend": "4ed49b0126756450b5a0c966da8fd450a6b5a46b6076c2d0d9db4f33ea450b1f",
       "tooling": "e42b0a6eb634369affb1869bc636c6de48557267a373f1771e7779e82804372a",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "b825b7a0e040f7a97fe5962ba29c2c780fd4dc6e0d56bf6677699f0f0a065764"
+      "references": "d139ba416b844e0f15d10219dbffbf7f9eddd0191418fbc5b0d7df4ef4378912"
     }
   }
 }

@@ -21,9 +21,9 @@ function toggle(id: string) {
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
   <ul v-else class="holding-list" role="list" aria-label="债券持仓明细">
     <li v-for="row in rows" :key="row.holding_id" class="holding-row bond-holding-row">
-      <div class="holding-identity">
-        <strong>{{ row.asset_code ?? '代码未提供' }}</strong>
-        <small v-if="row.asset_code && names?.has(row.asset_code)">{{ names.get(row.asset_code) }}</small>
+      <div class="holding-identity bond-identity">
+        <strong>{{ (row.asset_code && names?.get(row.asset_code)) || row.asset_code || '代码未提供' }}</strong>
+        <small v-if="row.asset_code && names?.has(row.asset_code)">{{ row.asset_code }}</small>
       </div>
       <dl class="holding-metrics holding-market">
         <div><dt>市值（元）</dt><dd class="holding-market-value" :data-empty="row.market_value?.value == null || undefined">{{ money(row.market_value?.value) }}</dd></div>

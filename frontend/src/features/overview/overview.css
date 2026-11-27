@@ -23,7 +23,7 @@
 }
 .overview-net { min-width: 0; }
 .overview-net h2 { font-size: 14px; color: var(--muted); }
-.net-amount { margin: 6px 0 0; color: var(--pam-sage); font: 600 clamp(34px, 4.4vw, 58px)/1.05 var(--number); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.net-amount { margin: 6px 0 0; color: var(--pam-sage); font: 600 clamp(28px, 2.8vw, 38px)/1.2 var(--number); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .overview-balances .net-amount strong { display: inline; margin: 0; font: inherit; }
 .net-amount small { font: 14px/1.4 "Microsoft YaHei", sans-serif; color: var(--muted); letter-spacing: 0; }
 .balance-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0; }

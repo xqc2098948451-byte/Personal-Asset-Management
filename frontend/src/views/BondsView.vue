@@ -131,7 +131,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
     <section class="analysis-box"><div class="analysis-heading"><h2>风险贡献</h2><small>占组合 DV01</small></div>
       <dl v-if="data.presentation?.positions.length" class="risk-breakdown">
         <div v-for="row in data.presentation.positions" :key="row.holding_id">
-          <dt><span class="holding-identity"><strong>{{ row.code }}</strong><small v-if="bondNames.has(row.code)">{{ bondNames.get(row.code) }}</small></span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
+          <dt><span class="holding-identity bond-identity"><strong>{{ bondNames.get(row.code) ?? row.code }}</strong><small v-if="bondNames.has(row.code)">{{ row.code }}</small></span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
           <dd>
             <div class="risk-metrics">
               <span>久期贡献 {{ amount(row.duration_contribution.value, 'years', 2) }}</span>

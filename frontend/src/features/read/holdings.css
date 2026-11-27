@@ -22,6 +22,8 @@
 }
 
 .holding-identity > * { display: block; }
+.holding-identity.bond-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.holding-identity.bond-identity > * { display: inline; }
 .holding-identity strong { color: var(--pam-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .holding-identity small, .holding-row .holding-note { color: var(--pam-muted); font-size: 11px; }
 .holding-row .holding-note { grid-column: 1 / -1; margin: 0; }
