@@ -60,33 +60,33 @@ scp (Join-Path $StageLocal 'source.tar.gz') (Join-Path $StageLocal 'frontend-dis
 if ($LASTEXITCODE -ne 0) { throw 'SCP upload failed.' }
 
 $MigrateList = ($MigrateApps -join ' ')
-$RemoteScript = @"
+$RemoteTemplate = @'
 set -euo pipefail
-SHA="$Sha"
-STAGE="$RemoteStage"
-REL="/home/pamtest/pam-formal-releases/\${SHA}"
-PREV_REL="\$(readlink -f /home/pamtest/pam-formal-current || true)"
-PREV_SHA="\$(basename "\${PREV_REL:-none}")"
+SHA="__SHA__"
+STAGE="__STAGE__"
+REL="/home/pamtest/pam-formal-releases/${SHA}"
+PREV_REL="$(readlink -f /home/pamtest/pam-formal-current || true)"
+PREV_SHA="$(basename "${PREV_REL:-none}")"
 PY="/home/pamtest/pam-formal-runtime/venv/bin/python"
 BOOT_FILE="/home/pamtest/pam-formal-staging/config/bootstrap.private"
 
-echo "=== 1. Extracting $Version (\${SHA}) ==="
-rm -rf "\${REL}"
-mkdir -p "\${REL}" "\${REL}/_src" "\${REL}/_dist"
-tar -xzf "\${STAGE}/source.tar.gz" -C "\${REL}/_src"
-tar -xzf "\${STAGE}/frontend-dist.tar.gz" -C "\${REL}/_dist"
-mv "\${REL}/_src/backend" "\${REL}/backend"
-mv "\${REL}/_src/docs" "\${REL}/docs"
-mv "\${REL}/_src/ops" "\${REL}/ops"
-mv "\${REL}/_src/VERSION" "\${REL}/VERSION"
-mv "\${REL}/_dist/dist" "\${REL}/frontend"
-rm -rf "\${REL}/_src" "\${REL}/_dist"
-chmod 755 "\${REL}/frontend" "\${REL}/frontend/assets"
-chmod 644 "\${REL}/frontend/index.html" "\${REL}/frontend/assets/"*
+echo "=== 1. Extracting __VERSION__ (${SHA}) ==="
+rm -rf "${REL}"
+mkdir -p "${REL}" "${REL}/_src" "${REL}/_dist"
+tar -xzf "${STAGE}/source.tar.gz" -C "${REL}/_src"
+tar -xzf "${STAGE}/frontend-dist.tar.gz" -C "${REL}/_dist"
+mv "${REL}/_src/backend" "${REL}/backend"
+mv "${REL}/_src/docs" "${REL}/docs"
+mv "${REL}/_src/ops" "${REL}/ops"
+mv "${REL}/_src/VERSION" "${REL}/VERSION"
+mv "${REL}/_dist/dist" "${REL}/frontend"
+rm -rf "${REL}/_src" "${REL}/_dist"
+chmod 755 "${REL}/frontend" "${REL}/frontend/assets"
+chmod 644 "${REL}/frontend/index.html" "${REL}/frontend/assets/"*
 
-MIGRATE_APPS="$MigrateList"
-if [[ -n "\${MIGRATE_APPS}" ]]; then
-  echo "=== 2. Running Django migrations: \${MIGRATE_APPS} ==="
+MIGRATE_APPS="__MIGRATE_APPS__"
+if [[ -n "${MIGRATE_APPS}" ]]; then
+  echo "=== 2. Running Django migrations: ${MIGRATE_APPS} ==="
   set -a
   source /home/pamtest/pam-formal/config/web.env
   set +a
@@ -94,46 +94,52 @@ if [[ -n "\${MIGRATE_APPS}" ]]; then
   export DJANGO_SETTINGS_MODULE=pam.config.formal
   export PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations
   export LD_LIBRARY_PATH=/home/pamtest/pam-formal-runtime/postgresql/lib/x86_64-linux-gnu
-  if grep -q '=' "\${BOOT_FILE}"; then
-    BOOT_PASS="\$(grep -E 'PASSWORD|PASS' "\${BOOT_FILE}" | head -n 1 | cut -d= -f2- | tr -d '\r\n"'\''')"
+  if grep -q '=' "${BOOT_FILE}"; then
+    BOOT_PASS="$(grep -E 'PASSWORD|PASS' "${BOOT_FILE}" | head -n 1 | cut -d= -f2- | tr -d '\r\n"'\''')"
   else
-    BOOT_PASS="\$(tr -d '\r\n' < "\${BOOT_FILE}")"
+    BOOT_PASS="$(tr -d '\r\n' < "${BOOT_FILE}")"
   fi
-  cd "\${REL}/backend"
-  for app in \${MIGRATE_APPS}; do
-    PAM_FORMAL_PG_USER="pam_formal_bootstrap" PAM_FORMAL_PG_PASSWORD="\${BOOT_PASS}" "\${PY}" -B manage.py migrate "\${app}" --noinput
+  cd "${REL}/backend"
+  for app in ${MIGRATE_APPS}; do
+    PAM_FORMAL_PG_USER="pam_formal_bootstrap" PAM_FORMAL_PG_PASSWORD="${BOOT_PASS}" "${PY}" -B manage.py migrate "${app}" --noinput
   done
   unset BOOT_PASS
 fi
 
 echo "=== 3. Switching current symlink and restarting services ==="
-ln -sfn "\${REL}" /home/pamtest/pam-formal-current
+ln -sfn "${REL}" /home/pamtest/pam-formal-current
 systemctl --user restart pam-formal-web.service pam-formal-scheduler.service
 sleep 3
 
 echo "=== 4. Pruning old releases (keeping current and previous) ==="
 for d in /home/pamtest/pam-formal-releases/*; do
-  base="\$(basename "\$d")"
-  if [[ "\$base" != "\${SHA}" && "\$base" != "\${PREV_SHA}" ]]; then
-    echo "Pruning old release: \$base"
-    rm -rf "\$d"
+  base="$(basename "$d")"
+  if [[ "$base" != "${SHA}" && "$base" != "${PREV_SHA}" ]]; then
+    echo "Pruning old release: $base"
+    rm -rf "$d"
   fi
 done
-rm -rf "\${STAGE}"
+rm -rf "${STAGE}"
 
 echo "=== 5. Post-deploy health verification ==="
-echo "CURRENT=\$(readlink -f /home/pamtest/pam-formal-current)"
-echo "VERSION=\$(cat /home/pamtest/pam-formal-current/VERSION)"
+echo "CURRENT=$(readlink -f /home/pamtest/pam-formal-current)"
+echo "VERSION=$(cat /home/pamtest/pam-formal-current/VERSION)"
 systemctl --user is-active pam-formal-db.service pam-formal-https.service pam-formal-scheduler.service pam-formal-web.service
 curl -kfsS https://110.42.240.113/alive/
 echo ""
-curl -kfsS https://110.42.240.113/ | grep -oE 'assets/index-[^" ]+' | head -n 5
+curl -kfsS https://110.42.240.113/ | grep -oE 'assets/(index|frontend)-[^" ]+' | head -n 5
 systemctl --user start pam-formal-observer.service
 cat /home/pamtest/pam-formal/operations/runtime.json
 echo ""
 df -h /
 ls -la /home/pamtest/pam-formal-releases/
-"@
+'@
+
+$RemoteScript = $RemoteTemplate.
+    Replace('__SHA__', $Sha).
+    Replace('__VERSION__', $Version).
+    Replace('__STAGE__', $RemoteStage).
+    Replace('__MIGRATE_APPS__', $MigrateList)
 
 $RemoteScript | ssh tencent-pam "tr -d '\r' | bash -s"
 if ($LASTEXITCODE -ne 0) { throw "Remote deploy failed with exit code $LASTEXITCODE" }

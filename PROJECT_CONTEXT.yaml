@@ -253,8 +253,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 140,
-      "summary": "0022与日备沿用；工作区新增正式发布脚本，现场待核。",
+      "revision": 141,
+      "summary": "0022与日备沿用；一键正式发布脚本已实测发布 v1.5.1 并验活。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -569,7 +569,7 @@
     "fingerprints_lf_sha256": {
       "backend": "1ef56a95fe403ea2c8551c47b7ab6b3a7d3215e439bb34e9bb0c9d94007bd450",
       "frontend": "cb52fd5bc3978b36c914db98edb4e0eef8969e4b365d691e4458b5da482df271",
-      "tooling": "610714459a90a2f67af27c235b9cfe594153e65c3dd64829e2c9a69589bbfa96",
+      "tooling": "fcaac3bb4bdd67c087d551e8ee614d9cb16943a687aa65b2118cf043228c65f8",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
       "references": "08d041ed23d9fb66698930e74d600378f1645d07e8b72784e4566f1607290fbc"
     }
