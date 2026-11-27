@@ -61,7 +61,7 @@ it('binds purchase gaps to the exact holding and current run, independently of c
   expect(onlyConfig.get('.holding-list').text()).not.toContain('申购状态缺少依据')
 })
 
-it('distinguishes expired previews and failed reads from a current empty schedule, and retries', async () => {
+it('allows retry after a failed read and keeps an expired empty schedule free of alerts', async () => {
   const options: Record<string, unknown> = { [checkPath]: new ApiError(503, 'UNAVAILABLE') }
   const fallback = fixtureTransport()
   const transport = { async request<T>(path: string) {
@@ -79,9 +79,7 @@ it('distinguishes expired previews and failed reads from a current empty schedul
   options[checkPath] = { ...empty, display_snapshot: { schema_version: 1, scope: 'ACCOUNT', state: 'STALE', generated_at: '2026-11-01T00:00:00Z',
     valid_until: '2026-11-01T00:01:00Z', version: 'synthetic', reason: null } }
   await schedule.get('button').trigger('click'); await flushPromises()
-  expect(schedule.text()).toContain('过期'); expect(schedule.text()).not.toContain('暂无预计定投')
-  options[checkPath] = empty
-  await schedule.get('button').trigger('click'); await flushPromises()
+  expect(schedule.find('[role="alert"]').exists()).toBe(false)
   expect(schedule.text()).toContain('暂无预计定投')
 })
 

@@ -11,7 +11,7 @@ const checks = { schema_version: 'system-read-v1', data: { rule_status: 'USER_RU
       market_value: unknown('1180'), unrealized_pl: unknown('-20'), unrealized_return: unknown('-0.01666667') },
     prediction: { reasons: ['FEE_UNCONFIRMED'], applications: [] } }] } }
 
-test('asset pages hide standalone checks and retain their own schedules without writing', async ({ page }) => {
+test('asset pages hide standalone checks and retain their own schedules without writing', async ({ page }, info) => {
   const mutations: string[] = [], errors: string[] = []
   page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') mutations.push(request.method()) })
   page.on('pageerror', error => errors.push(error.message))
@@ -22,6 +22,18 @@ test('asset pages hide standalone checks and retain their own schedules without 
   await page.getByRole('tab', { name: '定投计划' }).click()
   const forecast = page.getByRole('region', { name: '预计定投安排' }).getByRole('row').filter({ hasText: '017641' })
   for (const fact of ['2026-11-02', '2026-11-04', '100.00 元', '申购费用未知']) await expect(forecast).toContainText(fact)
+  await page.setViewportSize({ width: 1440, height: 950 })
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') await page.getByRole('button', { name: '深色模式' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    for (const fact of ['100.00 元', '2026-11-02', '2026-11-04']) {
+      const cell = forecast.getByRole('cell', { name: fact, exact: true })
+      await expect(cell).toHaveCSS('font-variant-numeric', 'tabular-nums')
+      expect(await cell.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Bahnschrift')
+    }
+    await forecast.screenshot({ path: info.outputPath(`fund-checks-${theme}.png`) })
+  }
+  await page.getByRole('button', { name: '深色模式' }).click()
   await assertViewport(page, 390)
   await page.goto('/gold')
   await expect(page.getByRole('region', { name: '持仓校对记录' })).toHaveCount(0)

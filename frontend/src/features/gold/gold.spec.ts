@@ -41,7 +41,8 @@ describe('WU034 current gold fund facts', () => {
     gold.data.dca_plans = [{ holding_id: gold.data.funds[0]!.holding_id, plan_id: 'synthetic-plan', revision_id: 'synthetic-revision', amount: '55.25', unit: 'CNY', frequency_kind: 'MONTHLY', active: true, effective_date: '2026-09-01', as_of_date: '2026-10-12', confirmation: gold.data.last_confirmation[0], valuation_binding: 'IN_CURRENT_RUN' }] as never
     const w = mount(GoldView, options(fixtureTransport({ '/api/v1/gold/': gold }))); await flushPromises()
     const plan = w.get('[aria-label="当前定投计划"] tbody tr')
-    expect(plan.findAll('td').map(td => td.text())).toEqual(['每月','55.25 元','启用'])
+    expect(plan.findAll('td').slice(0, 3).map(td => td.text())).toEqual(['每月','55.25 元','启用'])
+    expect(plan.get('.dca-actions-column').findAll('button').map(button => button.text())).toEqual(['修改', '删除'])
     expect(plan.get('details').text()).toContain('生效日期 2026-09-01')
     expect(w.text()).toContain('实际成交以确认记录为准')
     expect(w.find('details.dca-filters').exists()).toBe(false)

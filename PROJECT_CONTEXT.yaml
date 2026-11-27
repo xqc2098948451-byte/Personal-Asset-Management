@@ -187,8 +187,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 145,
-      "summary": "v1.2.1 修复采集任务列表在当日无槽位时优先展示下次计划轮次（next_slot）而非历史轮次。延续 v1.2.0 监控美股基金周末 18:00 费率槽、持仓与基金池净值日期、双主题与分级预警、慢请求脱敏日志及安全审计。",
+      "revision": 146,
+      "summary": "本地优化股票及共享基金界面。过期快照在页面可见时限频刷新，保留读取失败与估值批次异常。调整缺失值、持仓与定投操作、基金池说明和校对数字排版。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -235,6 +235,7 @@
           "frontend/src/features/equity/dividend-live.spec.ts",
           "frontend/src/features/equity/presentation.spec.ts",
           "frontend/src/features/read/dca-filters.spec.ts",
+          "frontend/src/features/read/fund-evidence.spec.ts",
           "frontend/src/features/market-references/market-references.spec.ts",
           "frontend/src/features/finance/investment-settlement.spec.ts",
           "frontend/src/features/bonds/weighted-benchmark.spec.ts",
@@ -561,10 +562,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "2025e7a7e52b695ed8475ecd547b58f23911470965dcab3da7d880b874fa7867",
-      "frontend": "7129e74260f7cddca1ed37631f714f501051ed252f5cac671fd21e4b305b1ad1",
+      "frontend": "7ffde4dc5bc6a02083d132ece6d0b3dddd4ae34f8c9784d7dbcdc44be9c00e1e",
       "tooling": "e42b0a6eb634369affb1869bc636c6de48557267a373f1771e7779e82804372a",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "9064fd79728419f4ae3c15adf3a12c91cdcee80b84ab3b8fbc935e50384d2cc5"
+      "references": "0b551eaf22cf24ebeb2e2df39ed75a83925a71d44650f58d89b4ba0539826d14"
     }
   }
 }

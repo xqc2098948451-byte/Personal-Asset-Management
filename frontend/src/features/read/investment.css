@@ -45,6 +45,7 @@
 .investment-page .allocation-bands dt, .investment-page .allocation-bands small { color: var(--pam-muted); font-size: 12px; }
 .investment-page .allocation-bands dd { margin: 0; }
 .investment-page .allocation-bands strong { margin: 3px 0 10px; font: 600 25px/1.1 var(--investment-number); }
+.investment-page .allocation-bands strong[data-empty="true"] { color: var(--pam-muted); font: 500 14px/1.1 var(--pam-font); }
 .investment-page .allocation-track { background: var(--pam-inset); margin: 0 0 6px; }
 .investment-page .allocation-track i { background: var(--pam-accent-border); }
 .investment-page .metrics-four, .investment-page .metric-grid.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px; }
@@ -88,15 +89,12 @@
 .risk-breakdown progress { display: block; width: 100%; height: 4px; margin-top: 6px; accent-color: var(--pam-accent); }
 .investment-page .bond-holding-filter { flex: 1 1 490px; }
 .investment-page .bond-holding-count { color: var(--pam-muted); margin-right: auto; }
-.investment-page .dca-filters { margin: 0 0 9px; font-size: 12px; }
-.investment-page .entry-toolbar .dca-filters { margin: 0 auto 0 0; }
-.investment-page .entry-toolbar .dca-title { margin-right: auto; }
 .investment-page .table-scroll .dca-table { min-width: 540px; }
 .investment-page .gold-fund-pool .gold-filters, .investment-page .unified-fund-pool .fund-pool-filters {
   align-items: end; gap: 10px 14px; margin: 12px 0;
 }
 .investment-page .unified-fund-pool .index-choices { margin: 0 0 9px; }
-.investment-page .gold-fund-pool .gold-benchmark, .investment-page .unified-fund-pool .fund-pool-benchmark {
+.investment-page .gold-fund-pool .gold-benchmark {
   background: none; color: var(--pam-muted); margin: 7px 0 12px; padding: 0; font-size: 12px;
 }
 .investment-page .unified-fund-pool .fund-pool-filters label { gap: 4px; font-size: 12px; }

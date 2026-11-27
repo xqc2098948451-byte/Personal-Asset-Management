@@ -15,7 +15,7 @@ import { decodeReturns, type Index } from '../fund-returns/contracts'
 import { sortPoolByDeviation, percent, reasonText, type PoolOrder } from '../fund-returns/sort'
 import { fundName } from './fund-names'
 import { purchaseLimit } from './purchase-limit'
-import { periodLabel, type ReturnKind } from './pool-presentation'
+import { feeDeviationNote, periodLabel, type ReturnKind } from './pool-presentation'
 
 const props = defineProps<{ bucket: 'sp500' | 'nasdaq100'; kind: ReturnKind;
   context?: Parameters<typeof sameRun>[0]; transport?: ReadTransport }>()
@@ -81,7 +81,10 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
 
 <template>
   <div>
-    <p class="fund-pool-benchmark">收益偏差基准：{{ bucket === 'sp500' ? '标普500 · VOO' : '纳斯达克100 · QQQM' }}。采用分红再投资的 NAV 总回报，按同期汇率折算人民币。</p>
+    <div class="fund-pool-benchmark">
+      <p>收益偏差基准：{{ bucket === 'sp500' ? '标普500 · VOO' : '纳斯达克100 · QQQM' }}。采用分红再投资的 NAV 总回报，按同期汇率折算人民币。</p>
+      <p>{{ feeDeviationNote }}</p>
+    </div>
     <div class="fund-pool-filters" role="group" aria-label="基金池筛选">
       <label><select :value="kind" aria-label="基金池偏差数据" @change="changeKind"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
       <PurchaseFilters v-model:status="purchaseStatus" />

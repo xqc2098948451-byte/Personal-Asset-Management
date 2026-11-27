@@ -30,7 +30,7 @@
 .holding-metrics dd {
   margin: 2px 0 0;
   color: var(--pam-ink);
-  font-family: var(--investment-number, var(--pam-font));
+  font-family: var(--pam-numeric-font);
   font-variant-numeric: tabular-nums;
 }
 .holding-metrics small, .holding-pending small {
@@ -41,6 +41,8 @@
 }
 .holding-market { text-align: end; }
 .holding-market dd { font-size: clamp(16px, 2.6cqi, 20px); font-weight: 600; }
+.holding-market .holding-market-value { font-size: 15px; font-weight: 650; }
+.holding-market .holding-market-value[data-empty="true"] { color: var(--pam-muted); font-size: 13px; font-weight: 500; }
 .holding-nav { margin-top: 4px; }
 .holding-nav dd { font-size: 12px; font-weight: 400; }
 .holding-nav-range { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
@@ -84,9 +86,14 @@
 .holding-footer .holding-details-toggle { padding-inline: 0; border-color: transparent; }
 .holding-row .holding-pending { margin: 0; font-size: 12px; }
 .holding-row .holding-pending summary { min-height: 32px; padding: 7px 0; }
+.fund-holding-row > .holding-footer { grid-column: 1; }
+.fund-holding-row > .holding-actions { grid-column: 2; align-self: center; }
 
 @container (min-width: 640px) {
   .holding-row { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 3.1fr); }
+  .fund-holding-row { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 3.1fr) auto; }
+  .fund-holding-row > .holding-actions { grid-area: 1 / 4; }
+  .fund-holding-row > .holding-footer { grid-column: 1 / -1; }
   .holding-market { text-align: start; }
   .holding-facts {
     grid-column: auto;

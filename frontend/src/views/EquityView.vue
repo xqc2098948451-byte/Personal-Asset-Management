@@ -64,7 +64,7 @@ useAutoRefresh(refresh, () => page.busy.value)
     <div v-for="item in allocationBands" :key="item.value" :data-deviation="item.direction">
       <dt>{{ item.name }}</dt><dd :title="item.description">
       <div class="band-reading">
-        <strong>{{ amount(item.weight, 'fraction', 2) }}</strong>
+        <strong :data-empty="item.weight == null || undefined">{{ amount(item.weight, 'fraction', 2) }}</strong>
         <span class="band-status">{{ item.status }}</span>
       </div>
       <div class="allocation-track" aria-hidden="true">

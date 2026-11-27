@@ -7,7 +7,7 @@ for (const [route, code, name] of [
   ['equity', '017641', '摩根标普500指数(QDII)人民币A'],
   ['gold', '000307', '易方达黄金ETF联接A'],
 ] as const) {
-  test(`${route} holding names and two-decimal floating return`, async ({ page }) => {
+  test(`${route} holding names and two-decimal floating return`, async ({ page }, info) => {
     const data = clone(route === 'equity' ? wire.assets.equity : wire.assets.gold)
     const rows = 'holdings' in data.data ? data.data.holdings : data.data.funds
     const row = rows[0]!
@@ -25,6 +25,16 @@ for (const [route, code, name] of [
     const summary = page.locator('.metric-value').filter({ has: page.getByText('浮动收益率', { exact: true }) })
     await expect(summary.locator('[data-metric-value]')).toHaveText('4.06')
     await expect(summary.locator('[data-metric-value]')).toHaveCSS('color', 'rgb(0, 105, 103)')
+    const market = holdings.locator('.holding-market-value').first()
+    for (const theme of ['light', 'dark']) {
+      if (theme === 'dark') await page.getByRole('button', { name: '深色模式' }).click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await expect(market).toHaveCSS('font-size', route === 'equity' ? '15px' : '13px')
+      await expect(market).toHaveCSS('font-weight', route === 'equity' ? '650' : '500')
+      await expect(market).toHaveCSS('font-variant-numeric', 'tabular-nums')
+      await holdings.screenshot({ path: info.outputPath(`${route}-holdings-${theme}.png`) })
+    }
+    await page.getByRole('button', { name: '深色模式' }).click()
     for (const width of [1440, 390]) {
       await assertViewport(page, width)
       await identity.scrollIntoViewIfNeeded()

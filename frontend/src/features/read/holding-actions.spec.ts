@@ -75,7 +75,7 @@ describe('contextual asset actions', () => {
         expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({
           kind: 'dca-edit', holdingId: wire.assets.equity.data.dca_plans[0]!.holding_id,
         })
-        await button(row, '删除计划').trigger('click')
+        await row.get('td.dca-actions-column button[aria-label="删除计划"]').trigger('click')
         expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({
           kind: 'dca-remove', planId: wire.assets.equity.data.dca_plans[0]!.plan_id,
         })

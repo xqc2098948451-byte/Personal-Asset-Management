@@ -32,15 +32,15 @@ function fee(row: Dca): string {
   return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
 }
 </script>
-<template><div class="entry-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><div v-if="rows.length" class="dca-filters">
+<template><div class="entry-toolbar dca-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><div v-if="rows.length" class="dca-filters">
   <div class="read-actions filter-choices" role="group" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
   <div class="read-actions filter-choices" role="group" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
   </div><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
-    <table class="dca-table"><thead><tr><th scope="col">基金</th><th scope="col" class="dca-frequency-column">频率</th><th scope="col" class="numeric dca-amount-column">每期金额</th><th scope="col">状态</th></tr></thead>
+    <table class="dca-table"><thead><tr><th scope="col">基金</th><th scope="col" class="dca-frequency-column">频率</th><th scope="col" class="numeric dca-amount-column">每期金额</th><th scope="col">状态</th><th v-if="editable" scope="col" class="dca-actions-column">操作</th></tr></thead>
       <tbody><tr v-for="row in filteredRows" :key="row.plan_id">
-        <th scope="row"><div class="plan-fund"><details class="plan-details">
+        <th scope="row"><details class="plan-details">
           <summary>{{ fundTitle(row) }}</summary>
           <small>基金代码 {{ code(row) ?? '未提供' }}</small>
           <small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" />
@@ -48,15 +48,15 @@ function fee(row: Dca): string {
           <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
             费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
             · {{ row.purchase_terms.official_summary.publication_date }}</small>
-          <div v-if="editable" class="table-row-actions">
-            <button type="button" @click="$emit('remove', row.plan_id)">删除计划</button>
-          </div>
         </details>
-          <div v-if="editable" class="table-row-actions"><button type="button" class="plan-edit" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button></div>
-        </div><small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
+        <small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
         <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
         <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>
         <td><span class="plan-status" :class="{active:row.active}">{{ row.active ? '启用' : '停用' }}</span></td>
+        <td v-if="editable" class="dca-actions-column"><div class="dca-row-actions">
+          <button type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
+          <button type="button" class="dca-remove" aria-label="删除计划" @click="$emit('remove', row.plan_id)">删除</button>
+        </div></td>
       </tr></tbody>
     </table>
   </div>
@@ -66,10 +66,15 @@ function fee(row: Dca): string {
 .dca-scroll.table-scroll table.dca-table { min-width: 440px; }
 .dca-table .dca-frequency-column, .dca-table .dca-amount-column { min-width: 0; }
 .dca-table small { display:block; color:var(--pam-muted); font-size:11px; font-weight:400; line-height:1.6; }
-.plan-fund { display:flex; flex-wrap:wrap; align-items:flex-start; gap:2px 8px; }
+.dca-toolbar .dca-filters, .dca-toolbar .dca-title { margin: 0 auto 0 0; }
+.dca-filters { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
+.dca-toolbar .dca-filters .filter-choices { gap: 4px; margin: 0; }
+.dca-toolbar :slotted(.add-entry) { flex: none; white-space: nowrap; }
+.dca-table .dca-actions-column { text-align: right; vertical-align: middle; white-space: nowrap; }
+.dca-row-actions { display: flex; justify-content: flex-end; gap: 4px; }
+.dca-table .dca-row-actions button { min-height: 32px; padding: 3px 8px; background: transparent; color: var(--pam-link); font-size: 12px; }
+.dca-table .dca-row-actions .dca-remove { color: var(--pam-danger); }
 .plan-details summary { cursor:pointer; }
-.plan-details button { margin-top: 4px; }
-.plan-edit { white-space:nowrap; }
 .plan-status { display:inline-flex; align-items:center; gap:6px; color:var(--pam-muted); font-size:12px; white-space:nowrap; }
 .plan-status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
 .plan-status.active { color:var(--pam-success); }

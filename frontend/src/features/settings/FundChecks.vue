@@ -41,9 +41,9 @@ function measurement(value: string | null, unit: string, difference = false) {
         <thead><tr><th>基金</th><th class="numeric">计划金额</th><th>预计申请日</th><th>预计确认日</th><th>申购费用依据</th></tr></thead>
         <tbody><tr v-for="plan in upcoming" :key="plan.plan_id">
           <th scope="row">{{ fund(plan.fund_code) }}</th><td class="numeric">{{ amount(plan.amount, 'CNY', 2) }}</td>
-          <td>{{ plan.confirmation?.application_date ?? '无法推算' }}
+          <td class="check-date">{{ plan.confirmation?.application_date ?? '无法推算' }}
             <small v-if="plan.confirmation?.reason === 'CALENDAR_UNKNOWN' || plan.confirmation?.reason === 'APPLICATION_DAY_CLOSED'">开放日待核实</small></td>
-          <td>{{ plan.confirmation?.expected_confirmation_date ?? '无法推算' }}
+          <td class="check-date">{{ plan.confirmation?.expected_confirmation_date ?? '无法推算' }}
             <small v-if="plan.confirmation?.reason">{{ reasons[plan.confirmation.reason] ?? '日历或确认规则依据不完整' }}</small></td>
           <td>{{ plan.fee_status === 'FEE_CONFIRMED' ? '申购费用已确认' : '申购费用未知' }}</td>
         </tr></tbody>
@@ -76,5 +76,6 @@ function measurement(value: string | null, unit: string, difference = false) {
 .fund-checks h2 { margin-top: 0; }
 .check-record { border-top: 1px solid var(--pam-border); padding: 10px 0; }
 .check-record > summary { cursor: pointer; }
-.fund-checks small { display: block; white-space: normal; }
+.fund-checks td:is(.numeric, .check-date) { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
+.fund-checks small { display: block; white-space: normal; font-family: var(--pam-font); }
 </style>

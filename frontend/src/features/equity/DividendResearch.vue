@@ -12,7 +12,7 @@ import { fixedDecimal } from '../read/format'
 import { sortPoolByFee, type FeeOrder } from './fee-sort'
 import { decodeDividendResearch } from './dividend-research'
 import { decodeDividendReturns, type DividendBenchmarkMode } from './dividend-returns'
-import { periodLabel, type ReturnKind } from './pool-presentation'
+import { feeDeviationNote, periodLabel, type ReturnKind } from './pool-presentation'
 import { matchesPurchase } from './pool'
 
 const props = withDefaults(defineProps<{ transport?: ReadTransport; kind?: ReturnKind; active?: boolean }>(), { active: true })
@@ -110,7 +110,10 @@ function feeLabel(reason: string | null) {
 </script>
 <template>
   <div>
-    <p class="fund-pool-benchmark">{{ tracksIndex ? '跟踪偏差以所选指数的人民币全收益为基准。' : '相对收益以中证红利全收益（H00922）为共同基准。' }}</p>
+    <div class="fund-pool-benchmark">
+      <p>{{ tracksIndex ? '跟踪偏差以所选指数的人民币全收益为基准。' : '相对收益以中证红利全收益（H00922）为共同基准。' }}</p>
+      <p>{{ feeDeviationNote }}</p>
+    </div>
     <div class="fund-pool-filters" role="group" aria-label="基金池筛选">
       <label><select v-model="returnKind" aria-label="基金池偏差数据"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
       <label><select v-model="selectedIndex" aria-label="红利跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="index in indexes" :key="index.index_code" :value="index.index_code">{{ index.index_code }} {{ index.index_name }}</option></select></label>

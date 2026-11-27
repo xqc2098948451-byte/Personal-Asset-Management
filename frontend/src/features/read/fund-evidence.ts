@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import type { Ref } from 'vue'
 import { useResource } from './resource'
 import type { ReadTransport } from './resource'
@@ -12,10 +12,26 @@ import { readSystem } from '../settings/contracts'
 import { fundChecksData } from '../settings/fund-checks'
 
 const checksPath = '/api/v1/system/fund-checks/', riskPath = '/api/v1/risk/'
+const staleRefreshInterval = 5_000
+
 export function useFundEvidence(client: ReadTransport, assessment: Ref<Envelope<unknown> | null>) {
   const now = ref(Date.now())
-  const timer = setInterval(() => { now.value = Date.now() }, 1000)
-  onBeforeUnmount(() => clearInterval(timer))
+  const visible = ref(false)
+  const updateClock = () => { now.value = Date.now() }
+  const updateVisibility = () => {
+    updateClock()
+    visible.value = document.visibilityState === 'visible'
+  }
+  let timer: ReturnType<typeof setInterval>
+  onMounted(() => {
+    updateVisibility()
+    document.addEventListener('visibilitychange', updateVisibility)
+    timer = setInterval(updateClock, 1000)
+  })
+  onBeforeUnmount(() => {
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange', updateVisibility)
+  })
   async function read<T>(path: string, decode: (raw: unknown) => T) {
     const raw = await client.request(path)
     now.value = Date.now()
@@ -26,22 +42,28 @@ export function useFundEvidence(client: ReadTransport, assessment: Ref<Envelope<
     return result.snapshot ? snapshotCurrent(result.snapshot, now.value) : result.legacyUntil > now.value
   }
   const checks = useResource(() => read(checksPath, raw => readSystem(raw, fundChecksData)),
-    { key: 'funds:checks', transport: client, freshForMs: 0 })
+    { key: 'funds:checks', transport: client, freshForMs: 0 }, { retainErrorWhileRefreshing: true })
   const risk = useResource(() => read(riskPath, raw => readEnvelope(raw, 'risk-goal-read-v1', currentData)),
-    { key: 'funds:purchase-risk', transport: client, freshForMs: 0 })
-  const checksError = computed(() => checks.error.value ||
-    (checks.value.value && !current(checks.value.value) ? '校对与定投安排的展示资料已过期，请重新读取。' : ''))
+    { key: 'funds:purchase-risk', transport: client, freshForMs: 0 }, { retainErrorWhileRefreshing: true })
+  for (const resource of [checks, risk]) {
+    let nextRefreshAt = 0
+    watchEffect(() => {
+      const result = resource.value.value
+      if (!visible.value || resource.busy.value || !result || current(result) || now.value < nextRefreshAt) return
+      nextRefreshAt = now.value + staleRefreshInterval
+      void resource.refresh()
+    })
+  }
   const riskError = computed(() => {
     if (risk.error.value) return '基金申购依据读取失败。' + risk.error.value
     if (!risk.value.value || !assessment.value) return ''
-    if (!current(risk.value.value)) return '基金申购依据的展示资料已过期，请重新读取。'
     try { sameRun(assessment.value, risk.value.value.data) }
     catch { return '申购依据与当前资产估值批次不一致，请重新读取。' }
     return ''
   })
   const purchaseGaps = computed(() => {
     const scopes = new Set<string>()
-    if (!assessment.value || !risk.value.value || riskError.value) return scopes
+    if (!assessment.value || !risk.value.value || !current(risk.value.value) || riskError.value) return scopes
     const data = risk.value.value.data.data
     function add(rule: { module: string; rule_id: string; scope: string }) {
       if (rule.module === 'EXECUTION' && rule.rule_id === 'purchase_execution' && /^holding_[0-9a-f]{32}$/.test(rule.scope)) scopes.add(rule.scope)
@@ -57,7 +79,7 @@ export function useFundEvidence(client: ReadTransport, assessment: Ref<Envelope<
     }
     return scopes
   })
-  const checkView = computed(() => ({ data: checks.value.value?.data, busy: checks.busy.value, error: checksError.value, receivedAt: checks.receivedAt.value }))
+  const checkView = computed(() => ({ data: checks.value.value?.data, busy: checks.busy.value, error: checks.error.value, receivedAt: checks.receivedAt.value }))
   return { checkView, riskError, purchaseGaps, riskBusy: risk.busy, refreshChecks: checks.refresh,
     refresh: () => Promise.all([checks.refresh(), risk.refresh()]) }
 }
