@@ -39,6 +39,7 @@ class NAVDemand:
 
 def managed_nav_demand(*, owner_ids, at):
     """Return approved exact-share demand for a bounded batch of eligible books."""
+    from pam.accounts.models import DCADeductionRecord
     from pam.market.nav_collection_scope import collection_nav_codes
 
     if (type(owner_ids) is not tuple or len(owner_ids) > MAX_ACCOUNTS
@@ -48,6 +49,8 @@ def managed_nav_demand(*, owner_ids, at):
     with read_transaction():
         eligible = tuple(investors().filter(pk__in=owner_ids).values_list('pk', flat=True))
         required = collection_nav_codes(owner_ids=eligible, at=at)
+        required.update(DCADeductionRecord.objects.filter(plan__owner_id__in=eligible, created_at__lte=at)
+            .filter(status__in=('PENDING_NAV', 'CONFIRMED')).values_list('plan__fund__fund_code', flat=True))
     return NAVDemand(frozenset(required & allowed), len(required - allowed))
 
 

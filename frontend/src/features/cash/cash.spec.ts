@@ -61,7 +61,7 @@ describe('WU035 monthly cash facts', () => {
   it('renders absent intended use without turning pending cash into another asset', async () => {
     const cash = clone(wire.assets.cash); cash.data.categories[1]!.intended_asset = null
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.get('[aria-label="现金分类与存放明细"]').text()).not.toContain('计划用途'); expect(w.text()).toContain('账户金额为最近录入或校对的快照')
+    expect(w.get('[aria-label="现金分类与存放明细"]').text()).not.toContain('计划用途'); expect(w.text()).toContain('账户余额以最近录入或校对为基准，计入其后的定投扣款及冲销。')
     expect(w.text()).not.toContain('intended asset'); w.unmount()
   })
   it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps %s diagnostics out of the cash page', async status => {

@@ -162,7 +162,8 @@ class FundValuationInput:
     in_transit: InTransitInput | None
 
     def __post_init__(self):
-        if not isinstance(self.holding_revision_ref, RevisionRef) or self.holding_revision_ref.entity_type != "holding_revision":
+        if not isinstance(self.holding_revision_ref, RevisionRef) or self.holding_revision_ref.entity_type not in (
+                "holding_revision", "dca_deduction_revision"):
             raise TypeError("Fund holding revision required.")
         require_date(self.account_as_of_date)
         nonnegative(self.settled_units)

@@ -287,6 +287,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
+        from pam.accounts.dca_deduction import capture_effects
+        deductions = capture_effects(owner_id, accounts, valuation_date, valuation_at)
+        if deductions is not None:
+            policy_manifest['dca_deduction_effects'] = deductions
         confirmations = confirmation_inputs(owner_id,
             bond_cutoff=(valuation_date, valuation_at, generation) if financial_state_enabled else None)
         if financial_state_enabled:
@@ -475,6 +479,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             groups.append(pin_inputs(OWNER, str(identity), tuple(rows_by_id), pin_class='CURRENT_CALCULATION',
                 reason='Exact WU021 current/in-flight input', durable=False))
         revisions = tuple(RevisionRef.from_dict(a['reference']) for a in accounts)
+        if deductions is not None:
+            revisions += tuple(RevisionRef('dca_deduction_revision', UUID(row['id']), 1)
+                for fund in deductions['funds'].values()
+                for row in (fund['pending_ref'], fund['confirmed_ref']) if row is not None)
         if policy_manifest['fund_summary_policy']:
             revisions += tuple(EntityRef('account_confirmation', UUID(item['id']), 1)
                 for item in confirmations if item['module'] in ('equity', 'gold'))

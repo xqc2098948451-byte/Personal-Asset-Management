@@ -5,6 +5,7 @@ import ChangePreview from './ChangePreview.vue'
 import DatedFundCheck from './DatedFundCheck.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
+import CashCutoffNotice from './CashCutoffNotice.vue'
 import DcaPurchaseFields from './DcaPurchaseFields.vue'
 import { cents } from './bond-lots'
 import { quotePurchase } from './purchase'
@@ -383,6 +384,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
               <input :value="state.draft.as_of" type="date" :aria-label="datedId ? '校对日期' : '本模块事实截至日期'" required @input="changeDate">
             </label>
           </div>
+          <CashCutoffNotice v-if="cashConfirmationDates" />
           <template v-if="archiveHoldingId">
             <p v-if="labels[archiveHoldingId]">{{ labels[archiveHoldingId] }}</p>
             <p class="manual-note">{{ module === 'cash' ? '归档零余额账户，保留账本和历史校对。' : '归档清仓持仓，保留历史持仓和成交。' }}</p>

@@ -1,0 +1,77 @@
+"""Owner-scoped commands for the automatic DCA ledger."""
+from datetime import timedelta
+
+from django.http import JsonResponse
+from django.utils import timezone
+
+from pam.accounts.api import _body, endpoint
+from pam.accounts.dca_deduction import (SHANGHAI, STATUS, active_cash_revision, active_plan_revision,
+                                        change_binding, reverse_deduction)
+from pam.accounts.errors import ConfirmationError
+from pam.accounts.funds import uuid_text
+from pam.accounts.models import CashPosition, CashPositionRevision, DCACashBinding, DCADeductionRecord, DCAPlan
+from pam.accounts.confirmation import current_revision
+from pam.core.transactions import read_generation, read_transaction
+
+
+def _response(request, data):
+    response = JsonResponse(dict(schema_version='dca-deductions-v1', request_id=request.request_id,
+                                 data_generation=read_generation(), data=data))
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
+def _record(row):
+    revision = current_revision(row.cash_position_id, CashPositionRevision, 'position')
+    return dict(id=row.pk, plan_id=row.plan_id, fund_code=row.plan.fund.fund_code, cash_position_id=row.cash_position_id,
+        cash_account_name=revision.storage_label or revision.cash_kind, deduction_date=row.deduction_date,
+        amount_minor=str(row.amount_minor), status=row.status, skip_reason=row.skip_reason or None,
+        confirmation_nav_date=row.confirmation_nav_date,
+        confirmed_units_micro=str(row.confirmed_units_micro) if row.confirmed_units_micro is not None else None,
+        net_amount_minor=str(row.net_amount_minor) if row.net_amount_minor is not None else None,
+        fee_minor=str(row.fee_minor) if row.fee_minor is not None else None,
+        created_at=row.created_at, reversed_at=row.reversed_at,
+        reversible=row.status in (STATUS.PENDING_NAV, STATUS.CONFIRMED))
+
+
+@endpoint('GET')
+def deductions(request):
+    if request.GET:
+        raise ConfirmationError()
+    owner = request.user
+    today = timezone.now().astimezone(SHANGHAI).date()
+    with read_transaction():
+        bindings = dict(DCACashBinding.objects.filter(plan__owner=owner, cash_position__owner=owner)
+                        .values_list('plan_id', 'cash_position_id'))
+        plans = []
+        for plan in DCAPlan.objects.filter(owner=owner).select_related('fund', 'holding').order_by('pk'):
+            revision = active_plan_revision(plan)
+            if revision is not None:
+                plans.append(dict(plan_id=plan.pk, fund_code=plan.fund.fund_code,
+                    frequency_kind=revision.frequency_kind, amount_minor=str(revision.amount_minor),
+                    cash_position_id=bindings.get(plan.pk)))
+        cash_accounts = []
+        for position in CashPosition.objects.filter(owner=owner).order_by('pk'):
+            revision = active_cash_revision(position)
+            if revision is not None:
+                cash_accounts.append(dict(id=position.pk, name=revision.storage_label or revision.cash_kind,
+                                          cash_kind=revision.cash_kind))
+        records = DCADeductionRecord.objects.filter(plan__owner=owner, cash_position__owner=owner,
+            deduction_date__range=(today - timedelta(days=29), today)).select_related('plan__fund')
+        return _response(request, dict(plans=plans, cash_accounts=cash_accounts,
+                                       records=[_record(row) for row in records.order_by('-deduction_date', 'pk')]))
+
+
+@endpoint('POST')
+def binding(request):
+    body = _body(request, {'plan_id', 'cash_position_id'})
+    position = body['cash_position_id']
+    return _response(request, change_binding(request.user.pk, uuid_text(body['plan_id']),
+                                             uuid_text(position) if position is not None else None))
+
+
+@endpoint('POST')
+def reverse(request, deduction_id):
+    if request.body:
+        _body(request, set())
+    return _response(request, _record(reverse_deduction(request.user.pk, deduction_id)))

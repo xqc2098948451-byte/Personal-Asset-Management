@@ -434,7 +434,8 @@ export class ManualSession {
     this.state.saved = null
     const blockedRemoval: Record<string, string> = {
       CASH_ACCOUNT_NONZERO: '请先校对该账户余额。余额为零后可以删除。',
-      CASH_PENDING_RECONCILIATION_REQUIRED: '请先在定投核验中处理待确认的模拟扣款。',
+      CASH_ACCOUNT_BOUND_TO_DCA: '该现金账户仍绑定着生效中的定投计划，请先在「定投扣款管理」中更换或解绑扣款账户。',
+      CASH_PENDING_RECONCILIATION_REQUIRED: '该现金账户仍有待处理的扣款，请先核对扣款流水。',
       CASH_ACCOUNT_ARCHIVED: '此账户已归档，请刷新账户列表。',
       HOLDING_NOT_CLEARED: '持仓仍有份额、成本或在途项目，请完成清仓和校对后再删除。',
       HOLDING_PENDING_SETTLEMENT: '此基金还有待核验的模拟扣款，请先处理。',

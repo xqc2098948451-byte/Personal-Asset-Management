@@ -1,113 +1,177 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { ApiError, draftMemory, unresolvedMutations } from '../../api/client'
-import { problem, useResource } from '../read/resource'
+import { onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { api, ApiError } from '../../api/client'
+import { showMinor } from '../finance/contracts'
+import { useAutoRefresh } from '../read/auto-refresh'
 import { label } from '../read/format'
+import { problem, useResource } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
-import { cashCommandContext } from './contracts'
-import '../manual/manual.css'
+import { dcaBindingResult, dcaDeductions, dcaReversalResult } from './contracts'
 
 const props = defineProps<{ transport: ReadTransport }>()
 const emit = defineEmits<{ saved: [] }>()
-const commands = useResource(async () => cashCommandContext(await props.transport.request('/api/v1/cash/command-context/')))
-const current = computed(() => commands.value.value)
-const generation = ref<number | null>(null)
-const configured = computed(() => current.value?.data.configured ?? false)
-const plans = computed(() => current.value?.data.available_plans ?? [])
-const enabledPlanIds = computed(() => current.value?.data.enabled_plan_ids ?? [])
-const pendingIds = computed(() => current.value?.data.pending_simulation_ids ?? [])
-type Pending = { key: string; body: Record<string, unknown>; uncertain?: boolean }
-type Draft = { kind: string; day: string; amount: string; label: string; simulation: string; actual: string; plan: string; pending: Pending | null }
-const memoryKey = 'cashflow-simulation-v2'
-const form = reactive((draftMemory.get(memoryKey) as Draft | undefined) ?? {
-  kind: 'SIMULATION_PLAN', day: new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()), amount: '', label: '', simulation: '', actual: '', plan: '', pending: null,
-})
-draftMemory.set(memoryKey, form)
-const busy = ref(false), error = ref(''), saved = ref('')
-watch(current, value => {
-  generation.value = value?.data_generation ?? null
-  if (value?.data.configured && form.kind === 'BASELINE' && !form.day && !form.amount && !form.pending) form.kind = 'BALANCE_CHECK'
-})
-const planKind = computed(() => ['SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'SIMULATED_INVESTMENT'].includes(form.kind))
-const terminal = computed(() => ['RECONCILE_INVESTMENT', 'CANCEL_SIMULATION'].includes(form.kind))
-const derivedAmount = computed(() => planKind.value || terminal.value)
-async function submit() {
-  if (busy.value || commands.busy.value || (!form.pending && (generation.value === null || !!commands.error.value))) return
-  error.value = ''; saved.value = ''
-  if (!form.pending) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.day) || (!derivedAmount.value && !/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(form.amount))) {
-      error.value = '请填写明确业务日期和精确到分的金额。'; return
-    }
-    if ((planKind.value && !plans.value.some(plan => plan.plan_id === form.plan))
-        || (form.kind === 'SIMULATED_INVESTMENT' && (!configured.value || !enabledPlanIds.value.includes(form.plan)))
-        || (terminal.value && (!pendingIds.value.includes(form.simulation) || form.kind === 'RECONCILE_INVESTMENT' && !form.actual))) {
-      error.value = '模拟计划或对应的实际持仓确认尚未完整配置。'; return
-    }
-    const key = `cashflow:${crypto.randomUUID()}`
-    form.pending = { key, body: { kind: form.kind, as_of_date: form.day,
-      amount: derivedAmount.value ? null : { value: form.amount, unit: 'CNY', scale: 2 }, label: form.label || null,
-      simulation_id: terminal.value ? form.simulation : null,
-      actual_revision_id: form.kind === 'RECONCILE_INVESTMENT' ? form.actual : null,
-      plan_id: planKind.value ? form.plan : null,
-      base_generation: generation.value, idempotency_key: key } }
-    unresolvedMutations.add(key)
-  }
-  const request = form.pending
-  busy.value = true
+const path = '/api/v1/cash/dca-deductions/'
+const ledger = useResource(async () => dcaDeductions(await props.transport.request(path)).data)
+const { value: data, busy: loading, error: readError } = ledger
+const edits = reactive(new Map<string, string>())
+const pending = ref(false), status = ref(''), writeError = ref('')
+let alive = true
+onBeforeUnmount(() => { alive = false })
+watch(() => api.state.sessionEpoch, () => {
+  edits.clear()
+  status.value = ''
+  writeError.value = ''
+}, { flush: 'sync' })
+useAutoRefresh(ledger.refresh, () => loading.value || pending.value)
+
+const frequencies = { DAILY: '每日（自然日）', WORKDAY: '每个申购开放日', WEEKLY: '每周', MONTHLY: '每月' }
+const states = { PENDING_NAV: '待净值确认', CONFIRMED: '已确认份额', REVERSED: '已撤销', SKIPPED: '已跳过' }
+const skipReasons = { DCA_PURCHASE_SUSPENDED: '基金暂停申购', DCA_PURCHASE_LIMIT_EXCEEDED: '每期金额超过申购限额' }
+const errors: Record<string, string> = {
+  NOT_FOUND: '计划、账户或扣款记录已变化，请重试读取。',
+  DCA_CASH_ACCOUNT_UNAVAILABLE: '该扣款账户已停用，请选择其他账户。',
+  DCA_DEDUCTION_NOT_REVERSIBLE: '该笔扣款已无法撤销，请重试读取。',
+}
+function units(micro: string) {
+  const negative = micro.startsWith('-')
+  const digits = (negative ? micro.slice(1) : micro).padStart(7, '0')
+  const fraction = digits.slice(-6).replace(/0+$/, '')
+  return (negative ? '-' : '') + digits.slice(0, -6) + (fraction ? '.' + fraction : '')
+}
+
+async function change(action: () => Promise<() => string>) {
+  if (loading.value || readError.value || pending.value) return
+  const epoch = api.state.sessionEpoch
+  const current = () => alive && epoch === api.state.sessionEpoch
+  pending.value = true
+  status.value = ''
+  writeError.value = ''
   try {
-    const result = await props.transport.request<{ schema_version: string; data: { id: string; kind: string }; data_generation: number }>(
-      '/api/v1/cash/events/', { method: 'POST', body: request.body, idempotencyKey: request.key })
-    if (result.schema_version !== 'cashflow-command-v1' || !result.data.id || result.data.kind !== request.body.kind
-        || !Number.isSafeInteger(result.data_generation)) throw new ApiError(0, 'INVALID_RESPONSE')
-    generation.value = result.data_generation
-    unresolvedMutations.delete(request.key); form.pending = null; form.amount = ''; form.label = ''
-    if (request.body.kind === 'BASELINE') form.kind = 'BALANCE_CHECK'
-    await commands.refresh()
-    saved.value = '已记录，新的余额与收支将在估值批次发布后显示。'; emit('saved')
-  } catch (cause) {
-    const rejected = cause instanceof ApiError && cause.status >= 400 && cause.status < 500
-      && !['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED', 'CSRF_FAILED', 'INVALID_RESPONSE'].includes(cause.code)
-      && cause.status !== 429
-    // A transport or authentication error cannot resolve an earlier attempt.
-    // A stale generation returned by the ledger follows its exact-key lookup.
-    if (rejected && (!request.uncertain || cause.code === 'STALE_GENERATION')) {
-      unresolvedMutations.delete(request.key); form.pending = null
-      if (cause.code === 'STALE_GENERATION') await commands.refresh()
-    } else request.uncertain = true
-    error.value = cause instanceof ApiError && cause.code === 'CASH_PENDING_RECONCILIATION_REQUIRED'
-      ? '请先逐笔关联已确认的实际投资，或撤销未发生的模拟扣款，再校对现金余额。'
-      : cause instanceof ApiError && cause.code === 'CASHFLOW_DATE_IN_FUTURE' ? '业务日期不能晚于北京时间当天。'
-      : problem(cause) + (form.pending ? ' 原请求已保留，可用同一编号重试。' : '')
-  } finally { busy.value = false }
+    const accept = await action()
+    if (!current()) return
+    status.value = accept()
+    emit('saved')
+  } catch (error) {
+    if (!current()) return
+    writeError.value = error instanceof ApiError && errors[error.code]
+      ? errors[error.code] : problem(error)
+  } finally {
+    if (current()) await ledger.refresh()
+    pending.value = false
+  }
+}
+
+function saveBinding(planId: string, selected: string) {
+  const account = selected || null
+  void change(async () => {
+    const { data: result } = dcaBindingResult(await props.transport.request('/api/v1/cash/dca-bindings/', {
+      method: 'POST', body: { plan_id: planId, cash_position_id: account },
+    }))
+    if (result.plan_id !== planId || result.cash_position_id !== account) throw new ApiError(0, 'INVALID_RESPONSE')
+    return () => {
+      const current = data.value!
+      data.value = { ...current, plans: current.plans.map(plan => plan.plan_id === planId
+        ? { ...plan, cash_position_id: account } : plan) }
+      edits.delete(planId)
+      return account ? '已保存扣款账户。' : '已解绑扣款账户。'
+    }
+  })
+}
+
+function reverse(id: string) {
+  void change(async () => {
+    const { data: result } = dcaReversalResult(await props.transport.request(path + id + '/reverse/', { method: 'POST' }))
+    if (result.id !== id || result.status !== 'REVERSED' || result.reversible) throw new ApiError(0, 'INVALID_RESPONSE')
+    return () => {
+      const current = data.value!
+      data.value = { ...current, records: current.records.map(row => row.id === id ? result : row) }
+      return '已撤销扣款。'
+    }
+  })
 }
 </script>
 
 <template>
-  <section class="common-card manual-form-panel"><h2>定投模拟与实际关联</h2>
-    <p class="read-note">模拟扣款使用既有定投计划与基金开放日历；实际到账与余额请在账户明细中校对。</p>
-    <p v-if="commands.error.value" role="alert">现金录入资料读取失败：{{ commands.error.value }}</p>
-    <button data-cash-context-refresh type="button" :disabled="busy || commands.busy.value" @click="commands.refresh">{{ commands.busy.value ? '正在读取录入资料' : '重新读取录入资料' }}</button>
-    <form aria-label="定投模拟与关联" @submit.prevent="submit">
-      <fieldset class="manual-fields" :disabled="busy || commands.busy.value || !!form.pending"><legend>新增不可变记录</legend>
-        <label>记录类型<select v-model="form.kind" aria-label="现金记录类型">
-          <option value="SIMULATION_PLAN" :disabled="!plans.length">启用既有定投计划的模拟扣款</option>
-          <option value="DISABLE_SIMULATION_PLAN" :disabled="!enabledPlanIds.length">停用计划的模拟扣款</option>
-          <option value="SIMULATED_INVESTMENT" :disabled="!configured || !enabledPlanIds.length">按既有计划记录一次模拟</option>
-          <option value="RECONCILE_INVESTMENT" :disabled="!pendingIds.length">关联已确认实际投资</option>
-          <option value="CANCEL_SIMULATION" :disabled="!pendingIds.length">撤销未发生的模拟扣款</option>
-        </select></label>
-        <label>业务日期<input v-model="form.day" type="date" aria-label="业务日期" required></label>
-        <label v-if="planKind">既有定投计划<select v-model="form.plan" aria-label="既有定投计划" required><option value="" disabled>请选择已确认计划</option><option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.fund_code || plan.plan_id }} · {{ plan.amount }} 元 · {{ label(plan.frequency_kind) }}</option></select></label>
+  <section class="deduction-manager" aria-label="定投扣款管理">
+    <p v-if="loading && !data" class="read-note" role="status">正在读取定投扣款…</p>
+    <p v-if="readError" class="read-note" role="alert">定投扣款读取失败。{{ readError }}
+      <button type="button" :disabled="loading || pending" @click="ledger.refresh">重试读取</button>
+    </p>
+    <p v-if="writeError" class="deduction-error" role="alert">{{ writeError }}</p>
+    <p v-if="status" class="deduction-success" role="status">{{ status }}</p>
 
-        <template v-if="terminal">
-          <label>待确认模拟记录<select v-model="form.simulation" aria-label="待确认模拟记录" required><option value="" disabled>请选择</option><option v-for="id in pendingIds" :key="id" :value="id">{{ id }}</option></select></label>
-          <label v-if="form.kind === 'RECONCILE_INVESTMENT'">实际持仓修订编号<input v-model="form.actual" aria-label="实际持仓修订编号" placeholder="粘贴已确认的持仓修订编号" required></label>
-        </template>
-        <label>备注<input v-model="form.label" aria-label="现金记录备注" placeholder="例如：补记银行到账" maxlength="160"></label>
-      </fieldset>
-      <p class="read-note">模拟金额与频率来自已确认的定投计划，未启用时不扣款。模拟扣款同时保留等额投资在途，不生成真实份额。校对前须逐笔关联实际投资或撤销未发生的模拟；撤销返还原额并冲减当月支出，原记录保持不变。</p>
-      <button class="manual-primary" type="submit" :disabled="busy || commands.busy.value || (!form.pending && (generation === null || !!commands.error.value))">{{ busy ? '正在记录' : form.pending ? '重试原请求' : '确认记录' }}</button>
-      <p v-if="error" role="alert">{{ error }}</p><p v-if="saved" role="status">{{ saved }}</p>
-    </form>
+    <h3 id="dca-bindings-title">定投扣款账户绑定</h3>
+    <p v-if="data && !data.plans.length" class="read-empty">暂无生效中的定投计划。</p>
+    <div v-if="data?.plans.length" class="table-scroll" tabindex="0" aria-label="定投扣款账户绑定表">
+      <table aria-labelledby="dca-bindings-title">
+        <thead><tr><th scope="col">基金</th><th scope="col">频率</th><th scope="col" class="numeric">每期金额（元）</th>
+          <th scope="col">扣款现金账户</th><th scope="col">操作</th></tr></thead>
+        <tbody>
+          <tr v-for="plan in data.plans" :key="plan.plan_id">
+            <th scope="row">{{ plan.fund_code }}</th>
+            <td>{{ frequencies[plan.frequency_kind] }}</td>
+            <td class="numeric">{{ showMinor(plan.amount_minor) }}</td>
+            <td>
+              <select :aria-label="plan.fund_code + '扣款现金账户'"
+                :value="edits.get(plan.plan_id) ?? plan.cash_position_id ?? ''" :disabled="pending || !!readError"
+                @change="edits.set(plan.plan_id, ($event.target as HTMLSelectElement).value)">
+                <option value="">不自动扣款</option>
+                <option v-if="plan.cash_position_id && !data.cash_accounts.some(account => account.id === plan.cash_position_id)"
+                  :value="plan.cash_position_id" disabled>原扣款账户不可用</option>
+                <option v-for="account in data.cash_accounts" :key="account.id" :value="account.id">
+                  {{ account.name === account.cash_kind ? label(account.cash_kind) : account.name }}
+                </option>
+              </select>
+            </td>
+            <td><button type="button" :disabled="pending || loading || !!readError || !edits.has(plan.plan_id) || edits.get(plan.plan_id) === (plan.cash_position_id ?? '')"
+              @click="saveBinding(plan.plan_id, edits.get(plan.plan_id) ?? '')">保存</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="dca-records-title">近期定投扣款流水（近 30 天）</h3>
+    <p v-if="data && !data.records.length" class="read-empty">近 30 天暂无定投扣款记录。</p>
+    <div v-if="data?.records.length" class="table-scroll" tabindex="0" aria-label="定投扣款流水表">
+      <table aria-labelledby="dca-records-title">
+        <thead><tr><th scope="col">扣款日期</th><th scope="col">基金</th><th scope="col">扣款账户</th>
+          <th scope="col" class="numeric">金额（元）</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+        <tbody>
+          <tr v-for="row in data.records" :key="row.id">
+            <td><time :datetime="row.deduction_date">{{ row.deduction_date }}</time></td>
+            <th scope="row">{{ row.fund_code }}</th>
+            <td>{{ row.cash_account_name }}</td>
+            <td class="numeric">{{ showMinor(row.amount_minor) }}</td>
+            <td>
+              <span class="deduction-badge" :data-status="row.status">{{ states[row.status] }}</span>
+              <small v-if="row.status === 'CONFIRMED' && row.confirmed_units_micro !== null && row.confirmation_nav_date">
+                {{ units(row.confirmed_units_micro) }} 份 · 净值日 {{ row.confirmation_nav_date }}
+              </small>
+              <small v-if="row.status === 'SKIPPED' && row.skip_reason">
+                {{ skipReasons[row.skip_reason as keyof typeof skipReasons] ?? row.skip_reason }}
+              </small>
+            </td>
+            <td><button v-if="row.reversible" type="button" :disabled="pending || loading || !!readError" @click="reverse(row.id)">撤销</button><span v-else>—</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </template>
+
+<style scoped>
+.deduction-manager { min-width: 0; font-variant-numeric: tabular-nums; }
+h3 { margin: 1rem 0 .5rem; font-size: 1rem; }
+td, th { overflow-wrap: anywhere; }
+time, .numeric, .deduction-badge { white-space: nowrap; }
+small { display: block; margin-top: .2rem; }
+select, button { font: inherit; border-radius: 0; }
+select { padding: 6px; max-width: 12rem; min-width: 8rem; border: 1px solid var(--pam-border); background: var(--pam-surface); color: var(--pam-ink); }
+button { padding: 5px 10px; white-space: nowrap; }
+select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outline: 2px solid var(--pam-ink); outline-offset: 2px; }
+.deduction-badge { display: inline-block; padding: 1px 6px; font-size: .8rem; background: var(--pam-surface); color: var(--pam-muted); border: 1px solid var(--pam-border); }
+.deduction-badge[data-status="PENDING_NAV"] { color: var(--pam-warning); background: var(--pam-warning-soft); border-color: currentColor; }
+.deduction-badge[data-status="CONFIRMED"] { color: var(--pam-success); background: var(--pam-success-soft); border-color: currentColor; }
+.deduction-error { color: var(--pam-danger); }
+.deduction-success { color: var(--pam-success); }
+</style>

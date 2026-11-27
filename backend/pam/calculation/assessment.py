@@ -1,5 +1,5 @@
 """Assemble existing pure calculators/rules from one immutable captured manifest."""
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from datetime import date
 from decimal import Decimal, DecimalException
 import json
@@ -47,6 +47,14 @@ def decimal_scaled(value, scale):
         return Decimal(value) / (Decimal(10) ** scale)
 
 
+def _deduction_account(fund, identity):
+    return {'reference': RevisionRef('dca_deduction_revision', UUID(fund['confirmed_ref']['id']), 1).to_dict(),
+        'data': dict(as_of_date=fund['confirmed_ref']['date'], units_scaled=0, total_cost_minor=0,
+                     pending_kind='NONE'),
+        'entity': dict(id=identity, fund_id=fund['fund_id'], fund_code=fund['fund_code'],
+                       module=fund['module'], bucket=fund['bucket'])}
+
+
 @dataclass(frozen=True)
 class AssessmentCalculation:
     capture_id: UUID
@@ -70,6 +78,8 @@ def calculate(capture):
     fund_results = {'equity': [], 'gold': []}
     bond_results=[]
     leaves = p['market']
+    deductions = p.get('dca_deduction_effects', {})
+    cash_deltas, dca_funds = deductions.get('cash', {}), deductions.get('funds', {})
     status = DataStatus(p['data_status'])
     status_reason = p.get('data_status_reason')
     complete = {'equity', 'gold', 'bond', 'cash'} <= {c['module'] for c in p['confirmations']}
@@ -90,15 +100,20 @@ def calculate(capture):
         metric = make_metric(ctx, None, unit, dates, refs, inputs={'metric': key, 'details': details}, reason=reason)
         metrics[key] = metric
         return metric
-    for item in p['accounts']:
+    standalone = [_deduction_account(fund, identity) for identity, fund in dca_funds.items()
+                  if not fund['manual_holding'] and fund['confirmed_ref'] and
+                  (fund['module'] == 'gold' or fund['bucket'] is not None)]
+    for item in [*p['accounts'], *standalone]:
         revision, data, entity = ref(item['reference']), item['data'], item['entity']
         day = date.fromisoformat(data['as_of_date'])
         dates = (InputDate('account', revision, day),)
         if revision.entity_type == 'cash_position_revision':
-            positions.append(ValuedPosition(revision, 'cash', decimal_scaled(data['amount_minor'], 2), 'CNY', dates,
+            amount = data['amount_minor'] + cash_deltas.get(entity['id'], 0)
+            positions.append(ValuedPosition(revision, 'cash', decimal_scaled(amount, 2), 'CNY', dates,
                 (revision,), True, None, data.get('cash_kind', entity['cash_kind']), data['intended_equity_bucket'] or data['intended_asset_class'],
                 calculation_context_hash=ctx.input_hash))
-        elif revision.entity_type == 'holding_revision':
+        elif revision.entity_type in ('holding_revision', 'dca_deduction_revision'):
+            fund = dca_funds.get(entity['id'], {})
             matching = [l for l in leaves if l['model'] == 'observation' and l['data']['kind'] == 'nav'
                 and l['identity'] in p['selected_observation_ids']
                 and l['data']['payload']['instrument'] == entity['fund_code']]
@@ -123,15 +138,18 @@ def calculate(capture):
                         2 if data['pending_kind'] == 'AMOUNT' else 6), data['attribution'], data['included_in_cash'],
                     data['included_in_total_cost'], None)
                 transit.append(pending)
-            inputs = FundValuationInput(revision, day, decimal_scaled(data['units_scaled'], 6),
-                decimal_scaled(data['total_cost_minor'], 2), 'CNY', entity['module'], entity['bucket'],
+            units = data['units_scaled'] + fund.get('units_micro', 0)
+            cost = data['total_cost_minor'] + fund.get('cost_minor', 0)
+            inputs = FundValuationInput(revision, day, decimal_scaled(units, 6),
+                decimal_scaled(cost, 2), 'CNY', entity['module'], entity['bucket'],
                 Decimal(payload['unit_nav']) if nav else None, payload.get('currency', 'CNY'),
                 date.fromisoformat(nav['data']['as_of_date']) if nav else None,
                 observation_ref(nav) if nav else None, source_ref(nav) if nav else None,
                 nav is not None and not nav['conflicted'], fx, pending)
             valued = None
             try:
-                valued = value_fund(ctx, inputs, active_nav_only=p.get('active_nav_only') is True)
+                valued = value_fund(ctx, inputs,
+                    active_nav_only=p.get('active_nav_only') is True or bool(fund.get('pending_minor')))
                 for f in fields(valued):
                     value = getattr(valued, f.name)
                     if isinstance(value, CalculatedMetric):
@@ -239,11 +257,28 @@ def calculate(capture):
     reconciled_cash_policy = p.get('liability_forecast_policy') == LIABILITY_POLICY
     cashflow = {}
     if closure:
+        physical_cash = tuple(pos for pos in positions if pos.asset_class == 'cash' and pos.cash_kind != 'FIXED_EXPENSE')
         positions, cashflow, cash_metrics = cashflow_inputs(ctx, p['cashflow'], positions,
             checkpoint=p.get('cashflow_checkpoint'), captured_actual_revisions=p.get('cashflow_actual_revisions', ()),
             unresolved_actual_simulations=p.get('cashflow_pending_actual_changes', ()))
         metrics.update(cash_metrics)
         complete = {'equity', 'gold', 'bond'} <= {c['module'] for c in p['confirmations']}
+        if deductions:
+            if cashflow['state'] == 'READY':
+                cash_adjustment = decimal_scaled(sum(cash_deltas.values()), 2)
+                positions = tuple(replace(pos, value=pos.value + cash_adjustment)
+                    if pos.revision_ref.entity_type == 'cashflow_event_revision' and pos.cash_kind == 'EMERGENCY'
+                    else pos for pos in positions)
+            elif cashflow['state'] == 'UNSET':
+                positions += physical_cash
+    for fund in dca_funds.values():
+        pending = fund['pending_ref']
+        if pending:
+            reference = RevisionRef('dca_deduction_revision', UUID(pending['id']), 1)
+            pending_day = date.fromisoformat(pending['date'])
+            positions = (*positions, ValuedPosition(reference, 'cash', decimal_scaled(fund['pending_minor'], 2),
+                'CNY', (InputDate('account', reference, pending_day),), (reference,), True, None,
+                'PENDING_INVESTMENT', None, calculation_context_hash=ctx.input_hash))
     from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY, cash_budget
     monthly_budget=None
     if p.get('expense_budget_policy') == EXPENSE_POLICY:
@@ -272,7 +307,8 @@ def calculate(capture):
                 (reference,),True,None,'FIXED_EXPENSE',None,calculation_context_hash=ctx.input_hash),)
     allocation = calculate_allocation(ctx, AllocationInput(AllocationStrategy(ctx.strategy_version_ref,
         parameter('cash.emergency.include_in_strategic_denominator')), tuple(positions), tuple(transit), complete,
-        cash_configured=not closure or cashflow['state'] == 'READY', cashflow_semantics=closure),
+        cash_configured=not closure or cashflow['state'] == 'READY'
+            or bool(deductions and cashflow['state'] == 'UNSET' and physical_cash), cashflow_semantics=closure),
         independent_cash=closure and reconciled_cash_policy)
     for f in fields(allocation):
         value = getattr(allocation, f.name)

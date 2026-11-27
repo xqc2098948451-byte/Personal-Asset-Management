@@ -46,8 +46,9 @@ const value = computed(() => page.value.value ? { ...page.value.value, monthly: 
 const data = computed(() => value.value?.cash.data)
 useAutoRefresh(() => Promise.all([refreshBudget(), history.refresh()]), () => page.busy.value || history.busy.value || expenseList.busy.value)
 const activeTab = ref('accounts'), calibrating = ref(false), investmentOpen = ref(false)
-const liabilitiesVisited = ref(false)
+const liabilitiesVisited = ref(false), investmentVisited = ref(false)
 watch(activeTab, tab => { if (tab === 'liabilities') liabilitiesVisited.value = true }, { flush: 'sync' })
+watch(investmentOpen, open => { if (open) investmentVisited.value = true }, { flush: 'sync' })
 const expenseEditor = ref<InstanceType<typeof ExpenseBudgetEditor> | null>(null)
 const route=inject(routeLocationKey,null)
 watch(() => route?.query.tab, tab => {
@@ -77,6 +78,7 @@ const expenseBasis = computed(() => {
 })
 const cashNumber = (value: string | null | undefined) => value == null ? '—' : fixedDecimal(value).replace(/\B(?=(\d{3})+\.)/g, ',')
 const minor = (value: number | string | null | undefined) => value == null ? '—' : cashNumber(showMinor(value))
+const isNegative = (value: number | string | null | undefined) => Number(value) < 0
 const flow = computed(() => data.value?.cashflow)
 const cashBasis = computed(() => data.value ? balanceBasis(data.value.total_cash.value, data.value.categories) : null)
 const series = [{ key: 'cashflow.balance', name: '余额' }, { key: 'cashflow.monthly_income', name: '收入' }, { key: 'cashflow.monthly_expense', name: '支出' }]
@@ -93,7 +95,8 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
     <SnapshotWarning v-if="value" :sources="[{ label: '现金估值', snapshot: value.cash.snapshot }]" />
     <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
     <dl class="cash-metrics">
-      <div data-budget-available><dt>可用现金余额</dt><dd><span :data-metric-value="data ? '' : undefined">{{ minor(budget?.available_minor) }}</span> <small>元</small></dd></div>
+      <div data-budget-available><dt>可用现金余额</dt><dd><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
+        <small v-if="isNegative(budget?.available_minor)" class="negative-balance-note">余额为负</small></dd></div>
       <div><dt>账户余额合计</dt><dd>{{ cashNumber(cashBasis?.accountTotal) }} <small>元</small></dd></div>
       <div><dt>本月固定生活开支</dt><dd>{{ minor(budget?.total_minor) }} <small>元</small></dd></div>
       <div><dt>本月剩余定投预计支出</dt><dd>{{ minor(budget?.remaining_dca_minor) }} <small>元</small></dd></div>
@@ -111,7 +114,8 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
           <table><thead><tr><th>账户 / 存放</th><th class="numeric">余额（元）</th><th>操作</th></tr></thead><tbody>
             <tr v-for="row in accounts" :key="row.position_id ?? row.holding_id">
               <th scope="row"><button class="account-edit" data-cash-edit type="button" :aria-label="'修改 ' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">{{ row.storage_label || '未提供' }}</button></th>
-              <td class="numeric">{{ cashNumber(row.amount) }}</td>
+              <td class="numeric"><span :class="{ 'negative-balance': isNegative(row.amount) }">{{ cashNumber(row.amount) }}</span>
+                <small v-if="isNegative(row.amount)" class="negative-balance-note">余额为负</small></td>
               <td><div class="cash-row-actions">
                 <button type="button" class="cash-row-edit" :aria-label="'修改账户，' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">修改</button>
                 <button v-if="isExactZero(row.amount)" type="button" class="account-edit" :aria-label="'删除 ' + (row.storage_label || '现金账户')" @click="manual?.archive(row.position_id ?? row.holding_id)">删除</button>
@@ -141,7 +145,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       </section>
       <template v-if="value && data">
         <section class="cash-extra" aria-labelledby="cash-balance-basis"><h2 id="cash-balance-basis">余额依据与生活费覆盖</h2>
-          <p class="cash-caption">账户金额为最近录入或校对的快照。</p>
+          <p class="cash-caption">账户余额以最近录入或校对为基准，计入其后的定投扣款及冲销。</p>
           <MetricValue compact label="生活费覆盖月数" :metric="data.living_expense_coverage" />
           <details v-if="budget" class="cash-caption">
             <summary>可用现金计算明细</summary>
@@ -150,9 +154,8 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
           <p v-if="cashBasis?.mismatch" class="read-notice" role="status" data-cash-basis>账本余额与账户快照合计（{{ amount(cashBasis.accountTotal, 'CNY', 2) }}）不同。请在“余额校对”中逐项核对存放位置。</p>
           <p v-if="!flow || flow.state === 'UNSET'" class="cash-caption">尚未校对现金基准。请逐账户核对余额和工资到账状态。</p>
         </section>
-        <details class="cash-extra" :open="investmentOpen" @toggle="investmentOpen=($event.currentTarget as HTMLDetailsElement).open"><summary>定投核验</summary>
-          <MetricValue v-if="flow" compact label="模拟投资在途" :metric="flow.pending_investment" />
-          <CashflowForm :transport="client" @saved="page.refresh" /><InvestmentHistory :transport="client" />
+        <details class="cash-extra" :open="investmentOpen" @toggle="investmentOpen=($event.currentTarget as HTMLDetailsElement).open"><summary>定投扣款管理</summary>
+          <CashflowForm v-if="investmentVisited" :transport="client" @saved="page.refresh" /><InvestmentHistory :transport="client" />
         </details>
     <section class="cash-extra common-card" aria-labelledby="cash-monthly-trend"><h2 id="cash-monthly-trend">月度余额与收支趋势</h2><p class="cash-caption">数据来自已保存的月度快照，缺失月份留空。</p>
       <ResourceFeedback :busy="history.busy.value" :error="history.error.value?'历史暂不可用 · '+history.error.value:''" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
@@ -177,3 +180,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
   </div>
 </template>
 <style scoped src="./cash-page.css"></style>
+<style scoped>
+.negative-balance, .negative-balance-note { color: var(--pam-danger); }
+.negative-balance-note { display: block; margin-top: 2px; font-size: 12px; }
+</style>

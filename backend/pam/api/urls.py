@@ -15,6 +15,7 @@ from .gold_pool import gold_pool
 from .purchase_monitor import purchase_monitor
 from .finance import financial_state, coverage, installment_preview
 from . import bond_trial
+from . import dca_deductions
 
 app_name = 'asset_read'
 urlpatterns = [
@@ -58,6 +59,9 @@ urlpatterns = [
     path('cash/calibration-context/', cash.calibration_context, name='cash-calibration-context'),
     path('cash/events/', cash.record_event, name='cash-event'),
     path('cash/command-context/', cash.command_context, name='cash-command-context'),
+    path('cash/dca-deductions/', dca_deductions.deductions, name='cash-dca-deductions'),
+    path('cash/dca-bindings/', dca_deductions.binding, name='cash-dca-binding'),
+    path('cash/dca-deductions/<uuid:deduction_id>/reverse/', dca_deductions.reverse, name='cash-dca-reverse'),
     path('risk/', risk.risk, name='risk'),
     path('goals/', goals.goals, name='goals'),
 ]

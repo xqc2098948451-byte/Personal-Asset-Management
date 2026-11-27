@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 146,
-      "summary": "11 月 26 日 21:09 发布 QQQM 原报告链路修复，三季度 41 个份额已回读，自动入库及批量补录待原件核对。Batch 2 按活跃份额采集，处理红利冲突和黄金主机拦截，区分旧日回包与净值推进，曲线支持 18:30 条件重试。作业记录单调时钟耗时。11 月 27 日 06:00 起切换错峰槽，净值按最近业务日补缺，周日重任务串行。空闲账户五分钟刷新，输入变化按分钟检查。美股基金费率仅周六、周日 18:00，沿用既有守卫。",
+      "revision": 147,
+      "summary": "QQQM 原报告链路已发布，41 个份额已回读，原件回执待核。Batch 2 按活跃份额采集，收集净值、报告和运行耗时。11 月 27 日切换错峰，净值按业务日补缺，周日重任务串行，周末 18:00 采费率。账户刷新本地接入定投扣款及实际净值确认。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -81,8 +81,8 @@
     },
     {
       "id": "holdings",
-      "revision": 40,
-      "summary": "现金人工确认日期及字段按两列排布，币种随金额提示，预览区增加分隔线。本地复核沿用现行确认规则。",
+      "revision": 42,
+      "summary": "手工持仓确认覆盖已入账定投。现金余额校对按当前北京时间显示 17:00 扣款口径，删除仍绑定生效定投计划的账户时提示更换或解绑。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -90,6 +90,7 @@
       "refs": [
         "backend/pam/accounts/funds.py",
         "backend/pam/accounts/bonds.py",
+        "backend/pam/accounts/dca_deduction.py",
         "backend/pam/accounts/confirmation.py",
         "backend/pam/accounts/api.py",
         "backend/tests/database/",
@@ -117,8 +118,8 @@
     },
     {
       "id": "finance",
-      "revision": 39,
-      "summary": "正式估值按账号隔离并共用经守卫发布的公共市场数据。本地 Batch 2 以估值时点已获取的最近有效净值计算，按已知披露规则区分待披露、超期与未知，沿用原估值公式。",
+      "revision": 40,
+      "summary": "估值按账号隔离并使用已发布市场数据。本地定投以扣款日起首个已核实开放日的实际净值确认份额，费用计入持仓成本，确认前按原额计入在途。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -154,9 +155,11 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 29,
-      "summary": "正式现金写入在事务内重验账号有效状态。现金流水补充修订编号和备注提示，负债计划补充本金、名义年利率及逐期金额提示，输入使用等宽数字和墨色焦点边框。已在本地实现，复核沿用现行现金和负债规则。",
+      "revision": 31,
+      "summary": "本地定投以北京时间 17:00 为扣款和现金确认锚点，允许负余额及幂等冲销。现金页可维护扣款账户、查阅近 30 天状态及撤销扣款，并标注负余额。",
       "source_paths": [
+        "frontend/src/features/cash/",
+        "frontend/src/views/CashView.vue",
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
         "backend/pam/accounts/migrations/",
@@ -165,6 +168,7 @@
       ],
       "refs": [
         "backend/pam/accounts/cashflow.py",
+        "backend/pam/accounts/dca_deduction.py",
         "backend/pam/calculation/closure_inputs.py",
         "backend/tests/calculation/test_closure_inputs.py",
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
@@ -180,6 +184,7 @@
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
           "docs/evidence/backup-liability-release-20261115.json",
           "frontend/src/features/cash/cashflow-form.spec.ts",
+          "frontend/src/features/cash/dca-deductions.spec.ts",
           "frontend/src/features/finance/financial-state.spec.ts",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
@@ -187,8 +192,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 147,
-      "summary": "本地统一股票与黄金基金池偏差正负色及单位。债券持仓突出市值和成本回报，持仓及风险贡献补充行情简称，试算汇总资料缺口。定投明细平铺，预计安排调列宽。复核沿用原估值与试算规则。",
+      "revision": 149,
+      "summary": "本地现金页用定投扣款管理替换手动模拟表单，对接账户绑定、近 30 天扣款查询和冲销接口。写入成功后刷新现金页及扣款流水，账户归属和写入 CSRF 沿用现行鉴权。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -464,10 +469,11 @@
     {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
-      "summary": "合成校对已验；申购日历缺项，现金预留待核。",
+      "summary": "定投现金扣款台账和管理界面已接入本地工作区。申购日历缺项、现金预留、新增台账的拆分备份支持及现场联调待核。",
       "refs": [
-        "backend/pam/accounts/cashflow.py",
-        "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md",
+        "backend/pam/accounts/dca_deduction.py",
+        "backend/tests/accounts/test_dca_deduction.py",
+        "frontend/tests/cash.spec.ts",
         "docs/context/finance.yaml"
       ]
     },
@@ -550,7 +556,7 @@
       "vue-router": "4.6.4"
     },
     "migrations": {
-      "accounts": "0021_asset_removal",
+      "accounts": "0022_dca_deductions",
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
@@ -562,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2025e7a7e52b695ed8475ecd547b58f23911470965dcab3da7d880b874fa7867",
-      "frontend": "6d94b1c298b88ec655d12871182cd51648eb0ef2e21f61eb795c67d1735cbdad",
+      "backend": "3273ca54c1448dcefb3469c8fb02188c927986572ff0fe66aa8ac8f5e0987534",
+      "frontend": "6100f9e0936b055709e3c004cc8436faf8da3497825c2dcbdf348aac4ce9fb05",
       "tooling": "e42b0a6eb634369affb1869bc636c6de48557267a373f1771e7779e82804372a",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "e7e8f49a1e7fe1d9a30d39c35e11de0043541fdc87cfebe8871de83f752b437e"
+      "references": "69d8957ecb05e5b37c000fabf5c6d4b97e4432c1434e75feed50458981bf4e7f"
     }
   }
 }

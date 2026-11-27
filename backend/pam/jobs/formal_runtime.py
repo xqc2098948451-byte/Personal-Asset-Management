@@ -73,6 +73,12 @@ def _refresh_due(definition_id, at):
     if previous_slot is None or at >= previous_slot + IDLE_REFRESH_INTERVAL:
         return True
     owners = list(investors().values_list('pk', flat=True))
+    from pam.accounts.dca_deduction import SHANGHAI, cutoff
+    from pam.accounts.models import DCACashBinding
+
+    if previous_slot < cutoff(at.astimezone(SHANGHAI).date()) <= at and DCACashBinding.objects.filter(
+            plan__owner_id__in=owners, cash_position__owner_id__in=owners).exists():
+        return True
     assessments = dict(CurrentAssessment.objects.filter(owner_id__in=owners).values_list('owner_id', 'assessment_id'))
     fingerprints = dict(SystemSetting.objects.filter(pk__in=[f'{VALUATION_KEY}{owner}' for owner in owners])
                         .values_list('pk', 'value'))
@@ -119,7 +125,15 @@ class ManagedAccountRefresh:
         if JobBatch.objects.filter(run_id=context.ref.run_id, batch_key__startswith='valuation-',
                                    checkpoint__owner_id=owner_id).exists():
             return 'SUCCEEDED', None
-        config = managed_input_config(owner_id, at=timezone.now())
+        from pam.accounts.dca_deduction import refresh_deductions
+
+        def guard():
+            _check_context(context)
+            _require_investor(owner_id)
+
+        at = timezone.now()
+        refresh_deductions(owner_id, at=at, guard=guard)
+        config = managed_input_config(owner_id, at=at)
         fingerprint = _fingerprint(config)
         previous = SystemSetting.objects.filter(pk=key).values_list('value', flat=True).first()
         identity = _assessment_id(owner_id)

@@ -6,6 +6,7 @@ import { useResource,problem } from '../read/resource'
 import { record,text,integer,nullable,day,list,shape,bool } from '../read/decode'
 import { fixedDecimal } from '../read/format'
 import { parseMinor, showMinor } from '../finance/contracts'
+import CashCutoffNotice from '../manual/CashCutoffNotice.vue'
 import type { cashData } from './contracts'
 import { rememberReceipt } from '../read/pending-receipts'
 import { snapshotCurrent, useSnapshotClock } from '../read/display-snapshot'
@@ -174,6 +175,7 @@ onBeforeUnmount(()=>{
  <form class="asset-form-panel" @submit.prevent="preview"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="edit">
  <div class="calibration-field"><label>校对业务日<input v-model="form.date" type="date" :max="page.value.value?.data.today" :min="page.value.value?.data.last_calibration_date??undefined" :aria-invalid="!!dateError" :aria-describedby="dateError?`${fieldId}-date-error`:undefined" required></label>
  <p v-if="dateError" :id="`${fieldId}-date-error`" class="field-error">{{ dateError }}</p></div>
+ <CashCutoffNotice />
  <div v-if="form.accounts.length" class="account-check"><table aria-label="逐账户余额校对"><thead><tr><th>现有账户</th><th>账面余额（元）</th><th>实际余额（元）</th></tr></thead><tbody>
    <tr v-for="(row,index) in form.accounts" :key="row.position_id"><th scope="row">{{ row.label }}</th><td>{{ recordedBalance(row.revision_id) }}</td>
      <td><input v-model="row.amount" :aria-label="row.label + '实际余额（元）'" data-account-amount inputmode="decimal" :aria-invalid="!!amountErrors[index]" :aria-describedby="amountErrors[index]?`${fieldId}-amount-${index}-error`:undefined" required>

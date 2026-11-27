@@ -177,6 +177,12 @@ def resolve(candidate, bases, actor, *, check_current):
         identity, operation = change["position_id"], change["operation"]
         old = old_revisions[identity]
         if operation == "ARCHIVE":
+            if check_current:
+                from .dca_deduction import cash_account_is_bound, cash_has_unreconciled_deductions
+                if cash_account_is_bound(identities[identity]):
+                    raise ConfirmationError("CASH_ACCOUNT_BOUND_TO_DCA", 409)
+                if cash_has_unreconciled_deductions(old):
+                    raise ConfirmationError("CASH_PENDING_RECONCILIATION_REQUIRED", 409)
             if old.cash_kind == "FIXED_EXPENSE":
                 raise ConfirmationError("CASH_ACCOUNT_REQUIRED", 409)
             if old.amount_minor != 0:

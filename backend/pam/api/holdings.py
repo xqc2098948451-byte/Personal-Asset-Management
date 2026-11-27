@@ -40,6 +40,7 @@ def dca_facts(ctx, module):
 
 def account_facts(ctx, module=None):
     result = []
+    deductions = ctx.manifest.get('dca_deduction_effects', {})
     for item in ctx.manifest['accounts']:
         reference, data, entity = item['reference'], item['data'], item['entity']
         kind = reference['entity_type']
@@ -68,12 +69,20 @@ def account_facts(ctx, module=None):
         if asset_module == 'cash':
             row['storage_label'] = data.get('storage_label')
             row['planned_use'] = data.get('planned_use')
+            adjustment = deductions.get('cash', {}).get(entity['id'], 0)
+            if adjustment:
+                row['amount'] = scaled_fact(data['amount_minor'] + adjustment, 2)
         if asset_module != 'cash':
             row.update(market_value=metric(ctx, prefix + '.market_value'),
                 unrealized_pl=metric(ctx, prefix + '.unrealized_pl'),
                 unrealized_return=metric(ctx, prefix + '.unrealized_return', 'fraction'))
         if kind == 'holding_revision':
             row['nav'] = nav_for(ctx, entity['fund_code'])
+            automatic = deductions.get('funds', {}).get(entity['id'])
+            if automatic:
+                row['units'] = scaled_fact(data['units_scaled'] + automatic['units_micro'], 6)
+                row['total_cost'] = scaled_fact(data['total_cost_minor'] + automatic['cost_minor'], 2)
+                row['pending_fields']['automatic_amount'] = scaled_fact(automatic['pending_minor'], 2)
         if kind == 'bond_holding_revision':
             sides=[l for l in ctx.manifest['market'] if l['model']=='bond_quote_side'
                 and l['data']['instrument_code']==entity['bond_code'] and l['data']['side']=='CLIENT_SELL']

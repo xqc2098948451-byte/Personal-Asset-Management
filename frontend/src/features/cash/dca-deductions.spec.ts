@@ -1,0 +1,172 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, draftMemory } from '../../api/client'
+import CashView from '../../views/CashView.vue'
+import { clone, wire } from '../../../tests/fixtures/read'
+import CashCutoffNotice from '../manual/CashCutoffNotice.vue'
+import { ManualSession } from '../manual/state'
+import type { ManualTransport } from '../manual/types'
+import CashflowForm from './CashflowForm.vue'
+
+const planId = '11111111-1111-4111-8111-111111111111'
+const accountId = '22222222-2222-4222-8222-222222222222'
+const path = '/api/v1/cash/dca-deductions/'
+const envelope = { schema_version: 'dca-deductions-v1', request_id: 'synthetic-dca', data_generation: 7 }
+const statuses = ['PENDING_NAV', 'CONFIRMED', 'REVERSED', 'SKIPPED'] as const
+const baseRecords = statuses.map((status, index) => ({
+  id: '33333333-3333-4333-8333-33333333333' + index,
+  plan_id: planId, fund_code: 'TEST001', cash_position_id: accountId, cash_account_name: '合成现金账户',
+  deduction_date: '2026-11-25', amount_minor: '12345', status,
+  skip_reason: status === 'SKIPPED' ? 'DCA_PURCHASE_SUSPENDED' : null,
+  confirmation_nav_date: status === 'CONFIRMED' ? '2026-11-26' : null,
+  confirmed_units_micro: status === 'CONFIRMED' ? '12003450' : null,
+  net_amount_minor: status === 'CONFIRMED' ? '12300' : null, fee_minor: status === 'CONFIRMED' ? '45' : null,
+  created_at: '2026-11-25T09:00:00Z', reversed_at: status === 'REVERSED' ? '2026-11-26T03:00:00Z' : null,
+  reversible: status === 'PENDING_NAV' || status === 'CONFIRMED',
+}))
+
+function ledger() {
+  let binding: string | null = null
+  const records = baseRecords.map(row => ({ ...row }))
+  const request = vi.fn(async (url: string, options?: { method?: string; body?: unknown }) => {
+    if (url === path) return { ...envelope, data: {
+      plans: [{ plan_id: planId, fund_code: 'TEST001', frequency_kind: 'WORKDAY', amount_minor: '12345', cash_position_id: binding }],
+      cash_accounts: [{ id: accountId, name: '合成现金账户', cash_kind: 'INVESTMENT' }], records,
+    } }
+    if (url === '/api/v1/cash/dca-bindings/') {
+      const body = options?.body as { plan_id: string; cash_position_id: string | null }
+      binding = body.cash_position_id
+      return { ...envelope, data: body }
+    }
+    const row = records.find(row => url === path + row.id + '/reverse/')
+    if (!row) throw new Error('Unexpected path ' + url)
+    Object.assign(row, { status: 'REVERSED', reversed_at: '2026-11-27T03:00:00Z', reversible: false })
+    return { ...envelope, data: row }
+  })
+  return { request, transport: { request } as ManualTransport }
+}
+
+afterEach(() => { vi.useRealTimers(); draftMemory.clear() })
+
+describe('自动定投扣款', () => {
+  it('saves a binding, then unbinds via a null account and emits saved each time', async () => {
+    const { request, transport } = ledger()
+    const wrapper = mount(CashflowForm, { props: { transport } })
+    await flushPromises()
+    expect(request).toHaveBeenNthCalledWith(1, path)
+    const select = wrapper.get('select')
+    const save = wrapper.get('button')
+    expect(select.text()).toContain('不自动扣款')
+    expect(wrapper.text()).toContain('每个申购开放日')
+    expect(save.attributes('disabled')).toBeDefined()
+    await select.setValue(accountId)
+    await save.trigger('click')
+    await flushPromises()
+    expect(request).toHaveBeenCalledWith('/api/v1/cash/dca-bindings/', {
+      method: 'POST', body: { plan_id: planId, cash_position_id: accountId },
+    })
+    expect(wrapper.get('[role="status"]').text()).toBe('已保存扣款账户。')
+    expect(select.element.value).toBe(accountId)
+    await select.setValue('')
+    await save.trigger('click')
+    await flushPromises()
+    expect(request).toHaveBeenCalledWith('/api/v1/cash/dca-bindings/', {
+      method: 'POST', body: { plan_id: planId, cash_position_id: null },
+    })
+    expect(wrapper.get('[role="status"]').text()).toBe('已解绑扣款账户。')
+    expect(wrapper.emitted('saved')).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  it('displays four status labels and reverses only records marked reversible', async () => {
+    const { request, transport } = ledger()
+    const wrapper = mount(CashflowForm, { props: { transport } })
+    await flushPromises()
+    const row = (status: string) => wrapper.get('[data-status="' + status + '"]').element.closest('tr')!
+    expect(row('PENDING_NAV').textContent).toContain('待净值确认')
+    expect(row('CONFIRMED').textContent).toContain('已确认份额')
+    expect(row('CONFIRMED').textContent).toContain('12.00345 份 · 净值日 2026-11-26')
+    expect(row('REVERSED').textContent).toContain('已撤销')
+    expect(row('SKIPPED').textContent).toContain('已跳过')
+    expect(row('SKIPPED').textContent).toContain('基金暂停申购')
+    expect(row('REVERSED').querySelector('button')).toBeNull()
+    expect(row('SKIPPED').querySelector('button')).toBeNull()
+    const buttons = wrapper.findAll('button').filter(button => button.text() === '撤销')
+    expect(buttons).toHaveLength(2)
+    await buttons[1]!.trigger('click')
+    await flushPromises()
+    expect(request).toHaveBeenCalledWith(path + baseRecords[1]!.id + '/reverse/', { method: 'POST' })
+    expect(wrapper.findAll('[data-status="REVERSED"]')).toHaveLength(2)
+    expect(wrapper.get('[role="status"]').text()).toBe('已撤销扣款。')
+    expect(wrapper.emitted('saved')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('reports a rejected binding without emitting saved or discarding the selection', async () => {
+    const { request, transport } = ledger()
+    const wrapper = mount(CashflowForm, { props: { transport } })
+    await flushPromises()
+    await wrapper.get('select').setValue(accountId)
+    request.mockRejectedValueOnce(new ApiError(409, 'DCA_CASH_ACCOUNT_UNAVAILABLE'))
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toBe('该扣款账户已停用，请选择其他账户。')
+    expect(wrapper.get('select').element.value).toBe(accountId)
+    expect(wrapper.emitted('saved')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('updates the notice at 17:00 Beijing time', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-27T08:59:59Z'))
+    const wrapper = mount(CashCutoffNotice)
+    expect(wrapper.text()).toBe('提示：每日 17:00 后基金公司结束当日定投扣款；17:00 后校对的余额将视为已扣过款的余额，不会重复扣减。')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(wrapper.text()).toBe('当前已过 17:00（北京时间），基金公司已结束当日扣款，下一笔定投将顺延至下一周期；此时校对的余额即视为扣过款的余额，不会重复扣减。')
+    wrapper.unmount()
+  })
+
+  it('marks the negative account and available cash without highlighting positive balances', async () => {
+    const cash = clone(wire.assets.cash)
+    cash.data.categories[0]!.amount = '-10.25'
+    Object.assign(cash.data, { cash_budget: { month: '2026-11', basis: 'CONFIRMED', items: [], total_minor: 0,
+      remaining_fixed_minor: 0, remaining_dca_minor: 0, balance_minor: -1025, available_minor: -1025 } })
+    const request = vi.fn(async (url: string) => {
+      if (url === '/api/v1/cash/') return cash
+      if (url === '/api/v1/finance/state/') return { data: null, business_date: '2026-11-27' }
+      if (url.startsWith('/api/v1/history/')) return wire.history.list
+      throw new Error('Unexpected path ' + url)
+    })
+    const wrapper = mount(CashView, { props: { transport: { request } as ManualTransport }, global: {
+      stubs: { ChartPanel: true, ManualControls: true, ExpenseBudgetEditor: true, InvestmentHistory: true },
+    } })
+    await flushPromises()
+    const account = wrapper.get('td .negative-balance')
+    expect(account.text()).toBe('-10.25')
+    expect(account.element.parentElement?.textContent).toContain('余额为负')
+    expect(wrapper.get('[data-budget-available] .negative-balance').text()).toBe('-10.25')
+    expect(wrapper.findAll('td .negative-balance')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('shows the actionable archive error for a cash account bound to DCA', async () => {
+    const row = wire.assets.cash.data.categories[0]!
+    const id = row.position_id
+    const request = vi.fn(async (url: string) => {
+      if (url.endsWith('/preview/')) throw new ApiError(409, 'CASH_ACCOUNT_BOUND_TO_DCA')
+      return { data: { schema_version: 1, module: 'cash', period: '2026-11', data_generation: 7,
+        base_revisions: { [id]: { cash_revision: row.revision_id } }, last_confirmation: null,
+        previous_period: null, previous_period_facts: [], carry_forward_candidates: [], cash_positions: [{
+          position_id: id, revision_id: row.revision_id, confirmation_id: row.confirmation_id, module: 'cash',
+          as_of_date: '2026-11-01', cash_kind: 'INVESTMENT', currency: 'CNY', intended_asset: null,
+          amount: { value: '0', unit: 'CNY', scale: 2 },
+        }] } }
+    })
+    const session = new ManualSession({ request } as ManualTransport,
+      { module: 'cash', period: '2026-11', asOf: '2026-11-27', archiveHoldingId: id })
+    await session.load()
+    await session.preparePreview()
+    expect(request).toHaveBeenCalledWith('/api/v1/holdings/' + id + '/archive/preview/', expect.objectContaining({ method: 'POST' }))
+    expect(session.state.message).toBe('该现金账户仍绑定着生效中的定投计划，请先在「定投扣款管理」中更换或解绑扣款账户。')
+  })
+})

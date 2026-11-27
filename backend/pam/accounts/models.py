@@ -427,5 +427,6 @@ class CashPositionRevision(ExactRevision):
 
 
 from .cashflow_models import CashflowEvent  # noqa: E402,F401
+from .dca_deduction_models import DCACashBinding, DCADeductionRecord  # noqa: E402,F401
 from .reconciliation_models import DatedFundCheck, FundCalculationCheck  # noqa: E402,F401
 from .financial_models import InvestmentSettlement, FinancialStateRevision, InvestmentResolution  # noqa: E402,F401

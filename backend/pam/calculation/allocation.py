@@ -51,7 +51,8 @@ class ValuedPosition:
             raise ValueError("Typed revision and asset class required.")
         if self.value is not None:
             require_decimal(self.value, calculated=True)
-            if self.value < 0:
+            if self.value < 0 and (self.asset_class != "cash" or self.cash_kind not in
+                    ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")):
                 raise ValueError("Nonnegative already-valued amount required.")
         if not isinstance(self.unit, str) or not self.unit or len(self.unit) > 64:
             raise ValueError("Bounded explicit amount unit required.")
@@ -64,9 +65,11 @@ class ValuedPosition:
             raise ValueError("Equity bucket must match actual asset class.")
         if self.asset_class == "cash":
             if (self.cash_kind not in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE", "PENDING_INVESTMENT")
-                    or (self.revision_ref.entity_type not in ("cash_position_revision", "cashflow_event_revision")
+                    or (self.revision_ref.entity_type not in ("cash_position_revision", "cashflow_event_revision", "dca_deduction_revision")
                         and not (self.cash_kind=="FIXED_EXPENSE" and self.revision_ref.entity_type=="financial_state_revision"))
-                    or self.cash_kind == "PENDING_INVESTMENT" and self.revision_ref.entity_type != "cashflow_event_revision"):
+                    or self.cash_kind == "PENDING_INVESTMENT" and self.revision_ref.entity_type not in
+                        ("cashflow_event_revision", "dca_deduction_revision")
+                    or self.revision_ref.entity_type == "dca_deduction_revision" and self.cash_kind != "PENDING_INVESTMENT"):
                 raise ValueError("Cash kind and cash revision required.")
         elif self.cash_kind is not None or self.intended_asset is not None:
             raise ValueError("Cash metadata belongs to cash only.")

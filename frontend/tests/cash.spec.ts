@@ -244,6 +244,7 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
   const cutoff = (await page.getByLabel('本模块事实截至日期', { exact: true }).boundingBox())!
   expect(month.y).toBeCloseTo(cutoff.y, 0)
   expect(month.x).toBeLessThan(cutoff.x)
+  await expect(page.getByText('提示：每日 17:00 后基金公司结束当日定投扣款；17:00 后校对的余额将视为已扣过款的余额，不会重复扣减。')).toBeVisible()
   await expect(page.getByRole('button', { name: '预览变更' }).locator('..')).toHaveCSS('border-top-width', '1px')
   await page.getByLabel('现金金额（元）', { exact: true }).fill('1200'); await page.getByLabel('计划用途', { exact: true }).selectOption('gold')
   await page.getByRole('button', { name: '预览变更', exact: true }).click(); await page.getByRole('button', { name: '确认保存', exact: true }).click()
@@ -251,4 +252,89 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
   await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByText('人工确认已保存。', { exact: true })).toBeVisible(); await expect.poll(() => reads).toBe(2)
   expect(await history.textContent()).toBe(historyBefore)
+})
+
+test('DCA binding and reversal refresh the cash balance using the Stage 1 API', async ({ page }) => {
+  const cash = clone(wire.assets.cash)
+  const account = cash.data.categories[0]!
+  account.amount = '-25.00'
+  const accountName = '合成扣款账户'
+  Object.assign(account, { storage_label: accountName })
+  const plan = { plan_id: '11111111-1111-4111-8111-111111111111', fund_code: 'TEST001',
+    frequency_kind: 'WORKDAY', amount_minor: '10000', cash_position_id: null as string | null }
+  const record = { id: '22222222-2222-4222-8222-222222222222', plan_id: plan.plan_id, fund_code: plan.fund_code,
+    cash_position_id: account.position_id, cash_account_name: accountName, deduction_date: '2026-11-26',
+    amount_minor: plan.amount_minor, status: 'PENDING_NAV', skip_reason: null, confirmation_nav_date: null,
+    confirmed_units_micro: null, net_amount_minor: null, fee_minor: null, created_at: '2026-11-26T09:00:00Z',
+    reversed_at: null as string | null, reversible: true }
+  const envelope = { schema_version: 'dca-deductions-v1', request_id: 'synthetic-dca', data_generation: 7 }
+  const writes: string[] = []
+  let cashReads = 0
+  await page.clock.setFixedTime(new Date('2026-11-27T09:00:00Z'))
+  await installReads(page)
+  await page.route('**/api/v1/cash/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/v1/cash/') {
+      cashReads++
+      await route.fulfill({ json: cash })
+    } else if (path === '/api/v1/cash/dca-deductions/') {
+      expect(route.request().method()).toBe('GET')
+      await route.fulfill({ json: { ...envelope, data: { plans: [plan],
+        cash_accounts: [{ id: account.position_id, name: accountName, cash_kind: account.classification }],
+        records: [record] } } })
+    } else if (path === '/api/v1/cash/dca-bindings/') {
+      expect(route.request().method()).toBe('POST')
+      expect(route.request().headers()['x-csrftoken']).toBe('synthetic-read-tests')
+      const body = route.request().postDataJSON()
+      expect(body).toEqual({ plan_id: plan.plan_id, cash_position_id: account.position_id })
+      plan.cash_position_id = body.cash_position_id
+      writes.push('binding')
+      await route.fulfill({ json: { ...envelope, data: body } })
+    } else if (path === '/api/v1/cash/dca-deductions/' + record.id + '/reverse/') {
+      expect(route.request().method()).toBe('POST')
+      expect(route.request().postDataJSON()).toEqual({})
+      Object.assign(record, { status: 'REVERSED', reversible: false, reversed_at: '2026-11-27T09:00:00Z' })
+      account.amount = '75.00'
+      writes.push('reversal')
+      await route.fulfill({ json: { ...envelope, data: record } })
+    } else await route.fallback()
+  })
+
+  await page.goto('/cash?tab=dca')
+  const accounts = page.getByRole('region', { name: '现金账户' })
+  const negative = accounts.getByText('-25.00', { exact: true })
+  await expect(negative).toHaveClass('negative-balance')
+  await expect(accounts.getByText('余额为负', { exact: true })).toBeVisible()
+  expect(await negative.evaluate(el => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--pam-danger)'
+    el.append(probe)
+    const matches = getComputedStyle(probe).color === getComputedStyle(el).color
+    probe.remove()
+    return matches
+  })).toBe(true)
+
+  const manager = page.getByRole('region', { name: '定投扣款管理' })
+  const select = manager.getByRole('combobox', { name: 'TEST001扣款现金账户' })
+  await expect(select).toHaveValue('')
+  await expect(select).toHaveCSS('border-radius', '0px')
+  await select.selectOption(account.position_id)
+  await manager.getByRole('button', { name: '保存', exact: true }).click()
+  await expect(manager.getByText('已保存扣款账户。')).toBeVisible()
+  await expect.poll(() => cashReads).toBe(2)
+
+  const records = manager.getByRole('table', { name: '近期定投扣款流水（近 30 天）' })
+  await expect(records.getByText('待净值确认', { exact: true })).toBeVisible()
+  await records.getByRole('button', { name: '撤销', exact: true }).click()
+  await expect(records.getByText('已撤销', { exact: true })).toBeVisible()
+  await expect(records.getByRole('button', { name: '撤销', exact: true })).toHaveCount(0)
+  await expect(accounts.getByText('75.00', { exact: true })).toBeVisible()
+  await expect(accounts.getByText('余额为负', { exact: true })).toHaveCount(0)
+  expect(cashReads).toBe(3)
+  expect(writes).toEqual(['binding', 'reversal'])
+  await assertViewport(page, 390)
+
+  await page.getByRole('button', { name: '余额校对', exact: true }).click()
+  const calibration = page.getByRole('dialog', { name: '余额校对' })
+  await expect(calibration.getByText(/当前已过 17:00（北京时间），基金公司已结束当日扣款/)).toBeVisible()
 })

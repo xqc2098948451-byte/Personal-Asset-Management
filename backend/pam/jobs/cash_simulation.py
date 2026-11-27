@@ -97,12 +97,20 @@ def process_due_simulations(owner, context, *, at, guard, write_scope=None):
     def write_guard():
         _check_context(context)
         require_write_scope()
+        if write_scope is not None and DCACashBinding.objects.filter(
+                plan_id=plan['plan_id'], plan__owner=owner, cash_position__owner=owner).exists():
+            raise ConfirmationError('DCA_BOUND_CASH_AUTOMATIC_DEDUCTION', 409)
     from pam.accounts.dca_schedule import plan_histories, simulation_schedule
     histories=plan_histories(owner.pk,captured_at=at)
     enabled={p['plan_id']:p for p in projected['simulation_plans'] if p['enabled']}
+    bound = set()
+    if write_scope is not None:
+        from pam.accounts.models import DCACashBinding
+        bound = set(map(str, DCACashBinding.objects.filter(plan__owner=owner, cash_position__owner=owner)
+                        .values_list('plan_id', flat=True)))
     for plan in plans:
         selected=enabled.get(plan['plan_id'])
-        if not plan['active'] or selected is None or selected['plan_revision_id']!=plan['revision_id']:
+        if not plan['active'] or plan['plan_id'] in bound or selected is None or selected['plan_revision_id']!=plan['revision_id']:
             continue
         if (plan['plan_id'],day.isoformat()) in spent:
             continue
