@@ -187,8 +187,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 144,
-      "summary": "v1.2.0 候选版的监控标明美股基金周末 18:00 费率槽。持仓及基金池显示份额净值与业务日期。监控改进双主题、预警、筛选及指数标签，账号状态总数自动同步。后端标识回执缺失、损坏、读取及数据库错误，并读取曲线重试回执。慢请求和错误记录脱敏路由，首次手工确认和快照修正记录审计。",
+      "revision": 145,
+      "summary": "v1.2.1 修复采集任务列表在当日无槽位时优先展示下次计划轮次（next_slot）而非历史轮次。延续 v1.2.0 监控美股基金周末 18:00 费率槽、持仓与基金池净值日期、双主题与分级预警、慢请求脱敏日志及安全审计。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -561,10 +561,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "2025e7a7e52b695ed8475ecd547b58f23911470965dcab3da7d880b874fa7867",
-      "frontend": "44e3c2032333c3e5f513624326abe04037f2a764ff77ac2b6aa9286118fec34d",
+      "frontend": "7129e74260f7cddca1ed37631f714f501051ed252f5cac671fd21e4b305b1ad1",
       "tooling": "e42b0a6eb634369affb1869bc636c6de48557267a373f1771e7779e82804372a",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "1be08fa2817dfef03bc8dc65ff4fddc3177324863b559870a8dfab9378df38e3"
+      "references": "9064fd79728419f4ae3c15adf3a12c91cdcee80b84ab3b8fbc935e50384d2cc5"
     }
   }
 }

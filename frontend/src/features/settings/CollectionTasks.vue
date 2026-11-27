@@ -119,7 +119,7 @@ function output(lane: Check) {
   return modes[lane.status]
 }
 function slot(lane: Lane) {
-  const timestamp = lane.today?.window_start ?? lane.today?.next_start ?? lane.scheduled_slot ?? lane.next_slot
+  const timestamp = lane.today?.window_start ?? lane.today?.next_start ?? lane.next_slot ?? lane.scheduled_slot
   if (!timestamp) return '—'
   const local = when(timestamp)
   return lane.today?.date && !local.startsWith(lane.today.date) ? local.slice(5, 16) : local.slice(11, 16)
