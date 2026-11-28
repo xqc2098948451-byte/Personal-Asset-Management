@@ -12,9 +12,20 @@ import unicodedata
 from .contracts import canonical
 
 PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V3'
+DUAL_CHANNEL_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V4'
+SUPPORTED_PARSER_VERSIONS = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION)
 DOCUMENT_PATH = '/fund/disclose/instance_show_pdf_id.do'
+DOCUMENT_URL_PREFIX = 'http://eid.csrc.gov.cn' + DOCUMENT_PATH + '?instanceid='
 MAX_TEXT = 200_000
 DATE = r'(20[0-9]{2})年([0-9]{1,2})月([0-9]{1,2})日'
+DUAL_CHANNELS = {'本公司直销渠道': 'MANAGER_OWN_DIRECT', '各代销机构': 'OTHER'}
+DUAL_CHANNEL_CAP = re.compile(
+    DATE + r'起,?投资人通过'
+    r'(?P<channel>本公司直销渠道|各代销机构)(?:\([^。;)]{1,180}\))?'
+    r'申购本基金(?P<classes>[ACDEFIY]类(?:或[ACDEFIY]类)*)份额'
+    r'单日单个基金账户的申购及定期定额投资累计金额应不超过'
+    r'(?P<amount>[0-9]+(?:\.[0-9]+)?)元人民币,各类基金份额的申请金额单独计算(?=[。;]|$)'
+)
 
 
 def compact(value):
@@ -51,17 +62,39 @@ def _day(match):
     return date(*map(int, match.groups())).isoformat()
 
 
-def parse_announcement(parent, *, title, text, source_date, instance_id, body_sha256, observed_on):
+def _dual_channel_caps(text, share_classes):
+    clauses = list(DUAL_CHANNEL_CAP.finditer(text))
+    if not clauses:
+        return None
+    if len(clauses) != len(DUAL_CHANNELS) or '美元' in text:
+        raise ValueError('Both explicit CNY channel clauses are required.')
+    limits, dates = {}, set()
+    for clause in clauses:
+        channel = DUAL_CHANNELS[clause['channel']]
+        classes = set(re.findall(r'([ACDEFIY])类', clause['classes']))
+        amount = Decimal(clause['amount'])
+        if channel in limits or classes != share_classes or not 0 < amount < Decimal('1e15'):
+            raise ValueError('Ambiguous channel, share or amount scope.')
+        limits[channel] = format(amount, 'f')
+        dates.add(date(*map(int, clause.groups()[:3])).isoformat())
+    if len(dates) != 1:
+        raise ValueError('Channel dates must agree.')
+    return dates.pop(), limits
+
+
+def parse_announcement(parent, *, title, text, source_date, instance_id, body_sha256, observed_on,
+                       parser_version=PARSER_VERSION):
     from .confirmed_funds import catalog
     data = catalog()
-    if (parent not in data['parents'] or re.fullmatch(r'[1-9][0-9]{0,8}', instance_id) is None
+    if (parser_version not in SUPPORTED_PARSER_VERSIONS
+            or parent not in data['parents'] or re.fullmatch(r'[1-9][0-9]{0,8}', instance_id) is None
             or re.fullmatch(r'[a-f0-9]{64}', body_sha256) is None or type(observed_on) is not date
             or date.fromisoformat(source_date) > observed_on):
         raise ValueError('Exact official announcement identity/date required.')
     text, title = compact(text), compact(title)
     codes = [c for c in data['parents'][parent]['share_codes'] if data['shares'][c]['currency'] == 'CNY']
     result = dict(schema_version=3, kind='PURCHASE_ANNOUNCEMENT', parent_code=parent,
-        parser_version=PARSER_VERSION, instance_id=instance_id, title=title, source_date=source_date,
+        parser_version=parser_version, instance_id=instance_id, title=title, source_date=source_date,
         body_sha256=body_sha256, parse_status='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
     if not related_title(title):
         return dict(result, parse_status='IRRELEVANT', reason='NO_PURCHASE_RULE_CHANGE')
@@ -79,12 +112,22 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
             return dict(result, parse_status='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE')
     status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
     effective, end, basis = source_date, None, 'UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION'
+    limits_by_channel = None
     try:
         if parent not in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text):
             raise ValueError('Body does not identify the exact parent.')
         published = re.search(r'公告送出日期[:：]?' + DATE, text)
         if published and _day(published) != source_date: raise ValueError('Body/catalog publication day differs.')
+        is_limit = '大额' in title or '限额' in title or '金额限制' in title
+        dual = None
+        if is_limit and parser_version == DUAL_CHANNEL_PARSER_VERSION:
+            dual = _dual_channel_caps(text, {data['shares'][c]['share_class'] for c in codes})
         starts = {_day(m) for m in re.finditer(r'(?:自|决定自)' + DATE + r'起', text)}
+        if dual:
+            starts.add(dual[0])
+            table = re.search(r'调整大额申购起始日[:：]?' + DATE, text)
+            if table:
+                starts.add(_day(table))
         if len(starts) == 1:
             effective, basis = starts.pop(), 'EXPLICIT_BODY_EFFECTIVE_DATE'
         elif '继续暂停' in title and '决定继续暂停本基金' in text:
@@ -94,7 +137,10 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         if len(ends) > 1: raise ValueError('Ambiguous temporary end.')
         end = next(iter(ends), None)
         if end and end < effective: raise ValueError('Invalid temporary date range.')
-        if '大额' in title or '限额' in title or '金额限制' in title:
+        if dual:
+            _, limits_by_channel = dual
+            status, scope, inclusive, aggregation = 'LIMITED', 'DAILY_SINGLE_ACCOUNT_AGGREGATE', True, 'SEPARATE'
+        elif is_limit:
             direct = re.findall(r'(?<!代)直销渠道([^。；;]{1,600})', text)
             if len(direct) != 1 or '美元' in text or not ('人民币元' in text or '人民币' in direct[0]):
                 raise ValueError('Exact CNY manager-direct clause required.')
@@ -127,17 +173,27 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         result.update(parse_status='PARSED', reason='EXPLICIT_CODE_CHANNEL_DATE_RULE')
     except (ValueError, ArithmeticError):
         status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
+        limits_by_channel = None
         # Unparsed new related notices are visible as unknown from their actual
         # publication; they do not re-date a historical accepted permission.
         effective, end, basis = source_date, None, 'UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION'
+    supersedes = {}
+    if limits_by_channel:
+        # Rebuild only the old pending events for this exact original. Each
+        # channel replaces its share's blocker once the parsed rule is effective.
+        legacy = parse_announcement(parent, title=title, text=text, source_date=source_date,
+            instance_id=instance_id, body_sha256=body_sha256, observed_on=observed_on, parser_version=PARSER_VERSION)
+        if legacy['parse_status'] == 'PENDING':
+            supersedes = {event['share_code']: [event['revision']] for event in legacy['events']}
     for code in codes:
-        event = dict(share_code=code, share_class=data['shares'][code]['share_class'], currency='CNY',
-            status=status, limit=limit, limit_unit='CURRENCY_AMOUNT' if limit else None,
-            channel=channel, scope=scope, threshold_inclusive=inclusive,
-            aggregation_codes=codes if aggregation == 'COMBINED' else [code],
-            effective_date=effective, effective_date_basis=basis, end_date=end, source_date=source_date,
-            source_url='http://eid.csrc.gov.cn' + DOCUMENT_PATH + '?instanceid=' + instance_id,
-            body_sha256=body_sha256, parser_version=PARSER_VERSION, supersedes=[])
-        event['revision'] = sha256(canonical(event).encode()).hexdigest()
-        result['events'].append(event)
+        for event_channel, event_limit in (limits_by_channel or {channel: limit}).items():
+            event = dict(share_code=code, share_class=data['shares'][code]['share_class'], currency='CNY',
+                status=status, limit=event_limit, limit_unit='CURRENCY_AMOUNT' if event_limit else None,
+                channel=event_channel, scope=scope, threshold_inclusive=inclusive,
+                aggregation_codes=codes if aggregation == 'COMBINED' else [code],
+                effective_date=effective, effective_date_basis=basis, end_date=end, source_date=source_date,
+                source_url=DOCUMENT_URL_PREFIX + instance_id,
+                body_sha256=body_sha256, parser_version=parser_version, supersedes=supersedes.get(code, []))
+            event['revision'] = sha256(canonical(event).encode()).hexdigest()
+            result['events'].append(event)
     return result

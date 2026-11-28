@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 import importlib
 
@@ -8,6 +8,7 @@ from tests.collector.test_retention_foundation import env, market_template
 from tests.collector.test_fund_disclosures import detail
 
 NOW = datetime(2026, 11, 2, 1, tzinfo=timezone.utc)
+DACHENG_CAPTURE = datetime(2026, 11, 27, 10, tzinfo=timezone.utc)
 
 
 def store(): return importlib.import_module('pam.market.fund_disclosure_store')
@@ -39,6 +40,74 @@ def announcement(env, *, amount='100', at=NOW):
     ev=archive(register_source(spec),env['store'],raw,fetched_at=at,mime_type='text/html',
         request_path=spec.paths[0],parser_version=mod.VERSION)
     return mod.publish_announcement(parent,raw,row,evidence=ev,catalog_evidence=cat,owners=env['owners'])
+
+
+def dacheng_originals():
+    from pam.market.confirmed_funds import catalog
+    from tests.collector.test_fund_announcements import DACHENG
+    from tests.integration.test_dividend_data_backup import pdf_original
+
+    parent = '000834'
+    row = dict(fundCode=parent, fundId=int(catalog()['parents'][parent]['fund_id']), uploadInfoId=1626195,
+               reportSendDate='2026-11-27', tableName='PDF', reportName='大成纳斯达克100指数基金调整大额申购业务的公告')
+    return row, pdf_original(DACHENG)
+
+
+def dacheng_announcement(env, row, body, *, at=DACHENG_CAPTURE, **kwargs):
+    import json
+    from pam.market.evidence import archive
+    from pam.market.registry import register_source
+
+    mod = store()
+    parent = row['fundCode']
+    catalogue = json.dumps(dict(aaData=[row], iTotalRecords=1, iTotalDisplayRecords=1)).encode()
+    cat = mod.live_spec('CATALOG', parent)
+    doc = mod.live_spec('ANNOUNCEMENT', parent)
+    cat_evidence = archive(register_source(cat), env['store'], catalogue, fetched_at=at,
+        mime_type='application/json', request_path=cat.paths[0], parser_version=mod.VERSION)
+    evidence = archive(register_source(doc), env['store'], body, fetched_at=at,
+        mime_type='application/pdf', request_path=doc.paths[0], parser_version=mod.VERSION)
+    return mod.publish_announcement(parent, body, row, evidence=evidence, catalog_evidence=cat_evidence,
+                                    owners=env['owners'], **kwargs)
+
+
+def test_two_channels_per_share_are_valid_but_repeating_a_channel_is_not(env):
+    from pam.market.contracts import canonical
+    from pam.market.fund_announcements import DUAL_CHANNEL_PARSER_VERSION
+
+    row, body = dacheng_originals()
+    saved = dacheng_announcement(env, row, body, parser_version=DUAL_CHANNEL_PARSER_VERSION)
+    assert saved.payload['parse_status'] == 'PARSED'
+    assert len(saved.payload['events']) == 4
+    saved.clean()
+
+    duplicate = dict(saved.payload['events'][0], limit='49')
+    duplicate.pop('revision')
+    duplicate['revision'] = sha256(canonical(duplicate).encode()).hexdigest()
+    saved.payload['events'].append(duplicate)
+    saved.payload_hash = sha256(canonical(saved.payload).encode()).hexdigest()
+    with pytest.raises(ValueError, match='Incomplete exact CNY announcement event set'):
+        store().validate_record(saved)
+
+
+def test_dual_channel_correction_applies_from_effective_date_with_old_pending_preserved(env):
+    from pam.market.fund_announcements import DUAL_CHANNEL_PARSER_VERSION
+    from pam.market.fund_disclosures import select_constraint_events
+
+    row, body = dacheng_originals()
+    pending = dacheng_announcement(env, row, body)
+    published = dacheng_announcement(env, row, body, at=DACHENG_CAPTURE + timedelta(minutes=1),
+                                     parser_version=DUAL_CHANNEL_PARSER_VERSION)
+    assert pending.payload['parse_status'] == 'PENDING'
+    assert [r.pk for r in store().current_events(at=pending.observed_at)] == [pending.pk]
+    assert [r.pk for r in store().current_events(at=published.observed_at)] == [pending.pk, published.pk]
+    events = pending.payload['events'] + published.payload['events']
+    for code in ('000834', '008971'):
+        for channel, cap in (('MANAGER_OWN_DIRECT', '50'), ('OTHER', '5')):
+            select = lambda day: select_constraint_events(events, code=code, currency='CNY', on_date=day, channel=channel)
+            assert select(date(2026, 11, 29))['status'] == 'UNKNOWN'
+            rule = select(date(2026, 11, 30))
+            assert (rule['status'], rule['limit'], rule['aggregation_codes']) == ('LIMITED', cap, [code])
 
 
 def test_metadata_is_immutable_idempotent_and_pins_the_actual_body(env):

@@ -10,7 +10,8 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from .contracts import canonical
 from .eid_transport import HOST, DETAIL_PATH, FC_PATH, MAX_BYTES
-from .fund_announcements import DOCUMENT_PATH, PARSER_VERSION as ANN_PARSER, parse_announcement, extract_pdf
+from .fund_announcements import (DOCUMENT_PATH, DOCUMENT_URL_PREFIX, PARSER_VERSION as ANN_PARSER, SUPPORTED_PARSER_VERSIONS,
+                                 extract_pdf, parse_announcement)
 from .fund_disclosures import parse_metadata, select_constraint_events
 from .fund_metadata_fields import MANAGER_PARSER_VERSION
 from .registry import SourceSpec
@@ -66,7 +67,8 @@ def validate_record(row):
         cat.clean()
         if (row.document_id != p['instance_id'] or re.fullmatch(r'[1-9][0-9]{0,8}', row.document_id) is None
             or p['kind'] != 'PURCHASE_ANNOUNCEMENT' or p['schema_version'] != 3
-            or p['parser_version'] != ANN_PARSER or p['parse_status'] not in ('PARSED','PENDING','IRRELEVANT')
+            or p['parser_version'] not in SUPPORTED_PARSER_VERSIONS
+            or p['parse_status'] not in ('PARSED','PENDING','IRRELEVANT')
             or cat.source.spec != spec_dict(live_spec('CATALOG',row.parent_code))
             or cat.parser_version != VERSION or cat.fetched_at > row.observed_at
             or row.source_date is None or str(row.source_date) != p['source_date']
@@ -74,11 +76,13 @@ def validate_record(row):
             raise ValueError('Announcement/catalog/date mismatch.')
         if p['parse_status'] == 'IRRELEVANT':
             if p['events']: raise ValueError('Irrelevant announcement cannot supply a rule.')
-        elif (not p['events'] or not {e['share_code'] for e in p['events']} <= expected
-                or len(p['events']) != len({e['share_code']for e in p['events']})):
+        elif (not p['events'] or len(p['events']) != len({(e['share_code'], e['channel']) for e in p['events']})):
             raise ValueError('Incomplete exact CNY announcement event set.')
         for e in p['events']:
             if (e['currency'] != 'CNY' or e['share_code'] not in expected or e['body_sha256'] != ev.body_id
+                or e['parser_version'] != p['parser_version']
+                or e['source_url'] != DOCUMENT_URL_PREFIX + row.document_id
+                or e['channel'] not in ('ALL_CHANNELS', 'MANAGER_OWN_DIRECT', 'OTHER')
                 or e['revision'] != sha256(canonical({k:v for k,v in e.items() if k!='revision'}).encode()).hexdigest()
                 or e['source_date'] != p['source_date'] or e['status'] not in ('OPEN','LIMITED','SUSPENDED','UNKNOWN')):
                 raise ValueError('Announcement exact event differs.')
@@ -133,7 +137,8 @@ def publish_metadata(parent, body, *, evidence, owners, commit=None):
     return _publish('METADATA',parent,parsed,evidence=evidence,owners=owners,commit=commit)
 
 
-def publish_announcement(parent, body, catalog_row, *, evidence, catalog_evidence, owners, commit=None):
+def announcement_payload(parent, body, catalog_row, *, evidence, parser_version):
+    """Reproduce a publication payload from the exact original and parser version."""
     if sha256(body).hexdigest() != evidence.body_id: raise ValueError('Retained announcement body differs.')
     from .eid_transport import _HTML
     extraction_issue=None
@@ -143,9 +148,16 @@ def publish_announcement(parent, body, catalog_row, *, evidence, catalog_evidenc
         text='';extraction_issue=failure_code(exc,'EID_NOTICE')
     parsed = parse_announcement(parent,title=catalog_row['reportName'],text=text,
         source_date=catalog_row['reportSendDate'],instance_id=str(catalog_row['uploadInfoId']),
-        body_sha256=evidence.body_id,observed_on=evidence.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date())
+        body_sha256=evidence.body_id,observed_on=evidence.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date(),
+        parser_version=parser_version)
     if extraction_issue and parsed['parse_status']=='PENDING':parsed['reason']=extraction_issue
     parsed['catalog_row_sha256'] = sha256(canonical(catalog_row).encode()).hexdigest()
+    return parsed
+
+
+def publish_announcement(parent, body, catalog_row, *, evidence, catalog_evidence, owners, commit=None,
+                         parser_version=ANN_PARSER):
+    parsed = announcement_payload(parent, body, catalog_row, evidence=evidence, parser_version=parser_version)
     return _publish('ANNOUNCEMENT',parent,parsed,evidence=evidence,catalog_evidence=catalog_evidence,owners=owners,commit=commit)
 
 

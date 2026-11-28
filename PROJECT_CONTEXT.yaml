@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 147,
-      "summary": "错峰补采、定投净值确认与QQQM回执见证据。",
+      "revision": 149,
+      "summary": "红利和黄金公告正式采集无需试运行开关。SOURCE04 用 V4 重解析 V3 待解析公告，大成纳指双渠道限额已本地验证，待正式轮次。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -75,14 +75,17 @@
           "backend/tests/market/test_batch2_nav.py",
           "backend/tests/market/test_batch2_yield.py",
           "backend/tests/collector/test_fund_live_collectors.py",
+          "backend/tests/collector/test_fund_announcements.py",
+          "backend/tests/collector/test_fund_disclosure_store.py",
+          "backend/tests/market/test_batch2_collection.py",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "holdings",
-      "revision": 43,
-      "summary": "债券管理抽屉按行情补简称，对齐日期与交易表单。",
+      "revision": 44,
+      "summary": "定投自动扣款到预计确认日且取得申请日净值后入账。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -118,8 +121,8 @@
     },
     {
       "id": "finance",
-      "revision": 42,
-      "summary": "账号隔离估值、开放日净值入账及滚动骑乘见规则。",
+      "revision": 44,
+      "summary": "定投按申购开放日 T+1/T+2 确认，成交仍按申请日净值。大成纳指申购限额按份额与渠道独立计算，自公告生效日接替旧待解析证据。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -155,8 +158,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 33,
-      "summary": "现金页常显定投扣款，批量绑定逐笔回执，部分成功刷新余额和流水。17:00扣款及冲销沿用原规则。",
+      "revision": 34,
+      "summary": "现金页扣款流水对待确认记录动态显示预计确认日，未知日历留空。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -192,8 +195,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 156,
-      "summary": "新增手机竖屏四季浅/暗 8 张水墨背景，SeasonalBackdrop 按视口与方向响应式切换并补单测。",
+      "revision": 157,
+      "summary": "收益率曲线当日已成功时 18:30 条件补采不报逾期，债券试算候选表支持窄屏横向滚动。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -231,6 +234,8 @@
         "as_of": "2026-11-27",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
+          "backend/tests/api/test_formal_collection_health.py",
+          "backend/tests/unit/test_collection_day_health.py",
           "frontend/src/features/managed-accounts/",
           "frontend/src/features/settings/formal-operations.spec.ts",
           "frontend/src/features/read/workspace-redesign.spec.ts",
@@ -253,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 141,
-      "summary": "0022与日备沿用；一键正式发布脚本已实测发布 v1.5.1 并验活。",
+      "revision": 142,
+      "summary": "拆分备份按公告记录使用 V3 或 V4 解析，回放核对同份公告的历史待解析记录和四条渠道限额。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -268,6 +273,8 @@
       ],
       "refs": [
         "backend/pam/config/formal.py",
+        "backend/pam/backup/split_all_sources_contract.py",
+        "backend/tests/integration/test_fund_disclosure_backup.py",
         "backend/pyproject.toml",
         "backend/tests/unit/test_formal_settings.py",
         "ops/server/formal/README.md",
@@ -467,7 +474,7 @@
     {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
-      "summary": "本地支持定投批量绑定，待现场联调、日历、预留及备份。",
+      "summary": "本地支持批量绑定和按开放日预计确认，待现场联调、日历、预留及备份。",
       "refs": [
         "backend/pam/accounts/dca_deduction.py",
         "backend/tests/accounts/test_dca_deduction.py",
@@ -487,7 +494,7 @@
     {
       "id": "bond-trial",
       "status": "PARTIAL",
-      "summary": "API和UI已本地实现，现场及WU/Gate待验。",
+      "summary": "API和UI已本地实现，候选表窄屏横向滚动，现场及WU/Gate待验。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md",
         "backend/tests/api/test_bond_trial.py"
@@ -567,11 +574,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "1ef56a95fe403ea2c8551c47b7ab6b3a7d3215e439bb34e9bb0c9d94007bd450",
-      "frontend": "15baaea793db2148df58468d85dc485fefd907a662e6c0b08349c4fb69f8456a",
+      "backend": "332981bcd7222b2589674f2e9fb274b705617fc7093d5a39ecfd577922036407",
+      "frontend": "229664138e77f7752c9ffc9f278e8d9aa835bd8fe01f13b31698c3c0d147796d",
       "tooling": "fcaac3bb4bdd67c087d551e8ee614d9cb16943a687aa65b2118cf043228c65f8",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "e89cf4fdc5e552fab82658590737d9ce79fb00724028a761bcc03eb720d34e14"
+      "references": "c654f18b59438ef42de4e75f2462d82c61ee46fdd1a25c591c7938acf74f768d"
     }
   }
 }

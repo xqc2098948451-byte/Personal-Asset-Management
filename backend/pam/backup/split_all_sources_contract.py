@@ -577,9 +577,7 @@ def validate_body_provenance(tables, read_body, snapshot_at):
     from .product_summaries import validate_originals
     validate_originals(objects,read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
-    from pam.market.fund_announcements import parse_announcement,extract_pdf
-    from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX
-    from pam.market.eid_transport import _HTML
+    from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX, announcement_payload
     from pam.market.fund_live_collectors import validate_catalog
     from zoneinfo import ZoneInfo
     for row in objects['market_funddisclosure'].values():
@@ -603,12 +601,11 @@ def validate_body_provenance(tables, read_body, snapshot_at):
             matches=[v for v in values if str(v['uploadInfoId'])==row.document_id]
             if len(matches)!=1 or sha256(canonical(matches[0]).encode()).hexdigest()!=row.payload['catalog_row_sha256']:
                 raise RestoreInvalid('Fund announcement catalog identity differs.')
-            try:text=extract_pdf(body)if row.evidence.mime_type=='application/pdf'else _HTML(body).root.text()
-            except ValueError:text=''
-            expected=parse_announcement(row.parent_code,title=matches[0]['reportName'],text=text,
-                source_date=matches[0]['reportSendDate'],instance_id=row.document_id,
-                body_sha256=row.evidence.body_id,observed_on=day)
-            expected['catalog_row_sha256']=row.payload['catalog_row_sha256']
+            try:
+                expected = announcement_payload(row.parent_code, body, matches[0], evidence=row.evidence,
+                                                parser_version=row.payload['parser_version'])
+            except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
+                raise RestoreInvalid('Fund disclosure parsed original differs.') from exc
         if row.payload!=expected:raise RestoreInvalid('Fund disclosure parsed original differs.')
     from pam.market.bond_metric_store import build_payload,input_key
     for row in objects['market_bondmetricsnapshot'].values():

@@ -37,6 +37,22 @@ def test_successful_unchanged_check_is_completed_not_stale_by_business_date():
     assert (value['phase'], value['status']) == ('BETWEEN', 'COMPLETED')
 
 
+@pytest.mark.parametrize('business_date', [date(2026, 11, 10), '2026-11-10'])
+@pytest.mark.parametrize('status', ['CHANGED', 'UNCHANGED'])
+def test_completed_closing_curve_does_not_need_the_conditional_retry(business_date, status):
+    initial = utc('2026-11-10T18:00:00+08:00')
+    retry = utc('2026-11-10T18:30:00+08:00')
+    at = utc('2026-11-10T20:00:00+08:00')
+    evidence = {**row(), 'lane': 'yield-curve', 'status': status, 'scheduled_slot': initial,
+                'checked_at': initial + timedelta(minutes=1), 'business_date': business_date}
+    value = day_state(evidence, at=at)
+    assert (value['window_start'], value['status'], value['reason']) == (retry, 'COMPLETED', None)
+    assert day_state({**evidence, 'business_date': '2026-11-09'}, at=at)['status'] == 'OVERDUE'
+    assert day_state(evidence, at=at, unresolved={'checked_at': initial})['status'] == 'OVERDUE'
+    failed = SimpleNamespace(status='FAILED', scheduled_slot=retry, finished_at=retry)
+    assert day_state(evidence, at=at, run=failed)['status'] == 'FAILED'
+
+
 def test_old_success_is_not_todays_success_and_old_failure_is_continuing():
     old = utc('2026-11-09T22:00:00+08:00')
     at = utc('2026-11-10T17:00:00+08:00')

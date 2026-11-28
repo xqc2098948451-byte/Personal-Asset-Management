@@ -1,5 +1,5 @@
 """Scheduled cash transfers and exact NAV settlement for bound DCA plans."""
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from zoneinfo import ZoneInfo
 
@@ -12,6 +12,7 @@ from pam.market.calendar_runtime import snapshot_context
 from pam.market.trading_calendars import evaluate_dca_subscription
 
 from .confirmation import current_revision
+from .dca_confirmation import expected_confirmation
 from .dca_purchase import purchase_quote
 from .errors import ConfirmationError
 from .models import (CashPosition, CashPositionRevision, DCACashBinding, DCADeductionRecord,
@@ -164,9 +165,21 @@ def _exact_nav(code, day, at):
     return None
 
 
+def deduction_confirmation_dates(row, through):
+    plan = row.plan
+    bucket = fund_bucket(plan, _holding(plan))
+    target = _target_nav_date(plan, bucket, row.deduction_date, through)
+    if target is None:
+        return None, None
+    schedule = expected_confirmation(plan.module, plan.fund.fund_code, bucket, target)
+    return target, schedule['expected_confirmation_date']
+
+
 def _settle(row, day, at):
-    target = _target_nav_date(row.plan, fund_bucket(row.plan, _holding(row.plan)), row.deduction_date, day)
-    nav = _exact_nav(row.plan.fund.fund_code, target, at) if target is not None else None
+    target, expected = deduction_confirmation_dates(row, day)
+    if expected is None or day < date.fromisoformat(expected):
+        return False
+    nav = _exact_nav(row.plan.fund.fund_code, target, at)
     if nav is None:
         return False
     try:

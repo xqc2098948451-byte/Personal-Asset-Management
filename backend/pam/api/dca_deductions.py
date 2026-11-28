@@ -6,12 +6,13 @@ from django.utils import timezone
 
 from pam.accounts.api import _body, endpoint
 from pam.accounts.dca_deduction import (SHANGHAI, STATUS, active_cash_revision, active_plan_revision,
-                                        change_binding, reverse_deduction)
+                                        change_binding, deduction_confirmation_dates, reverse_deduction)
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.funds import uuid_text
 from pam.accounts.models import CashPosition, CashPositionRevision, DCACashBinding, DCADeductionRecord, DCAPlan
 from pam.accounts.confirmation import current_revision
 from pam.core.transactions import read_generation, read_transaction
+from pam.market.calendar_runtime import snapshot_context
 
 
 def _response(request, data):
@@ -21,12 +22,15 @@ def _response(request, data):
     return response
 
 
-def _record(row):
+def _record(row, *, forecast_through=None):
     revision = current_revision(row.cash_position_id, CashPositionRevision, 'position')
+    expected_date = None
+    if row.status == STATUS.PENDING_NAV and forecast_through is not None:
+        _, expected_date = deduction_confirmation_dates(row, forecast_through)
     return dict(id=row.pk, plan_id=row.plan_id, fund_code=row.plan.fund.fund_code, cash_position_id=row.cash_position_id,
         cash_account_name=revision.storage_label or revision.cash_kind, deduction_date=row.deduction_date,
         amount_minor=str(row.amount_minor), status=row.status, skip_reason=row.skip_reason or None,
-        confirmation_nav_date=row.confirmation_nav_date,
+        confirmation_nav_date=row.confirmation_nav_date, expected_confirmation_date=expected_date,
         confirmed_units_micro=str(row.confirmed_units_micro) if row.confirmed_units_micro is not None else None,
         net_amount_minor=str(row.net_amount_minor) if row.net_amount_minor is not None else None,
         fee_minor=str(row.fee_minor) if row.fee_minor is not None else None,
@@ -39,8 +43,9 @@ def deductions(request):
     if request.GET:
         raise ConfirmationError()
     owner = request.user
-    today = timezone.now().astimezone(SHANGHAI).date()
-    with read_transaction():
+    at = timezone.now()
+    today = at.astimezone(SHANGHAI).date()
+    with read_transaction(), snapshot_context(at):
         bindings = dict(DCACashBinding.objects.filter(plan__owner=owner, cash_position__owner=owner)
                         .values_list('plan_id', 'cash_position_id'))
         plans = []
@@ -57,9 +62,10 @@ def deductions(request):
                 cash_accounts.append(dict(id=position.pk, name=revision.storage_label or revision.cash_kind,
                                           cash_kind=revision.cash_kind))
         records = DCADeductionRecord.objects.filter(plan__owner=owner, cash_position__owner=owner,
-            deduction_date__range=(today - timedelta(days=29), today)).select_related('plan__fund')
+            deduction_date__range=(today - timedelta(days=29), today)).select_related('plan__fund', 'plan__holding')
+        forecast_through = today + timedelta(days=365)
         return _response(request, dict(plans=plans, cash_accounts=cash_accounts,
-                                       records=[_record(row) for row in records.order_by('-deduction_date', 'pk')]))
+            records=[_record(row, forecast_through=forecast_through) for row in records.order_by('-deduction_date', 'pk')]))
 
 
 @endpoint('POST')

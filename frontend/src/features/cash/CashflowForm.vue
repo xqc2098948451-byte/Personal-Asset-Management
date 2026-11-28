@@ -191,6 +191,9 @@ function reverse(id: string) {
             <td class="numeric">{{ showMinor(row.amount_minor) }}</td>
             <td>
               <span class="deduction-badge" :data-status="row.status">{{ states[row.status] }}</span>
+              <small v-if="row.status === 'PENDING_NAV' && row.expected_confirmation_date">
+                预计确认 <time :datetime="row.expected_confirmation_date">{{ row.expected_confirmation_date }}</time>
+              </small>
               <small v-if="row.status === 'CONFIRMED' && row.confirmed_units_micro !== null && row.confirmation_nav_date">
                 {{ units(row.confirmed_units_micro) }} 份 · 净值日 {{ row.confirmation_nav_date }}
               </small>

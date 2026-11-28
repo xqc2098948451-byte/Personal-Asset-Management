@@ -62,6 +62,9 @@ def test_daily_cutoff_negative_balance_pending_conservation_and_reversal(book):
     refresh_deductions(owner.pk, at=AT)
     row = DCADeductionRecord.objects.get()
     assert row.status == 'PENDING_NAV' and row.deduction_date == DAY
+    stored = browser.get(RECORDS).json()['data']['records'][0]
+    assert stored['expected_confirmation_date'] == '2026-10-09'
+    assert stored['confirmation_nav_date'] is None
     revision = CashPositionRevision.objects.get(position_id=position)
     effective = revision.amount_minor + cash_delta(revision, [row])
     assert effective == -4025
@@ -72,6 +75,7 @@ def test_daily_cutoff_negative_balance_pending_conservation_and_reversal(book):
     row.refresh_from_db()
     reversed_at = row.reversed_at
     assert row.status == 'REVERSED' and cash_delta(revision, [row]) == 0
+    assert browser.get(RECORDS).json()['data']['records'][0]['expected_confirmation_date'] is None
     assert post(browser, route, {}).status_code == 200
     row.refresh_from_db()
     assert row.reversed_at == reversed_at
@@ -140,6 +144,39 @@ def _capture_nav(tmp_path, day, at):
         request_path=contract.spec.paths[0], parser_version=contract.parser)
     return accept_observation(source, evidence, NAV('021707', contract.share_class, 'CNY', day, Decimal('2')),
                               observed_on=at.date())
+
+
+@pytest.mark.parametrize(('module', 'code', 'bucket', 'deduction_day', 'target', 'expected'), [
+    ('equity', '021707', 'china_low_vol_dividend', date(2026, 9, 30), date(2026, 9, 30), date(2026, 10, 8)),
+    ('gold', '000307', None, date(2026, 10, 1), date(2026, 10, 8), date(2026, 10, 9)),
+    ('equity', '019172', 'nasdaq100', date(2026, 10, 10), date(2026, 10, 12), date(2026, 10, 14)),
+    ('equity', '019172', 'nasdaq100', date(2026, 10, 16), date(2026, 10, 16), date(2026, 10, 20)),
+])
+def test_settlement_waits_for_open_day_confirmation_and_uses_application_nav(
+        monkeypatch, module, code, bucket, deduction_day, target, expected):
+    from unittest.mock import Mock
+    from pam.accounts import dca_deduction as deduction
+
+    nav = SimpleNamespace(pk=uuid4(), payload={'unit_nav': '2'})
+    exact_nav = Mock(return_value=nav)
+    monkeypatch.setattr(deduction, '_exact_nav', exact_nav)
+    plan = SimpleNamespace(module=module, fund=SimpleNamespace(fund_code=code), holding_id=uuid4(),
+                           holding=SimpleNamespace(bucket=bucket))
+    terms = {'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0.25'}
+    row = SimpleNamespace(plan=plan, deduction_date=deduction_day, status='PENDING_NAV', amount_minor=5025,
+                          plan_revision=SimpleNamespace(purchase_terms=terms), save=Mock())
+    for day in (target, expected - timedelta(days=1)):
+        at = datetime.combine(day, AT.time(), timezone.utc)
+        assert deduction._settle(row, day, at) is False
+        assert row.status == 'PENDING_NAV'
+    exact_nav.assert_not_called()
+    row.save.assert_not_called()
+
+    at = datetime.combine(expected, AT.time(), timezone.utc)
+    assert deduction._settle(row, expected, at) is True
+    exact_nav.assert_called_once_with(code, target, at)
+    assert (row.status, row.confirmation_nav_date, row.confirmation_observation_id) == ('CONFIRMED', target, nav.pk)
+    assert (row.confirmed_units_micro, row.net_amount_minor, row.fee_minor) == (25_000_000, 5000, 25)
 
 
 def _valuation(owner, at, *, observation_ids=()):

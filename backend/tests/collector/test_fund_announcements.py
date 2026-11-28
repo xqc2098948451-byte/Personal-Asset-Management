@@ -4,10 +4,10 @@ import importlib
 import pytest
 
 
-def parse(parent, title, text, *, day='2026-10-21'):
+def parse(parent, title, text, *, day='2026-10-21', instance_id='123456', observed_on=date(2026, 11, 2), **kwargs):
     return importlib.import_module('pam.market.fund_announcements').parse_announcement(
-        parent, title=title, text=text, source_date=day, instance_id='123456',
-        body_sha256='a'*64, observed_on=date(2026, 11, 2))
+        parent, title=title, text=text, source_date=day, instance_id=instance_id,
+        body_sha256='a'*64, observed_on=observed_on, **kwargs)
 
 
 WJ = '''公告送出日期：2026年10月21日 基金主代码019441
@@ -17,6 +17,56 @@ WJ = '''公告送出日期：2026年10月21日 基金主代码019441
 （含定期定额投资）累计金额限制调整为5元（不含5元）（A类、C类份额不合并计算）；
 直销渠道单日单个基金账户单笔或多笔申购（含定期定额投资）累计金额限制仍为100元
 （不含100元）（A类、C类份额不合并计算）。'''
+
+
+DACHENG = '''公告送出日期：2026年11月27日 基金主代码000834
+调整大额申购起始日 2026年11月30日
+限制申购金额 50.00
+下属基金份额 000834 008971 50.00
+2026年11月30日起，投资人通过本公司直销渠道（包含大成基金APP、官网、微信公众号和直销柜台等）申购本基金A类或C类份额单日单个基金账户的申购及定期定额投资累计金额应不超过50元人民币，各类基金份额的申请金额单独计算。
+2026年11月30日起，投资人通过各代销机构申购本基金A类或C类份额单日单个基金账户的申购及定期定额投资累计金额应不超过5元人民币，各类基金份额的申请金额单独计算。'''
+
+
+def parse_dacheng(text, **kwargs):
+    return parse('000834', '大成纳斯达克100指数基金调整大额申购（含定期定额投资）业务的公告', text,
+                 day='2026-11-27', instance_id='1626195', observed_on=date(2026, 11, 27), **kwargs)
+
+
+def test_dacheng_purchase_caps_follow_channel_and_share_specific_clauses():
+    from pam.market.fund_announcements import DUAL_CHANNEL_PARSER_VERSION
+
+    result = parse_dacheng(DACHENG, parser_version=DUAL_CHANNEL_PARSER_VERSION)
+    assert result['parse_status'] == 'PARSED'
+    assert len(result['events']) == 4
+    assert {(e['share_code'], e['channel']): e['limit'] for e in result['events']} == {
+        (code, channel): amount for code in ('000834', '008971')
+        for channel, amount in (('MANAGER_OWN_DIRECT', '50'), ('OTHER', '5'))
+    }
+    for event in result['events']:
+        assert event['status'] == 'LIMITED' and event['effective_date'] == '2026-11-30'
+        assert event['threshold_inclusive'] is True and event['aggregation_codes'] == [event['share_code']]
+
+
+def test_dacheng_legacy_parser_replays_pending_payload():
+    result = parse_dacheng(DACHENG)
+    assert result['parser_version'] == 'EID_PURCHASE_BODY_CNY_V3' and result['parse_status'] == 'PENDING'
+    assert {event['share_code'] for event in result['events']} == {'000834', '008971'}
+    for event in result['events']:
+        assert (event['status'], event['effective_date'], event['channel']) == ('UNKNOWN', '2026-11-27', 'ALL_CHANNELS')
+
+
+@pytest.mark.parametrize(('original', 'replacement'), [
+    ('各代销机构', '部分代销机构'),
+    ('各代销机构申购本基金A类或C类', '各代销机构申购本基金C类'),
+    ('调整大额申购起始日 2026年11月30日', '调整大额申购起始日 2026年11月29日'),
+    ('各代销机构申购本基金A类或C类份额单日', '各代销机构申购本基金A类或C类份额单笔'),
+])
+def test_dacheng_does_not_infer_a_dual_channel_cap_from_an_ambiguous_notice(original, replacement):
+    from pam.market.fund_announcements import DUAL_CHANNEL_PARSER_VERSION
+
+    result = parse_dacheng(DACHENG.replace(original, replacement), parser_version=DUAL_CHANNEL_PARSER_VERSION)
+    assert result['parse_status'] == 'PENDING'
+    assert all(e['status'] == 'UNKNOWN' for e in result['events'])
 
 
 def test_direct_limit_is_taken_from_body_channel_not_first_table_amount():

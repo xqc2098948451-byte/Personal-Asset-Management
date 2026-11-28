@@ -105,6 +105,10 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
         return {**value, 'status': 'NOT_DUE', 'reason': row['reason']}
     if same_slot and row.get('reason') in ('NAV_SOURCE_UNMAPPED','NAV_CALENDAR_UNKNOWN'):
         return {**value,'status':'UNKNOWN','reason':row['reason']}
+    if (lane == 'yield-curve' and start.astimezone(schedule.SHANGHAI).time() == schedule.YIELD_RETRY_LOCAL_TIME
+            and row['status'] in ('CHANGED', 'UNCHANGED') and row.get('business_date') in (day, day.isoformat())
+            and not unresolved and (run is None or run.scheduled_slot != start or run.status != 'FAILED')):
+        return {**value, 'status': 'COMPLETED'}
     covered_month = (row.get('verified_fee_month') == day.strftime('%Y-%m') and lane.endswith('-fees')
                      and row['status'] in ('CHANGED','UNCHANGED') and not unresolved)
     if covered_month and run is not None and run.scheduled_slot == start and run.status == 'SKIPPED':

@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from hashlib import sha256
 from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 import httpx
 
@@ -141,7 +142,8 @@ def run_monitor(collector, context):
     worker = collection_context.current()
     if worker is None or worker[0] != 'fund-announcements':
         return
-    if not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
+    if (getattr(settings, 'ENVIRONMENT', None) != 'formal'
+            and not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists()):
         return
     from pam.authentication import managed_accounts
     from pam.authentication.owner import get_owner

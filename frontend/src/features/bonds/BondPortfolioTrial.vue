@@ -239,6 +239,10 @@ watch(() => props.active, active => {
 .trial-metrics dd { margin: 4px 0 0; font: 20px/1.35 var(--investment-number); }
 .trial-result summary { cursor: pointer; }
 .trial-result .table-scroll table { min-width: 0; }
+.trial-recommendations .table-scroll table { min-width: 600px; }
+.trial-recommendations .table-scroll :is(.bond-identity strong, tbody small, time, .numeric, .bond-trial-action) {
+  white-space: nowrap;
+}
 .trial-context, .order-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; }
 .trial-context { color: var(--pam-muted); font-size: 12px; }
 .trial-order { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 13px 17px; }

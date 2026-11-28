@@ -20,6 +20,7 @@ const baseRecords = statuses.map((status, index) => ({
   plan_id: planId, fund_code: 'TEST001', cash_position_id: accountId, cash_account_name: '合成现金账户',
   deduction_date: '2026-11-25', amount_minor: '12345', status,
   skip_reason: status === 'SKIPPED' ? 'DCA_PURCHASE_SUSPENDED' : null,
+  expected_confirmation_date: status === 'PENDING_NAV' ? '2026-11-27' : null,
   confirmation_nav_date: status === 'CONFIRMED' ? '2026-11-26' : null,
   confirmed_units_micro: status === 'CONFIRMED' ? '12003450' : null,
   net_amount_minor: status === 'CONFIRMED' ? '12300' : null, fee_minor: status === 'CONFIRMED' ? '45' : null,
@@ -45,7 +46,7 @@ function ledger(rejectPlan?: string) {
     }
     const row = records.find(row => url === path + row.id + '/reverse/')
     if (!row) throw new Error('Unexpected path ' + url)
-    Object.assign(row, { status: 'REVERSED', reversed_at: '2026-11-27T03:00:00Z', reversible: false })
+    Object.assign(row, { status: 'REVERSED', expected_confirmation_date: null, reversed_at: '2026-11-27T03:00:00Z', reversible: false })
     return { ...envelope, data: row }
   })
   return { request, transport: { request } as ManualTransport }
@@ -100,6 +101,8 @@ describe('自动定投扣款', () => {
     await flushPromises()
     const row = (status: string) => wrapper.get('[data-status="' + status + '"]').element.closest('tr')!
     expect(row('PENDING_NAV').textContent).toContain('待净值确认')
+    expect(row('PENDING_NAV').querySelector('small')?.textContent?.trim()).toBe('预计确认 2026-11-27')
+    expect(row('PENDING_NAV').querySelector('time[datetime="2026-11-27"]')).not.toBeNull()
     expect(row('CONFIRMED').textContent).toContain('已确认份额')
     expect(row('CONFIRMED').textContent).toContain('12.00345 份 · 净值日 2026-11-26')
     expect(row('REVERSED').textContent).toContain('已撤销')

@@ -1,8 +1,13 @@
+from datetime import timedelta
+from hashlib import sha256
+import json
 import sqlite3
 
 import pytest
 from tests.integration.test_all_source_market_backup import all_sources, env, market_template, history_env, roots, load
-from tests.collector.test_fund_disclosure_store import metadata, announcement
+from tests.collector.test_fund_disclosure_store import (
+    DACHENG_CAPTURE, announcement, dacheng_announcement, dacheng_originals, metadata,
+)
 from tests.collector.test_fund_disclosures import detail
 
 
@@ -57,3 +62,44 @@ def test_backup_projection_includes_new_notice_catalog_and_body_closure(all_sour
     raw=payload['tables']['market_rawbody']
     ids={r[raw['columns'].index('content_hash')]for r in raw['rows']}
     assert {ann.evidence.body_id,ann.catalog_evidence.body_id} <= ids
+
+
+def test_split_backup_replays_both_versions_of_the_same_notice(all_sources, tmp_path):
+    from pam.backup import split_all_sources_contract
+    from pam.backup.restore import RestoreInvalid
+    from pam.backup.split_market import create_split_backup, restore_split_backup
+    from pam.market.contracts import canonical
+    from pam.market.fund_announcements import DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION
+
+    env = all_sources
+    row, body = dacheng_originals()
+    legacy = dacheng_announcement(env, row, body)
+    corrected = dacheng_announcement(env, row, body, at=DACHENG_CAPTURE + timedelta(minutes=1),
+                                     parser_version=DUAL_CHANNEL_PARSER_VERSION)
+    assert legacy.payload['parse_status'] == 'PENDING' and corrected.payload['parse_status'] == 'PARSED'
+    packages, restores = roots(tmp_path)
+    result = create_split_backup(env['store'], packages, owner=env['owner'])
+    receipt = restore_split_backup(result, packages, restores, 'versioned-notice', owner=env['owner'])
+    assert receipt.status == 'PASS'
+    with sqlite3.connect(receipt.target / 'database.sqlite3') as db:
+        rows = db.execute('SELECT payload FROM market_funddisclosure WHERE document_id=? ORDER BY observed_at',
+                          ('1626195',)).fetchall()
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+    payloads = [json.loads(payload) for payload, in rows]
+    assert [payload['parser_version'] for payload in payloads] == [PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION]
+    assert payloads == [legacy.payload, corrected.payload]
+
+    manifest, package = load(packages, result.market_record)
+    tables = package['tables']
+    disclosures = tables['market_funddisclosure']
+    columns = disclosures['columns']
+    archived = next(row for row in disclosures['rows'] if row[columns.index('id')] == corrected.pk.hex)
+    forged = json.loads(archived[columns.index('payload')])
+    event = forged['events'][0]
+    event['limit'] = '49'
+    event.pop('revision')
+    event['revision'] = sha256(canonical(event).encode()).hexdigest()
+    archived[columns.index('payload')] = canonical(forged)
+    archived[columns.index('payload_hash')] = sha256(canonical(forged).encode()).hexdigest()
+    with pytest.raises(RestoreInvalid, match='Fund disclosure parsed original differs'):
+        split_all_sources_contract.validate_body_provenance(tables, env['store'].read, manifest['snapshot_at'])

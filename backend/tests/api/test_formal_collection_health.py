@@ -89,3 +89,28 @@ def test_formal_yield_business_date_requires_a_result_from_the_current_run(strat
     row = next(row for row in read_formal_collection_lanes(profile, at=at) if row['lane'] == 'yield-curve')
     assert row['status'] == status and row['business_date'] == business_date
     assert row['checked_at'] == (ACTIVE + timedelta(seconds=32) if business_date else None)
+
+
+def test_formal_yield_today_remains_completed_after_the_conditional_retry_window(strategy_disk, profile, monkeypatch):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from pam.api import collection_day_health as health
+    from pam.api.formal_collection_health import read_formal_collection_lanes
+    from tests.api.test_yield_health import attempt, success
+
+    slot = datetime(2026, 11, 2, 10, tzinfo=timezone.utc)
+    profile = replace(profile, active_from=slot)
+    open_day = lambda *_: SimpleNamespace(status='OPEN')
+    monkeypatch.setattr(health, 'evaluate_calendar', open_day)
+    monkeypatch.setattr(health.schedule, 'evaluate_calendar', open_day)
+    definition = JobDefinition.objects.create(job_key='yield-curve-refresh', handler_key='yield-curve-refresh',
+                                              enabled=True, start_at=slot, interval_seconds=86400)
+    JobRun.objects.create(definition=definition, scheduled_slot=slot, config_version=1, status='SUCCEEDED',
+                          started_at=slot, finished_at=slot + timedelta(minutes=1))
+    success(attempt(slot))
+
+    rows = read_formal_collection_lanes(profile, at=slot + timedelta(hours=2))
+    row = next(row for row in rows if row['lane'] == 'yield-curve')
+    assert (row['status'], row['business_date']) == ('CHANGED', slot.date())
+    assert row['today']['window_start'] == slot + timedelta(minutes=30)
+    assert (row['today']['status'], row['today']['reason']) == ('COMPLETED', None)

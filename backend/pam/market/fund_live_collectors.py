@@ -20,7 +20,8 @@ from .eid_transport import EIDHTTP, EIDRequest, LiveEIDRequest
 from .evidence import archive
 from .fund_live_nav import nav_targets, resolve_live_nav_contract, parse_live_nav, PARSER_VERSION as NAV_PARSER
 from .fund_disclosure_store import (VERSION, live_spec, publish_metadata, publish_announcement)
-from .fund_announcements import related_title
+from .fund_announcements import (DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER,
+                                 SUPPORTED_PARSER_VERSIONS, related_title)
 from .funds import NAV_CONTRACTS
 from .models import (FundDisclosure, RawMarketEvidence, Observation, EvidenceParse, ActiveScope, SourceValidationRecord,
     PurchaseConstraintObservation)
@@ -288,6 +289,8 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             current=self.constraint_store.current()
         baseline={r.share_code:r for r in PurchaseConstraintObservation.objects.filter(snapshot_version=current.snapshot_version)}
         items,evidence,refs=[],[],[];today=started.astimezone(ZoneInfo('Asia/Shanghai')).date();downloads=0
+        from pam.jobs import weekly_fund_policy as weekly
+        weekly_checks = weekly.active_at(started)
         for parent,target in catalog()['parents'].items():
             captured=[];parent_refs=[dict(kind='constraint',id=str(baseline[c].pk))for c in cny_codes(parent)]
             pending_codes=set();changed_codes=set()
@@ -311,21 +314,32 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 validate_catalog(parent,rows,today=today)
                 for notice in rows:
                     doc=str(notice['uploadInfoId'])
-                    known=target['known_fc'].get(doc)
-                    if known==sha256(canonical(notice).encode()).hexdigest()or not related_title(notice['reportName']):continue
-                    saved=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
-                        payload__parser_version='EID_PURCHASE_BODY_CNY_V3',
-                        payload__catalog_row_sha256=sha256(canonical(notice).encode()).hexdigest()).order_by('-observed_at','-id').first()
-                    if saved is None:
+                    catalog_hash = sha256(canonical(notice).encode()).hexdigest()
+                    if target['known_fc'].get(doc) == catalog_hash or not related_title(notice['reportName']):continue
+                    revisions=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
+                        payload__parser_version__in=SUPPORTED_PARSER_VERSIONS).order_by('-observed_at','-id')
+                    saved = revisions.filter(payload__catalog_row_sha256=catalog_hash).first()
+                    if saved is None or (saved.payload['parse_status'] == 'PENDING'
+                            and saved.payload['parser_version'] != DUAL_CHANNEL_PARSER_VERSION):
                         if downloads>=20:raise ValueError('NEW_DOCUMENT_BATCH_BOUND')
                         downloads+=1;request=LiveEIDRequest.document(parent,doc)
                         source,response=self._fetch(context,request)
                         body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
                         saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
+                            parser_version=DUAL_CHANNEL_PARSER_VERSION,
                             commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
                         changed_codes.update(e['share_code']for e in saved.payload['events'])
                     saved.clean();disclosures.append(saved);parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
                     if saved.payload['parse_status']=='PENDING':pending_codes.update(e['share_code']for e in saved.payload['events'])
+                    if weekly_checks and any(event['supersedes'] for event in saved.payload['events']):
+                        # The old unresolved rule still applies before the new rule's effective date.
+                        prior = revisions.filter(source_id=saved.source_id, source_date=saved.source_date,
+                            observed_at__lt=saved.observed_at,
+                            payload__parser_version=LEGACY_ANNOUNCEMENT_PARSER, payload__parse_status='PENDING').first()
+                        if prior is not None:
+                            prior.clean()
+                            disclosures.append(prior)
+                            parent_refs.append(dict(kind='fund_disclosure', id=str(prior.pk)))
                 refs.extend(parent_refs)
                 items.extend(self._item(c,'FAILED'if c in pending_codes else'PUBLISHED'if c in changed_codes else'UNCHANGED_RECONFIRMED',
                     evidence=captured,refs=parent_refs,reason='RELATED_NOTICE_PARSE_PENDING'if c in pending_codes else
@@ -333,8 +347,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             except ERRORS as exc:
                 from .fund_data_status import failure_code
                 items.extend(self._item(c,'FAILED',refs=parent_refs,reason=failure_code(exc,'EID_NOTICE'))for c in cny_codes(parent))
-            from pam.jobs import weekly_fund_policy as weekly
-            if weekly.active_at(started):
+            if weekly_checks:
                 from .announcement_checks import record_parent
                 record_parent(context,parent,items[first_item:],baseline,disclosures,today,self.clock())
         from pam.jobs.market_refresh import MarketJobFailure

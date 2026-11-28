@@ -2,6 +2,8 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import pytest
+
 from pam.jobs.collection_context import worker_context
 from pam.market import gold_catalog, gold_collectors, purchase_monitor_collection
 
@@ -19,6 +21,34 @@ def test_purchase_monitor_uses_managed_account_union_without_single_owner():
         activation.return_value.exists.return_value = True
         purchase_monitor_collection.run_monitor(collector, None)
     demand.assert_called_once_with(owner_ids=(1, 2), at=now)
+
+
+@pytest.mark.parametrize(('environment', 'expected'), [('formal', True), ('trial', False)])
+def test_purchase_monitor_without_legacy_flag_only_runs_in_formal_mode(monkeypatch, environment, expected):
+    from django.conf import settings
+
+    now = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    collector = SimpleNamespace(clock=lambda: now, client=SimpleNamespace(blocked=False))
+    monkeypatch.setattr(settings, 'ENVIRONMENT', environment)
+    activation = Mock()
+    activation.return_value.exists.return_value = False
+    monkeypatch.setattr(purchase_monitor_collection.SystemSetting.objects, 'filter', activation)
+    monkeypatch.setattr('pam.authentication.owner.get_owner', lambda: None)
+    monkeypatch.setattr('pam.authentication.managed_accounts.investor_ids', lambda: ())
+    monkeypatch.setattr(purchase_monitor_collection, 'universe', lambda: {
+        '000001': {'pool': 'DIVIDEND', 'shares': ['000001']}, '000002': {'pool': 'GOLD', 'shares': ['000002']},
+    })
+    monkeypatch.setattr(purchase_monitor_collection, 'checks_state', lambda: {})
+    collect = Mock(return_value={'status': 'CHECKED'})
+    save = Mock()
+    monkeypatch.setattr(purchase_monitor_collection, '_collect_page', collect)
+    monkeypatch.setattr(purchase_monitor_collection, '_save_check', save)
+    collector.scope_checker = Mock()
+    with worker_context('fund-announcements', now, now + timedelta(minutes=15), lambda: None):
+        purchase_monitor_collection.run_monitor(collector, None)
+    assert [call.args[1] for call in save.call_args_list] == (['000001', '000002'] if expected else [])
+    assert collect.call_count == (2 if expected else 0)
+    assert activation.called is not expected
 
 
 def test_gold_host_block_records_remaining_active_share_without_requesting_it(strategy_disk):

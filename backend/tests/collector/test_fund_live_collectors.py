@@ -71,6 +71,113 @@ def test_new_announcement_is_downloaded_once_parsed_and_committed_after_catalog_
     assert len(reports[0]['items'])==55
 
 
+@pytest.mark.parametrize('catalogue_changed', [False, True], ids=['same-catalogue', 'reissued-catalogue'])
+def test_saved_v3_pending_notice_is_reparsed_in_source04(env, monkeypatch, catalogue_changed):
+    from datetime import date, timedelta
+    from pam.jobs import weekly_fund_policy
+    from pam.jobs.models import JobBatch, JobRun
+    from pam.jobs.scheduler import begin_run, finish_run
+    from pam.market import collection_reports
+    from pam.market.fund_announcements import DUAL_CHANNEL_PARSER_VERSION
+    from pam.market.fund_disclosures import select_constraint_events
+    from pam.market.http import PublicResponse
+    from pam.market.models import FundDisclosure
+    from tests.collector.test_fund_disclosure_store import (
+        DACHENG_CAPTURE, announcement, dacheng_announcement, dacheng_originals,
+    )
+
+    row, body = dacheng_originals()
+    pending = dacheng_announcement(env, row, body)
+    if catalogue_changed:
+        row = dict(row, reportName=row['reportName'] + '（更新目录）')
+    assert pending.payload['parse_status'] == 'PENDING'
+    parsed_v3 = announcement(env)
+    at = DACHENG_CAPTURE + timedelta(minutes=1)
+    reports, downloads = [], []
+    monkeypatch.setattr(weekly_fund_policy, 'active_at', lambda _: True)
+
+    class ReportClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return at.astimezone(tz) if tz else at.replace(tzinfo=None)
+
+    monkeypatch.setattr(collection_reports, 'datetime', ReportClock)
+
+    class Client:
+        def get(self, request, *, guard):
+            guard()
+            if request.kind == 'document':
+                downloads.append(request.offset)
+                assert request.offset == 1626195
+                return PublicResponse(body + b'\n', {'content-type': 'application/pdf'}, request.url, at)
+            if request.code == '000834':
+                rows = [row]
+            elif request.code == '019441':
+                rows = json.loads(env['store'].read(parsed_v3.catalog_evidence.body_id))['aaData']
+            else:
+                rows = []
+            catalogue = json.dumps(dict(aaData=rows, iTotalRecords=len(rows), iTotalDisplayRecords=len(rows))).encode()
+            return PublicResponse(catalogue, {'content-type': 'application/json'}, request.url, at)
+
+    def reporter(context, report):
+        collection_reports._validate(report, context=context)
+        reports.append(report)
+
+    collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
+        clock=lambda: at, client=Client(), reporter=reporter)
+    context = collection_context(env, 'purchase-constraint-refresh')
+    result = collector.constraints(context)
+
+    assert result.complete and reports[0]['counts']['failed'] == 0
+    assert {item['code'] for item in reports[0]['items'] if item['status'] == 'PUBLISHED'} == {'000834', '008971'}
+    assert downloads == [1626195]
+    saved = list(FundDisclosure.objects.filter(document_id='1626195').order_by('observed_at'))
+    assert [item.payload['parse_status'] for item in saved] == ['PENDING', 'PARSED']
+    assert saved[0].pk == pending.pk
+    assert saved[1].payload['parser_version'] == DUAL_CHANNEL_PARSER_VERSION
+    assert saved[1].evidence.body_id != pending.evidence.body_id
+    assert len(saved[1].payload['events']) == 4
+
+    def share_receipts(ctx):
+        return JobBatch.objects.get(run_id=ctx.ref.run_id, batch_key='announcement-check:000834').checkpoint['shares']
+
+    assert {(item['state'], item['identity']) for item in share_receipts(context).values()} == {('UNKNOWN', str(pending.pk))}
+
+    finish_run(context, succeeded=True)
+    definition = JobRun.objects.get(pk=context.ref.run_id).definition_id
+    at = DACHENG_CAPTURE + timedelta(days=3)
+    next_context = begin_run(definition, at, context.token)
+    assert collector.constraints(next_context).complete
+    assert {(item['state'], item['identity']) for item in share_receipts(next_context).values()} == {('LIMITED', str(saved[1].pk))}
+    assert downloads == [1626195]
+    events = pending.payload['events'] + saved[1].payload['events']
+    for code in ('000834', '008971'):
+        for channel, cap in (('MANAGER_OWN_DIRECT', '50'), ('OTHER', '5')):
+            rule = select_constraint_events(events, code=code, currency='CNY', on_date=date(2026, 11, 30), channel=channel)
+            assert (rule['status'], rule['limit']) == ('LIMITED', cap)
+
+
+def test_purchase_monitor_still_runs_when_a_us_fund_notice_is_pending(env, monkeypatch):
+    from unittest.mock import Mock
+    from pam.jobs.market_refresh import MarketJobFailure
+    from pam.market import fund_disclosure_store, purchase_monitor_collection
+
+    parse = fund_disclosure_store.parse_announcement
+    monkeypatch.setattr(fund_disclosure_store, 'parse_announcement',
+                        lambda parent, **notice: parse(parent, **{**notice, 'text': ''}))
+    monitor = Mock()
+    monkeypatch.setattr(purchase_monitor_collection, 'run_monitor', monitor)
+    reports = []
+    collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
+        clock=lambda: NOW, client=AnnClient(), reporter=lambda _, report: reports.append(report))
+    context = collection_context(env, 'purchase-constraint-refresh')
+    with pytest.raises(MarketJobFailure):
+        collector.constraints(context)
+    assert reports[0]['status'] == 'PARTIAL'
+    assert {i['code'] for i in reports[0]['items'] if i['reason'] == 'RELATED_NOTICE_PARSE_PENDING'} == {'019441', '019442'}
+    monitor.assert_called_once_with(collector, context)
+
+
 def test_document_request_is_exact_parent_and_id_with_no_foreign_target():
     api()
     from pam.market.eid_transport import LiveEIDRequest
