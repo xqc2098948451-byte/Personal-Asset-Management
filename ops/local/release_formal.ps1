@@ -27,6 +27,24 @@ Set-Location $RepoRoot
 $Sha = (git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or -not $Sha) { throw 'Failed to resolve HEAD commit SHA.' }
 
+$VersionFile = Join-Path $RepoRoot 'VERSION'
+$FileVersion = if (Test-Path $VersionFile) { (Get-Content -Raw $VersionFile).Trim() } else { '' }
+if ($FileVersion -ne $Version) {
+    throw "VERSION file ($FileVersion) does not match -Version ($Version). Expected exact vX.Y.Z."
+}
+
+$existingTagSha = (git rev-list -n 1 $Version 2>$null)
+if ($LASTEXITCODE -eq 0 -and $existingTagSha) {
+    if ($existingTagSha.Trim() -ne $Sha) {
+        throw "Tag $Version already exists on $($existingTagSha.Trim()), expected $Sha."
+    }
+} else {
+    git tag -a $Version $Sha -m "Release $Version"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to create tag $Version." }
+}
+git push origin $Version
+if ($LASTEXITCODE -ne 0) { throw "Failed to push tag $Version to origin." }
+
 if (-not $SkipCiCheck) {
     Write-Host "Checking GitHub Actions CI for $Sha ..."
     $runs = gh run list --commit $Sha --json databaseId,workflowName,status,conclusion | ConvertFrom-Json
@@ -79,6 +97,7 @@ mv "${REL}/_src/backend" "${REL}/backend"
 mv "${REL}/_src/docs" "${REL}/docs"
 mv "${REL}/_src/ops" "${REL}/ops"
 mv "${REL}/_src/VERSION" "${REL}/VERSION"
+sed -i 's/\r$//' "${REL}/VERSION"
 mv "${REL}/_dist/dist" "${REL}/frontend"
 rm -rf "${REL}/_src" "${REL}/_dist"
 chmod 755 "${REL}/frontend" "${REL}/frontend/assets"
@@ -108,6 +127,23 @@ fi
 
 echo "=== 3. Switching current symlink and restarting services ==="
 ln -sfn "${REL}" /home/pamtest/pam-formal-current
+set -a
+source /home/pamtest/pam-formal/config/web.env
+set +a
+export PAM_ENVIRONMENT=formal
+export DJANGO_SETTINGS_MODULE=pam.config.formal
+export PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations
+export LD_LIBRARY_PATH=/home/pamtest/pam-formal-runtime/postgresql/lib/x86_64-linux-gnu
+cd "${REL}/backend"
+"${PY}" -B -c "
+import os, sys, django
+sys.path.insert(0, os.getcwd())
+django.setup()
+from django.utils import timezone
+from pam.jobs.health import record_maintenance
+record_maintenance(release_ref='${SHA}', event='RELEASE', occurred_at=timezone.now())
+print('RECORDED_RELEASE=${SHA}')
+"
 systemctl --user restart pam-formal-web.service pam-formal-scheduler.service
 sleep 3
 

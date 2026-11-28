@@ -410,7 +410,7 @@ def _snapshot(owner_id):
 
 def _read_app_version() -> str | None:
     try:
-        version = _VERSION_FILE.read_text(encoding='utf-8').removesuffix('\n')
+        version = _VERSION_FILE.read_text(encoding='utf-8').strip()
     except (OSError, UnicodeError):
         return None
     return version if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', version) else None

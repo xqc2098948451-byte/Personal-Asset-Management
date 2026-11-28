@@ -195,8 +195,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 157,
-      "summary": "收益率曲线当日已成功时 18:30 条件补采不报逾期，债券试算候选表支持窄屏横向滚动。",
+      "revision": 158,
+      "summary": "VERSION 统一带 v 前缀并兼容 CRLF，收益率曲线 18:30 条件补采不报逾期，债券候选表支持横排滚动。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 142,
-      "summary": "拆分备份按公告记录使用 V3 或 V4 解析，回放核对同份公告的历史待解析记录和四条渠道限额。",
+      "revision": 143,
+      "summary": "一键发布脚本自动校验 VERSION、打推 Git Tag 并写 RELEASE 维护记录；备份兼容 V3/V4 公告回放。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -574,11 +574,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "332981bcd7222b2589674f2e9fb274b705617fc7093d5a39ecfd577922036407",
+      "backend": "a538c2f443df05f791100e85dd9d58038b19d3ec64446f7a11a2f53f248f0472",
       "frontend": "229664138e77f7752c9ffc9f278e8d9aa835bd8fe01f13b31698c3c0d147796d",
-      "tooling": "fcaac3bb4bdd67c087d551e8ee614d9cb16943a687aa65b2118cf043228c65f8",
+      "tooling": "f81e303e3e43ff97b84c20190b2d474764d1e875310e81908ee712d237fdee9b",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "c654f18b59438ef42de4e75f2462d82c61ee46fdd1a25c591c7938acf74f768d"
+      "references": "2bb95914359f13e7d0e50781b541fcaa2cf872390987193262fc40265fd92b2f"
     }
   }
 }
