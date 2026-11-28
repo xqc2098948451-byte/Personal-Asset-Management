@@ -261,8 +261,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 144,
-      "summary": "发布按标签或经 VERSION 校验的 HEAD 重建精简包，隔离同 SHA 候选。先查采集空闲，验证成功才清理旧版，失败时按迁移风险回退。备份兼容 V3/V4 公告回放。本批次待现场验证。",
+      "revision": 145,
+      "summary": "发布按标签或经 VERSION 校验的 HEAD 重建精简包，隔离同 SHA 候选。先查采集空闲并等待服务就绪，验证成功才清理旧版，失败按迁移风险回退。2026-11-28 已核验例行密文日备、异地取回与隔离恢复。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -298,7 +298,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-27",
+        "as_of": "2026-11-28",
         "refs": [
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-reference-collection-20261125.json",
@@ -433,7 +433,7 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-26",
+    "as_of": "2026-11-28",
     "summary": "正式切片已发布，WU042待验收。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
@@ -451,7 +451,7 @@
       "docs/evidence/EVIDENCE_ARCHIVE.md"
     ],
     "formal_slice_deployment": "账号、监控、四路参考已发布，美股切新浪。",
-    "formal_slice_verification": "权限、调度、黄金已回读；美股定时轮及日备待核。"
+    "formal_slice_verification": "权限、调度、黄金已回读；2026-11-28例行日备/异地取回/隔离恢复(141表,616守卫,sha256:f48c17c0)已核验。"
   },
   "open_work": [
     {
@@ -580,9 +580,9 @@
     "fingerprints_lf_sha256": {
       "backend": "24366a3951543b45241e4ef7f042553c3c509560b26488fa20a6d6d496c206cf",
       "frontend": "f60767c16665eb1c493160808dbf594cb07cc39133bfb6c2b05324619d57b82a",
-      "tooling": "a59a6ece7a3650225ecd453e5bc947fbbc8f67da522940b250a787b16813c485",
+      "tooling": "69d6375eba3c6c62b5ba82b23497f90c1e57afff383a60ae594fc3251b2aa67e",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "78dc74f9ce8b5ce5e8c5bde11c8f1006ed133a8871aa97b32b8efdbb9ebba9c2"
+      "references": "365ff51a459c73e97b8c1894f6a7b0e5a579f05b32c2456651498a748ba318bd"
     }
   }
 }
