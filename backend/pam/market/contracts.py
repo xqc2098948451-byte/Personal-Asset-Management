@@ -118,6 +118,8 @@ class FX(TypedInput):
     rate: Decimal
     quoted_unit: Decimal
     reference_type: str
+    published_at: str | None = None
+    source_url: str | None = None
     kind = "fx"
 
     def semantic_key(self):
@@ -127,7 +129,20 @@ class FX(TypedInput):
         positive(self.quoted_unit)
         if self.base == self.counter:
             raise ValueError("FX pair must be explicit and distinct.")
+        if self.published_at is not None or self.source_url is not None:
+            from .fx_rates import SOURCE_URL, publication_date
+
+            if (self.source_url != SOURCE_URL or (self.base, self.counter, self.quoted_unit, self.reference_type)
+                    != ("USD", "CNY", Decimal(1), "CENTRAL_PARITY")
+                    or publication_date(self.published_at) != self.as_of_date):
+                raise ValueError("Invalid CFETS publication identity.")
         return SemanticKey(self.kind, (self.base, self.counter, decimal_text(self.quoted_unit), self.reference_type))
+
+    def payload(self):
+        payload = super().payload()
+        if self.published_at is None and self.source_url is None:
+            del payload["published_at"], payload["source_url"]
+        return payload
 
 
 @dataclass(frozen=True)

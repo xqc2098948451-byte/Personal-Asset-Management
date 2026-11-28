@@ -16,6 +16,32 @@ def test_sixteen_collectors_exclude_private_and_superseded_lanes():
     assert not keys & {'valuation-risk-refresh', 'formal-account-refresh', 'bond-contract-refresh'}
 
 
+def test_fx_admission_keeps_the_existing_formal_manifest(env, tmp_path, monkeypatch):
+    from pam.api import formal_evidence
+    from pam.jobs.management.commands import configure_formal_collection as command
+    from pam.jobs.models import SystemSetting
+    from pam.market import formal_reference_schedule
+
+    active = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    manifest = {'active_from': active.isoformat(), 'jobs': sorted(formal_collection_scope.JOBS)}
+    base = formal_collection_scope.SETTING_KEY
+    SystemSetting.objects.create(pk=base, value=manifest, version=1)
+    binding = lambda: ('https://formal.example', 'fixture-db', tmp_path)
+    monkeypatch.setattr(formal_reference_schedule, 'deployment_binding', binding)
+    monkeypatch.setattr(formal_evidence, 'read_formal_evidence', lambda *_: manifest)
+    monkeypatch.setattr(formal_collection_scope, 'admission_manifest', lambda *_: manifest)
+    monkeypatch.setattr(command, 'deployment_binding', binding)
+    monkeypatch.setattr(command, 'os', SimpleNamespace(name='posix'))
+    monkeypatch.setattr(command, 'utc_now', lambda: active)
+    monkeypatch.setattr(command, '_scheduler_inactive', lambda: None)
+
+    assert formal_collection_scope.require_collection(active).job_keys == formal_collection_scope.JOBS
+    for _ in range(2):
+        call_command('configure_formal_collection', 'enable-fx', database='fixture-db')
+    assert SystemSetting.objects.get(pk=base).value == manifest
+    assert formal_collection_scope.require_collection(active).job_keys == formal_collection_scope.SUPPORTED_JOBS
+
+
 def test_formal_cadence_extends_beyond_trial_without_changing_trial(monkeypatch, tmp_path):
     monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
     monkeypatch.setattr(weekly_fund_policy, '_value', {'effective_from_utc': '2026-11-26T12:00:00+00:00'})

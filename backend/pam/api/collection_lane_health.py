@@ -1,6 +1,6 @@
 """Read-only per-lane observations; checks never manufacture business dates."""
 from django.utils import timezone
-from pam.jobs.collection_schedule import JOB_LANES,REFERENCE_LANES
+from pam.jobs.collection_schedule import FX_LANE, JOB_LANES, REFERENCE_LANES
 
 LABELS={'fund-nav':'基金净值','fund-metadata':'基金基础资料','fund-announcements':'申购状态、限额及公告',
     'fund-fees':'基金交易费率','abc-bond':'农行报价与资料补齐','yield-curve':'收盘收益率曲线',
@@ -13,6 +13,25 @@ LABELS.update({'gold-nav':'黄金基金净值与资料','gold-fees':'黄金基�
 
 
 LABELS.update({'dividend-metadata':'红利基金资料','gold-metadata':'黄金基金资料'})
+LABELS[FX_LANE] = 'CFETS 美元兑人民币中间价'
+
+
+def _fx_result(row, run, at):
+    from pam.market.fx_rates import SHANGHAI, captured_fx_rate
+    from pam.market.models import Observation
+
+    day = at.astimezone(SHANGHAI).date()
+    fx = captured_fx_rate(day, captured_by=at)
+    row['business_date'] = fx['as_of_date'] if fx else None
+    if run.finished_at and run.finished_at <= at:
+        row['checked_at'] = run.finished_at
+    if run.status == 'SUCCEEDED' and row['checked_at']:
+        observed = captured_fx_rate(run.scheduled_slot.astimezone(SHANGHAI).date(), captured_by=run.finished_at)
+        if not observed or observed['stale']:
+            row.update(status='PENDING', reason='FX_RESULT_UNVERIFIED')
+        else:
+            changed = Observation.objects.filter(pk=observed['observation_id'], created_at__gte=run.started_at).exists()
+            row.update(status='CHANGED' if changed else 'UNCHANGED', reason=None)
 
 
 def _weekly_profile(row,run):
@@ -297,6 +316,8 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         run = runs.filter(started_at__lte=at).order_by('-started_at', '-id').first() if definition else None
         row=dict(lane=lane,name=LABELS[lane],status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
             next_slot=definition.next_slot if definition else None,checked_at=None,business_date=None,reason=None)
+        if lane == FX_LANE:
+            row['source_label'] = '中国货币网（CFETS）'
         scheduled = runs.filter(scheduled_slot__lte=at).order_by('-scheduled_slot', '-id').first() if definition else None
         if lane == 'fund-announcements':
             rows.extend(additional_notice_rows(row, definition, run, scheduled, at, active_from=active_from))
@@ -320,6 +341,8 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         if run:
             row.update(status={'RUNNING':'RUNNING','FAILED':'FAILED'}.get(run.status,'UNKNOWN'),
                 business_date=run.last_success_data_date,reason=run.error_category or None)
+            if lane == FX_LANE:
+                _fx_result(row, run, at)
             report=reports.get(sources.get(lane))
             if report and report['run_id']==str(run.pk):
                 row.update(checked_at=report['checked_at'],business_date=max(report['business_dates'],default=None))

@@ -89,12 +89,18 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
         return {**value, 'phase': 'NOT_DUE', 'status': 'FAILED' if failed else 'NOT_DUE'}
     due = [(start, end) for start, end in windows if start <= at]
     value['next_start'] = next((start for start, _ in windows if start > at), None)
+    fx_collected = (lane == schedule.FX_LANE and row['status'] in ('CHANGED', 'UNCHANGED')
+                    and row.get('business_date') in (day, day.isoformat()) and not unresolved)
+    if fx_collected:
+        value['next_start'] = None
     if not due:
         return {**value, 'phase': 'BEFORE', 'status': 'FAILED' if failed else 'WAITING',
                 'window_start': windows[0][0], 'window_end': windows[0][1]}
     start, end = due[-1]
     value.update(window_start=start, window_end=end,
                  phase='WITHIN' if at < end else 'BETWEEN' if value['next_start'] else 'AFTER')
+    if fx_collected:
+        return {**value, 'status': 'COMPLETED'}
     same_slot = scheduled == start
     if active_from is not None and run is not None and run.scheduled_slot == start and run.status == 'SKIPPED':
         from pam.market.formal_collection_window import PAUSED_REASON

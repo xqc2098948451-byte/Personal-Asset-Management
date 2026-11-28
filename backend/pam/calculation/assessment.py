@@ -279,9 +279,10 @@ def calculate(capture):
             positions = (*positions, ValuedPosition(reference, 'cash', decimal_scaled(fund['pending_minor'], 2),
                 'CNY', (InputDate('account', reference, pending_day),), (reference,), True, None,
                 'PENDING_INVESTMENT', None, calculation_context_hash=ctx.input_hash))
-    from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY, cash_budget
+    from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY, RECURRING_POLICY, cash_budget, legacy_cash_budget
     monthly_budget=None
-    if p.get('expense_budget_policy') == EXPENSE_POLICY:
+    expense_policy = p.get('expense_budget_policy')
+    if expense_policy in (EXPENSE_POLICY, RECURRING_POLICY):
         snapshot=p.get('financial_state')
         configured=(snapshot or {}).get('payload',{}).get('expense_budget')
         legacy=[dict(name=a['data'].get('storage_label') or a['data'].get('planned_use') or '固定生活支出',
@@ -291,8 +292,10 @@ def calculate(capture):
         balance=cashflow['balance'] if cashflow['state']=='READY' else None
         month=ctx.valuation_date.isoformat()[:7]
         dca=p['dca_budget']['months'].get(month,{})
-        monthly_budget=cash_budget(configured,ctx.valuation_date,legacy,p['cashflow']['events'],
-            None if balance is None else int(balance*100),dca.get('remaining_minor'))
+        budget_inputs = (configured, ctx.valuation_date, legacy, p['cashflow']['events'],
+            None if balance is None else int(balance * 100), dca.get('remaining_minor'))
+        monthly_budget = (cash_budget(*budget_inputs, fx_rate=p['fx_rate'], carry_legacy=True)
+            if expense_policy == RECURRING_POLICY else legacy_cash_budget(*budget_inputs))
         assumptions=(snapshot or {}).get('payload',{})
         arrived=(salary_received_in_cash_book(p['cashflow'],ctx.valuation_date)
             or (assumptions.get('salary_in_balance') if assumptions.get('salary_balance_month')==month else None))
@@ -303,7 +306,8 @@ def calculate(capture):
         if monthly_budget['basis']=='CONFIRMED':
             reference=RevisionRef('financial_state_revision',UUID(snapshot['id']),1)
             dates=(InputDate('account',reference,date.fromisoformat(snapshot['payload']['as_of'])),)
-            positions+=(ValuedPosition(reference,'cash',decimal_scaled(monthly_budget['total_minor'],2),'CNY',dates,
+            coverage_minor = monthly_budget.get('coverage_monthly_minor', monthly_budget['total_minor'])
+            positions+=(ValuedPosition(reference,'cash',decimal_scaled(coverage_minor,2),'CNY',dates,
                 (reference,),True,None,'FIXED_EXPENSE',None,calculation_context_hash=ctx.input_hash),)
     allocation = calculate_allocation(ctx, AllocationInput(AllocationStrategy(ctx.strategy_version_ref,
         parameter('cash.emergency.include_in_strategic_denominator')), tuple(positions), tuple(transit), complete,

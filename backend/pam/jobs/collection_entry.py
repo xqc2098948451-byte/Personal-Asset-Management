@@ -37,6 +37,31 @@ def yield_handler(profile, *, scope_checker=None):
     return run
 
 
+def fx_handler(scope_checker, store):
+    from h11 import ProtocolError
+    from pam.market.fx_rates import SHANGHAI, collect_fx_rate, retry_is_due
+    from pam.market.official_network import TransportRejected
+    from .collection_context import current
+    from .scheduler import JobOutcome
+
+    def run(context):
+        _, slot, _, _ = current()
+        day = slot.astimezone(SHANGHAI).date()
+        if not retry_is_due(slot):
+            return JobOutcome(True, day, day)
+        try:
+            published_day, _ = collect_fx_rate(store, day=day,
+                guard=lambda: scope_checker(context, 'wire'),
+                write_guard=lambda: scope_checker(context, 'publication'))
+        except (OSError, ValueError, ProtocolError, TransportRejected):
+            raise MarketJobFailure('FX_SOURCE_FAILED') from None
+        if published_day < day:
+            raise MarketJobFailure('FX_NOT_PUBLISHED_TODAY')
+        return JobOutcome(True, published_day, published_day)
+
+    return run
+
+
 def install(delegate,outer_command):
     from . import trial_runtime
     from .collection_worker import IndependentSchedulerRuntime,configure_entry

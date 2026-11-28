@@ -1,11 +1,11 @@
 import { mount,flushPromises } from '@vue/test-utils'
 import { expect,it,vi } from 'vitest'
 import { ApiError,draftMemory,unresolvedMutations } from '../../api/client'
-import { expenseItem,newState } from '../finance/contracts'
+import { newState } from '../finance/contracts'
 import ExpenseBudgetEditor from './ExpenseBudgetEditor.vue'
 
 const date='2026-11-19', month='2026-11'
-type ExpenseItem=ReturnType<typeof expenseItem>
+type ExpenseItem={id:string;name:string;amount_minor:number;expense_event_ids:string[];calibration_event_id:string|null;calibrated_paid_minor:number}
 const old: ExpenseItem={id:'old',name:'合成旧项目',amount_minor:801,expense_event_ids:['expense-1'],
   calibration_event_id:'check-1',calibrated_paid_minor:100}
 const other={...old,id:'other',name:'合成其他项目',amount_minor:302,expense_event_ids:['expense-2'],
@@ -55,7 +55,8 @@ it('edits only the selected project and keeps other items and paid evidence inta
   request.mockImplementationOnce((_path, options) => Promise.resolve({ data: { payload: options.body.payload } }))
   await w.get('form').trigger('submit');await flushPromises()
   expect(request.mock.calls[1]![1].body.payload.expense_budget.items).toEqual([
-    {...old,name:'改名后的项目',amount_minor:901},other,
+    {...old,name:'改名后的项目',amount_minor:901,cadence:'MONTHLY',currency:'CNY',due_month:null,
+      original_amount_minor:901,settled:false,paid_period:month},other,
   ])
   expect(w.emitted('saved')).toHaveLength(1)
   w.unmount()
@@ -230,4 +231,77 @@ it('targets the selected id when two rows share their name and amount', async ()
   await w.get('form').trigger('submit');await flushPromises()
   expect(request.mock.calls[1]![1].body.payload.expense_budget.items).toEqual([old])
   w.unmount()
+})
+
+it('adds an annual USD expense with CFETS conversion and saves an actual CNY payment against its receipt', async () => {
+  const fx_rate={pair:'USD/CNY',rate:'6.7075',as_of_date:'2026-11-18',published_at:null,stale:true}
+  const request=vi.fn().mockResolvedValueOnce({...version([]),fx_rate})
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  try {
+    await w.get('button').trigger('click');await flushPromises()
+    await w.get('[data-expense-cadence]').setValue('ANNUAL')
+    await w.get('input[maxlength]').setValue('年付美元订阅')
+    await w.get('[data-expense-currency]').setValue('USD')
+    await w.get('[data-expense-amount]').setValue('20.00')
+    expect(w.text()).toContain('CFETS 约合人民币 ¥134.15')
+    await w.get('form').trigger('submit')
+    expect(request).toHaveBeenCalledTimes(1)
+    await w.get('[data-expense-due-month]').setValue('11')
+    expect(w.text()).toContain('2026 年付款状态 · 本月到期')
+    await w.get('[data-expense-settled]').setValue(true)
+    const calibration=w.findAll('details select').find(select=>select.find('option[value="check-1"]').exists())!
+    await calibration.setValue('check-1')
+    await w.get('[data-expense-paid]').setValue('150.25')
+    expect(w.text()).toContain('2026 年付款状态 · 本年已付')
+    expect(w.text()).not.toContain('同步更新为后续参考金额')
+    request.mockImplementationOnce((_path,options)=>Promise.resolve({data:{payload:options.body.payload}}))
+    await w.get('form').trigger('submit');await flushPromises()
+    expect(request.mock.calls[1]![1].body.payload.expense_budget.items).toEqual([expect.objectContaining({
+      cadence:'ANNUAL',currency:'USD',due_month:11,original_amount_minor:2000,amount_minor:13415,
+      settled:true,paid_period:'2026',calibrated_paid_minor:15025,calibration_event_id:'check-1',
+    })])
+    expect(w.emitted('saved')).toHaveLength(1)
+  } finally { w.unmount();draftMemory.clear();unresolvedMutations.clear() }
+})
+
+it('carries all rows into the current budget and clears only expired payment periods', async () => {
+  const previous=version([old])
+  previous.data.payload.expense_budget.month='2026-10'
+  const annual={...other,id:'annual',cadence:'ANNUAL' as const,currency:'CNY' as const,original_amount_minor:302,due_month:10,
+    settled:true,paid_period:'2026',calibrated_paid_minor:225,calibration_event_id:'check-october'}
+  const request=vi.fn().mockResolvedValueOnce({...previous,data:{...previous.data,payload:{...previous.data.payload,
+    expense_budget:{month:'2026-10',items:[old,annual,{...annual,id:'prior-year',paid_period:'2025'}]},
+  }}})
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  try {
+    await w.vm.edit(month,annual);await flushPromises()
+    expect(w.get('[data-expense-paid]').element).toHaveProperty('value','2.25')
+    expect(w.text()).toContain('已关联的早期余额校对')
+    await w.get('[data-expense-paid]').setValue('3.50')
+    await w.get('details input[type=checkbox]').setValue(true)
+    await w.get('label.expense-check:last-child input').setValue(true)
+    request.mockImplementationOnce((_path,options)=>Promise.resolve({data:{payload:options.body.payload}}))
+    await w.get('form').trigger('submit');await flushPromises()
+    expect(request.mock.calls[1]![1].body.payload.expense_budget).toMatchObject({month,items:[
+      {id:'old',paid_period:null,calibrated_paid_minor:0,expense_event_ids:[],calibration_event_id:null,cadence:'MONTHLY'},
+      {id:'annual',paid_period:'2026',settled:true,calibrated_paid_minor:350,amount_minor:350,original_amount_minor:350,
+        expense_event_ids:annual.expense_event_ids,calibration_event_id:'check-october'},
+      {id:'prior-year',paid_period:null,settled:false,calibrated_paid_minor:0,expense_event_ids:[],calibration_event_id:null,cadence:'ANNUAL'},
+    ]})
+  } finally { w.unmount();draftMemory.clear();unresolvedMutations.clear() }
+})
+
+it('shows missing FX and keeps an unpriced new USD item out of the write request', async () => {
+  const request=vi.fn().mockResolvedValueOnce(version([]))
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  try {
+    await w.get('button').trigger('click');await flushPromises()
+    await w.get('input[maxlength]').setValue('美元订阅')
+    await w.get('[data-expense-currency]').setValue('USD')
+    await w.get('[data-expense-amount]').setValue('20.00')
+    expect(w.text()).toContain('CFETS 美元中间价尚未采集')
+    await w.get('form').trigger('submit')
+    expect(w.text()).toContain('暂无法保存新设或变更的美元金额')
+    expect(request).toHaveBeenCalledTimes(1)
+  } finally { w.unmount();draftMemory.clear();unresolvedMutations.clear() }
 })

@@ -16,8 +16,8 @@ from pam.core.transactions import run_short_write
 from pam.core.values import utc_now
 from pam.jobs.formal_collection_runtime import verify_live_host
 from pam.jobs.formal_collection_scope import (
-    FILENAME, JOBS, SETTING_KEY, STOP_MARKER, FormalMarketProfile, admission_manifest, policy_settings,
-    require_collection, verify_policy_bindings,
+    FILENAME, FX_SETTING_KEY, JOBS, SETTING_KEY, STOP_MARKER, SUPPORTED_JOBS, FormalMarketProfile,
+    admission_manifest, fx_admission, policy_settings, require_collection, verify_policy_bindings,
 )
 from pam.jobs.models import JobDefinition, SystemSetting
 from pam.market.evidence import BodyStore
@@ -87,7 +87,7 @@ class Command(BaseCommand):
     help = 'Bind public market collection policies and seed verified calendar evidence on the formal host.'
 
     def add_arguments(self, parser):
-        parser.add_argument('action', choices=['activate', 'withdraw'])
+        parser.add_argument('action', choices=['activate', 'withdraw', 'enable-fx'])
         parser.add_argument('--database', required=True)
         parser.add_argument('--calendar-seed', type=Path)
         parser.add_argument('--calendar-sha256')
@@ -99,6 +99,18 @@ class Command(BaseCommand):
         _scheduler_inactive()
         if options['action'] == 'withdraw':
             return self._withdraw(root)
+        if options['action'] == 'enable-fx':
+            require_collection(utc_now())
+
+            def enable_fx():
+                manifest = SystemSetting.objects.get(pk=SETTING_KEY, version=1).value
+                _bind_settings({FX_SETTING_KEY: (1, fx_admission(manifest))})
+
+            run_short_write(enable_fx, idempotent=True, max_attempts=3)
+            if not require_collection(utc_now()).fx_enabled:
+                raise CommandError('Formal FX collection admission did not verify.')
+            self.stdout.write('FORMAL_FX_COLLECTION_ADMITTED')
+            return
 
         if options['calendar_seed'] is None or options['calendar_sha256'] is None:
             raise CommandError('A verified public calendar seed and its SHA-256 are required.')
@@ -159,7 +171,7 @@ class Command(BaseCommand):
             os.rename(root / FILENAME, root / f'{FILENAME}.withdrawn-{utc_now():%Y%m%dT%H%M%S%fZ}')
 
         def disable():
-            for job in JobDefinition.objects.filter(job_key__in=JOBS, enabled=True):
+            for job in JobDefinition.objects.filter(job_key__in=SUPPORTED_JOBS, enabled=True):
                 job.enabled = False
                 job.config_version += 1
                 job.save(update_fields=['enabled', 'config_version'])

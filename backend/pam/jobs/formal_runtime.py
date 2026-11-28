@@ -54,7 +54,10 @@ def _assessment_id(owner_id):
 
 def _fingerprint(config):
     # The time of an otherwise unchanged same-day attempt is not new evidence.
+    from pam.accounts.monthly_expenses import RECURRING_POLICY
+
     values = {key: value for key, value in config.items() if key != 'valuation_at'}
+    values['expense_budget_policy'] = RECURRING_POLICY
     return sha256(json.dumps(values, default=str, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
@@ -239,17 +242,17 @@ class FormalSchedulerRuntime(SchedulerRuntime):
                 raise
 
     def _prepare_definitions(self):
-        from .formal_collection_scope import JOBS, definition_fields, definition_matches
+        from .formal_collection_scope import SUPPORTED_JOBS, definition_fields, definition_matches
 
         expected = {}
         if self.market is not None:
             profile = self.market.profile
             with profile.policy_context():
-                expected = definition_fields(profile.active_from)
+                expected = definition_fields(profile.active_from, fx_enabled=profile.fx_enabled)
 
         def prepare():
             assert_fence(self.token)
-            allowed = {JOB_KEY, *(JOBS if self.market_stopped else expected)}
+            allowed = {JOB_KEY, *(SUPPORTED_JOBS if self.market_stopped else expected)}
             if JobDefinition.objects.filter(enabled=True).exclude(job_key__in=allowed).exists():
                 raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
             definition, _ = JobDefinition.objects.get_or_create(job_key=JOB_KEY,

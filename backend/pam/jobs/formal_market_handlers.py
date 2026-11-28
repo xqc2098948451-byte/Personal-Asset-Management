@@ -20,8 +20,8 @@ from pam.market.source_policy import SourceCoordinator
 
 from .calendars import calendar_handler
 from .collection_context import check as check_worker
-from .collection_entry import serial_bond, yield_handler
-from .collection_schedule import JOB_LANES
+from .collection_entry import fx_handler, serial_bond, yield_handler
+from .collection_schedule import FX_JOB
 from .dividend_fees import dividend_fee_handler
 from .dividend_nav import dividend_nav_handler
 from .dividend_returns import dividend_return_handler
@@ -34,7 +34,6 @@ from .scheduler import _check_context
 
 
 ABC_BROWSER = Path('/opt/pam-wu042/chromium-1248/chrome-headless-shell-linux64/chrome-headless-shell')
-PUBLIC_JOB_KEYS = frozenset(JOB_LANES) - {'valuation-risk-refresh'}
 
 
 def _bond_handler(store, scope_checker, reporter, owner_ids):
@@ -137,6 +136,8 @@ def build_formal_market_handlers(profile):
         'calendar-refresh': calendar_handler(profile, **guard),
         **{key: gold_handler(profile, key, **book_scope) for key in (*GOLD_JOB_KEYS, 'gold-metadata-refresh')},
     }
-    if handlers.keys() != PUBLIC_JOB_KEYS:
+    if profile.fx_enabled:
+        handlers[FX_JOB] = fx_handler(scope_checker, store)
+    if handlers.keys() != profile.job_keys:
         raise ValueError('FORMAL_MARKET_HANDLER_SET')
     return {key: authorized(handler) for key, handler in handlers.items()}

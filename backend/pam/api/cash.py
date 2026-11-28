@@ -115,18 +115,33 @@ def calibration_context(request):
     from datetime import datetime
     from zoneinfo import ZoneInfo
     from pam.accounts.cash import context
-    from pam.accounts.models import FinancialStateRevision,CashflowEvent,AccountConfirmation
+    from pam.accounts.cashflow import serialize_event
+    from pam.accounts.models import FinancialStateRevision,CashflowEvent,AccountConfirmation,DCADeductionRecord
+    from pam.accounts.monthly_expenses import cash_budget, payment_evidence_ids, recurring_budget, wire_budget
     from pam.accounts.cash_calibration import account_differences
     from pam.accounts.errors import ConfirmationError
+    from pam.market.fx_rates import latest_fx_rate
     if request.GET:raise ConfirmationError()
     today=datetime.now(ZoneInfo('Asia/Shanghai')).date()
     with read_transaction():
         data=context(period=today.strftime('%Y-%m'),actor=request.user)
         financial=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
         payload=financial.payload if financial else {}
-        budget=payload.get('expense_budget',{})
-        data['fixed_expense_items']=[dict(id=i['id'],name=i['name'],amount_minor=str(i['amount_minor']))
-            for i in budget.get('items',[]) if budget.get('month')==today.isoformat()[:7]]
+        budget = payload.get('expense_budget')
+        fx_rate = latest_fx_rate(as_of=today)
+        items = recurring_budget(budget)['items'] if budget is not None else []
+        expenses, calibrations = payment_evidence_ids(items)
+        events = [serialize_event(row) for row in CashflowEvent.objects.filter(owner=request.user,
+            pk__in=expenses | calibrations, as_of_date__lte=today)]
+        projected = cash_budget(budget, today, [], events, None, None, fx_rate=fx_rate, carry_legacy=True)
+        data['fixed_expense_items'] = [wire_budget(dict(item, amount_minor=str(item['amount_minor'])))
+            for item in projected['items']]
+        data['fx_rate'] = fx_rate
+        deductions = DCADeductionRecord.objects.filter(plan__owner=request.user, cash_position__owner=request.user,
+            deduction_date=today, status__in=(DCADeductionRecord.Status.PENDING_NAV, DCADeductionRecord.Status.CONFIRMED)
+            ).values_list('amount_minor', flat=True)
+        amounts = list(deductions)
+        data['today_dca_deductions'] = wire_budget(dict(count=len(amounts), total_minor=sum(amounts)))
         receipt=AccountConfirmation.objects.filter(owner=request.user,module='cash',idempotency_key__startswith='cal:').order_by('-published_generation').first()
         data['last_account_check']=dict(date=receipt.as_of_date.isoformat(),rows=account_differences(receipt)) if receipt else None
         latest=CashflowEvent.objects.filter(owner=request.user).order_by('-published_generation').first()

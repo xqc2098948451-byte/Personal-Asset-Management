@@ -1,13 +1,45 @@
 import { confirmation, holding } from '../read/assets'
-import { readMinor } from '../finance/contracts'
+import { expenseRecurrence, expenseStatus, fxRate, readMinor, withDefault } from '../finance/contracts'
 import { dataStatus, metric } from '../read/contracts'
-import { bool, day, decimal, integer, invalid, list, nullable, oneOf, period, shape, text } from '../read/decode'
+import { bool, day, decimal, integer, invalid, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
 import type { Decoder } from '../read/decode'
 
+const optionalMinor = withDefault(nullable(readMinor), null)
+export const fixedExpenseItem = (value: unknown) => {
+  const item = shape({ id: withDefault(nullable(text), null), name: text, amount_minor: readMinor,
+    remaining_minor: optionalMinor, paid_minor: optionalMinor,
+    status: withDefault(nullable(expenseStatus), null), fx_missing: withDefault(bool, false),
+  })(value)
+  return { ...item, ...expenseRecurrence(value, item.amount_minor) }
+}
 const budget=shape({month:period,basis:oneOf('CONFIRMED','LEGACY_ESTIMATE','UNKNOWN'),
-  items:list(shape({name:text,amount_minor:readMinor,remaining_minor:readMinor})),total_minor:nullable(readMinor),
+  items:list(fixedExpenseItem),total_minor:nullable(readMinor),
   remaining_fixed_minor:nullable(readMinor),remaining_dca_minor:nullable(readMinor),balance_minor:nullable(readMinor),
-  available_minor:nullable(readMinor)})
+  available_minor:nullable(readMinor), fx_rate:fxRate, fx_missing:withDefault(bool,false),
+  monthly_total_minor:optionalMinor, annual_due_total_minor:optionalMinor, annual_total_minor:optionalMinor,
+  annual_monthly_equivalent_minor:optionalMinor, coverage_monthly_minor:optionalMinor,
+  remaining_monthly_minor:optionalMinor, remaining_annual_due_minor:optionalMinor,
+})
+
+const position = shape({ position_id: text, revision_id: text, cash_kind: text, storage_label: nullable(text),
+  as_of_date: day, amount: shape({ value: text, unit: text, scale: integer }),
+})
+const delta = shape({ name: text, before_minor: text, actual_minor: text, difference_minor: text, position_id: text })
+export const calibrationContext = shape({ today: day, last_calibration_date: nullable(day), salary_day: nullable(integer),
+  salary_in_balance: nullable(bool), salary_balance_month: withDefault(nullable(text), null), cash_positions: list(position),
+  last_account_check: withDefault(nullable(shape({ date: day, rows: list(delta) })), null),
+  fixed_expense_items: value => value == null ? [] : list(value => {
+    const row = fixedExpenseItem(value)
+    return { ...row, id: text(row.id) }
+  })(value),
+  fx_rate: fxRate, today_dca_deductions: withDefault(nullable(shape({ count: integer, total_minor: readMinor })), null),
+})
+
+export function remainingDcaBudget(value: unknown, month: string) {
+  if (value == null) return undefined
+  const row = record(record(value).months)[month]
+  return row === undefined ? undefined : nullable(readMinor)(record(row).remaining_minor)
+}
 
 const uuid = (value: unknown) => typeof value === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value) ? value : invalid()

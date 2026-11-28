@@ -9,16 +9,20 @@ from pam.market.trading_calendars import evaluate_calendar
 
 SHANGHAI=ZoneInfo('Asia/Shanghai')
 YIELD_RETRY_LOCAL_TIME = time(18, 30)
+FX_JOB = 'fx-rate-refresh'
+FX_LANE = 'fx-rate'
+FX_RETRY_LOCAL_TIME = time(10)
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
 WEEKLY_LANES=('dividend-metadata','gold-metadata')
-LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar')+REFERENCE_LANES+GOLD_LANES
+LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     'purchase-constraint-refresh':'fund-announcements','fund-product-summary-refresh':'fund-fees',
     'dividend-nav-refresh':'dividend-nav','dividend-fee-refresh':'dividend-fees',
     'bond-quote-refresh':'abc-bond','yield-curve-refresh':'yield-curve','valuation-risk-refresh':'valuation',
-    'fund-return-refresh':'fund-returns','dividend-return-refresh':'dividend-returns','calendar-refresh':'calendar'}
+    'fund-return-refresh':'fund-returns','dividend-return-refresh':'dividend-returns','calendar-refresh':'calendar',
+    FX_JOB: FX_LANE}
 WEEKDAY_NAV_TIMES = {
     'gold-nav': (time(18), time(22)),
     'dividend-nav': (time(19), time(20), time(21)),
@@ -147,6 +151,9 @@ def _regular_slots(lane, day):
 def _legacy_slots(lane, day):
     if lane not in LANES or type(day)is not date:
         raise ValueError('COLLECTION_LANE_OR_DAY')
+    if lane == FX_LANE:
+        return tuple(datetime.combine(day, when, SHANGHAI).astimezone(timezone.utc)
+            for when in (time(9, 30), FX_RETRY_LOCAL_TIME)) if day.weekday() < 5 else ()
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
     from . import weekly_fund_policy as weekly
     weekend = weekly.weekend_active_at(start.astimezone(timezone.utc))
@@ -209,6 +216,8 @@ def _legacy_slots(lane, day):
 def deadline(lane: str, slot: datetime, E: datetime) -> datetime:
     require_utc(slot);require_utc(E)
     if lane not in LANES:raise ValueError('COLLECTION_LANE')
+    if lane == FX_LANE:
+        return min(slot + timedelta(minutes=15), E)
     from .calendar_collection_policy import effective_deadline
     return effective_deadline(lane,slot,end=E)
 

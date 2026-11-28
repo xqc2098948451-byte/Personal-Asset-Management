@@ -11,7 +11,7 @@ from pam.market.formal_collection_window import is_supplemental_slot
 from . import collection_scope as scope
 from .collection_context import worker_context
 from .collection_diagnostics import collection_trace, error_code, record, stage
-from .collection_schedule import (JOB_LANES, SHANGHAI, STAGGERED_LANES, YIELD_RETRY_LOCAL_TIME,
+from .collection_schedule import (FX_LANE, FX_RETRY_LOCAL_TIME, JOB_LANES, SHANGHAI, STAGGERED_LANES, YIELD_RETRY_LOCAL_TIME,
                                   dispatch_eligible, eligible, next_slot, deadline, slots)
 from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
@@ -90,7 +90,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def _dispatch_floor(self, lane, now):
         from . import weekly_fund_policy as weekly
         after = now + timedelta(microseconds=1)
-        if (lane in STAGGERED_LANES and weekly.staggered_active_at(now)
+        if (lane == FX_LANE or lane in STAGGERED_LANES and weekly.staggered_active_at(now)
                 or lane in weekly.WEEKEND_CHANGED_LANES and weekly.weekend_active_at(now)):
             return next((slot for slot in slots(lane, now.astimezone(SHANGHAI).date())
                          if dispatch_eligible(lane, slot, now)), after)
@@ -188,7 +188,11 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             worker_active = lane in self.running or lane in self.supervisor.active
             pause_reason = self._slot_pause_reason(slot, lane)
             window_open = pause_reason is None and dispatch_eligible(lane, slot, now)
-            if window_open and (worker_active and (weekly.weekend_active_at(slot) or weekly.staggered_active_at(slot))
+            fx_already_collected = False
+            if lane == FX_LANE and slot.astimezone(SHANGHAI).time() == FX_RETRY_LOCAL_TIME:
+                from pam.market.fx_rates import retry_is_due
+                fx_already_collected = not retry_is_due(slot)
+            if window_open and not fx_already_collected and (worker_active and (weekly.weekend_active_at(slot) or weekly.staggered_active_at(slot))
                     or lane not in self.supervisor.active
                     and (connection_wait or not can_start(lane,slot,self.running_slots))):
                 # Keep the real pending slot. Do not spend an attempt, advance
@@ -207,15 +211,17 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True,
                                                 next_slot=job.next_slot).update(next_slot=following)!=1:
                     raise ValueError('COLLECTION_DEFINITION_MOVED')
+            retry_unneeded = fx_already_collected
             if lane == 'yield-curve' and slot.astimezone(SHANGHAI).time() == YIELD_RETRY_LOCAL_TIME:
                 from pam.market.yield_runtime import retry_is_due
-                if not retry_is_due(slot):
-                    run_short_write(advance, idempotent=True, max_attempts=3)
-                    if following is None:
-                        self.due.pop(key, None)
-                    else:
-                        self.due[key] = following
-                    continue
+                retry_unneeded = not retry_is_due(slot)
+            if retry_unneeded:
+                run_short_write(advance, idempotent=True, max_attempts=3)
+                if following is None:
+                    self.due.pop(key, None)
+                else:
+                    self.due[key] = following
+                continue
             context = None
             if worker_active or not window_open:
                 skip_reason = pause_reason or 'MISSED_SLOT'

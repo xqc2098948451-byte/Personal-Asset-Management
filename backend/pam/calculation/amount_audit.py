@@ -5,7 +5,7 @@ the audit never repairs or substitutes missing personal facts or metrics.
 This checks monetary arithmetic, not contract validity or investment advice.
 """
 from datetime import date
-from decimal import Decimal, DecimalException, localcontext
+from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
 from hashlib import sha256
 import json
 from uuid import UUID
@@ -151,10 +151,39 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
             pending_allocation=pending if cash_complete and cash_ready else None
             check('allocation.cash_total',cash_allocation);check('allocation.pending_investment',pending_allocation)
             monthly=total(fixed) if fixed and cash_complete else None
-            from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY
-            if capture.get('expense_budget_policy') == EXPENSE_POLICY:
+            from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY, RECURRING_POLICY, recurring_budget
+            expense_policy = capture.get('expense_budget_policy')
+            if expense_policy in (EXPENSE_POLICY, RECURRING_POLICY):
                 configured=(capture.get('financial_state') or {}).get('payload',{}).get('expense_budget')
-                if configured and configured['month']==valuation_date[:7]:
+                if expense_policy == RECURRING_POLICY and configured and configured['month'] <= valuation_date[:7]:
+                    fx = capture['fx_rate']
+                    rate = None
+                    if fx is not None:
+                        from pam.market.fx_rates import KEY, PAIR, SOURCE
+
+                        source = next((leaf for leaf in leaves if leaf['model'] == 'observation'
+                            and leaf['identity'] == fx['observation_id']), None)
+                        if source is None:
+                            raise ValueError('MISSING_CAPTURED_FX')
+                        observed = source['data']
+                        payload = observed['payload']
+                        if (source['source_identity']['identifier'] != SOURCE.identifier
+                                or source['source_identity']['version'] != SOURCE.version
+                                or observed['semantic_key'] != KEY or fx['pair'] != PAIR
+                                or fx['rate'] != payload['rate'] or fx['published_at'] != payload['published_at']
+                                or fx['as_of_date'] != observed['as_of_date'] or fx['as_of_date'] > valuation_date
+                                or fx['stale'] is not (fx['as_of_date'] < valuation_date)):
+                            raise ValueError('CAPTURED_FX_MISMATCH')
+                        rate = number(fx['rate'])
+                    expense_totals = {'MONTHLY': ZERO, 'ANNUAL': ZERO}
+                    for item in recurring_budget(configured)['items']:
+                        amount = number(item['amount_minor'])
+                        if item['currency'] == 'USD' and rate is not None:
+                            amount = (number(item['original_amount_minor']) * rate).to_integral_value(rounding=ROUND_HALF_UP)
+                        expense_totals[item['cadence']] += amount
+                    annual_equivalent = (expense_totals['ANNUAL'] / 12).to_integral_value(rounding=ROUND_HALF_UP)
+                    monthly = (expense_totals['MONTHLY'] + annual_equivalent) / 100
+                elif configured and configured['month']==valuation_date[:7]:
                     monthly=sum(number(i['amount_minor']) for i in configured['items'])/Decimal(100)
                 else:
                     eligible=[number(a['data']['amount_minor'])/100 for a in accounts

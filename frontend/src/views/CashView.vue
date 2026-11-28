@@ -5,7 +5,7 @@ import LiabilityFinancialState from '../features/finance/LiabilityFinancialState
 import { computed, inject, nextTick, ref, watch } from 'vue'
 import { routeLocationKey } from 'vue-router'
 import ExpenseBudgetEditor from '../features/cash/ExpenseBudgetEditor.vue'
-import { expenseBudget, showMinor } from '../features/finance/contracts'
+import { convertMinorToCny, expenseBudget, expensePeriod, expenseReceipt, fxRate, showMinor } from '../features/finance/contracts'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
@@ -16,9 +16,10 @@ import ManualControls from '../features/read/ManualControls.vue'
 import CashflowForm from '../features/cash/CashflowForm.vue'
 import CashCalibration from '../features/cash/CashCalibration.vue'
 import InvestmentHistory from '../features/finance/InvestmentHistory.vue'
-import { cashData } from '../features/cash/contracts'
+import { cashData, remainingDcaBudget } from '../features/cash/contracts'
+import { expenseAmountLabel, expensePaymentStatus, expenseStatusLabel } from '../features/cash/recurring-expenses'
 import { balanceBasis } from '../features/cash/balance-basis'
-import { day, record } from '../features/read/decode'
+import { day, integer, list, record } from '../features/read/decode'
 import { readEnvelope } from '../features/read/contracts'
 import { amount, fixedDecimal, isExactZero } from '../features/read/format'
 import { loadMonthly, monthlyChart } from '../features/read/monthly'
@@ -36,7 +37,9 @@ const expenseList = useResource(async () => {
   const month = day(reply.business_date).slice(0, 7)
   const configured = reply.data === null ? undefined : record(record(reply.data).payload).expense_budget
   const current = configured === undefined ? null : expenseBudget(configured)
-  return current?.month === month ? current : { month, items: null }
+  return { month, items: current && current.month <= month ? current.items : null, fx: fxRate(reply.fx_rate),
+    receipts: reply.expense_evidence === undefined ? [] : list(expenseReceipt)(reply.expense_evidence),
+    generation: integer(reply.data_generation), date: day(reply.business_date), remainingDca: remainingDcaBudget(reply.dca_budget, month) }
 })
 async function refreshBudget() {
   await Promise.all([page.refresh(), expenseList.refresh()])
@@ -61,21 +64,59 @@ const tabs = [{ value: 'accounts', name: '现金账户' }, { value: 'liabilities
 const budget = computed(() => data.value?.cash_budget)
 const currentExpenses = computed(() => expenseList.error.value ? null : expenseList.value.value)
 const expenseMonth = computed(() => currentExpenses.value?.month ?? budget.value?.month)
-const listedExpenses = computed(() => currentExpenses.value?.items ?? (
-  budget.value && budget.value.month === expenseMonth.value
-    ? budget.value.items.map(item => ({ ...item, id: '' }))
-    : null
-))
-const listedExpenseTotal = computed(() => currentExpenses.value?.items
-  ? currentExpenses.value.items.reduce((sum, item) => sum + BigInt(item.amount_minor), 0n).toString()
-  : budget.value?.month === expenseMonth.value ? budget.value?.total_minor : null)
+const currentBudget = computed(() => budget.value?.month === expenseMonth.value ? budget.value : null)
+const fx = computed(() => currentExpenses.value?.fx ?? budget.value?.fx_rate)
+const expenseDisplayAmount = (item: { original_amount_minor: number | string; currency: 'CNY' | 'USD'; amount_minor: number | string }) =>
+  convertMinorToCny(item.original_amount_minor, item.currency, fx.value?.rate)?.toString() ?? item.amount_minor
+const listedExpenses = computed(() => {
+  const live = currentExpenses.value, published = currentBudget.value
+  if (!live?.items) return (published?.items ?? []).map(item => {
+    const paid = BigInt(item.paid_minor ?? (item.remaining_minor == null ? 0 : BigInt(item.amount_minor) - BigInt(item.remaining_minor)))
+    return { ...item, amount_minor: expenseDisplayAmount(item), editable: null,
+      status: item.status ?? expensePaymentStatus(item, expenseMonth.value ?? '', item.settled, paid) }
+  })
+  const matchingSnapshot = live.generation === value.value?.cash.data_generation
+  const publishedById = new Map(matchingSnapshot ? published?.items.map(item => [item.id, item]) : [])
+  const receipts = new Map(live.receipts.map((receipt, index) => [receipt.id, { ...receipt, index }]))
+  return live.items.map(item => {
+    const active = item.paid_period === expensePeriod(item.cadence, live.month)
+    let paid = 0n
+    if (active) {
+      const cutoff = item.calibration_event_id ? receipts.get(item.calibration_event_id)?.index : -1
+      const captured = publishedById.get(item.id)
+      // The finance endpoint returns only current-month receipts. A matching snapshot can resolve older annual evidence.
+      paid = BigInt(item.paid_minor ?? captured?.paid_minor ?? item.calibrated_paid_minor)
+      if (item.paid_minor === null && captured?.paid_minor == null && cutoff !== undefined) {
+        for (const id of item.expense_event_ids) {
+          const receipt = receipts.get(id)
+          if (receipt && receipt.index > cutoff) paid += BigInt(receipt.amount_minor)
+        }
+      }
+    }
+    return { ...item, amount_minor: expenseDisplayAmount(item), editable: item,
+      status: expensePaymentStatus(item, live.month, active && item.settled, paid) }
+  })
+})
+const expenseGroups = computed(() => {
+  const monthly = listedExpenses.value.filter(item => item.cadence === 'MONTHLY')
+  const annual = listedExpenses.value.filter(item => item.cadence === 'ANNUAL')
+  const sum = (items: typeof monthly) => items.reduce((total, item) => total + BigInt(item.amount_minor), 0n)
+  const live = currentExpenses.value?.items, published = currentBudget.value
+  const monthlyTotal = live || monthly.length ? sum(monthly) : published?.monthly_total_minor ?? published?.total_minor
+  const annualTotal = live || annual.length ? sum(annual) : published?.annual_total_minor ?? null
+  const equivalent = annualTotal === null ? null : (BigInt(annualTotal) + 6n) / 12n
+  return [
+    { title: '每月固定支出', items: monthly, annual: false, total: monthlyTotal, footer: '每月合计', empty: '暂无每月固定支出，可添加房租等按月付款项目。' },
+    { title: '年度固定支出', items: annual, annual: true, total: annualTotal, footer: '年度合计', empty: '暂无年度固定支出，可添加保险、订阅等年付项目。' },
+  ].map(group => ({ ...group, equivalent }))
+})
 const expenseBasis = computed(() => {
   if (currentExpenses.value?.items) return '已确认明细'
   if (budget.value?.month !== expenseMonth.value) return '待确认'
   return budget.value?.basis === 'LEGACY_ESTIMATE' ? '沿用旧预算，预留为预计' : '估值快照'
 })
 const cashNumber = (value: string | null | undefined) => value == null ? '—' : fixedDecimal(value).replace(/\B(?=(\d{3})+\.)/g, ',')
-const minor = (value: number | string | null | undefined) => value == null ? '—' : cashNumber(showMinor(value))
+const minor = (value: number | string | bigint | null | undefined) => value == null ? '—' : cashNumber(showMinor(value))
 const isNegative = (value: number | string | null | undefined) => Number(value) < 0
 const flow = computed(() => data.value?.cashflow)
 const cashBasis = computed(() => data.value ? balanceBasis(data.value.total_cash.value, data.value.categories) : null)
@@ -83,6 +124,10 @@ const series = [{ key: 'cashflow.balance', name: '余额' }, { key: 'cashflow.mo
 const historicPoints = computed<MonthlyPoint[]>(() => value.value?.monthly.points ?? [])
 const trend = computed(() => monthlyChart(historicPoints.value, series, '现金月度历史'))
 const manual = ref<InstanceType<typeof ManualControls> | null>(null)
+function openCalibration() {
+  calibrating.value = true
+  void expenseList.refresh()
+}
 </script>
 
 <template>
@@ -96,7 +141,9 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       <div data-budget-available><dt>可用现金余额</dt><dd><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
         <small v-if="isNegative(budget?.available_minor)" class="negative-balance-note">余额为负</small></dd></div>
       <div><dt>账户余额合计</dt><dd>{{ cashNumber(cashBasis?.accountTotal) }} <small>元</small></dd></div>
-      <div><dt>本月固定生活开支</dt><dd>{{ minor(budget?.total_minor) }} <small>元</small></dd></div>
+      <div><dt>本月固定生活开支</dt><dd>{{ minor(budget?.total_minor) }} <small>元</small>
+        <small v-if="budget?.annual_due_total_minor != null && BigInt(budget.annual_due_total_minor) > 0n" class="cash-metric-caption">含本月到期年付 {{ minor(budget.annual_due_total_minor) }} 元</small>
+      </dd></div>
       <div><dt>本月剩余定投预计支出</dt><dd>{{ minor(budget?.remaining_dca_minor) }} <small>元</small></dd></div>
     </dl>
     <AssetTabs v-model="activeTab" :items="tabs" />
@@ -104,7 +151,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       <section class="cash-section" aria-label="现金账户">
         <div class="cash-bar">
           <small>最近校对 <time>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}</time></small>
-          <div class="cash-actions"><button type="button" @click="calibrating=true">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
+          <div class="cash-actions"><button type="button" @click="openCalibration">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
         </div>
         <p v-if="!data" class="read-note">账户列表和指标在取得可用估值后展示。可先校对余额或录入明细。</p>
         <p v-else-if="!accounts.length" class="read-empty">暂无已确认现金明细。</p>
@@ -125,21 +172,39 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
         <p v-if="accounts.length" class="read-note">余额校对为零后，可以删除账户。</p>
       </section>
       <section id="fixed-expenses" class="cash-section expense-section" tabindex="-1">
-        <div><h2>本月固定支出</h2><small v-if="expenseMonth">{{ expenseMonth }} · {{ expenseBasis }}</small></div>
+        <div>
+          <h2>固定支出</h2>
+          <div class="expense-meta">
+            <small v-if="expenseMonth">{{ expenseMonth }} · {{ expenseBasis }}</small>
+            <small v-if="fx" class="cash-fx-badge">CFETS 美元中间价 {{ fx.rate }}<template v-if="fx.as_of_date"> · {{ fx.as_of_date }}</template></small>
+          </div>
+        </div>
         <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="refreshBudget" />
         <p v-if="expenseList.error.value" class="read-note" role="status">当前支出明细读取失败。<button type="button" @click="expenseList.refresh()">重试读取固定支出</button></p>
-        <table v-if="listedExpenses" class="expense-table">
-          <thead><tr><th>支出项目</th><th class="numeric">本月金额（元）</th><th v-if="currentExpenses?.items" scope="col">操作</th></tr></thead>
-          <tbody><tr v-for="(item,index) in listedExpenses" :key="item.id || index">
-            <th scope="row">{{ item.name }}</th>
-            <td class="numeric">{{ minor(item.amount_minor) }}</td>
-            <td v-if="currentExpenses?.items">
-              <button type="button" class="account-edit expense-edit" :aria-label="'管理支出，' + item.name"
-                @click="expenseEditor?.edit(currentExpenses.month, item)">管理支出</button>
-            </td>
-          </tr></tbody>
-          <tfoot><tr><th scope="row">本月合计</th><td class="numeric">{{ minor(listedExpenseTotal) }}</td><td v-if="currentExpenses?.items"></td></tr></tfoot>
-        </table><p v-else-if="!expenseList.busy.value && !expenseList.error.value">尚无该月已发布的预算。</p>
+        <section v-for="group in expenseGroups" :key="group.title" class="expense-group" :aria-label="group.title">
+          <h3>{{ group.title }}</h3>
+          <p v-if="!group.items.length && !expenseList.busy.value" class="cash-caption">{{ group.empty }}</p>
+          <div v-if="group.items.length || group.total != null" class="table-scroll" tabindex="0" :aria-label="group.title + '明细'">
+            <table class="expense-table">
+              <thead v-if="group.items.length"><tr><th scope="col">支出项目</th><th v-if="group.annual" scope="col">预计月份</th>
+                <th scope="col" class="numeric">金额</th><th scope="col">状态</th><th v-if="currentExpenses?.items" scope="col">操作</th></tr></thead>
+              <tbody><tr v-for="(item,index) in group.items" :key="item.id || index">
+                <th scope="row">{{ item.name }}</th>
+                <td v-if="group.annual">{{ item.due_month === null ? '—' : item.due_month + ' 月' }}</td>
+                <td class="numeric">{{ expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</td>
+                <td><span class="expense-status" :data-expense-status="item.status">{{ expenseStatusLabel(item, item.status) }}</span></td>
+                <td v-if="item.editable && expenseMonth">
+                  <button type="button" class="account-edit expense-edit" :aria-label="'管理支出，' + item.name"
+                    @click="expenseEditor?.edit(expenseMonth, item.editable)">管理支出</button>
+                </td>
+              </tr></tbody>
+              <tfoot><tr><th scope="row">{{ group.footer }}</th><td :colspan="(group.annual ? 3 : 2) + (currentExpenses?.items ? 1 : 0)" class="numeric">
+                {{ minor(group.total) }} 元
+                <small v-if="group.annual" class="cash-metric-caption">折合月均 ¥{{ minor(group.equivalent) }}/月（计入生活费覆盖）</small>
+              </td></tr></tfoot>
+            </table>
+          </div>
+        </section>
       </section>
       <template v-if="value && data">
         <section class="cash-extra" aria-labelledby="cash-balance-basis"><h2 id="cash-balance-basis">余额依据与生活费覆盖</h2>
@@ -147,7 +212,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
           <MetricValue compact label="生活费覆盖月数" :metric="data.living_expense_coverage" />
           <details v-if="budget" class="cash-caption">
             <summary>可用现金计算明细</summary>
-            <p>账本余额 {{ minor(budget.balance_minor) }} 元 − 未付固定支出 {{ minor(budget.remaining_fixed_minor) }} 元 − 剩余定投 {{ minor(budget.remaining_dca_minor) }} 元 = 可用现金 {{ minor(budget.available_minor) }} 元。</p>
+            <p>账本余额 {{ minor(budget.balance_minor) }} 元 − 未付月度固定支出 {{ minor(budget.remaining_monthly_minor ?? budget.remaining_fixed_minor) }} 元 − 未付本月到期年付 {{ minor(budget.remaining_annual_due_minor ?? 0) }} 元 − 剩余定投 {{ minor(budget.remaining_dca_minor) }} 元 = 可用现金 {{ minor(budget.available_minor) }} 元。</p>
           </details>
           <p v-if="cashBasis?.mismatch" class="read-notice" role="status" data-cash-basis>账本余额与账户快照合计（{{ amount(cashBasis.accountTotal, 'CNY', 2) }}）不同。请在“余额校对”中逐项核对存放位置。</p>
           <p v-if="!flow || flow.state === 'UNSET'" class="cash-caption">尚未校对现金基准。请逐账户核对余额和工资到账状态。</p>
@@ -176,7 +241,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
         <LiabilityFinancialState :transport="client" @saved="page.refresh" />
       </template>
     </div>
-    <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" @saved="page.refresh" @close="calibrating=false" />
+    <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshBudget" @rebased="expenseList.refresh()" @close="calibrating=false" />
   </div>
 </template>
 <style scoped src="./cash-page.css"></style>

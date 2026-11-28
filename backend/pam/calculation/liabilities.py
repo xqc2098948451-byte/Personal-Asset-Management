@@ -75,7 +75,15 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
                     return dict(state='UNKNOWN', reason='DCA_CALENDAR_BUDGET_UNKNOWN', payments=[], outstanding_principal_minor=principal)
                 first_unknown_month = month
                 break
-            events.append((month,-1,-fixed_expense-budget,None,None))
+            reserved_expense = fixed_expense
+            if cash_budget and cash_budget.get('basis') == 'CONFIRMED' and 'monthly_total_minor' in cash_budget:
+                reserved_expense = cash_budget['monthly_total_minor']
+                for item in cash_budget['items']:
+                    if item['cadence'] == 'ANNUAL' and item['due_month'] == month.month:
+                        same_year = item['paid_period'] == month.isoformat()[:4]
+                        if not (same_year and item['settled']):
+                            reserved_expense += max(0, item['amount_minor'] - (item['paid_minor'] if same_year else 0))
+            events.append((month,-1,-reserved_expense-budget,None,None))
         if state['include_cash']:
             salary=add_months(date(month.year,month.month,1),0).replace(day=min(state['salary_day'],
                 __import__('calendar').monthrange(month.year,month.month)[1]))

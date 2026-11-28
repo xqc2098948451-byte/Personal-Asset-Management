@@ -1,4 +1,5 @@
 import { bool, day, integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+import type { Decoder } from '../read/decode'
 
 export const readMinor=(value:unknown):number|string=>typeof value==='number'&&Number.isSafeInteger(value)?value:
   typeof value==='string'&&/^-?(0|[1-9]\d{0,30})$/.test(value)?value:invalid()
@@ -10,14 +11,73 @@ export const installmentSchedule=shape({version:oneOf('MONTHLY_NOMINAL_HALF_UP_V
 const legacyDebt=shape({id:text,name:text,principal_minor:nullable(readMinor),payment_minor:readMinor,first_due:day,count:integer,paid_count:integer})
 export const debtDecoder=(v:unknown)=>({...legacyDebt(v),...(record(v).schedule===undefined?{}:{schedule:installmentSchedule(record(v).schedule)})})
 export type Debt=ReturnType<typeof debtDecoder>
-export const expenseItem=shape({id:text,name:text,amount_minor:readMinor,expense_event_ids:list(text),
-  calibration_event_id:nullable(text),calibrated_paid_minor:readMinor})
-export const expenseBudget=shape({month:text,items:list(expenseItem)})
+export const withDefault = <T>(decode: Decoder<T>, fallback: T): Decoder<T> =>
+  value => value === undefined ? fallback : decode(value)
+
+export const expenseCadence = oneOf('MONTHLY', 'ANNUAL')
+export const expenseCurrency = oneOf('CNY', 'USD')
+export const expenseStatus = oneOf('UNPAID', 'PARTIAL', 'PAID', 'DUE_THIS_MONTH', 'OVERDUE', 'UPCOMING')
+export const dueMonth = nullable((value: unknown) => {
+  const month = integer(value)
+  return month >= 1 && month <= 12 ? month : invalid()
+})
+export const fxRate = withDefault(nullable(shape({ pair: text, rate: text,
+  as_of_date: withDefault(nullable(day), null), published_at: withDefault(nullable(text), null),
+  stale: withDefault(bool, false),
+})), null)
+
+const expenseCore = shape({ id: text, name: text, amount_minor: readMinor,
+  expense_event_ids: value => value === undefined ? [] : list(text)(value),
+  calibration_event_id: withDefault(nullable(text), null), calibrated_paid_minor: withDefault(readMinor, 0),
+})
+const recurringFields = {
+  cadence: withDefault(expenseCadence, 'MONTHLY'), currency: withDefault(expenseCurrency, 'CNY'),
+  due_month: withDefault(dueMonth, null), settled: withDefault(bool, false),
+}
+export const expensePeriod = (cadence: ReturnType<typeof expenseCadence>, month: string) =>
+  cadence === 'ANNUAL' ? month.slice(0, 4) : month
+
+export function expensePaymentPeriod(item: ReturnType<typeof expenseCore> & { cadence: ReturnType<typeof expenseCadence> }, month: string) {
+  return BigInt(item.calibrated_paid_minor) > 0n || item.expense_event_ids.length || item.calibration_event_id
+    ? expensePeriod(item.cadence, month) : null
+}
+
+export const expenseRecurrence = (value: unknown, amount: number | string) => {
+  const raw = record(value)
+  return { ...shape(recurringFields)(raw),
+    original_amount_minor: withDefault(readMinor, amount)(raw.original_amount_minor),
+    paid_period: withDefault(nullable(text), null)(raw.paid_period),
+  }
+}
+function storedExpenseItem(value: unknown, month: string) {
+  const raw = record(value), core = expenseCore(raw)
+  if (!['cadence', 'currency', 'due_month', 'original_amount_minor', 'settled', 'paid_period'].some(key => key in raw)) return core
+  const recurring = expenseRecurrence(raw, core.amount_minor)
+  return { ...core, ...recurring, paid_period: raw.paid_period === undefined
+    ? expensePaymentPeriod({ ...core, ...recurring }, month) : recurring.paid_period }
+}
+const storedExpenseBudget = (value: unknown) => {
+  const raw = record(value), month = text(raw.month)
+  return { month, items: list(item => storedExpenseItem(item, month))(raw.items) }
+}
+export const expenseItem = (value: unknown, month = '') => {
+  const raw = record(value), core = expenseCore(raw), recurring = expenseRecurrence(raw, core.amount_minor)
+  return { ...core, ...recurring, paid_period: raw.paid_period === undefined && month
+    ? expensePaymentPeriod({ ...core, ...recurring }, month) : recurring.paid_period,
+    ...shape({ paid_minor: withDefault(nullable(readMinor), null), remaining_minor: withDefault(nullable(readMinor), null),
+      status: withDefault(nullable(expenseStatus), null), fx_missing: withDefault(bool, false) })(raw),
+  }
+}
+export const expenseBudget = (value: unknown) => {
+  const raw = record(value), month = text(raw.month)
+  return { month, items: list(item => expenseItem(item, month))(raw.items) }
+}
+export const expenseReceipt = shape({ id: text, kind: text, date: day, label: nullable(text), amount_minor: readMinor })
 const state=shape({as_of:day,liabilities_confirmed:bool,liabilities:list(debtDecoder),include_cash:bool,include_bonds:bool,
   salary_minor:nullable(readMinor),salary_day:nullable(integer),salary_in_balance:nullable(bool),
   salary_balance_month:value=>value===undefined?null:nullable(text)(value),monthly_dca_minor:nullable(readMinor),
   remaining_dca_minor:nullable(readMinor),remaining_dca_month:nullable(text)})
-export const payloadDecoder=(v:unknown)=>({...state(v),...(record(v).expense_budget===undefined?{}:{expense_budget:expenseBudget(record(v).expense_budget)})})
+export const payloadDecoder=(v:unknown)=>({...state(v),...(record(v).expense_budget===undefined?{}:{expense_budget:storedExpenseBudget(record(v).expense_budget)})})
 type FinancialPayload = ReturnType<typeof payloadDecoder>
 export function normalizedFinancialPayload(value: FinancialPayload) {
   const result = payloadDecoder(value)
@@ -59,4 +119,17 @@ export function parseMinor(value:string){
   const n=BigInt(whole!)*100n+BigInt(fraction.padEnd(2,'0'))
   if(n>9223372036854775807n)throw new Error('金额超出输入范围')
   return n>BigInt(Number.MAX_SAFE_INTEGER)?n.toString():Number(n)
+}
+
+/** Match Phase 1 ROUND_HALF_UP on nonnegative minor amounts. Missing rates stay unknown. */
+export function convertMinorToCny(originalMinor: number | string | bigint, currency: ReturnType<typeof expenseCurrency>, rateStr?: string | null): bigint | null {
+  const original = BigInt(originalMinor)
+  if (original < 0n) return null
+  if (currency === 'CNY') return original
+  if (!rateStr || !/^\d{1,9}(?:\.\d{1,8})?$/.test(rateStr)) return null
+  const [whole, fraction = ''] = rateStr.split('.')
+  const rate = BigInt(whole + fraction)
+  if (rate === 0n) return null
+  const scale = 10n ** BigInt(fraction.length)
+  return (2n * original * rate + scale) / (2n * scale)
 }

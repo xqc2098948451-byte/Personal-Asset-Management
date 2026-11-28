@@ -31,7 +31,7 @@ class BoundedReferenceTransport:
         wait_for_host(spec.host,self.guard)
         target = parts.path + ("?" + parts.query if parts.query else "")
         profile = SimpleNamespace(host=spec.host, port=443, dns_timeout=5, connect_timeout=5,
-                                  read_timeout=10, max_bytes=MAX_BYTES)
+                                  read_timeout=10, max_bytes=getattr(spec, 'max_bytes', MAX_BYTES))
         sample = lambda: ClockSample(utc_now(), monotonic()).validate()
         deadline = sample().mono + 30
         protocol = h11.Connection(h11.CLIENT, max_incomplete_event_size=16384)

@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from pam.core.transactions import read_transaction
 from pam.core.values import utc_now
-from pam.jobs.formal_collection_scope import JOBS
+from pam.jobs.formal_collection_scope import SUPPORTED_JOBS
 from pam.jobs.models import JobDefinition, JobRun
 from pam.market.formal_reference_schedule import deployment_binding
 
@@ -22,9 +22,9 @@ class Command(BaseCommand):
             raise CommandError(str(exc)) from exc
         at = utc_now()
         with read_transaction():
-            if JobRun.objects.filter(definition__job_key__in=JOBS, status='RUNNING').exists():
+            if JobRun.objects.filter(definition__job_key__in=SUPPORTED_JOBS, status='RUNNING').exists():
                 raise CommandError('FORMAL_RELEASE_COLLECTION_RUNNING')
-            if JobDefinition.objects.filter(job_key__in=JOBS, enabled=True,
+            if JobDefinition.objects.filter(job_key__in=SUPPORTED_JOBS, enabled=True,
                     next_slot__lte=at + timedelta(seconds=90)).exists():
                 raise CommandError('FORMAL_RELEASE_COLLECTION_DUE_SOON')
 

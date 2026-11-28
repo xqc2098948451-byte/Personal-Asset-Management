@@ -16,9 +16,9 @@ from pam.market.formal_collection_window import PAUSED_REASON, SHANGHAI, slot_al
 
 from .collection_dispatch import ProcessSupervisor
 from .collection_resources import maintenance_clear
-from .collection_schedule import JOB_LANES, deadline, dispatch_eligible
+from .collection_schedule import FX_JOB, JOB_LANES, deadline, dispatch_eligible
 from .collection_worker import IndependentSchedulerRuntime
-from .formal_collection_scope import JOBS, definition_fields, definition_matches, require_collection
+from .formal_collection_scope import definition_fields, definition_matches, require_collection
 from .lease import assert_fence
 from .models import JobDefinition, JobRun
 
@@ -43,7 +43,7 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
         from .formal_market_handlers import build_formal_market_handlers
 
         super().__init__(profile, handlers=build_formal_market_handlers(profile))
-        if set(self.handlers) != JOBS:
+        if set(self.handlers) != profile.job_keys:
             raise ValueError('FORMAL_COLLECTION_HANDLER_SET')
         self.supervisor = ProcessSupervisor(systemd=os.name == 'posix', formal=True)
         self._deferred = None
@@ -92,9 +92,9 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
     def guard(self):
         if require_collection(utc_now()) != self.profile:
             raise ValueError('FORMAL_COLLECTION_SCOPE_CHANGED')
-        fields = definition_fields(self.profile.active_from)
-        rows = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in=JOBS, enabled=True)}
-        if set(rows) != JOBS or any(not definition_matches(rows[key], values) for key, values in fields.items()):
+        fields = definition_fields(self.profile.active_from, fx_enabled=self.profile.fx_enabled)
+        rows = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in=fields, enabled=True)}
+        if set(rows) != set(fields) or any(not definition_matches(rows[key], values) for key, values in fields.items()):
             raise ValueError('FORMAL_COLLECTION_DEFINITION_CHANGED')
 
     def prepare_bound(self, token):
@@ -102,10 +102,12 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
         with self.profile.policy_context():
             self.guard()
             now = timezone.now()
-            jobs = JobDefinition.objects.filter(enabled=True, job_key__in=JOBS)
+            jobs = JobDefinition.objects.filter(enabled=True, job_key__in=self.profile.job_keys)
             for job in jobs.iterator():
-                start = max(now + timedelta(microseconds=1), job.start_at)
-                slot = job.next_slot or self._next_calendar_slot(JOB_LANES[job.job_key], start)
+                lane = JOB_LANES[job.job_key]
+                floor = self._dispatch_floor(lane, now) if job.job_key == FX_JOB else now + timedelta(microseconds=1)
+                start = max(floor, job.start_at)
+                slot = job.next_slot or self._next_calendar_slot(lane, start)
                 if slot is not None:
                     self.due[job.job_key] = slot
             self._refresh_calendar_due(now)

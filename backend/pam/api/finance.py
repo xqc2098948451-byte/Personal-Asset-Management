@@ -36,6 +36,7 @@ def state(request):
     from zoneinfo import ZoneInfo
     from pam.accounts.dca_schedule import capture_budget
     from pam.accounts.cashflow import snapshot_cashflow
+    from pam.market.fx_rates import latest_fx_rate
     day=datetime.now(ZoneInfo('Asia/Shanghai')).date()
     import json
     from pam.accounts.models import CashflowEvent,AccountConfirmation
@@ -52,7 +53,8 @@ def state(request):
             for e in evidence if e.kind=='EXPENSE' or (e.idempotency_key,e.published_generation,e.as_of_date) in confirmations]
         return _response(request,serialize(row),dca_budget=wire_budget(capture_budget(request.user.pk,day,events=snapshot_cashflow(request.user.pk,day)['events'])),
             monthly_fixed_expense_minor=frozen['total_minor'] if frozen and frozen['month']==day.isoformat()[:7] else None,
-            published_budget=frozen,expense_evidence=wire_budget(receipts),business_date=day.isoformat())
+            published_budget=frozen,expense_evidence=wire_budget(receipts),business_date=day.isoformat(),
+            fx_rate=latest_fx_rate(as_of=day))
 
 
 @endpoint('POST')

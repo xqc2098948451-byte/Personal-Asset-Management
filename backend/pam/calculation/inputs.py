@@ -338,8 +338,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 else:
                     raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
             if financial_state_enabled:
-                from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY
-                policy_manifest['expense_budget_policy']=EXPENSE_POLICY
+                from pam.accounts.monthly_expenses import RECURRING_POLICY
+                from pam.market.fx_rates import captured_fx_rate
+                policy_manifest['expense_budget_policy'] = RECURRING_POLICY
+                policy_manifest['fx_rate'] = captured_fx_rate(valuation_date, captured_by=valuation_at)
                 from pam.accounts.financial_state import coupon_receipts
                 policy_manifest['settled_bond_coupons']=coupon_receipts(policy_manifest['cashflow']['events'],valuation_date,
                     lambda identity: BondHoldingRevision.objects.filter(pk=identity,holding__owner_id=owner_id).values_list('holding__instrument__bond_code',flat=True).first())
@@ -414,6 +416,13 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                                 reason='Exact captured fund notice/catalog originals',durable=False,group=group)
                         disclosure_groups.append(group)
                 leaves.append(data)
+        fx_rate = policy_manifest.get('fx_rate')
+        if fx_rate and UUID(fx_rate['observation_id']) not in rows_by_id:
+            row = Observation.objects.get(pk=fx_rate['observation_id'])
+            row.clean()
+            rows_by_id[row.pk] = row
+            refs.append(EntityRef('fx_observation', row.pk, row.schema_version))
+            leaves.append(_leaf(row, 'observation'))
         if bond_metric_ids:
             from pam.market.models import BondMetricSnapshot
             from pam.market.retention import _pin_body

@@ -32,7 +32,7 @@ def select_latest(source_id, semantic_key, *, through_date=None, captured_by=Non
     return Selection("ACCEPTED" if len({row.payload_hash for row in current}) == 1 else "CONFLICT", current)
 
 
-def accept(source, evidence, typed, *, observed_on, body_required=False, correction_of=None):
+def accept(source, evidence, typed, *, observed_on, body_required=False, correction_of=None, _commit=None):
     typed.validate(observed_on)
     if evidence.source_id != source.pk or evidence.as_of_date != typed.as_of_date:
         raise ValueError("Observation date/source must agree with raw evidence.")
@@ -57,7 +57,7 @@ def accept(source, evidence, typed, *, observed_on, body_required=False, correct
         if body_required:
             BodyReference.objects.create(body=evidence.body, observation=row, evidence=evidence)
         return row
-    return run_short_write(save)
+    return (_commit or run_short_write)(save)
 
 
 def publish_complete_manifest(*, expected_members, accepted_members):

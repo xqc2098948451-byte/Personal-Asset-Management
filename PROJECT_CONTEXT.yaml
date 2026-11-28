@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 149,
-      "summary": "红利和黄金公告正式采集无需试运行开关。SOURCE04 用 V4 重解析 V3 待解析公告，大成纳指双渠道限额已本地验证，待正式轮次。",
+      "revision": 150,
+      "summary": "新增 CFETS 美元中间价(USD/CNY)工作日 09:30 采集与 10:00 条件重试，留存回退并接入系统监控。红利/黄金公告与美股解耦，大成纳指 V4 解析已验证。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -84,8 +84,8 @@
     },
     {
       "id": "holdings",
-      "revision": 45,
-      "summary": "定投绑定校验生效计划能否按期金额报价。扣款达预计确认日且取得申请日净值后结算，原修订费率不可用时按当前生效条款报价，保留原修订引用。",
+      "revision": 46,
+      "summary": "固定支出支持月度/年度长期清单、CNY/USD 币种及结清三态；校对支持实付超参考价并可选更新 CNY 参考年金额。定投绑定与确认逻辑保持不变。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -122,8 +122,8 @@
     },
     {
       "id": "finance",
-      "revision": 45,
-      "summary": "定投按申购开放日 T+1/T+2 确认，成交使用申请日净值。费率优先取原修订，缺失或不可用时以扣款原金额套用生效修订费率。大成纳指限额按份额与渠道独立计算。",
+      "revision": 46,
+      "summary": "固定支出按 Plan A 仅预留月度及本月到期年付，USD 按 CFETS 中间价折算，生活费覆盖按月度+年度/12平滑。估值冻结汇率依据，不回溯历史快照。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -160,8 +160,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 35,
-      "summary": "现金页保留所有待净值确认扣款，持续显示预计确认日及缺申购费率提示。缺可用费率时拒绝新增或修改扣款账户绑定。",
+      "revision": 36,
+      "summary": "现金页拆分每月与年度固定支出并展示 CFETS 美元折算与状态；余额校对支持单步确认、实时差额与净变化合计、当日定投提示、三态勾选与保费参考价更新。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -197,8 +197,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 159,
-      "summary": "历史报告草稿按目标保存，切换账号清除本地表单，旧会话回调不改当前操作。定投扣款 API 保留超过 30 天的待确认记录并返回缺费率原因。VERSION 兼容 v 前缀及 CRLF。",
+      "revision": 160,
+      "summary": "现金与财务状态 API 返回 CFETS 汇率、月/年固定支出状态及当日定投扣款提示；余额校对单步确认且点遮罩不误提交。历史草稿隔离与定投接口保持不变。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -578,11 +578,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "24366a3951543b45241e4ef7f042553c3c509560b26488fa20a6d6d496c206cf",
-      "frontend": "f60767c16665eb1c493160808dbf594cb07cc39133bfb6c2b05324619d57b82a",
+      "backend": "0a5c097253fa66ad7276a638dcf65a23d786241805a7a034584dbe2c9154ca89",
+      "frontend": "240967e220487c79040b1642b86daf311ca9a3bea1a83c564fb9c9b6197336b4",
       "tooling": "69d6375eba3c6c62b5ba82b23497f90c1e57afff383a60ae594fc3251b2aa67e",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "365ff51a459c73e97b8c1894f6a7b0e5a579f05b32c2456651498a748ba318bd"
+      "references": "8e4e093e2f23be78efec3d2f13da5ef6c2bb1d23fdb4b3e61acf093dc1e64675"
     }
   }
 }

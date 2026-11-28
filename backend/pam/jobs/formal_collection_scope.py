@@ -9,14 +9,16 @@ from pathlib import Path
 
 from pam.core.values import require_utc, utc_now
 
-from .collection_schedule import JOB_LANES
+from .collection_schedule import FX_JOB, JOB_LANES
 from .collection_scope import encoded
 
 
 FILENAME = 'formal-market-collection.json'
 SETTING_KEY = 'formal-market-collection-v1'
 STOP_MARKER = 'FORMAL_MARKET_COLLECTION_STOP'
-JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh'}
+JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh', FX_JOB}
+SUPPORTED_JOBS = JOBS | {FX_JOB}
+FX_SETTING_KEY = 'formal-fx-rate-v1'
 _policy = ContextVar('formal_market_collection_policy', default=False)
 
 
@@ -97,6 +99,11 @@ def verify_policy_bindings(policy_root):
 class FormalMarketProfile:
     active_from: datetime
     operations_root: Path
+    fx_enabled: bool = False
+
+    @property
+    def job_keys(self):
+        return SUPPORTED_JOBS if self.fx_enabled else JOBS
 
     @property
     def data_root(self):
@@ -139,7 +146,7 @@ class FormalMarketProfile:
         if not slot_allowed(self.operations_root, run.scheduled_slot, JOB_LANES.get(key)):
             raise ValueError(PAUSED_REASON)
         binding = current()
-        if (key not in JOBS or binding is None or binding[:2] != (JOB_LANES[key], run.scheduled_slot)
+        if (key not in self.job_keys or binding is None or binding[:2] != (JOB_LANES[key], run.scheduled_slot)
                 or run.scheduled_slot < self.active_from or not eligible(binding[0], run.scheduled_slot, now)
                 or now >= binding[2]):
             raise ValueError('FORMAL_COLLECTION_CALLBACK_WINDOW')
@@ -166,20 +173,30 @@ def require_collection(at):
     bound = SystemSetting.objects.filter(pk=SETTING_KEY, version=1).values_list('value', flat=True).first()
     if encoded(bound) != encoded(manifest):
         raise ValueError('FORMAL_COLLECTION_SETTING_MISMATCH')
-    return profile
+    fx = SystemSetting.objects.filter(pk=FX_SETTING_KEY, version=1).values_list('value', flat=True).first()
+    return FormalMarketProfile(active_from, operations, fx_enabled=fx == fx_admission(manifest))
 
 
-def definition_fields(active_from):
+def fx_admission(manifest):
+    return {'market_admission_sha256': sha256(encoded(manifest)).hexdigest(), 'job': FX_JOB}
+
+
+def definition_fields(active_from, *, fx_enabled=False):
     from .collection_scope import expected_fields
 
     source = expected_fields()
     if not JOBS <= source.keys():
         raise ValueError('FORMAL_COLLECTION_DEFINITION_INCOMPLETE')
     admitted = {*_policy_modules(), 'fund-live-cny', 'calculation-closure-v1'}
-    return {key: {**source[key], 'start_at': active_from,
+    fields = {key: {**source[key], 'start_at': active_from,
                   'version_bindings': {**{name: version for name, version in source[key]['version_bindings'].items()
                                           if name in admitted}, SETTING_KEY: 1}}
             for key in sorted(JOBS)}
+    if fx_enabled:
+        fields[FX_JOB] = dict(handler_key=FX_JOB, enabled=True, config_version=1, config={},
+            start_at=active_from, interval_seconds=86400, max_attempts=1, misfire_grace_seconds=900,
+            missed_policy='LATEST', version_bindings={SETTING_KEY: 1, FX_SETTING_KEY: 1})
+    return fields
 
 
 def definition_matches(job, fields):

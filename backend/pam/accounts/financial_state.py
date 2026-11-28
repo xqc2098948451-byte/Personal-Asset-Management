@@ -35,8 +35,9 @@ def normalize_financial_state(value):
         raise ValueError('Financial state fields differ')
     value = json.loads(canonical(value))
     if 'expense_budget' in value:
-        from .monthly_expenses import validate_budget
-        validate_budget(value['expense_budget'])
+        from .monthly_expenses import normalize_budget
+        # Keep the wire shape of legacy revisions so their CAS and replay hashes survive.
+        value['expense_budget'] = normalize_budget(value['expense_budget'])
     day = date.fromisoformat(value['as_of'])
     if day.isoformat() != value['as_of']:
         raise ValueError('Canonical date required')
@@ -142,6 +143,7 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
         # Older clients do not know about the monthly budget. Preserve the
         # value on the exact submitted base, including for idempotent replay.
         payload=dict(requested)
+        restored_budget = False
         if latest and 'expense_budget' in latest.payload:
             inherited = latest.payload['expense_budget']
             budget = payload.setdefault('expense_budget', inherited)
@@ -153,8 +155,9 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
                     published_generation__lt=latest.published_generation, as_of_date__lte=payload['as_of']
                     ).order_by('-published_generation').values_list('payload', flat=True).first()
                 previous_budget = (effective_payload or {}).get('expense_budget')
-                if previous_budget and previous_budget['month'] == payload['as_of'][:7]:
+                if previous_budget and previous_budget['month'] <= payload['as_of'][:7]:
                     payload['expense_budget'] = previous_budget
+                    restored_budget = True
                 else:
                     del payload['expense_budget']
         hashed=digest(payload)
@@ -175,7 +178,8 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
             raise ConfirmationError('FINANCIAL_DATE_BEFORE_CURRENT')
         if 'expense_budget' in payload:
             from .monthly_expenses import validate_evidence
-            if payload['expense_budget']!=(latest.payload.get('expense_budget') if latest else None) and payload['expense_budget']['month']!=payload['as_of'][:7]:
+            if (not restored_budget and payload['expense_budget'] != (latest.payload.get('expense_budget') if latest else None)
+                    and payload['expense_budget']['month'] != payload['as_of'][:7]):
                 raise ValueError('Changed budget must match the financial revision month')
             validate_evidence(owner.pk,payload['expense_budget'],date.fromisoformat(payload['as_of']))
         generation=bump_generation(base_generation)

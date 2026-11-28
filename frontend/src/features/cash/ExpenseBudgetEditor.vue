@@ -1,24 +1,49 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ApiError, api, draftMemory, unresolvedMutations } from '../../api/client'
-import { day,integer,list,nullable,record,shape,text } from '../read/decode'
+import { day,integer,list,record,text } from '../read/decode'
 import type { ReadTransport } from '../read/resource'
 import '../manual/manual.css'
-import { expenseBudget,expenseItem,newState,readMinor,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
+import { convertMinorToCny,expenseBudget,expensePeriod,expenseReceipt,fxRate,newState,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
+import { expensePaymentStatus,expenseStatusLabel,parseMoneyInput } from './recurring-expenses'
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[]}>()
-type Item={id:string;name:string;amount:string;expense_event_ids:string[];calibration_event_id:string|null;paid:string}
+type Item={id:string;name:string;amount:string;expense_event_ids:string[];calibration_event_id:string|null;paid:string;
+  cadence:ExpenseItem['cadence'];currency:ExpenseItem['currency'];due_month:number|null;settled:boolean;updateReference:boolean}
 type StoredDraft={item:Item;base:string|null;generation:number}
-type ExpenseItem=ReturnType<typeof expenseItem>
-type ListedItem=Pick<ExpenseItem,'id'|'name'|'amount_minor'>
+type ExpenseItem=ReturnType<typeof expenseBudget>['items'][number]
+type SavedItem=NonNullable<ReturnType<typeof payloadDecoder>['expense_budget']>['items'][number]
+type ListedItem=Pick<ExpenseItem,'id'|'name'|'amount_minor'> & Partial<Pick<ExpenseItem,'cadence'|'currency'|'due_month'|'original_amount_minor'>>
 type Selection={kind:'add'} | {kind:'edit'|'delete';month:string;item:ListedItem}
 type Intent={key:string;body:{base_revision:string|null;base_generation:number;payload:ReturnType<typeof payloadDecoder>}}
-const receipt=shape({id:text,kind:text,date:day,label:nullable(text),amount_minor:readMinor})
 const cache='monthly-expense-budget'
 const pending=ref<Intent|null>((draftMemory.get(cache) as Intent|undefined)??null)
 const open=ref(!!pending.value),busy=ref(false),ready=ref(false),conflict=ref(false)
 const message=ref(pending.value?'保存结果待核对，请按原请求重试。':'')
-const item=ref<Item|null>(null),receipts=ref<ReturnType<typeof receipt>[]>([]),month=ref('')
+const item=ref<Item|null>(null),receipts=ref<ReturnType<typeof expenseReceipt>[]>([]),month=ref('')
+const fx=ref<ReturnType<typeof fxRate>>(null)
+const savedItem=ref<ExpenseItem|null>(null)
+const evidencePeriod=computed(()=>item.value?expensePeriod(item.value.cadence,month.value):'')
+const eligibleReceipts=computed(()=>receipts.value.filter(receipt=>receipt.date.startsWith(evidencePeriod.value)))
+const annualStatus=computed(()=>{
+  const draft=item.value
+  if(!draft||draft.cadence!=='ANNUAL'||draft.due_month===null)return ''
+  return expenseStatusLabel(draft,expensePaymentStatus(draft,month.value,draft.settled,0n))
+})
+const cnyPreview=computed(()=>{
+  const draft=item.value, original=draft?parseMoneyInput(draft.amount):null
+  return draft&&original!==null?convertMinorToCny(original,draft.currency,fx.value?.rate):null
+})
+const canUpdateReference=computed(()=>{
+  const draft=item.value, actual=draft?parseMoneyInput(draft.paid):null
+  return !!draft?.calibration_event_id && draft.currency==='CNY' && draft.settled &&
+    actual!==null && actual>0n && cnyPreview.value!==null && actual!==cnyPreview.value
+})
+function changeCadence() {
+  const draft=item.value
+  if(!draft)return
+  Object.assign(draft,{ due_month:null,settled:false,paid:'0',calibration_event_id:null,expense_event_ids:[],updateReference:false })
+}
 const dialog = ref<HTMLDialogElement | null>(null)
 const edited = ref(false)
 let startedOutside = false
@@ -29,7 +54,7 @@ const draftKey=computed(()=>{
   return `${cache}:draft:${month.value}:${action.kind==='add'?'new':action.item.id}`
 })
 const title=computed(()=>pending.value&&!ready.value?'保存当月固定支出':{
-  add:'添加固定支出', edit:'编辑当月固定支出', delete:'删除当月固定支出',
+  add:'添加固定支出', edit:'编辑固定支出', delete:'删除固定支出',
 }[mode.value])
 const submitLabel=computed(()=>pending.value?'按原请求重试':mode.value==='delete'?'确认删除':'保存')
 const removalTarget=computed(()=>selection.value.kind==='delete'?selection.value.item:null)
@@ -105,13 +130,21 @@ async function toggleRemoval(kind: 'edit' | 'delete') {
 }
 defineExpose({ edit })
 let baseline:ReturnType<typeof payloadDecoder>,base:string|null=null,generation=0
-let currentItems:ExpenseItem[]=[]
+const currentItems=ref<ExpenseItem[]>([])
+let storedItems:SavedItem[]=[]
+function currentPeriod(item: ExpenseItem) {
+  if(item.paid_period===expensePeriod(item.cadence,month.value))return item
+  return {...item,paid_period:null,settled:false,expense_event_ids:[],calibrated_paid_minor:0,calibration_event_id:null}
+}
+function saveFields({ paid_minor:_paid, remaining_minor:_remaining, status:_status, fx_missing:_missing, ...item }: ExpenseItem) {
+  return item
+}
 const epoch=api.state.sessionEpoch
 let alive=true
 onBeforeUnmount(()=>{alive=false})
 async function load(restoreDraft=false){
   busy.value=true;ready.value=false;conflict.value=false;message.value=''
-  item.value=null;receipts.value=[];month.value=''
+  item.value=null;savedItem.value=null;receipts.value=[];month.value='';fx.value=null
   try{
     const r=record(await props.transport.request('/api/v1/finance/state/'))
     if(!alive||epoch!==api.state.sessionEpoch)return
@@ -119,19 +152,28 @@ async function load(restoreDraft=false){
     month.value=today.slice(0,7);baseline=row?payloadDecoder(row.payload):newState(today)
     baseline.as_of=baseline.as_of>today?baseline.as_of:today
     generation=integer(r.data_generation);base=row?text(row.id):null
-    receipts.value=list(receipt)(r.expense_evidence)
-    currentItems=baseline.expense_budget?.month===month.value?baseline.expense_budget.items:[]
+    receipts.value=r.expense_evidence===undefined?[]:list(expenseReceipt)(r.expense_evidence)
+    fx.value=fxRate(r.fx_rate)
+    const budget=baseline.expense_budget
+    storedItems=budget&&budget.month<=month.value?budget.items:[]
+    currentItems.value=budget&&budget.month<=month.value?expenseBudget(budget).items:[]
     const target=selection.value
     if(target.kind==='add'){
-      item.value={id:crypto.randomUUID(),name:'',amount:'',paid:'0',expense_event_ids:[],calibration_event_id:null}
+      item.value={id:crypto.randomUUID(),name:'',amount:'',paid:'0',expense_event_ids:[],calibration_event_id:null,
+        cadence:'MONTHLY',currency:'CNY',due_month:null,settled:false,updateReference:false}
     }else{
-      const current=currentItems.find(i=>i.id===target.item.id)
+      const current=currentItems.value.find(i=>i.id===target.item.id)
       if(target.month!==month.value||!current||current.name!==target.item.name||
-        BigInt(current.amount_minor)!==BigInt(target.item.amount_minor)){
+        BigInt(current.amount_minor)!==BigInt(target.item.amount_minor)||
+        (['cadence','currency','due_month'] as const).some(key=>key in target.item&&target.item[key]!==current[key])||
+        (target.item.original_amount_minor!==undefined&&BigInt(current.original_amount_minor)!==BigInt(target.item.original_amount_minor))){
         message.value='该支出已变更。请返回列表重新读取。';return
       }
-      item.value={id:current.id,name:current.name,amount:showMinor(current.amount_minor),paid:showMinor(current.calibrated_paid_minor),
-        calibration_event_id:current.calibration_event_id,expense_event_ids:[...current.expense_event_ids]}
+      savedItem.value=current
+      const active=currentPeriod(current)
+      item.value={id:active.id,name:active.name,amount:showMinor(active.original_amount_minor),paid:showMinor(active.calibrated_paid_minor),
+        calibration_event_id:active.calibration_event_id,expense_event_ids:[...active.expense_event_ids],
+        cadence:active.cadence,currency:active.currency,due_month:active.due_month,settled:active.settled,updateReference:false}
     }
     if(target.kind!=='delete'){
       const draft=restoreDraft ? draftMemory.get(draftKey.value) as StoredDraft|undefined : undefined
@@ -153,18 +195,31 @@ async function save(){
     if(!pending.value){
       if(!ready.value||conflict.value||!item.value)return
       const draft=item.value
-      let items:ExpenseItem[]
+      let items:SavedItem[]=currentItems.value.map((item,index)=>{
+        const raw=storedItems[index]!
+        return !('cadence' in raw)&&baseline.expense_budget?.month===month.value ? raw : saveFields(currentPeriod(item))
+      })
       if(mode.value==='delete'){
-        items=currentItems.filter(i=>i.id!==draft.id)
+        items=items.filter(i=>i.id!==draft.id)
       }else{
-        const updated={id:draft.id,name:draft.name.trim(),amount_minor:parseMinor(draft.amount),
-          calibrated_paid_minor:draft.calibration_event_id?parseMinor(draft.paid):0,
-          calibration_event_id:draft.calibration_event_id,expense_event_ids:draft.expense_event_ids}
-        if(!updated.name||BigInt(updated.calibrated_paid_minor)>BigInt(updated.amount_minor))throw new Error()
-        items=mode.value==='add'?[...currentItems,updated]:currentItems.map(i=>i.id===updated.id?updated:i)
+        const original=parseMinor(draft.amount.trim())
+        const previous=savedItem.value
+        const reference=cnyPreview.value??(previous?.currency==='USD'&&draft.currency==='USD'&&
+          BigInt(original)===BigInt(previous.original_amount_minor)?BigInt(previous.amount_minor):null)
+        if(reference===null){message.value='美元中间价尚未采集，暂无法保存新设或变更的美元金额。';return 'invalid-draft'}
+        const paid=draft.calibration_event_id?parseMinor(draft.paid.trim()):0
+        const finalReference=draft.updateReference&&canUpdateReference.value?BigInt(paid):reference
+        const updated={id:draft.id,name:draft.name.trim(),cadence:draft.cadence,currency:draft.currency,
+          due_month:draft.cadence==='ANNUAL'?draft.due_month:null,
+          original_amount_minor:draft.currency==='CNY'?parseMinor(showMinor(finalReference)):original,
+          amount_minor:parseMinor(showMinor(finalReference)),
+          settled:draft.settled,paid_period:draft.settled||draft.calibration_event_id||draft.expense_event_ids.length?evidencePeriod.value:null,
+          calibrated_paid_minor:paid,calibration_event_id:draft.calibration_event_id,expense_event_ids:draft.expense_event_ids}
+        if(!updated.name||(updated.cadence==='ANNUAL'&&(!updated.due_month||updated.due_month<1||updated.due_month>12)))throw new Error()
+        items=mode.value==='add'?[...items,updated]:items.map(i=>i.id===updated.id?updated:i)
       }
-      const budget=expenseBudget({month:month.value,items})
-      const intent={key:crypto.randomUUID(),body:{payload:{...baseline,expense_budget:budget},base_revision:base,base_generation:generation}}
+      const payload=payloadDecoder({...baseline,expense_budget:{month:month.value,items}})
+      const intent={key:crypto.randomUUID(),body:{payload,base_revision:base,base_generation:generation}}
       pending.value=intent;draftMemory.set(cache,JSON.parse(JSON.stringify(intent)));unresolvedMutations.add(intent.key)
       draftMemory.delete(draftKey.value)
     }
@@ -175,7 +230,7 @@ async function save(){
     const r=record(await props.transport.request('/api/v1/finance/state/',{method:'POST',body:JSON.parse(JSON.stringify(intent.body)),idempotencyKey:intent.key}))
     if(!alive||epoch!==api.state.sessionEpoch)return
     const saved=payloadDecoder(record(r.data).payload)
-    if(JSON.stringify(saved.expense_budget)!==JSON.stringify(intent.body.payload.expense_budget))throw new Error()
+    if(JSON.stringify(saved.expense_budget)!==JSON.stringify(payloadDecoder(intent.body.payload).expense_budget))throw new Error()
     pending.value=null;draftMemory.delete(cache);unresolvedMutations.delete(intent.key);closeEditor()
     message.value='已保存当月预算，下一估值批次发布后更新。';emit('saved')
   }catch(e){
@@ -191,20 +246,40 @@ async function save(){
 <dialog v-if="open" ref="dialog" class="asset-form-sheet budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
 <p v-if="message" role="status">{{ message }}</p>
 <form class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
-  <p v-if="item&&removalTarget">删除 {{ month }} 的「{{ removalTarget.name }}」（{{ showMinor(removalTarget.amount_minor) }} 元）？<template v-if="currentItems.length===1">确认后该月固定支出合计为零。</template></p>
+  <p v-if="item&&removalTarget">从固定支出中删除「{{ removalTarget.name }}」？<template v-if="currentItems.length===1">确认后固定支出列表为空。</template></p>
   <fieldset v-else-if="item" class="asset-form-fields" :disabled="busy||!!pending||!ready">
     <legend>{{ month }} 固定支出</legend>
+    <label>周期<select v-model="item.cadence" data-expense-cadence @change="changeCadence">
+      <option value="MONTHLY">每月</option><option value="ANNUAL">每年</option>
+    </select></label>
+    <label v-if="item.cadence==='ANNUAL'">预计支付月份<select v-model="item.due_month" data-expense-due-month required>
+      <option :value="null" disabled>请选择</option><option v-for="n in 12" :key="n" :value="n">{{ n }} 月</option>
+    </select></label>
     <label>支出项目<input v-model="item.name" placeholder="如 房租、水电" maxlength="80" required></label>
-    <label>本月金额（元）<input v-model="item.amount" data-expense-amount placeholder="如 3500.00" inputmode="decimal" required></label>
+    <label>币种<select v-model="item.currency" data-expense-currency>
+      <option value="CNY">人民币</option><option value="USD">美元</option>
+    </select></label>
+    <label>{{ item.currency==='USD'?'美元（USD）':'人民币（元）' }}
+      <input v-model="item.amount" data-expense-amount placeholder="如 3500.00" inputmode="decimal" required>
+      <small v-if="item.currency==='USD'" class="expense-hint" role="status">
+        {{ fx ? (cnyPreview===null?'输入金额后显示折算参考':'CFETS 约合人民币 ¥'+showMinor(cnyPreview)) : 'CFETS 美元中间价尚未采集' }}
+      </small>
+    </label>
+    <p v-if="annualStatus" class="expense-hint">{{ month.slice(0,4) }} 年付款状态 · {{ annualStatus }}</p>
     <details>
       <summary>已扣支出依据</summary>
-      <label v-if="receipts.some(r=>r.kind==='EXPENSE')">已记账支出<select v-model="item.expense_event_ids" multiple>
-        <option v-for="r in receipts.filter(v=>v.kind==='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ r.label||'支出' }} · {{ showMinor(r.amount_minor) }} 元</option>
+      <label class="expense-check"><input v-model="item.settled" type="checkbox" data-expense-settled>已结清</label>
+      <label v-if="item.expense_event_ids.length||eligibleReceipts.some(r=>r.kind==='EXPENSE')">已记账支出<select v-model="item.expense_event_ids" multiple>
+        <option v-for="id in item.expense_event_ids.filter(id=>!eligibleReceipts.some(r=>r.id===id))" :key="id" :value="id">已关联的早期支出凭证 · {{ id }}</option>
+        <option v-for="r in eligibleReceipts.filter(v=>v.kind==='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ r.label||'支出' }} · {{ showMinor(r.amount_minor) }} 元</option>
       </select></label>
       <label>余额校对依据<select v-model="item.calibration_event_id"><option :value="null">未确认已扣</option>
-        <option v-for="r in receipts.filter(v=>v.kind!=='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ showMinor(r.amount_minor) }} 元</option>
+        <option v-if="item.calibration_event_id&&!eligibleReceipts.some(r=>r.id===item?.calibration_event_id)" :value="item.calibration_event_id">已关联的早期余额校对</option>
+        <option v-for="r in eligibleReceipts.filter(v=>v.kind!=='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ r.label||'余额校对' }} · {{ showMinor(r.amount_minor) }} 元</option>
       </select></label>
-      <label v-if="item.calibration_event_id">截至该次校对已扣合计（元）<input v-model="item.paid" placeholder="如 1500.00" inputmode="decimal"></label>
+      <label v-if="item.calibration_event_id">截至该次校对实际已付（人民币元）<input v-model="item.paid" data-expense-paid placeholder="如 1500.00" inputmode="decimal" required></label>
+      <small v-else-if="item.settled" class="expense-hint">选择余额校对依据后可登记实际人民币付款金额。</small>
+      <label v-if="canUpdateReference" class="expense-check"><input v-model="item.updateReference" type="checkbox">同步更新为后续参考金额</label>
     </details>
   </fieldset>
 <div class="asset-form-actions"><button class="manual-primary" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
@@ -218,5 +293,8 @@ async function save(){
 .budget-dialog legend { margin-bottom: 12px; }
 .budget-dialog details { grid-column: 1 / -1; }
 .budget-dialog details label { margin-block: 8px; }
+.budget-dialog .expense-check { display: flex; align-items: center; gap: 8px; }
+.budget-dialog input[type=checkbox] { width: auto; min-height: 0; }
+.expense-hint { color: var(--pam-muted); font-variant-numeric: tabular-nums; margin: 0; }
 .budget-dialog .expense-remove { margin-inline-start: auto; color: var(--pam-danger); }
 </style>

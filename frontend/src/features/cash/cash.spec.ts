@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import CashView from '../../views/CashView.vue'
 import ManualControls from '../read/ManualControls.vue'
 import { api, ApiError } from '../../api/client'
-import { newState } from '../finance/contracts'
+import { convertMinorToCny, expenseBudget, newState, payloadDecoder } from '../finance/contracts'
+import { calibrationContext, cashData } from './contracts'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import type { ReadTransport } from '../read/resource'
 
@@ -37,7 +38,7 @@ describe('WU035 monthly cash facts', () => {
       await flushPromises()
       const row = w.get('#fixed-expenses tbody tr:nth-child(2)')
       expect(row.get('th').text()).toBe('通信费')
-      expect(row.get('td.numeric').text()).toBe('87.65')
+      expect(row.get('td.numeric').text()).toBe('¥87.65')
       const edit = row.get('button[aria-label="管理支出，通信费"]')
       expect(edit.text()).toBe('管理支出')
       await edit.trigger('click')
@@ -221,4 +222,79 @@ describe('WU035 monthly cash facts', () => {
     expect(w.findAll('h2').map(heading => heading.text())).not.toContain('每月固定支出')
     w.unmount()
   })
+})
+
+const rate = { pair: 'USD/CNY', rate: '6.7075', as_of_date: '2026-11-27', published_at: null, stale: true }
+
+it('decodes legacy and projected recurring rows while preserving the finance write payload', () => {
+  const legacy = { id: 'rent', name: '房租', amount_minor: 12500, expense_event_ids: [], calibrated_paid_minor: 0, calibration_event_id: null }
+  const recurring = { ...legacy, cadence: 'ANNUAL', currency: 'USD', original_amount_minor: 2000,
+    due_month: 11, amount_minor: 13415, settled: false, paid_period: '2026',
+    paid_minor: 300, remaining_minor: 13115, status: 'DUE_THIS_MONTH', fx_missing: false }
+  const budget = { month: '2026-11', items: [legacy, recurring] }
+  expect(expenseBudget(budget).items).toEqual([
+    expect.objectContaining({ cadence: 'MONTHLY', currency: 'CNY', original_amount_minor: 12500, due_month: null, settled: false, paid_period: null }),
+    expect.objectContaining(recurring),
+  ])
+  const write = payloadDecoder({ ...newState('2026-11-28'), expense_budget: budget }).expense_budget
+  expect(write?.items[0]).toEqual(legacy)
+  expect(write?.items[1]).not.toHaveProperty('remaining_minor')
+  const cash = cashData({ ...wire.assets.cash.data, cash_budget: { ...budget, basis: 'CONFIRMED', fx_rate: { ...rate, observation_id: 'captured' },
+    total_minor: 25915, remaining_fixed_minor: 25615, remaining_dca_minor: 700, balance_minor: 50000, available_minor: 23685,
+    monthly_total_minor: 12500, annual_due_total_minor: 13415, annual_total_minor: 13415,
+    annual_monthly_equivalent_minor: 1118, coverage_monthly_minor: 13618, remaining_monthly_minor: 12500, remaining_annual_due_minor: 13115 } })
+  expect(cash.cash_budget).toMatchObject({ fx_rate: rate, monthly_total_minor: 12500, annual_due_total_minor: 13415,
+    annual_total_minor: 13415, annual_monthly_equivalent_minor: 1118, remaining_monthly_minor: 12500,
+    remaining_annual_due_minor: 13115, coverage_monthly_minor: 13618 })
+  const context = calibrationContext({ today: '2026-11-28', last_calibration_date: null, salary_day: null, salary_in_balance: null,
+    cash_positions: [], fixed_expense_items: [recurring], fx_rate: { pair: 'USD/CNY', rate: '6.7075' },
+    today_dca_deductions: { count: 2, total_minor: '9007199254740993' } })
+  expect(context.fixed_expense_items[0]).toMatchObject({ id: 'rent', cadence: 'ANNUAL', currency: 'USD', due_month: 11,
+    original_amount_minor: 2000, amount_minor: 13415, paid_minor: 300, remaining_minor: 13115,
+    settled: false, paid_period: '2026', status: 'DUE_THIS_MONTH', fx_missing: false })
+  expect(context.fx_rate).toMatchObject({ pair: 'USD/CNY', as_of_date: null, published_at: null, stale: false })
+  expect(context.today_dca_deductions).toEqual({ count: 2, total_minor: '9007199254740993' })
+})
+
+it('matches backend half-up conversion at a half cent and above the browser safe-integer limit', () => {
+  expect(convertMinorToCny(2000, 'USD', '6.7075')).toBe(13415n)
+  expect(convertMinorToCny(1, 'USD', '6.5000')).toBe(7n)
+  expect(convertMinorToCny('9007199254740993', 'USD', '1.5')).toBe(13510798882111490n)
+  expect(convertMinorToCny('9007199254740993', 'CNY')).toBe(9007199254740993n)
+  expect(convertMinorToCny(2000, 'USD', null)).toBeNull()
+})
+
+it('shows carried monthly and annual rows, CFETS, annual equivalent, and distinct cash reserves', async () => {
+  const date = '2026-11-28'
+  const monthly = { id: 'monthly', name: '美元订阅', cadence: 'MONTHLY', currency: 'USD', due_month: null,
+    settled: true, paid_period: '2026-10', original_amount_minor: 2000, amount_minor: 13500 }
+  const annual = { id: 'annual', name: '年付保险', cadence: 'ANNUAL', currency: 'CNY', due_month: 11,
+    settled: false, paid_period: null, original_amount_minor: 12000, amount_minor: 12000 }
+  const cash = clone(wire.assets.cash)
+  Object.assign(cash.data, { cash_budget: { month: '2026-11', basis: 'CONFIRMED', items: [], total_minor: 25415,
+    annual_due_total_minor: 12000, balance_minor: 60000, remaining_fixed_minor: 25415,
+    remaining_monthly_minor: 13415, remaining_annual_due_minor: 12000, remaining_dca_minor: 500, available_minor: 34085 } })
+  const state = { business_date: date, data_generation: 3, fx_rate: rate, expense_evidence: [], data: {
+    id: 'revision', payload: { ...newState(date), expense_budget: { month: '2026-10', items: [
+      monthly, annual, { ...annual, id: 'paid', name: '已扣年费', due_month: 8, settled: true, paid_period: '2026' },
+      { ...annual, id: 'overdue', name: '过期年费', due_month: 9 },
+      { ...annual, id: 'upcoming', name: '即将年费', due_month: 12 },
+    ] } },
+  } }
+  const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash, '/api/v1/finance/state/': state })))
+  try {
+    await flushPromises()
+    expect(w.get('.cash-fx-badge').text()).toBe('CFETS 美元中间价 6.7075 · 2026-11-27')
+    expect(w.get('[aria-label="每月固定支出"]').text()).toContain('$20.00 · 约 ¥134.15')
+    expect(w.get('[aria-label="每月固定支出"] .expense-status').text()).toBe('未付')
+    const annualGroup = w.get('[aria-label="年度固定支出"]')
+    expect(annualGroup.findAll('.expense-status').map(row => row.text())).toEqual(['本月到期','本年已付','已过期未付','待支付'])
+    expect(annualGroup.get('tfoot').text()).toContain('折合月均 ¥40.00/月')
+    expect(w.get('.cash-metrics').text()).toContain('含本月到期年付 120.00 元')
+    expect(w.text()).toContain('未付月度固定支出 134.15 元 − 未付本月到期年付 120.00 元')
+    await w.get('[aria-label="管理支出，美元订阅"]').trigger('click')
+    await flushPromises()
+    expect(w.get<HTMLInputElement>('dialog [data-expense-amount]').element.value).toBe('20.00')
+    expect(w.get<HTMLInputElement>('dialog [data-expense-settled]').element.checked).toBe(false)
+  } finally { w.unmount() }
 })

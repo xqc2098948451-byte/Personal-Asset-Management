@@ -171,3 +171,17 @@ def test_weekly_consumed_open_day_and_whole_week_closure(monkeypatch):
     assert day_state(evidence,at=at)['reason']=='WEEKLY_FUND_NO_OPEN_DAY'
     monkeypatch.setattr(schedule,'evaluate_calendar',lambda *_:SimpleNamespace(status='UNKNOWN'))
     assert day_state(evidence,at=at)['reason']=='TODAY_CALENDAR_UNAVAILABLE'
+def test_fx_verified_primary_does_not_show_retry_as_due():
+    from datetime import date, datetime, timezone
+    from pam.api.collection_day_health import day_state
+
+    day = date(2026, 11, 27)
+    primary = datetime(2026, 11, 27, 1, 30, tzinfo=timezone.utc)
+    collected = dict(lane='fx-rate', status='CHANGED', business_date=day, scheduled_slot=primary)
+    after_primary = day_state(collected, at=primary.replace(minute=45), active_from=primary)
+    assert after_primary['status'] == 'COMPLETED'
+    assert after_primary['next_start'] is None
+    retry = primary.replace(hour=2, minute=0)
+    assert day_state(collected, at=retry, active_from=primary)['status'] == 'COMPLETED'
+    failed = {**collected, 'status': 'FAILED', 'business_date': date(2026, 11, 26)}
+    assert day_state(failed, at=primary.replace(minute=45), active_from=primary)['next_start'] == retry

@@ -7,7 +7,6 @@ from django.core.exceptions import ValidationError
 from django.db import DatabaseError
 
 from pam.jobs.collection_schedule import JOB_LANES
-from pam.jobs.formal_collection_scope import JOBS
 from pam.market.collection_reports import read_collection_reports
 from pam.market.fund_product_summary_scope import enabled as summaries_enabled
 
@@ -54,8 +53,9 @@ def _fee_items(at, active_from):
 
 
 def read_formal_collection_lanes(profile, *, at):
-    """The 23 shared-market rows draw from the 16 admitted formal job identities."""
+    """Project the admitted public jobs and their source-level rows."""
     with profile.policy_context():
-        return read_lanes(profile, at=at, job_lanes={key: lane for key, lane in JOB_LANES.items() if key in JOBS},
+        return read_lanes(profile, at=at,
+                          job_lanes={key: lane for key, lane in JOB_LANES.items() if key in profile.job_keys},
                           active_from=profile.active_from, reports=_reports(profile),
                           fee_items=_fee_items(at, profile.active_from))
