@@ -40,7 +40,7 @@ jobs:
         run: npm run lint
       - name: Typecheck and build production assets
         run: npm run build
-      - name: Check overview, monitoring and fund interactions
+      - name: Run frontend product regression specs
         run: >-
           npm run test -- --run
           src/router/router.spec.ts
@@ -53,6 +53,13 @@ jobs:
           src/features/equity/holding-filters.spec.ts
           src/features/equity/purchase-filter.spec.ts
           src/features/equity/readability.spec.ts
+          src/features/cash/cash-calibration.spec.ts
+          src/features/cash/dca-deductions.spec.ts
+          src/features/history/history.spec.ts
+          src/features/managed-accounts/AccountAdminView.spec.ts
+          src/features/managed-accounts/ResetPasswordView.spec.ts
+          src/features/managed-accounts/contracts.spec.ts
+          src/components/__tests__/SeasonalBackdrop.spec.ts
       - name: Install Chromium for the locked Playwright version
         run: npx --no-install playwright install --with-deps chromium
         env:

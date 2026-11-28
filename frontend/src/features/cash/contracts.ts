@@ -24,6 +24,7 @@ const deductionRecord = shape({
   deduction_date: day, amount_minor: scaledInteger,
   status: oneOf('PENDING_NAV', 'CONFIRMED', 'REVERSED', 'SKIPPED'),
   skip_reason: nullable(text), confirmation_nav_date: nullable(day),
+  pending_reason: value => value === undefined ? null : nullable(text)(value),
   expected_confirmation_date: value => value === undefined ? null : nullable(day)(value),
   confirmed_units_micro: nullable(scaledInteger),
   net_amount_minor: nullable(scaledInteger), fee_minor: nullable(scaledInteger),

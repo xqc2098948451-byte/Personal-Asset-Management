@@ -1,182 +1,312 @@
 <#
 .SYNOPSIS
-  Standardized formal release script for Personal-Asset-Management (tencent-pam).
+  Build and release a version of Personal-Asset-Management to tencent-pam.
 .DESCRIPTION
-  1. Verifies GitHub Actions CI runs for HEAD are all green.
-  2. Archives source (git archive) + frontend/dist and uploads to tencent-pam staging.
-  3. Extracts to /home/pamtest/pam-formal-releases/<sha>.
-  4. Optionally runs Django migrations with pam_formal_bootstrap (-MigrateApps).
-  5. Switches /home/pamtest/pam-formal-current, restarts web & scheduler, prunes old releases (keeping 2).
-  6. Runs post-deploy health checks (/alive/, systemd units, observer, disk).
+  Use the commit of an existing local tag, or HEAD for a new version.
+  Check that commit's VERSION and CI, then build from its tracked files.
+  Stage a fresh release, check collection is idle, and verify after switching.
+  Keep the current and previous releases after successful verification.
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidatePattern('^v\d+\.\d+\.\d+$')]
+    [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+$')]
     [string]$Version,
 
+    [ValidatePattern('^[a-z][a-z0-9_]*$')]
     [string[]]$MigrateApps = @(),
 
-    [switch]$SkipCiCheck
+    [switch]$SkipCiCheck,
+    [switch]$SkipIdleCheck,
+    [switch]$AllowDirty
 )
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-Set-Location $RepoRoot
+$WorkRoot = 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6'
 
-$Sha = (git rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or -not $Sha) { throw 'Failed to resolve HEAD commit SHA.' }
-
-$VersionFile = Join-Path $RepoRoot 'VERSION'
-$FileVersion = if (Test-Path $VersionFile) { (Get-Content -Raw $VersionFile).Trim() } else { '' }
-if ($FileVersion -ne $Version) {
-    throw "VERSION file ($FileVersion) does not match -Version ($Version). Expected exact vX.Y.Z."
+if (-not $AllowDirty) {
+    $Changes = git -C $RepoRoot status --porcelain --untracked-files=normal
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to check working tree status.' }
+    if ($Changes) { throw 'Working tree is dirty. Use -AllowDirty to build only the selected commit.' }
 }
 
-$existingTagSha = (git rev-list -n 1 $Version 2>$null)
-if ($LASTEXITCODE -eq 0 -and $existingTagSha) {
-    if ($existingTagSha.Trim() -ne $Sha) {
-        throw "Tag $Version already exists on $($existingTagSha.Trim()), expected $Sha."
-    }
+$TagRef = "refs/tags/$Version"
+git -C $RepoRoot show-ref --verify --quiet $TagRef
+$TagStatus = $LASTEXITCODE
+if ($TagStatus -eq 0) {
+    $Revision = $TagRef
+} elseif ($TagStatus -eq 1) {
+    $Revision = 'HEAD'
 } else {
-    git tag -a $Version $Sha -m "Release $Version"
-    if ($LASTEXITCODE -ne 0) { throw "Failed to create tag $Version." }
+    throw "Failed to look up tag $Version."
 }
-git push origin $Version
-if ($LASTEXITCODE -ne 0) { throw "Failed to push tag $Version to origin." }
+$Sha = git -C $RepoRoot rev-parse --verify "${Revision}^{commit}"
+if ($LASTEXITCODE -ne 0 -or $Sha -cnotmatch '^[0-9a-f]{40}$') { throw "Failed to resolve $Revision." }
+
+$FileVersion = git -C $RepoRoot show "${Sha}:VERSION"
+if ($LASTEXITCODE -ne 0) { throw "Failed to read VERSION at $Sha." }
+$FileVersion = ($FileVersion -join "`n").Trim()
+# Tags created before VERSION adopted the v prefix keep their original bytes.
+if ($FileVersion -cne $Version -and ($TagStatus -ne 0 -or $FileVersion -cne $Version.Substring(1))) {
+    throw "VERSION at $Sha must match $Version."
+}
 
 if (-not $SkipCiCheck) {
     Write-Host "Checking GitHub Actions CI for $Sha ..."
-    $runs = gh run list --commit $Sha --json databaseId,workflowName,status,conclusion | ConvertFrom-Json
-    if (-not $runs -or $runs.Count -eq 0) {
-        throw "No GitHub Actions runs found for commit $Sha. Push first or wait for CI."
+    Push-Location $RepoRoot
+    try {
+        $RunJson = gh run list --commit $Sha --json workflowName,status,conclusion
+        if ($LASTEXITCODE -ne 0) { throw "Failed to read CI runs for $Sha." }
+    } finally {
+        Pop-Location
     }
-    foreach ($r in $runs) {
-        if ($r.status -ne 'completed' -or $r.conclusion -ne 'success') {
-            throw "CI check not green: $($r.workflowName) status=$($r.status) conclusion=$($r.conclusion)"
+    $Runs = @(($RunJson | ConvertFrom-Json))
+    if ($Runs.Count -eq 0) { throw "No GitHub Actions runs found for $Sha." }
+    foreach ($Run in $Runs) {
+        if ($Run.status -ne 'completed' -or $Run.conclusion -ne 'success') {
+            throw "CI check not green: $($Run.workflowName) status=$($Run.status) conclusion=$($Run.conclusion)"
         }
     }
-    Write-Host "All $($runs.Count) CI runs are green."
 }
 
-$DistIndex = Join-Path $RepoRoot 'frontend\dist\index.html'
-if (-not (Test-Path $DistIndex)) {
-    throw 'frontend/dist/index.html not found. Run npm --prefix frontend run build first.'
+$Attempt = [guid]::NewGuid().ToString('N')
+$StageLocal = Join-Path $WorkRoot "release-$Version-$Attempt"
+$BuildRoot = Join-Path $StageLocal 'build'
+New-Item -ItemType Directory -Path $BuildRoot -Force | Out-Null
+$BuildArchive = Join-Path $StageLocal 'build-input.tar'
+$SourceArchive = Join-Path $StageLocal 'source.tar.gz'
+$DistArchive = Join-Path $StageLocal 'frontend-dist.tar.gz'
+
+# vue-tsc also reads the tracked backend JSON fixtures imported by frontend specs.
+git -C $RepoRoot -c core.autocrlf=false archive --format=tar "--output=$BuildArchive" $Sha -- frontend backend/pam/market/data backend/tests/fixtures
+if ($LASTEXITCODE -ne 0) { throw 'Failed to archive frontend build inputs.' }
+tar -xf $BuildArchive -C $BuildRoot
+if ($LASTEXITCODE -ne 0) { throw 'Failed to extract frontend build inputs.' }
+$Frontend = Join-Path $BuildRoot 'frontend'
+npm --prefix $Frontend ci
+if ($LASTEXITCODE -ne 0) { throw 'Frontend npm ci failed.' }
+npm --prefix $Frontend run build
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $Frontend 'dist\index.html') -PathType Leaf)) {
+    throw 'Frontend build failed or did not produce dist/index.html.'
 }
 
-$StageLocal = Join-Path 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6' "release-$Version"
-New-Item -ItemType Directory -Force -Path $StageLocal | Out-Null
-git archive --format=tar.gz -o (Join-Path $StageLocal 'source.tar.gz') $Sha
-if ($LASTEXITCODE -ne 0) { throw 'git archive failed.' }
-tar -czf (Join-Path $StageLocal 'frontend-dist.tar.gz') -C (Join-Path $RepoRoot 'frontend') dist
-if ($LASTEXITCODE -ne 0) { throw 'tar frontend/dist failed.' }
+$RuntimePaths = @(
+    'backend/manage.py', 'backend/pam', 'backend/pyproject.toml',
+    'backend/requirements.lock', 'backend/requirements-postgresql.lock',
+    'ops/server', ':(exclude)ops/server/role_baseline', 'VERSION'
+)
+git -C $RepoRoot -c core.autocrlf=false archive --format=tar.gz "--output=$SourceArchive" $Sha -- @RuntimePaths
+if ($LASTEXITCODE -ne 0) { throw 'Failed to archive release source.' }
+tar -czf $DistArchive -C $Frontend dist
+if ($LASTEXITCODE -ne 0) { throw 'Failed to archive the new frontend build.' }
 
-$RemoteStage = "/home/pamtest/pam-formal-staging/$Version-$Sha"
-ssh tencent-pam "mkdir -p '$RemoteStage'"
-if ($LASTEXITCODE -ne 0) { throw 'Remote mkdir failed.' }
-scp (Join-Path $StageLocal 'source.tar.gz') (Join-Path $StageLocal 'frontend-dist.tar.gz') "tencent-pam:$RemoteStage/"
+$RemoteStage = "/home/pamtest/pam-formal-staging/$Version-$Sha-$Attempt"
+ssh tencent-pam "umask 077 && mkdir -- '$RemoteStage'"
+if ($LASTEXITCODE -ne 0) { throw 'Remote staging directory creation failed.' }
+scp $SourceArchive $DistArchive "tencent-pam:$RemoteStage/"
 if ($LASTEXITCODE -ne 0) { throw 'SCP upload failed.' }
 
-$MigrateList = ($MigrateApps -join ' ')
 $RemoteTemplate = @'
 set -euo pipefail
 SHA="__SHA__"
 STAGE="__STAGE__"
-REL="/home/pamtest/pam-formal-releases/${SHA}"
-PREV_REL="$(readlink -f /home/pamtest/pam-formal-current || true)"
-PREV_SHA="$(basename "${PREV_REL:-none}")"
+ATTEMPT="__ATTEMPT__"
+RELEASES="/home/pamtest/pam-formal-releases"
+CURRENT="/home/pamtest/pam-formal-current"
 PY="/home/pamtest/pam-formal-runtime/venv/bin/python"
 BOOT_FILE="/home/pamtest/pam-formal-staging/config/bootstrap.private"
-
-echo "=== 1. Extracting __VERSION__ (${SHA}) ==="
-rm -rf "${REL}"
-mkdir -p "${REL}" "${REL}/_src" "${REL}/_dist"
-tar -xzf "${STAGE}/source.tar.gz" -C "${REL}/_src"
-tar -xzf "${STAGE}/frontend-dist.tar.gz" -C "${REL}/_dist"
-mv "${REL}/_src/backend" "${REL}/backend"
-mv "${REL}/_src/docs" "${REL}/docs"
-mv "${REL}/_src/ops" "${REL}/ops"
-mv "${REL}/_src/VERSION" "${REL}/VERSION"
-sed -i 's/\r$//' "${REL}/VERSION"
-mv "${REL}/_dist/dist" "${REL}/frontend"
-rm -rf "${REL}/_src" "${REL}/_dist"
-chmod 755 "${REL}/frontend" "${REL}/frontend/assets"
-chmod 644 "${REL}/frontend/index.html" "${REL}/frontend/assets/"*
-
 MIGRATE_APPS="__MIGRATE_APPS__"
-if [[ -n "${MIGRATE_APPS}" ]]; then
-  echo "=== 2. Running Django migrations: ${MIGRATE_APPS} ==="
-  set -a
-  source /home/pamtest/pam-formal/config/web.env
-  set +a
-  export PAM_ENVIRONMENT=formal
-  export DJANGO_SETTINGS_MODULE=pam.config.formal
-  export PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations
-  export LD_LIBRARY_PATH=/home/pamtest/pam-formal-runtime/postgresql/lib/x86_64-linux-gnu
-  if grep -q '=' "${BOOT_FILE}"; then
-    BOOT_PASS="$(grep -E 'PASSWORD|PASS' "${BOOT_FILE}" | head -n 1 | cut -d= -f2- | tr -d '\r\n"'\''')"
-  else
-    BOOT_PASS="$(tr -d '\r\n' < "${BOOT_FILE}")"
-  fi
-  cd "${REL}/backend"
-  for app in ${MIGRATE_APPS}; do
-    PAM_FORMAL_PG_USER="pam_formal_bootstrap" PAM_FORMAL_PG_PASSWORD="${BOOT_PASS}" "${PY}" -B manage.py migrate "${app}" --noinput
-  done
-  unset BOOT_PASS
+SKIP_IDLE="__SKIP_IDLE__"
+WEB_SCHEDULER=(pam-formal-web.service pam-formal-scheduler.service)
+
+# Serialize link changes, verification and pruning across release attempts.
+exec 9>"${RELEASES}/.release.lock"
+flock -n 9 || { echo "Another formal release is in progress." >&2; exit 1; }
+PREV_REL=""
+if [[ -L "${CURRENT}" ]]; then
+  PREV_REL="$(readlink -e -- "${CURRENT}")"
+  [[ -d "${PREV_REL}/backend" ]]
+elif [[ -e "${CURRENT}" ]]; then
+  echo "The current path must be a release symlink." >&2
+  exit 1
 fi
 
-echo "=== 3. Switching current symlink and restarting services ==="
-ln -sfn "${REL}" /home/pamtest/pam-formal-current
+echo "=== Staging __VERSION__ (${SHA}) ==="
+CANDIDATE="${RELEASES}/${SHA}.candidate-${ATTEMPT}"
+mkdir -- "${CANDIDATE}" "${CANDIDATE}/${SHA}"
+REL="${CANDIDATE}/${SHA}"
+tar -xzf "${STAGE}/source.tar.gz" -C "${REL}"
+tar -xzf "${STAGE}/frontend-dist.tar.gz" -C "${REL}"
+mv -T -- "${REL}/dist" "${REL}/frontend"
+test "$(tr -d '\r' < "${REL}/VERSION")" = "__FILE_VERSION__"
+printf '%s\n' "__VERSION__" > "${REL}/VERSION"
+test -s "${REL}/frontend/index.html"
+test -f "${REL}/ops/server/formal/verify_release.py"
+find "${REL}/frontend" -type d -exec chmod 755 {} +
+find "${REL}/frontend" -type f -exec chmod 644 {} +
+
 set -a
 source /home/pamtest/pam-formal/config/web.env
 set +a
+: "${PAM_FORMAL_ORIGIN:?Missing formal HTTPS origin}"
 export PAM_ENVIRONMENT=formal
 export DJANGO_SETTINGS_MODULE=pam.config.formal
 export PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations
 export LD_LIBRARY_PATH=/home/pamtest/pam-formal-runtime/postgresql/lib/x86_64-linux-gnu
-cd "${REL}/backend"
-"${PY}" -B -c "
-import os, sys, django
-sys.path.insert(0, os.getcwd())
+
+check_idle() {
+  if [[ "${SKIP_IDLE}" == 1 ]]; then
+    echo "Formal idle check bypassed by -SkipIdleCheck." >&2
+  else
+    (cd "${REL}/backend" && "${PY}" -B manage.py check_formal_release_idle)
+  fi
+}
+
+IRREVERSIBLE="${STAGE}/irreversible-migration"
+if [[ -n "${MIGRATE_APPS}" ]]; then
+  check_idle
+  if grep -q '=' "${BOOT_FILE}"; then
+    BOOT_PASS="$(grep -m 1 -E 'PASSWORD|PASS' "${BOOT_FILE}" | cut -d= -f2- | tr -d '\r\n"\047')"
+  else
+    BOOT_PASS="$(tr -d '\r\n' < "${BOOT_FILE}")"
+  fi
+  test -n "${BOOT_PASS}"
+  for app in ${MIGRATE_APPS}; do
+    (
+      cd "${REL}/backend"
+      PAM_FORMAL_PG_USER=pam_formal_bootstrap PAM_FORMAL_PG_PASSWORD="${BOOT_PASS}" \
+        "${PY}" -B - "${app}" "${IRREVERSIBLE}" <<'PY'
+import sys
+from pathlib import Path
+
+import django
+
+django.setup()
+from django.core.management import call_command
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+
+app, irreversible = sys.argv[1:]
+executor = MigrationExecutor(connection)
+targets = executor.loader.graph.leaf_nodes(app)
+if not targets:
+    raise SystemExit(f"No migration targets for {app}")
+plan = executor.migration_plan(targets)
+if any(backwards for _, backwards in plan):
+    raise SystemExit(f"Refusing backward migrations for {app}")
+if any(not operation.reversible for migration, _ in plan for operation in migration.operations):
+    # A failed non-atomic migration may have applied some operations.
+    Path(irreversible).touch()
+call_command("migrate", app, interactive=False)
+PY
+    )
+  done
+  unset BOOT_PASS
+fi
+
+# Use the canonical directory if it is unused. A repeated SHA keeps its
+# original directory intact and uses the same SHA under a unique parent.
+CANONICAL="${RELEASES}/${SHA}"
+if [[ ! -e "${CANONICAL}" && ! -L "${CANONICAL}" ]]; then
+  mv -T -- "${REL}" "${CANONICAL}"
+  rmdir -- "${CANDIDATE}"
+  REL="${CANONICAL}"
+fi
+
+switch_current() {
+  local target="$1" next="${CURRENT}.switch-${ATTEMPT}"
+  ln -s -- "${target}" "${next}" && mv -Tf -- "${next}" "${CURRENT}"
+}
+
+VERIFIED=0
+rollback_on_failure() {
+  local status=$?
+  if (( status == 0 || VERIFIED == 1 )); then return; fi
+  if [[ "$(readlink -f -- "${CURRENT}" || true)" != "${REL}" ]]; then return; fi
+  if [[ -e "${IRREVERSIBLE}" || -z "${PREV_REL}" ]]; then
+    echo "Automatic rollback unavailable: an irreversible migration may have run or no previous release exists." >&2
+  elif switch_current "${PREV_REL}" && systemctl --user restart "${WEB_SCHEDULER[@]}"; then
+    echo "Restored previous release: ${PREV_REL}" >&2
+  else
+    echo "Rollback failed; inspect the current link and web/scheduler units." >&2
+  fi
+  return "${status}"
+}
+
+echo "=== Checking idle and switching release ==="
+check_idle
+trap rollback_on_failure EXIT
+switch_current "${REL}"
+systemctl --user restart "${WEB_SCHEDULER[@]}"
+
+echo "=== Verifying formal release before pruning ==="
+curl -kfsS --retry 4 --retry-connrefused --max-time 10 "${PAM_FORMAL_ORIGIN%/}/alive/"
+echo
+curl -kfsS --max-time 10 "${PAM_FORMAL_ORIGIN%/}/" -o "${STAGE}/served-index.html"
+if ! cmp -s "${REL}/frontend/index.html" "${STAGE}/served-index.html"; then
+  echo "HTTPS is not serving this release's frontend build." >&2
+  exit 1
+fi
+for unit in pam-formal-db.service pam-formal-https.service "${WEB_SCHEDULER[@]}"; do
+  systemctl --user is-active "${unit}"
+done
+VERIFY="${REL}/ops/server/formal/verify_release.py"
+if [[ "${REL}" == "${CANONICAL}" ]]; then
+  "${PY}" -B "${VERIFY}" "${SHA}"
+else
+  # Run the same verifier and SHA validation with this attempt's release root.
+  "${PY}" -B - "${VERIFY}" "${SHA}" "${CANDIDATE}" <<'PY'
+from pathlib import Path
+import runpy
+import sys
+
+script, sha, release_root = sys.argv[1:]
+sys.argv = [script, sha]
+verify = runpy.run_path(script)
+verify["verify_release"].__globals__["RELEASES"] = Path(release_root)
+verify["main"]()
+PY
+fi
+
+(
+  cd "${REL}/backend"
+  "${PY}" -B -c "
+import django
 django.setup()
 from django.utils import timezone
 from pam.jobs.health import record_maintenance
 record_maintenance(release_ref='${SHA}', event='RELEASE', occurred_at=timezone.now())
-print('RECORDED_RELEASE=${SHA}')
 "
-systemctl --user restart pam-formal-web.service pam-formal-scheduler.service
-sleep 3
-
-echo "=== 4. Pruning old releases (keeping current and previous) ==="
-for d in /home/pamtest/pam-formal-releases/*; do
-  base="$(basename "$d")"
-  if [[ "$base" != "${SHA}" && "$base" != "${PREV_SHA}" ]]; then
-    echo "Pruning old release: $base"
-    rm -rf "$d"
-  fi
-done
-rm -rf "${STAGE}"
-
-echo "=== 5. Post-deploy health verification ==="
-echo "CURRENT=$(readlink -f /home/pamtest/pam-formal-current)"
-echo "VERSION=$(cat /home/pamtest/pam-formal-current/VERSION)"
-systemctl --user is-active pam-formal-db.service pam-formal-https.service pam-formal-scheduler.service pam-formal-web.service
-curl -kfsS https://110.42.240.113/alive/
-echo ""
-curl -kfsS https://110.42.240.113/ | grep -oE 'assets/(index|frontend)-[^" ]+' | head -n 5
+)
 systemctl --user start pam-formal-observer.service
-cat /home/pamtest/pam-formal/operations/runtime.json
-echo ""
+test -s "${PAM_FORMAL_OPERATIONS_ROOT}/runtime.json"
+VERIFIED=1
+
+echo "=== Pruning superseded release directories ==="
+test "$(readlink -e -- "${CURRENT}")" = "${REL}"
+for d in "${RELEASES}/"*; do
+  [[ -d "$d" && ! -L "$d" ]] || continue
+  [[ "${d##*/}" =~ ^[0-9a-f]{40}(\.candidate-[0-9a-f]{32})?$ ]] || continue
+  [[ "${REL}" == "$d" || "${REL}" == "$d/"* || "${PREV_REL}" == "$d" || "${PREV_REL}" == "$d/"* ]] && continue
+  echo "Pruning superseded release: ${d##*/}"
+  rm -rf -- "$d"
+done
+rm -rf -- "${STAGE}"
+echo "CURRENT=${REL}"
+echo "VERSION=$(cat "${REL}/VERSION")"
 df -h /
-ls -la /home/pamtest/pam-formal-releases/
 '@
 
 $RemoteScript = $RemoteTemplate.
     Replace('__SHA__', $Sha).
     Replace('__VERSION__', $Version).
+    Replace('__FILE_VERSION__', $FileVersion).
     Replace('__STAGE__', $RemoteStage).
-    Replace('__MIGRATE_APPS__', $MigrateList)
+    Replace('__ATTEMPT__', $Attempt).
+    Replace('__MIGRATE_APPS__', ($MigrateApps -join ' ')).
+    Replace('__SKIP_IDLE__', ([int]$SkipIdleCheck.IsPresent).ToString())
 
 $RemoteScript | ssh tencent-pam "tr -d '\r' | bash -s"
-if ($LASTEXITCODE -ne 0) { throw "Remote deploy failed with exit code $LASTEXITCODE" }
+if ($LASTEXITCODE -ne 0) { throw "Remote deploy failed with exit code $LASTEXITCODE." }
 Write-Host "Formal release $Version ($Sha) completed and verified."

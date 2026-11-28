@@ -38,6 +38,7 @@ const skipReasons = { DCA_PURCHASE_SUSPENDED: '基金暂停申购', DCA_PURCHASE
 const errors: Record<string, string> = {
   NOT_FOUND: '计划、账户或扣款记录已变化，请重试读取。',
   DCA_CASH_ACCOUNT_UNAVAILABLE: '该扣款账户已停用，请选择其他账户。',
+  DCA_PURCHASE_TERMS_REQUIRED: '请先补充定投计划的申购费率，再绑定扣款账户。',
   DCA_DEDUCTION_NOT_REVERSIBLE: '该笔扣款已无法撤销，请重试读取。',
 }
 function fundTitle(code: string) {
@@ -179,8 +180,9 @@ function reverse(id: string) {
 
     <h3 id="dca-records-title">近期定投扣款流水（近 30 天）</h3>
     <p v-if="data && !data.records.length" class="read-empty">近 30 天暂无定投扣款记录。</p>
+    <p v-if="data?.records.length" id="dca-records-scope">待确认扣款超过 30 天仍会列出。</p>
     <div v-if="data?.records.length" class="table-scroll" tabindex="0" aria-label="定投扣款流水表">
-      <table aria-labelledby="dca-records-title">
+      <table aria-labelledby="dca-records-title" aria-describedby="dca-records-scope">
         <thead><tr><th scope="col">扣款日期</th><th scope="col">基金</th><th scope="col">扣款账户</th>
           <th scope="col" class="numeric">金额（元）</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
         <tbody>
@@ -193,6 +195,9 @@ function reverse(id: string) {
               <span class="deduction-badge" :data-status="row.status">{{ states[row.status] }}</span>
               <small v-if="row.status === 'PENDING_NAV' && row.expected_confirmation_date">
                 预计确认 <time :datetime="row.expected_confirmation_date">{{ row.expected_confirmation_date }}</time>
+              </small>
+              <small v-if="row.status === 'PENDING_NAV' && row.pending_reason === 'MISSING_PURCHASE_TERMS'">
+                缺少申购费率，请补充计划费率后自动结算
               </small>
               <small v-if="row.status === 'CONFIRMED' && row.confirmed_units_micro !== null && row.confirmation_nav_date">
                 {{ units(row.confirmed_units_micro) }} 份 · 净值日 {{ row.confirmation_nav_date }}

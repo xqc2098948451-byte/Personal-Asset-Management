@@ -319,12 +319,89 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     api.state.authenticated = true
     const restored = mountPage(); await flushPromises(); expect(restored.find('[name="revision-0"]').exists()).toBe(false); expect(draftMemory.size).toBe(0); restored.unmount()
   })
-  it('retains editable sources after a known commit session rejection without retaining its old preview', async () => {
+  it('does not restore the prior account draft after the client clears account memory', async () => {
+    const first = mountPage(); await monthly(first); await fillSnapshot(first)
+    draftMemory.clear(); unresolvedMutations.clear(); api.state.sessionEpoch++
+    expect(draftMemory.size).toBe(0)
+    first.unmount()
+    const next = mountPage(); await monthly(next)
+    expect(next.get<HTMLInputElement>('[name="revision-0"]').element.value).toBe('')
+    expect(next.get<HTMLTextAreaElement>('[name="correction-reason"]').element.value).toBe('')
+    next.unmount()
+  })
+  it.each([new ApiError(409, 'PREVIEW_EXPIRED'), new ApiError(503, 'PERSISTENCE_BUSY')])(
+    'ignores stale %s commit failures after switching accounts', async failure => {
+      let finish!: (value: ApiError) => void
+      const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/commit/`
+      const first = mountPage(transport({ [path]: () => new Promise<ApiError>(resolve => { finish = resolve }) }))
+      await monthly(first); await fillSnapshot(first)
+      await first.get('form').trigger('submit'); await flushPromises()
+      await first.get('[name="confirm-correction"]').setValue(true); await first.get('[data-commit]').trigger('click')
+      expect(unresolvedMutations.size).toBe(1)
+      draftMemory.clear(); unresolvedMutations.clear(); api.state.sessionEpoch++
+      await flushPromises()
+      expect(first.find('[data-exact-retry]').exists()).toBe(false)
+      const next = mountPage(); await monthly(next)
+      await next.get('[name="correction-reason"]').setValue('当前账号草稿')
+      finish(failure); await flushPromises()
+      expect(first.find('[data-exact-retry]').exists()).toBe(false)
+      expect(first.text()).not.toContain(failure.code)
+      expect(unresolvedMutations.size).toBe(0)
+      first.unmount(); next.unmount()
+      const restored = mountPage(); await flushPromises()
+      expect(restored.get<HTMLTextAreaElement>('[name="correction-reason"]').element.value).toBe('当前账号草稿')
+      restored.unmount()
+    },
+  )
+  it('keeps the exact request recoverable across same-account expiry while ignoring the stale response', async () => {
     const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/commit/`
-    const client = transport({ [path]: () => { api.state.sessionEpoch++; api.state.authenticated = false; return new ApiError(403, 'SESSION_EXPIRED') } })
+    const first = mountPage(transport({ [path]: () => {
+      api.state.sessionEpoch++; api.state.authenticated = false
+      return new ApiError(403, 'SESSION_EXPIRED')
+    } }))
+    await monthly(first); await fillSnapshot(first); await first.get('form').trigger('submit'); await flushPromises()
+    await first.get('[name="confirm-correction"]').setValue(true); await first.get('[data-commit]').trigger('click'); await flushPromises()
+    first.unmount(); api.state.authenticated = true
+    const restored = mountPage(transport({ [path]: { ...wire.history.snapshot_commit, replayed: true } })); await flushPromises()
+    expect(unresolvedMutations.size).toBe(1)
+    await restored.get('[data-exact-retry]').trigger('click'); await flushPromises()
+    expect(restored.text()).toContain('已恢复原成功回执')
+    expect(unresolvedMutations.size).toBe(0)
+    restored.unmount()
+  })
+  it('keeps independent drafts when switching report periods and categories', async () => {
+    const first = clone(wire.history.report_original), index = clone(wire.history.list)
+    const secondId = '00000000-0000-0000-0000-000000000002'
+    const entry = index.data.find(row => row.artifact_id === first.data.artifact_id)!
+    index.data.push({ ...entry, artifact_id: secondId })
+    const second = clone(first); second.data.artifact_id = secondId; second.data.original.artifact_id = secondId
+    const secondPath = `/api/v1/history/reports/${secondId}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
+    const w = mountPage(transport({ '/api/v1/history/?limit=50&offset=0': index, [secondPath]: second }))
+    await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await flushPromises()
+    const reason = () => w.get<HTMLTextAreaElement>('[name="correction-reason"]')
+    const amendment = () => w.get<HTMLInputElement>('[name="snapshot-amendment-0"]')
+    const choose = async (id: string) => { await w.get('select[aria-label="报告期"]').setValue(id); await flushPromises() }
+    await reason().setValue('第一期更正依据')
+    await amendment().setValue(wire.history.report_request.snapshot_amendment_ids[0])
+    await choose(secondId)
+    expect(reason().element.value).toBe('')
+    expect(amendment().element.value).toBe('')
+    await reason().setValue('第二期更正依据')
+    await w.get('[data-history-kind="ANNUAL"]').trigger('click'); await flushPromises()
+    expect(reason().element.value).toBe('')
+    await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await flushPromises()
+    expect(reason().element.value).toBe('第一期更正依据')
+    expect(amendment().element.value).toBe(wire.history.report_request.snapshot_amendment_ids[0])
+    await choose(secondId)
+    expect(reason().element.value).toBe('第二期更正依据')
+    expect(amendment().element.value).toBe('')
+    w.unmount()
+  })
+  it('retains editable sources after a known commit rejection within the same epoch without retaining its preview', async () => {
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/amendments/commit/`
+    const client = transport({ [path]: new ApiError(409, 'PREVIEW_EXPIRED') })
     const first = mountPage(client); await monthly(first); await fillSnapshot(first); await first.get('form').trigger('submit'); await flushPromises()
     await first.get('[name="confirm-correction"]').setValue(true); await first.get('[data-commit]').trigger('click'); await flushPromises(); first.unmount()
-    api.state.authenticated = true
     const restored = mountPage(); await flushPromises()
     expect((restored.get('[name="revision-0"]').element as HTMLInputElement).value).toBe(wire.history.snapshot_request.corrections[0]!.revision_id)
     expect((restored.get('[name="correction-reason"]').element as HTMLTextAreaElement).value).toBe(wire.history.snapshot_request.reason)

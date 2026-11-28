@@ -139,6 +139,33 @@ describe('自动定投扣款', () => {
     wrapper.unmount()
   })
 
+  it('shows the missing-fee reason on an older pending deduction', async () => {
+    const request = vi.fn(async () => ({ ...envelope, data: {
+      plans: [], cash_accounts: [],
+      records: [{ ...baseRecords[0]!, deduction_date: '2026-09-01', pending_reason: 'MISSING_PURCHASE_TERMS' }],
+    } }))
+    const wrapper = mount(CashflowForm, { props: { transport: { request } as ManualTransport } })
+    await flushPromises()
+    const row = wrapper.get('[data-status="PENDING_NAV"]').element.closest('tr')!
+    expect(row.textContent).toContain('2026-09-01')
+    expect(row.textContent).toContain('缺少申购费率，请补充计划费率后自动结算')
+    wrapper.unmount()
+  })
+
+  it('explains why a plan without purchase terms cannot be bound', async () => {
+    const { request, transport } = ledger()
+    const wrapper = mount(CashflowForm, { props: { transport } })
+    await flushPromises()
+    await wrapper.get(planSelect).setValue(accountId)
+    request.mockRejectedValueOnce(new ApiError(409, 'DCA_PURCHASE_TERMS_REQUIRED'))
+    await wrapper.get(batchSave).trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('请先补充定投计划的申购费率，再绑定扣款账户。')
+    expect(wrapper.get<HTMLSelectElement>(planSelect).element.value).toBe(accountId)
+    expect(wrapper.emitted('saved')).toBeUndefined()
+    wrapper.unmount()
+  })
+
   it('reports a rejected binding without emitting saved or discarding the selection', async () => {
     const { request, transport } = ledger()
     const wrapper = mount(CashflowForm, { props: { transport } })

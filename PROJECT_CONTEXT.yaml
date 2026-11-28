@@ -84,8 +84,8 @@
     },
     {
       "id": "holdings",
-      "revision": 44,
-      "summary": "定投自动扣款到预计确认日且取得申请日净值后入账。",
+      "revision": 45,
+      "summary": "定投绑定校验生效计划能否按期金额报价。扣款达预计确认日且取得申请日净值后结算，原修订费率不可用时按当前生效条款报价，保留原修订引用。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -111,6 +111,7 @@
         "refs": [
           "docs/evidence/formal-bond-dca-ui-20261126.json",
           "docs/evidence/account-feature-production-20261123.json",
+          "backend/tests/accounts/test_dca_deduction.py",
           "backend/tests/database/test_fund_confirmation.py",
           "frontend/src/features/manual/manual-language.spec.ts",
           "frontend/src/features/manual/manual-components.spec.ts",
@@ -121,8 +122,8 @@
     },
     {
       "id": "finance",
-      "revision": 44,
-      "summary": "定投按申购开放日 T+1/T+2 确认，成交仍按申请日净值。大成纳指申购限额按份额与渠道独立计算，自公告生效日接替旧待解析证据。",
+      "revision": 45,
+      "summary": "定投按申购开放日 T+1/T+2 确认，成交使用申请日净值。费率优先取原修订，缺失或不可用时以扣款原金额套用生效修订费率。大成纳指限额按份额与渠道独立计算。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -131,6 +132,7 @@
       ],
       "refs": [
         "docs/context/finance.yaml",
+        "backend/pam/accounts/dca_deduction.py",
         "docs/superpowers/specs/2026-11-14-deviation-calculation-standard.md",
         "backend/pam/calculation/assessment.py",
         "backend/pam/jobs/formal_inputs.py",
@@ -158,8 +160,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 34,
-      "summary": "现金页扣款流水对待确认记录动态显示预计确认日，未知日历留空。",
+      "revision": 35,
+      "summary": "现金页保留所有待净值确认扣款，持续显示预计确认日及缺申购费率提示。缺可用费率时拒绝新增或修改扣款账户绑定。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -195,8 +197,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 158,
-      "summary": "VERSION 统一带 v 前缀并兼容 CRLF，收益率曲线 18:30 条件补采不报逾期，债券候选表支持横排滚动。",
+      "revision": 159,
+      "summary": "历史报告草稿按目标保存，切换账号清除本地表单，旧会话回调不改当前操作。定投扣款 API 保留超过 30 天的待确认记录并返回缺费率原因。VERSION 兼容 v 前缀及 CRLF。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -218,6 +220,7 @@
         "frontend/tests/managed-accounts.spec.ts",
         "frontend/src/features/",
         "backend/pam/api/runtime_observation.py",
+        "backend/pam/api/dca_deductions.py",
         "backend/pam/api/fund_collection_monitor.py",
         "docs/context/display-snapshots.yaml",
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
@@ -258,8 +261,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 143,
-      "summary": "一键发布脚本自动校验 VERSION、打推 Git Tag 并写 RELEASE 维护记录；备份兼容 V3/V4 公告回放。",
+      "revision": 144,
+      "summary": "发布按标签或经 VERSION 校验的 HEAD 重建精简包，隔离同 SHA 候选。先查采集空闲，验证成功才清理旧版，失败时按迁移风险回退。备份兼容 V3/V4 公告回放。本批次待现场验证。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -280,6 +283,7 @@
         "ops/server/formal/README.md",
         "ops/tests/test_formal_units.py",
         "ops/local/README.md",
+        "ops/local/release_formal.ps1",
         "backend/pam/backup/split_restore.py",
         "backend/pam/backup/split_all_sources_contract.py",
         "backend/pam/backup/trial_v2.py",
@@ -305,8 +309,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 85,
-      "summary": "压缩根索引；工作区协作规则新增交接索引。",
+      "revision": 86,
+      "summary": "前端 CI 增加现金校对、定投流水、历史报告、账号管理和季节背景回归。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -474,7 +478,7 @@
     {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
-      "summary": "本地支持批量绑定和按开放日预计确认，待现场联调、日历、预留及备份。",
+      "summary": "本地支持批量绑定、费率校验及缺费率待确认扣款恢复，待现场联调、日历、预留及备份。",
       "refs": [
         "backend/pam/accounts/dca_deduction.py",
         "backend/tests/accounts/test_dca_deduction.py",
@@ -574,11 +578,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "a538c2f443df05f791100e85dd9d58038b19d3ec64446f7a11a2f53f248f0472",
-      "frontend": "229664138e77f7752c9ffc9f278e8d9aa835bd8fe01f13b31698c3c0d147796d",
-      "tooling": "f81e303e3e43ff97b84c20190b2d474764d1e875310e81908ee712d237fdee9b",
+      "backend": "24366a3951543b45241e4ef7f042553c3c509560b26488fa20a6d6d496c206cf",
+      "frontend": "f60767c16665eb1c493160808dbf594cb07cc39133bfb6c2b05324619d57b82a",
+      "tooling": "a59a6ece7a3650225ecd453e5bc947fbbc8f67da522940b250a787b16813c485",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "2bb95914359f13e7d0e50781b541fcaa2cf872390987193262fc40265fd92b2f"
+      "references": "78dc74f9ce8b5ce5e8c5bde11c8f1006ed133a8871aa97b32b8efdbb9ebba9c2"
     }
   }
 }

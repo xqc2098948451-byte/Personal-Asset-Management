@@ -51,6 +51,26 @@ def cash_has_unreconciled_deductions(revision):
     return any(_after_anchor(revision, row.deduction_date) for row in rows)
 
 
+def _purchase_quote(amount_minor, revision):
+    if revision is None:
+        return None
+    try:
+        return purchase_quote(format(Decimal(amount_minor) / 100, 'f'), revision.purchase_terms)
+    except (ValueError, TypeError, KeyError):
+        # Legacy terms can be absent, malformed or unusable for this amount.
+        return None
+
+
+def deduction_purchase_quote(row, active_revision_for=active_plan_revision):
+    quote = _purchase_quote(row.amount_minor, row.plan_revision)
+    if quote is not None:
+        return quote
+    revision = active_revision_for(row.plan)
+    if revision is not None and revision.pk != row.plan_revision.pk:
+        return _purchase_quote(row.amount_minor, revision)
+    return None
+
+
 def change_binding(owner_id, plan_id, cash_position_id, *, at=None):
     def write():
         plan = DCAPlan.objects.filter(pk=plan_id, owner_id=owner_id).select_related('holding').first()
@@ -62,6 +82,9 @@ def change_binding(owner_id, plan_id, cash_position_id, *, at=None):
                 raise ConfirmationError('NOT_FOUND', 404)
             if not active_cash_revision(position):
                 raise ConfirmationError('DCA_CASH_ACCOUNT_UNAVAILABLE', 409)
+            revision = active_plan_revision(plan)
+            if revision is None or _purchase_quote(revision.amount_minor, revision) is None:
+                raise ConfirmationError('DCA_PURCHASE_TERMS_REQUIRED', 409)
         current = DCACashBinding.objects.filter(plan=plan).first()
         if current is None or current.cash_position_id != cash_position_id:
             DCACashBinding.objects.update_or_create(plan=plan, defaults={
@@ -182,10 +205,7 @@ def _settle(row, day, at):
     nav = _exact_nav(row.plan.fund.fund_code, target, at)
     if nav is None:
         return False
-    try:
-        quote = purchase_quote(format(Decimal(row.amount_minor) / 100, 'f'), row.plan_revision.purchase_terms)
-    except ValueError:
-        return False
+    quote = deduction_purchase_quote(row)
     if quote is None:
         return False
     with localcontext() as context:

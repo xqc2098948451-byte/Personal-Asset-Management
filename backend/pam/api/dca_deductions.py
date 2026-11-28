@@ -1,12 +1,14 @@
 """Owner-scoped commands for the automatic DCA ledger."""
 from datetime import timedelta
 
+from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
 
 from pam.accounts.api import _body, endpoint
 from pam.accounts.dca_deduction import (SHANGHAI, STATUS, active_cash_revision, active_plan_revision,
-                                        change_binding, deduction_confirmation_dates, reverse_deduction)
+                                        change_binding, deduction_confirmation_dates, deduction_purchase_quote,
+                                        reverse_deduction)
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.funds import uuid_text
 from pam.accounts.models import CashPosition, CashPositionRevision, DCACashBinding, DCADeductionRecord, DCAPlan
@@ -22,14 +24,18 @@ def _response(request, data):
     return response
 
 
-def _record(row, *, forecast_through=None):
+def _record(row, *, forecast_through=None, active_revision_for=active_plan_revision):
     revision = current_revision(row.cash_position_id, CashPositionRevision, 'position')
-    expected_date = None
-    if row.status == STATUS.PENDING_NAV and forecast_through is not None:
-        _, expected_date = deduction_confirmation_dates(row, forecast_through)
+    expected_date = pending_reason = None
+    if row.status == STATUS.PENDING_NAV:
+        if forecast_through is not None:
+            _, expected_date = deduction_confirmation_dates(row, forecast_through)
+        if deduction_purchase_quote(row, active_revision_for) is None:
+            pending_reason = 'MISSING_PURCHASE_TERMS'
     return dict(id=row.pk, plan_id=row.plan_id, fund_code=row.plan.fund.fund_code, cash_position_id=row.cash_position_id,
         cash_account_name=revision.storage_label or revision.cash_kind, deduction_date=row.deduction_date,
         amount_minor=str(row.amount_minor), status=row.status, skip_reason=row.skip_reason or None,
+        pending_reason=pending_reason,
         confirmation_nav_date=row.confirmation_nav_date, expected_confirmation_date=expected_date,
         confirmed_units_micro=str(row.confirmed_units_micro) if row.confirmed_units_micro is not None else None,
         net_amount_minor=str(row.net_amount_minor) if row.net_amount_minor is not None else None,
@@ -48,10 +54,11 @@ def deductions(request):
     with read_transaction(), snapshot_context(at):
         bindings = dict(DCACashBinding.objects.filter(plan__owner=owner, cash_position__owner=owner)
                         .values_list('plan_id', 'cash_position_id'))
-        plans = []
+        plans, active_revisions = [], {}
         for plan in DCAPlan.objects.filter(owner=owner).select_related('fund', 'holding').order_by('pk'):
             revision = active_plan_revision(plan)
             if revision is not None:
+                active_revisions[plan.pk] = revision
                 plans.append(dict(plan_id=plan.pk, fund_code=plan.fund.fund_code,
                     frequency_kind=revision.frequency_kind, amount_minor=str(revision.amount_minor),
                     cash_position_id=bindings.get(plan.pk)))
@@ -61,11 +68,14 @@ def deductions(request):
             if revision is not None:
                 cash_accounts.append(dict(id=position.pk, name=revision.storage_label or revision.cash_kind,
                                           cash_kind=revision.cash_kind))
-        records = DCADeductionRecord.objects.filter(plan__owner=owner, cash_position__owner=owner,
-            deduction_date__range=(today - timedelta(days=29), today)).select_related('plan__fund', 'plan__holding')
+        records = DCADeductionRecord.objects.filter(
+            Q(deduction_date__range=(today - timedelta(days=29), today)) | Q(status=STATUS.PENDING_NAV),
+            plan__owner=owner, cash_position__owner=owner,
+        ).select_related('plan__fund', 'plan__holding', 'plan_revision').order_by('-deduction_date', 'pk')
         forecast_through = today + timedelta(days=365)
         return _response(request, dict(plans=plans, cash_accounts=cash_accounts,
-            records=[_record(row, forecast_through=forecast_through) for row in records.order_by('-deduction_date', 'pk')]))
+            records=[_record(row, forecast_through=forecast_through,
+                             active_revision_for=lambda plan: active_revisions.get(plan.pk)) for row in records]))
 
 
 @endpoint('POST')

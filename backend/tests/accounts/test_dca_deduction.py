@@ -15,6 +15,7 @@ BIND = '/api/v1/cash/dca-bindings/'
 RECORDS = '/api/v1/cash/dca-deductions/'
 DAY = date(2026, 10, 1)
 AT = datetime(2026, 10, 1, 9, tzinfo=timezone.utc)
+TERMS = {'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0.25'}
 
 
 @pytest.fixture
@@ -23,7 +24,9 @@ def book(strategy_browser, strategy_owner, monkeypatch, request):
     value = candidate(bucket='china_low_vol_dividend', code='021707')
     value['changes'][0].update(units=quantity('0'), total_cost=money('0'))
     value['dca_changes'][0].update(frequency={'schema_version': 1, 'kind': cadence}, effective_date='2026-09-01',
-        purchase_terms={'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0.25'})
+        **({'purchase_terms': TERMS} if cadence != 'LEGACY' else {}))
+    if cadence == 'LEGACY':
+        value['dca_changes'][0]['frequency']['kind'] = 'DAILY'
     fund, _ = accept(strategy_browser, value)
     cash, _ = accept(strategy_browser, cash_candidate(amount='10'), key='dca-cash')
     plan = fund['dca_plans'][0]['plan_id']
@@ -48,6 +51,73 @@ def test_binding_requires_auth_and_csrf_and_lists_owner_accounts(book):
     assert data['plans'][0]['cash_position_id'] == position
     assert [row['id'] for row in data['cash_accounts']] == [position]
     assert data['records'] == []
+
+
+@pytest.mark.parametrize('book', ['LEGACY'], indirect=True)
+def test_binding_requires_purchase_terms_but_allows_unbinding(book):
+    from pam.accounts.models import DCACashBinding
+    from pam.core.transactions import read_generation
+
+    browser, _, plan, position = book
+    DCACashBinding.objects.create(plan_id=plan, cash_position_id=position, bound_at=AT)
+    generation = read_generation()
+    response = post(browser, BIND, {'plan_id': plan, 'cash_position_id': position})
+    assert (response.status_code, response.json().get('code')) == (409, 'DCA_PURCHASE_TERMS_REQUIRED')
+    assert read_generation() == generation
+    assert post(browser, BIND, {'plan_id': plan, 'cash_position_id': None}).status_code == 200
+    assert DCACashBinding.objects.get(plan_id=plan).cash_position_id is None
+
+
+@pytest.mark.parametrize('book', ['LEGACY'], indirect=True)
+def test_old_pending_deductions_remain_visible_with_their_reason(book, monkeypatch):
+    from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
+
+    browser, _, plan, position = book
+    revision = DCAPlanRevision.objects.get(plan_id=plan)
+    common = dict(plan_id=plan, plan_revision=revision, cash_position_id=position, amount_minor=5025)
+    pending = DCADeductionRecord.objects.create(**common, deduction_date=DAY)
+    DCADeductionRecord.objects.create(**common, deduction_date=DAY + timedelta(days=1), status='REVERSED')
+    recent = DCADeductionRecord.objects.create(**common, deduction_date=DAY + timedelta(days=10), status='REVERSED')
+    monkeypatch.setattr('django.utils.timezone.now', lambda: AT + timedelta(days=35))
+    rows = browser.get(RECORDS).json()['data']['records']
+    assert [(row['id'], row.get('pending_reason')) for row in rows] == [
+        (str(recent.pk), None), (str(pending.pk), 'MISSING_PURCHASE_TERMS')]
+    assert 'pending_reason' in rows[0]
+
+
+@pytest.mark.parametrize('book', ['LEGACY'], indirect=True)
+def test_legacy_deduction_settles_using_updated_terms_without_rewriting_original(book, tmp_path):
+    from pam.accounts.dca_deduction import refresh_deductions
+    from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
+    from tests.account_fixtures import revise
+
+    browser, owner, plan, position = book
+    original = DCAPlanRevision.objects.get(plan_id=plan)
+    row = DCADeductionRecord.objects.create(plan_id=plan, plan_revision=original, cash_position_id=position,
+        amount_minor=5025, deduction_date=DAY, created_at=AT)
+    target = DAY + timedelta(days=7)
+    later = AT + timedelta(days=8)
+    nav = _capture_nav(tmp_path, target, later)
+    as_of = max(later, nav.created_at)
+    assert not refresh_deductions(owner.pk, at=as_of)
+    assert browser.get(RECORDS).json()['data']['records'][0].get('pending_reason') == 'MISSING_PURCHASE_TERMS'
+
+    holding = original.plan.holding
+    value, bases = revise({'module': 'equity', 'holdings': [
+        {'holding_id': str(holding.pk), 'revision_id': str(holding.revisions.get().pk)}],
+        'dca_plans': [{'revision_id': str(original.pk)}]}, dca=True)
+    value['dca_changes'][0].update(active=True, purchase_terms=TERMS)
+    accept(browser, value, bases, key='legacy-dca-add-terms')
+    assert browser.get(RECORDS).json()['data']['records'][0]['pending_reason'] is None
+
+    assert refresh_deductions(owner.pk, at=as_of)
+    row.refresh_from_db()
+    original.refresh_from_db()
+    assert row.plan_revision_id == original.pk and original.purchase_terms is None
+    assert (row.status, row.confirmation_nav_date, row.confirmation_observation_id) == ('CONFIRMED', target, nav.pk)
+    assert (row.confirmed_units_micro, row.net_amount_minor, row.fee_minor) == (25_000_000, 5000, 25)
+    assert browser.get(RECORDS).json()['data']['records'][0]['pending_reason'] is None
+    assert not refresh_deductions(owner.pk, at=as_of)
 
 
 def test_daily_cutoff_negative_balance_pending_conservation_and_reversal(book):
@@ -293,6 +363,7 @@ def test_managed_investor_cannot_read_link_or_reverse_another_book(managed_users
     own, other = browsers
     value = candidate(code='021707', bucket='china_low_vol_dividend')
     value['dca_changes'][0]['frequency']['kind'] = 'DAILY'
+    value['dca_changes'][0]['purchase_terms'] = TERMS
     fund, _ = accept(own, value)
     cash, _ = accept(own, cash_candidate(), key='private-dca-cash')
     plan = fund['dca_plans'][0]['plan_id']
