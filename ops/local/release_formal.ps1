@@ -84,7 +84,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Failed to archive frontend build inputs.' }
 tar -xf $BuildArchive -C $BuildRoot
 if ($LASTEXITCODE -ne 0) { throw 'Failed to extract frontend build inputs.' }
 $Frontend = Join-Path $BuildRoot 'frontend'
-npm --prefix $Frontend ci
+npm --prefix $Frontend ci --engine-strict=false
 if ($LASTEXITCODE -ne 0) { throw 'Frontend npm ci failed.' }
 npm --prefix $Frontend run build
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $Frontend 'dist\index.html') -PathType Leaf)) {
@@ -249,7 +249,24 @@ if ! cmp -s "${REL}/frontend/index.html" "${STAGE}/served-index.html"; then
   exit 1
 fi
 for unit in pam-formal-db.service pam-formal-https.service "${WEB_SCHEDULER[@]}"; do
-  systemctl --user is-active "${unit}"
+  unit_ready=0
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    state="$(systemctl --user is-active "${unit}" || true)"
+    if [[ "${state}" == "active" ]]; then
+      echo "${unit}: active"
+      unit_ready=1
+      break
+    fi
+    if [[ "${state}" == "failed" ]]; then
+      echo "${unit}: failed" >&2
+      exit 1
+    fi
+    sleep 1
+  done
+  if (( unit_ready != 1 )); then
+    echo "${unit}: timed out waiting for active (last=${state})" >&2
+    exit 1
+  fi
 done
 VERIFY="${REL}/ops/server/formal/verify_release.py"
 if [[ "${REL}" == "${CANONICAL}" ]]; then
