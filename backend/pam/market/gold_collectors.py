@@ -615,7 +615,7 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
     from .fund_return_contracts import period_bounds
     from .fund_return_parsers import extract_report_pdf
     from .gold_data_models import GoldFundDataRevision
-    from .gold_returns import parse_report, parse_report_catalogue
+    from .gold_returns import is_historical_report_exclusion, parse_report, parse_report_catalogue
     from .gold_store import identity_from_report, verified_summary_for_report
     from .fund_return_models import FundReturnResult
     run = _Run('report', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
@@ -637,6 +637,8 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
         due_periods = tuple(period for period in periods if not all(
             latest.get(code + ':' + period, {}).get('status') == 'AVAILABLE'
             or latest.get(code + ':' + period, {}).get('reason') == 'REPORT_PERIOD_NOT_COVERED'
+            or (code == '027784' and period == '2025Y'
+                and latest.get(code + ':' + period, {}).get('reason') == 'FULL_PERIOD_RETURN_MISSING')
             for code in expected))
         if not due_periods:
             continue
@@ -698,6 +700,10 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
                     identity_failed = False
                     if run.initial:payloads=[p for p in payloads if p['share_code'] in run.initial.activity.codes]
                     for payload in payloads:
+                        if is_historical_report_exclusion(payload, text):
+                            run.publish_revision('RETURN', payload['share_code'] + ':' + period, payload, report)
+                            run.totals['published'] += 1
+                            continue
                         identity = identity_from_report(payload, text)
                         if identity is None and verified_summary_for_report(
                                 payload, text, store.read, at=utc_now(), texts=summary_texts) is None:

@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 150,
-      "summary": "新增 CFETS 美元中间价(USD/CNY)工作日 09:30 采集与 10:00 条件重试，留存回退并接入系统监控。红利/黄金公告与美股解耦，大成纳指 V4 解析已验证。",
+      "revision": 151,
+      "summary": "黄金年报按实际份额表、人民币财务表与收益行核验。归档预览确认 4 个 2025 年度份额可补，诺安 C 类 2026 年才增设，2025 年度保留未覆盖原因。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -66,6 +66,7 @@
           "docs/evidence/formal-fund-archive-reuse-20261126.json",
           "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
           "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
+          "docs/evidence/formal-gold-annual-repair-20261129.json",
           "docs/superpowers/plans/2026-11-26-formal-fund-supplement.md",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -197,8 +198,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 160,
-      "summary": "现金与财务状态 API 返回 CFETS 汇率、月/年固定支出状态及当日定投扣款提示；余额校对单步确认且点遮罩不误提交。历史草稿隔离与定投接口保持不变。",
+      "revision": 161,
+      "summary": "软件版本更新至 v1.5.6。黄金基金池沿用已有接口，候选解析使 4 个份额可展示 2025 年度 Au99.99 对比，并为诺安 C 类展示未覆盖完整期间的依据。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -309,8 +310,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 86,
-      "summary": "前端 CI 增加现金校对、定投流水、历史报告、账号管理和季节背景回归。",
+      "revision": 87,
+      "summary": "金融上下文登记黄金年报份额身份和成立晚于报告期的处理依据，分别记录归档预览、发布和页面核验。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -578,11 +579,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "0a5c097253fa66ad7276a638dcf65a23d786241805a7a034584dbe2c9154ca89",
+      "backend": "d5bd4ea3ba0d74a5665ef8b0b7b6c006989cd03fbbcab9a4aae14b6e2014fb85",
       "frontend": "240967e220487c79040b1642b86daf311ca9a3bea1a83c564fb9c9b6197336b4",
       "tooling": "69d6375eba3c6c62b5ba82b23497f90c1e57afff383a60ae594fc3251b2aa67e",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "8e4e093e2f23be78efec3d2f13da5ef6c2bb1d23fdb4b3e61acf093dc1e64675"
+      "references": "08f7c8535fda4a8976ec6e9b42b45abc029bc7739f4a6edd8cdfec0087f3ea62"
     }
   }
 }

@@ -55,7 +55,7 @@ def identity_from_summary(code, text, *, row):
 def identity_from_report(payload, text):
     import re
     from .fund_return_parsers import compact
-    from .gold_returns import normalize_report_layout
+    from .gold_returns import normalize_report_layout, unclassified_annual_report
     code = payload['share_code']
     identity = catalog()['shares'][code]
     normalized = compact(normalize_report_layout(text))
@@ -63,7 +63,9 @@ def identity_from_report(payload, text):
             identity['parent_code'], identity['share_class'], 'CNY'):
         return None
     base = identity['share_class'] == 'BASE'
-    if base:
+    historical_single = (code in ('160719', '320013') and code == identity['parent_code']
+                         and unclassified_annual_report(code, payload['period'], normalized))
+    if base and not historical_single:
         # A single unclassified QDII share has no letter-class declaration.
         # Bind both labelled codes and explicit denomination, rather than
         # inferring CNY from the absence of a USD heading.
@@ -72,21 +74,26 @@ def identity_from_report(payload, text):
         if (code != '160719' or parents != [identity['parent_code']] or shares != [code]
                 or not re.search(r'本基金(?:份额以人民币计价|的?记账本位币为人民币)', normalized)):
             return None
-    elif identity['group'] == 'gold_qdii':
+    elif not historical_single and identity['group'] == 'gold_qdii':
         exact = set(re.findall(r'([ACDEFI])类人民币份额\(份额代码[:：]?([0-9]{6})\)', normalized))
         expected = (identity['share_class'], code)
-        if (expected not in exact or any(pair != expected and (pair[0] == expected[0] or pair[1] == code) for pair in exact)):
-            return None
-    elif '单位:人民币元' not in normalized:
+        if expected not in exact or any(pair != expected and (pair[0] == expected[0] or pair[1] == code) for pair in exact):
+            if exact or identity['parent_code'] != '164701' or payload['period'] != '2025Y':
+                return None
+            accounting = re.search(r'3\.1主要会计数据和财务指标金额单位:人民币元(.{0,18000}?)3\.2基金净值表现', normalized)
+            if (accounting is None or compact(identity['share_name']) not in accounting[1]
+                    or '期末基金份额净值' not in accounting[1] or not report_matches_summary_share(payload, text)):
+                return None
+    elif not historical_single and '单位:人民币元' not in normalized:
         return None
-    if not _matches_report_performance(payload, normalized, identity):
+    if not _matches_report_performance(payload, normalized, identity, unclassified=historical_single):
         return None
     return dict(profile_type='SHARE_IDENTITY', code=code, parent_code=identity['parent_code'],
         share_class=identity['share_class'], currency='CNY', source_type='REPORT',
         publication_date=payload['publication_date'], report_period=payload['period'])
 
 
-def _matches_report_performance(payload, normalized, identity, *, named_only=False):
+def _matches_report_performance(payload, normalized, identity, *, named_only=False, unclassified=False):
     import re
     from .fund_return_parsers import compact
     # A CNY identity note cannot authorize values under an unknown currency
@@ -113,7 +120,7 @@ def _matches_report_performance(payload, normalized, identity, *, named_only=Fal
         if named_only and re.search(r'美元|美钞|美汇|港币|港元|欧元|英镑|日元|外币|外汇|USD|HKD|EUR|GBP|JPY|CAD|AUD|SGD|CHF|NZD',
                                     heading, re.I):
             continue
-        if identity['share_class'] == 'BASE':
+        if identity['share_class'] == 'BASE' or unclassified:
             if (len(stages) != 1 or re.fullmatch(
                     r'[23]\.2\.1(?:本报告期)?(?:基金)?份额净值增长率'
                     r'(?:及其与同期业绩比较基准收益率的比较)?(?:人民币|CNY|RMB|[():：/、-])*',
@@ -154,6 +161,11 @@ def report_matches_summary_share(payload, text):
     normalized = compact(normalize_report_layout(text))
     # The opening product table establishes code order independently of the return table.
     header = normalized.split('份额净值增长率', 1)[0][:8000]
+    if parent == '164701' and payload['period'] == '2025Y':
+        # The contents page mentions the performance heading before the actual roster.
+        roster = re.search(r'2\.1基金基本情况(?=基金(?:名称|简称))(.{1,2600}?)2\.2基金产品说明', normalized)
+        if roster is not None:
+            header = roster[1]
     if re.findall(r'基金主代码:?([0-9]{6})(?![0-9])', header) != [parent]:
         return False
     if identity['share_class'] == 'BASE':

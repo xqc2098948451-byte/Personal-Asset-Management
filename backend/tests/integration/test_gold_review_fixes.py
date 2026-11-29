@@ -17,11 +17,12 @@ def base_report():
         '阶段过去三个月12.345%1.2%11.111%1.1%1.234%0.1% 3.2.2其他')
 
 
-def catalogue(parent='161116',instance=1609164,*,empty=False):
+def catalogue(parent='161116',instance=1609164,*,empty=False,annual=False):
     sections=[]
+    title, published = ('2025年年度报告', '2026-03-31') if annual else ('2026年第三季度报告', '2026-10-27')
     for code,label in [('FB030','季度报告'),('FB010','中期/年度报告')]:
-        row=('<tr><td>暂无相关数据</td></tr>' if empty or code=='FB010' else
-            f'<tr><td><a href="instance_show_pdf_id.do?instanceid={instance}">黄金基金2026年第三季度报告</a></td><td>2026-10-27</td></tr>')
+        row=('<tr><td>暂无相关数据</td></tr>' if empty or (code=='FB010') != annual else
+            f'<tr><td><a href="instance_show_pdf_id.do?instanceid={instance}">黄金基金{title}</a></td><td>{published}</td></tr>')
         sections.append(f'<table class="table_width"><tr><td>{label}<a href="advanced_search.html?queryType=1&amp;reportType={code}&amp;fundCode={parent}">更多</a></td></tr>'
                         f'<tr><td><table class="m-table3">{row}</table></td></tr></table>')
     return (f'<td id="sp_fundCode">{parent}</td><td id="sp_fundName">黄金基金</td>'+''.join(sections)).encode()
@@ -108,6 +109,111 @@ def test_annual_report_matches_domestic_share_heading_across_a_page_break():
     assert identity_from_report(share, text.replace(page_header, page_header.replace(title, '其他基金2025年年度报告'))) is None
     assert identity_from_report(share, text.replace(page_header, page_header + '美元')) is None
     assert identity_from_report(share, text.replace('ETF联接C:', 'ETF联接A:')) is None
+
+
+def annual_unclassified_report(parent):
+    from pam.market.gold_catalog import catalog
+
+    name = catalog()['parents'][parent]['name']
+    return (
+        f'{name}2025年年度报告 基金主代码{parent} 基金运作方式契约型开放式 '
+        '本报告期自2025年1月1日起至12月31日止 本基金的记账本位币为人民币。\n'
+        '3.2.1基金份额净值增长率及其与同期业绩比较基准收益率的比较 '
+        '阶段 过去一年52.00%1.20%51.00%1.10%1.00%0.10% 3.2.2其他'
+    )
+
+
+@pytest.mark.parametrize('parent', ('160719', '320013'))
+def test_annual_unclassified_gold_table_binds_only_the_reported_share(parent):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import identity_from_report
+
+    text = annual_unclassified_report(parent)
+    rows = {p['share_code']: p for p in parse_report(parent, '2025Y', text, publication_date='2026-03-31')}
+    primary = rows[parent]
+    assert primary['nav_return_pct'] == '52.00'
+    assert identity_from_report(primary, text)
+    assert not identity_from_report(primary, text.replace('记账本位币为人民币', '记账本位币为美元'))
+    assert not identity_from_report(primary, text.replace('基金运作方式', '基金交易代码160720 基金运作方式'))
+    assert not identity_from_report(primary, text.replace('阶段', 'C类人民币阶段'))
+    if parent == '320013':
+        from pam.market.gold_returns import is_historical_report_exclusion
+
+        assert rows['027784']['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+        assert is_historical_report_exclusion(rows['027784'], text)
+        assert not identity_from_report(rows['027784'], text)
+        assert not is_historical_report_exclusion(rows['027784'], text.replace('基金主代码320013', '基金主代码320013 下属分级基金027784'))
+
+
+def test_164701_annual_a_and_c_require_exact_code_order_and_cny_accounting_table():
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import identity_from_report
+
+    a = '汇添富黄金及贵金属(QDII-LOF-FOF)A'
+    c = '汇添富黄金及贵金属(QDII-LOF-FOF)C'
+    text = (
+        '汇添富黄金及贵金属(QDII-LOF-FOF)2025年年度报告 本报告期自2025年1月1日起至12月31日止 '
+        '目录 基金份额净值增长率... 2.1基金基本情况 基金简称汇添富黄金及贵金属 '
+        f'基金主代码164701 下属分级基金的基金简称{a}{c} 下属分级基金场内简称 黄金LOF - '
+        '下属分级基金的交易代码 164701 018543 报告期末下属分级基金的份额总额 '
+        '2.2基金产品说明 投资目标 '
+        f'3.1主要会计数据和财务指标 金额单位:人民币元 {a} {c} 期末基金份额净值 3.2基金净值表现 '
+        f'3.2.1基金份额净值增长率 {a} 阶段 过去一年52.00%1.20%51.00%1.10%1.00%0.10% '
+        f'{c} 阶段 过去一年51.50%1.20%51.00%1.10%0.50%0.10% 3.2.2其他'
+    )
+    rows = parse_report('164701', '2025Y', text, publication_date='2026-03-31')
+    assert {row['share_code']: row['nav_return_pct'] for row in rows} == {'164701': '52.00', '018543': '51.50'}
+    assert all(identity_from_report(row, text) for row in rows)
+    for bad in (text.replace('164701 018543', '018543 164701'), text.replace('金额单位:人民币元', '金额单位:美元'),
+                text.replace(f'{a} 阶段', f'{a}美元 阶段')):
+        assert not identity_from_report(next(r for r in rows if r['share_code'] == '164701'), bad)
+
+
+def test_archive_replay_records_noan_coverage_gap_without_creating_a_c_share_identity(env, monkeypatch):
+    from pam.backup.gold_data import validate_originals
+    from pam.market import gold_collectors, gold_report_repair, gold_returns, gold_store
+    from pam.market.fund_return_models import FundReturnEvidence
+    from pam.market.gold_data_models import GoldFundDataRevision
+    from pam.market.http import PublicResponse
+
+    setup_collection(monkeypatch, '320013')
+    monkeypatch.setattr(gold_collectors, '_run_benchmarks', lambda _: None)
+    monkeypatch.setattr('pam.market.fund_return_parsers.extract_report_pdf', lambda body: body.decode())
+    monkeypatch.setattr(gold_report_repair, 'extract_report_pdf', lambda body: body.decode())
+    text = annual_unclassified_report('320013')
+
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            body = catalogue('320013', 1457458, annual=True) if request.kind == 'report' else text.encode()
+            return PublicResponse(body, {'content-type': 'text/html'}, request.url.replace('https:', 'http:'), SLOT)
+
+    with monkeypatch.context() as previous:
+        previous.setattr(gold_store, 'identity_from_report', lambda *_: None)
+        previous.setattr(gold_store, 'verified_summary_for_report', lambda *_, **__: None)
+        previous.setattr(gold_returns, 'is_historical_report_exclusion', lambda *_: False)
+        gold_collectors.run_returns(slot=SLOT, store=env['store'], guard=lambda: None,
+                                    write_guard=lambda: None, transport=Reader())
+    assert not GoldFundDataRevision.objects.exists()
+
+    args = dict(store=env['store'], observed_at=SLOT + timedelta(minutes=1))
+    codes = ('027784', '320013')
+    preview = gold_report_repair.repair_archived_reports('2025Y', codes, **args)
+    assert [(row['code'], row['state'], row['reason']) for row in preview['shares']] == [
+        ('027784', 'PENDING', 'FULL_PERIOD_RETURN_MISSING'), ('320013', 'VERIFIED', None),
+    ]
+    assert gold_report_repair.repair_archived_reports('2025Y', codes, **args,
+        write_guard=lambda: None, expected_preview=preview)['published'] == 2
+    recorded = {row.key: row for row in GoldFundDataRevision.objects.select_related('evidence__body')}
+    assert recorded['027784:2025Y'].payload['nav_return_pct'] is None
+    assert recorded['320013:2025Y'].payload['nav_return_pct'] == '52.00'
+    assert {row.kind for row in recorded.values()} == {'RETURN'}
+    repeat = gold_report_repair.repair_archived_reports('2025Y', codes, **args)
+    assert gold_report_repair.repair_archived_reports('2025Y', codes, **args,
+        write_guard=lambda: None, expected_preview=repeat)['published'] == 0
+    validate_originals({'market_goldfunddatarevision': {r.pk.hex: r for r in recorded.values()},
+                        'market_fundreturnevidence': {e.pk.hex: e for e in FundReturnEvidence.objects.all()}},
+                       env['store'].read)
 
 
 def test_summary_corroboration_requires_exact_report_code_order_and_performance_heading():

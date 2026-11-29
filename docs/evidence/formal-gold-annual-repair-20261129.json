@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-29",
+  "period": "2025Y",
+  "incident": {
+    "slot": "2026-11-29T10:00:00+08:00",
+    "status": "FAILED",
+    "reason": "FUND_RETURN_GOLD_REPORT_SHARE_IDENTITY_UNVERIFIED",
+    "archived_annual_document_ids_by_parent": {"160719": 1451083, "164701": 1456625, "320013": 1457458}
+  },
+  "verified_archive_preview": {
+    "comparable": ["018543", "160719", "164701", "320013"],
+    "noncomparable": {"027784": "FULL_PERIOD_RETURN_MISSING"},
+    "class_added_on": "2026-05-29",
+    "class_evidence_document_ids": [1498190, 1605188],
+    "benchmark": "Au99.99"
+  },
+  "deployment": "PENDING",
+  "formal_replay": "PENDING",
+  "browser_verification": "PENDING"
+}

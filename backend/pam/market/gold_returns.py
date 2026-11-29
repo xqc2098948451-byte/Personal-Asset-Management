@@ -182,6 +182,34 @@ def normalize_report_layout(text):
                   r'\1§', text)
 
 
+def unclassified_annual_report(parent, period, normalized):
+    """Match the archived annual layout with one RMB share and one performance table."""
+    if parent not in ('160719', '320013') or period != '2025Y':
+        return False
+    start = re.search(r'3\.2\.1(?:本报告期)?(?:基金)?份额净值增长率'
+                      r'(?:及其与同期业绩比较基准收益率的比较)?阶段', normalized)
+    if start is None:
+        return False
+    end = normalized.find('3.2.2', start.end())
+    if end < 0 or '阶段' in normalized[start.end():end]:
+        return False
+    header = normalized[:start.start()]
+    return (re.findall(r'基金主代码:?([0-9]{6})(?![0-9])', header) == [parent]
+            and re.findall(r'基金交易代码:?([0-9]{6})(?![0-9])', header) in ([], [parent])
+            and not re.search(r'下属(?:分级|子)?基金|下属(?:各类)?份额', header)
+            and not re.search(r'(?:美元|港币|USD|HKD)计价', header, re.I)
+            and bool(re.search(r'本基金(?:份额以人民币计价|的?记账本位币为人民币)', normalized))
+            and (parent != '320013' or '027784' not in header))
+
+
+def is_historical_report_exclusion(payload, text):
+    # The official Noan C summary and 2026 Q3 report date the A/C split to 2026-05-29.
+    return (payload['share_code'] == '027784' and payload['period'] == '2025Y'
+            and payload['parent_code'] == '320013' and payload['status'] == 'PENDING'
+            and payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+            and unclassified_annual_report('320013', payload['period'], compact(normalize_report_layout(text))))
+
+
 def parse_report(parent, period, text, *, publication_date, _legacy_missing_reason=False):
     value = compact(text)
     if any(token in value[:2500] for token in ('报告摘要', '提示性公告')):
@@ -197,7 +225,15 @@ def parse_report(parent, period, text, *, publication_date, _legacy_missing_reas
         raise ValueError('GOLD_REPORT_FULL_PERIOD')
     scope = {code: dict(row, target_index='GOLD') for code, row in catalog()['shares'].items()}
     metadata = benchmark_metadata(text, period)
-    rows = parse_domestic_report(parent, period, normalize_report_layout(text), shares=scope, include_benchmark=True)
+    layout = normalize_report_layout(text)
+    historical_noan = parent == '320013' and unclassified_annual_report(parent, period, compact(layout))
+    if historical_noan:
+        del scope['027784']
+    rows = parse_domestic_report(parent, period, layout, shares=scope, include_benchmark=True)
+    if historical_noan:
+        rows.append(dict(share_code='027784', parent_code=parent, share_class='C', currency='CNY', period=period,
+                         status='PENDING', reason='FULL_PERIOD_RETURN_MISSING',
+                         nav_return_pct=None, benchmark_return_pct=None))
     # Translate shared parser diagnostics to the existing gold API contract.
     # An unrecognized table is not evidence of a short reporting period.
     reasons = {'REPORT_PERIOD_NOT_COVERED': 'FULL_PERIOD_RETURN_MISSING',
@@ -205,7 +241,7 @@ def parse_report(parent, period, text, *, publication_date, _legacy_missing_reas
                    if _legacy_missing_reason else 'AMBIGUOUS_REPORT_TABLE')}
     for row in rows:
         row['reason'] = reasons.get(row['reason'], row['reason'])
-    return [make_return_payload(row, publication_date, metadata) for row in rows]
+    return [make_return_payload(row, publication_date, metadata) for row in sorted(rows, key=lambda r: r['share_code'])]
 
 
 def benchmark_payload(period, *, base_date, base_value, end_date, end_value):

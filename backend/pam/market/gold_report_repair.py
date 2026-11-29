@@ -11,7 +11,7 @@ from .fund_return_models import FundReturnAttempt, FundReturnResult
 from .fund_return_parsers import extract_report_pdf
 from .gold_catalog import catalog
 from .gold_data_models import GoldFundDataRevision
-from .gold_returns import parse_report, parse_report_catalogue
+from .gold_returns import is_historical_report_exclusion, parse_report, parse_report_catalogue
 from .gold_store import identity_from_report, prepare_revision, summary_revision_for_report, verified_summary_for_report
 from .models import RawBody
 
@@ -68,8 +68,9 @@ def repair_archived_reports(period, codes, *, store, observed_at, write_guard=No
     findings, prepared, archives, texts = [], [], {}, {}
 
     with read_transaction():
-        existing = set(GoldFundDataRevision.objects.filter(kind='RETURN', key__in=keys.values(),
-            observed_at__lte=observed_at, payload__status='AVAILABLE').values_list('key', flat=True))
+        existing_rows = GoldFundDataRevision.objects.filter(kind='RETURN', key__in=keys.values(),
+                                                           observed_at__lte=observed_at)
+        existing = set(existing_rows.filter(payload__status='AVAILABLE').values_list('key', flat=True))
         for code in sorted(codes):
             finding = {'code': code, 'state': 'PENDING', 'reason': 'REPORT_ARCHIVE_NOT_VERIFIED', 'source': None}
             findings.append(finding)
@@ -89,6 +90,12 @@ def repair_archived_reports(period, codes, *, store, observed_at, write_guard=No
             finding.update(source=receipt.evidence.request_url, report_sha256=receipt.evidence.body_id,
                            catalog_sha256=catalogue.evidence.body_id)
             payload = payloads.get(code)
+            if payload is not None and is_historical_report_exclusion(payload, text):
+                finding.update(reason=payload['reason'], publication_date=payload['publication_date'])
+                if not existing_rows.filter(key=keys[code], payload=payload).exists():
+                    row = prepare_revision('RETURN', keys[code], payload, receipt.evidence, observed_at=observed_at)
+                    prepared.append((row, parent, receipt, catalogue.evidence.body_id, None))
+                continue
             if payload is None or payload['status'] != 'AVAILABLE':
                 finding['reason'] = (payload or {}).get('reason') or 'REPORT_RETURN_NOT_VERIFIED'
                 continue

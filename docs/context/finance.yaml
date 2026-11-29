@@ -253,12 +253,13 @@
     {
       "id": "official-fund-comparison-evidence",
       "status": "IMPLEMENTED",
-      "summary": "基金同期间比较保持分红再投NAV总回报。QQQM使用官方USD Growth of 10K按精确日期端点计算，不用市场价/指数/YTD替代。原季度报告窗口先复核 QQQM 官方序列，按同期外汇局人民币中间价折算，纳指份额的国内报告输入和汇率齐备时可先发布比较。2026 年三季度已归档官方原件，在正式站回读 41 个份额的比较数值。国内报告完整期间缺失须有已识别完整表及成立以来行证据，版式失败不能称未披露。普通个人零申购费须明确无条件条款，不能按C/I/D或删除客户条件推断。产品概要定时任务在窗口开始后 15 分钟停止领取新份额，已领取份额沿用原有处理截止。",
+      "summary": "同期间比较用分红再投NAV总回报。按原窗口优先复核QQQM官方USD Growth of 10K，以同期间官方人民币中间价折算，输入齐备发布。境内报告核对完整期间。黄金以正式年报的份额代码、人民币口径和收益行入库；诺安C类于2026-05-29增设，2025年留未覆盖原因。普通个人零申购费须有无条件条款。产品概要窗口开始15分钟后停止领取新份额。",
       "refs": [
         "backend/pam/market/fund_return_parsers.py",
         "backend/pam/market/fund_fee_supplement.py",
         "backend/pam/market/fund_product_summary_runtime.py",
         "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
+        "docs/evidence/formal-gold-annual-repair-20261129.json",
         "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ]
