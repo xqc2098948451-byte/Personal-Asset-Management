@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 151,
-      "summary": "黄金年报按实际份额表、人民币财务表与收益行核验。归档预览确认 4 个 2025 年度份额可补，诺安 C 类 2026 年才增设，2025 年度保留未覆盖原因。",
+      "revision": 152,
+      "summary": "黄金年报按实际份额表、人民币财务表与收益行核验。正式库复用归档原件补齐 4 个 2025 年度份额，诺安 C 类保留未覆盖原因。年度 Au99.99 对比 41/43，原定采集窗口不变。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -198,8 +198,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 161,
-      "summary": "软件版本更新至 v1.5.6。黄金基金池沿用已有接口，候选解析使 4 个份额可展示 2025 年度 Au99.99 对比，并为诺安 C 类展示未覆盖完整期间的依据。",
+      "revision": 162,
+      "summary": "正式服务器运行 v1.5.6。黄金基金池读取 41/43 个 2025 年度 Au99.99 对比，已用线上同哈希的发布构建和正式读模型数据核对页面渲染。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -583,7 +583,7 @@
       "frontend": "240967e220487c79040b1642b86daf311ca9a3bea1a83c564fb9c9b6197336b4",
       "tooling": "69d6375eba3c6c62b5ba82b23497f90c1e57afff383a60ae594fc3251b2aa67e",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "08f7c8535fda4a8976ec6e9b42b45abc029bc7739f4a6edd8cdfec0087f3ea62"
+      "references": "bbad9db0917f10aa692616e09e2b2bfae5258cb32bc42ef34aef219048b9b121"
     }
   }
 }

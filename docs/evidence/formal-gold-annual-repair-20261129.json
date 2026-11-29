@@ -14,7 +14,42 @@
     "class_evidence_document_ids": [1498190, 1605188],
     "benchmark": "Au99.99"
   },
-  "deployment": "PENDING",
-  "formal_replay": "PENDING",
-  "browser_verification": "PENDING"
+  "deployment": {
+    "version": "v1.5.6",
+    "commit": "c7e81ed2ef978ed22bd5adc1b9e154063b63576f",
+    "verified_at": "2026-11-29T10:46:47+08:00",
+    "ci_passed": [46216659153, 46216659142],
+    "targeted_tests_passed": 119,
+    "database_migrations": 0,
+    "https_alive": true,
+    "scheduler_heartbeat_at": "2026-11-29T10:47:30.21468+08:00",
+    "next_scheduled_gold_return": "2026-11-29T16:00:00+08:00"
+  },
+  "formal_replay": {
+    "published_at": "2026-11-29T10:46:29+08:00",
+    "replayed_all_new_revisions": 5,
+    "annual_comparable_before": 37,
+    "annual_comparable_after": 41,
+    "quarterly_comparable_after": 43,
+    "pool_share_count": 43,
+    "missing_full_annual_period": ["023685", "027784"],
+    "au99_99": {
+      "base_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "return_pct_rounded": "58.57"
+    },
+    "new_relative_pp_display": {"018543": "+2.01", "160719": "-3.60", "164701": "+2.94", "320013": "-4.51"},
+    "official_archive_only": true,
+    "previous_failure_receipt_preserved": true
+  },
+  "browser_verification": {
+    "formal_route_http_status": 200,
+    "matching_published_assets": {
+      "frontend-CNV4N1Sj.js": "204234ebf05a47389d096835764f9af3e2172aa612316e1fb30869daefa04166",
+      "GoldView-CgacXZmV.js": "8ce18539aed0180802e06312479b14d6b394d4ddf074f17b95b2c228034faf37"
+    },
+    "formal_read_model_checked_at": "2026-11-29T10:47:34.058699+08:00",
+    "render_test": "PASS: deployed build with the formal public-market read payload, five annual fund-pool pages",
+    "live_investor_session": "UNVERIFIED: agent browser signed in as administrator and redirected to account management"
+  }
 }
