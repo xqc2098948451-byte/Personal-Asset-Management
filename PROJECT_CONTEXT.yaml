@@ -200,8 +200,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 164,
-      "summary": "红利、黄金共用净值以同轮回执和已入库证据识别正常跳过。正式巡检读取存储保护执行状态和三类停采标记。",
+      "revision": 165,
+      "summary": "正式版v1.5.8管理员监控已核对红利、黄金净值正常跳过，巡检已读取存储守卫执行结果和停采状态。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -264,8 +264,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 148,
-      "summary": "正式发布脚本安装并核验分钟级存储保护单元，故障时恢复原单元；10 GiB 余量以下保留停采标记。备份继续按实际磁盘余量核算。",
+      "revision": 149,
+      "summary": "正式存储保护计时器已启用，12月1日自动执行核验通过。10 GiB 余量以下保留停采标记。备份按实际磁盘余量核算。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -585,7 +585,7 @@
       "frontend": "d0581b2d02ae2d6b9b08d7608e9bd929d6b71ca1803cb6c0d9f8e3ba16cb6bb8",
       "tooling": "b6ae6364ddb738ad13134f600c4a36a1cbc15a37db0d6b75ee384e438c1cf1ea",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "fe08773b6dd7447433fd59384a1fdf37373b3778d7803740ecc36c504c2f2046"
+      "references": "179ab32e6a84caf07f73117be2d1b2822bc4ce824984f3688bd100bb8e6e8a05"
     }
   }
 }
