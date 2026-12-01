@@ -111,16 +111,19 @@ test('account search and status apply before pagination and fit on a narrow disp
     queries.push(params)
     const accounts = params.q === '团队' ? [{ ...accountFields, id: params.after ? 98 : 75, note: '团队',
       username: params.after ? 'team-two' : 'team-one', status: 'PENDING' }]
-      : [{ ...accountFields, id: 15, username: 'existing-user', status: 'ACTIVE' }]
+      : params.q ? [] : [{ ...accountFields, id: 15, username: '13800138000', status: 'ACTIVE' }]
     return route.fulfill({ json: { accounts, next_after: params.q === '团队' && !params.after ? 75 : null,
       counts: { total: 3, ACTIVE: 1, PENDING: 2, DISABLED: 0 } } })
   })
   await page.goto('/admin/accounts')
-  await expect(page.getByRole('row', { name: /existing-user/ })).toBeVisible()
+  await assertViewport(page, 320, 740)
+  const phone = page.getByRole('rowheader', { name: '13800138000' })
+  await expect(phone.getByText('13800138000')).toHaveCSS('white-space', 'nowrap')
+  await expect(page.getByRole('button', { name: '管理 13800138000' })).toBeInViewport()
   await page.getByLabel('搜索账号或备注').fill('团队')
   await page.getByLabel('账号状态').selectOption('PENDING')
   await expect(page.getByRole('row', { name: /team-one.*待激活/ })).toBeVisible()
-  await expect(page.getByRole('row', { name: /existing-user/ })).toHaveCount(0)
+  await expect(phone).toHaveCount(0)
   await page.getByRole('button', { name: '载入更多' }).click()
   await expect(page.getByRole('row', { name: /team-two.*待激活/ })).toBeVisible()
   expect(queries).toEqual([{}, { q: '团队', status: 'PENDING' }, { q: '团队', status: 'PENDING', after: '75' }])
@@ -131,6 +134,13 @@ test('account search and status apply before pagination and fit on a narrow disp
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(page.getByRole('button', { name: '管理 team-two' })).toBeFocused()
+  const search = page.getByLabel('搜索账号或备注')
+  await search.fill('没有结果')
+  await search.press('Enter')
+  await expect(page.getByRole('status')).toContainText('没有匹配的账号')
+  await page.getByRole('button', { name: '重置筛选', exact: true }).click()
+  await expect(phone).toBeVisible()
+  await expect(search).toBeFocused()
 })
 
 test('an investor opening admin accounts returns to the investor workspace', async ({ page }) => {
@@ -232,7 +242,10 @@ test('an account administrator opens global monitoring and retries an unavailabl
         purchase_execution: 2, snapshot_period: '2026-10', snapshot_due: false, snapshot_missing: null },
       scheduler: { status: 'DEGRADED', reason: 'LEASE_EXPIRED', generation: 4, heartbeat_at: null,
         observed_at: null, heartbeat_deadline_seconds: 15, lease_expires_at: null },
-      collectors: { jobs: [{ job_id: 'fixture-market-job', job_key: 'fund-nav-refresh', enabled: true,
+      collectors: { jobs: [{ job_id: 'fixture-fx-job', job_key: 'fx-rate-refresh', enabled: true,
+        status: 'SUCCEEDED', reason: null, last_attempt_at: '2026-11-24T01:30:00Z', last_success_at: '2026-11-24T01:30:00Z',
+        scheduled_slot: '2026-11-24T01:30:00Z', last_success_data_date: '2026-11-24', last_outcome: 'SUCCEEDED',
+        error_category: null, schema_validation_status: 'NOT_APPLICABLE' }, { job_id: 'fixture-market-job', job_key: 'fund-nav-refresh', enabled: true,
         status: 'FAILED', reason: null, last_attempt_at: '2026-11-25T01:00:00Z', last_success_at: null,
         scheduled_slot: null, last_success_data_date: null, last_outcome: 'FAILED', error_category: 'SOURCE_CAPTURE_FAILED',
         schema_validation_status: 'NOT_APPLICABLE' }, { job_id: 'fixture-account-job', job_key: 'formal-account-refresh', enabled: true,
@@ -279,6 +292,13 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(collection.getByRole('row', { name: /账号估值与展示更新/ })).toContainText('最近成功 09:00:10')
   await expect(collection.getByRole('row', { name: /纳指100基金净值/ })).toContainText('待接入')
   await expect(collection.getByRole('row', { name: /标普500参考行情/ })).toContainText('新浪财经')
+  const fx = collection.getByRole('row', { name: /美元\/人民币中间价/ })
+  await expect(fx).toHaveCount(1)
+  await expect(fx).toContainText('中国货币网（CFETS）')
+  await expect(fx).toContainText('成功')
+  await collection.getByRole('combobox', { name: '频率' }).selectOption('DAILY')
+  await expect(fx).toBeVisible()
+  await collection.getByRole('combobox', { name: '频率' }).selectOption('')
   await collection.getByRole('button', { name: '成功', exact: true }).click()
   await expect(job).toHaveCount(0)
   await collection.getByRole('button', { name: '重置筛选' }).click()
@@ -295,7 +315,7 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(backup).toContainText('独立副本')
   await expect(backup).toContainText('139 张表和 691 项守卫')
   await expect(backup).toContainText('上线前基线核验')
-  await expect(page.getByText('第 4 代', { exact: true })).toBeVisible()
+  await expect(readings.getByTitle('第 4 代')).toHaveText('需核对')
   await expect(page.getByRole('heading', { name: '核心服务与主机水位' })).toBeVisible()
   await expect(page.getByRole('region', { name: '核心服务与主机水位' })).toContainText('剩余 36 天 22 小时')
   await expect(page.getByRole('region', { name: '存储、留存与发布' })).toContainText('be23a921')
@@ -307,6 +327,21 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(page.getByRole('region', { name: '业务检查汇总' })).toContainText('3 / 4 个启用账户')
   expect(requests.sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/health/', '/api/v1/system/settings/'])
   await assertViewport(page, 390)
+  await assertViewport(page, 320)
+  const taskDetail = fx.getByRole('button', { name: '查看美元/人民币中间价详情' })
+  await expect(fx).toHaveCSS('display', 'grid')
+  await expect(fx.getByText('成功', { exact: true })).toHaveCSS('white-space', 'nowrap')
+  await taskDetail.scrollIntoViewIfNeeded()
+  await expect(taskDetail).toBeInViewport({ ratio: 1 })
+  await fx.screenshot({ path: test.info().outputPath('mobile-collection-320.png'), animations: 'disabled' })
+  await taskDetail.click()
+  const fxDetails = page.getByRole('dialog', { name: '美元/人民币中间价' })
+  await expect(fxDetails).toContainText('每日检查 · 北京时间')
+  await expect(fxDetails.locator('.task-facts')).toContainText('最近计划轮次2026-11-24 09:30:00')
+  await expect(fxDetails).not.toContainText('工作日晚间净值安排')
+  await page.keyboard.press('Escape')
+  await expect(fxDetails).toHaveCount(0)
+  await expect(taskDetail).toBeFocused()
 })
 
 test('formal monitoring displays reported collection evidence and labels the previous view after a failed refresh', async ({ page }) => {
@@ -371,7 +406,7 @@ test('formal monitoring displays reported collection evidence and labels the pre
   const ndNotice = tasks.getByRole('row', { name: /纳指100申购公告/ })
   await expect(spNotice).toContainText(/19:20.*全部成功/)
   await expect(ndNotice).toContainText(/18:20.*部分成功/)
-  await expect(tasks).toContainText('显示 28 / 28 项任务')
+  await expect(tasks).toContainText('显示 29 / 29 项任务')
   await expect(tasks).toContainText('原任务目录')
   await expect(tasks.getByRole('columnheader', { name: '计划轮次' })).toBeVisible()
   await expect(row).toContainText('2026-11-25')
@@ -395,6 +430,12 @@ test('formal monitoring displays reported collection evidence and labels the pre
   const details = page.getByRole('dialog', { name: '标普500基金净值' })
   await expect(details).toContainText('2026-11-25 18:02:00')
   await details.getByRole('button', { name: '关闭任务详情' }).click()
+  await tasks.getByRole('button', { name: '查看纳指100基金净值详情' }).click()
+  const overdueDetails = page.getByRole('dialog', { name: '纳指100基金净值' })
+  await expect(overdueDetails).toContainText('本轮采集窗口已结束，尚无成功检查结果')
+  await overdueDetails.getByText('技术依据', { exact: true }).click()
+  await expect(overdueDetails.getByText('TODAY_WINDOW_MISSED', { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
 
   readMode = 'failed'
   await page.getByRole('button', { name: /需处理事项/ }).click()

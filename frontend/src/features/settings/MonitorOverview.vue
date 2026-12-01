@@ -44,7 +44,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
       </div>
       <div>
         <span>调度与租约</span>
-        <strong>{{ schedulerLabel }} <small v-if="schedulerGeneration != null" class="lease-generation">第 {{ schedulerGeneration }} 代</small></strong>
+        <strong :title="schedulerGeneration != null ? `第 ${schedulerGeneration} 代` : undefined">{{ schedulerLabel }}</strong>
       </div>
       <div><span>数据库</span><strong>{{ databaseLabel }}</strong></div>
       <div>
@@ -111,13 +111,12 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-readings > div + div { border-left: 1px solid var(--readings-divider); }
 .monitor-readings time { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .monitor-readings .monitor-checked > span { white-space: nowrap; }
-.lease-generation { margin-left: 4px; font-size: 12px; font-weight: 400; white-space: nowrap; }
 .monitor-stale { display: block; margin-top: 8px; color: var(--pam-muted); }
 .monitor-stats span { display:block; font-size:12px; color:var(--pam-muted); }
 .monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; font-variant-numeric: tabular-nums; }
 .monitor-stats .issue-count { display:block; margin-top:3px; padding:0; min-height:0; background:transparent; border:0; border-radius:var(--pam-control-radius); text-align: left; }
 .monitor-stats .issue-count strong { margin-top:0; color:var(--pam-link); }
-.monitor-readings span, .monitor-readings .lease-generation { color: var(--readings-muted); }
+.monitor-readings span { color: var(--readings-muted); }
 .monitor-readings .issue-count { justify-self: start; }
 .monitor-readings strong, .monitor-readings .issue-count strong { color: var(--readings-ink); }
 .monitor-readings .issue-count strong { text-decoration: underline; text-underline-offset: 3px; }

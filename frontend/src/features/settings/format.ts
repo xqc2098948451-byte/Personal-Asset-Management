@@ -2,9 +2,9 @@ import { label, reason } from '../read/format'
 import { diagnosticReason } from '../bonds/diagnostic'
 export const present = (value: string | number | null | undefined, unit = '') => value == null ? '未提供' : `${value}${unit ? ` ${unit}` : ''}`
 export const yes = (value: boolean | null | undefined) => value == null ? '未知' : value ? '是' : '否'
-export const when = (value: string | null | undefined) => value == null ? '未提供' : `${new Intl.DateTimeFormat('sv-SE', {
+export const when = (value: string | null | undefined, showTimeZone = true) => value == null ? '未提供' : `${new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-  hour12: false }).format(new Date(value))}（北京时间）`
+  hour12: false }).format(new Date(value))}${showTimeZone ? '（北京时间）' : ''}`
 export const kind = (value: string) => ({ nav: '基金净值', fx: '汇率', index: '指数', gold: '黄金', quote: '债券报价', constraint: '申购约束', metadata_status: '元数据状态', body: '原文' })[value] ?? value
 const messages: Record<string, string> = {
   EID_PRODUCT_SUMMARIES: '基金官方资料概要',
@@ -71,6 +71,9 @@ const messages: Record<string, string> = {
   NAV_SOURCE_UNMAPPED: '存在尚未绑定已批准净值来源的份额',
   NAV_CALENDAR_UNKNOWN: '部分目标份额的开放日依据待核验',
   NAV_MARKET_CLOSED: '本轮目标份额的对应市场休市',
+  NO_ACTIVE_NAV_TARGETS: '本轮没有需要更新净值的有效份额',
+  EXACT_CNY_NAV_VALIDATION_FAILED: '官方净值记录未通过人民币份额校验，需核对份额及来源数据。',
+  DIVIDEND_NAV_COVERAGE_INCOMPLETE: '部分红利基金份额尚未取得完整净值回执。',
   NAV_CATCHUP_ALREADY_COVERED: '净值已入库，本轮无需补采',
   FEE_MONTH_VERIFIED: '本月费率已核验',
   WEEKLY_FUND_NO_OPEN_DAY: '本周没有确认开放的境内基金交易日',
@@ -88,6 +91,29 @@ const messages: Record<string, string> = {
   PURCHASE_MONITOR_ALREADY_COMPLETE: '该组当日已完成公告检查',
   NOTICE_DOWNLOAD_FAILED: '公告原件下载失败，待补查',
   NOTICE_PARSE_FAILED: '公告原件已归档，解析待重试',
+  NOTICE_RETRY_PENDING: '公告正文仍待核验，将在后续计划窗口重试。',
+  UNSUPPORTED_OR_AMBIGUOUS_NOTICE: '公告正文表述暂未匹配现有解析规则，需核对原文并补充规则。',
+  INVALID_NOTICE_INPUT: '公告正文或必要字段不完整，需核对原件。',
+  NOTICE_CORRECTION_SCOPE_UNVERIFIED: '尚未确认更正公告的适用范围，需核对原文。',
+  NOTICE_IDENTITY_OR_DATE_UNVERIFIED: '尚未确认公告对应的基金份额或生效日期，需核对原文。',
+  UNRESOLVED_CUSTOMER_SCOPE: '尚未确认公告是否适用于个人投资者，需核对原文。',
+  OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE: '尚未取得可核验的官方公告目录。暂沿用已有申购依据。',
+  OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED: '官方目录或公告正文未完成核验，需核对本轮回执。',
+  CATALOGUE_CHANGED: '检查期间官方公告目录发生变化，需重新核对目录。',
+  REQUEST_BUDGET: '本轮公告请求已达上限，余下项目将在后续窗口复核。',
+  MORE_CATALOGUE_PAGES: '公告目录仍有余页待核对。',
+  SOURCE_FAILED: '来源检查失败，需核对对应来源或份额的回执。',
+  CALENDAR_COLLECTION_FAILED: '官方交易日历采集失败，需核对来源回执。',
+  FX_SOURCE_FAILED: '中国货币网中间价获取或校验失败，继续沿用最近有效汇率。',
+  FX_NOT_PUBLISHED_TODAY: '尚未取得当日中间价，继续沿用最近有效汇率。',
+  FX_RESULT_UNVERIFIED: '中间价采集结果尚待核验，继续沿用最近有效汇率。',
+  TODAY_WINDOW_MISSED: '本轮采集窗口已结束，尚无成功检查结果；不会把此前的检查时间记作本轮完成时间。',
+  TODAY_CALENDAR_UNAVAILABLE: '今天所需的市场日历覆盖不完整，无法判断是否应更新。',
+  TODAY_DEFINITION_UNAVAILABLE: '当前作业定义未取得，无法核对启用状态与窗口。',
+  TODAY_SCHEDULE_UNAVAILABLE: '当前排期或截止依据不可用，需核对后台配置。',
+  TODAY_ATTEMPT_FAILED: '本轮任务已记录失败，需核对实际任务结果。',
+  TODAY_DISABLED: '当前采集计划未启用。',
+  COLLECTION_AUTHORIZATION_ENDED: '本次采集运行期限已结束。',
   PURCHASE_MONITOR_DOCUMENTS_PENDING: '已检查公告目录，部分公告正文待核验',
   FUND_METADATA_COVERAGE_INCOMPLETE: '本周目录尚有基金资料待核验',
   ORIGINAL_FACT_DATES_RETAINED: '本次实际复核，保留原业务日期',

@@ -32,6 +32,7 @@ const cadences = {
 const cadenceDescriptions = Object.entries(cadences).map(([key, [label, rule]]) => ({ key, label, rule }))
 const sourceNames: Record<string, string> = {
   SP500: '新浪财经', NASDAQ100: '新浪财经', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
+  'fx-rate': '中国货币网（CFETS）',
   'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
   valuation: '持仓与估值输入', 'fund-nav': '基金管理人 · 证监会基金披露',
   'fund-returns': '证监会基金披露 · Vanguard · Invesco · 外汇局',
@@ -138,6 +139,11 @@ const selected = computed(() => props.lanes.find(lane => lane.lane === selectedI
 const selectedChecks = computed<Check[]>(() => selected.value ? selected.value.source_checks ?? [selected.value] : [])
 const selectedReceipt = computed(() => selected.value && receipt(selected.value))
 const selectedHistory = computed(() => props.formalHistory?.find(row => row.lane === selectedId.value))
+const drawerReasons = computed(() => new Map(selectedChecks.value.map(check => {
+  const reasons = [check.reason, check.today?.reason, check.today?.unresolved?.reason, ...(check.failed_items?.map(item => item.reason) ?? [])]
+  return [check.lane, [...new Set(reasons.filter((code): code is string => Boolean(code)))]]
+})))
+const drawerTime = (value?: string | null) => when(value, false)
 const dialog = ref<HTMLDialogElement | null>(null)
 async function showDetails(lane: Lane) {
   selectedId.value = lane.lane
@@ -170,18 +176,18 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         </ul>
       </div>
     </div>
-    <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table>
+    <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table role="table">
       <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col /></colgroup>
-      <thead><tr><th scope="col">任务 / 来源</th><th scope="col">计划轮次</th><th scope="col">{{ historical ? '上次状态' : '状态' }}</th><th scope="col">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col">数据日期</th><th scope="col">操作</th></tr></thead>
-      <tbody v-for="section in sections" :key="section.key">
-        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical">{{ section.rule }}</span></th></tr>
-        <tr v-for="lane in section.rows" :key="lane.lane" :data-status="laneStatus(lane)">
-          <th scope="row"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small></th>
-          <td class="number">{{ slot(lane) }}</td>
-          <td><span class="outcome" :data-outcome="laneStatus(lane)">{{ laneStatus(lane) }}</span></td>
-          <td class="task-output">{{ output(lane) }}</td>
-          <td class="number">{{ lane.business_date ?? '—' }}</td>
-          <td><button class="detail" type="button" :aria-label="`查看${lane.name}详情`" aria-haspopup="dialog" @click="showDetails(lane)">查看详情</button></td>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">任务 / 来源</th><th scope="col" role="columnheader">计划轮次</th><th scope="col" role="columnheader">{{ historical ? '上次状态' : '状态' }}</th><th scope="col" role="columnheader">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col" role="columnheader">数据日期</th><th scope="col" role="columnheader">操作</th></tr></thead>
+      <tbody v-for="section in sections" :key="section.key" role="rowgroup">
+        <tr class="frequency" role="row"><th scope="rowgroup" role="rowheader" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical" class="frequency-rule">{{ section.rule }}</span></th></tr>
+        <tr v-for="lane in section.rows" :key="lane.lane" class="task-row" role="row" :data-status="laneStatus(lane)">
+          <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small></th>
+          <td class="task-reading" role="cell"><span class="mobile-label" aria-hidden="true">计划轮次</span><span class="number">{{ slot(lane) }}</span></td>
+          <td class="task-state" role="cell"><span class="outcome" :data-outcome="laneStatus(lane)">{{ laneStatus(lane) }}</span></td>
+          <td class="task-reading task-output" role="cell"><span class="mobile-label" aria-hidden="true">{{ historical ? '上次产出' : '实际产出' }}</span><span>{{ output(lane) }}</span></td>
+          <td class="task-reading" role="cell"><span class="mobile-label" aria-hidden="true">数据日期</span><span class="number">{{ lane.business_date ?? '—' }}</span></td>
+          <td class="task-action" role="cell"><button class="detail" type="button" :aria-label="`查看${lane.name}详情`" aria-haspopup="dialog" @click="showDetails(lane)">查看详情</button></td>
         </tr>
       </tbody></table></div>
     <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
@@ -190,7 +196,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
-        <p class="schedule">{{ historical ? cadences[cadence(selected)][0] : cadences[cadence(selected)].filter(Boolean).join(' · ') }}</p>
+        <p class="schedule">{{ cadences[cadence(selected)][0] }} · 北京时间</p>
         <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
         <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
           <div v-if="selected.source_checks" class="check-heading">
@@ -199,34 +205,44 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           </div>
           <p class="result-hint" :data-failed="['异常', '失败'].includes(laneStatus(check))">{{ output(check) }}<template v-if="check.reason"> · {{ operationalReason(check.reason) }}</template></p>
           <dl class="task-facts">
-            <dt>计划窗口</dt><dd>{{ laneWindow(check) }}<small v-if="check.today?.window_start">{{ when(check.today.window_start) }} 至 {{ when(check.today.window_end) }}</small></dd>
-            <dt>最近实际检查</dt><dd>{{ when(check.checked_at) }}</dd>
+            <dt>计划窗口</dt><dd>{{ laneWindow(check) }}
+              <small v-if="check.today?.window_start">{{ drawerTime(check.today.window_start) }}<template v-if="check.today.window_end"> 至 {{ drawerTime(check.today.window_end) }}</template></small>
+              <small v-if="check.today?.reason && check.today.reason !== check.reason">{{ operationalReason(check.today.reason) }}</small>
+            </dd>
+            <dt>最近实际检查</dt><dd>{{ drawerTime(check.checked_at) }}</dd>
             <template v-if="check.succeeded_count != null && check.scheduled_slot">
-              <dt>最近实际轮次</dt><dd>{{ when(check.scheduled_slot) }}<small>本轮已检查 {{ check.round_checked ?? '—' }} / {{ check.round_expected ?? '—' }} 份额</small></dd>
+              <dt>最近实际轮次</dt><dd>{{ drawerTime(check.scheduled_slot) }}<small>本轮已检查 {{ check.round_checked ?? '—' }} / {{ check.round_expected ?? '—' }} 份额</small></dd>
+            </template>
+            <template v-else-if="check.scheduled_slot && !check.today?.window_start">
+              <dt>最近计划轮次</dt><dd>{{ drawerTime(check.scheduled_slot) }}</dd>
             </template>
             <template v-if="check.job">
-              <dt>最近成功</dt><dd>{{ when(check.job.last_success_at) }}</dd>
-              <template v-if="jobVersions?.has(check.lane)"><dt>配置版本</dt><dd>v{{ jobVersions.get(check.lane) }}</dd></template>
+              <dt>最近成功</dt><dd>{{ drawerTime(check.job.last_success_at) }}</dd>
+              <template v-if="jobVersions?.has(check.job.job_key)"><dt>配置版本</dt><dd>v{{ jobVersions.get(check.job.job_key) }}</dd></template>
             </template>
             <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
             <template v-if="check.round_requests != null"><dt>本轮外部请求</dt><dd>{{ check.round_requests }} 次</dd></template>
             <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
             <template v-if="check.lane === 'yield-curve' && !unconnected?.has(check.lane) && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
-            <dt>下一计划</dt><dd>{{ when(check.today?.next_start ?? check.next_slot) }}</dd>
-            <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
+            <dt>下一计划</dt><dd>{{ drawerTime(check.today?.next_start ?? check.next_slot) }}</dd>
+            <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ drawerTime(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
           </dl>
           <section v-if="check.failed_items?.length" class="failed-shares" aria-label="失败份额">
             <h3>失败份额</h3>
             <ul>
               <li v-for="item in check.failed_items" :key="item.code">
                 <strong class="number">{{ item.code }}</strong> · {{ operationalReason(item.reason) }}
-                <small v-if="item.reason || item.checked_at">{{ [item.reason, item.checked_at && when(item.checked_at)].filter(Boolean).join(' · ') }}</small>
+                <small v-if="item.checked_at">{{ drawerTime(item.checked_at) }}</small>
               </li>
             </ul>
           </section>
+          <details v-if="drawerReasons.get(check.lane)?.length" class="task-evidence">
+            <summary>技术依据</summary>
+            <ul><li v-for="code in drawerReasons.get(check.lane)" :key="code"><code>{{ code }}</code></li></ul>
+          </details>
         </section>
         <p v-if="selectedHistory" class="snapshot-note">
-          正式库历史回执<template v-if="selectedHistory.source_label"> · {{ selectedHistory.source_label }}</template> · {{ modes[selectedHistory.status] }} · {{ when(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
+          正式库历史回执<template v-if="selectedHistory.source_label"> · {{ selectedHistory.source_label }}</template> · {{ modes[selectedHistory.status] }} · {{ drawerTime(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
         </p>
         <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
       </template>
@@ -236,6 +252,14 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 </template>
 <style scoped>
 .collection-tasks { border-top: 1px solid var(--pam-border); padding: 17px 0 8px; min-width: 0; }
+.collection-tasks.collection-card {
+  padding: 16px clamp(12px, 2vw, 20px) 8px;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius);
+  background: var(--pam-surface);
+  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
+  backdrop-filter: blur(6px);
+}
 .task-heading, .filter-row, .task-selects { display: flex; align-items: center; }
 .task-heading { justify-content: space-between; }
 .task-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
@@ -267,6 +291,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .outcome:is([data-outcome='未到期'], [data-outcome='采集中'], [data-outcome='运行中'], [data-outcome='部分成功']) { color: var(--pam-warning); background: var(--pam-warning-soft); }
 .outcome:is([data-outcome='已发布'], [data-outcome='月度完成'], [data-outcome='成功'], [data-outcome='全部成功']) { color: var(--pam-success); background: var(--pam-success-soft); }
 .task-output { color: var(--pam-muted); }
+.mobile-label { display: none; }
 .detail { color: var(--pam-link); border: 0; background: transparent; padding: 0; white-space: nowrap; font-weight: 650; }
 .detail:hover { text-decoration: underline; }.task-count { margin: 0; padding: 10px 0 6px; }
 dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(16px, 4vw, 26px); border: 0; border-left: 1px solid var(--pam-border); border-start-start-radius: var(--pam-radius); border-end-start-radius: var(--pam-radius); background: var(--pam-surface); color: var(--pam-ink); box-shadow: var(--pam-dialog-shadow); overscroll-behavior: contain; }
@@ -288,11 +313,39 @@ dialog::backdrop { background: var(--pam-backdrop); }
 .failed-shares ul { margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .failed-shares li { padding: 8px 0; border-top: 1px solid var(--pam-border); }
 .failed-shares small { display: block; margin-top: 3px; color: var(--pam-muted); overflow-wrap: anywhere; }
+.task-evidence ul { margin: 6px 0 0; padding-inline-start: 20px; overflow-wrap: anywhere; }
 @media(max-width:650px) {
   .collection-tasks { padding-top: 14px; }
-  .task-filters input { max-width: none; margin-left: 0; }
+  .task-filters input { flex-basis: 100%; max-width: none; margin-left: 0; }
+  .task-status { gap: 4px; padding: 4px; }
+  .task-selects select { max-width: 100%; }
   .status-distribution { justify-content: flex-start; }
-  .name-col { width: 168px; }.cycle-col { width: 77px; }.state-col { width: 88px; }.output-col { width: 148px; }.date-col { width: 58px; }
-  .collection-tasks thead th { white-space: normal; }
+  .collection-tasks .table-scroll { overflow: visible; }
+  .collection-tasks table { display: block; min-width: 0; margin: 0; }
+  .collection-tasks colgroup { display: none; }
+  .collection-tasks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .collection-tasks tbody { display: grid; gap: 8px; }
+  .collection-tasks tbody + tbody { margin-top: 16px; }
+  .frequency, .collection-tasks .frequency th { display: block; min-width: 0; }
+  .collection-tasks .frequency th { border: 0; border-radius: var(--pam-control-radius); white-space: normal; overflow-wrap: anywhere; }
+  .frequency span.frequency-rule { display: block; margin: 3px 0 0; }
+  .task-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 5px 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--pam-border-soft);
+    border-radius: var(--pam-control-radius);
+    background: var(--pam-surface);
+  }
+  .collection-tasks .task-row > :is(th, td) { min-width: 0; padding: 0; border: 0; }
+  .task-identity { overflow-wrap: anywhere; }
+  .task-state { grid-area: 1 / 2; justify-self: end; }
+  .task-reading { display: grid; grid-column: 1 / -1; grid-template-columns: 5em minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; }
+  .task-row .task-identity + .task-reading { margin-top: 4px; }
+  .mobile-label { display: inline; color: var(--pam-muted); }
+  .task-action { grid-column: 1 / -1; justify-self: end; }
+  .detail { min-height: 36px; padding: 4px 8px; }
 }
 </style>

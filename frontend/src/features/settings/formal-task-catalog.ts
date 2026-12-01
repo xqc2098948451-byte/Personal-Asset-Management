@@ -7,9 +7,14 @@ type Job = Collectors['jobs'][number]
 export type MonitorTaskRow = Lane & { job?: Job }
 
 export const accountRefresh = 'formal-account-refresh'
-export const formalJobName = (key: string) => key === accountRefresh ? '账号估值与展示更新' : key
+const fxJob = 'fx-rate-refresh'
+const jobNames: Record<string, string> = {
+  [accountRefresh]: '账号估值与展示更新',
+  [fxJob]: '美元/人民币中间价',
+}
+export const formalJobName = (key: string) => jobNames[key] ?? key
 
-// Display-only reference for the original 28 rows. All receipts and timestamps
+// Display-only task directory. All receipts and timestamps
 // come from the current environment and are matched by exact task identity.
 const referenceTasks: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>[] = [
   { lane: 'SP500', name: '标普500参考行情', frequency: 'INTRADAY', groups: [] },
@@ -18,6 +23,7 @@ const referenceTasks: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>[] = [
   { lane: 'XAU_CFD', name: '国际黄金CFD参考行情', frequency: 'INTRADAY', groups: [] },
   { lane: 'abc-bond', name: '农行报价与资料补齐', frequency: 'INTRADAY', groups: [] },
   { lane: 'yield-curve', name: '收盘收益率曲线', frequency: 'DAILY', groups: [] },
+  { lane: 'fx-rate', name: formalJobName(fxJob), frequency: 'DAILY', groups: [] },
   { lane: 'calendar', name: '官方交易日历', frequency: 'INTRADAY', groups: [] },
   { lane: accountRefresh, name: formalJobName(accountRefresh), frequency: 'INTRADAY', groups: [] },
 ]
@@ -42,8 +48,9 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
   const unconnected = new Set<string>()
   function row(identity: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>): MonitorTaskRow {
     const evidence = byId.get(identity.lane)
-    if (evidence) return { ...evidence, frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
-    const job = byJob.get(identity.lane)
+    if (evidence) return { ...evidence, name: identity.lane === 'fx-rate' ? identity.name : evidence.name,
+      frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
+    const job = byJob.get(identity.lane === 'fx-rate' ? fxJob : identity.lane)
     if (!job) unconnected.add(identity.lane)
     return { ...identity, job, source_label: null, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
       succeeded_count: null, failed_count: null, failed_items: null,
@@ -59,7 +66,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
   }
   const representedLanes = new Set(lanes.flatMap(lane => [lane.lane, ...(lane.source_checks ?? []).map(check => check.lane)])
     .flatMap(lane => [lane, scheduleRoot(lane)]))
-  for (const job of jobs) if (!known.has(job.job_key) && !representedLanes.has(collectionJobLane(job.job_key))) {
+  for (const job of jobs) if (job.job_key !== fxJob && !known.has(job.job_key) && !representedLanes.has(collectionJobLane(job.job_key))) {
     rows.push(row({ lane: job.job_key, name: formalJobName(job.job_key), frequency: null, groups: [] }))
   }
   return { rows, unconnected }

@@ -70,7 +70,15 @@ const restoreLabel = computed(() => {
 </template>
 <style scoped>
 .backup-section { margin-top:18px; padding:18px 0; border-top:1px solid var(--pam-border); }
-.backup-section.backup-card { margin: 0; }
+.backup-section.backup-card {
+  margin: 0;
+  padding: 16px clamp(12px, 2vw, 20px);
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius);
+  background: var(--pam-surface);
+  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
+  backdrop-filter: blur(6px);
+}
 h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
 .backup-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
 .backup-facts div { padding:0 16px; border-left:1px solid var(--pam-border); }

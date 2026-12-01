@@ -1,11 +1,44 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SettingsView from '../../views/SettingsView.vue'
+import AdminSystemView from '../../views/AdminSystemView.vue'
 import { api } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); api.state.authenticated = null })
 describe('independent monitor safety refresh', () => {
+  it('keeps formal scheduling healthy during a passive refresh with server clock skew', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    api.state.authenticated = true
+    vi.setSystemTime(new Date('2026-11-25T01:00:00Z'))
+    const health = clone(wire.assets.health)
+    const fallback = fixtureTransport()
+    let reads = 0
+    vi.spyOn(api, 'request').mockImplementation(async (path, options) => {
+      if (path !== '/api/v1/system/health/') return fallback.request(path, options)
+      reads++
+      Object.assign(health.data.scheduler, { status: 'HEALTHY', reason: null, generation: 4,
+        observed_at: new Date(Date.now() + (reads < 3 ? 2_000 : 16_000)).toISOString(),
+        lease_expires_at: new Date(Date.now() + 7_000).toISOString(), heartbeat_deadline_seconds: 15 })
+      return fixtureTransport({ [path]: health }).request(path, options)
+    })
+    const wrapper = mount(AdminSystemView)
+    try {
+      await flushPromises()
+      expect(wrapper.get('[title="第 4 代"]').text()).toBe('运行中')
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(reads).toBe(2)
+      expect(wrapper.get('[title="第 4 代"]').text()).toBe('运行中')
+      expect(wrapper.get('[data-current-problems]').text()).not.toContain('调度与租约需核对')
+      await vi.advanceTimersByTimeAsync(8_000)
+      expect(wrapper.get('[title="第 4 代"]').text()).toBe('运行中')
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(wrapper.get('[title="第 4 代"]').text()).toBe('待核验')
+    } finally { wrapper.unmount() }
+  })
+
   it('uses fresh health evidence while an unrelated financial snapshot is stale', async () => {
     const now = new Date().toISOString(), future = new Date(Date.now() + 30_000).toISOString()
     const health = clone(wire.assets.health)

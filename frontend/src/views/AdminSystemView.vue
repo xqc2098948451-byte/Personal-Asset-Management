@@ -39,7 +39,7 @@ const schedulerState = computed(() => {
   const observed = Date.parse(scheduler.observed_at ?? '')
   const expires = Date.parse(scheduler.lease_expires_at ?? '')
   const now = display.now.value
-  return observed <= now && now < Math.min(expires, observed + scheduler.heartbeat_deadline_seconds * 1000)
+  return observed <= now + 15_000 && now < Math.min(expires + 5_000, observed + scheduler.heartbeat_deadline_seconds * 1000 + 5_000)
     ? 'HEALTHY' : 'UNKNOWN'
 })
 const schedulerLabel = computed(() => schedulerState.value === 'HEALTHY' ? '运行中' : schedulerState.value === 'DEGRADED' ? '需核对' : '待核验')
@@ -97,7 +97,9 @@ const problems = computed(() => {
     if (collectors.lanes?.some(lane => lane.succeeded_count != null && lane.lane === collectionJobLane(job.job_key) &&
       lane.today?.status === 'FAILED' && job.scheduled_slot &&
       Date.parse(lane.today.window_start ?? '') === Date.parse(job.scheduled_slot))) continue
-    add('job:' + job.job_id, '运行异常', formalJobName(job.job_key) + '运行失败', '该任务暂未完成本轮运行。', {
+    const root = collectionJobLane(job.job_key)
+    add('job:' + job.job_id, '运行异常', formalJobName(job.job_key) + '运行失败',
+      root === 'fx-rate' ? collectionImpact(root) : '该任务暂未完成本轮运行。', {
       reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
       lastSuccess: job.last_success_at, technical: [job.job_key],
     })

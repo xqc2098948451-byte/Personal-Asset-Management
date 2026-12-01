@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 168,
-      "summary": "管理员监控已发布红利和黄金公告独立窗口。正式读模型已核对两组母基金数、份额数和首轮计划。",
+      "revision": 169,
+      "summary": "管理员监控与账号管理完成 8 项体验优化：登记 CFETS 汇率每日任务、容忍 15 秒调度时钟偏差、中文错误解释与单项排期、48 小时短期 TLS 阈值、磨砂卡片及窄屏卡片化。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -238,7 +238,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-27",
+        "as_of": "2026-12-01",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
           "backend/tests/api/test_formal_collection_health.py",
@@ -438,8 +438,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-28",
-    "summary": "正式切片已发布，WU042待验收。",
+    "as_of": "2026-12-01",
+    "summary": "正式切片、定时日备及管理员体验优化已发布。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -455,14 +455,14 @@
       "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
       "docs/evidence/EVIDENCE_ARCHIVE.md"
     ],
-    "formal_slice_deployment": "账号、监控、四路参考已发布，美股切新浪。",
-    "formal_slice_verification": "权限、调度、黄金已回读；2026-11-28例行日备/异地取回/隔离恢复(141表,616守卫,sha256:f48c17c0)已核验。"
+    "formal_slice_deployment": "21个公共采集、存储守卫、日备定时器及管理员优化已发布。",
+    "formal_slice_verification": "2026-12-01 定时日备/原生恢复(141表,691守卫)/D盘独立副本、存储守卫及 CFETS 汇率均已核验。"
   },
   "open_work": [
     {
       "id": "managed-account-admin-stage-2",
       "status": "PARTIAL",
-      "summary": "管理和重置前端已接入，待部署验收。",
+      "summary": "账号管理、密码重置与窄屏卡片已上线，持续维护。",
       "refs": [
         "frontend/tests/managed-accounts.spec.ts"
       ]
@@ -470,7 +470,7 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "0021已核验，待日备回执。",
+      "summary": "正式日备定时器、原生恢复及 D 盘副本已核验。",
       "refs": [
         "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
@@ -584,10 +584,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "add5dcd2384cd2d0cd373a239fb265c1d788d8af56f346aa4a9bec878636b6a8",
-      "frontend": "3ec178ebb5869209bfd4dc017bbb56e625736d27369d6ff52c6cbcb14c93e593",
+      "frontend": "6300fd827a280bfdda9ec8af947f168cb8f10fce8262d3ce97e1b3961e9c4290",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "0dd54af97e53a20a10760cee969c9c0913893fa6ddc2e92f49708c2eacb4d0d1"
+      "references": "365074a70e881c2f75ab7cee89fcb99fadf7c442e301682608e279f897e307fd"
     }
   }
 }

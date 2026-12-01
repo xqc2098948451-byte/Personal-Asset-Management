@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { operationalReason, operationalLabel } from './format'
 
+it.each([
+  ['UNSUPPORTED_OR_AMBIGUOUS_NOTICE', '公告正文表述暂未匹配现有解析规则，需核对原文并补充规则。'],
+  ['NOTICE_CORRECTION_SCOPE_UNVERIFIED', '尚未确认更正公告的适用范围，需核对原文。'],
+  ['FX_RESULT_UNVERIFIED', '中间价采集结果尚待核验，继续沿用最近有效汇率。'],
+])('describes collection outcome %s', (code, message) => expect(operationalReason(code)).toBe(message))
+
 describe('operational explanation', () => {
   it('names the EID product-summary source clearly', () => {
     expect(operationalLabel('EID_PRODUCT_SUMMARIES')).toBe('基金官方资料概要')

@@ -26,7 +26,8 @@ const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'f
   'fund-return-refresh': 'fund-returns', 'dividend-return-refresh': 'dividend-returns', 'gold-return-refresh': 'gold-returns',
   'dividend-product-summary-refresh': 'dividend-fees', 'gold-product-summary-refresh': 'gold-fees',
   'dividend-fee-refresh': 'dividend-fees', 'gold-fee-refresh': 'gold-fees',
-  'calendar-refresh': 'calendar', 'yield-curve-refresh': 'yield-curve', 'valuation-risk-refresh': 'valuation' }
+  'calendar-refresh': 'calendar', 'yield-curve-refresh': 'yield-curve', 'valuation-risk-refresh': 'valuation',
+  'fx-rate-refresh': 'fx-rate' }
 const impacts: Record<string, string> = {
   'fund-nav': '部分基金的最新净值、市值与收益暂时无法更新。', 'gold-nav': '黄金基金净值、市值与收益暂时无法更新。',
   'fund-fees': '基金池费率及定投申购费用依据可能不完整。', 'dividend-fees': 'A 股红利基金的综合运作费率暂不完整。',
@@ -37,6 +38,7 @@ const impacts: Record<string, string> = {
   'gold-metadata': '黄金基金的产品资料与收费依据可能不完整。', 'dividend-metadata': '红利基金的产品资料与管理人信息可能不完整。',
   'abc-bond': '债券行情及依赖该行情的估值指标可能无法更新。', 'bond-contract': '部分债券的现金流、收益率和久期缺少条款依据。',
   'yield-curve': '债券加权基准收益率暂时无法更新。', calendar: '受影响日期的开放日与定投计划日期暂时无法确认。',
+  'fx-rate': '美元固定支出折算将沿用最近有效汇率，暂无法更新当日中间价。',
   valuation: '账户汇总与规则评估可能仍使用此前的有效估值。',
 }
 const operationalImpacts: Record<string, string> = {
@@ -66,7 +68,7 @@ export function collectionImpact(root: string) {
   return impacts[scheduleRoot(root)] ?? '该来源的最新参考行情暂时无法更新。'
 }
 export function monitorCadence(root: string) {
-  if (['abc-bond', 'yield-curve', 'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(root)) return {
+  if (['abc-bond', 'yield-curve', 'fx-rate', 'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(root)) return {
     tier: '交易日重点', standard: '按对应市场日历与采集窗口检查；休市不要求产生新行情。', priority: 0 }
   if (['fund-nav', 'gold-nav', 'dividend-nav'].includes(scheduleRoot(root))) return {
     tier: '开放日披露', standard: '按基金开放日及已核实的披露安排检查；检查成功但未披露新净值不等于采集失败。', priority: 1 }
@@ -280,11 +282,6 @@ export function problemGroups(rows: readonly MonitorProblem[]) {
 
 export function problemReason(row: MonitorProblem): string {
   if (row.reason?.startsWith('runtime-backup:') || row.reason?.startsWith('runtime-restore:')) return row.title
-  if (row.reason?.startsWith('TODAY_')) return ({ TODAY_WINDOW_MISSED: '本轮采集窗口已结束，尚无成功检查结果；不会把此前的检查时间记作本轮完成时间。',
-    TODAY_CALENDAR_UNAVAILABLE: '今天所需的市场日历覆盖不完整，无法判断是否应更新。',
-    TODAY_DEFINITION_UNAVAILABLE: '当前作业定义未取得，无法核对启用状态与窗口。',
-    TODAY_SCHEDULE_UNAVAILABLE: '当前排期或截止依据不可用，需核对后台配置。',
-    TODAY_ATTEMPT_FAILED: '本轮任务已记录失败，需核对实际任务结果。' } as Record<string, string>)[row.reason] ?? operationalReason(row.reason)
   if (row.reason?.startsWith('OBSERVATION_')) return ({ OBSERVATION_STALE: '最近巡检记录已过期，不能作为当前正常依据。',
     OBSERVATION_RESULT_INCOMPLETE: '已取得当前巡检记录，但部分检查尚未形成完整结论；已核实的故障仍单独列出。',
     OBSERVATION_BINDING_MISMATCH: '巡检记录与当前运行版本不匹配。', OBSERVATION_EXPIRED: '运行授权期限已过，需核对保护状态。',

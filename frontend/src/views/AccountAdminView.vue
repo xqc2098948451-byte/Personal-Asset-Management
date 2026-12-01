@@ -155,9 +155,11 @@ function quickFilter(status: AccountFilters['status']) {
   searchAccounts()
 }
 
-function resetFilters() {
+async function resetFilters() {
   draftFilters.value = { ...defaultFilters }
-  void loadAccounts(null, defaultFilters)
+  await loadAccounts(null, defaultFilters)
+  await nextTick()
+  accountSearch.value?.focus()
 }
 
 async function showLink(issue: () => Promise<AccountLink>, kind: 'activate' | 'reset-password') {
@@ -298,17 +300,20 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
       <p v-if="listError" role="alert" class="error-message">{{ listError }}</p>
       <p v-if="notice" role="status" class="status-note">{{ notice }}</p>
       <p v-if="busy && !accountCounts" role="status">正在读取账号…</p>
-      <p v-else-if="accountCounts && !accounts.length" class="status-note">{{ hasFilters ? '没有匹配的账号。' : '暂无投资账号。' }}</p>
+      <div v-else-if="accountCounts && !accounts.length" class="account-empty">
+        <p class="status-note" role="status">{{ hasFilters ? '没有匹配的账号。' : '暂无投资账号。' }}</p>
+        <button v-if="hasFilters" type="button" :disabled="busy" @click="resetFilters">重置筛选</button>
+      </div>
       <div v-if="accounts.length" class="account-table">
-      <table>
-        <thead><tr><th scope="col">账号</th><th scope="col">状态</th><th scope="col">生命周期</th><th scope="col">操作</th></tr></thead>
-        <tbody>
-          <tr v-for="account in accounts" :key="account.id">
-            <th scope="row">
-              {{ account.username }}
+      <table role="table">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">账号</th><th scope="col" role="columnheader">状态</th><th scope="col" role="columnheader">生命周期</th><th scope="col" role="columnheader">操作</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr v-for="account in accounts" :key="account.id" role="row">
+            <th scope="row" role="rowheader">
+              <span :class="{ 'phone-username': /^\d{11}$/.test(account.username) }">{{ account.username }}</span>
               <span v-if="account.note" class="account-note">{{ account.note }}</span>
             </th>
-            <td>
+            <td role="cell">
               <div class="row-status">
                 <span class="status-badge" :data-state="account.status">{{ labels[account.status] }}</span>
                 <span class="status-badge row-hint">{{ account.has_asset_data ? '有资产记录' : '空账号' }}</span>
@@ -318,7 +323,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
                   class="status-badge row-hint">重置链接有效</span>
               </div>
             </td>
-            <td>
+            <td role="cell">
               <dl class="lifecycle" aria-label="生命周期（北京时间）">
                 <div><dt>创建时间</dt><dd>
                   <time v-if="account.created_at" :datetime="account.created_at" :title="when(account.created_at)">{{ lifecycleTime(account.created_at) }}</time>
@@ -336,7 +341,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
                 </div>
               </dl>
             </td>
-            <td>
+            <td class="account-action" role="cell">
               <button type="button" :aria-label="`管理 ${account.username}`"
                 aria-haspopup="dialog" :disabled="busy" @click="showDialog(account)">管理</button>
             </td>
@@ -450,7 +455,7 @@ h2 { font-size: 18px; overflow-wrap: anywhere; }
 .account-summary .stat-value { font: 650 25px/1.2 var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .account-list, .open-account, .dialog-form { display: grid; gap: 12px; }
 .list-tools, .list-filters, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.list-tools { justify-content: space-between; column-gap: 16px; }
+.list-tools { justify-content: space-between; column-gap: 16px; padding: 12px; }
 .list-filters { flex: 1 1 390px; min-width: 0; }
 .list-actions { justify-content: flex-end; margin-left: auto; }
 .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
@@ -464,12 +469,23 @@ input, select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; 
 .list-tools .action-primary:hover:not(:disabled) { background: var(--pam-ink); border-color: var(--pam-ink); }
 .danger-action, .danger-action:hover:not(:disabled) { color: var(--pam-danger); border-color: var(--pam-danger-border); }
 .danger-action:hover:not(:disabled) { background: var(--pam-danger-soft); }
-.account-table { overflow-x: auto; border-radius: var(--pam-radius); background: var(--pam-surface);
-  background: color-mix(in srgb, var(--pam-surface) 84%, transparent); backdrop-filter: blur(6px); }
+.list-tools, .account-empty, .account-table {
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius);
+  background: var(--pam-surface);
+  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
+  backdrop-filter: blur(6px);
+}
+.account-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px; }
+.account-empty button { background: transparent; color: var(--pam-link); padding: 5px 9px; font-size: 12px; }
+.account-table { min-width: 0; overflow-x: auto; }
 table { margin: 0; width: 100%; }
+thead th { border-top: 0; }
+tbody tr:last-child > * { border-bottom: 0; }
 thead th, .status-badge, td button { white-space: nowrap; }
 th:last-child, td:last-child { text-align: right; }
 tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.phone-username { white-space: nowrap; }
 .account-note { display: block; margin-top: 3px; color: var(--pam-muted); font-size: 12px; font-weight: 400; }
 .row-status { display: grid; justify-items: start; gap: 4px; }
 .row-hint { background: var(--pam-paper); color: var(--pam-muted); font-size: 11px; }
@@ -478,6 +494,7 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .lifecycle > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
 .lifecycle dt { color: var(--pam-muted); min-width: 5em; }
 .lifecycle dd { margin: 0; font-variant-numeric: tabular-nums; }
+.lifecycle time { white-space: nowrap; }
 .status-note, dialog p:not(.error-message) { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
 .status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); border-color: var(--pam-success-border); }
 .status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
@@ -499,7 +516,24 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
 .danger-zone h3 { color: var(--pam-danger); font-size: 14px; margin: 0; }
 .danger-zone label { width: 100%; }
 @media (max-width: 650px) {
-  th, td { padding-inline: 5px; }
-  td button { padding-inline: 8px; }
+  .account-table { overflow: visible; border: 0; background: none; backdrop-filter: none; }
+  table { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody { display: grid; gap: 10px; }
+  tbody tr {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--pam-border-soft);
+    border-radius: var(--pam-radius);
+    background: var(--pam-surface);
+    background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  tbody :is(th, td) { min-width: 0; padding: 0; border: 0; }
+  .row-status { display: flex; flex-wrap: wrap; align-items: center; }
+  .lifecycle { padding-top: 8px; border-top: 1px solid var(--pam-border-soft); }
+  .account-action { justify-self: end; }
+  .account-action button { min-height: 36px; }
 }
 </style>
