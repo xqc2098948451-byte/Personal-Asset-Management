@@ -269,14 +269,17 @@ onBeforeUnmount(()=>{
  <p v-if="dateError" :id="`${fieldId}-date-error`" class="field-error">{{ dateError }}</p></div>
  <CashCutoffNotice />
  <p v-if="todayDca?.count" class="read-notice calibration-dca" role="status">今日已触发 {{ todayDca.count }} 笔定投扣款，合计 {{ showMinor(todayDca.total_minor) }} 元。请以校对时刻银行实际余额为准，系统不会重复扣减校对前已发生的定投。</p>
- <div v-if="form.accounts.length" class="account-check"><table aria-label="逐账户余额校对"><thead><tr><th scope="col">现有账户</th><th scope="col">账面余额（元）</th><th scope="col">实际余额（元）</th><th scope="col">本次差额（元）</th></tr></thead><tbody>
-   <tr v-for="(row,index) in form.accounts" :key="row.position_id"><th scope="row">{{ row.label }}</th><td>{{ recordedBalance(row.revision_id) }}</td>
-     <td><input v-model="row.amount" :aria-label="row.label + '实际余额（元）'" data-account-amount inputmode="decimal" :aria-invalid="!!amountErrors[index]" :aria-describedby="amountErrors[index]?`${fieldId}-amount-${index}-error`:undefined" required>
+ <div v-if="form.accounts.length" class="account-check"><table role="table" aria-label="逐账户余额校对"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">现有账户</th><th scope="col" role="columnheader">账面余额（元）</th><th scope="col" role="columnheader">实际余额（元）</th><th scope="col" role="columnheader">本次差额（元）</th></tr></thead><tbody role="rowgroup">
+   <tr v-for="(row,index) in form.accounts" :key="row.position_id" role="row">
+     <th scope="row" role="rowheader">{{ row.label }}</th>
+     <td role="cell"><span class="account-mobile-label" aria-hidden="true">账面余额（元）</span>{{ recordedBalance(row.revision_id) }}</td>
+     <td class="account-actual" role="cell"><label class="account-mobile-label" aria-hidden="true" :for="`${fieldId}-amount-${index}`">实际余额（元）</label>
+     <input :id="`${fieldId}-amount-${index}`" v-model="row.amount" :aria-label="row.label + '实际余额（元）'" data-account-amount inputmode="decimal" :aria-invalid="!!amountErrors[index]" :aria-describedby="amountErrors[index]?`${fieldId}-amount-${index}-error`:undefined" required>
      <p v-if="amountErrors[index]" :id="`${fieldId}-amount-${index}-error`" class="field-error">{{ amountErrors[index] }}</p></td>
-     <td class="account-difference" data-calibration-difference>{{ differenceLabels[index] }}</td>
+     <td class="account-difference" role="cell"><span class="account-mobile-label" aria-hidden="true">本次差额（元）</span><span data-calibration-difference>{{ differenceLabels[index] }}</span></td>
    </tr>
- </tbody><tfoot><tr><th scope="row" colspan="2">账户余额合计</th><td>{{ accountTotal === null ? '—' : showMinor(accountTotal) }}</td>
-   <td><span class="net-change-label">全部账户净变化合计</span> <strong data-net-change>{{ netChange === null ? '—' : signedAmount(netChange) }}</strong></td>
+ </tbody><tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader" colspan="2">账户余额合计</th><td role="cell">{{ accountTotal === null ? '—' : showMinor(accountTotal) }}</td>
+   <td class="account-net-change" role="cell"><span class="net-change-label">全部账户净变化合计</span> <strong data-net-change>{{ netChange === null ? '—' : signedAmount(netChange) }}</strong></td>
  </tr></tfoot></table></div><p v-if="totalError" role="alert" class="field-error">{{ totalError }}</p>
  <div class="salary-field">
    <strong :id="`${fieldId}-salary-label`">{{ month }} 工资实际到账状态（必选）</strong>
@@ -324,12 +327,13 @@ onBeforeUnmount(()=>{
    <button v-if="stored.needsRebase" data-rebase-calibration type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留金额草稿</button>
  </div><p role="status">{{ message }}</p></form>
  <details v-if="page.value.value?.data.last_account_check"><summary>{{ page.value.value.data.last_account_check.date }} 已确认的逐账户差额</summary>
-  <table><thead><tr><th>账户</th><th>校对前（元）</th><th>实际（元）</th><th>差额（元）</th></tr></thead><tbody>
+  <table class="account-check-history"><thead><tr><th>账户</th><th>校对前（元）</th><th>实际（元）</th><th>差额（元）</th></tr></thead><tbody>
    <tr v-for="row in page.value.value.data.last_account_check.rows" :key="row.position_id"><td>{{ row.name }}</td><td>{{ showMinor(row.before_minor) }}</td><td>{{ showMinor(row.actual_minor) }}</td><td>{{ signedAmount(BigInt(row.difference_minor)) }}</td></tr>
   </tbody></table></details>
 </section></div></template>
 <style scoped>
 .calibration-backdrop{position:fixed;inset:0;z-index:100;background:var(--asset-form-overlay);display:flex;justify-content:flex-end}
+.calibration-dialog{width:min(620px,calc(100vw - 48px))}
 .calibration-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .calibration-header h2{margin:0;font-size:18px}
 .calibration-dialog fieldset{grid-template-columns:minmax(0,1fr)}
@@ -338,15 +342,16 @@ onBeforeUnmount(()=>{
 .field-error{color:var(--pam-danger,#b42318);margin:6px 0 0;font-size:13px}
 .calibration-caption,.net-change-label{color:var(--pam-muted);font-size:12px;margin:4px 0 0}
 .calibration-dca,.calibration-preview{padding:8px 10px;background:var(--pam-inset);border:1px solid var(--pam-border);margin:0;font-variant-numeric:tabular-nums}
-.account-check{overflow-x:auto}
 .account-check table{width:100%;min-width:0;border-collapse:collapse;margin:0;table-layout:fixed}
 .account-check thead th{background:transparent}
 .account-check :is(th,td){text-align:right;padding:8px 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;vertical-align:middle}
 .account-check tr>:first-child{text-align:left}
 .account-check input{width:100%;box-sizing:border-box;text-align:right;padding-inline:5px}
 .account-check tfoot{border-top:1px solid var(--pam-border)}
-.net-change-label{display:block}
+.net-change-label{display:block;white-space:nowrap}
 .account-difference{color:var(--pam-muted)}
+.account-mobile-label{display:none}
+.account-check-history{min-width:0;table-layout:fixed;overflow-wrap:anywhere}
 .segmented-options{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
 .segmented-options label{position:relative;display:inline-grid;gap:0}
 .segmented-options input{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
@@ -362,8 +367,22 @@ onBeforeUnmount(()=>{
 .calibration-expense-title small{color:var(--pam-muted);font-variant-numeric:tabular-nums}
 .calibration-paid-amount{max-width:220px;margin-top:5px}
 .calibration-dialog .calibration-reference{display:flex;align-items:center;gap:6px;margin-top:4px}
-@media(max-width:480px){
- .account-check :is(th,td){padding:6px 3px;font-size:12px}
- .calibration-dialog .account-check input{padding-inline:3px;font-size:13px}
+@media(max-width:650px){
+ .calibration-dialog{width:calc(100vw - 44px)}
+ .calibration-field label{max-width:none}
+ .account-check :is(table,tbody,tfoot){display:block}
+ .account-check thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .account-check tbody tr{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px 10px;
+  margin-bottom:8px;padding:10px;border:1px solid var(--pam-border);border-radius:var(--pam-control-radius);
+ }
+ .account-check :is(th,td){padding:0;border:0}
+ .account-check .account-actual{grid-column:1 / -1;text-align:left}
+ .account-mobile-label{display:block;color:var(--pam-muted);font-size:12px}
+ .account-actual .account-mobile-label{margin-bottom:4px}
+ .account-check .account-difference,.account-check .account-net-change{grid-column:1 / -1;display:flex;justify-content:space-between;gap:8px}
+ .account-check tfoot tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-top:8px}
+ .account-net-change .net-change-label{margin:0}
+ .account-check-history :is(th,td){padding:6px 3px;white-space:normal}
 }
 </style>

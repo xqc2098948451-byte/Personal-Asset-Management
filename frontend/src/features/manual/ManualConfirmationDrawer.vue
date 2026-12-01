@@ -54,6 +54,11 @@ const removePlan = computed(() => {
 const cashEntry = computed(() => props.module === 'cash' && props.initialAction?.kind === 'holding-add')
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
   || cashEntry.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
+const drawerSize = computed(() => {
+  if (cashEntry.value) return 'var(--asset-form-modal-width)'
+  if (compactEntry.value || props.alternateTitle) return 'var(--asset-form-width)'
+  return 'min(860px, calc(100vw - 48px))'
+})
 const bondEditDates = computed(() => props.module === 'bond' && props.initialAction?.kind === 'holding-edit')
 const cashConfirmationDates = computed(() => props.module === 'cash' && !cashEntry.value && !props.archiveHoldingId)
 const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value || cashConfirmationDates.value)
@@ -374,7 +379,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
 <template>
   <div @mousedown="startBackdrop" @click="saveOnBackdrop">
   <ElDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
-    :size="compactEntry || alternateTitle ? 'var(--asset-form-width)' : 'min(860px, calc(100vw - 20px))'" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle }" :close-on-click-modal="false" :close-on-press-escape="!busy"
+    :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashEntry }" :close-on-click-modal="false" :close-on-press-escape="!busy"
     :before-close="done => { if (!busy) done() }"
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
     <slot name="actions" :disabled="busy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />

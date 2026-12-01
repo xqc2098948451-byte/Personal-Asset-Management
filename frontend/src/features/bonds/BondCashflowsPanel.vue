@@ -119,8 +119,8 @@ function rollover(row: Row) {
             <span v-if="group.isMaturity" class="visually-hidden">本金到期</span>
           </button>
         </div>
-        <div class="table-scroll" tabindex="0" aria-label="所选日期回款明细">
-          <table>
+        <div class="table-scroll flow-payments" tabindex="0" aria-label="所选日期回款明细">
+          <table class="flow-payment-table">
             <thead><tr><th scope="col">债券</th><th scope="col">回款类型</th><th scope="col" class="numeric">预计金额（元）</th><th scope="col">操作</th></tr></thead>
             <tbody>
               <tr v-for="(row, index) in selectedGroup.payments" :key="index">
@@ -137,3 +137,9 @@ function rollover(row: Row) {
     <p v-else-if="flows && !flowBusy && !flowError" class="read-empty">当前批次没有未来现金流计划。</p>
   </section>
 </template>
+
+<style scoped>
+.flow-payments { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.flow-timeline .flow-payments .flow-payment-table { min-width: 560px; width: 100%; table-layout: auto; }
+.flow-payment-table :is(.bond-identity, .bond-trial-action) { white-space: nowrap; }
+</style>

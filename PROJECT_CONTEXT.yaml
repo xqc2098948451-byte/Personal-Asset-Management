@@ -88,8 +88,8 @@
     },
     {
       "id": "holdings",
-      "revision": 46,
-      "summary": "固定支出支持月度/年度长期清单、CNY/USD 币种及结清三态；校对支持实付超参考价并可选更新 CNY 参考年金额。定投绑定与确认逻辑保持不变。",
+      "revision": 47,
+      "summary": "录入抽屉按体量分级：现金添加账户居中自适应，持仓/定投桌面加宽至 560px 且窄屏留 48px 背景退出区、日期输入全宽，保持点击空白退出。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -164,8 +164,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 36,
-      "summary": "现金页拆分每月与年度固定支出并展示 CFETS 美元折算与状态；余额校对支持单步确认、实时差额与净变化合计、当日定投提示、三态勾选与保费参考价更新。",
+      "revision": 37,
+      "summary": "现金添加支出改为居中自适应弹窗；余额校对桌面加宽至 620px、窄屏逐账户堆叠且留 44px 退出区；定投绑定在窄屏直接可操作，消除双滚动条。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 169,
-      "summary": "管理员监控与账号管理完成 8 项体验优化：登记 CFETS 汇率每日任务、容忍 15 秒调度时钟偏差、中文错误解释与单项排期、48 小时短期 TLS 阈值、磨砂卡片及窄屏卡片化。",
+      "revision": 170,
+      "summary": "普通账户完成表单分级尺寸与窄屏优化：总览合并多源过期提示、策略页磨砂卡片提对比度，修复债券现金流/黄金基金池/股票行情窄屏断字与溢出。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -584,10 +584,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "add5dcd2384cd2d0cd373a239fb265c1d788d8af56f346aa4a9bec878636b6a8",
-      "frontend": "6300fd827a280bfdda9ec8af947f168cb8f10fce8262d3ce97e1b3961e9c4290",
+      "frontend": "868789efaeb1e45cc866d3d42798874a8cd97fcd6448a7b2aa9803293edb18f4",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "365074a70e881c2f75ab7cee89fcb99fadf7c442e301682608e279f897e307fd"
+      "references": "301d53c3ddaa7eb80c0a04a7d9f906725800bd9d522a444a06cd6ab84d8b26d7"
     }
   }
 }

@@ -111,7 +111,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
           <FieldControl v-for="name in otherGoalFields" :key="name" :name="'goal.'+name" :spec="goalFields[name]!" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" />
         </div></section>
       </section>
-      <div v-show="tab==='income'"><FinancialState v-if="incomeVisited" :transport="props.client??api" section="assumptions" @assumption-status="incomeStatus=$event" /></div>
+      <div v-show="tab==='income'" class="strategy-content"><FinancialState v-if="incomeVisited" :transport="props.client??api" section="assumptions" @assumption-status="incomeStatus=$event" /></div>
       <ul v-if="Object.keys(errors).length" class="validation-summary" data-validation-summary><li v-for="(message,path) in errors" :key="path"><button :data-error-field="path" @click="focusField(path)">{{ (path.startsWith('goal.')?goalFields[path.slice(5)]:specs[path])?.label }}：{{ message }}</button></li></ul>
     </div>
   </section>

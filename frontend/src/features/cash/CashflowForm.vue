@@ -152,16 +152,17 @@ function reverse(id: string) {
       <button type="button" class="binding-save" data-save-bindings :disabled="disabled || !changedPlans.length"
         @click="saveBindings">批量保存（已改 {{ changedPlans.length }} 项）</button>
     </div>
-    <div v-if="data?.plans.length" class="table-scroll" tabindex="0" aria-label="定投扣款账户绑定表">
-      <table aria-labelledby="dca-bindings-title">
-        <thead><tr><th scope="col">基金</th><th scope="col">频率</th><th scope="col" class="numeric">每期金额（元）</th>
-          <th scope="col">扣款现金账户</th></tr></thead>
-        <tbody>
-          <tr v-for="plan in data.plans" :key="plan.plan_id">
-            <th scope="row">{{ fundTitle(plan.fund_code) }}</th>
-            <td>{{ frequencies[plan.frequency_kind] }}</td>
-            <td class="numeric">{{ showMinor(plan.amount_minor) }}</td>
-            <td>
+    <div v-if="data?.plans.length" class="table-scroll deduction-bindings" tabindex="0" aria-label="定投扣款账户绑定表">
+      <table role="table" aria-labelledby="dca-bindings-title">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">基金</th><th scope="col" role="columnheader">频率</th><th scope="col" role="columnheader" class="numeric">每期金额（元）</th>
+          <th scope="col" role="columnheader">扣款现金账户</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr v-for="plan in data.plans" :key="plan.plan_id" role="row">
+            <th scope="row" role="rowheader">{{ fundTitle(plan.fund_code) }}</th>
+            <td role="cell">{{ frequencies[plan.frequency_kind] }}</td>
+            <td role="cell" class="numeric">{{ showMinor(plan.amount_minor) }}<span class="binding-mobile-label" aria-hidden="true"> 元 / 期</span></td>
+            <td role="cell" class="binding-account">
+              <span class="binding-mobile-label" aria-hidden="true">扣款现金账户</span>
               <select :aria-label="fundTitle(plan.fund_code) + '扣款现金账户'"
                 :value="edits.get(plan.plan_id) ?? plan.cash_position_id ?? ''" :disabled="disabled"
                 @change="edits.set(plan.plan_id, ($event.target as HTMLSelectElement).value)">
@@ -181,7 +182,7 @@ function reverse(id: string) {
     <h3 id="dca-records-title">近期定投扣款流水（近 30 天）</h3>
     <p v-if="data && !data.records.length" class="read-empty">近 30 天暂无定投扣款记录。</p>
     <p v-if="data?.records.length" id="dca-records-scope">待确认扣款超过 30 天仍会列出。</p>
-    <div v-if="data?.records.length" class="table-scroll" tabindex="0" aria-label="定投扣款流水表">
+    <div v-if="data?.records.length" class="table-scroll deduction-records" tabindex="0" aria-label="定投扣款流水表">
       <table aria-labelledby="dca-records-title" aria-describedby="dca-records-scope">
         <thead><tr><th scope="col">扣款日期</th><th scope="col">基金</th><th scope="col">扣款账户</th>
           <th scope="col" class="numeric">金额（元）</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
@@ -233,4 +234,30 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
 .deduction-badge[data-status="CONFIRMED"] { color: var(--pam-success); background: var(--pam-success-soft); border-color: currentColor; }
 .deduction-error { color: var(--pam-danger); }
 .deduction-success { color: var(--pam-success); }
+.deduction-manager .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.deduction-records table { min-width: 640px; }
+.binding-mobile-label { display: none; }
+@media (max-width: 650px) {
+  .deduction-bindings :is(table, tbody) { display: block; margin: 0; }
+  .deduction-bindings table { min-width: 0; }
+  .deduction-bindings thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .deduction-bindings tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 10px;
+    margin-bottom: 8px;
+    padding: 10px;
+    border: 1px solid var(--pam-border);
+    border-radius: var(--pam-control-radius);
+    background: var(--pam-surface);
+  }
+  .deduction-bindings tbody :is(th, td) { border: 0; padding: 0; }
+  .deduction-bindings tbody :is(th, .binding-account) { grid-column: 1 / -1; text-align: left; }
+  .deduction-bindings .binding-account { max-width: none; }
+  .deduction-bindings .numeric { text-align: right; white-space: normal; }
+  .binding-account .binding-mobile-label { display: block; margin-block: 2px 4px; color: var(--pam-muted); }
+  .numeric .binding-mobile-label { display: inline; }
+  .binding-account select { width: 100%; min-width: 0; max-width: none; min-height: 38px; }
+  .binding-actions .binding-save { margin-inline-start: 0; }
+}
 </style>

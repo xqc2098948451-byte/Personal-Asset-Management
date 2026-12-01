@@ -4,16 +4,24 @@
 .strategy-status { padding-bottom:11px;font-size:12px;color:var(--pam-muted); }
 .strategy-status small { font-size:12px; }
 .strategy-tabs { margin:2px 0 18px; }
-.strategy-content,.allocation-group,.allocation-options { min-width:0;padding:17px 0 20px;border-top:1px solid var(--pam-border); }
+.strategy-content {
+  min-width:0;
+  padding:clamp(14px,3vw,24px);
+  border:1px solid var(--pam-border);
+  border-radius:var(--pam-radius);
+  background:color-mix(in srgb,var(--pam-surface) 86%,transparent);
+  backdrop-filter:blur(6px);
+}
+.allocation-group,.allocation-options { min-width:0;padding:17px 0 20px;border-top:1px solid var(--pam-border); }
 .strategy-content> .section-head:first-child { margin-bottom:6px; }
 .section-head h2 { margin:0;font-size:16px; }.section-head h3 { margin:0;font-size:14px; }
 .section-head label { font-size:13px;gap:4px; }.section-head label input { margin:0 3px; }
 .section-head button[data-reset-group] { border:0;color:var(--pam-link);background:transparent;padding:0 6px;font-size:12px; }
 .allocation-group + .allocation-group { margin-top:18px; }
-.table-scroll { overflow:auto; }
-.allocation-group table { min-width:515px;width:100%;margin:0; }
+.allocation-group .table-scroll { max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain; }
+.allocation-group table { min-width:540px;width:100%;margin:0; }
 .allocation-group th,.allocation-group td { text-align:left;padding:10px 9px; }
-.allocation-group thead th { font-size:12px; }
+.allocation-group thead th { font-size:12px;white-space:nowrap; }
 .allocation-group tr>:first-child { padding-left:0; }
 .allocation-group tr>:last-child { padding-right:0; }
 .allocation-group td { width:18%; }
@@ -41,9 +49,11 @@
 }
 :deep(.field-help) { display:block;color:var(--pam-muted);font-size:11px;margin-top:4px; }
 .strategy-page :deep(.income-fields input) { border-radius: var(--pam-control-radius); }
+.strategy-content :deep(.income-assumptions) { border:0;padding:0;margin:0; }
 .strategy-page :deep(.income-summary) { border: 0; border-top: 1px solid var(--pam-border); border-radius: var(--pam-radius); padding: 12px 0; }
 @media(max-width:800px) {.goal-scenario{grid-template-columns:1fr}}
 @media(max-width:650px) {
   .allocation-options { grid-template-columns:1fr; }
   .allocation-options .common-card + .common-card { border-left:0;border-top:1px solid var(--pam-border);padding:12px 0 0; }
+  .strategy-content :deep(.income-fields) { grid-template-columns:minmax(0,1fr); }
 }

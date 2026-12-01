@@ -74,3 +74,6 @@ useAutoRefresh(refresh, () => page.busy.value)
     <FundChecks module="gold" section="dca" :view="checkView" @retry="refreshChecks" />
   </div>
 </div></template>
+<style scoped>
+:deep(.market-reference-price > small:not(.reference-date)) { margin-inline-start: .25em; }
+</style>

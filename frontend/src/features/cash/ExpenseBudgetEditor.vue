@@ -243,7 +243,7 @@ async function save(){
 }
 </script>
 <template><button type="button" @click="start({kind:'add'})">{{ pending ? '继续核对固定支出保存结果' : '＋ 添加支出' }}</button>
-<dialog v-if="open" ref="dialog" class="asset-form-sheet budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
+<dialog v-if="open" ref="dialog" class="asset-form-modal budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
 <p v-if="message" role="status">{{ message }}</p>
 <form class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
   <p v-if="item&&removalTarget">从固定支出中删除「{{ removalTarget.name }}」？<template v-if="currentItems.length===1">确认后固定支出列表为空。</template></p>
