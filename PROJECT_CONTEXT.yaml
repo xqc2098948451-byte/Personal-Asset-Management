@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 158,
-      "summary": "v1.6.0 支持红利黄金公告独立错峰、当日去重和原件续查。正式发布脚本可启用两组并核验作业，发布结果见版本说明。",
+      "revision": 159,
+      "summary": "v1.6.0 正式启用红利黄金公告独立错峰、当日去重和原件续查。已核对21个公共采集作业，两组首轮采集待回执。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 167,
-      "summary": "管理员监控支持红利与黄金公告独立窗口、母基金与份额进度、失败原因和当日零请求跳过回执。正式界面待随新排期发布。",
+      "revision": 168,
+      "summary": "管理员监控已发布红利和黄金公告独立窗口。正式读模型已核对两组母基金数、份额数和首轮计划。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -352,7 +352,7 @@
     }
   ],
   "collection_refs": {
-    "summary": "正式工作日标普纳指四槽加22:20复核。待启用红利6轮、黄金2轮及各1轮条件补查，复用当日完成回执。",
+    "summary": "正式工作日红利6轮、黄金2轮及各1轮条件补查。标普纳指独立四槽，22:20仅复核美股基金。",
     "refs": [
       "docs/CURRENT_VERSION.md",
       "backend/pam/market/calendar_scope.py",
@@ -587,7 +587,7 @@
       "frontend": "3ec178ebb5869209bfd4dc017bbb56e625736d27369d6ff52c6cbcb14c93e593",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "907b9f5e3e42cd942665ff9a9a649ee8b98b390678f6dfa0bc8da0ce470c611d"
+      "references": "0dd54af97e53a20a10760cee969c9c0913893fa6ddc2e92f49708c2eacb4d0d1"
     }
   }
 }
