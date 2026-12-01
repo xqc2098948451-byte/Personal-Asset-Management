@@ -14,7 +14,7 @@ SERVER = Path(__file__).resolve().parents[1] / 'server'
 FORMAL = SERVER / 'formal'
 RELEASE = '/home/pamtest/pam-formal-current'
 RUNTIME = PurePosixPath('/home/pamtest/pam-formal-runtime')
-ROLES = ('web', 'scheduler', 'intraday-reference', 'observer', 'db', 'https', 'storage-guard')
+ROLES = ('web', 'scheduler', 'intraday-reference', 'observer', 'db', 'https', 'storage-guard', 'daily-backup')
 
 
 def read_unit(path):
@@ -79,9 +79,14 @@ class FormalUnitsTest(unittest.TestCase):
                 self.assertEqual(formal_unit(role)['Service']['Type'], 'oneshot')
 
     def test_daily_backup_timer_starts_at_0605_beijing(self):
-        timer = read_unit(SERVER / 'pam-trial-backup-check.timer.in')['Timer']
-        self.assertEqual(timer['OnCalendar'], '*-*-* 06:05:00 Asia/Shanghai')
-        self.assertEqual(timer['Unit'], 'pam-trial-backup-check.service')
+        trial = read_unit(SERVER / 'pam-trial-backup-check.timer.in')['Timer']
+        formal = formal_unit('daily-backup', 'timer')
+        self.assertEqual(formal['Timer']['OnCalendar'], '*-*-* 06:05:00 Asia/Shanghai')
+        self.assertEqual(formal['Timer']['OnCalendar'], trial['OnCalendar'])
+        self.assertEqual(trial['Unit'], 'pam-trial-backup-check.service')
+        self.assertEqual(formal['Timer']['Unit'], 'pam-formal-daily-backup.service')
+        self.assertTrue(formal['Timer'].getboolean('Persistent'))
+        self.assertEqual(formal_unit('daily-backup')['Service']['Type'], 'oneshot')
 
     def test_formal_storage_guard_has_an_independent_recurring_timer(self):
         timer = formal_unit('storage-guard', 'timer')

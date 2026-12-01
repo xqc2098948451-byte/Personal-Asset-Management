@@ -21,6 +21,10 @@ Caddy 继续使用受审的证书、监听和静态文件配置。切换前核�
 
 `pam-formal-storage-guard.timer` 每分钟检查正式数据盘与采集目录所在盘的余量。任一低于 10 GiB 时，在私有运维目录建立 `STOP_REQUESTED`，拦截正式市场采集和盘中参考采集。磁盘恢复后标记仍保留，按受控恢复流程处理。正式巡检记录计时器和最近执行结果，并读取上述三个停采标记。正式发布脚本安装并验证保护单元。
 
+正式日备 `pam-formal-daily-backup.timer` 每天 06:05（北京时间）执行。首次启用前，用候选发布根和正式 Web 环境执行 `python -B -m ops.server.formal.backup_daily provision` 授予专用账号列级只读权限并核定正式结构。执行 `python -B -m ops.server.formal.backup_daily run` 可补跑当前槽。发布使用 `release_formal.ps1 -Version <版本> -EnableDailyBackup` 接通定时器。正式表结构变更后，按授权使用同入口 `refresh-schema` 重新核定结构和只读权限。
+
+日备使用单次只读 PostgreSQL 快照，清除密码、会话、激活与重置凭证及正式能力密钥。在独立的服务器原生 PostgreSQL 校验恢复表内容和数据库守卫。密文、历史回执和工作目录保存在正式 staging 私有目录，监控回执写入正式运维目录。服务器保留 10 GiB 磁盘最低余量。Windows 执行 `ops/local/pull_formal_backup.py` 取回同轮密文至已批准的 D 盘路径，核对大小、SHA-256 后登记独立副本回执。
+
 在运维目录准备原来源策略、私有的 `collection-data/raw-bodies` 与 `collection-data/tmp` 目录。用服务器原生证据库导出的公共日历基线核对 SHA-256，停止正式调度后，用候选代码执行 `manage.py configure_formal_collection activate --database <正式库> --calendar-seed <私有归档> --calendar-sha256 <摘要>`。同一声明重试使用同一份归档。检查正式库、Web 和两个计时器后启动正式调度，待旧租约过期并核对新代次。按原自然窗口检查正式 JobRun、源原件及数据表。
 
 需要回退时，先让正式采集退出其当前窗口，停止调度，再执行同一命令的 `withdraw --database <正式库>`。撤回收单并禁用公共作业，保留已发布证据。恢复旧应用路径后重新启动账号调度。原生来源如处在未完成状态，保留该状态并在再次启动公共采集前核对。

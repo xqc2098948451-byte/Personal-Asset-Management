@@ -8,6 +8,7 @@
   Keep the current and previous releases after successful verification.
   EnableAnnouncementSplit binds the independent announcement schedules during
   the same switch and restores the old admission if verification fails.
+  EnableDailyBackup activates the prepared formal backup timer after release verification.
 #>
 [CmdletBinding()]
 param(
@@ -19,6 +20,7 @@ param(
     [string[]]$MigrateApps = @(),
 
     [switch]$EnableAnnouncementSplit,
+    [switch]$EnableDailyBackup,
     [switch]$SkipCiCheck,
     [switch]$SkipIdleCheck,
     [switch]$AllowDirty
@@ -122,6 +124,7 @@ BOOT_FILE="/home/pamtest/pam-formal-staging/config/bootstrap.private"
 MIGRATE_APPS="__MIGRATE_APPS__"
 SKIP_IDLE="__SKIP_IDLE__"
 ENABLE_ANNOUNCEMENT_SPLIT="__ANNOUNCEMENT_SPLIT__"
+ENABLE_DAILY_BACKUP="__DAILY_BACKUP__"
 WEB_SCHEDULER=(pam-formal-web.service pam-formal-scheduler.service)
 
 # Serialize link changes, verification and pruning across release attempts.
@@ -163,6 +166,10 @@ check_idle() {
   if [[ "${SKIP_IDLE}" == 1 ]]; then
     echo "Formal idle check bypassed by -SkipIdleCheck." >&2
   else
+    if [[ "$(systemctl --user show pam-formal-daily-backup.service --property=ActiveState --value)" =~ ^(active|activating|deactivating)$ ]]; then
+      echo 'Formal backup is running. Retry after native recovery verification.' >&2
+      return 1
+    fi
     (cd "${REL}/backend" && "${PY}" -B manage.py check_formal_release_idle)
   fi
 }
@@ -250,6 +257,9 @@ GUARD_NEEDS_ROLLBACK=0
 GUARD_TIMER=pam-formal-storage-guard.timer
 GUARD_SERVICE=pam-formal-storage-guard.service
 USER_UNITS="${XDG_CONFIG_HOME:-${HOME}/.config}/systemd/user"
+BACKUP_TIMER=pam-formal-daily-backup.timer
+BACKUP_SERVICE=pam-formal-daily-backup.service
+BACKUP_NEEDS_ROLLBACK=0
 
 install_storage_guard() {
   GUARD_WAS_ACTIVE="$(systemctl --user is-active "${GUARD_TIMER}" || true)"
@@ -287,6 +297,11 @@ rollback_on_failure() {
   local status=$?
   if (( status == 0 || VERIFIED == 1 )); then return; fi
   if [[ "$(readlink -f -- "${CURRENT}" || true)" != "${REL}" ]]; then return; fi
+  if (( BACKUP_NEEDS_ROLLBACK == 1 )); then
+    systemctl --user disable --now "${BACKUP_TIMER}" 2>/dev/null || true
+    rm -f -- "${USER_UNITS}/${BACKUP_TIMER}" "${USER_UNITS}/${BACKUP_SERVICE}"
+    systemctl --user daemon-reload || true
+  fi
   if (( GUARD_NEEDS_ROLLBACK == 1 )) && ! restore_storage_guard; then
     echo 'Could not restore the previous storage guard units.' >&2
   fi
@@ -420,6 +435,21 @@ if row.get("storage_guard") != "active" or type(row.get("stop_requested")) is no
 print(f"Storage protection active, collection stop requested: {row['stop_requested']}")
 PY
 fi
+if [[ "${ENABLE_DAILY_BACKUP}" == 1 ]]; then
+  if [[ "$(systemctl --user is-enabled "${BACKUP_TIMER}" 2>/dev/null || true)" != enabled ]]; then
+    for unit in "${BACKUP_TIMER}" "${BACKUP_SERVICE}"; do
+      [[ ! -e "${USER_UNITS}/${unit}" && ! -L "${USER_UNITS}/${unit}" ]]
+    done
+    (cd "${REL}" && "${PY}" -B -m ops.server.formal_native_backup preflight)
+    BACKUP_NEEDS_ROLLBACK=1
+    for unit in "${BACKUP_TIMER}" "${BACKUP_SERVICE}"; do
+      install -m 644 -T -- "${REL}/ops/server/formal/${unit}" "${USER_UNITS}/${unit}"
+    done
+    systemctl --user daemon-reload
+    systemctl --user enable --now "${BACKUP_TIMER}"
+  fi
+  systemctl --user is-active "${BACKUP_TIMER}"
+fi
 VERIFIED=1
 
 echo "=== Pruning superseded release directories ==="
@@ -445,7 +475,8 @@ $RemoteScript = $RemoteTemplate.
     Replace('__ATTEMPT__', $Attempt).
     Replace('__MIGRATE_APPS__', ($MigrateApps -join ' ')).
     Replace('__SKIP_IDLE__', ([int]$SkipIdleCheck.IsPresent).ToString()).
-    Replace('__ANNOUNCEMENT_SPLIT__', ([int]$EnableAnnouncementSplit.IsPresent).ToString())
+    Replace('__ANNOUNCEMENT_SPLIT__', ([int]$EnableAnnouncementSplit.IsPresent).ToString()).
+    Replace('__DAILY_BACKUP__', ([int]$EnableDailyBackup.IsPresent).ToString())
 
 $RemoteScript | ssh tencent-pam "tr -d '\r' | bash -s"
 if ($LASTEXITCODE -ne 0) { throw "Remote deploy failed with exit code $LASTEXITCODE." }

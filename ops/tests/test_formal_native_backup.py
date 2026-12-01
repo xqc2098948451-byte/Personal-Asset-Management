@@ -50,6 +50,8 @@ class FormalNativeBackupTest(unittest.TestCase):
         sensitive = [('public', 'auth_user', 'password', False),
                      ('public', 'managed_accounts_managedaccount', 'activation_digest', False),
                      ('public', 'managed_accounts_managedaccount', 'activation_expires_at', False),
+                     ('public', 'managed_accounts_managedaccount', 'reset_digest', False),
+                     ('public', 'managed_accounts_managedaccount', 'reset_expires_at', False),
                      ('public', 'django_session', 'session_key', False),
                      ('public', 'django_session', 'session_data', False),
                      ('public', 'authentication_loginattempt', 'identifier', False),

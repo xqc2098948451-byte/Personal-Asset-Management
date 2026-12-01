@@ -66,3 +66,5 @@ jobs:
           python -B -m unittest discover -s ops/tests -p test_quality_release.py -q
           python -B -m unittest discover -s ops/tests -p test_release_baselines.py -q
           python -B -m unittest discover -s ops/tests -p test_formal_units.py -q
+          python -B -m unittest discover -s ops/tests -p 'test_formal*backup.py' -q
+          python -B -m unittest discover -s ops/tests -p test_pull_formal_backup.py -q

@@ -1,0 +1,12 @@
+[Unit]
+Description=Create and restore-verify the formal PostgreSQL daily backup
+After=pam-formal-db.service
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=/home/pamtest/pam-formal-current
+EnvironmentFile=/home/pamtest/pam-formal/config/web.env
+ExecStart=/home/pamtest/pam-formal-runtime/venv/bin/python -B -m ops.server.formal.backup_daily run
+TimeoutStartSec=30min

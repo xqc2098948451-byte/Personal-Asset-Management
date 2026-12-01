@@ -36,6 +36,8 @@ _SENSITIVE_COLUMNS = {
     ('public', 'auth_user', 'password'),
     ('public', 'managed_accounts_managedaccount', 'activation_digest'),
     ('public', 'managed_accounts_managedaccount', 'activation_expires_at'),
+    ('public', 'managed_accounts_managedaccount', 'reset_digest'),
+    ('public', 'managed_accounts_managedaccount', 'reset_expires_at'),
 }
 _REQUIRED_DENIALS = _SENSITIVE_COLUMNS | {
     ('public', 'django_session', 'session_data'),

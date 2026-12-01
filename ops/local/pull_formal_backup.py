@@ -16,6 +16,9 @@ import tempfile
 _HOST = 'tencent-pam'
 _SSH_OPTIONS = ('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=10')
 _SERVER_ROOT = '/home/pamtest/pam-formal-staging'
+_SERVER_JOURNAL = '/home/pamtest/pam-formal/operations/formal-backup-evidence.json'
+_ACKNOWLEDGE = ('cd /home/pamtest/pam-formal-current && /home/pamtest/pam-formal-runtime/venv/bin/python '
+                '-B -m ops.server.formal.backup_daily acknowledge')
 _INITIAL_ARCHIVE = '/home/pamtest/pam-formal-native-recovery-20261125-r3/formal-native.dump.age'
 _DESTINATION = Path('D:/Asset Manage/pam-formal-independent-backups')
 _BINDING = {'origin': 'https://110.42.240.113', 'database': 'pam_formal_published'}
@@ -116,7 +119,7 @@ def main():
     try:
         journal = subprocess.check_output([
             'ssh', *_SSH_OPTIONS, _HOST,
-            f'head -c {_MAX_JOURNAL_BYTES + 1} {_SERVER_ROOT}/operations/formal-backup-evidence.json',
+            f'head -c {_MAX_JOURNAL_BYTES + 1} {_SERVER_JOURNAL}',
         ], timeout=30)
         digest, size = archive_identity(journal, initial_cutover=arguments.initial_cutover, now=datetime.now(timezone.utc))
         source = _INITIAL_ARCHIVE if arguments.initial_cutover else f'{_SERVER_ROOT}/backups/{digest}.age'
@@ -129,6 +132,12 @@ def main():
         parser.exit(1, f'{exc}\n')
     except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
         parser.exit(1, 'No copy was published. Check the protected receipt, SSH connection and D drive.\n')
+    if not arguments.initial_cutover:
+        try:
+            subprocess.run(['ssh', *_SSH_OPTIONS, _HOST, f'{_ACKNOWLEDGE} {digest} {size}'],
+                           check=True, timeout=30, stdout=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            parser.exit(1, 'The D drive copy was verified. Server acknowledgment is pending.\n')
     print(json.dumps({'status': outcome, 'ciphertext_sha256': digest, 'ciphertext_bytes': size}))
 
 
