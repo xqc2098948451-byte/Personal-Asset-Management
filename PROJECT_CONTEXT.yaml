@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 146,
-      "summary": "正式发布脚本可在空闲检查后启用哈希绑定的公告分组，失败时随版本回退撤销本轮启用；两组源回执均纳入备份校验。",
+      "revision": 147,
+      "summary": "正式发布脚本启用公告分组时先停止旧调度器，等待其数据库租约自然到期后启动新实例，核验两项正式作业。分组准入支持随版本回退。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -582,9 +582,9 @@
     "fingerprints_lf_sha256": {
       "backend": "acd5bc110992f92d4d88b728fa423eaa2695e5e9af25f3f0469d2f7dce4ff3f4",
       "frontend": "cf5ad2e31d5399544c768b4d816676356e584a2b527e803122a2dce5a0b54a41",
-      "tooling": "bc5c0dacb665631b2ebe9f24a5ee54b12f6893d850141ba171dbe4b72b3c934b",
+      "tooling": "6b1770c0089dfb377a49f80bdf869752a238c4e5c6a652aaa446a520ff904ae5",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "3fff95309b8771d5a6f95f80a8e6010a4dd3de2fdb96a08d9a6fba3f66caa3e9"
+      "references": "f3499f6835fd4327cddb007a47770ad773a033e91715c9d6f05fc51b601f6fb6"
     }
   }
 }

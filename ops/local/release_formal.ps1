@@ -227,6 +227,23 @@ configure_announcement_split() {
   (cd "${REL}/backend" && "${PY}" -B manage.py configure_formal_collection "$1" --database "${PAM_FORMAL_PG_DATABASE}")
 }
 
+wait_for_scheduler_lease() {
+  (
+    cd "${REL}/backend"
+    "${PY}" -B manage.py shell --no-imports <<'PY'
+from time import monotonic, sleep
+from django.utils import timezone
+from pam.jobs.models import SchedulerLease
+
+deadline = monotonic() + 45
+while SchedulerLease.objects.filter(expires_at__gt=timezone.now()).exists():
+    if monotonic() >= deadline:
+        raise SystemExit("Previous formal scheduler lease did not expire after stop.")
+    sleep(1)
+PY
+  )
+}
+
 VERIFIED=0
 SPLIT_NEEDS_ROLLBACK=0
 rollback_on_failure() {
@@ -266,8 +283,12 @@ if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
   [[ "${split_before}" == 0 || "${split_before}" == 1 ]]
   SPLIT_NEEDS_ROLLBACK=$(( 1 - split_before ))
   configure_announcement_split enable-announcement-split
+  systemctl --user restart pam-formal-web.service
+  wait_for_scheduler_lease
+  systemctl --user start pam-formal-scheduler.service
+else
+  systemctl --user restart "${WEB_SCHEDULER[@]}"
 fi
-systemctl --user restart "${WEB_SCHEDULER[@]}"
 
 echo "=== Verifying formal release before pruning ==="
 curl -kfsS --retry 4 --retry-connrefused --max-time 10 "${PAM_FORMAL_ORIGIN%/}/alive/"
@@ -299,7 +320,7 @@ for unit in pam-formal-db.service pam-formal-https.service "${WEB_SCHEDULER[@]}"
 done
 if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
   split_ready=0
-  for _ in 1 2 3 4 5; do
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     if (
       cd "${REL}/backend"
       "${PY}" -B manage.py shell --no-imports -c "from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS; from pam.jobs.models import JobDefinition; raise SystemExit(0 if JobDefinition.objects.filter(job_key__in=ANNOUNCEMENT_GROUP_JOBS, enabled=True).count() == len(ANNOUNCEMENT_GROUP_JOBS) else 1)"
