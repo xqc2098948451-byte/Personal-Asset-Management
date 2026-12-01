@@ -22,7 +22,18 @@ ANNOUNCEMENT_GROUP_LANES = {
     'SP500': 'fund-announcements-sp500',
     'NASDAQ100': 'fund-announcements-nasdaq100',
 }
-ANNOUNCEMENT_LANES = frozenset((ANNOUNCEMENT_LANE, *ANNOUNCEMENT_GROUP_LANES.values()))
+ROLLING_ANNOUNCEMENT_JOBS = {
+    'purchase-constraint-dividend-refresh': 'DIVIDEND',
+    'purchase-constraint-gold-refresh': 'GOLD',
+}
+ROLLING_ANNOUNCEMENT_LANES = {'DIVIDEND': 'dividend-announcements', 'GOLD': 'gold-announcements'}
+ROLLING_ANNOUNCEMENT_TIMES = {
+    'dividend-announcements': (time(8, 38), time(12, 8), time(15, 8), time(17, 8),
+                               time(19, 40), time(21, 40), time(22, 40)),
+    'gold-announcements': (time(11, 8), time(20, 40), time(23, 8)),
+}
+ANNOUNCEMENT_LANES = frozenset((ANNOUNCEMENT_LANE, *ANNOUNCEMENT_GROUP_LANES.values(),
+                                *ROLLING_ANNOUNCEMENT_LANES.values()))
 _ANNOUNCEMENT_TIMES = {
     ANNOUNCEMENT_GROUP_LANES['NASDAQ100']: (time(18, 20), time(20, 20)),
     ANNOUNCEMENT_GROUP_LANES['SP500']: (time(19, 20), time(21, 20)),
@@ -32,10 +43,11 @@ FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividen
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
 WEEKLY_LANES=('dividend-metadata','gold-metadata')
-LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES+tuple(ANNOUNCEMENT_GROUP_LANES.values())
+LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES+tuple(ANNOUNCEMENT_GROUP_LANES.values())+tuple(ROLLING_ANNOUNCEMENT_LANES.values())
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     ANNOUNCEMENT_JOB:ANNOUNCEMENT_LANE,'fund-product-summary-refresh':'fund-fees',
     **{job: ANNOUNCEMENT_GROUP_LANES[group] for job, group in ANNOUNCEMENT_GROUP_JOBS.items()},
+    **{job: ROLLING_ANNOUNCEMENT_LANES[group] for job, group in ROLLING_ANNOUNCEMENT_JOBS.items()},
     'dividend-nav-refresh':'dividend-nav','dividend-fee-refresh':'dividend-fees',
     'bond-quote-refresh':'abc-bond','yield-curve-refresh':'yield-curve','valuation-risk-refresh':'valuation',
     'fund-return-refresh':'fund-returns','dividend-return-refresh':'dividend-returns','calendar-refresh':'calendar',
@@ -116,7 +128,15 @@ def slots(lane: str, day: date) -> tuple[datetime,...]:
 
 
 def _announcement_slots(lane, day):
-    from .formal_collection_scope import announcement_split_activation
+    from .formal_collection_scope import announcement_split_activation, rolling_announcement_activation
+
+    if lane in ROLLING_ANNOUNCEMENT_TIMES:
+        cutoff = rolling_announcement_activation()
+        if cutoff is None or day.weekday() >= 5:
+            return ()
+        slots = (datetime.combine(day, when, SHANGHAI).astimezone(timezone.utc)
+                 for when in ROLLING_ANNOUNCEMENT_TIMES[lane])
+        return tuple(slot for slot in slots if slot >= cutoff)
 
     cutoff = announcement_split_activation()
     ordinary = ()

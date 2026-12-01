@@ -141,6 +141,26 @@ describe('WU038 typed system health/settings', () => {
     expect(dialog.find('[aria-label="失败份额"]').exists()).toBe(false)
     wrapper.unmount()
   })
+  it('shows a completed rolling announcement group as a zero-request skip', async () => {
+    const health = clone(wire.assets.health)
+    const reason = 'PURCHASE_MONITOR_ALREADY_COMPLETE'
+    const scheduled = '2026-12-02T15:08:00Z'
+    const checked = '2026-12-02T12:45:00Z'
+    Object.assign(health.data.collectors, { lanes: [{
+      lane: 'gold-announcements', name: '黄金基金申购公告', frequency: 'DAILY', groups: ['GOLD'],
+      status: 'UNCHANGED', reason, scheduled_slot: scheduled, checked_at: checked, next_slot: null, business_date: null,
+      round_expected: 43, round_checked: 0, succeeded_count: 43, failed_count: 0,
+      parents_checked: 18, parents_expected: 18, round_requests: 0,
+      today: { date: '2026-12-02', evaluated_at: '2026-12-02T15:10:00Z', phase: 'WITHIN',
+        status: 'NOT_DUE', window_start: scheduled, window_end: '2026-12-02T15:23:00Z',
+        next_start: null, continuing: false, reason },
+    }] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const tasks = wrapper.get('[aria-label="采集任务"]')
+    expect(tasks.get('tr[data-status="正常跳过"]').text()).toContain('当日已完成 · 本轮请求 0 次')
+    wrapper.unmount()
+  })
   it('shows a single fund task and its two source checks with their own dates', async () => {
     const health = clone(wire.assets.health)
     const shared = { status: 'FAILED', scheduled_slot: null, next_slot: null, checked_at: '2026-11-23T10:02:00Z',

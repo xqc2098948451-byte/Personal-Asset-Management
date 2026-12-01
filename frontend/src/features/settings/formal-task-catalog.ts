@@ -47,6 +47,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
     if (!job) unconnected.add(identity.lane)
     return { ...identity, job, source_label: null, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
       succeeded_count: null, failed_count: null, failed_items: null,
+      parents_checked: null, parents_expected: null, round_requests: null,
       checked_at: job?.last_attempt_at ?? null, scheduled_slot: job?.scheduled_slot ?? null,
       business_date: job?.last_success_data_date ?? null, next_slot: null, today: null, source_checks: null }
   }

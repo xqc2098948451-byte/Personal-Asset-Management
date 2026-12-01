@@ -93,7 +93,8 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
         if require_collection(utc_now()) != self.profile:
             raise ValueError('FORMAL_COLLECTION_SCOPE_CHANGED')
         fields = definition_fields(self.profile.active_from, fx_enabled=self.profile.fx_enabled,
-                                   announcement_split_from=self.profile.announcement_split_from)
+                                   announcement_split_from=self.profile.announcement_split_from,
+                                   rolling_announcement_from=self.profile.rolling_announcement_from)
         rows = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in=fields, enabled=True)}
         if set(rows) != set(fields) or any(not definition_matches(rows[key], values) for key, values in fields.items()):
             raise ValueError('FORMAL_COLLECTION_DEFINITION_CHANGED')

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pam.core.values import require_utc, utc_now
 
-from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB, JOB_LANES
+from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB, JOB_LANES, ROLLING_ANNOUNCEMENT_JOBS
 from .collection_scope import encoded
 
 
@@ -17,12 +17,14 @@ FILENAME = 'formal-market-collection.json'
 SETTING_KEY = 'formal-market-collection-v1'
 STOP_MARKER = 'FORMAL_MARKET_COLLECTION_STOP'
 _ANNOUNCEMENT_SPLIT_JOBS = frozenset(ANNOUNCEMENT_GROUP_JOBS)
-JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh', FX_JOB} - _ANNOUNCEMENT_SPLIT_JOBS
-SUPPORTED_JOBS = JOBS | {FX_JOB} | _ANNOUNCEMENT_SPLIT_JOBS
+JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh', FX_JOB} - _ANNOUNCEMENT_SPLIT_JOBS - ROLLING_ANNOUNCEMENT_JOBS.keys()
+SUPPORTED_JOBS = JOBS | {FX_JOB} | _ANNOUNCEMENT_SPLIT_JOBS | ROLLING_ANNOUNCEMENT_JOBS.keys()
 FX_SETTING_KEY = 'formal-fx-rate-v1'
 ANNOUNCEMENT_SPLIT_SETTING_KEY = 'formal-fund-announcement-split-v1'
+ROLLING_ANNOUNCEMENT_SETTING_KEY = 'formal-rolling-announcement-split-v1'
 _policy = ContextVar('formal_market_collection_policy', default=False)
 _announcement_split = ContextVar('formal_fund_announcement_split', default=None)
+_rolling_announcement = ContextVar('formal_rolling_announcement_split', default=None)
 
 
 class CollectionStopped(ValueError):
@@ -35,6 +37,10 @@ def formal_policy_active():
 
 def announcement_split_activation():
     return _announcement_split.get()
+
+
+def rolling_announcement_activation():
+    return _rolling_announcement.get()
 
 
 def _policy_modules():
@@ -108,12 +114,14 @@ class FormalMarketProfile:
     operations_root: Path
     fx_enabled: bool = False
     announcement_split_from: datetime | None = None
+    rolling_announcement_from: datetime | None = None
 
     @property
     def job_keys(self):
         fx = {FX_JOB} if self.fx_enabled else set()
         announcements = _ANNOUNCEMENT_SPLIT_JOBS if self.announcement_split_from is not None else set()
-        return JOBS | fx | announcements
+        rolling = ROLLING_ANNOUNCEMENT_JOBS.keys() if self.rolling_announcement_from is not None else set()
+        return JOBS | fx | announcements | rolling
 
     @property
     def data_root(self):
@@ -128,9 +136,11 @@ class FormalMarketProfile:
         verify_policy_bindings(self.policy_root)
         token = _policy.set(True)
         split = _announcement_split.set(self.announcement_split_from)
+        rolling = _rolling_announcement.set(self.rolling_announcement_from)
         try:
             yield
         finally:
+            _rolling_announcement.reset(rolling)
             _announcement_split.reset(split)
             _policy.reset(token)
 
@@ -160,6 +170,8 @@ class FormalMarketProfile:
         start = self.active_from
         if self.announcement_split_from is not None and (key == ANNOUNCEMENT_JOB or key in ANNOUNCEMENT_GROUP_JOBS):
             start = self.announcement_split_from
+        if self.rolling_announcement_from is not None and (key == ANNOUNCEMENT_JOB or key in ROLLING_ANNOUNCEMENT_JOBS):
+            start = self.rolling_announcement_from
         if (key not in self.job_keys or binding is None or binding[:2] != (JOB_LANES[key], run.scheduled_slot)
                 or run.scheduled_slot < start or not eligible(binding[0], run.scheduled_slot, now)
                 or now >= binding[2]):
@@ -191,35 +203,42 @@ def require_collection(at):
     fx = SystemSetting.objects.filter(pk=FX_SETTING_KEY, version=1).values_list('value', flat=True).first()
     split = SystemSetting.objects.filter(pk=ANNOUNCEMENT_SPLIT_SETTING_KEY).first()
     split_from = announcement_split_admission(split.value, manifest, at=at) if split is not None else None
+    rolling = SystemSetting.objects.filter(pk=ROLLING_ANNOUNCEMENT_SETTING_KEY).first()
+    rolling_from = (announcement_split_admission(rolling.value, manifest, at=at, rolling=True)
+                    if rolling is not None else None)
+    if rolling_from is not None and (split_from is None or rolling_from < split_from):
+        raise ValueError('FORMAL_ROLLING_ANNOUNCEMENT_REQUIRES_SPLIT')
     return FormalMarketProfile(active_from, operations, fx_enabled=fx == fx_admission(manifest),
-                               announcement_split_from=split_from)
+                               announcement_split_from=split_from, rolling_announcement_from=rolling_from)
 
 
 def fx_admission(manifest):
     return {'market_admission_sha256': sha256(encoded(manifest)).hexdigest(), 'job': FX_JOB}
 
 
-def announcement_split_setting(manifest, active_from, *, enabled):
+def announcement_split_setting(manifest, active_from, *, enabled, rolling=False):
     require_utc(active_from)
     return {'market_admission_sha256': sha256(encoded(manifest)).hexdigest(),
-            'jobs': sorted(ANNOUNCEMENT_GROUP_JOBS), 'active_from': active_from.isoformat(),
+            'jobs': sorted(ROLLING_ANNOUNCEMENT_JOBS if rolling else ANNOUNCEMENT_GROUP_JOBS),
+            'active_from': active_from.isoformat(),
             'enabled': enabled}
 
 
-def announcement_split_admission(value, manifest, *, at):
+def announcement_split_admission(value, manifest, *, at, rolling=False):
     try:
         if type(value) is not dict or type(value.get('enabled')) is not bool:
             raise ValueError()
         start = datetime.fromisoformat(value['active_from'])
         if (start < datetime.fromisoformat(manifest['active_from']) or start > at
-                or encoded(value) != encoded(announcement_split_setting(manifest, start, enabled=value['enabled']))):
+                or encoded(value) != encoded(announcement_split_setting(
+                    manifest, start, enabled=value['enabled'], rolling=rolling))):
             raise ValueError()
     except (KeyError, TypeError, ValueError):
         raise ValueError('FORMAL_ANNOUNCEMENT_SPLIT_SETTING_MISMATCH') from None
     return start if value['enabled'] else None
 
 
-def definition_fields(active_from, *, fx_enabled=False, announcement_split_from=None):
+def definition_fields(active_from, *, fx_enabled=False, announcement_split_from=None, rolling_announcement_from=None):
     from .collection_scope import expected_fields
 
     source = expected_fields()
@@ -230,10 +249,12 @@ def definition_fields(active_from, *, fx_enabled=False, announcement_split_from=
                   'version_bindings': {**{name: version for name, version in source[key]['version_bindings'].items()
                                           if name in admitted}, SETTING_KEY: 1}}
             for key in sorted(JOBS)}
-    if announcement_split_from is not None:
-        fields.update({key: {**fields[ANNOUNCEMENT_JOB], 'handler_key': key, 'config_version': 1,
-                             'config': {'group': group}, 'start_at': announcement_split_from}
-                       for key, group in ANNOUNCEMENT_GROUP_JOBS.items()})
+    for start, jobs in ((announcement_split_from, ANNOUNCEMENT_GROUP_JOBS),
+                        (rolling_announcement_from, ROLLING_ANNOUNCEMENT_JOBS)):
+        if start is not None:
+            fields.update({key: {**fields[ANNOUNCEMENT_JOB], 'handler_key': key, 'config_version': 1,
+                                 'config': {'group': group}, 'start_at': start}
+                           for key, group in jobs.items()})
     if fx_enabled:
         fields[FX_JOB] = dict(handler_key=FX_JOB, enabled=True, config_version=1, config={},
             start_at=active_from, interval_seconds=86400, max_attempts=1, misfire_grace_seconds=900,

@@ -76,14 +76,14 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
         raise ValueError('SOURCE_BUDGET')
     local = now.astimezone(ZoneInfo('Asia/Shanghai'))
     from pam.jobs.collection_context import current
-    from pam.jobs.collection_schedule import (ANNOUNCEMENT_GROUP_LANES, WEEKDAY_NAV_CATCHUP,
-                                               WEEKDAY_NAV_TIMES, eligible)
+    from pam.jobs.collection_schedule import (ANNOUNCEMENT_LANES, ROLLING_ANNOUNCEMENT_TIMES,
+                                               WEEKDAY_NAV_CATCHUP, WEEKDAY_NAV_TIMES, eligible)
     from pam.jobs.weekly_fund_policy import staggered_active_at
     worker=current()
     scheduled=worker is not None
     if scheduled:
         expected = {'SOURCE01': ('fund-nav',), 'SOURCE02': ('fund-metadata',),
-                    'SOURCE04': ('fund-announcements', *ANNOUNCEMENT_GROUP_LANES.values())}
+                    'SOURCE04': ANNOUNCEMENT_LANES}
         if worker[0] not in expected.get(source_id, ()) or not eligible(worker[0],worker[1],now):
             raise BudgetUnavailable('SOURCE_BUDGET')
     elif not 8 <= local.hour <= 19: raise BudgetUnavailable('SOURCE_BUDGET')
@@ -91,9 +91,14 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
     # owns opportunities; receipt files never authorize a subsequent wire call.
     from pam.jobs.models import SystemSetting
     key = 'source-collection-budget:' + source_id
+    rolling_times = ROLLING_ANNOUNCEMENT_TIMES.get(worker[0]) if scheduled and source_id == 'SOURCE04' else None
+    if rolling_times:
+        key += ':' + worker[0]
     scheduled_max = (len(WEEKDAY_NAV_TIMES['fund-nav']) + len(WEEKDAY_NAV_CATCHUP)
                      if scheduled and source_id == 'SOURCE01' and staggered_active_at(worker[1]) else 5)
     maximum = min(max_per_day, scheduled_max if scheduled else 1 if source_id == 'SOURCE06' else 12)
+    if rolling_times:
+        maximum = min(max_per_day, len(rolling_times))
     def claim():
         row = SystemSetting.objects.filter(pk=key).first()
         value = _budget_value(row.value if row else None)
@@ -394,11 +399,11 @@ def write_collection_report(profile, context, report):
     _write_new(temporary, latest)
     label = 'latest.json'
     if report['source_id'] == 'SOURCE04':
-        from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS
+        from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ROLLING_ANNOUNCEMENT_JOBS
         from pam.jobs.models import JobRun
 
         job = JobRun.objects.values_list('definition__job_key', flat=True).get(pk=context.ref.run_id)
-        group = ANNOUNCEMENT_GROUP_JOBS.get(job)
+        group = (ANNOUNCEMENT_GROUP_JOBS | ROLLING_ANNOUNCEMENT_JOBS).get(job)
         if group:
             label = f'latest-{group}.json'
     os.replace(temporary, directory / label)
@@ -444,12 +449,12 @@ def read_collection_reports(profile, *, sources=None):
 
 def collection_report_dependencies(profile):
     """Only validated latest receipts may extend a current-market backup closure."""
-    from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS
+    from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ROLLING_ANNOUNCEMENT_JOBS
     from pam.jobs.models import JobRun
 
     reports = list(read_collection_reports(profile).values())
     source = _directory(profile) / 'SOURCE04'
-    for job, group in ANNOUNCEMENT_GROUP_JOBS.items():
+    for job, group in (ANNOUNCEMENT_GROUP_JOBS | ROLLING_ANNOUNCEMENT_JOBS).items():
         report = _read_latest(source / f'latest-{group}.json', 'SOURCE04')
         if report is None:
             continue

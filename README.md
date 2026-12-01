@@ -8,8 +8,8 @@
 - 历次发布、验收和故障记录见[开发状态](docs/DEVELOPMENT_STATUS.md)。
 - 按模块查源码、测试和证据，修改前核对协作规则。 [项目索引](PROJECT_CONTEXT.yaml) · [项目规则](AGENTS.md)
 - 估值、现金预留、定投和偿债口径见[金融规则](docs/context/finance.yaml)。
-- 运行角色、验证、切换和恢复步骤见[发布与回退](docs/implementation/ROLE-RELEASE-WORKFLOW.md)。
-- 管理员开户、合成双账号验收和独立数据库初始化见[正式账号候选说明](docs/implementation/FORMAL-ACCOUNTS.md)。
+- 正式发布、回退、备份和巡检见[维护与发布交接](docs/AI_HANDOFF.md)和[正式运行手册](ops/server/formal/README.md)。
+- 管理员开户、隔离环境验收和账号级恢复见[正式账号说明](docs/implementation/FORMAL-ACCOUNTS.md)。
 
 ## 仓库结构
 

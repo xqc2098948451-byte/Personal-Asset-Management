@@ -15,11 +15,12 @@ from django.db.models import F
 from pam.api.formal_evidence import read_formal_evidence
 from pam.core.transactions import run_short_write
 from pam.core.values import utc_now
-from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB
+from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, ROLLING_ANNOUNCEMENT_JOBS
 from pam.jobs.formal_collection_runtime import verify_live_host
 from pam.jobs.formal_collection_scope import (
     ANNOUNCEMENT_SPLIT_SETTING_KEY, FILENAME, FX_SETTING_KEY, JOBS, SETTING_KEY, STOP_MARKER, SUPPORTED_JOBS,
-    FormalMarketProfile, admission_manifest, announcement_split_admission, announcement_split_setting,
+    ROLLING_ANNOUNCEMENT_SETTING_KEY, FormalMarketProfile, admission_manifest,
+    announcement_split_admission, announcement_split_setting,
     fx_admission, policy_settings, require_collection, verify_policy_bindings,
 )
 from pam.jobs.models import JobDefinition, SystemSetting
@@ -91,7 +92,8 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('action', choices=['activate', 'withdraw', 'enable-fx',
-                                               'enable-announcement-split', 'disable-announcement-split'])
+                                               'enable-announcement-split', 'disable-announcement-split',
+                                               'enable-rolling-announcement-split', 'disable-rolling-announcement-split'])
         parser.add_argument('--database', required=True)
         parser.add_argument('--calendar-seed', type=Path)
         parser.add_argument('--calendar-sha256')
@@ -105,6 +107,9 @@ class Command(BaseCommand):
             return self._withdraw(root)
         if options['action'] in ('enable-announcement-split', 'disable-announcement-split'):
             return self._configure_announcement_split(enabled=options['action'] == 'enable-announcement-split')
+        if options['action'] in ('enable-rolling-announcement-split', 'disable-rolling-announcement-split'):
+            return self._configure_announcement_split(
+                enabled=options['action'] == 'enable-rolling-announcement-split', rolling=True)
         if options['action'] == 'enable-fx':
             require_collection(utc_now())
 
@@ -168,25 +173,32 @@ class Command(BaseCommand):
         self.stdout.write(json.dumps({'admission': 'ACTIVE', 'jobs': len(JOBS),
                                       'active_from': manifest['active_from'], 'calendar': seed}))
 
-    def _configure_announcement_split(self, *, enabled):
+    def _configure_announcement_split(self, *, enabled, rolling=False):
         now = utc_now()
         if enabled:
-            require_collection(now)
+            profile = require_collection(now)
+            if rolling and profile.announcement_split_from is None:
+                raise CommandError('Enable the index announcement split first.')
+        key = ROLLING_ANNOUNCEMENT_SETTING_KEY if rolling else ANNOUNCEMENT_SPLIT_SETTING_KEY
+        group_jobs = ROLLING_ANNOUNCEMENT_JOBS if rolling else ANNOUNCEMENT_GROUP_JOBS
 
         def configure():
-            row = SystemSetting.objects.filter(pk=ANNOUNCEMENT_SPLIT_SETTING_KEY).first()
+            if not enabled and not rolling and SystemSetting.objects.filter(
+                    pk=ROLLING_ANNOUNCEMENT_SETTING_KEY, value__enabled=True).exists():
+                raise CommandError('Disable the rolling announcement split first.')
+            row = SystemSetting.objects.filter(pk=key).first()
             if row is None and not enabled:
                 return False
             manifest = SystemSetting.objects.get(pk=SETTING_KEY, version=1).value
             start = now
             if row is not None:
-                active = announcement_split_admission(row.value, manifest, at=now) is not None
+                active = announcement_split_admission(row.value, manifest, at=now, rolling=rolling) is not None
                 if active == enabled:
                     return False
                 start = datetime.fromisoformat(row.value['active_from'])
-            value = announcement_split_setting(manifest, start, enabled=enabled)
+            value = announcement_split_setting(manifest, start, enabled=enabled, rolling=rolling)
             if row is None:
-                SystemSetting.objects.create(pk=ANNOUNCEMENT_SPLIT_SETTING_KEY, value=value)
+                SystemSetting.objects.create(pk=key, value=value)
             else:
                 row.value = value
                 row.version += 1
@@ -194,18 +206,20 @@ class Command(BaseCommand):
 
             JobDefinition.objects.filter(job_key=ANNOUNCEMENT_JOB).update(next_slot=None)
             if not enabled:
-                jobs = JobDefinition.objects.filter(job_key__in=ANNOUNCEMENT_GROUP_JOBS)
+                jobs = JobDefinition.objects.filter(job_key__in=group_jobs)
                 jobs.filter(enabled=True).update(enabled=False, config_version=F('config_version') + 1)
                 jobs.update(next_slot=None)
             return True
 
         changed = run_short_write(configure, idempotent=True, max_attempts=3)
-        if enabled and require_collection(now).announcement_split_from is None:
-            raise CommandError('Formal announcement split admission did not verify.')
+        if enabled:
+            profile = require_collection(now)
+            if (profile.rolling_announcement_from if rolling else profile.announcement_split_from) is None:
+                raise CommandError('Formal announcement split admission did not verify.')
         status = 'ADMITTED' if enabled else 'WITHDRAWN'
         if not changed:
             status = 'ALREADY_' + status
-        self.stdout.write('FORMAL_ANNOUNCEMENT_SPLIT_' + status)
+        self.stdout.write(('FORMAL_ROLLING_ANNOUNCEMENT_SPLIT_' if rolling else 'FORMAL_ANNOUNCEMENT_SPLIT_') + status)
 
     def _withdraw(self, root):
         try:

@@ -18,6 +18,8 @@ const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'f
   'fund-nav-refresh': 'fund-nav', 'fund-universe-refresh': 'fund-metadata', 'purchase-constraint-refresh': 'fund-announcements',
   'purchase-constraint-sp500-refresh': 'fund-announcements-SP500',
   'purchase-constraint-nasdaq100-refresh': 'fund-announcements-NASDAQ100',
+  'purchase-constraint-dividend-refresh': 'dividend-announcements',
+  'purchase-constraint-gold-refresh': 'gold-announcements',
   'bond-quote-refresh': 'abc-bond', 'bond-contract-refresh': 'bond-contract', 'fund-product-summary-refresh': 'fund-fees',
   'dividend-nav-refresh': 'dividend-nav', 'gold-nav-refresh': 'gold-nav',
   'dividend-metadata-refresh': 'dividend-metadata', 'gold-metadata-refresh': 'gold-metadata',
@@ -52,7 +54,8 @@ const waits = new Set(['SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'S
   'CALENDAR_NO_CHECK_DUE', 'WEEKLY_FUND_NO_OPEN_DAY',
   'FORMAL_SINGLE_ROUND_PAUSED',
   'WEEKLY_FUND_NO_SLOT_TODAY', 'ORIGINAL_FACT_DATES_RETAINED', 'EID_SUMMARY_MONTHLY_CHECK_PENDING',
-  'FUND_GROUP_NO_FEE_ATTEMPT', 'PURCHASE_MONITOR_NOT_YET_CHECKED', 'PURCHASE_MONITOR_IN_PROGRESS'])
+  'FUND_GROUP_NO_FEE_ATTEMPT', 'PURCHASE_MONITOR_NOT_YET_CHECKED', 'PURCHASE_MONITOR_IN_PROGRESS',
+  'PURCHASE_MONITOR_ALREADY_COMPLETE'])
 const rank: Record<ProblemKind, number> = { 运行异常: 4, 采集异常: 3, 无法判断: 2, 资料待补: 1 }
 export const collectionJobLane = (key: string) => sourceRoots[key] ?? key
 export const scheduleRoot = (lane: string) => lane.startsWith('fund-') ? lane.replace(/-(SP500|NASDAQ100|DIVIDEND|GOLD)$/, '')

@@ -295,11 +295,10 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 items.extend(self._item(c,'FAILED',reason='CURRENT_METADATA_VALIDATION_FAILED')for c in cny_codes(parent))
         return self._finish(context,'SOURCE02',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)
 
-    def monitor_constraints(self, context):
+    def monitor_constraints(self, context, *, group=None):
         from .purchase_monitor_collection import run_monitor
 
-        if self._begin(context, 'SOURCE04') is not None:
-            run_monitor(self, context)
+        run_monitor(self, context, group=group, begin=lambda: self._begin(context, 'SOURCE04'))
         return JobOutcome(True)
 
     def constraints(self, context, *, group=None):

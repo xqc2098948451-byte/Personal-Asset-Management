@@ -12,7 +12,7 @@
 | --- | --- |
 | `AGENTS.md` | 项目级协作规则与强约束（先读） |
 | `PROJECT_CONTEXT.yaml` | 机器校验的模块索引（**严格 ≤ 24 KiB**，修改受管模块必须递增 `revision` 并更新 `summary`） |
-| `VERSION` / `docs/CURRENT_VERSION.md` | 当前正式软件版本号与版本变更记录 |
+| `VERSION` / `docs/CURRENT_VERSION.md` | 仓库版本、正式服务器当前版本和采集排期 |
 | `backend/pam/accounts/` | 账户持仓、现金、定投计划、定投自动扣款（`0022_dca_deductions`）与人工确认账本 |
 | `backend/pam/authentication/` & `backend/pam/managed_accounts/` | 正式多账号体系、认证中间件白名单（`middleware.py`）、密码重置、受控彻底删号（`account_purge.py`） |
 | `backend/pam/calculation/` | 纯函数估值、债券 YTM/久期/试算/滚动骑乘推荐（`bonds/`）、资产配置与风险评估 |
@@ -21,7 +21,9 @@
 | `backend/pam/core/security_audit.py` | 结构化安全审计事件白名单（新增写操作事件必须先登记到 `EVENTS`） |
 | `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
 | `frontend/src/views/` & `frontend/src/features/` | Vue 3 + TypeScript + Vite 前端（按领域拆分子模块） |
-| `ops/local/release_formal.ps1` | 正式服务器标准发布脚本（CI 核验 → 打包上传 → 可选迁移 → 切换重启 → 自动保留最近 2 版 → 验活） |
+| `ops/local/release_formal.ps1` | 正式发布脚本。核对 CI 和采集空闲，按标签构建、切换并验证，最后保留现役与上一发布目录 |
+| `ops/server/formal/backup_daily.py` | 正式日备、服务器原生恢复及同轮独立副本回执 |
+| `ops/local/pull_formal_backup.py` | 取回正式日备密文至本机 D 盘并登记核验结果 |
 
 ---
 
@@ -41,24 +43,27 @@
 ### 前端
 ```powershell
 npm --prefix frontend run lint
-npm --prefix frontend run test -- --run
+npm --prefix frontend run test -- --run <受影响测试文件>
 npm --prefix frontend run build
 ```
 
 ### 项目索引与运维脚本
 ```powershell
 python ops/project_context.py generate
+python ops/project_context.py check
 python ops/project_context.py check --base <基线提交SHA>
-python -B -m unittest discover -s ops/tests -p "test_*.py" -q
+python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 ```
 
 ---
 
-## 3. GitHub Actions CI（发布前必须全部转绿）
+## 3. GitHub Actions CI
+
+发布前核对标签提交上与本次改动对应的工作流。后端、前端契约检查按改动路径触发。
 
 1. **`Project context consistency`**：校验 `PROJECT_CONTEXT.yaml` ≤ 24 KiB、生成摘要一致、所有变更模块均已递增 `revision`。
 2. **`Frontend product contracts`**：执行 `eslint --max-warnings 0`、类型检查、生产构建与 Playwright 合约测试。
-3. **`Backend product contracts`**：执行后端核心计算、写入命令、历史备份兼容性与 PostgreSQL 守卫测试。
+3. **`Backend product contracts`** 核对核心计算、写入命令、备份兼容性、PostgreSQL 守卫以及正式日备和取回工具。
 
 ---
 
@@ -72,21 +77,29 @@ python -B -m unittest discover -s ops/tests -p "test_*.py" -q
   - `pam-formal-web.service`（Waitress WSGI API）
   - `pam-formal-scheduler.service`（采集与正式账户刷新调度）
   - `pam-formal-https.service`（Caddy HTTPS 入口）
-  - 定时巡检：`pam-formal-observer.timer` / `pam-formal-observer.service` → 输出 `/home/pamtest/pam-formal/operations/runtime.json`
+- **独立定时任务**见[现行排期](CURRENT_VERSION.md#现行采集与运维排期)
+  - `pam-formal-intraday-reference.timer` 每半小时触发一次，采集按对应市场的交易时段执行。
+  - `pam-formal-observer.timer` 约每五分钟写入 `/home/pamtest/pam-formal/operations/runtime.json`。
+  - `pam-formal-storage-guard.timer` 每分钟检查磁盘余量。低于 10 GiB 时登记停采标记。
+  - `pam-formal-daily-backup.timer` 每天北京时间 06:05 执行加密备份和服务器原生恢复。
 - **数据库角色隔离**：
   - 运行角色：`pam_formal_application`（配置于 `/home/pamtest/pam-formal/config/web.env`，无 `schema public` 建表权限）
-  - 建表/迁移角色：`pam_formal_bootstrap`（仅用于执行 `manage.py migrate` 与新表 `GRANT`，凭据位于 `0600` 权限的 `/home/pamtest/pam-formal-staging/config/bootstrap.private`）
+  - 引导角色 `pam_formal_bootstrap` 用于受审的迁移、授权及日备结构预置。凭据文件由正式运维账户私有保管。
+  - 日备角色 `pam_formal_backup` 按正式库和获准列授予只读权限。日备运行使用该账号，数据库结构变化后按受控流程重新核定。
+
 - **严禁删除的历史保留目录**：
   - `/home/pamtest/pam-wu040/data/postgresql-16.15`（原试运行独立历史库）
   - `/home/pamtest/pam-formal-staging/ui-monitor-20261126.index-source.yaqpA7Gs`
+
+正式备份三项状态取自 `/home/pamtest/pam-formal/operations/formal-backup-evidence.json`。使用 `ops/local/pull_formal_backup.py` 取回同轮密文到 `D:/Asset Manage/pam-formal-independent-backups`，核对大小和 SHA-256 后登记独立副本。 [备份运行手册](../ops/server/formal/README.md)
 
 ---
 
 ## 5. 标准发布流程（需用户明确授权「发布」）
 
 1. 更新 `VERSION` 与 `docs/CURRENT_VERSION.md`；
-2. 更新 `PROJECT_CONTEXT.yaml`（`generate` + `check --base <上个版本SHA>`，确保 ≤ 24 KiB）；
-3. 显式 `git add` 变更文件 → `git commit` → `git tag -a vX.Y.Z` → `git push origin main vX.Y.Z`；
-4. 等待全部相关 GitHub Actions CI 100% 转绿；
-5. 执行 `ops/local/release_formal.ps1 -Version vX.Y.Z`（若含新增迁移，加 `-MigrateApps "accounts"` 或 `"managed_accounts"`）；
-6. 核验 `/alive/`、新前端资源哈希、4 项服务 `active`、`runtime.json` 与根分区磁盘占用。
+2. 更新 `PROJECT_CONTEXT.yaml`，以任务开始提交执行 `check --base`，并核对 24 KiB 上限。
+3. 按授权范围提交变更、创建同名版本标签，将对应版本合并到 `main`。
+4. 等待该版本提交的相关 GitHub Actions 通过。
+5. 执行 `ops/local/release_formal.ps1 -Version vX.Y.Z`。迁移通过 `-MigrateApps` 指定，首次启用已预置的日备定时器使用 `-EnableDailyBackup`。首次启用红利和黄金独立公告采集使用 `-EnableRollingAnnouncementSplit`。
+6. 核验 `/alive/`、正式发布提交、前端资源、四项核心服务和受影响的定时器。将现场结果补入 [开发状态](DEVELOPMENT_STATUS.md)。

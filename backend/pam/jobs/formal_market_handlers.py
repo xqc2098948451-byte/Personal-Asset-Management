@@ -21,7 +21,7 @@ from pam.market.source_policy import SourceCoordinator
 from .calendars import calendar_handler
 from .collection_context import check as check_worker
 from .collection_entry import fx_handler, serial_bond, yield_handler
-from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB
+from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB, ROLLING_ANNOUNCEMENT_JOBS
 from .dividend_fees import dividend_fee_handler
 from .dividend_nav import dividend_nav_handler
 from .dividend_returns import dividend_return_handler
@@ -140,6 +140,10 @@ def build_formal_market_handlers(profile):
         handlers[ANNOUNCEMENT_JOB] = fund_handler('monitor_constraints')
         handlers.update({key: fund_handler('constraints', group=group)
                          for key, group in ANNOUNCEMENT_GROUP_JOBS.items()})
+    if getattr(profile, 'rolling_announcement_from', None) is not None:
+        handlers[ANNOUNCEMENT_JOB] = fund_handler('monitor_constraints', group='US_EQUITY')
+        handlers.update({key: fund_handler('monitor_constraints', group=group)
+                         for key, group in ROLLING_ANNOUNCEMENT_JOBS.items()})
     if profile.fx_enabled:
         handlers[FX_JOB] = fx_handler(scope_checker, store)
     if handlers.keys() != profile.job_keys:

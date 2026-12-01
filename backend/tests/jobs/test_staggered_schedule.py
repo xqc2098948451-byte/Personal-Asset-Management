@@ -282,3 +282,63 @@ def test_split_rolling_worker_admits_only_post_activation_slots(policy, monkeypa
         assert dispatch_eligible('fund-announcements', legacy_slot, now)
         with pytest.raises(ValueError, match='FORMAL_COLLECTION_CALLBACK_WINDOW'):
             profile.check_job_scope(object(), 'callback')
+
+
+def test_formal_rolling_announcement_windows_preserve_existing_grid(policy, monkeypatch, tmp_path):
+    from pam.jobs import collection_scope
+    from pam.jobs.collection_schedule import deadline
+    from pam.jobs.collection_resources import can_start
+
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
+    monkeypatch.setattr(collection_scope, 'expected_fields', lambda: {
+        key: {'handler_key': key, 'version_bindings': {}} for key in formal_collection_scope.JOBS
+    })
+    profile = formal_collection_scope.FormalMarketProfile(
+        instant('2026-11-26T20:00'), tmp_path,
+        announcement_split_from=instant('2026-12-01T00:00'),
+        rolling_announcement_from=instant('2026-12-02T00:00'))
+    with profile.policy_context():
+        assert times('dividend-announcements', '2026-12-01') == []
+        assert times('dividend-announcements', '2026-12-02') == [
+            '08:38', '12:08', '15:08', '17:08', '19:40', '21:40', '22:40']
+        assert times('gold-announcements', '2026-12-02') == ['11:08', '20:40', '23:08']
+        assert times('gold-announcements', '2026-12-05') == []
+        assert times('fund-announcements', '2026-12-02') == ['22:20']
+        assert times('fund-announcements-nasdaq100', '2026-12-02') == ['18:20', '20:20']
+        assert times('fund-announcements-sp500', '2026-12-02') == ['19:20', '21:20']
+        slot = instant('2026-12-02T23:08')
+        assert deadline('gold-announcements', slot, slot + timedelta(days=1)) == slot + timedelta(minutes=15)
+        assert not can_start('gold-announcements', slot, {'gold-returns': slot - timedelta(minutes=10)})
+        assert can_start('gold-announcements', slot, {})
+        from pam.jobs.collection_schedule import ROLLING_ANNOUNCEMENT_JOBS
+        from pam.jobs.formal_collection_scope import definition_fields
+
+        fields = definition_fields(profile.active_from, announcement_split_from=profile.announcement_split_from,
+                                   rolling_announcement_from=profile.rolling_announcement_from)
+        assert set(fields) == profile.job_keys
+        for key, group in ROLLING_ANNOUNCEMENT_JOBS.items():
+            assert fields[key]['config'] == {'group': group}
+            assert fields[key]['start_at'] == profile.rolling_announcement_from
+
+
+def test_rolling_source_claims_do_not_spend_us_announcement_slots(env, policy, monkeypatch, tmp_path):
+    from pam.jobs.collection_context import worker_context
+    from pam.jobs.collection_schedule import slots
+    from pam.jobs.models import SystemSetting
+    from pam.market.collection_reports import claim_collection_batch
+
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
+    start = instant('2026-12-02T00:00')
+    profile = formal_collection_scope.FormalMarketProfile(
+        instant('2026-11-26T20:00'), tmp_path, announcement_split_from=start, rolling_announcement_from=start)
+    with profile.policy_context():
+        lanes = ('dividend-announcements', 'gold-announcements', 'fund-announcements-sp500',
+                 'fund-announcements-nasdaq100', 'fund-announcements')
+        scheduled = sorted((slot, lane) for lane in lanes for slot in slots(lane, date(2026, 12, 2)))
+        for index, (slot, lane) in enumerate(scheduled):
+            with worker_context(lane, slot, slot + timedelta(minutes=15), lambda: None):
+                claim_collection_batch(None, 'SOURCE04', f'announcement-{index}', slot)
+    budget = 'source-collection-budget:SOURCE04'
+    assert len(SystemSetting.objects.get(pk=budget).value['hours']) == 5
+    assert len(SystemSetting.objects.get(pk=budget + ':dividend-announcements').value['hours']) == 7
+    assert len(SystemSetting.objects.get(pk=budget + ':gold-announcements').value['hours']) == 3

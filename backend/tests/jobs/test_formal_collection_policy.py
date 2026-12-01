@@ -145,6 +145,23 @@ def test_announcement_admission_is_forward_only_and_reversible(env, tmp_path, mo
 
     call_command('configure_formal_collection', 'enable-announcement-split', database='fixture-db')
     assert formal_collection_scope.require_collection(now) == admitted
+
+    from pam.jobs.collection_schedule import ROLLING_ANNOUNCEMENT_JOBS
+
+    call_command('configure_formal_collection', 'enable-rolling-announcement-split', database='fixture-db')
+    rolling = formal_collection_scope.require_collection(now)
+    assert rolling.job_keys == admitted.job_keys | ROLLING_ANNOUNCEMENT_JOBS.keys()
+    assert rolling.rolling_announcement_from == now
+    for job in ROLLING_ANNOUNCEMENT_JOBS:
+        JobDefinition.objects.create(job_key=job, handler_key=job, start_at=now, interval_seconds=3600,
+                                     next_slot=now + timedelta(hours=1))
+    with pytest.raises(CommandError, match='Disable the rolling announcement split first'):
+        call_command('configure_formal_collection', 'disable-announcement-split', database='fixture-db')
+    call_command('configure_formal_collection', 'disable-rolling-announcement-split', database='fixture-db')
+    assert formal_collection_scope.require_collection(now) == admitted
+    assert not JobDefinition.objects.filter(job_key__in=ROLLING_ANNOUNCEMENT_JOBS, enabled=True).exists()
+    assert not JobDefinition.objects.filter(job_key__in=ROLLING_ANNOUNCEMENT_JOBS, next_slot__isnull=False).exists()
+
     call_command('configure_formal_collection', 'disable-announcement-split', database='fixture-db')
     assert formal_collection_scope.require_collection(now).job_keys == formal_collection_scope.JOBS
     assert not JobDefinition.objects.filter(job_key__in=new_keys, enabled=True).exists()

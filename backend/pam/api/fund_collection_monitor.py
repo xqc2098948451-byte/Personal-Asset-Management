@@ -3,7 +3,7 @@ from datetime import datetime
 
 from django.db.models import Q
 
-from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_LANES, nav_catchup_slot
+from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_LANES, ROLLING_ANNOUNCEMENT_LANES, nav_catchup_slot
 from pam.jobs.models import JobBatch, SystemSetting
 from pam.market.fund_return_contracts import INDEX_TICKERS, share_scope
 
@@ -12,6 +12,7 @@ from .collection_day_health import day_state
 
 GROUP_NAMES = {'SP500': '标普500', 'NASDAQ100': '纳指100'}
 ANNOUNCEMENT_LANES = {lane: group for group, lane in ANNOUNCEMENT_GROUP_LANES.items()}
+ROLLING_NOTICE_LANES = {lane: group for group, lane in ROLLING_ANNOUNCEMENT_LANES.items()}
 FREQUENCIES = {'fund-nav': 'DAILY', 'fund-metadata': 'WEEKLY', 'fund-fees': 'MONTHLY',
                'fund-returns': 'REPORT', 'fund-announcements': 'DAILY'}
 NAV_CATCHUP_ALREADY_COVERED = 'NAV_CATCHUP_ALREADY_COVERED'
@@ -309,24 +310,27 @@ def independent_announcement_row(base, definition, run, scheduled, receipts, at,
     return row
 
 
-def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=None):
+def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=None, groups=None, dedicated=False):
     from pam.market.models import FundDisclosure
-    from pam.market.purchase_monitor_collection import ACTIVATION_KEY, SHANGHAI, checks_state
+    from pam.market.purchase_monitor_collection import (
+        ACTIVATION_KEY, ALREADY_COMPLETE, ROUND_BATCH, SHANGHAI, checks_state,
+    )
     from pam.market.purchase_monitor_scope import universe
     from pam.market.purchase_monitor_store import SOURCE_PREFIX, PARSER_VERSION
 
     if active_from is None and not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
         return []
-    checks = checks_state() if active_from is None or run is not None else {}
+    checks = checks_state() if active_from is None or run is not None or dedicated else {}
     universe_by_parent = universe()
-    included = {parent for parent, entry in universe_by_parent.items() if entry['pool'] in ('DIVIDEND', 'GOLD')}
+    groups = groups if groups is not None else ROLLING_ANNOUNCEMENT_LANES.keys()
+    included = {parent for parent, entry in universe_by_parent.items() if entry['pool'] in groups}
     local_day = at.astimezone(SHANGHAI).date().isoformat()
     pending, source_dates, seen, changed = set(), {}, set(), set()
     disclosures = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code__in=included, observed_at__lte=at,
         source__identifier__startswith=SOURCE_PREFIX, payload__parser_version=PARSER_VERSION
     )
     if active_from is not None:
-        disclosures = disclosures.filter(observed_at__gte=active_from) if run else disclosures.none()
+        disclosures = disclosures.filter(observed_at__gte=active_from) if run or dedicated else disclosures.none()
     disclosures = disclosures.order_by('parent_code', 'document_id', '-observed_at', '-id')
     for parent, document, disposition, day, observed in disclosures.values_list(
             'parent_code', 'document_id', 'payload__disposition', 'payload__source_date', 'observed_at').iterator(chunk_size=500):
@@ -343,9 +347,14 @@ def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=
         committed_at__lte=at).values_list('batch_key', 'checkpoint') if run else ()
     completed = {key.removeprefix('purchase-monitor-check:') for key, fact in batches
                  if fact['status'] in ('CHECKED', 'CHECKED_WITH_PENDING_DOCUMENTS')}
+    current_round = dedicated and run and run.scheduled_slot.astimezone(SHANGHAI).date().isoformat() == local_day
+    round_receipt = (JobBatch.objects.filter(run=run, batch_key=ROUND_BATCH, committed_at__lte=at)
+                     .values_list('checkpoint', flat=True).first() if current_round else None) or {}
     rows = []
     for group, lane, name in (('DIVIDEND', 'dividend-announcements', '红利基金'),
                                ('GOLD', 'gold-announcements', '黄金基金')):
+        if group not in groups:
+            continue
         parents = {parent: entry['shares'] for parent, entry in universe_by_parent.items() if entry['pool'] == group}
         facts = []
         for parent in parents:
@@ -368,7 +377,50 @@ def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=
                'business_date': max((source_dates[parent] for parent in parents.keys() & source_dates.keys()), default=None),
                'round_checked': sum(len(shares) for parent, shares in parents.items() if parent in completed),
                'round_expected': sum(map(len, parents.values()))}
+        if dedicated:
+            today_checks = {parent: fact for parent in parents if (fact := checks.get(parent))
+                            and (stamp := fact.get('attempt_at') or fact.get('checked_at'))
+                            and datetime.fromisoformat(stamp) <= at
+                            and (fact.get('attempt_on') == local_day or fact.get('reviewed_on') == local_day)}
+            checked = {parent for parent, fact in today_checks.items() if fact.get('reviewed_on') == local_day}
+            succeeded = {parent for parent in checked if today_checks[parent]['status'] == 'CHECKED'
+                         and parent not in pending}
+            failed_items = []
+            for parent, fact in today_checks.items():
+                if fact['status'] == 'CHECK_FAILED':
+                    detail = fact['reason']
+                elif (fact['status'] == 'CHECKED_WITH_PENDING_DOCUMENTS'
+                      or fact.get('pending_documents') or parent in pending):
+                    detail = next((item['reason'] for item in fact.get('pending_documents', {}).values()),
+                                  'PURCHASE_MONITOR_DOCUMENTS_PENDING')
+                else:
+                    continue
+                failed_items.extend(dict(code=code, reason=detail, checked_at=fact.get('attempt_at'))
+                                    for code in sorted(parents[parent]))
+            if round_receipt.get('reason'):
+                reason = round_receipt['reason']
+            elif len(succeeded) == len(parents):
+                reason = None
+            elif failed_items:
+                reason = failed_items[0]['reason']
+            else:
+                reason = 'PURCHASE_MONITOR_IN_PROGRESS' if today_checks else 'PURCHASE_MONITOR_NOT_YET_CHECKED'
+            status = ('CHANGED' if changed & parents.keys() else 'UNCHANGED') if len(succeeded) == len(parents) else (
+                'PARTIAL' if failed_items and succeeded else 'FAILED' if failed_items else 'PENDING')
+            if current_round and run.status == 'FAILED':
+                status = 'PARTIAL' if succeeded else 'FAILED'
+                reason = run.error_category or 'TODAY_ATTEMPT_FAILED'
+            row.update(status=status, reason=reason,
+                       parents_checked=len(checked), parents_expected=len(parents),
+                       **({'round_requests': round_receipt['requests']} if 'requests' in round_receipt else {}),
+                       succeeded_count=sum(len(parents[parent]) for parent in succeeded),
+                       failed_count=len(failed_items), failed_items=failed_items)
         row['today'] = _window(row, definition, scheduled, at, active_from=active_from)
+        if dedicated and run and run.status == 'SUCCEEDED' and run.scheduled_slot == row['today']['window_start']:
+            if row['reason'] == ALREADY_COMPLETE:
+                row['today'].update(status='NOT_DUE', reason=ALREADY_COMPLETE)
+            elif row['reason'] == 'PURCHASE_MONITOR_IN_PROGRESS':
+                row['today'].update(status='COMPLETED', reason=row['reason'])
         row.update(lane=lane, name=name + base['name'], groups=[group], frequency='DAILY')
         rows.append(row)
     return rows

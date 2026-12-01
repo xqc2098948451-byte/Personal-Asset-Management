@@ -7,7 +7,7 @@ from pathlib import Path
 from uuid import NAMESPACE_URL,uuid5
 
 from pam.market.fund_product_summary_scope import BASE_PROFILE,BASE_RC,MONTH,SHANGHAI,_config_bytes
-from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, FX_JOB, JOB_LANES
+from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, FX_JOB, JOB_LANES, ROLLING_ANNOUNCEMENT_JOBS
 
 KEY='independent-collection-v1'
 TRIAL_END=datetime(2026,11,29,16,8,51,590327,tzinfo=timezone.utc)
@@ -15,7 +15,8 @@ _value=None
 _binding=None
 FIELDS=('id job_key handler_key enabled config_version config version_bindings start_at interval_seconds '
     'missed_policy misfire_grace_seconds max_attempts').split()
-BASE_KEYS=set(JOB_LANES)-{'dividend-metadata-refresh','gold-metadata-refresh','yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh','gold-nav-refresh','gold-fee-refresh','gold-return-refresh',FX_JOB}-ANNOUNCEMENT_GROUP_JOBS.keys()|{'bond-contract-refresh'}
+FORMAL_ANNOUNCEMENT_JOBS = ANNOUNCEMENT_GROUP_JOBS.keys() | ROLLING_ANNOUNCEMENT_JOBS.keys()
+BASE_KEYS=set(JOB_LANES)-{'dividend-metadata-refresh','gold-metadata-refresh','yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh','gold-nav-refresh','gold-fee-refresh','gold-return-refresh',FX_JOB}-FORMAL_ANNOUNCEMENT_JOBS|{'bond-contract-refresh'}
 
 
 def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
@@ -164,7 +165,7 @@ def active_lanes():
     from pam.market import gold_scope
     from . import weekly_fund_policy as weekly
     return {k:v for k,v in JOB_LANES.items()
-            if k != FX_JOB and k not in ANNOUNCEMENT_GROUP_JOBS and (k not in weekly.EXTRA or weekly.enabled())
+            if k != FX_JOB and k not in FORMAL_ANNOUNCEMENT_JOBS and (k not in weekly.EXTRA or weekly.enabled())
             and (k!='dividend-metadata-refresh' or dividend_live_scope.enabled())
             and (not k.startswith('gold-') or gold_scope.enabled())
             and (k!='fund-return-refresh' or fund_return_scope.enabled())

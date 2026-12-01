@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 155,
-      "summary": "共用净值补采记录槽位开始时已有合格净值的份额。正式市场与盘中参考采集遵守存储停采标记。标普与纳指继续独立检查公告。",
+      "revision": 158,
+      "summary": "v1.6.0 支持红利黄金公告独立错峰、当日去重和原件续查。正式发布脚本可启用两组并核验作业，发布结果见版本说明。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -61,6 +61,7 @@
       "evidence": {
         "as_of": "2026-12-01",
         "refs": [
+          "docs/CURRENT_VERSION.md",
           "docs/evidence/formal-announcement-isolation-20261201.json",
           "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-fund-supplement-20261126.json",
@@ -125,8 +126,8 @@
     },
     {
       "id": "finance",
-      "revision": 47,
-      "summary": "公告修订按同份官方文档和币种份额范围纠正旧未解析事件；估值保留捕获当时的原始依据及策略。债券与偿债口径沿原规则。",
+      "revision": 48,
+      "summary": "红利与黄金公告目录和公告原件分别记处理进度，未完成公告保留原有效依据。申购约束仍按精确份额、渠道和有效期判定。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -200,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 166,
-      "summary": "v1.5.9 正式备份、原生恢复及独立副本继续使用管理员监控的同轮密文回执。",
+      "revision": 167,
+      "summary": "管理员监控支持红利与黄金公告独立窗口、母基金与份额进度、失败原因和当日零请求跳过回执。正式界面待随新排期发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -264,8 +265,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 151,
-      "summary": "v1.5.9 已接通正式日备 06:05 定时器。12 月 1 日补跑、服务器原生恢复及 D 盘同轮核对均已回读验证。",
+      "revision": 153,
+      "summary": "正式发布脚本支持红利、黄金公告作业随版本启用、校验和回退。现役日备与独立副本沿用同轮核对。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -288,7 +289,8 @@
         "ops/local/README.md",
         "ops/local/release_formal.ps1",
         "backend/pam/backup/split_restore.py",
-        "backend/pam/backup/split_all_sources_contract.py",
+        "ops/server/formal/backup_daily.py",
+        "ops/local/pull_formal_backup.py",
         "backend/pam/backup/trial_v2.py",
         "backend/tests/backup/",
         "backend/pam/authentication/account_purge.py",
@@ -301,10 +303,10 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-28",
+        "as_of": "2026-12-01",
         "refs": [
-          "docs/evidence/formal-index-source-repair-20261126.json",
-          "docs/evidence/formal-reference-collection-20261125.json",
+          "docs/DEVELOPMENT_STATUS.md",
+          "docs/AI_HANDOFF.md",
           "backend/tests/api/test_managed_accounts.py",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
@@ -312,8 +314,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 90,
-      "summary": "CI 增加正式备份、原生权限预检和 D 盘取回的定向验证。",
+      "revision": 91,
+      "summary": "金融规则索引记录红利与黄金公告当日去重和原件续查。项目索引工具与CI规则沿用。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -350,7 +352,7 @@
     }
   ],
   "collection_refs": {
-    "summary": "工作日公告三槽，净值按活跃份额补缺。",
+    "summary": "正式工作日标普纳指四槽加22:20复核。待启用红利6轮、黄金2轮及各1轮条件补查，复用当日完成回执。",
     "refs": [
       "docs/CURRENT_VERSION.md",
       "backend/pam/market/calendar_scope.py",
@@ -363,7 +365,7 @@
   "decisions": [
     {
       "id": "staggered-collection-cutover",
-      "summary": "11月27日06:00切换错峰，周末18:00采费率。",
+      "summary": "11月27日06:00启用错峰。美股基金周末18:00复核费率，红利与黄金按独立窗口。",
       "refs": [
         "docs/CURRENT_VERSION.md",
         "backend/tests/jobs/test_staggered_schedule.py"
@@ -527,11 +529,11 @@
     },
     {
       "id": "formal-runtime-unit-rollout",
-      "status": "PENDING",
-      "summary": "模板、错峰、晚间费率、日备与巡检待现场核验。",
+      "status": "PARTIAL",
+      "summary": "巡检、存储守卫及日备已上线。首个06:05定时日备与同轮独立取回待回执。",
       "refs": [
         "ops/server/formal/README.md",
-        "docs/evidence/formal-reference-collection-20261125.json"
+        "docs/DEVELOPMENT_STATUS.md"
       ]
     }
   ],
@@ -581,11 +583,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2dcf4e142604f88451e34ec3f380cc4cbcb8c9d52a6522e05b9c2ca6a24b1b9d",
-      "frontend": "d0581b2d02ae2d6b9b08d7608e9bd929d6b71ca1803cb6c0d9f8e3ba16cb6bb8",
-      "tooling": "f4d4c1717a20a59c282dabf24240dc30934cb418bc22f3063e79d1775ff44583",
-      "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "095049b5728976a85a473a1c8b32f3220ede83bc7297d5e54f6ad47cb5440f21"
+      "backend": "add5dcd2384cd2d0cd373a239fb265c1d788d8af56f346aa4a9bec878636b6a8",
+      "frontend": "3ec178ebb5869209bfd4dc017bbb56e625736d27369d6ff52c6cbcb14c93e593",
+      "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
+      "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
+      "references": "907b9f5e3e42cd942665ff9a9a649ee8b98b390678f6dfa0bc8da0ce470c611d"
     }
   }
 }

@@ -10,12 +10,13 @@ import httpx
 
 from pam.core.transactions import run_short_write
 from pam.jobs import collection_context
+from pam.jobs.collection_schedule import ANNOUNCEMENT_LANE, ROLLING_ANNOUNCEMENT_LANES, ROLLING_ANNOUNCEMENT_TIMES
 from pam.jobs.models import SystemSetting
 from pam.jobs.scheduler import BatchResult, _check_context, commit_batch
 from .contracts import canonical
 from .evidence import archive
 from .purchase_monitor_parser import relevant_title
-from .purchase_monitor_scope import MonitorEIDRequest, PAGE_SIZE, catalogue_page, universe
+from .purchase_monitor_scope import MonitorEIDRequest, PAGE_SIZE, catalogue_page, decode_catalogue, universe
 from .purchase_monitor_store import RAW_PARSER, monitor_spec, publish_notice
 from .registry import register_source
 
@@ -23,13 +24,28 @@ from .registry import register_source
 CHECK_PREFIX = 'purchase-monitor-v1:'
 ACTIVATION_KEY = 'purchase-monitor-enabled'
 REQUEST_LIMIT = 12
+DOCUMENT_RETRIES_PER_PARENT = 2
 WINDOW_RESERVE_SECONDS = 75
 SHANGHAI = ZoneInfo('Asia/Shanghai')
+ROUND_BATCH = 'purchase-monitor-round'
+ALREADY_COMPLETE = 'PURCHASE_MONITOR_ALREADY_COMPLETE'
+NOTICE_ERRORS = (ValueError, KeyError, ValidationError, httpx.HTTPError)
+
+
+def _pending_due(item, day):
+    return item.get('reason') != 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE' or item.get('day') != day.isoformat()
 
 
 def due_parents(parents, checks, preferred_codes, day):
-    due = [parent for parent in parents if checks.get(parent, {}).get('reviewed_on') != day.isoformat()]
-    return sorted(due, key=lambda parent: (checks.get(parent, {}).get('attempt_on') == day.isoformat(),
+    def needs_work(parent):
+        check = checks.get(parent, {})
+        return (check.get('reviewed_on') != day.isoformat()
+                or any(_pending_due(item, day) for item in check.get('pending_documents', {}).values())
+                or ('pending_documents' not in check and bool(check.get('pending_from'))))
+
+    due = [parent for parent in parents if needs_work(parent)]
+    return sorted(due, key=lambda parent: (checks.get(parent, {}).get('reviewed_on') == day.isoformat(),
+        checks.get(parent, {}).get('attempt_on') == day.isoformat(),
         not preferred_codes.intersection(parents[parent]['shares']),
         checks.get(parent, {}).get('attempt_at', ''), parent))
 
@@ -74,18 +90,127 @@ def _save_check(context, parent, previous, current):
         else:
             SystemSetting.objects.create(key=key, value=current)
         return BatchResult(accepted=1)
-    commit_batch(context, 'purchase-monitor-check:' + parent, current, mutation)
+    checkpoint = {key: value for key, value in current.items() if key != 'pending_documents'}
+    commit_batch(context, 'purchase-monitor-check:' + parent, checkpoint, mutation)
 
 
-def _collect_page(collector, context, parent, previous, day, read, has_capacity):
+def _retained(collector, identity):
+    from .models import RawMarketEvidence
+
+    evidence = RawMarketEvidence.objects.select_related('source').filter(
+        pk=identity, body__availability='PRESENT').first() if identity else None
+    if evidence is not None:
+        try:
+            return collector.store.read(evidence.body_id), evidence
+        except (OSError, ValueError):
+            pass
+    return None, None
+
+
+def _saved_notices(parent, identities):
     from .fund_disclosure_models import FundDisclosure
     from .fund_disclosure_store import MONITOR_SOURCE_PREFIX
 
+    rows = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code=parent,
+        source__identifier=MONITOR_SOURCE_PREFIX + 'document-' + parent, document_id__in=identities)
+    return {record.document_id: record for record in rows.select_related('evidence', 'catalog_evidence')
+            .order_by('observed_at', 'id')}
+
+
+def _pending_entry(catalogue, row, day, reason, evidence=None):
+    return dict(catalogue=str(catalogue.pk), document=str(evidence.pk) if evidence else None,
+                published=row['reportSendDate'], reason=reason, day=day.isoformat(),
+                catalog_row_sha256=sha256(canonical(row).encode()).hexdigest())
+
+
+def _publish_document(collector, context, parent, row, catalogue, day, read, *, retained=None):
+    identity = str(row['uploadInfoId'])
+    raw, evidence = _retained(collector, retained)
+    if evidence is None:
+        try:
+            raw, evidence = read(MonitorEIDRequest.document(parent, identity), 'DOCUMENT')
+        except NOTICE_ERRORS:
+            return _pending_entry(catalogue, row, day, 'NOTICE_DOWNLOAD_FAILED')
+    try:
+        saved = publish_notice(
+            parent, raw, row, evidence=evidence, catalog_evidence=catalogue, owners=collector.owners,
+            commit=lambda op: collector._batch(context, 'purchase-monitor-doc:' + parent + ':' + identity,
+                                               'SOURCE04', op))
+    except NOTICE_ERRORS:
+        return _pending_entry(catalogue, row, day, 'NOTICE_PARSE_FAILED', evidence)
+    if saved is not None and saved.payload['disposition'] == 'PENDING':
+        return _pending_entry(catalogue, row, day, saved.payload['reason'], evidence)
+    return None
+
+
+def _pending_documents(collector, parent, previous, day):
+    if 'pending_documents' in previous:
+        return dict(previous['pending_documents'])
+    pending = {}
+    earliest = previous.get('pending_from') or (previous.get('cursor') or {}).get('pending_from')
+    if not earliest and previous.get('status') != 'CHECKED':
+        return pending
+    # Recover pre-split retry identities from the archived official pages.
+    for reference in previous.get('pages', {}).values():
+        raw, catalogue = _retained(collector, reference)
+        if catalogue is None:
+            continue
+        _, rows = decode_catalogue(raw)
+        saved = _saved_notices(parent, [str(row['uploadInfoId']) for row in rows])
+        for row in rows:
+            identity = str(row['uploadInfoId'])
+            record = saved.get(identity)
+            if not relevant_title(row['reportName']):
+                continue
+            if record and record.payload['disposition'] == 'PENDING':
+                pending[identity] = _pending_entry(record.catalog_evidence, row, day, record.payload['reason'],
+                                                   record.evidence)
+            elif record is None and earliest and row['reportSendDate'] >= earliest:
+                pending[identity] = _pending_entry(catalogue, row, day, 'NOTICE_RETRY_PENDING')
+    return pending
+
+
+def _retry_documents(collector, context, parent, previous, day, read, has_capacity):
+    pending = _pending_documents(collector, parent, previous, day)
+    attempted = 0
+    for identity, item in sorted(pending.items(), key=lambda entry: (entry[1].get('last_retry_at', ''), entry[0])):
+        if not has_capacity() or attempted == DOCUMENT_RETRIES_PER_PARENT:
+            break
+        if not _pending_due(item, day):
+            continue
+        raw, catalogue = _retained(collector, item['catalogue'])
+        if catalogue is None:
+            pending[identity] = {**item, 'reason': 'OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE'}
+            continue
+        _, rows = decode_catalogue(raw)
+        row = next((row for row in rows if str(row['uploadInfoId']) == identity), None)
+        if row is None:
+            pending[identity] = {**item, 'reason': 'OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE'}
+            continue
+        attempted += 1
+        result = _publish_document(collector, context, parent, row, catalogue, day, read, retained=item['document'])
+        if result is None:
+            pending.pop(identity)
+        else:
+            pending[identity] = {**result, 'last_retry_at': collector.clock().isoformat()}
+    return pending
+
+
+def _catalogue_outcome(check, pending):
+    return dict(check, pending_documents=pending,
+                pending_from=min((item['published'] for item in pending.values()), default=None),
+                status='CHECKED_WITH_PENDING_DOCUMENTS' if pending else 'CHECKED',
+                reason='OFFICIAL_CATALOGUE_REVIEWED')
+
+
+def _collect_page(collector, context, parent, previous, day, read, has_capacity):
     start, end, offset = review_window(day, previous)
     cursor = previous.get('cursor')
     pages = dict(previous.get('pages', {})) if cursor else {}
+    pending = _pending_documents(collector, parent, previous, day)
     request = MonitorEIDRequest.fc(parent, start, end, offset)
-    if cursor and cursor.get('previous_page'):
+    body, catalogue = _retained(collector, pages.get(str(offset)))
+    if catalogue is None and cursor and cursor.get('previous_page'):
         if not has_capacity():
             return previous
         boundary = MonitorEIDRequest.fc(parent, start, end, offset - PAGE_SIZE)
@@ -93,54 +218,61 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity)
         count, boundary_rows = catalogue_page(boundary, boundary_body, observed_on=day)
         if (count != cursor['total'] or sha256(canonical(boundary_rows).encode()).hexdigest()
                 != cursor['previous_page']):
-            return dict(previous, cursor=None, pages={}, status='CHECK_FAILED', reason='CATALOGUE_CHANGED')
+            return dict(previous, cursor=None, pages={}, pending_documents=pending,
+                        status='CHECK_FAILED', reason='CATALOGUE_CHANGED')
         if not has_capacity():
             return previous
-    body, catalogue = read(request, 'CATALOG')
+    if catalogue is None:
+        body, catalogue = read(request, 'CATALOG')
     total, rows = catalogue_page(request, body, observed_on=day)
     if cursor and cursor['total'] != total:
-        return dict(previous, cursor=None, pages={}, status='CHECK_FAILED', reason='CATALOGUE_CHANGED')
+        return dict(previous, cursor=None, pages={}, pending_documents=pending,
+                    status='CHECK_FAILED', reason='CATALOGUE_CHANGED')
     pages[str(offset)] = str(catalogue.pk)
     base_cursor = dict(start=start.isoformat(), end=end.isoformat(), offset=offset, total=total,
                        previous_page=cursor.get('previous_page') if cursor else None)
-    pending_from = cursor.get('pending_from') if cursor else None
-    failed = set(cursor.get('failed', ())) if cursor else set()
     identities = [str(row['uploadInfoId']) for row in rows]
-    saved = dict(FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code=parent,
-        source__identifier=MONITOR_SOURCE_PREFIX + 'document-' + parent, document_id__in=identities)
-        .order_by('observed_at', 'id').values_list('document_id', 'payload__catalog_row_sha256'))
+    saved = _saved_notices(parent, identities)
     for row in rows:
         identity = str(row['uploadInfoId'])
         title = row['reportName']
         row_hash = sha256(canonical(row).encode()).hexdigest()
-        if not relevant_title(title) or saved.get(identity) == row_hash or identity in failed:
+        if not relevant_title(title):
+            continue
+        record = saved.get(identity)
+        if record and record.payload['catalog_row_sha256'] == row_hash:
+            if record.payload['disposition'] == 'PENDING':
+                pending[identity] = _pending_entry(record.catalog_evidence, row, day,
+                                                   record.payload['reason'], record.evidence)
+            else:
+                pending.pop(identity, None)
+            continue
+        existing = pending.get(identity, {})
+        if existing.get('catalogue') == str(catalogue.pk):
             continue
         if not has_capacity():
-            return dict(previous, pages=pages, cursor=dict(base_cursor, pending_from=pending_from, failed=sorted(failed)),
+            return dict(previous, pages=pages, cursor=base_cursor, pending_documents=pending,
                         status='IN_PROGRESS', reason='REQUEST_BUDGET')
-        try:
-            raw, document = read(MonitorEIDRequest.document(parent, identity), 'DOCUMENT')
-            publish_notice(parent, raw, row, evidence=document, catalog_evidence=catalogue, owners=collector.owners,
-                commit=lambda op: collector._batch(context, 'purchase-monitor-doc:' + parent + ':' + identity,
-                                                   'SOURCE04', op))
-        except (ValueError, KeyError, ValidationError, httpx.HTTPError):
-            published = row['reportSendDate']
-            pending_from = min(pending_from, published) if pending_from else published
-            failed.add(identity)
+        retained = existing.get('document') if existing.get('catalog_row_sha256') == row_hash else None
+        _, original_catalogue = _retained(collector, existing.get('catalogue')) if retained else (None, None)
+        item = _publish_document(collector, context, parent, row, original_catalogue or catalogue, day, read,
+                                 retained=retained if original_catalogue else None)
+        if item is not None:
+            pending[identity] = item
+        else:
+            pending.pop(identity, None)
     if offset + PAGE_SIZE < total:
         return dict(previous, pages=pages, cursor=dict(base_cursor, offset=offset + PAGE_SIZE,
-                    previous_page=sha256(canonical(rows).encode()).hexdigest(), pending_from=pending_from),
+                    previous_page=sha256(canonical(rows).encode()).hexdigest()), pending_documents=pending,
                     status='IN_PROGRESS', reason='MORE_CATALOGUE_PAGES')
-    status = 'CHECKED_WITH_PENDING_DOCUMENTS' if pending_from else 'CHECKED'
-    return dict(checked_on=end.isoformat(), checked_at=collector.clock().isoformat(), reviewed_on=day.isoformat(),
-                pages=pages, cursor=None, pending_from=pending_from, status=status,
-                reason='OFFICIAL_CATALOGUE_REVIEWED')
+    return _catalogue_outcome(dict(checked_on=end.isoformat(), checked_at=collector.clock().isoformat(),
+                                  reviewed_on=end.isoformat(), pages=pages, cursor=None), pending)
 
 
-def run_monitor(collector, context):
+def run_monitor(collector, context, *, group=None, begin=None):
     """Reuse the admitted job's permission and time budget, with independent receipts."""
     worker = collection_context.current()
-    if worker is None or worker[0] != 'fund-announcements':
+    if worker is None or worker[0] != ROLLING_ANNOUNCEMENT_LANES.get(group, ANNOUNCEMENT_LANE):
         return
     if (getattr(settings, 'ENVIRONMENT', None) != 'formal'
             and not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists()):
@@ -155,7 +287,29 @@ def run_monitor(collector, context):
     owners = (owner.pk,) if owner else tuple(managed_accounts.investor_ids())
     preferred = collection_nav_codes(owner_ids=owners, at=now) if owners else set()
     parents, previous_checks = universe(), checks_state()
+    if group is not None:
+        parents = {parent: entry for parent, entry in parents.items() if entry['pool'] == group}
+    dedicated = group in ROLLING_ANNOUNCEMENT_LANES
+    if dedicated:
+        for parent in parents:
+            check = previous_checks.get(parent, {})
+            if check.get('reviewed_on') == day.isoformat() and 'pending_documents' not in check:
+                pending = _pending_documents(collector, parent, check, day)
+                if pending:
+                    previous_checks[parent] = _catalogue_outcome(check, pending)
+    targets = due_parents(parents, previous_checks, preferred, day)
+    if dedicated and worker[1].astimezone(SHANGHAI).time() == ROLLING_ANNOUNCEMENT_TIMES[worker[0]][-1]:
+        targets.sort(key=lambda parent: previous_checks.get(parent, {}).get('reviewed_on') != day.isoformat())
     requests = 0
+    if dedicated and not targets:
+        complete = all(previous_checks.get(parent, {}).get('status') == 'CHECKED' for parent in parents)
+        reason = ALREADY_COMPLETE if complete else 'PURCHASE_MONITOR_DOCUMENTS_PENDING'
+        commit_batch(context, ROUND_BATCH, {'reason': reason, 'requests': 0}, BatchResult)
+        return
+    if begin is not None and begin() is None:
+        if dedicated:
+            commit_batch(context, ROUND_BATCH, {'reason': 'SOURCE_BUDGET_UNAVAILABLE', 'requests': 0}, BatchResult)
+        return
 
     def has_capacity():
         return (requests < REQUEST_LIMIT and not getattr(collector.client, 'blocked', False)
@@ -183,14 +337,20 @@ def run_monitor(collector, context):
             write_guard=lambda: _check_context(context))
         return response.body, evidence
 
-    for parent in due_parents(parents, previous_checks, preferred, day):
+    for parent in targets:
         if not has_capacity():
             break
         previous = previous_checks.get(parent, {})
         try:
-            current = _collect_page(collector, context, parent, previous, day, read, has_capacity)
-        except (ValueError, KeyError, ValidationError, PermissionError, httpx.HTTPError):
+            if previous.get('reviewed_on') == day.isoformat():
+                pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity)
+                current = _catalogue_outcome(previous, pending)
+            else:
+                current = _collect_page(collector, context, parent, previous, day, read, has_capacity)
+        except (*NOTICE_ERRORS, OSError):
             current = dict(previous, status='CHECK_FAILED', reason='OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED')
         collector.scope_checker(context, 'publication')
         _save_check(context, parent, previous,
                     dict(current, attempt_on=day.isoformat(), attempt_at=collector.clock().isoformat()))
+    if dedicated:
+        commit_batch(context, ROUND_BATCH, {'reason': None, 'requests': requests}, BatchResult)

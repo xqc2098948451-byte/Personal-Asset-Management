@@ -2,11 +2,15 @@
 import subprocess
 
 from . import calendar_collection_policy as policy
-from .collection_schedule import ANNOUNCEMENT_LANES
+from .collection_schedule import ANNOUNCEMENT_LANES, ROLLING_ANNOUNCEMENT_TIMES
 
 POOL_MIB=1280
 POSTGRESQL_WORKERS = 2
 HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond','gold-fees','gold-returns'))
+EID_COLLECTION_LANES = ANNOUNCEMENT_LANES | {
+    'fund-nav', 'dividend-nav', 'gold-nav', 'fund-metadata', 'dividend-metadata', 'gold-metadata',
+    'fund-fees', 'dividend-fees', 'gold-fees', 'fund-returns', 'dividend-returns', 'gold-returns',
+}
 
 
 def ordered_due(pending):
@@ -52,6 +56,9 @@ def limits(lane,slot):
 def can_start(lane,slot,running):
     from . import weekly_fund_policy as weekly
     from .collection_schedule import uses_gap_window
+
+    if lane in ROLLING_ANNOUNCEMENT_TIMES and EID_COLLECTION_LANES.intersection(running):
+        return False
 
     if uses_gap_window(lane, slot) and any(other in HEAVY for other in running):
         return False

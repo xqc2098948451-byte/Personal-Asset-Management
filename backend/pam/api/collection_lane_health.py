@@ -305,7 +305,7 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
     from .collection_day_health import day_state
     from .fund_collection_monitor import (
         ANNOUNCEMENT_LANES, FREQUENCIES, SHARED_FUND_TASKS, additional_notice_rows, apply_component_skip,
-        combine_shared_rows, independent_announcement_row, index_rows,
+        combine_shared_rows, independent_announcement_row, index_rows, ROLLING_NOTICE_LANES,
     )
     at=at or timezone.now()
     from pam.jobs import weekly_fund_policy as weekly
@@ -325,7 +325,7 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         if active_from is not None:
             runs = runs.filter(scheduled_slot__range=(active_from, at))
         run = runs.filter(started_at__lte=at).order_by('-started_at', '-id').first() if definition else None
-        name = LABELS['fund-announcements' if lane in ANNOUNCEMENT_LANES else lane]
+        name = LABELS['fund-announcements' if lane in ANNOUNCEMENT_LANES or lane in ROLLING_NOTICE_LANES else lane]
         row=dict(lane=lane,name=name,status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
             next_slot=definition.next_slot if definition else None,checked_at=None,business_date=None,reason=None)
         if lane == FX_LANE:
@@ -335,8 +335,15 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
             rows.append(independent_announcement_row(row, definition, run, scheduled, announcement_receipts,
                                                      at, active_from=active_from))
             continue
+        if lane in ROLLING_NOTICE_LANES:
+            rows.extend(additional_notice_rows(row, definition, run, scheduled, at, active_from=active_from,
+                                               groups={ROLLING_NOTICE_LANES[lane]}, dedicated=True))
+            continue
         if lane == 'fund-announcements':
-            rows.extend(additional_notice_rows(row, definition, run, scheduled, at, active_from=active_from))
+            shared_groups = {group for lane, group in ROLLING_NOTICE_LANES.items() if lane not in job_lanes.values()}
+            if shared_groups:
+                rows.extend(additional_notice_rows(row, definition, run, scheduled, at, active_from=active_from,
+                                                   groups=shared_groups))
             if independent_groups == set(ANNOUNCEMENT_LANES.values()):
                 continue
         if weekly.active_at(at):

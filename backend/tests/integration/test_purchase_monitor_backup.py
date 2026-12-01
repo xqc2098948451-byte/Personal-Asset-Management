@@ -102,7 +102,7 @@ def test_unreadable_pdf_leaves_no_monitor_fact(env):
 def test_legacy_selector_ignores_monitor_payload_for_an_overlapping_share():
     from types import SimpleNamespace
 
-    row = SimpleNamespace(pk='monitor-identity', payload={
+    row = SimpleNamespace(pk='monitor-identity', observed_at=NOW, payload={
         'kind': monitor.PAYLOAD_KIND,
         'events': [{'share_code': '000834', 'operation': 'PURCHASE', 'effect': 'SUSPENDED'}],
     })

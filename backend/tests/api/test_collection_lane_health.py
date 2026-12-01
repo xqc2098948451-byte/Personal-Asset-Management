@@ -491,6 +491,45 @@ def test_announcement_groups_use_only_their_own_receipts_and_business_dates(monk
     assert not checks.usable(receipts,'A','old-fact',at) and not checks.usable(receipts,'C','fact-a',at)
 
 
+def test_rolling_announcement_monitor_attributes_zero_request_skip_to_its_group(strategy_disk, tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from pam.jobs import formal_collection_scope
+    from pam.jobs.models import JobBatch, JobDefinition, JobRun
+    from pam.market import purchase_monitor_collection, purchase_monitor_scope
+
+    slot = datetime(2026, 12, 2, 3, 8, tzinfo=timezone.utc)
+    start = slot.replace(hour=0, minute=0)
+    at = slot + timedelta(minutes=2)
+    monkeypatch.setattr(formal_collection_scope, 'rolling_announcement_activation', lambda: start)
+    monkeypatch.setattr(formal_collection_scope, 'formal_policy_active', lambda: True)
+    monkeypatch.setattr(purchase_monitor_scope, 'universe', lambda: {
+        '000307': {'pool': 'GOLD', 'shares': {'000307': 'A'}},
+        '021707': {'pool': 'DIVIDEND', 'shares': {'021707': 'A'}},
+    })
+    monkeypatch.setattr(purchase_monitor_collection, 'checks_state', lambda: {
+        '000307': dict(status='CHECKED', reviewed_on='2026-12-02', checked_at=start.isoformat()),
+        '021707': dict(status='CHECK_FAILED', reason='CATALOGUE_CHANGED',
+                       attempt_on='2026-12-02', attempt_at=start.isoformat()),
+    })
+    jobs = {'purchase-constraint-gold-refresh': 'gold-announcements',
+            'purchase-constraint-dividend-refresh': 'dividend-announcements'}
+    for key in jobs:
+        definition = JobDefinition.objects.create(job_key=key, handler_key=key, start_at=start, interval_seconds=3600)
+        if key == 'purchase-constraint-gold-refresh':
+            run = JobRun.objects.create(definition=definition, scheduled_slot=slot, started_at=slot,
+                finished_at=at, config_version=1, status='SUCCEEDED')
+            JobBatch.objects.create(run=run, batch_key=purchase_monitor_collection.ROUND_BATCH,
+                checkpoint={'reason': purchase_monitor_collection.ALREADY_COMPLETE, 'requests': 0},
+                result={}, committed_at=at)
+    rows = {row['lane']: row for row in read_lanes(
+        SimpleNamespace(data_root=tmp_path), reports={}, at=at, job_lanes=jobs, active_from=start)}
+    gold = rows['gold-announcements']
+    assert (gold['status'], gold['round_requests'], gold['parents_checked']) == ('UNCHANGED', 0, 1)
+    assert gold['today']['status'] == 'NOT_DUE'
+    assert gold['today']['reason'] == purchase_monitor_collection.ALREADY_COMPLETE
+    assert rows['dividend-announcements']['failed_items'][0]['code'] == '021707'
+
+
 def test_independent_announcement_monitor_projects_each_run_and_its_retry(strategy_disk, tmp_path, monkeypatch):
     from datetime import datetime, timedelta, timezone
     from pam.jobs import formal_collection_scope

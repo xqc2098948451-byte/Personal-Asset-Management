@@ -8,6 +8,7 @@
   Keep the current and previous releases after successful verification.
   EnableAnnouncementSplit binds the independent announcement schedules during
   the same switch and restores the old admission if verification fails.
+  EnableRollingAnnouncementSplit admits the dividend and gold jobs in the same switch.
   EnableDailyBackup activates the prepared formal backup timer after release verification.
 #>
 [CmdletBinding()]
@@ -20,6 +21,7 @@ param(
     [string[]]$MigrateApps = @(),
 
     [switch]$EnableAnnouncementSplit,
+    [switch]$EnableRollingAnnouncementSplit,
     [switch]$EnableDailyBackup,
     [switch]$SkipCiCheck,
     [switch]$SkipIdleCheck,
@@ -124,6 +126,7 @@ BOOT_FILE="/home/pamtest/pam-formal-staging/config/bootstrap.private"
 MIGRATE_APPS="__MIGRATE_APPS__"
 SKIP_IDLE="__SKIP_IDLE__"
 ENABLE_ANNOUNCEMENT_SPLIT="__ANNOUNCEMENT_SPLIT__"
+ENABLE_ROLLING_ANNOUNCEMENT_SPLIT="__ROLLING_ANNOUNCEMENT_SPLIT__"
 ENABLE_DAILY_BACKUP="__DAILY_BACKUP__"
 WEB_SCHEDULER=(pam-formal-web.service pam-formal-scheduler.service)
 
@@ -253,6 +256,7 @@ PY
 
 VERIFIED=0
 SPLIT_NEEDS_ROLLBACK=0
+ROLLING_SPLIT_NEEDS_ROLLBACK=0
 GUARD_NEEDS_ROLLBACK=0
 GUARD_TIMER=pam-formal-storage-guard.timer
 GUARD_SERVICE=pam-formal-storage-guard.service
@@ -293,6 +297,20 @@ restore_storage_guard() {
   if [[ "${GUARD_WAS_ACTIVE}" == active ]]; then systemctl --user start "${GUARD_TIMER}" || return; fi
 }
 
+rollback_announcement_settings() {
+  if (( SPLIT_NEEDS_ROLLBACK == 0 && ROLLING_SPLIT_NEEDS_ROLLBACK == 0 )); then return 0; fi
+  systemctl --user stop pam-formal-scheduler.service || return
+  if (( ROLLING_SPLIT_NEEDS_ROLLBACK == 1 )); then
+    configure_announcement_split disable-rolling-announcement-split || return
+  fi
+  if (( SPLIT_NEEDS_ROLLBACK == 1 )); then
+    (
+      cd "${REL}/backend" &&
+      "${PY}" -B manage.py shell --no-imports -c "from pam.market.fund_announcements import CURRENT_PARSER_VERSION; from pam.market.models import FundDisclosure; raise SystemExit(1 if FundDisclosure.objects.filter(payload__parser_version=CURRENT_PARSER_VERSION).exists() else 0)"
+    ) && configure_announcement_split disable-announcement-split || return
+  fi
+}
+
 rollback_on_failure() {
   local status=$?
   if (( status == 0 || VERIFIED == 1 )); then return; fi
@@ -307,14 +325,7 @@ rollback_on_failure() {
   fi
   if [[ -e "${IRREVERSIBLE}" || -z "${PREV_REL}" ]]; then
     echo "Automatic rollback unavailable: an irreversible migration may have run or no previous release exists." >&2
-  elif (( SPLIT_NEEDS_ROLLBACK == 1 )) && ! (
-    systemctl --user stop pam-formal-scheduler.service &&
-    (
-      cd "${REL}/backend" &&
-      "${PY}" -B manage.py shell --no-imports -c "from pam.market.fund_announcements import CURRENT_PARSER_VERSION; from pam.market.models import FundDisclosure; raise SystemExit(1 if FundDisclosure.objects.filter(payload__parser_version=CURRENT_PARSER_VERSION).exists() else 0)"
-    ) &&
-    configure_announcement_split disable-announcement-split
-  ); then
+  elif ! rollback_announcement_settings; then
     systemctl --user start pam-formal-scheduler.service || true
     echo "Announcement split rollback failed before switching to the previous release." >&2
   elif switch_current "${PREV_REL}" && systemctl --user restart "${WEB_SCHEDULER[@]}"; then
@@ -332,15 +343,26 @@ switch_current "${REL}"
 if [[ -f "${REL}/ops/server/formal/${GUARD_TIMER}" ]]; then
   install_storage_guard
 fi
-if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
+if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 || "${ENABLE_ROLLING_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
   systemctl --user stop pam-formal-scheduler.service
-  split_before="$(
-    cd "${REL}/backend"
-    "${PY}" -B manage.py shell --no-imports -c "from pam.jobs.formal_collection_scope import require_collection; from pam.core.values import utc_now; print(int(require_collection(utc_now()).announcement_split_from is not None))"
-  )"
-  [[ "${split_before}" == 0 || "${split_before}" == 1 ]]
-  SPLIT_NEEDS_ROLLBACK=$(( 1 - split_before ))
-  configure_announcement_split enable-announcement-split
+  if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
+    split_before="$(
+      cd "${REL}/backend"
+      "${PY}" -B manage.py shell --no-imports -c "from pam.jobs.formal_collection_scope import require_collection; from pam.core.values import utc_now; print(int(require_collection(utc_now()).announcement_split_from is not None))"
+    )"
+    [[ "${split_before}" == 0 || "${split_before}" == 1 ]]
+    SPLIT_NEEDS_ROLLBACK=$(( 1 - split_before ))
+    configure_announcement_split enable-announcement-split
+  fi
+  if [[ "${ENABLE_ROLLING_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
+    rolling_before="$(
+      cd "${REL}/backend"
+      "${PY}" -B manage.py shell --no-imports -c "from pam.jobs.formal_collection_scope import require_collection; from pam.core.values import utc_now; print(int(require_collection(utc_now()).rolling_announcement_from is not None))"
+    )"
+    [[ "${rolling_before}" == 0 || "${rolling_before}" == 1 ]]
+    ROLLING_SPLIT_NEEDS_ROLLBACK=$(( 1 - rolling_before ))
+    configure_announcement_split enable-rolling-announcement-split
+  fi
   systemctl --user restart pam-formal-web.service
   wait_for_scheduler_lease
   systemctl --user start pam-formal-scheduler.service
@@ -390,6 +412,23 @@ if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
   done
   if (( split_ready != 1 )); then
     echo "Formal scheduler did not create both announcement definitions." >&2
+    exit 1
+  fi
+fi
+if [[ "${ENABLE_ROLLING_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
+  split_ready=0
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    if (
+      cd "${REL}/backend"
+      "${PY}" -B manage.py shell --no-imports -c "from pam.core.values import utc_now; from pam.jobs.collection_schedule import ROLLING_ANNOUNCEMENT_JOBS; from pam.jobs.formal_collection_scope import require_collection; from pam.jobs.models import JobDefinition; profile = require_collection(utc_now()); rows = dict(JobDefinition.objects.filter(job_key__in=ROLLING_ANNOUNCEMENT_JOBS, enabled=True, start_at=profile.rolling_announcement_from).values_list('job_key','config')); raise SystemExit(0 if rows == {key: {'group': group} for key, group in ROLLING_ANNOUNCEMENT_JOBS.items()} else 1)"
+    ); then
+      split_ready=1
+      break
+    fi
+    sleep 1
+  done
+  if (( split_ready != 1 )); then
+    echo "Formal scheduler did not enable the dividend and gold announcement definitions." >&2
     exit 1
   fi
 fi
@@ -476,6 +515,7 @@ $RemoteScript = $RemoteTemplate.
     Replace('__MIGRATE_APPS__', ($MigrateApps -join ' ')).
     Replace('__SKIP_IDLE__', ([int]$SkipIdleCheck.IsPresent).ToString()).
     Replace('__ANNOUNCEMENT_SPLIT__', ([int]$EnableAnnouncementSplit.IsPresent).ToString()).
+    Replace('__ROLLING_ANNOUNCEMENT_SPLIT__', ([int]$EnableRollingAnnouncementSplit.IsPresent).ToString()).
     Replace('__DAILY_BACKUP__', ([int]$EnableDailyBackup.IsPresent).ToString())
 
 $RemoteScript | ssh tencent-pam "tr -d '\r' | bash -s"

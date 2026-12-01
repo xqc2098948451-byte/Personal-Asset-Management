@@ -249,7 +249,8 @@ class FormalSchedulerRuntime(SchedulerRuntime):
             profile = self.market.profile
             with profile.policy_context():
                 expected = definition_fields(profile.active_from, fx_enabled=profile.fx_enabled,
-                                             announcement_split_from=profile.announcement_split_from)
+                                             announcement_split_from=profile.announcement_split_from,
+                                             rolling_announcement_from=profile.rolling_announcement_from)
 
         def prepare():
             assert_fence(self.token)

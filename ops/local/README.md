@@ -2,6 +2,10 @@
 
 本目录包含开发入口、兼容性检查和部分运维工具。以下版本表和实测记录源自 WU-001 的本地验证。当前功能、运行时版本和交付状态见[项目索引](../../PROJECT_CONTEXT.yaml)，正式服务配置见[正式单元说明](../server/formal/README.md)。
 
+## 当前依赖审计
+
+2026 年 12 月 1 日核对前端锁文件，`npm audit` 报告 ESLint 的间接开发依赖 `cross-spawn 7.0.6` 存在一项严重漏洞。公告涉及 Windows 批处理调用接收不可信参数的场景。`npm audit --omit=dev` 报告 0 项。 [上游漏洞公告](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+
 ## 运行版本与锁
 
 验证平台：Windows 11 / 10.0.26200 / AMD64。选择标准CPython（GIL），不使用机器上默认的free-threaded Python launcher。
@@ -178,4 +182,4 @@ frontend port18502只监听127.0.0.1且GET=200，q退出exit0。
 - [TypeScript6 API兼容说明](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html)及[vue-tsc维护方实现](https://github.com/vuejs/language-tools/blob/master/packages/tsc/index.ts)。
 - [Caddy2.11.7官方发行](https://github.com/caddyserver/caddy/releases/tag/v2.11.7)及[age1.3.2官方发行](https://github.com/FiloSottile/age/releases/tag/v1.3.2)。
 
-Next action: Return WU-001 candidate to GPT for independent review. Do not merge main. Do not begin WU-002.
+正式服务器发布、日备取回及当前核验入口见[维护与发布交接](../../docs/AI_HANDOFF.md)。

@@ -73,8 +73,9 @@ function laneStatus(lane: Check) {
   if (lane.today?.unresolved) return '异常'
   if (lane.today?.reason === 'FEE_MONTH_VERIFIED') return '月度完成'
   if (lane.today?.status === 'RUNNING') return '采集中'
+  if (lane.today?.reason === 'NAV_CATCHUP_ALREADY_COVERED' || lane.today?.reason === 'PURCHASE_MONITOR_ALREADY_COMPLETE') return '正常跳过'
   if (lane.succeeded_count != null && (lane.status === 'CHANGED' || lane.status === 'UNCHANGED')) return '全部成功'
-  if (lane.today?.reason === 'NAV_CATCHUP_ALREADY_COVERED') return '正常跳过'
+  if (lane.status === 'PENDING' && lane.today?.reason === 'PURCHASE_MONITOR_IN_PROGRESS') return '进行中'
   if (lane.today?.status === 'WAITING' || lane.today?.status === 'NOT_DUE') return '未到期'
   if (lane.today?.status === 'UNKNOWN') return '待核验'
   return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', UNKNOWN: '待核验' }[lane.status]
@@ -112,6 +113,8 @@ function output(lane: Check) {
   if (props.unconnected?.has(lane.lane)) return '尚无正式回执'
   const job = lane.job
   if (job) return job.last_success_at ? '最近成功 ' + when(job.last_success_at).slice(11, 19) : '尚无成功回执'
+  if (lane.reason === 'PURCHASE_MONITOR_ALREADY_COMPLETE') return '当日已完成 · 本轮请求 0 次'
+  if (lane.parents_expected != null) return `当日已查 ${lane.parents_checked ?? '—'} / ${lane.parents_expected} 只母基金 · 已核验 ${lane.succeeded_count ?? '—'} / ${lane.round_expected ?? '—'} 份额`
   if (lane.succeeded_count != null) return `当日成功 ${lane.succeeded_count} / ${lane.round_expected ?? '—'} · 失败 ${lane.failed_count ?? '—'}`
   if (lane.reason === 'FUND_GROUP_NO_FEE_ATTEMPT') return '本轮未安排份额复核'
   if (lane.reason === 'NAV_CATCHUP_ALREADY_COVERED') return '净值已入库，本轮无需补采'
@@ -206,6 +209,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
               <template v-if="jobVersions?.has(check.lane)"><dt>配置版本</dt><dd>v{{ jobVersions.get(check.lane) }}</dd></template>
             </template>
             <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
+            <template v-if="check.round_requests != null"><dt>本轮外部请求</dt><dd>{{ check.round_requests }} 次</dd></template>
             <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
             <template v-if="check.lane === 'yield-curve' && !unconnected?.has(check.lane) && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
             <dt>下一计划</dt><dd>{{ when(check.today?.next_start ?? check.next_slot) }}</dd>
