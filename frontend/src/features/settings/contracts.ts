@@ -73,7 +73,9 @@ const today = shape({ date: day, evaluated_at: timestamp,
     scheduled_slot: timestamp, checked_at: nullable(timestamp), reason: nullable(category), recovery_status: optional(oneOf('UNKNOWN')) })) })
 const collectionCheck = {
   lane: identity, name: text, source_label: optional(text), round_checked: optional(integer), round_expected: optional(integer),
-  status: oneOf('PENDING','RUNNING','CHANGED','UNCHANGED','FAILED','UNKNOWN'),
+  status: oneOf('PENDING','RUNNING','CHANGED','UNCHANGED','PARTIAL','FAILED','UNKNOWN'),
+  succeeded_count: optional(integer), failed_count: optional(integer),
+  failed_items: optional(list(shape({ code: identity, reason: nullable(category), checked_at: optional(timestamp) }))),
   scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
   checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today),
 }

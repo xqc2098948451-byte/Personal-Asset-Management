@@ -3,6 +3,7 @@ from datetime import datetime
 
 from django.db.models import Q
 
+from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_LANES
 from pam.jobs.models import JobBatch, SystemSetting
 from pam.market.fund_return_contracts import INDEX_TICKERS, share_scope
 
@@ -10,6 +11,7 @@ from .collection_day_health import day_state
 
 
 GROUP_NAMES = {'SP500': '标普500', 'NASDAQ100': '纳指100'}
+ANNOUNCEMENT_LANES = {lane: group for group, lane in ANNOUNCEMENT_GROUP_LANES.items()}
 FREQUENCIES = {'fund-nav': 'DAILY', 'fund-metadata': 'WEEKLY', 'fund-fees': 'MONTHLY',
                'fund-returns': 'REPORT', 'fund-announcements': 'DAILY'}
 SOURCE_SKIPS = frozenset(('SOURCE_BUDGET_UNAVAILABLE', 'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED'))
@@ -260,6 +262,27 @@ def index_rows(base, definition, run, scheduled, reports, at, fee_items, *, acti
             apply_component_skip(row, scheduled)
         rows.append(row)
     return rows
+
+
+def independent_announcement_row(base, definition, run, scheduled, receipts, at, *, active_from=None):
+    from pam.market.announcement_checks import for_run, group_state
+
+    group = ANNOUNCEMENT_LANES[base['lane']]
+    codes = share_scope(group)
+    current = for_run(run, at)
+    row = {**base, **group_state(group, receipts, at, independent=True),
+           'round_checked': len(codes.keys() & current.keys()), 'round_expected': len(codes)}
+    if row['status'] == 'UNKNOWN':
+        if run and run.status == 'FAILED' and run.finished_at and run.finished_at <= at:
+            row.update(status='FAILED', reason=run.error_category or 'TODAY_ATTEMPT_FAILED', checked_at=run.finished_at)
+        elif not run and not row['checked_at']:
+            row.update(status='PENDING', reason=None)
+    row['today'] = day_state(row, at=at, enabled=getattr(definition, 'enabled', None),
+                             start_at=getattr(definition, 'start_at', None), run=scheduled, active_from=active_from)
+    apply_component_skip(row, scheduled)
+    row.update(lane=f'fund-announcements-{group}', name=GROUP_NAMES[group] + base['name'],
+               groups=[group], frequency='DAILY')
+    return row
 
 
 def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=None):

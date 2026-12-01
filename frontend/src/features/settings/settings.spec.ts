@@ -105,6 +105,42 @@ describe('WU038 typed system health/settings', () => {
     expect(tasks.get('tbody').text()).toContain('本轮已检查 0 / 43 份额')
     wrapper.unmount()
   })
+  it('shows independent announcement windows, daily coverage and per-share failures', async () => {
+    const health = clone(wire.assets.health)
+    const entry = { frequency: 'DAILY', next_slot: null, round_expected: 3, round_checked: 2,
+      business_date: '2026-12-01', checked_at: '2026-12-01T10:21:00Z',
+      scheduled_slot: '2026-12-01T10:20:00Z' }
+    const today = { date: '2026-12-01', evaluated_at: '2026-12-01T11:24:00Z', phase: 'BETWEEN',
+      status: 'FAILED', window_start: '2026-12-01T10:20:00Z', window_end: '2026-12-01T10:35:00Z',
+      next_start: '2026-12-01T12:20:00Z', continuing: false, reason: 'SOURCE_FAILED' }
+    Object.assign(health.data.collectors, { lanes: [
+      { ...entry, lane: 'fund-announcements-NASDAQ100', name: '纳指100申购公告', groups: ['NASDAQ100'],
+        status: 'PARTIAL', reason: 'ANNOUNCEMENT_CHECK_UNAVAILABLE', today, succeeded_count: 1, failed_count: 1,
+        failed_items: [{ code: '018044', reason: 'EID_NOTICE_SOURCE_BACKOFF', checked_at: entry.checked_at }] },
+      { ...entry, lane: 'fund-announcements-SP500', name: '标普500申购公告', groups: ['SP500'],
+        scheduled_slot: '2026-12-01T11:20:00Z', checked_at: '2026-12-01T11:21:00Z',
+        status: 'UNCHANGED', reason: null, succeeded_count: 3, failed_count: 0, failed_items: [], round_checked: 3,
+        today: { ...today, status: 'COMPLETED', reason: null, window_start: '2026-12-01T11:20:00Z',
+          window_end: '2026-12-01T11:35:00Z', next_start: '2026-12-01T13:20:00Z' } },
+    ] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const tasks = wrapper.get('[aria-label="采集任务"]')
+    expect(tasks.get('tr[data-status="部分成功"]').text()).toContain('18:20')
+    expect(tasks.get('tr[data-status="部分成功"]').text()).toContain('成功 1 / 3 · 失败 1')
+    expect(tasks.get('tr[data-status="全部成功"]').text()).toContain('19:20')
+    const dialog = tasks.get('dialog')
+    ;(dialog.element as HTMLDialogElement).showModal = () => dialog.element.setAttribute('open', '')
+    await tasks.get('[aria-label="查看纳指100申购公告详情"]').trigger('click')
+    expect(dialog.text()).toContain('本轮已检查 2 / 3 份额')
+    expect(dialog.text()).toContain('2026-12-01 20:20')
+    expect(dialog.get('[aria-label="失败份额"]').text()).toContain('018044')
+    expect(dialog.get('[aria-label="失败份额"]').text()).toContain('EID_NOTICE_SOURCE_BACKOFF')
+    await tasks.get('[aria-label="查看标普500申购公告详情"]').trigger('click')
+    expect(dialog.text()).toContain('2026-12-01 21:20')
+    expect(dialog.find('[aria-label="失败份额"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
   it('shows a single fund task and its two source checks with their own dates', async () => {
     const health = clone(wire.assets.health)
     const shared = { status: 'FAILED', scheduled_slot: null, next_slot: null, checked_at: '2026-11-23T10:02:00Z',

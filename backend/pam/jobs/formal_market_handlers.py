@@ -21,7 +21,7 @@ from pam.market.source_policy import SourceCoordinator
 from .calendars import calendar_handler
 from .collection_context import check as check_worker
 from .collection_entry import fx_handler, serial_bond, yield_handler
-from .collection_schedule import FX_JOB
+from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB
 from .dividend_fees import dividend_fee_handler
 from .dividend_nav import dividend_nav_handler
 from .dividend_returns import dividend_return_handler
@@ -94,7 +94,7 @@ def build_formal_market_handlers(profile):
         scope_checker(context, 'publication')
         return write_collection_report(profile, context, report)
 
-    def fund_handler(operation):
+    def fund_handler(operation, **scope):
         def run(context):
             def initialize():
                 _check_context(context)
@@ -105,7 +105,7 @@ def build_formal_market_handlers(profile):
             funds = run_short_write(initialize, idempotent=True, max_attempts=3)
             if operation == 'nav':
                 funds.collection_owner_ids = owner_ids()
-            return getattr(funds, operation)(context)
+            return getattr(funds, operation)(context, **scope)
 
         return run
 
@@ -124,7 +124,7 @@ def build_formal_market_handlers(profile):
     handlers = {
         'fund-nav-refresh': fund_handler('nav'),
         'fund-universe-refresh': fund_handler('universe'),
-        'purchase-constraint-refresh': fund_handler('constraints'),
+        ANNOUNCEMENT_JOB: fund_handler('constraints'),
         'fund-product-summary-refresh': product_summary_handler(None, store, OwnerRegistry(), **guard),
         'fund-return-refresh': return_handler(profile, **guard),
         'dividend-nav-refresh': dividend_nav_handler(profile, **book_scope),
@@ -136,6 +136,10 @@ def build_formal_market_handlers(profile):
         'calendar-refresh': calendar_handler(profile, **guard),
         **{key: gold_handler(profile, key, **book_scope) for key in (*GOLD_JOB_KEYS, 'gold-metadata-refresh')},
     }
+    if profile.announcement_split_from is not None:
+        handlers[ANNOUNCEMENT_JOB] = fund_handler('monitor_constraints')
+        handlers.update({key: fund_handler('constraints', group=group)
+                         for key, group in ANNOUNCEMENT_GROUP_JOBS.items()})
     if profile.fx_enabled:
         handlers[FX_JOB] = fx_handler(scope_checker, store)
     if handlers.keys() != profile.job_keys:

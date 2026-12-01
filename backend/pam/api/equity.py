@@ -114,21 +114,24 @@ def fund_pool(ctx, query):
         manifest_hash=latest.manifest_hash if latest else None,
         coverage='COMPLETE' if constraints_complete else 'PARTIAL_OR_UNAVAILABLE',
         coverage_basis='ACCEPTED_WU016_PAYLOAD_MANIFEST' if constraints_complete else None)
-    from pam.market.fund_disclosure_store import current_metadata, current_events, select_current_constraint, VERSION
+    from pam.market.fund_disclosure_store import (
+        VERSION, current_events, current_metadata, has_pending_announcements, select_current_constraint,
+    )
     from pam.market.contracts import canonical
     metadata = current_metadata()
     for parent in list(metadata):
         try: metadata[parent].clean()
         except (ValidationError, ValueError, KeyError, TypeError): metadata.pop(parent)
-    disclosures = current_events(at=timezone.now())
+    at = timezone.now()
+    disclosures = current_events(at=at)
     for disclosure in disclosures: disclosure.clean()
     disclosure_map = {str(r.pk):r for r in disclosures}
-    today = timezone.now().astimezone(ZoneInfo('Asia/Shanghai')).date()
+    today = at.astimezone(ZoneInfo('Asia/Shanghai')).date()
     if disclosures:
         data['constraint_source'] = dict(snapshot_version=VERSION,
             manifest_hash=sha256(canonical([latest.manifest_hash if latest else None,
                 [(str(r.pk),r.payload_hash) for r in disclosures]]).encode()).hexdigest(),
-            coverage='PARTIAL_OR_UNAVAILABLE' if any(r.payload['parse_status']=='PENDING' for r in disclosures) else 'COMPLETE',
+            coverage='PARTIAL_OR_UNAVAILABLE' if has_pending_announcements(disclosures, on_date=today) else 'COMPLETE',
             coverage_basis='IMMUTABLE_V1_AND_CURRENT_NOTICE_RECORDS')
     data['display_scope'] = 'CNY_ONLY'
     from pam.market.fund_data_status import latest_catalog_checks

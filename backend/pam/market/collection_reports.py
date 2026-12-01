@@ -76,13 +76,15 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
         raise ValueError('SOURCE_BUDGET')
     local = now.astimezone(ZoneInfo('Asia/Shanghai'))
     from pam.jobs.collection_context import current
-    from pam.jobs.collection_schedule import WEEKDAY_NAV_CATCHUP, WEEKDAY_NAV_TIMES, eligible
+    from pam.jobs.collection_schedule import (ANNOUNCEMENT_GROUP_LANES, WEEKDAY_NAV_CATCHUP,
+                                               WEEKDAY_NAV_TIMES, eligible)
     from pam.jobs.weekly_fund_policy import staggered_active_at
     worker=current()
     scheduled=worker is not None
     if scheduled:
-        expected={'SOURCE01':'fund-nav','SOURCE02':'fund-metadata','SOURCE04':'fund-announcements'}
-        if worker[0]!=expected.get(source_id) or not eligible(worker[0],worker[1],now):
+        expected = {'SOURCE01': ('fund-nav',), 'SOURCE02': ('fund-metadata',),
+                    'SOURCE04': ('fund-announcements', *ANNOUNCEMENT_GROUP_LANES.values())}
+        if worker[0] not in expected.get(source_id, ()) or not eligible(worker[0],worker[1],now):
             raise BudgetUnavailable('SOURCE_BUDGET')
     elif not 8 <= local.hour <= 19: raise BudgetUnavailable('SOURCE_BUDGET')
     # The profile argument preserves the shared runtime interface. SQLite alone
@@ -390,7 +392,16 @@ def write_collection_report(profile, context, report):
     latest = canonical(dict(file=name, sha256=sha256(raw).hexdigest())).encode()
     temporary = directory / ('.latest-' + uuid4().hex)
     _write_new(temporary, latest)
-    os.replace(temporary, directory / 'latest.json')
+    label = 'latest.json'
+    if report['source_id'] == 'SOURCE04':
+        from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS
+        from pam.jobs.models import JobRun
+
+        job = JobRun.objects.values_list('definition__job_key', flat=True).get(pk=context.ref.run_id)
+        group = ANNOUNCEMENT_GROUP_JOBS.get(job)
+        if group:
+            label = f'latest-{group}.json'
+    os.replace(temporary, directory / label)
     from pam.jobs.collection_diagnostics import source_result
     state = {'ARCHIVED_ACCEPTED':'OK', 'UNCHANGED_RECONFIRMED':'UNCHANGED'}.get(report['status'], report['status'])
     source_result(None, 'publish', state, report['reason'] or None, count=report['counts']['published'],
@@ -401,37 +412,50 @@ def write_collection_report(profile, context, report):
     return report
 
 
-def read_collection_reports(profile,*,sources=None):
-    result = {}
+def _read_latest(pointer, source):
+    if pointer.parent.is_symlink():
+        raise ValueError('Source directory symlink rejected.')
+    try:
+        pointer.lstat()
+    except FileNotFoundError:
+        return None
+    try:
+        latest = _bounded(pointer)
+        if (type(latest) is not dict or set(latest) != {'file', 'sha256'}
+                or not re.fullmatch(r'[0-9a-f-]{36}-[1-3]\.json', latest['file'])):
+            raise ValueError('Invalid source latest pointer.')
+        path = pointer.parent / latest['file']
+        report = _bounded(path)
+        if sha256(path.read_bytes()).hexdigest() != latest['sha256'] or report['source_id'] != source:
+            raise ValueError('Source latest hash/identity mismatch.')
+        return _validate(report)
+    except (KeyError, TypeError, AttributeError, FileNotFoundError) as exc:
+        raise ValueError('Invalid source latest receipt.') from exc
+
+
+def read_collection_reports(profile, *, sources=None):
     root = _directory(profile)
-    selected=SOURCES if sources is None else sources
-    if not set(selected)<=set(SOURCES):raise ValueError('Unknown collection source.')
-    for source in sorted(selected):
-        pointer = root / source / 'latest.json'
-        if pointer.parent.is_symlink(): raise ValueError('Source directory symlink rejected.')
-        try:
-            pointer.lstat()
-        except FileNotFoundError:
-            continue
-        try:
-            latest = _bounded(pointer)
-            if (type(latest) is not dict or set(latest) != {'file', 'sha256'}
-                    or not re.fullmatch(r'[0-9a-f-]{36}-[1-3]\.json', latest['file'])
-                    or not re.fullmatch('[0-9a-f]{64}', latest['sha256'])):
-                raise ValueError('Invalid source latest pointer.')
-            path = pointer.parent / latest['file']
-            report = _bounded(path)
-            if sha256(path.read_bytes()).hexdigest() != latest['sha256'] or report['source_id'] != source:
-                raise ValueError('Source latest hash/identity mismatch.')
-            result[source] = _validate(report)
-        except (KeyError, TypeError, AttributeError, FileNotFoundError) as exc:
-            raise ValueError('Invalid source latest receipt.') from exc
-    return result
+    selected = SOURCES if sources is None else sources
+    if not set(selected) <= SOURCES:
+        raise ValueError('Unknown collection source.')
+    return {source: report for source in sorted(selected)
+            if (report := _read_latest(root / source / 'latest.json', source)) is not None}
 
 
 def collection_report_dependencies(profile):
     """Only validated latest receipts may extend a current-market backup closure."""
-    reports = read_collection_reports(profile)
-    return dict(evidence_ids=sorted({identity for report in reports.values() for identity in report['evidence_refs']}),
-        publication_refs=sorted({(ref['kind'], ref['id']) for report in reports.values()
+    from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS
+    from pam.jobs.models import JobRun
+
+    reports = list(read_collection_reports(profile).values())
+    source = _directory(profile) / 'SOURCE04'
+    for job, group in ANNOUNCEMENT_GROUP_JOBS.items():
+        report = _read_latest(source / f'latest-{group}.json', 'SOURCE04')
+        if report is None:
+            continue
+        if not JobRun.objects.filter(pk=report['run_id'], definition__job_key=job).exists():
+            raise ValueError('Announcement receipt group binding differs.')
+        reports.append(report)
+    return dict(evidence_ids=sorted({identity for report in reports for identity in report['evidence_refs']}),
+        publication_refs=sorted({(ref['kind'], ref['id']) for report in reports
                                  for ref in report['publication_refs']}))

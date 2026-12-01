@@ -10,7 +10,7 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from .contracts import canonical
 from .eid_transport import HOST, DETAIL_PATH, FC_PATH, MAX_BYTES
-from .fund_announcements import (DOCUMENT_PATH, DOCUMENT_URL_PREFIX, PARSER_VERSION as ANN_PARSER, SUPPORTED_PARSER_VERSIONS,
+from .fund_announcements import (CURRENT_PARSER_VERSION, DOCUMENT_PATH, DOCUMENT_URL_PREFIX, PARSER_VERSION as ANN_PARSER, SUPPORTED_PARSER_VERSIONS,
                                  extract_pdf, parse_announcement)
 from .fund_disclosures import parse_metadata, select_constraint_events
 from .fund_metadata_fields import MANAGER_PARSER_VERSION
@@ -178,6 +178,58 @@ def current_events(*, at=None):
     return list(rows)
 
 
+def notice_identity(payload):
+    return payload['parent_code'], payload['instance_id'], payload['source_date']
+
+
+def is_scope_correction(payload):
+    return (payload.get('parser_version') == CURRENT_PARSER_VERSION
+            and payload.get('parse_status') == 'IRRELEVANT'
+            and payload.get('reason') == 'OUTSIDE_CNY_QUERY_SCOPE')
+
+
+def _notice_records(disclosures):
+    from datetime import datetime
+
+    for row in disclosures:
+        if hasattr(row, 'payload'):
+            yield row.payload, str(row.pk), row.observed_at
+        else:
+            yield row['data']['payload'], row['identity'], datetime.fromisoformat(row['data']['observed_at'])
+
+
+def _notice_resolutions(records, on_date):
+    resolutions = {}
+    day = on_date.isoformat()
+    for payload, _, observed in records:
+        if payload.get('parser_version') != CURRENT_PARSER_VERSION:
+            continue
+        if is_scope_correction(payload):
+            scopes = (None,)
+        elif payload['parse_status'] == 'PARSED':
+            scopes = {event['share_code'] for event in payload['events'] if event['effective_date'] <= day}
+        else:
+            continue
+        for code in scopes:
+            key = (notice_identity(payload), code)
+            resolutions[key] = max(resolutions.get(key, observed), observed)
+    return resolutions
+
+
+def _resolved_notice(payload, observed, resolutions, code=None):
+    identity = notice_identity(payload)
+    return any(resolutions.get((identity, scope), observed) > observed for scope in (None, code))
+
+
+def has_pending_announcements(disclosures, *, on_date):
+    records = list(_notice_records(disclosures))
+    resolutions = _notice_resolutions(records, on_date)
+    return any(payload['parse_status'] == 'PENDING' and any(
+        not _resolved_notice(payload, observed, resolutions, code)
+        for code in ({event['share_code'] for event in payload['events']} or {None}))
+        for payload, _, observed in records)
+
+
 def select_current_constraint(code, *, on_date, baseline=None, disclosures=()):
     from .confirmed_funds import catalog
     if code not in catalog()['shares'] or catalog()['shares'][code]['currency'] != 'CNY': return None
@@ -186,11 +238,13 @@ def select_current_constraint(code, *, on_date, baseline=None, disclosures=()):
         p = dict(baseline.payload if hasattr(baseline,'payload') else baseline['data']['payload'])
         p['disclosure_identity'] = str(baseline.pk) if hasattr(baseline,'pk') else baseline['identity']
         p['input_kind'] = 'purchase_constraint'; events.append(p)
-    for row in disclosures:
-        payload = row.payload if hasattr(row,'payload') else row['data']['payload']
+    records = list(_notice_records(disclosures))
+    resolutions = _notice_resolutions(records, on_date)
+    for payload, identity, observed in records:
         if payload.get('kind') == MONITOR_PAYLOAD_KIND:
             continue
-        identity = str(row.pk) if hasattr(row,'pk') else row['identity']
+        if payload.get('parse_status') == 'PENDING' and _resolved_notice(payload, observed, resolutions, code):
+            continue
         for e in payload.get('events',[]):
             if e['share_code'] == code: events.append(dict(e,disclosure_identity=identity,input_kind='fund_disclosure'))
     if not events: return None

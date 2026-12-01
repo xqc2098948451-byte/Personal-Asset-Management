@@ -176,7 +176,7 @@ class ConfirmedFundCollectors:
         self.constraint_store = PurchaseConstraintStore(store, owners)
         self.reader = lambda path: (Path(__file__).resolve().parents[3] / path).read_bytes()
 
-    def _begin(self, context, source_id):
+    def _begin(self, context, source_id, *, raise_budget=False):
         self.scope_checker(context, 'callback')
         now = self.clock(); require_utc(now)
         # This is a single durable whole-source claim, never one claim per code.
@@ -184,6 +184,8 @@ class ConfirmedFundCollectors:
             if source_id in ('SOURCE02', 'SOURCE04'): assert_eid_host_available(now)
             claim_collection_batch(self.store.root.parent, source_id, str(context.ref.run_id), now)
         except BudgetUnavailable:
+            if raise_budget:
+                raise
             if self.reporter is not None:
                 self.reporter(context, make_collection_report(context, source_id, 'SKIPPED', attempted_at=now,
                     reason='SOURCE_BUDGET_UNAVAILABLE'))
@@ -239,7 +241,7 @@ class ConfirmedFundCollectors:
             self._batch(context, 'witness:' + source_id + ':' + str(offset), source_id,
                         lambda: None, count=0, refs=part)
 
-    def _finish(self, context, source_id, started, items, evidence, refs, *, requested, received):
+    def _finish(self, context, source_id, started, items, evidence, refs, *, requested, received, partial_ok=False):
         failures = sum(item['status'] == 'FAILED' for item in items)
         successes = len(items) - failures
         status = ('PARTIAL' if successes else 'FAILED') if failures else (
@@ -259,7 +261,7 @@ class ConfirmedFundCollectors:
         if self.reporter is not None: self.reporter(context, report)
         if isinstance(self.client, EIDHTTP) and self.client.blocked:
             defer_collection_source(self.store.root.parent, source_id, self.clock()+timedelta(hours=1))
-        if failures:
+        if failures and (not partial_ok or not successes):
             from pam.jobs.market_refresh import MarketJobFailure
             raise MarketJobFailure('SOURCE_FAILED')
         current_days = [date.fromisoformat(item['business_date']) for item in items if item['business_date']

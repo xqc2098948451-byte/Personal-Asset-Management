@@ -450,12 +450,88 @@ def test_announcement_groups_use_only_their_own_receipts_and_business_dates(monk
     assert not checks.usable(receipts,'A','old-fact',at) and not checks.usable(receipts,'C','fact-a',at)
 
 
+def test_independent_announcement_monitor_projects_each_run_and_its_retry(strategy_disk, tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from pam.jobs import formal_collection_scope
+    from pam.jobs.models import JobBatch, JobDefinition, JobRun
+    from pam.market.announcement_checks import PREFIX
+    from pam.market.fund_return_contracts import share_scope
+
+    active_from = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    monkeypatch.setattr(formal_collection_scope, 'announcement_split_activation', lambda: active_from)
+    nasdaq_slot = active_from + timedelta(hours=10, minutes=20)
+    sp500_slot = nasdaq_slot + timedelta(hours=1)
+    rolling_slot = nasdaq_slot + timedelta(hours=4)
+    jobs = {
+        'purchase-constraint-refresh': 'fund-announcements',
+        'purchase-constraint-nasdaq100-refresh': 'fund-announcements-nasdaq100',
+        'purchase-constraint-sp500-refresh': 'fund-announcements-sp500',
+    }
+    definitions = {lane: JobDefinition.objects.create(job_key=job, handler_key=job,
+        start_at=active_from, interval_seconds=3600) for job, lane in jobs.items()}
+
+    def run(lane, slot, items=None, *, error=''):
+        stamp = slot + timedelta(minutes=1)
+        receipt = JobRun.objects.create(definition=definitions[lane], scheduled_slot=slot, started_at=slot,
+            finished_at=stamp, config_version=1, status='FAILED' if error else 'SUCCEEDED', error_category=error)
+        if items:
+            JobBatch.objects.create(run=receipt, batch_key=PREFIX+'fixture', result={}, committed_at=stamp,
+                checkpoint={'shares': items, 'checked_at': stamp.isoformat()})
+
+    def covered(group, date):
+        return {code: dict(result='UNCHANGED_RECONFIRMED', date=date, identity=code, state='OPEN', reason=None)
+                for code in share_scope(group)}
+
+    def rows_at(at):
+        return {row['lane']: row for row in read_lanes(SimpleNamespace(data_root=tmp_path), reports={},
+            at=at, job_lanes=jobs, active_from=active_from)}
+
+    nasdaq = covered('NASDAQ100', '2026-12-01')
+    sp500 = covered('SP500', '2026-11-30')
+    failed_code = next(iter(nasdaq))
+    missing_code = next(code for code in nasdaq if code != failed_code)
+    failed_item = dict(result='FAILED', date=None, identity=None, state=None, reason='EID_NOTICE_SOURCE_BACKOFF')
+    run('fund-announcements-nasdaq100', nasdaq_slot,
+        {**{code: fact for code, fact in nasdaq.items() if code != missing_code}, failed_code: failed_item},
+        error='SOURCE_FAILED')
+    run('fund-announcements-sp500', sp500_slot, sp500)
+
+    rows = rows_at(sp500_slot + timedelta(minutes=2))
+    assert set(rows) == {'fund-announcements-SP500', 'fund-announcements-NASDAQ100',
+                         'dividend-announcements', 'gold-announcements'}
+    sp = rows['fund-announcements-SP500']
+    nd = rows['fund-announcements-NASDAQ100']
+    assert (sp['status'], sp['business_date'], sp['succeeded_count'], sp['failed_count']) == (
+        'UNCHANGED', '2026-11-30', len(sp500), 0)
+    assert (nd['status'], nd['business_date'], nd['succeeded_count'], nd['failed_count']) == (
+        'PARTIAL', '2026-12-01', len(nasdaq)-2, 1)
+    assert nd['round_checked'] == len(nasdaq)-1 and nd['round_expected'] == len(nasdaq)
+    assert [(item['code'], item['reason']) for item in nd['failed_items']] == [
+        (failed_code, 'EID_NOTICE_SOURCE_BACKOFF')]
+    assert (sp['scheduled_slot'], nd['scheduled_slot']) == (sp500_slot, nasdaq_slot)
+    assert sp['today']['window_start'] == sp500_slot
+    assert nd['today']['window_start'] == nasdaq_slot
+    assert rows['gold-announcements']['today']['window_start'] == rolling_slot
+
+    nasdaq_retry = nasdaq_slot + timedelta(hours=2)
+    sp500_retry = sp500_slot + timedelta(hours=2)
+    run('fund-announcements-nasdaq100', nasdaq_retry, {code: nasdaq[code] for code in (failed_code, missing_code)})
+    run('fund-announcements-sp500', sp500_retry)
+    rows = rows_at(sp500_retry + timedelta(minutes=2))
+    nd = rows['fund-announcements-NASDAQ100']
+    sp = rows['fund-announcements-SP500']
+    assert (nd['scheduled_slot'], nd['status'], nd['round_checked'], nd['succeeded_count'], nd['failed_items']) == (
+        nasdaq_retry, 'UNCHANGED', 2, len(nasdaq), [])
+    assert (sp['scheduled_slot'], sp['status'], sp['round_checked'], sp['succeeded_count']) == (
+        sp500_retry, 'UNCHANGED', 0, len(sp500))
+
+
 def test_running_partial_round_only_replaces_its_own_share_check(strategy_disk,monkeypatch):
     from datetime import datetime,timedelta,timezone
     from pam.jobs.models import JobDefinition,JobRun,JobBatch
     from pam.market import announcement_checks as checks
     at=datetime(2026,11,23,11,tzinfo=timezone.utc)
-    monkeypatch.setattr(checks,'share_scope',lambda: {'A':{},'B':{}})
+    monkeypatch.setattr(checks,'share_scope',lambda group=None: {'A':{},'B':{}})
     definition=JobDefinition.objects.create(job_key='purchase-constraint-refresh',handler_key='purchase-constraint-refresh',
                                             start_at=at,interval_seconds=3600)
     earlier=JobRun.objects.create(definition=definition,scheduled_slot=at,started_at=at,config_version=1,status='SUCCEEDED')

@@ -167,3 +167,21 @@ def test_same_raw_body_can_publish_corrected_metadata_after_parser_fix(env,monke
     assert before.pk!=after.pk
     assert before.payload['shares'][parent]['share_name'] is None
     assert after.payload['shares'][parent]['share_name']=='国泰纳斯达克100指数(QDII)'
+
+
+def test_later_version_five_success_resolves_only_effective_share_and_older_pending():
+    from datetime import date, timedelta
+    from types import SimpleNamespace
+    from pam.market.fund_announcements import CURRENT_PARSER_VERSION
+
+    base = dict(parent_code='000834', instance_id='1626195', source_date='2026-11-27',
+                parser_version=CURRENT_PARSER_VERSION)
+    pending = SimpleNamespace(pk='pending', observed_at=NOW,
+        payload={**base, 'parse_status': 'PENDING', 'events': [{'share_code': '000834'}]})
+    parsed = SimpleNamespace(pk='later', observed_at=NOW + timedelta(seconds=1),
+        payload={**base, 'parse_status': 'PARSED', 'events': [
+            {'share_code': '000834', 'effective_date': '2026-11-30'}]})
+    assert store().has_pending_announcements([pending, parsed], on_date=date(2026, 11, 29))
+    assert not store().has_pending_announcements([pending, parsed], on_date=date(2026, 11, 30))
+    pending.observed_at = NOW + timedelta(seconds=2)
+    assert store().has_pending_announcements([pending, parsed], on_date=date(2026, 11, 30))

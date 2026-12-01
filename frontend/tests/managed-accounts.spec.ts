@@ -314,6 +314,8 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
   const health = wire.assets.health.data
   const checkedAt = '2026-11-25T10:02:00Z'
+  const failedNoticeSlot = '2026-11-25T10:20:00Z'
+  const failedNoticeCheck = '2026-11-25T10:21:00Z'
   let readMode: 'current' | 'failed' | 'pending' = 'current'
   let finishRetry!: () => void
   const heldRetry = new Promise<void>(resolve => { finishRetry = resolve })
@@ -323,10 +325,17 @@ test('formal monitoring displays reported collection evidence and labels the pre
     return route.fulfill({ json: { schema_version: 'system-read-v1', data: {
       database: health.database, scheduler: health.scheduler,
       market_refresh: { status: 'HEALTHY', reason: null, last_success_data_date: '2026-11-25' },
-      collectors: { jobs: ['fund-nav-NASDAQ100', 'fund-nav-refresh'].map((jobKey, index) => ({
-        job_id: `fixture-overlap-${index}`, job_key: jobKey, enabled: true,
-        status: 'SUCCEEDED', reason: null, last_attempt_at: checkedAt, last_success_at: checkedAt, scheduled_slot: null,
-        last_success_data_date: null, last_outcome: 'SUCCEEDED', error_category: null, schema_validation_status: 'NOT_APPLICABLE' })), lanes: [
+      collectors: { jobs: ['fund-nav-NASDAQ100', 'fund-nav-refresh',
+        'purchase-constraint-sp500-refresh', 'purchase-constraint-nasdaq100-refresh'].map((jobKey, index) => {
+        const failed = jobKey === 'purchase-constraint-nasdaq100-refresh'
+        return {
+          job_id: `fixture-overlap-${index}`, job_key: jobKey, enabled: true,
+          status: failed ? 'FAILED' : 'SUCCEEDED', reason: null, last_attempt_at: failed ? failedNoticeCheck : checkedAt,
+          last_success_at: checkedAt, scheduled_slot: failed ? '2026-11-25T10:20:00+00:00' : null,
+          last_success_data_date: null, last_outcome: failed ? 'FAILED' : 'SUCCEEDED',
+          error_category: failed ? 'SOURCE_FAILED' : null, schema_validation_status: 'NOT_APPLICABLE',
+        }
+      }), lanes: [
       { lane: 'fund-nav-SP500', name: '标普500基金净值', frequency: 'DAILY',
         groups: ['SP500'], status: 'CHANGED', scheduled_slot: '2026-11-25T10:00:00Z', next_slot: null,
         checked_at: checkedAt, business_date: '2026-11-25', reason: null },
@@ -336,6 +345,17 @@ test('formal monitoring displays reported collection evidence and labels the pre
         today: { date: '2026-11-25', evaluated_at: checkedAt, phase: 'AFTER', status: 'OVERDUE',
           window_start: '2026-11-25T10:00:00Z', window_end: '2026-11-25T10:01:00Z', next_start: null,
           continuing: false, reason: 'TODAY_WINDOW_MISSED' } },
+      { lane: 'fund-announcements-SP500', name: '标普500申购公告', frequency: 'DAILY', groups: ['SP500'],
+        status: 'UNCHANGED', scheduled_slot: '2026-11-25T11:20:00Z', next_slot: null, checked_at: '2026-11-25T11:21:00Z',
+        business_date: '2026-11-24', reason: null, round_checked: 9, round_expected: 9, succeeded_count: 9, failed_count: 0 },
+      { lane: 'fund-announcements-NASDAQ100', name: '纳指100申购公告', frequency: 'DAILY', groups: ['NASDAQ100'],
+        status: 'PARTIAL', scheduled_slot: failedNoticeSlot, next_slot: '2026-11-25T12:20:00Z',
+        checked_at: failedNoticeCheck, business_date: '2026-11-25', reason: 'EID_NOTICE_SOURCE_BACKOFF',
+        round_checked: 15, round_expected: 15, succeeded_count: 14, failed_count: 1,
+        failed_items: [{ code: '018044', reason: 'EID_NOTICE_SOURCE_BACKOFF' }],
+        today: { date: '2026-11-25', evaluated_at: failedNoticeCheck, phase: 'BETWEEN', status: 'FAILED',
+          window_start: failedNoticeSlot, window_end: '2026-11-25T10:35:00Z', next_start: '2026-11-25T12:20:00Z',
+          continuing: false, reason: 'SOURCE_FAILED' } },
       ] },
     } } })
   })
@@ -347,6 +367,10 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await expect(row).toContainText('基金管理人')
   await expect(row).toContainText('已发布')
   await expect(tasks.getByRole('row', { name: /纳指100基金净值/ })).toContainText('异常')
+  const spNotice = tasks.getByRole('row', { name: /标普500申购公告/ })
+  const ndNotice = tasks.getByRole('row', { name: /纳指100申购公告/ })
+  await expect(spNotice).toContainText(/19:20.*全部成功/)
+  await expect(ndNotice).toContainText(/18:20.*部分成功/)
   await expect(tasks).toContainText('显示 28 / 28 项任务')
   await expect(tasks).toContainText('原任务目录')
   await expect(tasks.getByRole('columnheader', { name: '计划轮次' })).toBeVisible()
@@ -359,7 +383,14 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await page.getByRole('button', { name: /需处理事项/ }).click()
   const issues = page.getByRole('dialog', { name: '当前运行问题' })
   await expect(issues).toContainText('纳指100基金净值 · 超时未完成')
+  await expect(issues).toContainText('纳指100申购公告部分成功')
+  await expect(issues).not.toContainText('purchase-constraint-nasdaq100-refresh运行失败')
   await issues.getByRole('button', { name: '关闭异常详情' }).click()
+  await ndNotice.getByRole('button', { name: '查看纳指100申购公告详情' }).click()
+  const noticeDetails = page.getByRole('dialog', { name: '纳指100申购公告' })
+  await expect(noticeDetails).toContainText('2026-11-25 20:20')
+  await expect(noticeDetails.getByLabel('失败份额')).toContainText('018044')
+  await noticeDetails.getByRole('button', { name: '关闭任务详情' }).click()
   await row.getByRole('button', { name: '查看标普500基金净值详情' }).click()
   const details = page.getByRole('dialog', { name: '标普500基金净值' })
   await expect(details).toContainText('2026-11-25 18:02:00')

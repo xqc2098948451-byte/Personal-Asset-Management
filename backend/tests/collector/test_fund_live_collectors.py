@@ -331,3 +331,106 @@ def test_workers_share_one_scope_per_slot_with_independent_calendar_receipts(env
                       'gold-nav':dict(unmapped=0,closed=0,calendar_unknown=0)}
     assert targets('fund-nav',NOW+timedelta(hours=1))==set()
     assert len(reads)==2 and SystemSetting.objects.get(pk='scheduled-nav-union-v1').version==2
+
+
+def test_group_partial_finishes_publishes_other_funds_and_retries_only_failure(env, monkeypatch):
+    from datetime import timedelta
+    from pam.jobs.models import JobRun
+    from pam.jobs.scheduler import begin_run, finish_run
+    from pam.market.announcement_checks import for_run
+    from pam.market.collection_reports import _validate
+    from pam.market.fund_return_contracts import share_scope
+
+    class Client(AnnClient):
+        def get(self, request, *, guard):
+            from dataclasses import replace
+            if request.code == '000834' and request.kind == 'fc' and not retry:
+                from pam.market.http import PublicResponse
+                self.calls.append(request)
+                return PublicResponse(b'[]', {'content-type': 'application/json'}, request.url, at)
+            return replace(super().get(request, guard=guard), fetched_at=at)
+
+    at = NOW
+    from django.utils import timezone as django_timezone
+    monkeypatch.setattr(django_timezone, 'now', lambda: at)
+    retry = False
+    client = Client()
+    reports = []
+    def reporter(context, report):
+        reports.append(_validate(report, context=context))
+
+    collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
+        clock=lambda: at, client=client, reporter=reporter)
+    nasdaq = collection_context(env, 'purchase-constraint-refresh')
+    assert collector.constraints(nasdaq, group='NASDAQ100').complete
+    assert reports[-1]['status'] == 'PARTIAL'
+    receipts = for_run(JobRun.objects.get(pk=nasdaq.ref.run_id), at + timedelta(seconds=1))
+    assert set(receipts) == set(share_scope('NASDAQ100'))
+    assert {code for code, r in receipts.items() if r['result'] == 'FAILED'} == {'000834', '008971'}
+
+    finish_run(nasdaq, succeeded=True)
+    retry = True
+    at += timedelta(hours=2)
+    from pam.jobs.lease import acquire
+    token = acquire(nasdaq.token.owner)
+    next_run = begin_run(JobRun.objects.get(pk=nasdaq.ref.run_id).definition_id, at, token)
+    client.calls.clear()
+    assert collector.constraints(next_run, group='NASDAQ100').complete
+    assert [request.code for request in client.calls] == ['000834']
+    assert reports[-1]['status'] == 'UNCHANGED_RECONFIRMED'
+
+
+def test_group_document_failure_leaves_another_share_publication(env):
+    from pam.market.http import PublicResponse
+    from pam.market.models import FundDisclosure
+
+    class Client(AnnClient):
+        def get(self, request, *, guard):
+            if request.kind == 'document' and request.offset == 1595893:
+                self.calls.append(request)
+                raise ValueError('Synthetic document failure.')
+            response = super().get(request, guard=guard)
+            if request.kind == 'fc' and request.code == '019441':
+                page = json.loads(response.body)
+                good = dict(page['aaData'][0], reportName='C类基金份额调整大额申购业务公告')
+                bad = dict(good, uploadInfoId=1595893, reportName='A类基金份额暂停申购公告')
+                body = json.dumps(dict(aaData=[bad, good], iTotalRecords=2, iTotalDisplayRecords=2)).encode()
+                return PublicResponse(body, response.headers, response.url, NOW)
+            if request.kind == 'document':
+                text = WJ.replace('A类份额和C类份额', 'C类份额').replace('A类、C类份额', 'C类份额')
+                return PublicResponse(('<html>'+text+'</html>').encode(), response.headers, response.url, NOW)
+            return response
+
+    reports = []
+    context = collection_context(env, 'purchase-constraint-refresh')
+    collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
+        clock=lambda: NOW, client=Client(), reporter=lambda _, report: reports.append(report))
+    assert collector.constraints(context, group='NASDAQ100').complete
+    assert reports[-1]['status'] == 'PARTIAL'
+    assert {i['code']: i['status'] for i in reports[-1]['items'] if i['code'] in ('019441', '019442')} == {
+        '019441': 'FAILED', '019442': 'FAILED',
+    }
+    row = FundDisclosure.objects.get(document_id='1595894')
+    assert {event['share_code'] for event in row.payload['events']} == {'019442'}
+
+
+def test_group_source_backoff_records_failed_shares_without_requesting(env, monkeypatch):
+    from pam.jobs.market_refresh import MarketJobFailure
+    from pam.market import confirmed_funds
+    from pam.market.collection_reports import BudgetUnavailable, _validate
+    from pam.market.fund_return_contracts import share_scope
+
+    def backed_off(_now):
+        raise BudgetUnavailable('SOURCE_BUDGET_HOST_BACKOFF')
+
+    monkeypatch.setattr(confirmed_funds, 'assert_eid_host_available', backed_off)
+    client, reports = AnnClient(), []
+    collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
+        clock=lambda: NOW, client=client, reporter=lambda context, report: reports.append(_validate(report, context=context)))
+    context = collection_context(env, 'purchase-constraint-refresh')
+    with pytest.raises(MarketJobFailure):
+        collector.constraints(context, group='SP500')
+    assert not client.calls
+    assert reports[0]['status'] == 'FAILED' and reports[0]['counts']['requested'] == 0
+    assert {item['code'] for item in reports[0]['items']} == set(share_scope('SP500'))
+    assert {item['reason'] for item in reports[0]['items']} == {'EID_NOTICE_SOURCE_BACKOFF'}

@@ -143,3 +143,24 @@ def test_a_share_only_announcement_does_not_change_c_share_permission():
     result=parse('019441','A类份额调整大额申购业务金额限制的公告',text)
     assert result['parse_status']=='PARSED'
     assert {e['share_code']for e in result['events']}=={'019441'}
+
+def test_current_parser_handles_exact_running_header_inside_channel_clause():
+    title = '大成纳指基金调整大额申购公告'
+    text = DACHENG.replace('各代销机构申购本基金', '各代销机构第2页共3页' + title + '申购本基金')
+    result = parse('000834', title, text, day='2026-11-27', instance_id='1626195',
+                   observed_on=date(2026, 11, 30), parser_version='EID_PURCHASE_BODY_CNY_V5')
+    assert result['parse_status'] == 'PARSED'
+    assert {(e['share_code'], e['channel'], e['limit']) for e in result['events']} == {
+        (code, channel, limit) for code in ('000834', '008971')
+        for channel, limit in (('MANAGER_OWN_DIRECT', '50'), ('OTHER', '5'))
+    }
+
+
+def test_current_parser_does_not_widen_explicit_untracked_t_share_scope():
+    result = parse('270042', '广发纳指基金T类基金份额暂停大额申购的公告',
+                   '基金主代码270042。本基金自2026年12月1日起T类基金份额暂停大额申购。',
+                   day='2026-11-30', instance_id='1637847', observed_on=date(2026, 12, 1),
+                   parser_version='EID_PURCHASE_BODY_CNY_V5')
+    assert result['parse_status'] == 'IRRELEVANT'
+    assert result['reason'] == 'OUTSIDE_CNY_QUERY_SCOPE'
+    assert result['events'] == []

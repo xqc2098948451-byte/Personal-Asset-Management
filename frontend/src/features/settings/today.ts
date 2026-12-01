@@ -65,7 +65,8 @@ export function todayProblems(rows: readonly MonitorProblem[],
     if (!['OVERDUE', 'UNKNOWN', 'FAILED'].includes(state.status)) continue
     const kind = state.status === 'UNKNOWN' ? '无法判断' : '采集异常'
     const isWindowFailure = state.status === 'FAILED'
-    const reason = isWindowFailure && lane.status === 'FAILED' && (!state.reason || state.reason === 'TODAY_ATTEMPT_FAILED')
+    const reason = isWindowFailure && (lane.status === 'PARTIAL' ||
+      lane.status === 'FAILED' && (!state.reason || state.reason === 'TODAY_ATTEMPT_FAILED'))
       ? lane.reason : state.reason
     const title = isWindowFailure ? '本轮检查失败' : state.status === 'OVERDUE' ? '超时未完成' : '窗口依据不足'
     const existing = matches(reason)

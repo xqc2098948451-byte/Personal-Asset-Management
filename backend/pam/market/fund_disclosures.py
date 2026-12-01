@@ -4,7 +4,7 @@ import re
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from .eid_transport import HOST, MAX_BYTES, _HTML
-from .fund_announcements import DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER
+from .fund_announcements import CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER
 from .fund_live_nav import parse_detail_bindings
 from .fund_metadata_fields import MANAGER_PARSER_VERSION, manager_name
 
@@ -99,6 +99,11 @@ def select_constraint_events(events, *, code, currency, on_date, channel='MANAGE
     removed.update(e['revision'] for e in candidates if e['status'] == 'UNKNOWN'
                    and e.get('parser_version') == LEGACY_ANNOUNCEMENT_PARSER
                    and (e.get('source_url'), e['source_date']) in corrected)
+    corrected_now = {(e['source_url'], e['source_date']) for e in candidates
+                     if e.get('parser_version') == CURRENT_PARSER_VERSION and e.get('supersedes')}
+    removed.update(e['revision'] for e in candidates if e['status'] == 'UNKNOWN'
+                   and e.get('parser_version') in (LEGACY_ANNOUNCEMENT_PARSER, DUAL_CHANNEL_PARSER_VERSION)
+                   and (e.get('source_url'), e['source_date']) in corrected_now)
     candidates = [e for e in candidates if e['revision'] not in removed]
     if not candidates:
         return dict(status='UNKNOWN', reason='NO_KNOWN_EFFECTIVE_CONSTRAINT', share_code=code,

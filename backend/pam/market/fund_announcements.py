@@ -13,7 +13,8 @@ from .contracts import canonical
 
 PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V3'
 DUAL_CHANNEL_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V4'
-SUPPORTED_PARSER_VERSIONS = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION)
+CURRENT_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V5'
+SUPPORTED_PARSER_VERSIONS = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, CURRENT_PARSER_VERSION)
 DOCUMENT_PATH = '/fund/disclose/instance_show_pdf_id.do'
 DOCUMENT_URL_PREFIX = 'http://eid.csrc.gov.cn' + DOCUMENT_PATH + '?instanceid='
 MAX_TEXT = 200_000
@@ -92,6 +93,12 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
             or date.fromisoformat(source_date) > observed_on):
         raise ValueError('Exact official announcement identity/date required.')
     text, title = compact(text), compact(title)
+    current_parser = parser_version == CURRENT_PARSER_VERSION
+    original_text = text
+    if current_parser and title:
+        # PDF layout extraction may place the preceding footer and repeated
+        # title inside one operative sentence. Strip only the exact title.
+        text = re.sub(r'第[1-9][0-9]*页共[1-9][0-9]*页' + re.escape(title), '', text)
     codes = [c for c in data['parents'][parent]['share_codes'] if data['shares'][c]['currency'] == 'CNY']
     result = dict(schema_version=3, kind='PURCHASE_ANNOUNCEMENT', parent_code=parent,
         parser_version=parser_version, instance_id=instance_id, title=title, source_date=source_date,
@@ -106,6 +113,11 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
     operative = re.search(r'(?:起[,，]?|决定继续)([^。；;]{0,600}(?:申购)[^。；;]{0,300})', text)
     scope_text = title + (operative[1] if operative else '')
     classes = set(re.findall(r'([ACDEFIY])类', scope_text))
+    if current_parser and re.search(r'T类(?:基金)?份额(?:暂停|恢复|调整)', title):
+        explicit_t_scope = re.search(r'T类(?:基金)?份额(?:暂停|恢复|调整)', text)
+        parent_identified = parent in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text)
+        if explicit_t_scope and parent_identified and not classes:
+            classes = {'T'}
     if classes:
         codes = [c for c in codes if data['shares'][c]['share_class'] in classes]
         if not codes:
@@ -120,7 +132,7 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         if published and _day(published) != source_date: raise ValueError('Body/catalog publication day differs.')
         is_limit = '大额' in title or '限额' in title or '金额限制' in title
         dual = None
-        if is_limit and parser_version == DUAL_CHANNEL_PARSER_VERSION:
+        if is_limit and parser_version in (DUAL_CHANNEL_PARSER_VERSION, CURRENT_PARSER_VERSION):
             dual = _dual_channel_caps(text, {data['shares'][c]['share_class'] for c in codes})
         starts = {_day(m) for m in re.finditer(r'(?:自|决定自)' + DATE + r'起', text)}
         if dual:
@@ -181,10 +193,13 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
     if limits_by_channel:
         # Rebuild only the old pending events for this exact original. Each
         # channel replaces its share's blocker once the parsed rule is effective.
-        legacy = parse_announcement(parent, title=title, text=text, source_date=source_date,
-            instance_id=instance_id, body_sha256=body_sha256, observed_on=observed_on, parser_version=PARSER_VERSION)
-        if legacy['parse_status'] == 'PENDING':
-            supersedes = {event['share_code']: [event['revision']] for event in legacy['events']}
+        versions = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION) if current_parser else (PARSER_VERSION,)
+        for version in versions:
+            legacy = parse_announcement(parent, title=title, text=original_text, source_date=source_date,
+                instance_id=instance_id, body_sha256=body_sha256, observed_on=observed_on, parser_version=version)
+            if legacy['parse_status'] == 'PENDING':
+                for event in legacy['events']:
+                    supersedes.setdefault(event['share_code'], []).append(event['revision'])
     for code in codes:
         for event_channel, event_limit in (limits_by_channel or {channel: limit}).items():
             event = dict(share_code=code, share_class=data['shares'][code]['share_class'], currency='CNY',

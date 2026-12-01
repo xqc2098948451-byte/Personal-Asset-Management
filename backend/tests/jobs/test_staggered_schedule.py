@@ -233,3 +233,52 @@ def test_formal_idle_tick_skips_writes_but_new_input_wakes_it(managed_users, mon
         assert ticks == [definition.pk]
     finally:
         runtime.close()
+
+def test_formal_announcement_split_keeps_legacy_grid_before_activation(policy, monkeypatch, tmp_path):
+    from pam.jobs.collection_resources import limits
+    from pam.jobs.collection_scope import active_lanes
+
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
+    start = instant('2026-12-01T00:00')
+    profile = formal_collection_scope.FormalMarketProfile(
+        instant('2026-11-26T20:00'), tmp_path, announcement_split_from=start)
+    assert not set(active_lanes()) & {
+        'purchase-constraint-sp500-refresh', 'purchase-constraint-nasdaq100-refresh',
+    }
+    with profile.policy_context():
+        assert times('fund-announcements', '2026-11-30') == ['18:20', '20:20', '22:20']
+        assert times('fund-announcements-sp500', '2026-11-30') == []
+        assert times('fund-announcements-nasdaq100', '2026-11-30') == []
+        assert times('fund-announcements-nasdaq100', '2026-12-01') == ['18:20', '20:20']
+        assert times('fund-announcements-sp500', '2026-12-01') == ['19:20', '21:20']
+        assert times('fund-announcements', '2026-12-01') == ['22:20']
+        for lane in ('fund-announcements', 'fund-announcements-sp500', 'fund-announcements-nasdaq100'):
+            assert times(lane, '2026-12-05') == []
+        at = instant('2026-12-01T18:20')
+        assert dispatch_eligible('fund-announcements-nasdaq100', at, at)
+        assert not dispatch_eligible('fund-announcements-nasdaq100', at, at + timedelta(minutes=15))
+        assert limits('fund-announcements-nasdaq100', at)['memory_mib'] == 384
+    assert times('fund-announcements', '2026-12-01') == ['18:20', '20:20', '22:20']
+    assert times('fund-announcements-sp500', '2026-12-01') == []
+
+
+def test_split_rolling_worker_admits_only_post_activation_slots(policy, monkeypatch, tmp_path):
+    from pam.jobs import collection_context, scheduler
+
+    legacy_slot = instant('2026-12-01T18:20')
+    cutoff = instant('2026-12-01T18:25')
+    now = instant('2026-12-01T18:26')
+    profile = formal_collection_scope.FormalMarketProfile(
+        instant('2026-11-26T20:00'), tmp_path, announcement_split_from=cutoff)
+    job = SimpleNamespace(job_key='purchase-constraint-refresh')
+    run = SimpleNamespace(definition=job, scheduled_slot=legacy_slot)
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
+    monkeypatch.setattr(formal_collection_scope, 'utc_now', lambda: now)
+    monkeypatch.setattr(formal_collection_scope, 'require_collection', lambda _: profile)
+    monkeypatch.setattr(scheduler, 'check_context_readonly', lambda _: run)
+    monkeypatch.setattr(collection_context, 'current',
+                        lambda: ('fund-announcements', legacy_slot, legacy_slot + timedelta(minutes=15)))
+    with profile.policy_context():
+        assert dispatch_eligible('fund-announcements', legacy_slot, now)
+        with pytest.raises(ValueError, match='FORMAL_COLLECTION_CALLBACK_WINDOW'):
+            profile.check_job_scope(object(), 'callback')

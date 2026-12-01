@@ -46,6 +46,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
     const job = byJob.get(identity.lane)
     if (!job) unconnected.add(identity.lane)
     return { ...identity, job, source_label: null, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
+      succeeded_count: null, failed_count: null, failed_items: null,
       checked_at: job?.last_attempt_at ?? null, scheduled_slot: job?.scheduled_slot ?? null,
       business_date: job?.last_success_data_date ?? null, next_slot: null, today: null, source_checks: null }
   }
@@ -56,7 +57,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
     known.add(lane.lane)
   }
   const representedLanes = new Set(lanes.flatMap(lane => [lane.lane, ...(lane.source_checks ?? []).map(check => check.lane)])
-    .map(scheduleRoot))
+    .flatMap(lane => [lane, scheduleRoot(lane)]))
   for (const job of jobs) if (!known.has(job.job_key) && !representedLanes.has(collectionJobLane(job.job_key))) {
     rows.push(row({ lane: job.job_key, name: formalJobName(job.job_key), frequency: null, groups: [] }))
   }

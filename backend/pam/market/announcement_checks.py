@@ -8,6 +8,17 @@ SHANGHAI = ZoneInfo('Asia/Shanghai')
 PREFIX = 'announcement-check:'
 
 
+def group_parents(group):
+    return {item['parent_code'] for item in share_scope(group).values()}
+
+
+def due_parents(group, at):
+    shares = share_scope(group)
+    receipts = latest(at, group=group)
+    return {item['parent_code'] for code, item in shares.items()
+            if code not in receipts or not fresh(receipts[code], at) or receipts[code]['result'] == 'FAILED'}
+
+
 def record_parent(context, parent, items, baseline, disclosures, day, checked_at):
     from pam.jobs.scheduler import BatchResult, commit_batch
     from .fund_disclosure_store import select_current_constraint
@@ -35,15 +46,17 @@ def for_run(run, at):
     return receipts
 
 
-def latest(at, *, code=None):
+def latest(at, *, code=None, group=None):
     """An unattempted parent retains its last check. A new failure replaces it."""
     from pam.jobs.models import JobBatch
-    expected = share_scope() if code is None else {code}
+    from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS
+
+    expected = share_scope(group) if code is None else {code}
     receipts = {}
     batches = JobBatch.objects.all()
     if code is not None:
         batches = batches.filter(checkpoint__shares__has_key=code)
-    history = batches.filter(run__definition__job_key='purchase-constraint-refresh',
+    history = batches.filter(run__definition__job_key__in=('purchase-constraint-refresh', *ANNOUNCEMENT_GROUP_JOBS),
         batch_key__startswith=PREFIX, committed_at__lte=at,run__scheduled_slot__lte=at).order_by(
         '-run__scheduled_slot','-committed_at','-id').values_list('checkpoint',flat=True)
     for checkpoint in history.iterator(chunk_size=64):
@@ -110,11 +123,29 @@ def require_simulation(owner_id,plan,day,at):
             raise ConfirmationError(refusal or reason, 409)
 
 
-def group_state(group, receipts, at):
+def group_state(group, receipts, at, *, independent=False):
     codes = share_scope(group)
     items = [receipts[code] for code in codes if code in receipts]
     checked = max((item['checked_at'] for item in items), default=None)
     day = max((item['date'] for item in items if item['date']), default=None)
+    if independent:
+        current = {code: receipts[code] for code in codes if code in receipts and fresh(receipts[code], at)}
+        failures = [dict(code=code, reason=item['reason'], checked_at=item['checked_at'].isoformat())
+                    for code, item in sorted(current.items()) if item['result'] == 'FAILED']
+        succeeded = len(current) - len(failures)
+        if failures:
+            status = 'PARTIAL' if succeeded else 'FAILED'
+            reason = max(failures, key=lambda item: item['checked_at'])['reason']
+        elif len(current) == len(codes):
+            status = 'CHANGED' if any(item['result'] == 'PUBLISHED' for item in current.values()) else 'UNCHANGED'
+            reason = None
+        elif succeeded:
+            status, reason = 'PARTIAL', 'ANNOUNCEMENT_CHECK_INCOMPLETE'
+        else:
+            status = 'UNKNOWN'
+            reason = 'ANNOUNCEMENT_CHECK_EXPIRED' if items else 'ANNOUNCEMENT_CHECK_UNAVAILABLE'
+        return dict(status=status, reason=reason, business_date=day, checked_at=checked, failed_items=failures,
+                    succeeded_count=succeeded, failed_count=len(failures))
     status, reason = 'UNKNOWN', 'ANNOUNCEMENT_CHECK_UNAVAILABLE'
     failures = [item for item in items if item['result'] == 'FAILED']
     if failures:

@@ -62,6 +62,14 @@ def latest_catalog_checks():
     try:
         profile=_collection_profile()
         if profile is None or not (profile.data_root/'source-collection').exists():return {}
+        if getattr(profile, 'announcement_split_from', None) is not None:
+            from django.utils import timezone
+            from .announcement_checks import latest
+
+            return {code: dict(status=item['result'], reason=item['reason'],
+                        checked_at=(item['checked_at'].isoformat() if item['result'] != 'FAILED' else None),
+                        attempted_at=item['checked_at'].isoformat())
+                    for code, item in latest(timezone.now()).items()}
         reports=read_collection_reports(profile,sources=('SOURCE04',))
         return catalog_checks(reports.get('SOURCE04',{}))
     except (ValueError,TypeError,KeyError,OSError,ValidationError,DatabaseError):

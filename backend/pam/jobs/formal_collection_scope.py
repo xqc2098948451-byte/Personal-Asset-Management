@@ -9,17 +9,20 @@ from pathlib import Path
 
 from pam.core.values import require_utc, utc_now
 
-from .collection_schedule import FX_JOB, JOB_LANES
+from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB, JOB_LANES
 from .collection_scope import encoded
 
 
 FILENAME = 'formal-market-collection.json'
 SETTING_KEY = 'formal-market-collection-v1'
 STOP_MARKER = 'FORMAL_MARKET_COLLECTION_STOP'
-JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh', FX_JOB}
-SUPPORTED_JOBS = JOBS | {FX_JOB}
+_ANNOUNCEMENT_SPLIT_JOBS = frozenset(ANNOUNCEMENT_GROUP_JOBS)
+JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh', FX_JOB} - _ANNOUNCEMENT_SPLIT_JOBS
+SUPPORTED_JOBS = JOBS | {FX_JOB} | _ANNOUNCEMENT_SPLIT_JOBS
 FX_SETTING_KEY = 'formal-fx-rate-v1'
+ANNOUNCEMENT_SPLIT_SETTING_KEY = 'formal-fund-announcement-split-v1'
 _policy = ContextVar('formal_market_collection_policy', default=False)
+_announcement_split = ContextVar('formal_fund_announcement_split', default=None)
 
 
 class CollectionStopped(ValueError):
@@ -28,6 +31,10 @@ class CollectionStopped(ValueError):
 
 def formal_policy_active():
     return _policy.get()
+
+
+def announcement_split_activation():
+    return _announcement_split.get()
 
 
 def _policy_modules():
@@ -100,10 +107,13 @@ class FormalMarketProfile:
     active_from: datetime
     operations_root: Path
     fx_enabled: bool = False
+    announcement_split_from: datetime | None = None
 
     @property
     def job_keys(self):
-        return SUPPORTED_JOBS if self.fx_enabled else JOBS
+        fx = {FX_JOB} if self.fx_enabled else set()
+        announcements = _ANNOUNCEMENT_SPLIT_JOBS if self.announcement_split_from is not None else set()
+        return JOBS | fx | announcements
 
     @property
     def data_root(self):
@@ -117,9 +127,11 @@ class FormalMarketProfile:
     def policy_context(self):
         verify_policy_bindings(self.policy_root)
         token = _policy.set(True)
+        split = _announcement_split.set(self.announcement_split_from)
         try:
             yield
         finally:
+            _announcement_split.reset(split)
             _policy.reset(token)
 
     @staticmethod
@@ -133,7 +145,6 @@ class FormalMarketProfile:
         from pam.market.formal_collection_window import PAUSED_REASON, slot_allowed
         from .collection_context import current
         from .collection_schedule import eligible
-        from .models import JobRun
         from .scheduler import _check_context, check_context_readonly
 
         if operation not in ('callback', 'wire', 'publication'):
@@ -146,8 +157,11 @@ class FormalMarketProfile:
         if not slot_allowed(self.operations_root, run.scheduled_slot, JOB_LANES.get(key)):
             raise ValueError(PAUSED_REASON)
         binding = current()
+        start = self.active_from
+        if self.announcement_split_from is not None and (key == ANNOUNCEMENT_JOB or key in ANNOUNCEMENT_GROUP_JOBS):
+            start = self.announcement_split_from
         if (key not in self.job_keys or binding is None or binding[:2] != (JOB_LANES[key], run.scheduled_slot)
-                or run.scheduled_slot < self.active_from or not eligible(binding[0], run.scheduled_slot, now)
+                or run.scheduled_slot < start or not eligible(binding[0], run.scheduled_slot, now)
                 or now >= binding[2]):
             raise ValueError('FORMAL_COLLECTION_CALLBACK_WINDOW')
 
@@ -174,14 +188,37 @@ def require_collection(at):
     if encoded(bound) != encoded(manifest):
         raise ValueError('FORMAL_COLLECTION_SETTING_MISMATCH')
     fx = SystemSetting.objects.filter(pk=FX_SETTING_KEY, version=1).values_list('value', flat=True).first()
-    return FormalMarketProfile(active_from, operations, fx_enabled=fx == fx_admission(manifest))
+    split = SystemSetting.objects.filter(pk=ANNOUNCEMENT_SPLIT_SETTING_KEY).first()
+    split_from = announcement_split_admission(split.value, manifest, at=at) if split is not None else None
+    return FormalMarketProfile(active_from, operations, fx_enabled=fx == fx_admission(manifest),
+                               announcement_split_from=split_from)
 
 
 def fx_admission(manifest):
     return {'market_admission_sha256': sha256(encoded(manifest)).hexdigest(), 'job': FX_JOB}
 
 
-def definition_fields(active_from, *, fx_enabled=False):
+def announcement_split_setting(manifest, active_from, *, enabled):
+    require_utc(active_from)
+    return {'market_admission_sha256': sha256(encoded(manifest)).hexdigest(),
+            'jobs': sorted(ANNOUNCEMENT_GROUP_JOBS), 'active_from': active_from.isoformat(),
+            'enabled': enabled}
+
+
+def announcement_split_admission(value, manifest, *, at):
+    try:
+        if type(value) is not dict or type(value.get('enabled')) is not bool:
+            raise ValueError()
+        start = datetime.fromisoformat(value['active_from'])
+        if (start < datetime.fromisoformat(manifest['active_from']) or start > at
+                or encoded(value) != encoded(announcement_split_setting(manifest, start, enabled=value['enabled']))):
+            raise ValueError()
+    except (KeyError, TypeError, ValueError):
+        raise ValueError('FORMAL_ANNOUNCEMENT_SPLIT_SETTING_MISMATCH') from None
+    return start if value['enabled'] else None
+
+
+def definition_fields(active_from, *, fx_enabled=False, announcement_split_from=None):
     from .collection_scope import expected_fields
 
     source = expected_fields()
@@ -192,6 +229,10 @@ def definition_fields(active_from, *, fx_enabled=False):
                   'version_bindings': {**{name: version for name, version in source[key]['version_bindings'].items()
                                           if name in admitted}, SETTING_KEY: 1}}
             for key in sorted(JOBS)}
+    if announcement_split_from is not None:
+        fields.update({key: {**fields[ANNOUNCEMENT_JOB], 'handler_key': key, 'config_version': 1,
+                             'config': {'group': group}, 'start_at': announcement_split_from}
+                       for key, group in ANNOUNCEMENT_GROUP_JOBS.items()})
     if fx_enabled:
         fields[FX_JOB] = dict(handler_key=FX_JOB, enabled=True, config_version=1, config={},
             start_at=active_from, interval_seconds=86400, max_attempts=1, misfire_grace_seconds=900,

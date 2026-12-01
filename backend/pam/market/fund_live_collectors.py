@@ -15,12 +15,13 @@ from pam.jobs.scheduler import JobOutcome
 from .confirmed_funds import (ConfirmedFundCollectors, catalog, confirmed_nav_codes,
     parse_eid_nav, _detail_nav)
 from .contracts import canonical
+from .collection_reports import BudgetUnavailable
 from .disclosure_reuse import slot_detail
 from .eid_transport import EIDHTTP, EIDRequest, LiveEIDRequest
 from .evidence import archive
 from .fund_live_nav import nav_targets, resolve_live_nav_contract, parse_live_nav, PARSER_VERSION as NAV_PARSER
 from .fund_disclosure_store import (VERSION, live_spec, publish_metadata, publish_announcement)
-from .fund_announcements import (DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER,
+from .fund_announcements import (CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER,
                                  SUPPORTED_PARSER_VERSIONS, related_title)
 from .funds import NAV_CONTRACTS
 from .models import (FundDisclosure, RawMarketEvidence, Observation, EvidenceParse, ActiveScope, SourceValidationRecord,
@@ -47,11 +48,26 @@ def validate_catalog(parent, rows, *, today):
             or type(row.get('reportName')) is not str or not 0<len(row['reportName'])<2048
             or str(row.get('uploadInfoId')) in ids or not str(row.get('uploadInfoId','')).isdigit()
             or row.get('tableName') not in ('PDF','HTML')
+            or type(row.get('reportSendDate')) is not str
             or date.fromisoformat(row['reportSendDate'])>today):
             raise ValueError('Catalog identity/date/document differs.')
         LiveEIDRequest.document(parent,str(row['uploadInfoId']))
         ids.add(str(row['uploadInfoId']))
     return rows
+
+
+def notice_failure(exc):
+    from .fund_data_status import failure_code
+
+    if str(exc) in ('SOURCE_BUDGET_HOST_BACKOFF', 'EID request rejected or source backoff active.'):
+        return 'EID_NOTICE_SOURCE_BACKOFF'
+    if str(exc) == 'EID_CATALOGUE_BACKOFF':
+        return 'EID_NOTICE_CATALOGUE_BACKOFF'
+    if str(exc) == 'INCOMPLETE_CATALOG':
+        return 'EID_NOTICE_INCOMPLETE_CATALOG'
+    if isinstance(exc, BudgetUnavailable):
+        return 'EID_NOTICE_SOURCE_BUDGET'
+    return failure_code(exc, 'EID_NOTICE')
 
 
 def validate_live_request_binding(evidence, request, source_id):
@@ -89,9 +105,11 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             spec=live_spec(kind,request.code)
         return run_short_write(lambda:register_source(spec)),response
 
-    def _begin(self, context, source_id):
-        self.wire_requested=self.wire_received=0;self.detail_cache={}
-        return super()._begin(context,source_id)
+    def _begin(self, context, source_id, **kwargs):
+        self.wire_requested = self.wire_received = 0
+        self.detail_cache = {}
+        self._requests = []
+        return super()._begin(context, source_id, **kwargs)
 
     def _archive(self, source, response, request, *, day=None):
         if source.identifier.startswith('eid-nav-'):
@@ -277,9 +295,35 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 items.extend(self._item(c,'FAILED',reason='CURRENT_METADATA_VALIDATION_FAILED')for c in cny_codes(parent))
         return self._finish(context,'SOURCE02',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)
 
-    def constraints(self, context):
-        started=self._begin(context,'SOURCE04')
-        if started is None:return JobOutcome(True)
+    def monitor_constraints(self, context):
+        from .purchase_monitor_collection import run_monitor
+
+        if self._begin(context, 'SOURCE04') is not None:
+            run_monitor(self, context)
+        return JobOutcome(True)
+
+    def constraints(self, context, *, group=None):
+        from .announcement_checks import due_parents, record_parent
+
+        now = self.clock()
+        roots = catalog()['parents']
+        if group is not None:
+            pending = due_parents(group, now)
+            roots = {parent: target for parent, target in roots.items() if parent in pending}
+            if not roots:
+                return JobOutcome(True)
+        try:
+            started = self._begin(context, 'SOURCE04', raise_budget=group is not None)
+        except BudgetUnavailable as exc:
+            day = now.astimezone(ZoneInfo('Asia/Shanghai')).date()
+            failed = []
+            for parent in roots:
+                items = [self._item(c, 'FAILED', reason=notice_failure(exc)) for c in cny_codes(parent)]
+                record_parent(context, parent, items, {}, (), day, self.clock())
+                failed.extend(items)
+            return self._finish(context, 'SOURCE04', now, failed, [], [], requested=0, received=0)
+        if started is None:
+            return JobOutcome(True)
         upstream=self._baseline_universe(context)
         current=self.constraint_store.current()
         if current is None:
@@ -290,10 +334,11 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         baseline={r.share_code:r for r in PurchaseConstraintObservation.objects.filter(snapshot_version=current.snapshot_version)}
         items,evidence,refs=[],[],[];today=started.astimezone(ZoneInfo('Asia/Shanghai')).date();downloads=0
         from pam.jobs import weekly_fund_policy as weekly
-        weekly_checks = weekly.active_at(started)
-        for parent,target in catalog()['parents'].items():
+        weekly_checks = group is not None or weekly.active_at(started)
+        parser_version = CURRENT_PARSER_VERSION if group is not None else DUAL_CHANNEL_PARSER_VERSION
+        for parent,target in roots.items():
             captured=[];parent_refs=[dict(kind='constraint',id=str(baseline[c].pk))for c in cny_codes(parent)]
-            pending_codes=set();changed_codes=set()
+            failure_reasons = {}; changed_codes = set()
             first_item=len(items);disclosures=[]
             try:
                 rows=[];catalog_pages={};total=None
@@ -302,10 +347,11 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                     source,response=self._fetch(context,req);ev=self._archive(source,response,req)
                     evidence.append(ev);captured.append(ev)
                     page=json.loads(response.body)
-                    if (type(page.get('aaData'))is not list or type(page.get('iTotalRecords'))is not int
+                    if (type(page) is not dict or type(page.get('aaData')) is not list or type(page.get('iTotalRecords'))is not int
                         or page['iTotalRecords']!=page.get('iTotalDisplayRecords')or not 0<=page['iTotalRecords']<=80
                         or len(page['aaData'])>20 or total is not None and total!=page['iTotalRecords']):
                         raise ValueError('INCOMPLETE_CATALOG')
+                    validate_catalog(parent, page['aaData'], today=today)
                     total=page['iTotalRecords'];rows.extend(page['aaData'])
                     for notice in page['aaData']:catalog_pages[str(notice['uploadInfoId'])]=ev
                     if len(rows)>=total:break
@@ -316,40 +362,54 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                     doc=str(notice['uploadInfoId'])
                     catalog_hash = sha256(canonical(notice).encode()).hexdigest()
                     if target['known_fc'].get(doc) == catalog_hash or not related_title(notice['reportName']):continue
-                    revisions=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
-                        payload__parser_version__in=SUPPORTED_PARSER_VERSIONS).order_by('-observed_at','-id')
-                    saved = revisions.filter(payload__catalog_row_sha256=catalog_hash).first()
-                    if saved is None or (saved.payload['parse_status'] == 'PENDING'
-                            and saved.payload['parser_version'] != DUAL_CHANNEL_PARSER_VERSION):
-                        if downloads>=20:raise ValueError('NEW_DOCUMENT_BATCH_BOUND')
-                        downloads+=1;request=LiveEIDRequest.document(parent,doc)
-                        source,response=self._fetch(context,request)
-                        body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
-                        saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
-                            parser_version=DUAL_CHANNEL_PARSER_VERSION,
-                            commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
-                        changed_codes.update(e['share_code']for e in saved.payload['events'])
-                    saved.clean();disclosures.append(saved);parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
-                    if saved.payload['parse_status']=='PENDING':pending_codes.update(e['share_code']for e in saved.payload['events'])
-                    if weekly_checks and any(event['supersedes'] for event in saved.payload['events']):
-                        # The old unresolved rule still applies before the new rule's effective date.
-                        prior = revisions.filter(source_id=saved.source_id, source_date=saved.source_date,
-                            observed_at__lt=saved.observed_at,
-                            payload__parser_version=LEGACY_ANNOUNCEMENT_PARSER, payload__parse_status='PENDING').first()
-                        if prior is not None:
-                            prior.clean()
-                            disclosures.append(prior)
-                            parent_refs.append(dict(kind='fund_disclosure', id=str(prior.pk)))
+                    try:
+                        revisions=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
+                            payload__parser_version__in=SUPPORTED_PARSER_VERSIONS).order_by('-observed_at','-id')
+                        saved = revisions.filter(payload__catalog_row_sha256=catalog_hash).first()
+                        if saved is None or (saved.payload['parse_status'] == 'PENDING'
+                                and (group is not None or saved.payload['parser_version'] != parser_version)):
+                            if downloads>=20:raise ValueError('NEW_DOCUMENT_BATCH_BOUND')
+                            downloads+=1;request=LiveEIDRequest.document(parent,doc)
+                            source,response=self._fetch(context,request)
+                            body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
+                            saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
+                                parser_version=parser_version,
+                                commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
+                            changed_codes.update(e['share_code']for e in saved.payload['events'])
+                        saved.clean();disclosures.append(saved);parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
+                        if saved.payload['parse_status'] == 'PENDING':
+                            failure_reasons.update((e['share_code'], 'RELATED_NOTICE_PARSE_PENDING')
+                                                   for e in saved.payload['events'])
+                        if weekly_checks and (any(event['supersedes'] for event in saved.payload['events'])
+                                or group is not None and saved.payload['parse_status'] == 'PARSED'):
+                            # The old unresolved rule still applies before the new rule's effective date.
+                            prior = revisions.filter(source_id=saved.source_id, source_date=saved.source_date,
+                                observed_at__lt=saved.observed_at,
+                                payload__parser_version__in=SUPPORTED_PARSER_VERSIONS
+                                if group is not None else (LEGACY_ANNOUNCEMENT_PARSER,), payload__parse_status='PENDING').first()
+                            if prior is not None:
+                                prior.clean()
+                                disclosures.append(prior)
+                                parent_refs.append(dict(kind='fund_disclosure', id=str(prior.pk)))
+                    except ERRORS as exc:
+                        if group is None:
+                            raise
+                        # Without a validated document body, its exact impact
+                        # is unknown. Keep this fund's successful publications.
+                        failure_reasons.update(dict.fromkeys(cny_codes(parent), notice_failure(exc)))
                 refs.extend(parent_refs)
-                items.extend(self._item(c,'FAILED'if c in pending_codes else'PUBLISHED'if c in changed_codes else'UNCHANGED_RECONFIRMED',
-                    evidence=captured,refs=parent_refs,reason='RELATED_NOTICE_PARSE_PENDING'if c in pending_codes else
-                    'ORIGINAL_FACT_DATES_RETAINED')for c in cny_codes(parent))
+                items.extend(self._item(c,'FAILED' if c in failure_reasons else
+                    'PUBLISHED' if c in changed_codes else 'UNCHANGED_RECONFIRMED',
+                    evidence=captured,refs=parent_refs,reason=failure_reasons.get(c, 'ORIGINAL_FACT_DATES_RETAINED'))
+                    for c in cny_codes(parent))
             except ERRORS as exc:
-                from .fund_data_status import failure_code
-                items.extend(self._item(c,'FAILED',refs=parent_refs,reason=failure_code(exc,'EID_NOTICE'))for c in cny_codes(parent))
+                items.extend(self._item(c, 'FAILED', refs=parent_refs, reason=notice_failure(exc))
+                             for c in cny_codes(parent))
             if weekly_checks:
-                from .announcement_checks import record_parent
                 record_parent(context,parent,items[first_item:],baseline,disclosures,today,self.clock())
+        if group is not None:
+            return self._finish(context, 'SOURCE04', started, items, evidence, refs,
+                                requested=self.wire_requested, received=self.wire_received, partial_ok=True)
         from pam.jobs.market_refresh import MarketJobFailure
         from .purchase_monitor_collection import run_monitor
         try:

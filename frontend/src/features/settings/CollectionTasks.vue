@@ -21,7 +21,7 @@ const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金
 const cadences = {
   REFERENCE: ['交易时段 · 每 30 分钟', '按各市场交易时段'],
   HOURLY: ['交易日 · 每小时', '农行柜台 09:30–17:30'],
-  DAILY: ['每日检查', '工作日晚间净值安排为黄金 18:00、22:00，红利 19:00、20:00、21:00，美股基金 19:15、20:15、21:15、22:15。工作日 09:05、23:30 补缺，周末 19:00、21:00 补缺。工作日公告 18:20、20:20、22:20，曲线开市日 18:00、18:30 条件重试'],
+  DAILY: ['每日检查', '工作日晚间净值安排为黄金 18:00、22:00，红利 19:00、20:00、21:00，美股基金 19:15、20:15、21:15、22:15。工作日 09:05、23:30 补缺，周末 19:00、21:00 补缺。公告按各任务窗口检查。曲线开市日 18:00、18:30 条件重试'],
   WEEKLY: ['每周 · 基金资料', '周六 09:00 美股基金、11:00 红利基金、15:00 黄金基金'],
   MONTHLY: ['每月 · 费率复核', '美股基金周六、周日 18:00。红利基金周六 14:00，黄金基金周六 16:00，两类均在周日 15:00 补缺'],
   REPORT: ['每周及集中披露期间 · 收益报告', '周日 09:00 美股基金、10:00 黄金、11:00 和 14:00 红利，16:00 补缺。集中披露工作日 10:10 美股基金、14:10 黄金、16:10 红利'],
@@ -66,14 +66,17 @@ function laneStatus(lane: Check) {
     return ({ FAILED: '异常', SUCCEEDED: '成功', RUNNING: '运行中', SKIPPED: '已跳过', QUEUED: '等待运行' } as Record<string, string>)[job.status] ?? '待核验'
   }
   if (lane.today?.status === 'DISABLED' || lane.today?.phase === 'DISABLED') return '已停用'
-  if (lane.status === 'FAILED' || lane.today?.status === 'FAILED' || lane.today?.status === 'OVERDUE') return '异常'
+  if (lane.status === 'PARTIAL') return '部分成功'
+  if (lane.status === 'FAILED' || lane.today?.status === 'FAILED' || lane.today?.status === 'OVERDUE')
+    return lane.succeeded_count != null ? '失败' : '异常'
   if (lane.today?.unresolved?.recovery_status === 'UNKNOWN') return '待核验'
   if (lane.today?.unresolved) return '异常'
   if (lane.today?.reason === 'FEE_MONTH_VERIFIED') return '月度完成'
   if (lane.today?.status === 'RUNNING') return '采集中'
+  if (lane.succeeded_count != null && (lane.status === 'CHANGED' || lane.status === 'UNCHANGED')) return '全部成功'
   if (lane.today?.status === 'WAITING' || lane.today?.status === 'NOT_DUE') return '未到期'
   if (lane.today?.status === 'UNKNOWN') return '待核验'
-  return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', FAILED: '异常', UNKNOWN: '待核验' }[lane.status]
+  return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', UNKNOWN: '待核验' }[lane.status]
 }
 const statuses = computed(() => [...new Set(props.lanes.map(laneStatus))])
 const scoped = computed(() => props.lanes.filter(lane =>
@@ -95,7 +98,7 @@ const filtered = computed(() => searchResults.value.filter(lane => !status.value
 const sections = computed(() => cadenceDescriptions.map(section => ({
   ...section, rows: filtered.value.filter(lane => cadence(lane) === section.key),
 })).filter(section => section.rows.length))
-const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', FAILED: '检查失败', UNKNOWN: '状态待核验' }
+const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', PARTIAL: '部分成功', FAILED: '检查失败', UNKNOWN: '状态待核验' }
 const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04', 'abc-bond': 'SOURCE05' }
 function receipt(lane: Check) {
   // Source-wide totals cannot be attributed to a subgroup or a different check.
@@ -108,6 +111,7 @@ function output(lane: Check) {
   if (props.unconnected?.has(lane.lane)) return '尚无正式回执'
   const job = lane.job
   if (job) return job.last_success_at ? '最近成功 ' + when(job.last_success_at).slice(11, 19) : '尚无成功回执'
+  if (lane.succeeded_count != null) return `当日成功 ${lane.succeeded_count} / ${lane.round_expected ?? '—'} · 失败 ${lane.failed_count ?? '—'}`
   if (lane.reason === 'FUND_GROUP_NO_FEE_ATTEMPT') return '本轮未安排份额复核'
   if (lane.reason === 'NO_ACTIVE_NAV_TARGETS' || lane.reason === 'NAV_MARKET_CLOSED') return '本轮无需采集'
   if (lane.reason === 'SOURCE_BUDGET_UNAVAILABLE') return '本轮按限额跳过'
@@ -188,10 +192,13 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
             <h3>{{ check.name }}</h3>
             <span class="outcome" :data-outcome="laneStatus(check)">{{ laneStatus(check) }}</span>
           </div>
-          <p class="result-hint" :data-failed="laneStatus(check) === '异常'">{{ output(check) }}<template v-if="check.reason"> · {{ operationalReason(check.reason) }}</template></p>
+          <p class="result-hint" :data-failed="['异常', '失败'].includes(laneStatus(check))">{{ output(check) }}<template v-if="check.reason"> · {{ operationalReason(check.reason) }}</template></p>
           <dl class="task-facts">
             <dt>计划窗口</dt><dd>{{ laneWindow(check) }}<small v-if="check.today?.window_start">{{ when(check.today.window_start) }} 至 {{ when(check.today.window_end) }}</small></dd>
             <dt>最近实际检查</dt><dd>{{ when(check.checked_at) }}</dd>
+            <template v-if="check.succeeded_count != null && check.scheduled_slot">
+              <dt>最近实际轮次</dt><dd>{{ when(check.scheduled_slot) }}<small>本轮已检查 {{ check.round_checked ?? '—' }} / {{ check.round_expected ?? '—' }} 份额</small></dd>
+            </template>
             <template v-if="check.job">
               <dt>最近成功</dt><dd>{{ when(check.job.last_success_at) }}</dd>
               <template v-if="jobVersions?.has(check.lane)"><dt>配置版本</dt><dd>v{{ jobVersions.get(check.lane) }}</dd></template>
@@ -202,6 +209,15 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
             <dt>下一计划</dt><dd>{{ when(check.today?.next_start ?? check.next_slot) }}</dd>
             <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
           </dl>
+          <section v-if="check.failed_items?.length" class="failed-shares" aria-label="失败份额">
+            <h3>失败份额</h3>
+            <ul>
+              <li v-for="item in check.failed_items" :key="item.code">
+                <strong class="number">{{ item.code }}</strong> · {{ operationalReason(item.reason) }}
+                <small v-if="item.reason || item.checked_at">{{ [item.reason, item.checked_at && when(item.checked_at)].filter(Boolean).join(' · ') }}</small>
+              </li>
+            </ul>
+          </section>
         </section>
         <p v-if="selectedHistory" class="snapshot-note">
           正式库历史回执<template v-if="selectedHistory.source_label"> · {{ selectedHistory.source_label }}</template> · {{ modes[selectedHistory.status] }} · {{ when(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
@@ -240,10 +256,10 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .number { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .outcome { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--pam-unknown); background: var(--pam-unknown-soft); }
 .outcome::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.outcome[data-outcome='异常'], [data-status='异常'] .task-name { color: var(--pam-danger); }
-.outcome[data-outcome='异常'] { background: var(--pam-danger-soft); }
-.outcome:is([data-outcome='未到期'], [data-outcome='采集中'], [data-outcome='运行中']) { color: var(--pam-warning); background: var(--pam-warning-soft); }
-.outcome:is([data-outcome='已发布'], [data-outcome='月度完成'], [data-outcome='成功']) { color: var(--pam-success); background: var(--pam-success-soft); }
+.outcome:is([data-outcome='异常'], [data-outcome='失败']), :is([data-status='异常'], [data-status='失败']) .task-name { color: var(--pam-danger); }
+.outcome:is([data-outcome='异常'], [data-outcome='失败']) { background: var(--pam-danger-soft); }
+.outcome:is([data-outcome='未到期'], [data-outcome='采集中'], [data-outcome='运行中'], [data-outcome='部分成功']) { color: var(--pam-warning); background: var(--pam-warning-soft); }
+.outcome:is([data-outcome='已发布'], [data-outcome='月度完成'], [data-outcome='成功'], [data-outcome='全部成功']) { color: var(--pam-success); background: var(--pam-success-soft); }
 .task-output { color: var(--pam-muted); }
 .detail { color: var(--pam-link); border: 0; background: transparent; padding: 0; white-space: nowrap; font-weight: 650; }
 .detail:hover { text-decoration: underline; }.task-count { margin: 0; padding: 10px 0 6px; }
@@ -262,6 +278,10 @@ dialog::backdrop { background: var(--pam-backdrop); }
 .task-facts dt, .task-facts dd { border-top: 1px solid var(--pam-border); padding: 12px 0; }
 .task-facts dt { font-weight: 600; padding-right: 14px; }.task-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .task-facts small { display: block; margin-top: 4px; color: var(--pam-muted); }
+.failed-shares h3 { margin: 10px 0 6px; font-size: 14px; }
+.failed-shares ul { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.failed-shares li { padding: 8px 0; border-top: 1px solid var(--pam-border); }
+.failed-shares small { display: block; margin-top: 3px; color: var(--pam-muted); overflow-wrap: anywhere; }
 @media(max-width:650px) {
   .collection-tasks { padding-top: 14px; }
   .task-filters input { max-width: none; margin-left: 0; }

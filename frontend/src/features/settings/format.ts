@@ -75,6 +75,7 @@ const messages: Record<string, string> = {
   WEEKLY_FUND_NO_OPEN_DAY: '本周没有确认开放的境内基金交易日',
   WEEKLY_FUND_NO_SLOT_TODAY: '本日没有周资料采集窗口',
   ANNOUNCEMENT_CHECK_UNAVAILABLE: '该组公告缺少完整的份额核验依据',
+  ANNOUNCEMENT_CHECK_INCOMPLETE: '该组本日仍有份额待复核',
   ANNOUNCEMENT_CHECK_EXPIRED: '申购证据已过期，等待当日复核',
   FUND_GROUP_RECEIPT_UNAVAILABLE: '本轮尚无可归到该组的回执',
   FUND_GROUP_COVERAGE_INCOMPLETE: '本轮仍有份额待核验',

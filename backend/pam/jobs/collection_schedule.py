@@ -12,13 +12,30 @@ YIELD_RETRY_LOCAL_TIME = time(18, 30)
 FX_JOB = 'fx-rate-refresh'
 FX_LANE = 'fx-rate'
 FX_RETRY_LOCAL_TIME = time(10)
+ANNOUNCEMENT_JOB = 'purchase-constraint-refresh'
+ANNOUNCEMENT_LANE = 'fund-announcements'
+ANNOUNCEMENT_GROUP_JOBS = {
+    'purchase-constraint-sp500-refresh': 'SP500',
+    'purchase-constraint-nasdaq100-refresh': 'NASDAQ100',
+}
+ANNOUNCEMENT_GROUP_LANES = {
+    'SP500': 'fund-announcements-sp500',
+    'NASDAQ100': 'fund-announcements-nasdaq100',
+}
+ANNOUNCEMENT_LANES = frozenset((ANNOUNCEMENT_LANE, *ANNOUNCEMENT_GROUP_LANES.values()))
+_ANNOUNCEMENT_TIMES = {
+    ANNOUNCEMENT_GROUP_LANES['NASDAQ100']: (time(18, 20), time(20, 20)),
+    ANNOUNCEMENT_GROUP_LANES['SP500']: (time(19, 20), time(21, 20)),
+    ANNOUNCEMENT_LANE: (time(22, 20),),
+}
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
 WEEKLY_LANES=('dividend-metadata','gold-metadata')
-LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES
+LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES+tuple(ANNOUNCEMENT_GROUP_LANES.values())
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
-    'purchase-constraint-refresh':'fund-announcements','fund-product-summary-refresh':'fund-fees',
+    ANNOUNCEMENT_JOB:ANNOUNCEMENT_LANE,'fund-product-summary-refresh':'fund-fees',
+    **{job: ANNOUNCEMENT_GROUP_LANES[group] for job, group in ANNOUNCEMENT_GROUP_JOBS.items()},
     'dividend-nav-refresh':'dividend-nav','dividend-fee-refresh':'dividend-fees',
     'bond-quote-refresh':'abc-bond','yield-curve-refresh':'yield-curve','valuation-risk-refresh':'valuation',
     'fund-return-refresh':'fund-returns','dividend-return-refresh':'dividend-returns','calendar-refresh':'calendar',
@@ -91,9 +108,25 @@ def weekly_calendar(lane, day, *, whole_week=False):
 
 
 def slots(lane: str, day: date) -> tuple[datetime,...]:
+    if lane in ANNOUNCEMENT_LANES and type(day) is date:
+        return _announcement_slots(lane, day)
     ordinary = _regular_slots(lane, day)
     extra = supplemental_slots(lane, day)
     return tuple(sorted(set(ordinary).union(extra))) if extra else ordinary
+
+
+def _announcement_slots(lane, day):
+    from .formal_collection_scope import announcement_split_activation
+
+    cutoff = announcement_split_activation()
+    ordinary = ()
+    if lane == ANNOUNCEMENT_LANE:
+        ordinary = tuple(sorted(set(_regular_slots(lane, day)).union(supplemental_slots(lane, day))))
+    if cutoff is None:
+        return ordinary
+    candidates = (datetime.combine(day, when, SHANGHAI).astimezone(timezone.utc)
+                  for when in _ANNOUNCEMENT_TIMES[lane]) if day.weekday() < 5 else ()
+    return (*[slot for slot in ordinary if slot < cutoff], *[slot for slot in candidates if slot >= cutoff])
 
 
 def _staggered_slots(lane, day):

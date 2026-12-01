@@ -2,6 +2,7 @@
 import subprocess
 
 from . import calendar_collection_policy as policy
+from .collection_schedule import ANNOUNCEMENT_LANES
 
 POOL_MIB=1280
 POSTGRESQL_WORKERS = 2
@@ -20,7 +21,7 @@ def ordered_due(pending):
         lane = JOB_LANES[key]
         priority = 2
         if weekly.weekend_active_at(slot):
-            if lane.endswith('-nav') or lane == 'fund-announcements':
+            if lane.endswith('-nav') or lane in ANNOUNCEMENT_LANES:
                 priority = 0
             elif lane.endswith('-returns'):
                 priority = 1
@@ -42,7 +43,7 @@ def limits(lane,slot):
     if lane not in policy.KNOWN_LANES:raise ValueError('COLLECTION_RESOURCE_LANE')
     # Ordinary announcement windows still contain an isolated PDF child; its
     # memory reservation must include both the Django caller and the parser.
-    memory=512 if lane in HEAVY else 384 if lane=='fund-announcements' else 192
+    memory=512 if lane in HEAVY else 384 if lane in ANNOUNCEMENT_LANES else 192
     # Chrome's isolated renderer reached 73 tasks in the native offline proof;
     # 48 prevented Page.enable. This stays inside the existing 160-task pool.
     return dict(memory_mib=memory,tasks_max=96 if lane=='abc-bond'else 16)

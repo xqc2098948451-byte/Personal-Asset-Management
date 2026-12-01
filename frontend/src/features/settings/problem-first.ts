@@ -16,6 +16,8 @@ type Risk = Decoded<typeof currentData>
 const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'fund-metadata', SOURCE04: 'fund-announcements',
   SOURCE05: 'abc-bond', SOURCE06: 'bond-contract', EID_PRODUCT_SUMMARIES: 'fund-fees',
   'fund-nav-refresh': 'fund-nav', 'fund-universe-refresh': 'fund-metadata', 'purchase-constraint-refresh': 'fund-announcements',
+  'purchase-constraint-sp500-refresh': 'fund-announcements-SP500',
+  'purchase-constraint-nasdaq100-refresh': 'fund-announcements-NASDAQ100',
   'bond-quote-refresh': 'abc-bond', 'bond-contract-refresh': 'bond-contract', 'fund-product-summary-refresh': 'fund-fees',
   'dividend-nav-refresh': 'dividend-nav', 'gold-nav-refresh': 'gold-nav',
   'dividend-metadata-refresh': 'dividend-metadata', 'gold-metadata-refresh': 'gold-metadata',
@@ -65,7 +67,7 @@ export function monitorCadence(root: string) {
   if (['fund-nav', 'gold-nav', 'dividend-nav'].includes(scheduleRoot(root))) return {
     tier: '开放日披露', standard: '按基金开放日及已核实的披露安排检查；检查成功但未披露新净值不等于采集失败。', priority: 1 }
   if (root !== 'fund-announcements' && scheduleRoot(root) === 'fund-announcements') return {
-    tier: '每日申购公告', standard: '北京时间 18 至 22 时每小时核验。每个份额使用自己的公告回执。', priority: 1 }
+    tier: '每日申购公告', standard: '按该任务的北京时间窗口复核。每个份额使用自己的公告回执。', priority: 1 }
   if (['dividend-metadata', 'gold-metadata'].includes(root) ||
     root !== 'fund-metadata' && scheduleRoot(root) === 'fund-metadata') return {
     tier: '每周基金资料', standard: '在基金资料窗口复核，按实际覆盖记录补查。', priority: 2 }
@@ -81,7 +83,7 @@ const rootFor = (id: string, source: string) => sourceRoots[id.split(':').slice(
 
 export function monitorLanes(collectors?: Pick<Health['collectors'], 'lanes' | 'jobs'> | null): Lane[] {
   return (collectors?.lanes ?? []).map(lane => {
-    if (lane.source_checks) return lane
+    if (lane.source_checks || lane.succeeded_count != null) return lane
     const state = lane.today
     if (state?.status !== 'OVERDUE' || lane.status === 'FAILED' || !state.window_start ||
       !lane.scheduled_slot || Date.parse(lane.scheduled_slot) !== Date.parse(state.window_start)) return lane
@@ -208,12 +210,15 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
     if (waits.has(lane.reason ?? '') && lane.status !== 'FAILED') continue
     const missing = lane.status === 'PENDING' && (!!lane.checked_at || /COVERAGE|NOT_PUBLISHED/.test(lane.reason ?? '')) ||
       lane.reason === 'REFERENCE_PHASE_NOT_OBSERVED'
-    if (!missing && !['FAILED', 'UNKNOWN'].includes(lane.status)) continue
+    const failed = lane.status === 'FAILED' || lane.status === 'PARTIAL'
+    if (!missing && !failed && lane.status !== 'UNKNOWN') continue
     const job = h?.collectors.jobs.find(row => sourceRoots[row.job_key] === lane.lane)
-    add({ id: `lane:${lane.lane}`, root, kind: lane.status === 'FAILED' ? '采集异常' : missing ? '资料待补' : '无法判断',
-      title: `${lane.name}${lane.status === 'FAILED' ? '检查失败' : missing ? '资料尚未齐全' : '结果待核实'}`, source: lane.name,
+    const title = lane.status === 'PARTIAL' ? '部分成功' : failed ? '检查失败' : missing ? '资料尚未齐全' : '结果待核实'
+    add({ id: `lane:${lane.lane}`, root, kind: failed ? '采集异常' : missing ? '资料待补' : '无法判断',
+      title: `${lane.name}${title}`, source: lane.name,
       impact: collectionImpact(root), reason: lane.reason, checkedAt: lane.checked_at, businessDate: lane.business_date, today: lane.today ?? undefined,
-      lastSuccess: job?.last_success_at ?? null, nextCheck: lane.next_slot, technical: [lane.lane, lane.reason ?? lane.status],
+      lastSuccess: job?.last_success_at ?? null, nextCheck: lane.today?.next_start ?? lane.next_slot,
+      technical: [lane.lane, lane.reason ?? lane.status, ...(lane.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
       scheduledSlot: lane.scheduled_slot, component: lane.source_checks ? lane.lane : undefined })
   }
   const observation = h?.runtime_observation

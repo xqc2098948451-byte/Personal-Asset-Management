@@ -6,6 +6,8 @@
   Check that commit's VERSION and CI, then build from its tracked files.
   Stage a fresh release, check collection is idle, and verify after switching.
   Keep the current and previous releases after successful verification.
+  EnableAnnouncementSplit binds the independent announcement schedules during
+  the same switch and restores the old admission if verification fails.
 #>
 [CmdletBinding()]
 param(
@@ -16,6 +18,7 @@ param(
     [ValidatePattern('^[a-z][a-z0-9_]*$')]
     [string[]]$MigrateApps = @(),
 
+    [switch]$EnableAnnouncementSplit,
     [switch]$SkipCiCheck,
     [switch]$SkipIdleCheck,
     [switch]$AllowDirty
@@ -118,6 +121,7 @@ PY="/home/pamtest/pam-formal-runtime/venv/bin/python"
 BOOT_FILE="/home/pamtest/pam-formal-staging/config/bootstrap.private"
 MIGRATE_APPS="__MIGRATE_APPS__"
 SKIP_IDLE="__SKIP_IDLE__"
+ENABLE_ANNOUNCEMENT_SPLIT="__ANNOUNCEMENT_SPLIT__"
 WEB_SCHEDULER=(pam-formal-web.service pam-formal-scheduler.service)
 
 # Serialize link changes, verification and pruning across release attempts.
@@ -219,13 +223,28 @@ switch_current() {
   ln -s -- "${target}" "${next}" && mv -Tf -- "${next}" "${CURRENT}"
 }
 
+configure_announcement_split() {
+  (cd "${REL}/backend" && "${PY}" -B manage.py configure_formal_collection "$1" --database "${PAM_FORMAL_PG_DATABASE}")
+}
+
 VERIFIED=0
+SPLIT_NEEDS_ROLLBACK=0
 rollback_on_failure() {
   local status=$?
   if (( status == 0 || VERIFIED == 1 )); then return; fi
   if [[ "$(readlink -f -- "${CURRENT}" || true)" != "${REL}" ]]; then return; fi
   if [[ -e "${IRREVERSIBLE}" || -z "${PREV_REL}" ]]; then
     echo "Automatic rollback unavailable: an irreversible migration may have run or no previous release exists." >&2
+  elif (( SPLIT_NEEDS_ROLLBACK == 1 )) && ! (
+    systemctl --user stop pam-formal-scheduler.service &&
+    (
+      cd "${REL}/backend" &&
+      "${PY}" -B manage.py shell --no-imports -c "from pam.market.fund_announcements import CURRENT_PARSER_VERSION; from pam.market.models import FundDisclosure; raise SystemExit(1 if FundDisclosure.objects.filter(payload__parser_version=CURRENT_PARSER_VERSION).exists() else 0)"
+    ) &&
+    configure_announcement_split disable-announcement-split
+  ); then
+    systemctl --user start pam-formal-scheduler.service || true
+    echo "Announcement split rollback failed before switching to the previous release." >&2
   elif switch_current "${PREV_REL}" && systemctl --user restart "${WEB_SCHEDULER[@]}"; then
     echo "Restored previous release: ${PREV_REL}" >&2
   else
@@ -238,6 +257,16 @@ echo "=== Checking idle and switching release ==="
 check_idle
 trap rollback_on_failure EXIT
 switch_current "${REL}"
+if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
+  systemctl --user stop pam-formal-scheduler.service
+  split_before="$(
+    cd "${REL}/backend"
+    "${PY}" -B manage.py shell --no-imports -c "from pam.jobs.formal_collection_scope import require_collection; from pam.core.values import utc_now; print(int(require_collection(utc_now()).announcement_split_from is not None))"
+  )"
+  [[ "${split_before}" == 0 || "${split_before}" == 1 ]]
+  SPLIT_NEEDS_ROLLBACK=$(( 1 - split_before ))
+  configure_announcement_split enable-announcement-split
+fi
 systemctl --user restart "${WEB_SCHEDULER[@]}"
 
 echo "=== Verifying formal release before pruning ==="
@@ -268,6 +297,23 @@ for unit in pam-formal-db.service pam-formal-https.service "${WEB_SCHEDULER[@]}"
     exit 1
   fi
 done
+if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
+  split_ready=0
+  for _ in 1 2 3 4 5; do
+    if (
+      cd "${REL}/backend"
+      "${PY}" -B manage.py shell --no-imports -c "from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_JOBS; from pam.jobs.models import JobDefinition; raise SystemExit(0 if JobDefinition.objects.filter(job_key__in=ANNOUNCEMENT_GROUP_JOBS, enabled=True).count() == len(ANNOUNCEMENT_GROUP_JOBS) else 1)"
+    ); then
+      split_ready=1
+      break
+    fi
+    sleep 1
+  done
+  if (( split_ready != 1 )); then
+    echo "Formal scheduler did not create both announcement definitions." >&2
+    exit 1
+  fi
+fi
 VERIFY="${REL}/ops/server/formal/verify_release.py"
 if [[ "${REL}" == "${CANONICAL}" ]]; then
   "${PY}" -B "${VERIFY}" "${SHA}"
@@ -322,7 +368,8 @@ $RemoteScript = $RemoteTemplate.
     Replace('__STAGE__', $RemoteStage).
     Replace('__ATTEMPT__', $Attempt).
     Replace('__MIGRATE_APPS__', ($MigrateApps -join ' ')).
-    Replace('__SKIP_IDLE__', ([int]$SkipIdleCheck.IsPresent).ToString())
+    Replace('__SKIP_IDLE__', ([int]$SkipIdleCheck.IsPresent).ToString()).
+    Replace('__ANNOUNCEMENT_SPLIT__', ([int]$EnableAnnouncementSplit.IsPresent).ToString())
 
 $RemoteScript | ssh tencent-pam "tr -d '\r' | bash -s"
 if ($LASTEXITCODE -ne 0) { throw "Remote deploy failed with exit code $LASTEXITCODE." }

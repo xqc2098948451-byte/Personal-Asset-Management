@@ -13,14 +13,15 @@ from pathlib import Path
 from pam.core.values import require_utc
 from pam.market.fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH, _config_bytes
 from .collection_scope import encoded
+from .collection_schedule import ANNOUNCEMENT_LANES
 
 KEY='calendar-bound-collection-v2'
 TRIAL_END=datetime(2026,11,29,16,8,51,590327,tzinfo=timezone.utc)
 DECISION_NOT_BEFORE=datetime(2026,11,7,9,39,43,tzinfo=timezone.utc)
 HEAVY_LANES=frozenset(('fund-fees','dividend-fees','fund-returns','dividend-returns'))
 REFERENCE_LANES=frozenset(('SP500','NASDAQ100','SGE_AU9999','XAU_CFD'))
-KNOWN_LANES=HEAVY_LANES|REFERENCE_LANES|frozenset(('fund-nav','fund-metadata',
-    'fund-announcements','dividend-nav','abc-bond','yield-curve','valuation','calendar','fx-rate',
+KNOWN_LANES=HEAVY_LANES|REFERENCE_LANES|ANNOUNCEMENT_LANES|frozenset(('fund-nav','fund-metadata',
+    'dividend-nav','abc-bond','yield-curve','valuation','calendar','fx-rate',
     'gold-nav','gold-fees','gold-returns','gold-metadata','dividend-metadata'))
 _value=None
 _binding=None

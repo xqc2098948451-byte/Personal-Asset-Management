@@ -1,6 +1,6 @@
 """Offline accepted source planes must never masquerade as valuation inputs."""
 import json
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 from django.db import connection
@@ -78,6 +78,23 @@ def test_partial_pool_never_claims_complete(accepted_pool, asset_browser, monkey
     response = asset_browser.get(url('equity/fund-pool'))
     assert response.status_code == 200
     assert response.json()['data']['coverage']['complete'] is False
+
+
+def test_pool_coverage_recognizes_scope_correction_of_legacy_pending_notice(accepted_pool, asset_browser, monkeypatch):
+    from types import SimpleNamespace
+    from pam.market import fund_disclosure_store as store
+    from pam.market.fund_announcements import CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION
+
+    payload = dict(parent_code='006479', instance_id='scope-fixture', source_date='2026-11-30', events=[])
+    records = [SimpleNamespace(pk='older', observed_at=datetime(2026, 11, 30, tzinfo=timezone.utc), payload_hash='a'*64, clean=lambda: None,
+        payload={**payload, 'parser_version': DUAL_CHANNEL_PARSER_VERSION, 'parse_status': 'PENDING'})]
+    monkeypatch.setattr(store, 'current_events', lambda **_: records)
+    assert asset_browser.get(url('equity/fund-pool')).json()['data']['constraint_source']['coverage'] == (
+        'PARTIAL_OR_UNAVAILABLE')
+    records.append(SimpleNamespace(pk='corrected', observed_at=datetime(2026, 12, 1, tzinfo=timezone.utc), payload_hash='b'*64, clean=lambda: None,
+        payload={**payload, 'parser_version': CURRENT_PARSER_VERSION, 'parse_status': 'IRRELEVANT',
+                 'reason': 'OUTSIDE_CNY_QUERY_SCOPE'}))
+    assert asset_browser.get(url('equity/fund-pool')).json()['data']['constraint_source']['coverage'] == 'COMPLETE'
 
 
 def test_constraint_count_alone_cannot_certify_checkpoint_coverage(accepted_pool, asset_browser, monkeypatch):

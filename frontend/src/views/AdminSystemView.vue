@@ -11,7 +11,7 @@ import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
 import { adminHealthData, adminSettingsData, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
-import { collectionImpact, monitorEvidence, monitorLanes, type MonitorProblem } from '../features/settings/problem-first'
+import { collectionImpact, collectionJobLane, monitorEvidence, monitorLanes, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
 import { accountRefresh, formalJobName, formalTaskRows } from '../features/settings/formal-task-catalog'
 
@@ -94,18 +94,21 @@ const problems = computed(() => {
       '当前调度心跳或租约尚未通过核验。', { reason: scheduler.reason, checkedAt: scheduler.observed_at })
   for (const job of collectors.jobs) {
     if (!job.enabled || job.status !== 'FAILED') continue
+    if (collectors.lanes?.some(lane => lane.succeeded_count != null && lane.lane === collectionJobLane(job.job_key) &&
+      lane.today?.status === 'FAILED' && job.scheduled_slot &&
+      Date.parse(lane.today.window_start ?? '') === Date.parse(job.scheduled_slot))) continue
     add('job:' + job.job_id, '运行异常', formalJobName(job.job_key) + '运行失败', '该任务暂未完成本轮运行。', {
       reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
       lastSuccess: job.last_success_at, technical: [job.job_key],
     })
   }
   for (const { root, evidence } of monitorEvidence(collectors)) {
-    if (evidence.status !== 'FAILED') continue
-    add('lane:' + evidence.lane, '采集异常', evidence.name + '检查失败', collectionImpact(root), {
+    if (evidence.status !== 'FAILED' && evidence.status !== 'PARTIAL') continue
+    add('lane:' + evidence.lane, '采集异常', evidence.name + (evidence.status === 'PARTIAL' ? '部分成功' : '检查失败'), collectionImpact(root), {
       root, source: evidence.name, reason: evidence.reason, checkedAt: evidence.checked_at,
       businessDate: evidence.business_date, nextCheck: evidence.today?.next_start ?? evidence.next_slot,
       component: evidence.source_checks ? evidence.lane : undefined, today: evidence.today ?? undefined,
-      technical: [evidence.lane],
+      technical: [evidence.lane, ...(evidence.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
     })
   }
   return todayProblems(rows, data)

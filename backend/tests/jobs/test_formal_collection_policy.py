@@ -39,7 +39,7 @@ def test_fx_admission_keeps_the_existing_formal_manifest(env, tmp_path, monkeypa
     for _ in range(2):
         call_command('configure_formal_collection', 'enable-fx', database='fixture-db')
     assert SystemSetting.objects.get(pk=base).value == manifest
-    assert formal_collection_scope.require_collection(active).job_keys == formal_collection_scope.SUPPORTED_JOBS
+    assert formal_collection_scope.require_collection(active).job_keys == formal_collection_scope.JOBS | {'fx-rate-refresh'}
 
 
 def test_formal_cadence_extends_beyond_trial_without_changing_trial(monkeypatch, tmp_path):
@@ -94,3 +94,46 @@ def test_release_gate_does_not_allow_restart_across_collection_work(env, monkeyp
             call_command('check_formal_release_idle')
     else:
         call_command('check_formal_release_idle')
+
+def test_announcement_admission_is_forward_only_and_reversible(env, tmp_path, monkeypatch):
+    from pam.api import formal_evidence
+    from pam.jobs.management.commands import configure_formal_collection as command
+    from pam.jobs.models import JobDefinition, SystemSetting
+    from pam.market import formal_reference_schedule
+
+    initial = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 1, 9, 17, tzinfo=timezone.utc)
+    manifest = {'active_from': initial.isoformat(), 'jobs': sorted(formal_collection_scope.JOBS)}
+    key = formal_collection_scope.SETTING_KEY
+    SystemSetting.objects.create(pk=key, value=manifest, version=1)
+    binding = lambda: ('https://formal.example', 'fixture-db', tmp_path)
+    monkeypatch.setattr(formal_reference_schedule, 'deployment_binding', binding)
+    monkeypatch.setattr(formal_evidence, 'read_formal_evidence', lambda *_: manifest)
+    monkeypatch.setattr(formal_collection_scope, 'admission_manifest', lambda *_: manifest)
+    monkeypatch.setattr(command, 'deployment_binding', binding)
+    monkeypatch.setattr(command, 'os', SimpleNamespace(name='posix'))
+    monkeypatch.setattr(command, 'utc_now', lambda: now)
+    monkeypatch.setattr(command, '_scheduler_inactive', lambda: None)
+
+    new_keys = {'purchase-constraint-sp500-refresh', 'purchase-constraint-nasdaq100-refresh'}
+    legacy_key = 'purchase-constraint-refresh'
+    legacy = JobDefinition.objects.create(job_key=legacy_key, handler_key=legacy_key,
+        start_at=initial, interval_seconds=3600, next_slot=now + timedelta(hours=1))
+    assert not formal_collection_scope.require_collection(now).job_keys & new_keys
+    call_command('configure_formal_collection', 'enable-announcement-split', database='fixture-db')
+    admitted = formal_collection_scope.require_collection(now)
+    assert admitted.job_keys == formal_collection_scope.JOBS | new_keys
+    assert admitted.announcement_split_from == now
+    legacy.refresh_from_db()
+    assert legacy.enabled and legacy.next_slot is None and legacy.config_version == 1
+    for job in new_keys:
+        JobDefinition.objects.create(job_key=job, handler_key=job, start_at=now, interval_seconds=3600,
+                                     next_slot=now + timedelta(hours=1))
+
+    call_command('configure_formal_collection', 'enable-announcement-split', database='fixture-db')
+    assert formal_collection_scope.require_collection(now) == admitted
+    call_command('configure_formal_collection', 'disable-announcement-split', database='fixture-db')
+    assert formal_collection_scope.require_collection(now).job_keys == formal_collection_scope.JOBS
+    assert not JobDefinition.objects.filter(job_key__in=new_keys, enabled=True).exists()
+    assert not JobDefinition.objects.filter(job_key__in=new_keys, next_slot__isnull=False).exists()
+    assert SystemSetting.objects.get(pk=key).value == manifest

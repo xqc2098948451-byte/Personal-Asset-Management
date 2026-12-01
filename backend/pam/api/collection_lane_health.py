@@ -303,10 +303,21 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
     if reports is None:reports=read_collection_reports(profile)if root.exists()else{}
     sources={'fund-nav':'SOURCE01','fund-metadata':'SOURCE02','fund-announcements':'SOURCE04','abc-bond':'SOURCE05'}
     from .collection_day_health import day_state
-    from .fund_collection_monitor import (FREQUENCIES, SHARED_FUND_TASKS, additional_notice_rows, apply_component_skip,
-                                          combine_shared_rows, index_rows)
+    from .fund_collection_monitor import (
+        ANNOUNCEMENT_LANES, FREQUENCIES, SHARED_FUND_TASKS, additional_notice_rows, apply_component_skip,
+        combine_shared_rows, independent_announcement_row, index_rows,
+    )
     at=at or timezone.now()
     from pam.jobs import weekly_fund_policy as weekly
+    independent_groups = {ANNOUNCEMENT_LANES[lane] for lane in job_lanes.values() if lane in ANNOUNCEMENT_LANES}
+    announcement_receipts = {}
+    if independent_groups:
+        from pam.market.announcement_checks import latest
+
+        announcement_receipts = latest(at)
+        if active_from is not None:
+            announcement_receipts = {code: item for code, item in announcement_receipts.items()
+                                     if item['checked_at'] >= active_from}
     rows=[]
     for job,lane in job_lanes.items():
         definition=JobDefinition.objects.filter(job_key=job).first()
@@ -314,19 +325,28 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         if active_from is not None:
             runs = runs.filter(scheduled_slot__range=(active_from, at))
         run = runs.filter(started_at__lte=at).order_by('-started_at', '-id').first() if definition else None
-        row=dict(lane=lane,name=LABELS[lane],status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
+        name = LABELS['fund-announcements' if lane in ANNOUNCEMENT_LANES else lane]
+        row=dict(lane=lane,name=name,status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
             next_slot=definition.next_slot if definition else None,checked_at=None,business_date=None,reason=None)
         if lane == FX_LANE:
             row['source_label'] = '中国货币网（CFETS）'
         scheduled = runs.filter(scheduled_slot__lte=at).order_by('-scheduled_slot', '-id').first() if definition else None
+        if lane in ANNOUNCEMENT_LANES:
+            rows.append(independent_announcement_row(row, definition, run, scheduled, announcement_receipts,
+                                                     at, active_from=active_from))
+            continue
         if lane == 'fund-announcements':
             rows.extend(additional_notice_rows(row, definition, run, scheduled, at, active_from=active_from))
+            if independent_groups == set(ANNOUNCEMENT_LANES.values()):
+                continue
         if weekly.active_at(at):
             if lane in ('dividend-nav','gold-nav'):
                 row['name'] = {'dividend-nav':'红利基金净值','gold-nav':'黄金基金净值'}[lane]
         split = (active_from is not None or weekly.active_at(at)) and lane in FREQUENCIES
         if split:
-            rows.extend(index_rows(row, definition, run, scheduled, reports, at, fee_items, active_from=active_from))
+            rows.extend(item for item in index_rows(row, definition, run, scheduled, reports, at, fee_items,
+                                                   active_from=active_from)
+                        if lane != 'fund-announcements' or item['groups'][0] not in independent_groups)
         if run and lane=='fund-nav' and active_from is None:
             from pam.jobs.models import JobBatch
             gap = JobBatch.objects.filter(run=run,batch_key='scheduled-nav-demand',checkpoint__unmapped__gt=0).first()

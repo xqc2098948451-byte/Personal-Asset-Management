@@ -3,12 +3,14 @@ from types import SimpleNamespace
 
 import pytest
 
+from pam.jobs.formal_collection_scope import JOBS
+
 
 def test_formal_handlers_have_exact_public_scope(tmp_path):
     from pam.jobs.formal_market_handlers import build_formal_market_handlers
 
     (tmp_path / 'raw-bodies').mkdir()
-    profile = SimpleNamespace(data_root=tmp_path, check_job_scope=lambda *_: None, owner_ids=lambda: ())
+    profile = SimpleNamespace(data_root=tmp_path, check_job_scope=lambda *_: None, owner_ids=lambda: (), fx_enabled=False, announcement_split_from=None, job_keys=JOBS)
 
     handlers = build_formal_market_handlers(profile)
 
@@ -31,7 +33,7 @@ def test_revoked_formal_capability_precedes_collector_callback(tmp_path):
         raise PermissionError('revoked')
 
     marker = object()
-    profile = SimpleNamespace(data_root=tmp_path, check_job_scope=scope, owner_ids=lambda: ())
+    profile = SimpleNamespace(data_root=tmp_path, check_job_scope=scope, owner_ids=lambda: (), fx_enabled=False, announcement_split_from=None, job_keys=JOBS)
     handlers = build_formal_market_handlers(profile)
 
     for handler in handlers.values():
@@ -71,7 +73,8 @@ def test_formal_bond_job_refreshes_public_metrics_after_reference_phase(tmp_path
         assert persisted_slot == slot
 
     (tmp_path / 'raw-bodies').mkdir()
-    profile = SimpleNamespace(data_root=tmp_path, check_job_scope=lambda *_: None, owner_ids=lambda: (12, 18))
+    profile = SimpleNamespace(data_root=tmp_path, check_job_scope=lambda *_: None, owner_ids=lambda: (12, 18),
+                              fx_enabled=False, announcement_split_from=None, job_keys=JOBS)
     monkeypatch.setattr(handlers, 'ConfirmedBondCollectors', BondCollector)
     monkeypatch.setattr(handlers.JobRun.objects, 'values_list', lambda *_, **__: SimpleNamespace(get=lambda **_: slot))
     monkeypatch.setattr(handlers.SourceCoordinator, '_bind_approved_slot', bind_slot)
@@ -81,3 +84,35 @@ def test_formal_bond_job_refreshes_public_metrics_after_reference_phase(tmp_path
         handlers.build_formal_market_handlers(profile)['bond-quote-refresh'](run)
 
     assert events == ['quote attempt', 'reference publication', 'metrics publication']
+
+def test_split_announcement_handlers_call_only_their_own_collector_scope(tmp_path, monkeypatch):
+    from pam.jobs import formal_market_handlers as handlers
+    from pam.jobs.formal_collection_scope import FormalMarketProfile
+
+    (tmp_path / 'collection-data' / 'raw-bodies').mkdir(parents=True)
+    now = datetime(2026, 12, 1, 10, tzinfo=timezone.utc)
+    profile = FormalMarketProfile(now, tmp_path, announcement_split_from=now)
+    context = object()
+    calls = []
+
+    class FundCollector:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def constraints(self, ctx, *, group):
+            assert ctx is context
+            calls.append(group)
+
+        def monitor_constraints(self, ctx):
+            assert ctx is context
+            calls.append('ROLLING')
+
+    monkeypatch.setattr(FormalMarketProfile, 'check_job_scope', lambda *_: None)
+    monkeypatch.setattr(handlers, '_check_context', lambda _: None)
+    monkeypatch.setattr(handlers, 'run_short_write', lambda callback, **kwargs: callback())
+    monkeypatch.setattr(handlers, 'LiveFundCollectors', FundCollector)
+    actual = handlers.build_formal_market_handlers(profile)
+    for name in ('purchase-constraint-nasdaq100-refresh', 'purchase-constraint-sp500-refresh',
+                 'purchase-constraint-refresh'):
+        actual[name](context)
+    assert calls == ['NASDAQ100', 'SP500', 'ROLLING']
