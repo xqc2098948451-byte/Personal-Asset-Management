@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 153,
-      "summary": "标普500与纳指100公告独立作业和份额回执，失败范围按母基金或公告确定，同日定向补查，证监会主机退避与额度共享。V5修复大成跨页标题和广发T类范围。",
+      "revision": 154,
+      "summary": "正式版v1.5.7启用标普与纳指公告独立作业、按份额回执隔离失败和同日补查。线上V5通过大成与广发归档原件回放，首轮正式采集待核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -59,8 +59,9 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-27",
+        "as_of": "2026-12-01",
         "refs": [
+          "docs/evidence/formal-announcement-isolation-20261201.json",
           "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-fund-supplement-20261126.json",
           "docs/evidence/formal-dividend-backfill-20261126.json",
@@ -584,7 +585,7 @@
       "frontend": "cf5ad2e31d5399544c768b4d816676356e584a2b527e803122a2dce5a0b54a41",
       "tooling": "6b1770c0089dfb377a49f80bdf869752a238c4e5c6a652aaa446a520ff904ae5",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "f3499f6835fd4327cddb007a47770ad773a033e91715c9d6f05fc51b601f6fb6"
+      "references": "9b02759944328c128b21463fadfdb679191b3cebdc5b858da6ec7e8bcf33a156"
     }
   }
 }

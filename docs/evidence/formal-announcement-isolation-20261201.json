@@ -1,0 +1,48 @@
+{
+  "verified_at": "2026-12-01T12:02:36+08:00",
+  "version": "v1.5.7",
+  "release_sha": "3d9d59600fa381022ecd969246ec0346e5dd3724",
+  "release_script": "ops/local/release_formal.ps1",
+  "release_check": "PASSED",
+  "schema_migrations": [],
+  "announcement_group_jobs": {
+    "NASDAQ100": {
+      "checked": "ENABLED",
+      "weekday_slots_beijing": [
+        "18:20",
+        "20:20"
+      ]
+    },
+    "SP500": {
+      "checked": "ENABLED",
+      "weekday_slots_beijing": [
+        "19:20",
+        "21:20"
+      ]
+    },
+    "rolling": {
+      "weekday_slots_beijing": [
+        "22:20"
+      ]
+    }
+  },
+  "first_live_group_round": "PENDING_SCHEDULED_SLOT",
+  "monitor_status": {
+    "NASDAQ100": "WAITING",
+    "SP500": "WAITING"
+  },
+  "archived_replay_on_deployed_code": {
+    "1626195": {
+      "outcome": "PARSED",
+      "share_count": 2,
+      "channel_count": 2
+    },
+    "1637847": {
+      "outcome": "IRRELEVANT",
+      "reason": "OUTSIDE_CNY_QUERY_SCOPE"
+    }
+  },
+  "fresh_notice_publications_at_verification": 0,
+  "first_attempt": "ROLLED_BACK_WHILE_PREVIOUS_SCHEDULER_LEASE_ACTIVE",
+  "second_attempt": "VERIFIED_AFTER_WAITING_FOR_LEASE_EXPIRY"
+}
