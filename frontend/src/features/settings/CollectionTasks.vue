@@ -74,6 +74,7 @@ function laneStatus(lane: Check) {
   if (lane.today?.reason === 'FEE_MONTH_VERIFIED') return '月度完成'
   if (lane.today?.status === 'RUNNING') return '采集中'
   if (lane.succeeded_count != null && (lane.status === 'CHANGED' || lane.status === 'UNCHANGED')) return '全部成功'
+  if (lane.today?.reason === 'NAV_CATCHUP_ALREADY_COVERED') return '正常跳过'
   if (lane.today?.status === 'WAITING' || lane.today?.status === 'NOT_DUE') return '未到期'
   if (lane.today?.status === 'UNKNOWN') return '待核验'
   return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', UNKNOWN: '待核验' }[lane.status]
@@ -113,6 +114,7 @@ function output(lane: Check) {
   if (job) return job.last_success_at ? '最近成功 ' + when(job.last_success_at).slice(11, 19) : '尚无成功回执'
   if (lane.succeeded_count != null) return `当日成功 ${lane.succeeded_count} / ${lane.round_expected ?? '—'} · 失败 ${lane.failed_count ?? '—'}`
   if (lane.reason === 'FUND_GROUP_NO_FEE_ATTEMPT') return '本轮未安排份额复核'
+  if (lane.reason === 'NAV_CATCHUP_ALREADY_COVERED') return '净值已入库，本轮无需补采'
   if (lane.reason === 'NO_ACTIVE_NAV_TARGETS' || lane.reason === 'NAV_MARKET_CLOSED') return '本轮无需采集'
   if (lane.reason === 'SOURCE_BUDGET_UNAVAILABLE') return '本轮按限额跳过'
   if (lane.round_expected != null) return `本轮已检查 ${lane.round_checked ?? '—'} / ${lane.round_expected} 份额`

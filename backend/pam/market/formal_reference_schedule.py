@@ -16,6 +16,7 @@ from .intraday_reference_scope import encoded
 FILENAME = 'formal-reference-schedule.json'
 SETTING_KEY = 'formal-reference-schedule-v2'
 STOP_MARKER = 'FORMAL_REFERENCE_STOP'
+STORAGE_STOP_MARKER = 'STOP_REQUESTED'
 TIMER = '*-*-* *:00,30:05 UTC'
 
 
@@ -55,12 +56,20 @@ def deployment_binding():
     return settings.ORIGIN, database['NAME'], Path(root)
 
 
+def storage_stop_requested(root):
+    try:
+        (root / STORAGE_STOP_MARKER).lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
 def require_schedule(at):
     from pam.api.formal_evidence import read_formal_evidence
 
     require_utc(at)
     origin, database, root = deployment_binding()
-    if (root / STOP_MARKER).exists() or (root / STOP_MARKER).is_symlink():
+    if storage_stop_requested(root) or (root / STOP_MARKER).exists() or (root / STOP_MARKER).is_symlink():
         raise ValueError('FORMAL_REFERENCE_STOP_REQUESTED')
     try:
         manifest = read_formal_evidence(root, FILENAME)

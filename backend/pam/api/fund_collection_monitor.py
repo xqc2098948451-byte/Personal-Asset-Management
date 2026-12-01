@@ -3,7 +3,7 @@ from datetime import datetime
 
 from django.db.models import Q
 
-from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_LANES
+from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_LANES, nav_catchup_slot
 from pam.jobs.models import JobBatch, SystemSetting
 from pam.market.fund_return_contracts import INDEX_TICKERS, share_scope
 
@@ -14,7 +14,9 @@ GROUP_NAMES = {'SP500': '标普500', 'NASDAQ100': '纳指100'}
 ANNOUNCEMENT_LANES = {lane: group for group, lane in ANNOUNCEMENT_GROUP_LANES.items()}
 FREQUENCIES = {'fund-nav': 'DAILY', 'fund-metadata': 'WEEKLY', 'fund-fees': 'MONTHLY',
                'fund-returns': 'REPORT', 'fund-announcements': 'DAILY'}
-SOURCE_SKIPS = frozenset(('SOURCE_BUDGET_UNAVAILABLE', 'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED'))
+NAV_CATCHUP_ALREADY_COVERED = 'NAV_CATCHUP_ALREADY_COVERED'
+SOURCE_SKIPS = frozenset(('SOURCE_BUDGET_UNAVAILABLE', 'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED',
+                          NAV_CATCHUP_ALREADY_COVERED))
 NORMAL_JOB_SKIPS = SOURCE_SKIPS | {
     'SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'SOURCE_BUDGET_INTERVAL',
     'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF', 'FEE_MONTH_VERIFIED',
@@ -46,7 +48,7 @@ def _check_priority(row):
     if row['status'] == 'RUNNING' or today.get('status') == 'RUNNING':
         return 5
     if today.get('status') == 'NOT_DUE':
-        return 1
+        return 2 if today.get('reason') == NAV_CATCHUP_ALREADY_COVERED else 1
     if row['status'] == 'PENDING' and row['reason']:
         return 4
     if row['status'] == 'CHANGED':
@@ -128,7 +130,7 @@ def _receipt(report, codes, run):
                 round_checked=len(items), round_expected=len(codes))
 
 
-def _nav_state(run, report, codes, frozen):
+def _nav_state(run, report, codes, frozen, *, covered_codes=None):
     if frozen and frozen['slot'] == run.scheduled_slot.isoformat():
         targets = codes.intersection(frozen['codes'])
         fact = _receipt(report, targets, run)
@@ -137,6 +139,25 @@ def _nav_state(run, report, codes, frozen):
         if run.status == 'SUCCEEDED' and not targets:
             reason = 'NAV_MARKET_CLOSED' if codes.intersection(frozen['closed']) else 'NO_ACTIVE_NAV_TARGETS'
             return dict(status='UNCHANGED', reason=reason)
+        if (run.status == 'SUCCEEDED' and targets and report and report['run_id'] == str(run.pk)
+                and fact.get('status') not in ('FAILED', 'CHANGED')
+                and (not fact or fact.get('reason') in ('NO_ACTIVE_NAV_TARGETS', 'FUND_GROUP_COVERAGE_INCOMPLETE'))
+                and nav_catchup_slot(run.scheduled_slot)):
+            attempted = {item['code'] for item in report.get('items', ())}
+            omitted = targets - attempted
+            if covered_codes is None and omitted:
+                # Older runs lack a skip checkpoint. Use only facts already known at the slot.
+                from pam.market.nav_collection_scope import catchup_nav_codes
+
+                covered_codes = omitted - catchup_nav_codes(
+                    'fund-nav', omitted, run.scheduled_slot, captured_by=run.scheduled_slot)
+            expected = targets - (omitted & set(covered_codes or ()))
+            if not expected:
+                return dict(status='UNCHANGED', reason=NAV_CATCHUP_ALREADY_COVERED,
+                            checked_at=report['checked_at'])
+            return _receipt(report, expected, run) or dict(
+                status='PENDING', reason='FUND_GROUP_COVERAGE_INCOMPLETE', checked_at=report['checked_at'],
+                round_checked=0, round_expected=len(expected))
         return fact
     # The freeze belongs to the latest slot only. A partial archived
     # receipt can supply dates and failures, but cannot prove coverage.
@@ -216,9 +237,12 @@ def _return_state(group, run, shares, at):
 
 def index_rows(base, definition, run, scheduled, reports, at, fee_items, *, active_from=None):
     lane = base['lane']
-    frozen = receipts = current = None
+    frozen = receipts = current = covered_codes = None
     if lane == 'fund-nav' and run:
         frozen = SystemSetting.objects.filter(pk='scheduled-nav-union-v1').values_list('value', flat=True).first()
+        if nav_catchup_slot(run.scheduled_slot):
+            demand = JobBatch.objects.filter(run=run, batch_key='scheduled-nav-demand').values_list('checkpoint', flat=True).first()
+            covered_codes = (demand or {}).get('covered_codes')
     if lane == 'fund-announcements' and (active_from is None or run is not None):
         from pam.market.announcement_checks import for_run, group_state, latest
         current, receipts = for_run(run, at), latest(at)
@@ -247,7 +271,7 @@ def index_rows(base, definition, run, scheduled, reports, at, fee_items, *, acti
                        round_expected=len(codes))
         elif run:
             if lane == 'fund-nav':
-                facts = _nav_state(run, reports.get('SOURCE01'), codes, frozen)
+                facts = _nav_state(run, reports.get('SOURCE01'), codes, frozen, covered_codes=covered_codes)
             elif lane == 'fund-metadata':
                 facts = _receipt(reports.get('SOURCE02'), codes, run)
             elif lane == 'fund-fees':

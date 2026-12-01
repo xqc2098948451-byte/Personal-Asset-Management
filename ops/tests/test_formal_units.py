@@ -1,10 +1,12 @@
 from configparser import ConfigParser
 from pathlib import Path, PurePosixPath
 from shlex import split
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from ops.server import formal_runtime_observer as observer
 from ops.server.formal import verify_release
 
 
@@ -12,7 +14,7 @@ SERVER = Path(__file__).resolve().parents[1] / 'server'
 FORMAL = SERVER / 'formal'
 RELEASE = '/home/pamtest/pam-formal-current'
 RUNTIME = PurePosixPath('/home/pamtest/pam-formal-runtime')
-ROLES = ('web', 'scheduler', 'intraday-reference', 'observer', 'db', 'https')
+ROLES = ('web', 'scheduler', 'intraday-reference', 'observer', 'db', 'https', 'storage-guard')
 
 
 def read_unit(path):
@@ -80,6 +82,52 @@ class FormalUnitsTest(unittest.TestCase):
         timer = read_unit(SERVER / 'pam-trial-backup-check.timer.in')['Timer']
         self.assertEqual(timer['OnCalendar'], '*-*-* 06:05:00 Asia/Shanghai')
         self.assertEqual(timer['Unit'], 'pam-trial-backup-check.service')
+
+    def test_formal_storage_guard_has_an_independent_recurring_timer(self):
+        timer = formal_unit('storage-guard', 'timer')
+        self.assertEqual(timer['Timer']['Unit'], 'pam-formal-storage-guard.service')
+        self.assertEqual(timer['Timer']['OnUnitActiveSec'], '1min')
+        self.assertEqual(timer['Install']['WantedBy'], 'timers.target')
+        self.assertEqual(formal_unit('storage-guard')['Service']['Type'], 'oneshot')
+
+    def test_storage_stop_is_sticky_and_uses_the_existing_floor(self):
+        from ops.server.formal import storage_guard
+
+        with TemporaryDirectory() as root:
+            operations = Path(root)
+            marker = operations / 'STOP_REQUESTED'
+            with (patch.object(storage_guard, 'require_private_root'),
+                  patch.object(storage_guard.shutil, 'disk_usage') as disk):
+                disk.return_value.free = 10 * 1024**3
+                storage_guard.enforce_floor(operations, operations)
+                self.assertFalse(marker.exists())
+                disk.return_value.free -= 1
+                storage_guard.enforce_floor(operations, operations)
+                self.assertTrue(marker.is_file())
+                disk.return_value.free += 2
+                storage_guard.enforce_floor(operations, operations)
+                self.assertTrue(marker.is_file())
+
+    def test_observer_distinguishes_running_protection_from_a_timer_without_a_pass(self):
+        with (patch.object(observer, 'unit_state', return_value='active'),
+              patch.object(observer, 'unit_properties') as properties):
+            properties.return_value = {'Result': 'success', 'ExecMainExitTimestampMonotonic': '0'}
+            self.assertIsNone(observer.storage_guard_state())
+            properties.return_value = {'Result': 'exit-code', 'ExecMainExitTimestampMonotonic': '1'}
+            self.assertEqual(observer.storage_guard_state(), 'failed')
+            properties.return_value = {'Result': 'success', 'ExecMainExitTimestampMonotonic': '1'}
+            self.assertEqual(observer.storage_guard_state(), 'active')
+
+    def test_observer_reads_both_operator_stops_and_storage_stop(self):
+        with TemporaryDirectory() as root:
+            operations = Path(root)
+            self.assertFalse(observer.stop_state(operations))
+            for marker in ('STOP_REQUESTED', 'FORMAL_MARKET_COLLECTION_STOP', 'FORMAL_REFERENCE_STOP'):
+                with self.subTest(marker=marker):
+                    stop = operations / marker
+                    stop.touch()
+                    self.assertTrue(observer.stop_state(operations))
+                    stop.unlink()
 
     def test_https_orders_after_web_without_coupling_their_lifecycle(self):
         https = formal_unit('https')['Unit']

@@ -168,12 +168,13 @@ class FormalMarketProfile:
 
 def require_collection(at):
     from pam.api.formal_evidence import read_formal_evidence
-    from pam.market.formal_reference_schedule import deployment_binding
+    from pam.market.formal_reference_schedule import deployment_binding, storage_stop_requested
     from .models import SystemSetting
 
     require_utc(at)
     origin, database, operations = deployment_binding()
-    if (operations / STOP_MARKER).exists() or (operations / STOP_MARKER).is_symlink():
+    if (storage_stop_requested(operations) or (operations / STOP_MARKER).exists()
+            or (operations / STOP_MARKER).is_symlink()):
         raise CollectionStopped('FORMAL_COLLECTION_STOPPED')
     manifest = read_formal_evidence(operations, FILENAME)
     active_from = datetime.fromisoformat(manifest['active_from'])

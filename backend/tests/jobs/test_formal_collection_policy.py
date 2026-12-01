@@ -16,6 +16,19 @@ def test_sixteen_collectors_exclude_private_and_superseded_lanes():
     assert not keys & {'valuation-risk-refresh', 'formal-account-refresh', 'bond-contract-refresh'}
 
 
+def test_common_storage_stop_blocks_both_formal_collection_paths(tmp_path, monkeypatch):
+    from pam.market import formal_reference_schedule
+
+    at = datetime(2026, 12, 1, 1, 5, tzinfo=timezone.utc)
+    monkeypatch.setattr(formal_reference_schedule, 'deployment_binding',
+                        lambda: ('https://formal.example', 'fixture-db', tmp_path))
+    (tmp_path / 'STOP_REQUESTED').touch()
+    with pytest.raises(formal_collection_scope.CollectionStopped, match='FORMAL_COLLECTION_STOPPED'):
+        formal_collection_scope.require_collection(at)
+    with pytest.raises(ValueError, match='FORMAL_REFERENCE_STOP_REQUESTED'):
+        formal_reference_schedule.require_schedule(at)
+
+
 def test_fx_admission_keeps_the_existing_formal_manifest(env, tmp_path, monkeypatch):
     from pam.api import formal_evidence
     from pam.jobs.management.commands import configure_formal_collection as command

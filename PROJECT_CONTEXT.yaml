@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 154,
-      "summary": "正式版v1.5.7启用标普与纳指公告独立作业、按份额回执隔离失败和同日补查。线上V5通过大成与广发归档原件回放，首轮正式采集待核验。",
+      "revision": 155,
+      "summary": "共用净值补采记录槽位开始时已有合格净值的份额。正式市场与盘中参考采集遵守存储停采标记。标普与纳指继续独立检查公告。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -200,8 +200,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 163,
-      "summary": "系统监控按标普500与纳指100正式窗口分别显示公告检查的成功、部分成功、失败及份额原因；股票池按各份额实际回执读取。",
+      "revision": 164,
+      "summary": "红利、黄金共用净值以同轮回执和已入库证据识别正常跳过。正式巡检读取存储保护执行状态和三类停采标记。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -264,8 +264,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 147,
-      "summary": "正式发布脚本启用公告分组时先停止旧调度器，等待其数据库租约自然到期后启动新实例，核验两项正式作业。分组准入支持随版本回退。",
+      "revision": 148,
+      "summary": "正式发布脚本安装并核验分钟级存储保护单元，故障时恢复原单元；10 GiB 余量以下保留停采标记。备份继续按实际磁盘余量核算。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -312,8 +312,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 88,
-      "summary": "同步公告解析版本、组间及组内失败规则、各组补查窗口与正式发布证据。保留模块与机械摘要校验。",
+      "revision": 89,
+      "summary": "同步净值补采跳过、正式存储保护及相关定向验证入口。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -581,11 +581,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "acd5bc110992f92d4d88b728fa423eaa2695e5e9af25f3f0469d2f7dce4ff3f4",
-      "frontend": "cf5ad2e31d5399544c768b4d816676356e584a2b527e803122a2dce5a0b54a41",
-      "tooling": "6b1770c0089dfb377a49f80bdf869752a238c4e5c6a652aaa446a520ff904ae5",
+      "backend": "2dcf4e142604f88451e34ec3f380cc4cbcb8c9d52a6522e05b9c2ca6a24b1b9d",
+      "frontend": "d0581b2d02ae2d6b9b08d7608e9bd929d6b71ca1803cb6c0d9f8e3ba16cb6bb8",
+      "tooling": "b6ae6364ddb738ad13134f600c4a36a1cbc15a37db0d6b75ee384e438c1cf1ea",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "9b02759944328c128b21463fadfdb679191b3cebdc5b858da6ec7e8bcf33a156"
+      "references": "fe08773b6dd7447433fd59384a1fdf37373b3778d7803740ecc36c504c2f2046"
     }
   }
 }

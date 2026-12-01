@@ -19,6 +19,8 @@ Caddy 继续使用受审的证书、监听和静态文件配置。切换前核�
 
 临时暂停使用运维目录的 `FORMAL_MARKET_COLLECTION_STOP` 和 `FORMAL_REFERENCE_STOP`。如需同日只放行原排期的一个槽，在同一私有目录原子安装 `0600` 的 `formal-market-single-round.json`，格式为 `{"kind":"PAMFormalMarketSingleRoundV1","slot":"2026-11-26T10:00:00+00:00"}`。槽使用带 `+00:00` 的整点或半点 UTC，限制按该槽的北京时间日期生效。确认正式调度和盘中命令均运行支持单轮限制的版本后再移走两个暂停标记。该日其他公共槽跳过，账号刷新继续，次日新槽自动恢复原排期。
 
+`pam-formal-storage-guard.timer` 每分钟检查正式数据盘与采集目录所在盘的余量。任一低于 10 GiB 时，在私有运维目录建立 `STOP_REQUESTED`，拦截正式市场采集和盘中参考采集。磁盘恢复后标记仍保留，按受控恢复流程处理。正式巡检记录计时器和最近执行结果，并读取上述三个停采标记。正式发布脚本安装并验证保护单元。
+
 在运维目录准备原来源策略、私有的 `collection-data/raw-bodies` 与 `collection-data/tmp` 目录。用服务器原生证据库导出的公共日历基线核对 SHA-256，停止正式调度后，用候选代码执行 `manage.py configure_formal_collection activate --database <正式库> --calendar-seed <私有归档> --calendar-sha256 <摘要>`。同一声明重试使用同一份归档。检查正式库、Web 和两个计时器后启动正式调度，待旧租约过期并核对新代次。按原自然窗口检查正式 JobRun、源原件及数据表。
 
 需要回退时，先让正式采集退出其当前窗口，停止调度，再执行同一命令的 `withdraw --database <正式库>`。撤回收单并禁用公共作业，保留已发布证据。恢复旧应用路径后重新启动账号调度。原生来源如处在未完成状态，保留该状态并在再次启动公共采集前核对。

@@ -71,6 +71,7 @@ const messages: Record<string, string> = {
   NAV_SOURCE_UNMAPPED: '存在尚未绑定已批准净值来源的份额',
   NAV_CALENDAR_UNKNOWN: '部分目标份额的开放日依据待核验',
   NAV_MARKET_CLOSED: '本轮目标份额的对应市场休市',
+  NAV_CATCHUP_ALREADY_COVERED: '净值已入库，本轮无需补采',
   FEE_MONTH_VERIFIED: '本月费率已核验',
   WEEKLY_FUND_NO_OPEN_DAY: '本周没有确认开放的境内基金交易日',
   WEEKLY_FUND_NO_SLOT_TODAY: '本日没有周资料采集窗口',

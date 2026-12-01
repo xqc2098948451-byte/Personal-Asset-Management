@@ -1,0 +1,10 @@
+[Unit]
+Description=Protect PAM formal market collection against low disk space
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=/home/pamtest/pam-formal-current
+ExecStart=/home/pamtest/pam-formal-runtime/venv/bin/python -B -m ops.server.formal.storage_guard --data-root /home/pamtest/pam-formal/data --operations-root /home/pamtest/pam-formal/operations
+TimeoutStartSec=15s

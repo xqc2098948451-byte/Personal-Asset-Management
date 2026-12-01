@@ -246,10 +246,50 @@ PY
 
 VERIFIED=0
 SPLIT_NEEDS_ROLLBACK=0
+GUARD_NEEDS_ROLLBACK=0
+GUARD_TIMER=pam-formal-storage-guard.timer
+GUARD_SERVICE=pam-formal-storage-guard.service
+USER_UNITS="${XDG_CONFIG_HOME:-${HOME}/.config}/systemd/user"
+
+install_storage_guard() {
+  GUARD_WAS_ACTIVE="$(systemctl --user is-active "${GUARD_TIMER}" || true)"
+  GUARD_WAS_ENABLED="$(systemctl --user is-enabled "${GUARD_TIMER}" 2>/dev/null || true)"
+  mkdir -- "${STAGE}/prior-storage-guard"
+  for unit in "${GUARD_TIMER}" "${GUARD_SERVICE}"; do
+    if [[ -e "${USER_UNITS}/${unit}" || -L "${USER_UNITS}/${unit}" ]]; then
+      cp -a -- "${USER_UNITS}/${unit}" "${STAGE}/prior-storage-guard/"
+    fi
+  done
+  GUARD_NEEDS_ROLLBACK=1
+  for unit in "${GUARD_TIMER}" "${GUARD_SERVICE}"; do
+    install -m 644 -T -- "${REL}/ops/server/formal/${unit}" "${USER_UNITS}/${unit}"
+  done
+  systemctl --user daemon-reload
+  systemctl --user enable --now "${GUARD_TIMER}"
+  systemctl --user start "${GUARD_SERVICE}"
+}
+
+restore_storage_guard() {
+  systemctl --user stop "${GUARD_TIMER}" "${GUARD_SERVICE}" 2>/dev/null || true
+  systemctl --user disable "${GUARD_TIMER}" 2>/dev/null || true
+  for unit in "${GUARD_TIMER}" "${GUARD_SERVICE}"; do
+    rm -f -- "${USER_UNITS}/${unit}" || return
+    if [[ -e "${STAGE}/prior-storage-guard/${unit}" || -L "${STAGE}/prior-storage-guard/${unit}" ]]; then
+      cp -a -- "${STAGE}/prior-storage-guard/${unit}" "${USER_UNITS}/" || return
+    fi
+  done
+  systemctl --user daemon-reload || return
+  if [[ "${GUARD_WAS_ENABLED}" == enabled ]]; then systemctl --user enable "${GUARD_TIMER}" || return; fi
+  if [[ "${GUARD_WAS_ACTIVE}" == active ]]; then systemctl --user start "${GUARD_TIMER}" || return; fi
+}
+
 rollback_on_failure() {
   local status=$?
   if (( status == 0 || VERIFIED == 1 )); then return; fi
   if [[ "$(readlink -f -- "${CURRENT}" || true)" != "${REL}" ]]; then return; fi
+  if (( GUARD_NEEDS_ROLLBACK == 1 )) && ! restore_storage_guard; then
+    echo 'Could not restore the previous storage guard units.' >&2
+  fi
   if [[ -e "${IRREVERSIBLE}" || -z "${PREV_REL}" ]]; then
     echo "Automatic rollback unavailable: an irreversible migration may have run or no previous release exists." >&2
   elif (( SPLIT_NEEDS_ROLLBACK == 1 )) && ! (
@@ -274,6 +314,9 @@ echo "=== Checking idle and switching release ==="
 check_idle
 trap rollback_on_failure EXIT
 switch_current "${REL}"
+if [[ -f "${REL}/ops/server/formal/${GUARD_TIMER}" ]]; then
+  install_storage_guard
+fi
 if [[ "${ENABLE_ANNOUNCEMENT_SPLIT}" == 1 ]]; then
   systemctl --user stop pam-formal-scheduler.service
   split_before="$(
@@ -365,6 +408,18 @@ record_maintenance(release_ref='${SHA}', event='RELEASE', occurred_at=timezone.n
 )
 systemctl --user start pam-formal-observer.service
 test -s "${PAM_FORMAL_OPERATIONS_ROOT}/runtime.json"
+if (( GUARD_NEEDS_ROLLBACK == 1 )); then
+  "${PY}" -B - "${PAM_FORMAL_OPERATIONS_ROOT}/runtime.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+row = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+if row.get("storage_guard") != "active" or type(row.get("stop_requested")) is not bool:
+    raise SystemExit("Formal runtime receipt does not confirm storage protection and collection stop state.")
+print(f"Storage protection active, collection stop requested: {row['stop_requested']}")
+PY
+fi
 VERIFIED=1
 
 echo "=== Pruning superseded release directories ==="

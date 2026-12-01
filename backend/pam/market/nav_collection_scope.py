@@ -92,13 +92,18 @@ def scheduled_nav_codes(context, *, owner_ids, slot):
     from pam.jobs.collection_schedule import nav_catchup_slot
 
     lane = current()[0]
-    commit_batch(context,'scheduled-nav-demand',dict(unmapped=saved['unmapped'] if lane=='fund-nav' else 0,
-        calendar_unknown=0,closed=0),BatchResult)
     codes = set(saved['codes']) | set(saved['unknown']) | set(saved['closed'])
-    return catchup_nav_codes(lane, codes, slot) if nav_catchup_slot(slot) else codes
+    checkpoint = dict(unmapped=saved['unmapped'] if lane == 'fund-nav' else 0, calendar_unknown=0, closed=0)
+    if nav_catchup_slot(slot):
+        pending = catchup_nav_codes(lane, codes, slot, captured_by=slot if lane == 'fund-nav' else None)
+        if lane == 'fund-nav':
+            checkpoint['covered_codes'] = sorted((codes - pending) & {item.code for item in fund_live_nav.nav_targets()})
+        codes = pending
+    commit_batch(context, 'scheduled-nav-demand', checkpoint, BatchResult)
+    return codes
 
 
-def catchup_nav_codes(lane, codes, slot):
+def catchup_nav_codes(lane, codes, slot, *, captured_by=None):
     """Use admitted exact-share observations before requesting a catch-up."""
     from pam.jobs.collection_schedule import SHANGHAI
     from . import confirmed_funds, dividend_live_nav, fund_live_nav, gold_nav
@@ -143,7 +148,8 @@ def catchup_nav_codes(lane, codes, slot):
         contract = contracts[code]
         source = MarketSource.objects.filter(identifier=contract.spec.identifier,
                                              version=contract.spec.version).first()
-        latest = select_latest(source.pk, contract.key, through_date=day) if source is not None and expected else None
+        latest = (select_latest(source.pk, contract.key, through_date=day, captured_by=captured_by)
+                  if source is not None and expected else None)
         if latest is None or latest.status != 'ACCEPTED' or latest.rows[0].as_of_date < expected:
             pending.add(code)
     return pending

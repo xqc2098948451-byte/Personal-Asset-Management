@@ -113,6 +113,47 @@ def test_scoped_nav_distinguishes_budget_skip_from_incomplete_archived_receipt()
     today=_window(row,SimpleNamespace(enabled=True,start_at=slot),run,slot)
     assert today['status']=='NOT_DUE'
 
+
+@pytest.mark.parametrize('outstanding,items,status,reason', [
+    (set(), [], 'UNCHANGED', 'NAV_CATCHUP_ALREADY_COVERED'),
+    ({'000002'}, [], 'PENDING', 'FUND_GROUP_COVERAGE_INCOMPLETE'),
+    (set(), [dict(code='000001', status='FAILED', reason='EXACT_CNY_NAV_VALIDATION_FAILED')],
+     'FAILED', 'EXACT_CNY_NAV_VALIDATION_FAILED'),
+])
+def test_catchup_uses_pre_slot_evidence_without_hiding_actual_failures(
+        monkeypatch, outstanding, items, status, reason):
+    from datetime import datetime, timezone
+    from pam.api.fund_collection_monitor import _nav_state, _window
+    from pam.api import fund_collection_monitor
+    from pam.market import nav_collection_scope
+
+    slot = datetime(2026, 12, 1, 1, 5, tzinfo=timezone.utc)
+    run = SimpleNamespace(pk='round', scheduled_slot=slot, status='SUCCEEDED', finished_at=slot)
+    frozen = dict(slot=slot.isoformat(), codes=['000001', '000002'], closed=[], unknown=[])
+    report = dict(run_id='round', status='UNCHANGED_RECONFIRMED', checked_at=slot.isoformat(), items=items)
+    monkeypatch.setattr(fund_collection_monitor, 'nav_catchup_slot', lambda _: True)
+
+    def check(lane, codes, at, *, captured_by):
+        assert (lane, at, captured_by) == ('fund-nav', slot, slot)
+        return codes & outstanding
+
+    monkeypatch.setattr(nav_collection_scope, 'catchup_nav_codes', check)
+    facts = _nav_state(run, report, set(frozen['codes']), frozen)
+    assert (facts['status'], facts['reason']) == (status, reason)
+    if not outstanding and not items:
+        from pam.jobs import collection_schedule
+
+        monkeypatch.setattr(collection_schedule, 'slots',
+                            lambda lane, day: (slot,) if day == slot.date() else ())
+        row = dict(lane='fund-nav', scheduled_slot=slot, **facts)
+        today = _window(row, SimpleNamespace(enabled=True, start_at=slot), run, slot, active_from=slot)
+        assert (today['status'], today['reason']) == ('NOT_DUE', reason)
+        shared = {**row, 'lane': 'fund-nav-GOLD', 'today': {'status': 'NOT_DUE', 'reason': reason}}
+        dedicated = {**shared, 'lane': 'gold-nav', 'reason': 'NO_ACTIVE_NAV_TARGETS',
+                     'today': {'status': 'NOT_DUE', 'reason': 'NO_ACTIVE_NAV_TARGETS'}}
+        merged, = fund_collection_monitor.combine_shared_rows([dedicated, shared])
+        assert merged['reason'] == reason
+
 def test_scoped_returns_do_not_treat_old_comparisons_as_a_successful_failed_round(strategy_disk,monkeypatch):
     from datetime import datetime, timedelta, timezone
     from pam.api.fund_collection_monitor import _return_state

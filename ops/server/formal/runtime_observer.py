@@ -12,6 +12,8 @@ def alert_reasons(row):
     reasons = [f'unit_not_active:{name}' for name in FORMAL_UNITS if row['units'].get(name) != 'active']
     if row['storage_guard'] != 'active':
         reasons.append(f'unit_not_active:{STORAGE_GUARD}')
+    if row['stop_requested'] is True:
+        reasons.append('collection_stop_requested')
     if row['https_reachable'] is False:
         reasons.append('https_unreachable')
     if row['tls_not_after'] is not None:

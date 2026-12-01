@@ -1,0 +1,11 @@
+[Unit]
+Description=Check PAM formal disk space every minute
+
+[Timer]
+OnActiveSec=10s
+OnUnitActiveSec=1min
+AccuracySec=5s
+Unit=pam-formal-storage-guard.service
+
+[Install]
+WantedBy=timers.target
