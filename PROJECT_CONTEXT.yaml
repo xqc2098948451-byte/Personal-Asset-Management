@@ -264,8 +264,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 150,
-      "summary": "正式日备 06:05 执行，使用只读快照和隔离原生恢复。D 盘核对后登记同轮独立回执。保留 10 GiB 磁盘余量。",
+      "revision": 151,
+      "summary": "v1.5.9 已接通正式日备 06:05 定时器。12 月 1 日补跑、服务器原生恢复及 D 盘同轮核对均已回读验证。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -585,7 +585,7 @@
       "frontend": "d0581b2d02ae2d6b9b08d7608e9bd929d6b71ca1803cb6c0d9f8e3ba16cb6bb8",
       "tooling": "f4d4c1717a20a59c282dabf24240dc30934cb418bc22f3063e79d1775ff44583",
       "rules": "a2d76a5f9b9144c46fc5f0284df34e768b5bb96a12e4517ae98171d1fd38dd48",
-      "references": "a1143498157941cd5dc58e1a30400289b922012e9f239b10137e865644564593"
+      "references": "095049b5728976a85a473a1c8b32f3220ede83bc7297d5e54f6ad47cb5440f21"
     }
   }
 }
