@@ -80,8 +80,8 @@ function fundTitle(code: string) {
 function units(micro: string) {
   const negative = micro.startsWith('-')
   const digits = (negative ? micro.slice(1) : micro).padStart(7, '0')
-  const fraction = digits.slice(-6).replace(/0+$/, '')
-  return (negative ? '-' : '') + digits.slice(0, -6) + (fraction ? '.' + fraction : '')
+  const fraction = digits.slice(-6).replace(/0+$/, '').padEnd(2, '0')
+  return (negative ? '-' : '') + digits.slice(0, -6) + '.' + fraction
 }
 
 function writeProblem(error: unknown) {
@@ -245,7 +245,10 @@ function reverse(id: string) {
                 缺少申购费率，请补充计划费率后自动结算
               </small>
               <small v-if="row.status === 'CONFIRMED' && row.confirmed_units_micro !== null && row.confirmation_nav_date">
-                {{ units(row.confirmed_units_micro) }} 份 · 净值日 {{ row.confirmation_nav_date }}
+                {{ units(row.confirmed_units_micro) }} 份 · <template v-if="row.confirmed_date">
+                  <time :datetime="row.confirmation_nav_date">{{ row.confirmation_nav_date }}</time> 净值 ·
+                  <time :datetime="row.confirmed_date">{{ row.confirmed_date }}</time> 确认
+                </template><template v-else>净值日 <time :datetime="row.confirmation_nav_date">{{ row.confirmation_nav_date }}</time></template>
               </small>
               <small v-if="row.status === 'SKIPPED' && row.skip_reason">
                 {{ skipReasons[row.skip_reason as keyof typeof skipReasons] ?? row.skip_reason }}

@@ -214,6 +214,21 @@ def test_daily_cutoff_negative_balance_pending_conservation_and_reversal(book):
     assert row.reversed_at == reversed_at
 
 
+def test_confirmed_deduction_serializes_nav_and_local_confirmation_dates(book, monkeypatch):
+    from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
+
+    browser, _, plan, position = book
+    confirmed_at = AT + timedelta(hours=7)
+    DCADeductionRecord.objects.create(plan_id=plan, plan_revision=DCAPlanRevision.objects.get(plan_id=plan),
+        cash_position_id=position, amount_minor=1000, deduction_date=DAY, status='CONFIRMED',
+        confirmation_nav_date=DAY, confirmed_at=confirmed_at, confirmed_units_micro=5_995_923)
+    monkeypatch.setattr('django.utils.timezone.now', lambda: confirmed_at)
+
+    row = browser.get(RECORDS).json()['data']['records'][0]
+    assert (row['confirmation_nav_date'], row.get('confirmed_date'), row['confirmed_units_micro']) == (
+        '2026-10-01', '2026-10-02', '5995923')
+
+
 def test_linked_cash_transfers_keep_dca_deductions_until_balance_reconciliation(book):
     from pam.accounts.dca_deduction import cash_available_minor, refresh_deductions
     from pam.accounts.models import CashflowEvent, CashPositionRevision, InvestmentSettlement
@@ -396,6 +411,26 @@ def test_settlement_waits_for_open_day_confirmation_and_uses_application_nav(
     exact_nav.assert_called_once_with(code, target, at)
     assert (row.status, row.confirmation_nav_date, row.confirmation_observation_id) == ('CONFIRMED', target, nav.pk)
     assert (row.confirmed_units_micro, row.net_amount_minor, row.fee_minor) == (25_000_000, 5000, 25)
+
+
+@pytest.mark.parametrize(('unit_nav', 'units_micro'), [
+    ('1.6678', 6_000_000),
+    ('1.0840', 9_230_000),
+    ('1.1230', 8_900_000),
+    ('16', 630_000),  # 0.625 rounds up to 0.63.
+])
+def test_settlement_rounds_net_purchase_units_half_up_to_hundredths(monkeypatch, unit_nav, units_micro):
+    from unittest.mock import Mock
+    from pam.accounts import dca_deduction as deduction
+
+    monkeypatch.setattr(deduction, 'deduction_confirmation_dates', lambda row, day: (DAY, AT.date().isoformat()))
+    nav = SimpleNamespace(pk=uuid4(), payload={'unit_nav': unit_nav})
+    monkeypatch.setattr(deduction, '_exact_nav', lambda code, day, at: nav)
+    row = SimpleNamespace(plan=SimpleNamespace(fund=SimpleNamespace(fund_code='021707')),
+                          plan_revision=SimpleNamespace(purchase_terms=TERMS), amount_minor=1025, save=Mock())
+
+    assert deduction._settle(row, DAY, AT) is True
+    assert (row.confirmed_units_micro, row.net_amount_minor, row.fee_minor) == (units_micro, 1000, 25)
 
 
 def _valuation(owner, at, *, observation_ids=()):

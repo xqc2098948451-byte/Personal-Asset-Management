@@ -211,13 +211,14 @@ def _settle(row, day, at):
         return False
     with localcontext() as context:
         context.prec = 64
-        units = (Decimal(quote['net']) * 1_000_000 / Decimal(nav.payload['unit_nav'])).to_integral_value(
-            rounding=ROUND_HALF_UP)
-    if units > INT64_MAX:
+        units = (Decimal(quote['net']) / Decimal(nav.payload['unit_nav'])).quantize(
+            Decimal('0.01'), rounding=ROUND_HALF_UP)
+        units_micro = units * 1_000_000
+    if units_micro > INT64_MAX:
         return False
     row.status = STATUS.CONFIRMED
     row.confirmation_nav_date, row.confirmation_observation_id = target, nav.pk
-    row.confirmed_units_micro = int(units)
+    row.confirmed_units_micro = int(units_micro)
     row.net_amount_minor = int(Decimal(quote['net']) * 100)
     row.fee_minor = int(Decimal(quote['fee']) * 100)
     row.confirmed_at = at

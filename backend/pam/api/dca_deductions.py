@@ -37,6 +37,7 @@ def _record(row, *, forecast_through=None, active_revision_for=active_plan_revis
         amount_minor=str(row.amount_minor), status=row.status, skip_reason=row.skip_reason or None,
         pending_reason=pending_reason,
         confirmation_nav_date=row.confirmation_nav_date, expected_confirmation_date=expected_date,
+        confirmed_date=row.confirmed_at.astimezone(SHANGHAI).date() if row.confirmed_at is not None else None,
         confirmed_units_micro=str(row.confirmed_units_micro) if row.confirmed_units_micro is not None else None,
         net_amount_minor=str(row.net_amount_minor) if row.net_amount_minor is not None else None,
         fee_minor=str(row.fee_minor) if row.fee_minor is not None else None,

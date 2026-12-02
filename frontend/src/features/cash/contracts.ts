@@ -58,6 +58,7 @@ const deductionRecord = shape({
   skip_reason: nullable(text), confirmation_nav_date: nullable(day),
   pending_reason: value => value === undefined ? null : nullable(text)(value),
   expected_confirmation_date: value => value === undefined ? null : nullable(day)(value),
+  confirmed_date: withDefault(nullable(day), null),
   confirmed_units_micro: nullable(scaledInteger),
   net_amount_minor: nullable(scaledInteger), fee_minor: nullable(scaledInteger),
   created_at: text, reversed_at: nullable(text), reversible: bool,

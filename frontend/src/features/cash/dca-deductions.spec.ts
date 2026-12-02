@@ -121,6 +121,22 @@ describe('自动定投扣款', () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ['6000000', '6.00'],
+    ['9230000', '9.23'],
+    ['8900000', '8.90'],
+    ['5995923', '5.995923'],
+  ])('displays %s micro-units and distinguishes NAV and confirmation dates', async (micro, units) => {
+    const records = [{ ...baseRecords[1]!, confirmed_units_micro: micro, confirmed_date: '2026-11-27' }]
+    const request = vi.fn(async () => ({ ...envelope, data: { plans: [], cash_accounts: [], records } }))
+    const wrapper = mount(CashflowForm, { props: { transport: { request } as ManualTransport } })
+    await flushPromises()
+    const subtitle = wrapper.get('.deduction-records tbody small')
+    expect(subtitle.text()).toBe(`${units} 份 · 2026-11-26 净值 · 2026-11-27 确认`)
+    expect(subtitle.findAll('time').map(time => time.attributes('datetime'))).toEqual(['2026-11-26', '2026-11-27'])
+    wrapper.unmount()
+  })
+
   it('pages by deduction day and jumps between dates with pending NAV', async () => {
     const records = baseRecords.map((row, index) => ({ ...row, deduction_date: [
       '2026-12-01', '2026-12-02', '2026-12-02', '2026-11-28',
