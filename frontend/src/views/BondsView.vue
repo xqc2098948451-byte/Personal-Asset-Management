@@ -15,7 +15,7 @@ import { bondsData, cashflowsData } from '../features/bonds/contracts'
 import { bondTypeFilters, useBondQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
 import { record } from '../features/read/decode'
-import { amount, fixedDecimal, reason } from '../features/read/format'
+import { amount, fixedDecimal, percent, reason } from '../features/read/format'
 import { intervalPosition } from '../features/read/interval'
 import { problem, useResource, type ReadTransport } from '../features/read/resource'
 import { useAutoRefresh } from '../features/read/auto-refresh'
@@ -75,6 +75,19 @@ const durationGap = computed(() => {
   const direction = gap.direction === 'LOW' ? '偏短' : '偏长'
   return { text: `${direction} ${distance === '0.00' ? '< 0.01' : distance} 年`, atTarget: false }
 })
+const benchmarkSpread = computed(() => {
+  const benchmark = data.value?.weighted_benchmark.value
+  const gap = intervalPosition(data.value?.portfolio_ytm.value, { lower: benchmark, upper: benchmark })
+  if (!gap) return null
+  const percentagePoints = percent(gap.distance)
+  const basisPoints = percent(percentagePoints, 0)
+  const sign = basisPoints === '0' ? '' : gap.direction === 'LOW' ? '−' : '+'
+  return `${sign}${basisPoints} bp`
+})
+const rateShiftImpact = computed(() => {
+  const value = data.value?.dv01.value
+  return value == null ? null : percent(value.replace(/^-/, ''), 2)
+})
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
 const chartableBands = computed(() => bands.value.every(b => b.proportion.value !== null) ? occupiedBands.value : [])
 const visibleBands = computed(() => bands.value.filter(b => b.proportion.value === null || Number(b.proportion.value) !== 0))
@@ -96,24 +109,33 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    <div class="bond-market-summary">
      <div>
        <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/>
-       <small data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
-         五类债券加权基准 YTM {{ amount(data.weighted_benchmark.value,'fraction',2) }}
-         <template v-if="data.weighted_benchmark.as_of_date"> · <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time></template>
-         <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')" class="benchmark-source">来源：五类收盘收益率曲线</span>
-         <template v-if="data.weighted_benchmark.value === null"> · {{ reason(data.weighted_benchmark.not_evaluated_reason) }}</template>
-         <template v-else-if="data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason"> · {{ reason(data.weighted_benchmark.data_status_reason) }}</template>
+       <small v-if="benchmarkSpread">较基准 {{ benchmarkSpread }}</small>
+     </div>
+     <div data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
+       <MetricValue compact label="五类债券加权基准 YTM" :metric="data.weighted_benchmark"/>
+       <small v-if="data.weighted_benchmark.as_of_date">
+         <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time>
+         <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 收盘曲线</span>
+       </small>
+       <small v-if="data.weighted_benchmark.value !== null && data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason">
+         {{ reason(data.weighted_benchmark.data_status_reason) }}
        </small>
      </div>
      <div>
        <MetricValue compact label="修正久期" :metric="data.modified_duration"/>
        <small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template><template v-if="durationGap"> · <span class="duration-gap" :class="{ 'at-target': durationGap.atTarget }">{{ durationGap.text }}</span></template></small>
      </div>
-     <MetricValue compact label="组合 DV01" :metric="data.dv01"/>
+     <div>
+       <MetricValue compact label="组合 DV01" :metric="data.dv01"/>
+       <small v-if="rateShiftImpact !== null">利率 ±1% 约影响 ±{{ rateShiftImpact }} 元</small>
+     </div>
    </div>
   </section>
-  <section class="common-card bond-composition">
-    <section class="analysis-box">
-      <h2>期限结构</h2>
+  <section class="common-card bond-composition analysis-box" aria-labelledby="bond-composition-title">
+    <div class="analysis-heading">
+      <h2 id="bond-composition-title">期限结构与风险贡献</h2><small>市值分布 · DV01 占比</small>
+    </div>
+    <div>
       <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
         <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
       </div>
@@ -121,8 +143,8 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
         <div v-for="band in visibleBands" :key="band.key"><dt>{{ bandNames[band.key] ?? band.key }}</dt><dd>{{ amount(band.proportion.value, 'fraction', 2) }}</dd></div>
       </dl>
       <p v-else class="read-empty">当前批次暂无期限结构。</p>
-    </section>
-    <section class="analysis-box"><div class="analysis-heading"><h2>风险贡献</h2><small>占组合 DV01</small></div>
+    </div>
+    <div class="bond-risk">
       <dl v-if="data.presentation?.positions.length" class="risk-breakdown">
         <div v-for="row in data.presentation.positions" :key="row.holding_id">
           <dt><span class="holding-identity bond-identity"><strong>{{ bondNames.get(row.code) ?? row.code }}</strong><small v-if="bondNames.has(row.code)">{{ row.code }}</small></span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
@@ -137,7 +159,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
         </div>
       </dl>
       <p v-else class="read-empty">当前批次暂无风险贡献。</p>
-    </section>
+    </div>
   </section>
   <section class="common-card"><div class="entry-toolbar">
     <BondFilterRow v-model="holdingType" class="bond-holding-filter" label="持仓债券类型" :options="holdingTypeOptions" />
@@ -157,6 +179,30 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 
 </div></template>
 <style scoped>
+.read-page.investment-page .bond-market-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+.read-page.investment-page .bond-composition { display: block; padding-block: 14px; }
+.bond-composition .analysis-heading { flex-wrap: wrap; gap: 4px 9px; }
+.bond-composition .maturity-stack { margin-block: 10px 8px; }
+.bond-composition .maturity-labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bond-composition .maturity-labels > div {
+  padding: 2px 8px;
+  border: 1px solid var(--pam-border);
+  border-radius: 999px;
+  background: var(--pam-inset);
+}
+.bond-risk { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pam-border); }
+.bond-composition .risk-breakdown { margin: 0; }
+.bond-composition .risk-breakdown > div { padding: 0; border: 0; }
+.bond-composition .read-empty { margin-block: 6px 0; }
 .duration-gap { color: var(--pam-warning); font-variant-numeric: tabular-nums; }
 .duration-gap.at-target { color: var(--pam-success); }
+@media (max-width: 1024px) {
+  .read-page.investment-page :is(.metrics-four, .bond-market-summary) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+}
 </style>

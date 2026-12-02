@@ -268,7 +268,32 @@ def evaluate_dca_subscription(module, fund_code, holding_bucket, day):
                               market='sse', fund_code=fund_code)
     if module == 'equity' and fund_code in ('017641', '019172'):
         return evaluate_group('us_index_funds', day, purpose='SUBSCRIPTION', fund_code=fund_code)
+    if module == 'equity' and holding_bucket in ('nasdaq100', 'sp500'):
+        dedicated = get_calendar(f'fund_{fund_code}_subscription')
+        if dedicated is not None:
+            return evaluate_calendar(dedicated, day)
+        market = 'nasdaq' if holding_bucket == 'nasdaq100' else 'nyse'
+        return _evaluate_dca_market_pair(market, day)
     return CalendarDecision('UNKNOWN', 'FUND_CALENDAR_UNKNOWN', day, None, None, None, None, None)
+
+
+def _evaluate_dca_market_pair(market, day):
+    domestic = evaluate_calendar('cn_sse', day)
+    overseas = evaluate_calendar(f'us_{market}', day)
+    if domestic.status == overseas.status == 'OPEN':
+        status, reason, decision_market = 'OPEN', 'TRADING_DAY', market
+    else:
+        # A known closure takes precedence over incomplete coverage in the other market.
+        blocking, decision_market = min(
+            ((domestic, 'sse'), (overseas, market)),
+            key=lambda part: ('CLOSED', 'UNKNOWN', 'OPEN').index(part[0].status),
+        )
+        status, reason = blocking.status, f'{decision_market.upper()}_{blocking.reason}'
+    # Confirmation counts through holidays using the same calendar identity and version.
+    version = f'SSE-US-V1:{domestic.calendar_version}:{overseas.calendar_version}'
+    sources = tuple(dict.fromkeys(domestic.source_urls + overseas.source_urls))
+    return CalendarDecision(status, reason, day, 'us_index_funds', decision_market,
+                            f'dca_sse_{market}', version, 'Asia/Shanghai', sources)
 
 
 def _dates(*ranges):

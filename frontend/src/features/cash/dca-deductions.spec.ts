@@ -121,6 +121,61 @@ describe('自动定投扣款', () => {
     wrapper.unmount()
   })
 
+  it('pages by deduction day and jumps between dates with pending NAV', async () => {
+    const records = baseRecords.map((row, index) => ({ ...row, deduction_date: [
+      '2026-12-01', '2026-12-02', '2026-12-02', '2026-11-28',
+    ][index]! }))
+    records.push({ ...baseRecords[0]!, id: '33333333-3333-4333-8333-333333333334', deduction_date: '2026-09-01' })
+    const request = vi.fn(async () => ({ ...envelope, data: { plans: [], cash_accounts: [], records } }))
+    const wrapper = mount(CashflowForm, { props: { transport: { request } as ManualTransport } })
+    await flushPromises()
+    const pager = wrapper.get('nav[aria-label="定投扣款日期分页"]')
+    const select = pager.get<HTMLSelectElement>('select[aria-label="扣款日期"]')
+    const datesShown = () => wrapper.findAll('.deduction-records tbody tr > td:first-child time').map(time => time.text())
+    const button = (text: string) => pager.findAll('button').find(node => node.text() === text)!
+    expect(select.findAll('option').map(option => option.text())).toEqual([
+      '2026-12-02 · 2 笔', '2026-12-01 · 1 笔 · 待确认', '2026-11-28 · 1 笔', '2026-09-01 · 1 笔 · 待确认',
+    ])
+    expect(select.element.value).toBe('2026-12-02')
+    expect(datesShown()).toEqual(['2026-12-02', '2026-12-02'])
+    expect(pager.text()).toContain('第 1 / 4 天')
+    expect(button('下一天').attributes('disabled')).toBeDefined()
+    await button('上一天').trigger('click')
+    expect(datesShown()).toEqual(['2026-12-01'])
+    await button('下一天').trigger('click')
+    expect(datesShown()).toEqual(['2026-12-02', '2026-12-02'])
+    await button('另有 2 笔待净值确认').trigger('click')
+    expect(datesShown()).toEqual(['2026-12-01'])
+    await button('另有 1 笔待净值确认').trigger('click')
+    expect(datesShown()).toEqual(['2026-09-01'])
+    expect(button('上一天').attributes('disabled')).toBeDefined()
+    await button('另有 1 笔待净值确认').trigger('click')
+    expect(datesShown()).toEqual(['2026-12-01'])
+    await select.setValue('2026-11-28')
+    expect(datesShown()).toEqual(['2026-11-28'])
+    wrapper.unmount()
+  })
+
+  it('keeps the selected day through refresh and returns to the latest if it disappears', async () => {
+    vi.useFakeTimers()
+    const records = [{ ...baseRecords[0]!, deduction_date: '2026-12-01' }, { ...baseRecords[1]!, deduction_date: '2026-12-02' }]
+    const request = vi.fn(async () => ({ ...envelope, data: { plans: [], cash_accounts: [], records } }))
+    const wrapper = mount(CashflowForm, { props: { transport: { request } as ManualTransport } })
+    await flushPromises()
+    const select = wrapper.get<HTMLSelectElement>('select[aria-label="扣款日期"]')
+    await select.setValue('2026-12-01')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(select.element.value).toBe('2026-12-01')
+    records.shift()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(request).toHaveBeenCalledTimes(3)
+    expect(select.element.value).toBe('2026-12-02')
+    expect(wrapper.get('.deduction-records tbody time').text()).toBe('2026-12-02')
+    expect(wrapper.find('.deduction-pending-jump').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('displays fund names instead of raw codes when known', async () => {
     const request = vi.fn(async () => ({ ...envelope, data: {
       plans: [

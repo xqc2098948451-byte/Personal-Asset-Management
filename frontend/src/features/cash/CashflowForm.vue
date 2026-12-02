@@ -22,11 +22,42 @@ const canApplyAll = computed(() => !disabled.value && allAccount.value !== null
   && (allAccount.value === '' || data.value?.cash_accounts.some(account => account.id === allAccount.value)))
 const changedPlans = computed(() => (data.value?.plans ?? []).filter(plan =>
   edits.has(plan.plan_id) && edits.get(plan.plan_id) !== (plan.cash_position_id ?? '')))
+const datePages = computed(() => {
+  const records = data.value?.records ?? []
+  const groups = new Map<string, { date: string; rows: typeof records; pendingCount: number }>()
+  for (const row of records) {
+    const group = groups.get(row.deduction_date) ?? { date: row.deduction_date, rows: [], pendingCount: 0 }
+    group.rows.push(row)
+    if (row.status === 'PENDING_NAV') group.pendingCount++
+    groups.set(row.deduction_date, group)
+  }
+  return [...groups.values()].sort((a, b) => b.date.localeCompare(a.date))
+})
+const selectedDate = ref('')
+watch(datePages, pages => {
+  if (!pages.some(page => page.date === selectedDate.value)) selectedDate.value = pages[0]?.date ?? ''
+}, { immediate: true })
+const dateIndex = computed(() => datePages.value.findIndex(page => page.date === selectedDate.value))
+const selectedRows = computed(() => datePages.value[dateIndex.value]?.rows ?? [])
+const pendingElsewhere = computed(() => datePages.value.reduce((count, page) =>
+  count + (page.date === selectedDate.value ? 0 : page.pendingCount), 0))
+function moveDate(offset: number) {
+  const page = datePages.value[dateIndex.value + offset]
+  if (page) selectedDate.value = page.date
+}
+function jumpToPendingDate() {
+  const pages = datePages.value
+  const index = dateIndex.value
+  const hasPending = (page: typeof pages[number]) => page.pendingCount > 0
+  const page = pages.slice(index + 1).find(hasPending) ?? pages.slice(0, index).find(hasPending)
+  if (page) selectedDate.value = page.date
+}
 let alive = true
 onBeforeUnmount(() => { alive = false })
 watch(() => api.state.sessionEpoch, () => {
   edits.clear()
   allAccount.value = null
+  selectedDate.value = datePages.value[0]?.date ?? ''
   status.value = ''
   writeError.value = ''
 }, { flush: 'sync' })
@@ -182,12 +213,26 @@ function reverse(id: string) {
     <h3 id="dca-records-title">近期定投扣款流水（近 30 天）</h3>
     <p v-if="data && !data.records.length" class="read-empty">近 30 天暂无定投扣款记录。</p>
     <p v-if="data?.records.length" id="dca-records-scope">待确认扣款超过 30 天仍会列出。</p>
+    <nav v-if="datePages.length" class="deduction-pager" aria-label="定投扣款日期分页">
+      <div class="deduction-date-controls">
+        <button type="button" :disabled="dateIndex >= datePages.length - 1" @click="moveDate(1)">上一天</button>
+        <select v-model="selectedDate" aria-label="扣款日期">
+          <option v-for="page in datePages" :key="page.date" :value="page.date">
+            {{ page.date }} · {{ page.rows.length }} 笔{{ page.pendingCount ? ' · 待确认' : '' }}
+          </option>
+        </select>
+        <button type="button" :disabled="dateIndex <= 0" @click="moveDate(-1)">下一天</button>
+      </div>
+      <span aria-live="polite">第 {{ dateIndex + 1 }} / {{ datePages.length }} 天</span>
+      <button v-if="pendingElsewhere" class="deduction-pending-jump" type="button"
+        title="跳到其他待确认扣款日期" @click="jumpToPendingDate">另有 {{ pendingElsewhere }} 笔待净值确认</button>
+    </nav>
     <div v-if="data?.records.length" class="table-scroll deduction-records" tabindex="0" aria-label="定投扣款流水表">
       <table aria-labelledby="dca-records-title" aria-describedby="dca-records-scope">
         <thead><tr><th scope="col">扣款日期</th><th scope="col">基金</th><th scope="col">扣款账户</th>
           <th scope="col" class="numeric">金额（元）</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
         <tbody>
-          <tr v-for="row in data.records" :key="row.id">
+          <tr v-for="row in selectedRows" :key="row.id">
             <td><time :datetime="row.deduction_date">{{ row.deduction_date }}</time></td>
             <th scope="row">{{ fundTitle(row.fund_code) }}</th>
             <td>{{ row.cash_account_name }}</td>
@@ -236,6 +281,17 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
 .deduction-success { color: var(--pam-success); }
 .deduction-manager .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .deduction-records table { min-width: 640px; }
+.deduction-pager, .deduction-date-controls { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.deduction-pager { flex-wrap: wrap; margin-bottom: 8px; color: var(--pam-muted); font-size: .85rem; }
+.deduction-date-controls { max-width: 100%; }
+.deduction-date-controls select { min-width: 0; max-width: none; }
+.deduction-date-controls button:disabled { opacity: .55; }
+.deduction-pager .deduction-pending-jump {
+  border: 1px solid var(--pam-border);
+  border-radius: 999px;
+  background: var(--pam-warning-soft);
+  color: var(--pam-warning);
+}
 .binding-mobile-label { display: none; }
 @media (max-width: 650px) {
   .deduction-bindings :is(table, tbody) { display: block; margin: 0; }

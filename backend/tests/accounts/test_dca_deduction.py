@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
@@ -6,6 +7,8 @@ from uuid import uuid4
 import pytest
 from django.test import Client
 
+from pam.accounts.dca_confirmation import expected_confirmation
+from pam.market import trading_calendars as calendars
 from tests.account_fixtures import accept, candidate, money, post, preview, quantity
 from tests.cash_fixtures import candidate as cash_candidate
 from tests.jobs.test_formal_account_runtime import managed_users  # noqa: F401
@@ -16,6 +19,66 @@ RECORDS = '/api/v1/cash/dca-deductions/'
 DAY = date(2026, 10, 1)
 AT = datetime(2026, 10, 1, 9, tzinfo=timezone.utc)
 TERMS = {'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0.25'}
+
+
+@pytest.fixture
+def offline_calendars(monkeypatch):
+    monkeypatch.setattr('pam.market.calendar_runtime.enabled', lambda: False)
+    monkeypatch.setattr('pam.jobs.calendar_collection_policy.applies_on', lambda day: False)
+
+
+@pytest.mark.usefixtures('offline_calendars')
+@pytest.mark.parametrize(('code', 'bucket', 'market'), [
+    ('016452', 'nasdaq100', 'nasdaq'), ('TEST-SP500', 'sp500', 'nyse'),
+])
+def test_dca_fallback_uses_both_markets(code, bucket, market):
+    opened = calendars.evaluate_dca_subscription('equity', code, bucket, date(2026, 12, 1))
+    assert (opened.status, opened.reason, opened.group, opened.market) == (
+        'OPEN', 'TRADING_DAY', 'us_index_funds', market)
+    for holiday, closed_market in [(date(2026, 11, 26), market), (date(2026, 10, 1), 'sse')]:
+        closed = calendars.evaluate_dca_subscription('equity', code, bucket, holiday)
+        assert (closed.status, closed.reason, closed.market) == (
+            'CLOSED', f'{closed_market.upper()}_NON_TRADING_DAY', closed_market)
+        assert (closed.calendar_id, closed.calendar_version) == (opened.calendar_id, opened.calendar_version)
+    assert calendars.evaluate_dca_subscription('equity', code, bucket, date(2027, 1, 4)).status == 'UNKNOWN'
+
+
+@pytest.mark.usefixtures('offline_calendars')
+@pytest.mark.parametrize(('application', 'expected'), [
+    (date(2026, 12, 1), '2026-12-03'),
+    (date(2026, 11, 25), '2026-11-30'),
+    (date(2026, 9, 30), '2026-10-09'),
+])
+def test_016452_t_plus_two_skips_market_holidays(application, expected):
+    result = expected_confirmation('equity', '016452', 'nasdaq100', application)
+    assert (result['status'], result['waiting_open_days'], result['expected_confirmation_date']) == (
+        'ESTIMATED', 2, expected)
+
+
+@pytest.mark.usefixtures('offline_calendars')
+def test_dca_fallback_requires_both_open_but_honors_a_known_closure(monkeypatch):
+    # Give NYSE different coverage from Nasdaq to verify the bucket selects the exchange.
+    monkeypatch.setattr(calendars, 'get_calendar', lambda identifier: (
+        None if identifier == 'us_nyse' else calendars.CALENDARS.get(identifier)))
+    day = date(2026, 12, 1)
+    assert calendars.evaluate_dca_subscription('equity', 'TEST-SP500', 'sp500', day).status == 'UNKNOWN'
+    assert calendars.evaluate_dca_subscription('equity', '016452', 'nasdaq100', day).status == 'OPEN'
+    closed = calendars.evaluate_dca_subscription('equity', 'TEST-SP500', 'sp500', date(2026, 10, 1))
+    assert (closed.status, closed.reason) == ('CLOSED', 'SSE_NON_TRADING_DAY')
+    assert calendars.evaluate_dca_subscription('equity', '016452', None, day).status == 'UNKNOWN'
+    assert calendars.evaluate_dca_subscription('cash', '016452', 'nasdaq100', day).status == 'UNKNOWN'
+
+
+@pytest.mark.usefixtures('offline_calendars')
+def test_dca_fallback_preserves_exact_fund_calendar(monkeypatch):
+    day = date(2026, 12, 1)
+    identifier = 'fund_016452_subscription'
+    dedicated = replace(calendars.CALENDARS['fund_019172_subscription'], identifier=identifier,
+                        fund_code='016452', trading_dates=frozenset())
+    monkeypatch.setattr(calendars, 'get_calendar', lambda key: (
+        dedicated if key == identifier else calendars.CALENDARS.get(key)))
+    result = calendars.evaluate_dca_subscription('equity', '016452', 'nasdaq100', day)
+    assert (result.status, result.calendar_id) == ('CLOSED', identifier)
 
 
 @pytest.fixture
@@ -200,20 +263,56 @@ def test_confirmed_fund_restrictions_skip_only_when_applicable(book, monkeypatch
     assert (row.status, row.skip_reason) == ('SKIPPED' if reason else 'PENDING_NAV', reason)
 
 
-def _capture_nav(tmp_path, day, at):
+def _capture_nav(tmp_path, day, at, code='021707'):
     from pam.jobs.formal_inputs import _nav_contracts
     from pam.market.contracts import NAV
     from pam.market.evidence import BodyStore, archive
     from pam.market.observations import accept as accept_observation
     from pam.market.registry import register_source
 
-    contract = _nav_contracts()['021707']
+    contract = _nav_contracts()[code]
     source = register_source(contract.spec)
     evidence = archive(source, BodyStore(tmp_path / 'bodies'), b'synthetic daily NAV fixture',
         fetched_at=at, as_of_date=day, mime_type=contract.spec.mime_types[0],
         request_path=contract.spec.paths[0], parser_version=contract.parser)
-    return accept_observation(source, evidence, NAV('021707', contract.share_class, 'CNY', day, Decimal('2')),
+    return accept_observation(source, evidence, NAV(code, contract.share_class, 'CNY', day, Decimal('2')),
                               observed_on=at.date())
+
+
+def test_016452_workday_deduction_forecasts_and_settles_on_exact_nav(
+        strategy_browser, strategy_owner, monkeypatch, tmp_path):
+    from pam.accounts.dca_deduction import refresh_deductions
+    from pam.accounts.models import DCADeductionRecord
+
+    code = '016452'
+    at = datetime(2026, 12, 1, 9, tzinfo=timezone.utc)
+    value = candidate(bucket='nasdaq100', code=code)
+    value['changes'][0].update(units=quantity('0'), total_cost=money('0'))
+    value['dca_changes'][0].update(frequency={'schema_version': 1, 'kind': 'WORKDAY'}, purchase_terms=TERMS)
+    fund, _ = accept(strategy_browser, value)
+    cash, _ = accept(strategy_browser, cash_candidate(amount='10'), key='dca-qdii-cash')
+    plan = fund['dca_plans'][0]['plan_id']
+    position = cash['cash_positions'][0]['position_id']
+    monkeypatch.setattr('django.utils.timezone.now', lambda: at)
+    bind((strategy_browser, strategy_owner, plan, position))
+
+    assert refresh_deductions(strategy_owner.pk, at=at)
+    row = DCADeductionRecord.objects.get(plan_id=plan, deduction_date=at.date())
+    stored = strategy_browser.get(RECORDS).json()['data']['records'][0]
+    assert (stored['status'], stored['expected_confirmation_date']) == ('PENDING_NAV', '2026-12-03')
+
+    confirmation = at + timedelta(days=2)
+    refresh_deductions(strategy_owner.pk, at=confirmation)
+    row.refresh_from_db()
+    assert row.status == 'PENDING_NAV'
+    nav = _capture_nav(tmp_path, at.date(), confirmation, code=code)
+    as_of = max(confirmation, nav.created_at)
+    assert refresh_deductions(strategy_owner.pk, at=as_of)
+    row.refresh_from_db()
+    assert (row.status, row.confirmation_nav_date, row.confirmation_observation_id) == (
+        'CONFIRMED', at.date(), nav.pk)
+    assert (row.confirmed_units_micro, row.net_amount_minor, row.fee_minor) == (25_000_000, 5000, 25)
+    assert not refresh_deductions(strategy_owner.pk, at=as_of)
 
 
 @pytest.mark.parametrize(('module', 'code', 'bucket', 'deduction_day', 'target', 'expected'), [
@@ -221,6 +320,8 @@ def _capture_nav(tmp_path, day, at):
     ('gold', '000307', None, date(2026, 10, 1), date(2026, 10, 8), date(2026, 10, 9)),
     ('equity', '019172', 'nasdaq100', date(2026, 10, 10), date(2026, 10, 12), date(2026, 10, 14)),
     ('equity', '019172', 'nasdaq100', date(2026, 10, 16), date(2026, 10, 16), date(2026, 10, 20)),
+    ('equity', '016452', 'nasdaq100', date(2026, 11, 26), date(2026, 11, 27), date(2026, 12, 1)),
+    ('equity', '016452', 'nasdaq100', date(2026, 10, 1), date(2026, 10, 8), date(2026, 10, 12)),
 ])
 def test_settlement_waits_for_open_day_confirmation_and_uses_application_nav(
         monkeypatch, module, code, bucket, deduction_day, target, expected):
