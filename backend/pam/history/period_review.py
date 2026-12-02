@@ -20,6 +20,24 @@ def difference(end, start):
     return None if end is None or start is None else format(end - start, 'f')
 
 
+def pair(opening, closing):
+    return dict(opening=format(opening, 'f') if opening is not None else None,
+        closing=format(closing, 'f') if closing is not None else None, change=difference(closing, opening))
+
+
+def cash_reconciliation(opening, closing):
+    def components(publication):
+        book = metric_value(publication, 'cashflow.balance')
+        allocated = metric_value(publication, 'allocation.cash_total')
+        pending = metric_value(publication, 'allocation.pending_investment')
+        simulated = metric_value(publication, 'cashflow.pending_investment')
+        return dict(pending_investment=pending, simulated_pending_investment=simulated,
+            cash_reconciliation=None if book is None or allocated is None else allocated - book)
+
+    before, after = components(opening), components(closing)
+    return {key: pair(before[key], value) for key, value in after.items()}
+
+
 def frozen_inputs(owner_id, publication):
     if not publication:
         return None
@@ -87,6 +105,7 @@ def period_review(row, payload, owner_id):
     deviations = {d['scope']: d for d in (publication or {}).get('rebalance_assessment', {}).get('deviations', [])}
     assets = []
     with arithmetic():
+        reconciliation = cash_reconciliation(opening, publication)
         for scope in ('equity', 'bond', 'gold', 'cash'):
             key = 'cashflow.balance' if scope == 'cash' else 'allocation.' + scope
             begin, close = metric_value(opening, key), metric_value(publication, key)
@@ -108,4 +127,4 @@ def period_review(row, payload, owner_id):
             Decimal(cash_change), sum(map(Decimal, flows.values()), Decimal(0)))
     return dict(opening_period=previous, closing_period=end, opening_date=first, closing_date=last, movement_after=movement_from,
         opening_hash=prior.payload_hash if prior else None, assets=assets, cash_movements=flows,
-        unexplained_cash_change=residual, totals=totals, liabilities=debts)
+        unexplained_cash_change=residual, totals=totals, liabilities=debts, **reconciliation)

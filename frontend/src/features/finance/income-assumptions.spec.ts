@@ -53,6 +53,36 @@ describe('global income assumptions placement',()=>{
 })
 
 describe('income assumption autosave and recovery',()=>{
+  it('saves the selected salary account before confirming credit against that revision',async()=>{
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T00:00:00Z'))
+    let state = row()
+    const request = vi.fn(async (path: string, options?: { method?: string; body?: unknown }) => {
+      if (path.includes('calibration-context')) return { data_generation: state.data_generation, data: { cash_positions: [
+        { position_id: 'account', revision_id: 'cash-rev', cash_kind: 'INVESTMENT', storage_label: '工资卡',
+          amount: { value: '1000', unit: 'CNY', scale: 2 } },
+      ] } }
+      if (path.includes('/finance/state/')) {
+        if (options?.method === 'POST') state = { ...row((options.body as { payload: unknown }).payload, 'saved'), data_generation: 3 }
+        return { ...state, business_date: '2026-11-10' }
+      }
+      return { data_generation: 4, data: { id: 'payment', amount_minor: 100000, as_of_date: '2026-11-10', kind: 'SALARY',
+        generation: 4, financial_revision_id: 'credited', cash_position_revision_id: 'credited-cash' } }
+    })
+    const w = mountIncome(request as ManualTransport['request']); await flushPromises()
+    const account = w.get('select[aria-label="入账现金账户"]')
+    expect(w.get('[data-open-payment]').attributes('disabled')).toBeDefined()
+    await account.trigger('focusin'); await flushPromises()
+    await account.setValue('account')
+    await vi.advanceTimersByTimeAsync(900); await flushPromises()
+    expect(state.data.payload).toMatchObject({ salary_cash_position_id: 'account' })
+    await w.get('[data-open-payment]').trigger('click')
+    await w.get('form').trigger('submit'); await flushPromises()
+    const credit = request.mock.calls.find(([path]) => path.includes('/salary/credit/'))
+    expect(credit?.[1]?.body).toMatchObject({ base_revision: 'saved', base_generation: 3, cash_revision_id: 'cash-rev' })
+    expect(w.emitted('saved')?.at(-1)).toEqual([4])
+    w.unmount()
+  })
+
   it('waits 900ms after a valid salary edit and saves without confirming liabilities',async()=>{
     vi.useFakeTimers()
     const submitted:unknown[]=[]

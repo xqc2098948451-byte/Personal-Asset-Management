@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 from django.db.migrations.loader import MigrationLoader
 
-from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, METRIC_MIGRATION,
+from pam.backup.schema_compat import (ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION,
+    DCA_DEDUCTIONS_MIGRATION, CASH_DETAILS_MIGRATION, DCA_MIGRATION, METRIC_MIGRATION,
     DISPLAY_SNAPSHOT_MIGRATION,
     REFERENCE_MIGRATION, STRATEGY_V2_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, FUND_DISCLOSURE_MIGRATION, CASHFLOW_MIGRATION,
     YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, WORKDAY_MIGRATION,
@@ -13,11 +14,22 @@ from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, MET
     DIVIDEND_RETURN_MIGRATION, DIVIDEND_DATA_MIGRATION, CALENDAR_MIGRATION,
     GOLD_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, trusted_migrations)
 
+AFTER_FINANCIAL_DATE_MIGRATION = {
+    ASSET_REMOVAL_MIGRATION, DCA_DEDUCTIONS_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION,
+}
+
+
+def test_cash_account_settlement_migration_only_allows_complete_accounts_suffix():
+    current = set(MigrationLoader(None).disk_migrations)
+    assert CASH_ACCOUNT_SETTLEMENT_MIGRATION in current
+    assert trusted_migrations(sorted(map(list, current - {CASH_ACCOUNT_SETTLEMENT_MIGRATION})))
+    assert not trusted_migrations(sorted(map(list, current - {DCA_DEDUCTIONS_MIGRATION})))
+
 
 def test_financial_guard_migration_preserves_the_actual_previous_guard_schema():
     current = set(MigrationLoader(None).disk_migrations)
     assert {FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION} <= current
-    assert trusted_migrations(sorted(map(list, current - {FINANCIAL_DATE_MIGRATION})))
+    assert trusted_migrations(sorted(map(list, current - AFTER_FINANCIAL_DATE_MIGRATION - {FINANCIAL_DATE_MIGRATION})))
     assert not trusted_migrations(sorted(map(list, current - {DATED_FUND_CHECK_MIGRATION})))
 
 
@@ -48,6 +60,7 @@ def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
 
     assert trusted_migrations(manifest(current))
     # New optional suffixes must be removed before their trusted ancestors.
+    current -= AFTER_FINANCIAL_DATE_MIGRATION
     current -= {FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION, FUND_RETURN_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
         YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, YIELD_RUNTIME_MIGRATION, DAILY_REFERENCE_MIGRATION,
         FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
@@ -76,6 +89,7 @@ def test_new_migrations_do_not_authorize_missing_guards_or_fund_schema_holes():
                      YIELD_MIGRATION, YIELD_RUNTIME_MIGRATION, WEIGHTED_MODE_MIGRATION}):
         if FUND_CHECK_MIGRATION in removed:
             removed = removed | {FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION}
+            removed |= AFTER_FINANCIAL_DATE_MIGRATION
         if DAILY_REFERENCE_MIGRATION in removed:
             removed = removed | {FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
         if MAINLAND_REFERENCE_MIGRATION in removed or INTRADAY_REFERENCE_MIGRATION in removed:
@@ -94,7 +108,7 @@ def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgr
     # No account records, keys, backup contents or database connections needed.
     old = json.loads((Path(__file__).parents[1] / 'fixtures' / 'backup-pre-cash-kind-migrations.json').read_text())
     current = set(MigrationLoader(None).disk_migrations)
-    assert set(map(tuple, old)) == current - {
+    assert set(map(tuple, old)) == current - AFTER_FINANCIAL_DATE_MIGRATION - {
         DISPLAY_SNAPSHOT_MIGRATION,
         FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION,
         BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
@@ -112,14 +126,14 @@ def test_bond_lots_suffix_accepts_pre_lots_schema_but_no_dependency_hole():
     migration = ('accounts', '0015_bond_purchase_lots')
     assert migration in current
     encode = lambda rows: [list(row) for row in sorted(rows)]
-    assert trusted_migrations(encode(current - {migration, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION}))
+    assert trusted_migrations(encode(current - AFTER_FINANCIAL_DATE_MIGRATION - {migration, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION}))
     assert not trusted_migrations(encode(current - {PURCHASE_TERMS_MIGRATION}))
 
 
 def test_investment_suffix_rejects_a_hole_in_its_cash_or_lots_dependency():
     current = set(MigrationLoader(None).disk_migrations)
     encode = lambda rows: [list(row) for row in sorted(rows)]
-    assert trusted_migrations(encode(current - {FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION}))
+    assert trusted_migrations(encode(current - AFTER_FINANCIAL_DATE_MIGRATION - {FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION}))
     for missing in (BOND_LOTS_MIGRATION, CASHFLOW_MIGRATION):
         assert not trusted_migrations(encode(current - {missing}))
 

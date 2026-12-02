@@ -12,6 +12,9 @@ function setup(module: 'equity' | 'gold' | 'bond' = 'equity') {
     base_revisions: {}, last_confirmation: null, previous_period: '2026-09', previous_period_facts: [],
     carry_forward_candidates: [], holdings: [], dca_plans: [] }
   const request = vi.fn(async (path: string, options?: { body?: unknown }) => {
+    if (path.includes('calibration-context')) return { data_generation: 3, data: { cash_positions: [
+      { position_id: id, revision_id: id, cash_kind: 'INVESTMENT', storage_label: '活期', amount: { value: '1000', unit: 'CNY', scale: 2 } },
+    ] } }
     if (path.includes('/context/')) return { data: context }
     if (path.endsWith('/preview/')) {
       const body = options!.body as { candidate: ManualCandidate }
@@ -41,6 +44,23 @@ beforeEach(() => draftMemory.clear())
 afterEach(() => { mounted.splice(0).forEach(view => view.unmount()); document.body.innerHTML = '' })
 
 describe('new holding entry uses reported amounts instead of requiring an undisplayed cost', () => {
+  it.each(['equity', 'gold', 'bond'] as const)('switches the %s add form to purchase only when a cash account is selected', async module => {
+    const h = setup(module)
+    await h.view.setProps({ initialAction: { kind: 'holding-add' } })
+    await flushPromises()
+    const dropdown = h.view.get<HTMLSelectElement>('select[aria-label="扣款现金账户"]')
+    expect(dropdown.findAll('option')[0]?.text()).toBe('不从现金账户扣款')
+    expect(dropdown.findAll('option')[1]?.text()).toContain('活期')
+    expect(h.button('预览变更')).toBeDefined()
+    await dropdown.setValue(id)
+    await flushPromises()
+    expect(h.button('预览买入')).toBeDefined()
+    expect(h.button('预览变更')).toBeUndefined()
+    expect(h.view.find('.el-drawer__header').exists()).toBe(false)
+    await dropdown.setValue(dropdown.findAll('option')[0]!.element.value)
+    expect(h.button('预览变更')).toBeDefined()
+  })
+
   it('scrolls the rendered preview and confirmation controls into view after previewing', async () => {
     const h = setup()
     await addFund(h, '1350.15', '100.01')

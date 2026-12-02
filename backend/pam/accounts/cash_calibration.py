@@ -66,6 +66,7 @@ def calibrate(owner, value, *, today):
     from .confirmation import current_revision,MANUAL
     from .cash import write_revision,cash_fact
     from .cashflow import project_cashflow,snapshot_cashflow,serialize_event
+    from .cashflow_settlement import SALARY_INCLUDED_LABEL
     from .financial_state import normalize_financial_state
     from pam.core.transactions import run_short_write,bump_generation
     from pam.core.audit import record_audit,AuditChange
@@ -130,7 +131,7 @@ def calibrate(owner, value, *, today):
             new=write_revision(row.position,row,fact,confirmation,'REVISE')
             record_audit(row.position.reference,owner,row,new,'REVISE',confirmation=confirmation.reference,timestamp=confirmation.confirmed_at)
         event=CashflowEvent(owner=owner,kind='BASELINE' if projected['state']=='UNSET' else 'BALANCE_CHECK',as_of_date=day,
-            amount_minor=total,label='逐账户实际余额校对；本月工资'+('已含在余额' if value['salary_in_balance'] else '未到账'),
+            amount_minor=total,label=SALARY_INCLUDED_LABEL if value['salary_in_balance'] else '逐账户实际余额校对；本月工资未到账',
             idempotency_key='cal:'+key,request_hash=request_hash,published_generation=generation)
         try:project_cashflow(dict(snapshot,events=[*snapshot['events'],serialize_event(event)]),day)
         except ValueError:raise ConfirmationError('INVALID_CASHFLOW_TRANSITION',409) from None

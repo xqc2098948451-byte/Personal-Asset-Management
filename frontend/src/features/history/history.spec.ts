@@ -118,10 +118,14 @@ describe('WU037 immutable history and explicit correction workflow', () => {
         opening_period: '2026-10', opening_date: null, opening_hash: null,
         closing_period: period, closing_date: periodEnd, movement_after: '2026-10-31',
         assets: ['equity', 'bond', 'gold', 'cash'].map(scope => ({
-          scope, opening: null, closing: null, change: null, strategy_weight: null, target: null, status: null,
+          scope, opening: null, closing: scope === 'cash' ? '200' : '100',
+          change: null, strategy_weight: null, target: null, status: null,
         })),
         cash_movements: null, unexplained_cash_change: null, liabilities: null,
-        totals: { gross: { closing: null, change: null }, net: { closing: null, change: null } },
+        pending_investment: { opening: null, closing: '30', change: null },
+        simulated_pending_investment: { opening: null, closing: '30', change: null },
+        cash_reconciliation: { opening: null, closing: '-2', change: null },
+        totals: { gross: { closing: '528', change: null }, net: { closing: null, change: null } },
       },
     } }
     const path = `/api/v1/history/snapshots/${fixture.data.artifact_id}/?mode=ORIGINAL`
@@ -133,6 +137,10 @@ describe('WU037 immutable history and explicit correction workflow', () => {
       expect(dialog.attributes('aria-label')).toBe('2026-11 月度报告')
       expect(dialog.text()).not.toContain('返回数据不符合已发布合同')
       expect(dialog.find('[aria-label="月度资产变化"]').exists()).toBe(true)
+      expect(dialog.get('[data-pending-investment]').text()).toContain('30.00')
+      const rows = dialog.get('[aria-label="总资产核对"]').findAll('tbody tr')
+      expect(rows.filter(row => row.text().includes('528.00'))).toHaveLength(2)
+      expect(rows.filter(row => row.text().includes('30.00'))).toHaveLength(2)
       expect(dialog.get('[data-effective-hash]').text()).toBe(fixture.data.original_hash)
     } finally { w.unmount() }
   })

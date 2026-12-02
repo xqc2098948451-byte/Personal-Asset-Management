@@ -79,6 +79,16 @@ def test_asset_removal_history_is_readable_via_the_monitor_catalog():
     assert cursor.execute.call_args.args[1] == ASSET_REMOVAL_MIGRATION
 
 
+def test_cash_account_settlement_guard_stage_keeps_all_installed_identities():
+    from pam.core.postgresql_guards import _compiled_guards, _trigger_inventory, cash_account_settlement_source
+
+    before, after = _compiled_guards(True), _compiled_guards(True, True)
+    assert len(before) == len(after) == 691
+    assert _trigger_inventory(before) == _trigger_inventory(after)
+    assert {previous.name for previous, current in zip(before, after, strict=True)
+            if previous.body != current.body} == set(cash_account_settlement_source())
+
+
 def test_postgresql_guard_catalog_compiles_without_initializing_the_orm():
     from hashlib import sha256
     from pathlib import Path
@@ -168,6 +178,23 @@ def test_postgresql_financial_date_correction_respects_beijing_day_and_effective
             with pytest.raises(CheckViolation, match='financial state chain differs'):
                 insert(wrong, 3, invalid)
         insert(wrong, 3, '2026-11-22')
+
+
+def test_postgresql_rejects_bound_salary_without_cash_revision(postgresql_lab):
+    from psycopg.errors import CheckViolation
+
+    with postgresql_lab() as database, database.transaction(force_rollback=True):
+        if not database.execute("SELECT 1 FROM django_migrations WHERE name='0023_cash_account_settlements' "
+                                "AND app='accounts'").fetchone():
+            pytest.skip('The prepared PostgreSQL lab predates accounts.0023')
+        owner = database.execute("""INSERT INTO auth_user (username,password,is_superuser,first_name,last_name,
+            email,is_staff,is_active,date_joined) VALUES (%s,'!',false,'','','',false,true,now()) RETURNING id""",
+            ['cash-payment-' + uuid4().hex]).fetchone()[0]
+        with pytest.raises(CheckViolation, match='INVALID_CASHFLOW_EVENT'), database.transaction():
+            database.execute("""INSERT INTO accounts_cashflowevent (id, owner_id, kind, as_of_date,
+                amount_minor, idempotency_key, request_hash, published_generation, created_at, deduplication_key)
+                VALUES (%s,%s,'SALARY','2026-11-22',100,%s,%s,1,now(),'salary:2026-11')""",
+                [uuid4(), owner, 'payment:' + 'a' * 64, '0' * 64])
 
 
 def test_postgresql_immutable_evidence_rejects_truncate(postgresql_lab):

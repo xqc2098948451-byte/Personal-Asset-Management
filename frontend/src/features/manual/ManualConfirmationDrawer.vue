@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { ElDrawer } from 'element-plus'
+import { api, draftMemory, unresolvedMutations } from '../../api/client'
+import CashAccountSelect from '../cash/CashAccountSelect.vue'
+import { useCashAccounts } from '../cash/accounts'
+import InvestmentSettlementForm from '../finance/InvestmentSettlementForm.vue'
+import { pendingBuyKey, type BuyEntry } from './entry'
 import ChangePreview from './ChangePreview.vue'
 import DatedFundCheck from './DatedFundCheck.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
@@ -25,7 +30,7 @@ const props = defineProps<{ modelValue: boolean; module: ManualModule; period: s
   archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport;
   alternateTitle?: string; alternateBusy?: boolean; bondNames?: ReadonlyMap<string, string> }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; 'update:period': [value: string];
-  saved: [id: string]; recorded: [receipt: FactReceipt]; 'archive-request': [holdingId: string]; 'resume-pending': [operation: PendingManualOperation]; closed: [] }>()
+  saved: [id: string]; purchased: [id: string, generation: number]; recorded: [receipt: FactReceipt]; 'archive-request': [holdingId: string]; 'resume-pending': [operation: PendingManualOperation]; closed: [] }>()
 const session = shallowRef<ManualSession | null>(null)
 const selectedDcaHolding = ref('')
 const blockedAction = ref(false)
@@ -38,12 +43,48 @@ let dismissedPreview: ConfirmationPreview | null = null
 let returnFocus: HTMLElement | null = null
 const canAutoSave = computed(() => !props.archiveHoldingId && props.initialAction?.kind !== 'dca-remove')
 const state = computed(() => session.value?.state)
+const cashAccount = ref<string | null>(null), buyBusy = ref(false)
+const cashAccounts = useCashAccounts(props.transport, false)
+const pendingBuy = computed(() => unresolvedMutations.size ? draftMemory.get(pendingBuyKey(props.module)) as BuyEntry | undefined : undefined)
+const buyHolding = computed(() => props.initialAction?.kind === 'holding-edit' ? props.initialAction.holdingId : undefined)
+const purchaseEligible = computed(() => {
+  const action = props.initialAction, draft = state.value?.draft
+  if (props.module === 'cash' || props.archiveHoldingId || props.alternateTitle || state.value?.saved) return false
+  if (action?.kind === 'holding-add') return true
+  return action?.kind === 'holding-edit' && (props.module !== 'bond' || draft?.changes.some(change =>
+    state.value?.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'))
+})
+const purchase = computed<BuyEntry | undefined>(() => {
+  const pending = pendingBuy.value
+  if (!cashAccount.value || (!purchaseEligible.value && !(pending && pending.holding === buyHolding.value))) return undefined
+  const draft = state.value?.draft, change = draft?.changes[0]
+  const entry = change && state.value?.entryInputs[identity(change)]
+  const bond = change && 'quantity' in change ? change : null
+  return {
+    account: cashAccount.value, holding: buyHolding.value,
+    code: change && ('fund_code' in change ? change.fund_code : 'bond_code' in change ? change.bond_code : undefined),
+    bucket: change && 'bucket' in change ? change.bucket ?? undefined : undefined,
+    day: entry && 'settlementDate' in entry ? entry.settlementDate || draft?.as_of : draft?.as_of,
+    units: entry?.kind === 'BOND_TOPUP' ? entry.addedUnits :
+      bond?.quantity.basis === 'UNITS_CONVERSION' ? bond.quantity.original_units.value : undefined,
+    amount: entry?.kind === 'BOND_TOPUP' ? entry.tradeTotal : bond?.total_cost.value,
+  }
+})
+watch(() => [props.modelValue, props.initialAction, props.alternateTitle, props.module] as const, ([open]) => {
+  const pending = pendingBuy.value
+  cashAccount.value = open && !props.alternateTitle && pending && pending.holding === buyHolding.value &&
+    (props.initialAction?.kind === 'holding-add' || props.initialAction?.kind === 'holding-edit') ? pending.account : null
+}, { immediate: true })
+watch(() => props.modelValue && purchaseEligible.value, enabled => {
+  if (enabled) void cashAccounts.refresh()
+}, { immediate: true })
+watch(() => api.state.sessionEpoch, () => { cashAccount.value = null }, { flush: 'sync' })
 watch(() => state.value?.preview, preview => {
   if (preview && props.modelValue && !savingFromBackdrop.value) {
     previewElement.value?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
   }
 }, { flush: 'post' })
-const busy = computed(() => props.alternateTitle ? !!props.alternateBusy : !!state.value?.busy || savingFromBackdrop.value)
+const busy = computed(() => props.alternateTitle ? !!props.alternateBusy : !!state.value?.busy || savingFromBackdrop.value || buyBusy.value)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const datedId = computed(() => (props.module === 'gold' || props.module === 'equity') && props.initialAction?.kind === 'holding-edit'
   ? props.initialAction.holdingId : null)
@@ -122,7 +163,7 @@ async function saveOnBackdrop(event: MouseEvent) {
   const startedHere = startedOnBackdrop ?? (event.detail === 0)
   startedOnBackdrop = null
   if (!startedHere || !isBackdrop(event) || !props.modelValue || savingFromBackdrop.value) return
-  if (props.alternateTitle) {
+  if (props.alternateTitle || purchase.value) {
     if (!busy.value) emit('update:modelValue', false)
     return
   }
@@ -177,6 +218,10 @@ function pendingButtonLabel(operation: PendingManualOperation): string {
 const cashNames = { EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
 const addCashNames = { INVESTMENT: '现金余额', FIXED_EXPENSE: '固定支出' }
 const locked = computed(() => blockedAction.value || !!state.value?.busy || !!session.value?.hasOtherPending || ['uncertain', 'saved'].includes(state.value?.phase ?? ''))
+function purchased(id: string, generation: number) {
+  emit('purchased', id, generation)
+  emit('update:modelValue', false)
+}
 const purchaseReady = computed(() => state.value?.draft.dca_changes.every(plan => plan.purchase_terms === undefined || !('error' in quotePurchase(plan.amount.value, plan.purchase_terms))) ?? true)
 const dcaTargetUnavailable = computed(() => props.initialAction?.kind === 'dca-add' && !!state.value?.draft.dca_changes[0] &&
   !!state.value.draft.dca_changes[0].holding_id &&
@@ -382,9 +427,18 @@ function editDcaCode(plan: DcaChange, event: Event) {
     :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashEntry }" :close-on-click-modal="false" :close-on-press-escape="!busy"
     :before-close="done => { if (!busy) done() }"
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
-    <slot name="actions" :disabled="busy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />
+    <slot name="actions" :disabled="busy || !!pendingBuy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />
     <slot v-if="alternateTitle" name="alternate" />
     <div v-else-if="state && session" class="manual-form-panel asset-form-panel" :class="{ 'bond-edit-panel': bondEditDates }">
+      <div v-if="purchaseEligible || purchase" class="manual-fields cash-purchase-source">
+        <CashAccountSelect v-model="cashAccount" label="扣款现金账户" empty="不从现金账户扣款"
+          :accounts="cashAccounts.value.value?.accounts ?? []" :disabled="locked || buyBusy || !!pendingBuy || cashAccounts.busy.value" />
+        <p v-if="!purchase && datedId && cashAccounts.value.value?.accounts.length" class="manual-note">选择扣款账户后可登记本次加仓的实际成交。</p>
+        <p v-if="cashAccounts.error.value" class="manual-note">现金账户读取失败。<button type="button" @click="cashAccounts.refresh()">重试读取</button></p>
+      </div>
+      <InvestmentSettlementForm v-if="purchase && module !== 'cash'" :module="module" :transport="transport" :purchase="purchase"
+        @busy-change="buyBusy = $event" @saved="purchased" />
+      <template v-else>
       <p v-if="!initialAction && !archiveHoldingId" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
       <label v-if="showPeriodSelector && !archiveHoldingId && (!groupedEntryDates || (state.saved && !cashEntry))" class="manual-date">确认月份
         <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
@@ -503,12 +557,14 @@ function editDcaCode(plan: DcaChange, event: Event) {
         @basis="setBasis" @use="useValues" />
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"
         @cancel="cancelReview" @confirm="session.confirmHighImpact()" />
+      </template>
     </div>
   </ElDrawer>
   </div>
 </template>
 
 <style scoped>
+.cash-purchase-source { margin-bottom: 12px; }
 .bond-edit-panel .bond-edit-dates { max-width: none; margin-inline: 0; gap: 10px 20px; }
 .bond-edit-panel .manual-draft-card { margin-block: 12px; padding-block: 8px; }
 .bond-edit-panel .manual-date, .bond-edit-panel :deep(.manual-fields label) { gap: 3px; }

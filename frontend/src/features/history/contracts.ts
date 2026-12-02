@@ -50,12 +50,16 @@ export type Report = Decoded<typeof report>
 export const amendment = shape({ id: uuid, previous_amendment_id: nullable(uuid), correction_run_id: uuid, corrected_at: text, reason: text, manifest_hash: hash, original_value_hash: hash, corrected_payload_hash: hash })
 export type Amendment = Decoded<typeof amendment>
 export type Mode = 'ORIGINAL' | 'CURRENT_CORRECTED_VIEW'
+const reviewAmounts = shape({ opening: nullable(decimal), closing: nullable(decimal), change: nullable(decimal) })
+const optionalReviewAmounts = (value: unknown) => value == null ? null : reviewAmounts(value)
 const review = frozen(shape({
   opening_period: period, closing_period: period, opening_date: nullable(day), closing_date: nullable(day),
   movement_after: day, opening_hash: nullable(hash), assets: list(shape({
     scope: oneOf('equity','bond','gold','cash'), opening: nullable(decimal), closing: nullable(decimal),
     change: nullable(decimal), strategy_weight: nullable(decimal), target: nullable(target), status: nullable(text),
   })), cash_movements: nullable(dictionary(decimal)), unexplained_cash_change: nullable(decimal),
+  pending_investment: optionalReviewAmounts, simulated_pending_investment: optionalReviewAmounts,
+  cash_reconciliation: optionalReviewAmounts,
   totals: shape({ gross: shape({ closing: nullable(decimal), change: nullable(decimal) }), net: shape({ closing: nullable(decimal), change: nullable(decimal) }) }),
   liabilities: nullable(list(shape({ name: text, first_due: day, paid: integer, periods: integer, principal: nullable(decimal) }))),
 }))

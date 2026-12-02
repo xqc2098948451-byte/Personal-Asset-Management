@@ -2,7 +2,7 @@
 from uuid import UUID
 
 from pam.accounts.errors import ConfirmationError
-from pam.accounts.investment_settlement import CASH_KINDS, KINDS, SALE_COMPANION_KEY_PREFIXES, settlement_effect
+from pam.accounts.investment_settlement import CASH_KINDS, KINDS, TRADE_COMPANION_KEY_PREFIXES, settlement_effect
 from .restore import RestoreInvalid
 
 
@@ -25,12 +25,12 @@ def validate_investment_settlements(tables):
             histories[prefix] = {row['revision_id']: row for row in _rows(tables, prefix + 'revision')}
             archive_children[prefix] = {row['previous_revision_id']: row for row in histories[prefix].values()
                 if row['operation'] == 'ARCHIVE'}
-        seen, companions, sales = set(), set(), {}
+        seen, companions, trades = set(), set(), {}
         for receipt in _rows(tables, 'accounts_investmentsettlement'):
             event = cash[receipt['cash_event_id']]
             confirmation = confirmations[receipt['confirmation_id']]
-            if receipt['kind'] == 'SELL':
-                sales[str(UUID(confirmation['id']))] = confirmation
+            if receipt['kind'] in ('SELL', 'BUY'):
+                trades[str(UUID(confirmation['id']))] = confirmation
             bond = receipt['bond_revision_id'] is not None
             if bond == (receipt['fund_revision_id'] is not None):
                 raise ValueError('Exactly one typed holding revision required')
@@ -65,8 +65,8 @@ def validate_investment_settlements(tables):
                 owner = receipt['owner_id']
                 generation = confirmation['published_generation']
                 confirmation_uuid = str(UUID(confirmation['id']))
-                full_close = fact(revision)['quantity'] == 0
-                cash_label = 'close-cash:' if full_close else 'reduce-cash:'
+                full_close = receipt['kind'] == 'SELL' and fact(revision)['quantity'] == 0
+                cash_label = 'buy-cash:' if receipt['kind'] == 'BUY' else 'close-cash:' if full_close else 'reduce-cash:'
                 companion_rows = [(confirmations[credited['confirmation_id']], 'cash', 'MANUAL_CONFIRMATION_V1', cash_label, generation + 1)]
                 if full_close:
                     archived = archive_children[prefix][revision_id]
@@ -75,11 +75,11 @@ def validate_investment_settlements(tables):
                         raise ValueError('Full close holding archive differs')
                     companion_rows.append((confirmations[archived['confirmation_id']], confirmation['module'],
                         'HOLDING_ARCHIVE_V1', 'close-archive:', generation + 2))
-                if (receipt['kind'] != 'SELL' or revision['operation'] != 'REVISE'
+                if (receipt['kind'] not in ('BUY', 'SELL') or receipt['kind'] == 'SELL' and revision['operation'] != 'REVISE'
                         or credited['operation'] != 'REVISE' or opening['operation'] == 'ARCHIVE'
                         or position['owner_id'] != owner or opening['position_id'] != position['id']
                         or credited['cash_kind'] == 'FIXED_EXPENSE'
-                        or credited['amount_minor'] - opening['amount_minor'] != receipt['amount_minor']
+                        or credited['amount_minor'] - opening['amount_minor'] != effect['cash_delta_minor']
                         or any(credited[field] != opening[field] for field in ('cash_kind', 'currency', 'storage_label',
                             'planned_use', 'intended_asset_class', 'intended_equity_bucket'))):
                     raise ValueError('Sale cash destination and holding closure differs')
@@ -96,10 +96,10 @@ def validate_investment_settlements(tables):
             expected = set()
             for row in confirmations.values():
                 key = row['idempotency_key']
-                sale = sales.get(key.partition(':')[2]) if key.startswith(SALE_COMPANION_KEY_PREFIXES) else None
+                trade = trades.get(key.partition(':')[2]) if key.startswith(TRADE_COMPANION_KEY_PREFIXES) else None
                 # Older user keys could use these prefixes. A companion is bound
                 # to the actual sale request and transaction timestamp.
-                if sale and all(row[field] == sale[field] for field in ('owner_id', 'confirmed_at', 'request_hash')):
+                if trade and all(row[field] == trade[field] for field in ('owner_id', 'confirmed_at', 'request_hash')):
                     expected.add(row['id'])
             if companions != expected:
                 raise ValueError('Sale companion is missing its settlement receipt')

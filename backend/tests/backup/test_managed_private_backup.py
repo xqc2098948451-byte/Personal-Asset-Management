@@ -21,6 +21,18 @@ def test_private_archive_rejects_authentication_and_shared_tables():
             backup.validate_private_payload(changed, expected_user_id=42)
 
 
+def test_private_archive_accepts_pre_settlement_cashflow_columns():
+    from pam.backup import managed_private as backup
+    from pam.backup import split_contract
+
+    tables = backup.empty_tables()
+    tables['accounts_cashflowevent'] = dict(columns=list(split_contract.LEGACY_CASHFLOW_COLUMNS),
+        rows=[[uuid4().hex, 42, 'BASELINE', '2026-11-20', 10000, None, None, None, None, None,
+            'legacy-baseline', '2' * 64, 1, '2026-11-20 00:00:00']])
+    payload = backup.private_payload(42, tables)
+    assert backup.validate_private_payload(payload, expected_user_id=42)[0][1]['kind'] == 'BASELINE'
+
+
 def test_private_archive_rejects_mismatched_subject_and_foreign_owner():
     from pam.backup import managed_private as backup
     from pam.backup.restore import RestoreInvalid

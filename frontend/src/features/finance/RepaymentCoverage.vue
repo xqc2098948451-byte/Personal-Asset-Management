@@ -14,6 +14,7 @@ const props = defineProps<{ transport: ReadTransport }>()
 const page = useResource(async () => readEnvelope(await props.transport.request('/api/v1/finance/coverage/'), 'asset-read-v1', repaymentCoverage),
   { key: 'finance:coverage', transport: props.transport })
 useAutoRefresh(page.refresh, () => page.busy.value)
+defineExpose({ refresh: page.refresh })
 const envelope = page.value
 const data = computed(() => envelope.value?.data)
 const snapshot = computed(() => envelope.value?.snapshot ?? null)

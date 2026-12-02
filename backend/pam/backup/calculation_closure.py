@@ -78,13 +78,16 @@ def validate_personal_closure(tables):
         plans = {row['id']: row for row in _records(tables, 'accounts_dcaplan')}
         plan_revisions = {row['revision_id']: row for row in _records(tables, 'accounts_dcaplanrevision')}
         confirmations = {row['id']: row for row in _records(tables, 'accounts_accountconfirmation')}
+        cash_positions = {row['id']: row for row in _records(tables, 'accounts_cashposition')}
+        cash_revisions = {row['revision_id']: row for row in _records(tables, 'accounts_cashpositionrevision')}
+        payment_keys, payment_revisions = set(), set()
         events = {}
         state_rows = _records(tables, 'core_systemstate')
         maximum_generation = state_rows[0]['data_generation'] if len(state_rows) == 1 else -1
         for row in rows:
             values = {field.attname: (date.fromisoformat(row[field.column]) if field.column == 'as_of_date'
                 else _utc(row[field.column]) if field.column == 'created_at'
-                else field.to_python(row[field.column])) for field in CashflowEvent._meta.local_fields}
+                else field.to_python(row[field.column])) for field in CashflowEvent._meta.local_fields if field.column in row}
             obj = CashflowEvent(**values)
             if row['id'] in events or row['owner_id'] not in owners or obj.published_generation > maximum_generation:
                 raise ValueError('Cashflow event owner or identity is missing')
@@ -106,6 +109,24 @@ def validate_personal_closure(tables):
         by_owner = defaultdict(list)
         for row in rows:
             obj = events[row['id']]
+            if obj.deduplication_key is not None:
+                key = (obj.owner_id, obj.deduplication_key)
+                if key in payment_keys:
+                    raise ValueError('Duplicate owner payment identity')
+                payment_keys.add(key)
+            if obj.cash_position_revision_id:
+                identity = obj.cash_position_revision_id.hex
+                if identity in payment_revisions:
+                    raise ValueError('Cash revision already used by another payment')
+                payment_revisions.add(identity)
+                revision = cash_revisions[identity]
+                previous = cash_revisions[revision['previous_revision_id']]
+                confirmation = confirmations[revision['confirmation_id']]
+                cash = SimpleNamespace(**revision, position=SimpleNamespace(**cash_positions[revision['position_id']]),
+                    previous_revision=SimpleNamespace(**previous),
+                    confirmation=SimpleNamespace(**{**confirmation, 'as_of_date': date.fromisoformat(confirmation['as_of_date']),
+                        'confirmed_at': _utc(confirmation['confirmed_at'])}))
+                CashflowEvent._meta.get_field('cash_position_revision').set_cached_value(obj, cash)
             if obj.simulation_id:
                 simulation = events.get(obj.simulation_id.hex)
                 if simulation is None or simulation.published_generation >= obj.published_generation:
@@ -132,6 +153,9 @@ def validate_personal_closure(tables):
 
             obj.clean()
             by_owner[obj.owner_id].append(obj)
+        if payment_revisions.intersection(row.get('cash_position_revision_id')
+                for row in _records(tables, 'accounts_investmentsettlement')):
+            raise ValueError('Cash revision already used by an investment settlement')
         for owner, values in by_owner.items():
             ordered = sorted(values, key=lambda obj: obj.published_generation)
             project_cashflow({'schema_version': SCHEMA, 'events': [serialize_event(obj) for obj in ordered]}, date.max)

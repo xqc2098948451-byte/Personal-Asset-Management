@@ -1,7 +1,7 @@
 """Only the exact pre-reference schema and current trusted schema are readable."""
 from django.db.migrations.loader import MigrationLoader
 from .restore import RestoreInvalid
-from pam.core.postgresql_guards import ASSET_REMOVAL_MIGRATION
+from pam.core.postgresql_guards import ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION
 
 REFERENCE_MIGRATION=('market','0021_bond_reference_snapshot')
 DCA_MIGRATION=('accounts','0008_independent_dca_plan')
@@ -59,7 +59,7 @@ def trusted_migrations(value):
     # Cash migrations form one chain: only remove suffixes, never leave a
     # dependent migration behind. The last good pre-0010 backup is still trusted.
     legacy_prefixes, removed_accounts = [set()], set()
-    for migration in (DCA_DEDUCTIONS_MIGRATION, ASSET_REMOVAL_MIGRATION, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
+    for migration in (CASH_ACCOUNT_SETTLEMENT_MIGRATION, DCA_DEDUCTIONS_MIGRATION, ASSET_REMOVAL_MIGRATION, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
             CASH_KIND_MIGRATION, CASH_DETAILS_MIGRATION, DCA_MIGRATION):
         if migration in current:
             removed_accounts.add(migration)

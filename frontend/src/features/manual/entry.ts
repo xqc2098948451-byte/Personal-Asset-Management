@@ -1,6 +1,9 @@
 /** Entry helpers only. The existing signed confirmation still stores units/face and cost. */
 import type { BondPurchaseLot, ManualChange } from './types'
 
+export type BuyEntry = { account: string; holding?: string; code?: string; bucket?: string; day?: string; units?: string; amount?: string }
+export const pendingBuyKey = (module: string) => `investment-buy:${module}`
+
 export type EntryInput = { kind: 'FUND_REPORTED_VALUE'; reportedValue: string; reportedProfit: string; navDate?: string }
   | { kind: 'BOND_TRADE'; unitPrice: string; settlementDate?: string }
   | { kind: 'BOND_TOPUP'; addedUnits: string; tradeTotal: string; unitPrice: string;

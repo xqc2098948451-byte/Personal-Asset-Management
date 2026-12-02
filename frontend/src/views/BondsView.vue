@@ -97,7 +97,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 </script>
 <template><div class="read-page asset-page investment-page">
   <InvestmentDate :date="page.value.value?.valuation_date" />
- <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="refreshAfterSave()" />
+ <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <AssetTabs v-model="tab" :items="tabs" />
  <section v-if="!data && tab==='holdings'" class="common-card" role="tabpanel" aria-label="持仓">

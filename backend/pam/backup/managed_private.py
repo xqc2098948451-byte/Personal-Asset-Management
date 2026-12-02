@@ -112,8 +112,8 @@ def empty_tables():
     return {name: {'columns': list(columns), 'rows': []} for name, columns in _COLUMNS.items()}
 
 
-def _table_rows(table, entry):
-    return (dict(zip(_COLUMNS[table], row, strict=True)) for row in entry['rows'])
+def _table_rows(entry):
+    return (dict(zip(entry['columns'], row, strict=True)) for row in entry['rows'])
 
 
 def _generation(rows):
@@ -148,7 +148,7 @@ def _import_order(tables, user_id):
         meta = inventory[table]._meta
         relations[table] = [(field.column, field.related_model._meta.db_table)
                             for field in meta.local_concrete_fields if field.is_relation]
-        for row in _table_rows(table, entry):
+        for row in _table_rows(entry):
             key = table, row[meta.pk.column]
             if key in tree:
                 raise RestoreInvalid('Managed private archive has duplicate row identities.')
@@ -162,7 +162,7 @@ def _import_order(tables, user_id):
     for key, row in tree.items():
         table, _ = key
         dependencies = set(_logical_dependencies(table, row))
-        dependencies.update((parent, row[column]) for column, parent in relations[table] if row[column] is not None)
+        dependencies.update((parent, row[column]) for column, parent in relations[table] if row.get(column) is not None)
         if key in prior_confirmations:
             dependencies.add(prior_confirmations[key])
         if table == 'accounts_cashflowevent' and row['actual_revision_id']:
@@ -200,6 +200,8 @@ def _validate_tables(tables, user_id):
     total = 0
     for table, columns in _COLUMNS.items():
         entry = tables[table]
+        if table == 'accounts_cashflowevent' and isinstance(entry, dict):
+            columns = contract.table_columns(tables, table)
         if (type(entry) is not dict or entry.keys() != {'columns', 'rows'}
                 or entry['columns'] != list(columns) or type(entry['rows']) is not list):
             raise RestoreInvalid('Managed private archive column allowlist differs.')
@@ -220,14 +222,14 @@ def _validate_tables(tables, user_id):
     compatible.update((table, entry) for table, entry in tables.items() if table != _ACTIVATION)
     compatible['auth_user']['rows'] = [[user_id, '!', None, 0, '', '', '', '', 0, 0, '1970-01-01 00:00:00']]
     compatible['core_systemstate']['rows'] = [[SystemState._meta.pk.get_default().hex,
-        _generation(row for table, entry in tables.items() for row in _table_rows(table, entry)),
+        _generation(row for entry in tables.values() for row in _table_rows(entry)),
         1, '1970-01-01 00:00:00']]
     contract.validate_tables(compatible)
     activation_rows = tables[_ACTIVATION]['rows']
     if activation_rows:
         activation_fields = {field.column: field for field in _model_inventory()[_ACTIVATION]._meta.local_concrete_fields}
         try:
-            for row in _table_rows(_ACTIVATION, tables[_ACTIVATION]):
+            for row in _table_rows(tables[_ACTIVATION]):
                 for column, value in row.items():
                     if column != 'owner_id':
                         _native_scalar(activation_fields[column], value)
@@ -476,7 +478,15 @@ def restore_private_backup(path, *, identity_path, expected_user_id, username, p
                                           activation_expires_at=None, activated_at=datetime.now(timezone.utc))
         inventory['managed_accounts_managedaccountevent'].objects.create(account=restored, action='RESTORE_CANDIDATE')
         _insert_rows(order, inventory)
-        if _scoped_tables(connection, user.pk) != payload['tables']:
+        supplied = payload['tables']
+        restored_tables = _scoped_tables(connection, user.pk)
+        if supplied['accounts_cashflowevent']['columns'] == list(contract.LEGACY_CASHFLOW_COLUMNS):
+            current = restored_tables['accounts_cashflowevent']
+            if any(any(cell is not None for cell in row[-2:]) for row in current['rows']):
+                raise RestoreInvalid('Legacy managed cashflow gained payment data during restore.')
+            current['columns'] = list(contract.LEGACY_CASHFLOW_COLUMNS)
+            current['rows'] = sorted((row[:-2] for row in current['rows']), key=contract.canonical)
+        if restored_tables != supplied:
             raise RestoreInvalid('Managed private restored rows differ from the supplied archive.')
         with connection.cursor() as cursor:
             # Explicit ID insertion must not allow a later invite to reuse that ID.

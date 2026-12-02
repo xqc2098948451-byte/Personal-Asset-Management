@@ -7,7 +7,7 @@ from .errors import ConfirmationError
 
 KINDS = ('BUY', 'SELL', 'COUPON', 'REDEMPTION')
 CASH_KINDS = ('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION')
-SALE_COMPANION_KEY_PREFIXES = ('close-cash:', 'close-archive:', 'reduce-cash:')
+TRADE_COMPANION_KEY_PREFIXES = ('close-cash:', 'close-archive:', 'reduce-cash:', 'buy-cash:')
 
 
 def _actual_settlement_day(value):
@@ -147,7 +147,7 @@ def settlement_effect(old, new, kind, amount):
 
 def normalize_settlement(value):
     from .funds import exact_keys, MONEY, number, scaled, uuid_text
-    destination_key = next((key for key in ('close_to', 'reduce_to') if isinstance(value, dict) and key in value), None)
+    destination_key = next((key for key in ('close_to', 'reduce_to', 'buy_from') if isinstance(value, dict) and key in value), None)
     keys = ('kind', 'amount')
     exact_keys(value, (*keys, destination_key) if destination_key else keys)
     if value['kind'] not in KINDS:
@@ -157,8 +157,10 @@ def normalize_settlement(value):
         raise ConfirmationError('INVALID_SETTLEMENT_AMOUNT_OR_KIND')
     result = dict(kind=value['kind'], amount=amount)
     if destination_key:
-        if value['kind'] != 'SELL':
-            raise ConfirmationError('INVALID_FULL_CLOSE' if destination_key == 'close_to' else 'INVALID_REDUCTION')
+        expected_kind = 'BUY' if destination_key == 'buy_from' else 'SELL'
+        if value['kind'] != expected_kind:
+            raise ConfirmationError({'close_to': 'INVALID_FULL_CLOSE', 'reduce_to': 'INVALID_REDUCTION',
+                'buy_from': 'INVALID_PURCHASE_SOURCE'}[destination_key])
         destination = value[destination_key]
         exact_keys(destination, ('position_id', 'revision_id'))
         result[destination_key] = {key: uuid_text(destination[key]) for key in ('position_id', 'revision_id')}
@@ -174,25 +176,11 @@ def _money_text(value):
 def public_effect(effect):
     result = {key.removesuffix('_minor'): _money_text(effect[key]) for key in (
         'amount_minor', 'removed_cost_minor', 'realized_pl_minor', 'interest_minor', 'cash_before_minor', 'cash_after_minor') if key in effect}
-    for key in ('close_to', 'reduce_to'):
+    for key in ('close_to', 'reduce_to', 'buy_from'):
         if target := effect.get(key):
             result[key] = dict(position_id=target['position_id'], revision_id=target['revision_id'], name=target['name'],
                 cash_before=_money_text(target['cash_before_minor']), cash_after=_money_text(target['cash_after_minor']))
     return dict(kind=effect['kind'], quantity_delta=str(effect['quantity_delta']), **result)
-
-
-def _cash_destination(owner, position_id, day, revision_id=None):
-    from .confirmation import current_revision
-    from .models import CashPosition, CashPositionRevision
-    position = CashPosition.objects.filter(pk=position_id, owner=owner).first()
-    revision = current_revision(position, CashPositionRevision, 'position') if position else None
-    if revision is None or revision.operation == 'ARCHIVE' or revision.cash_kind == 'FIXED_EXPENSE':
-        raise ConfirmationError('SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE', 409)
-    if revision_id is not None and str(revision.pk) != revision_id:
-        raise ConfirmationError('STALE_REVISION', 409)
-    if revision.as_of_date > day:
-        raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
-    return revision
 
 
 def build_candidate(value, actor):
@@ -201,25 +189,27 @@ def build_candidate(value, actor):
     from .confirmation import current_revision
     from .funds import MONEY, UNITS, business_date, encoded, exact_keys, number, scaled, uuid_text
     from .bonds import ORIGINAL_UNITS
+    from .cash import settlement_cash_revision
     from .models import Holding, HoldingRevision, BondHolding, BondHoldingRevision, DCAPlan, DCAPlanRevision
-    close = isinstance(value, dict) and value.get('kind') == 'CLOSE'
+    requested_kind = value.get('kind') if isinstance(value, dict) else None
+    close, reduction = requested_kind == 'CLOSE', requested_kind == 'REDUCE'
     keys = ('module', 'holding_id', 'instrument_code', 'bucket', 'kind', 'quantity', 'amount', 'as_of', 'base_generation')
-    reduction = isinstance(value, dict) and value.get('kind') == 'REDUCE'
-    selected_cash = close or reduction
-    exact_keys(value, (*keys, 'cash_position_id') if selected_cash else keys)
+    cash_field = close or reduction or (requested_kind == 'BUY' and 'cash_position_id' in value)
+    exact_keys(value, (*keys, 'cash_position_id') if cash_field else keys)
     module, kind = value['module'], value['kind']
-    if module not in ('equity', 'gold', 'bond') or (not selected_cash and kind not in KINDS):
+    if module not in ('equity', 'gold', 'bond') or (not (close or reduction) and kind not in KINDS):
         raise ConfirmationError('INVALID_SETTLEMENT_MODULE_OR_KIND')
     day = business_date(value['as_of'])
     actual_day = _actual_settlement_day(day)
     amount = scaled(number(value['amount'], MONEY), MONEY)
     destination = None
-    if selected_cash:
-        if value['holding_id'] is None or (close and value['quantity'] is not None):
+    if close or reduction or value.get('cash_position_id') is not None:
+        if (close or reduction) and (value['holding_id'] is None or (close and value['quantity'] is not None)):
             raise ConfirmationError('INVALID_FULL_CLOSE' if close else 'INVALID_REDUCTION')
-        target = _cash_destination(actor, uuid_text(value['cash_position_id']), actual_day)
+        target = settlement_cash_revision(actor, uuid_text(value['cash_position_id']), actual_day)
         destination = dict(position_id=str(target.position_id), revision_id=str(target.pk))
-        kind = 'SELL'
+        if close or reduction:
+            kind = 'SELL'
     if not close:
         unit = ORIGINAL_UNITS if module == 'bond' else UNITS
         units = scaled(number(value['quantity'], unit), unit)
@@ -276,7 +266,7 @@ def build_candidate(value, actor):
             change.update(fund_code=value['instrument_code'], bucket=value['bucket'])
     settlement = dict(kind=kind, amount=encoded(amount, MONEY))
     if destination is not None:
-        settlement['close_to' if close else 'reduce_to'] = destination
+        settlement['close_to' if close else 'reduce_to' if reduction else 'buy_from'] = destination
     return dict(schema_version=1, module=module, period=day[:7], as_of=day, changes=[change], carry_forward=[], dca_changes=[],
         cash_settlement=settlement), bases
 
@@ -303,6 +293,7 @@ def require_fund_archive_dependencies(holding, owner):
 
 
 def validate_settlement(candidate, summary, actor, *, check_cash, holding_revision=None, plan_revision=None):
+    from .cash import settlement_cash_revision
     from .cashflow import project_cashflow, snapshot_cashflow
     from .funds import MONEY, UNITS, scaled
     day = _actual_settlement_day(candidate['as_of'])
@@ -315,6 +306,7 @@ def validate_settlement(candidate, summary, actor, *, check_cash, holding_revisi
     kind = cash_settlement['kind']
     close_to = cash_settlement.get('close_to')
     reduce_to = cash_settlement.get('reduce_to')
+    buy_from = cash_settlement.get('buy_from')
     if kind in ('COUPON', 'REDEMPTION') and not is_bond:
         raise ConfirmationError('BOND_SETTLEMENT_REQUIRED')
     def fact(value):
@@ -356,33 +348,38 @@ def validate_settlement(candidate, summary, actor, *, check_cash, holding_revisi
             raise ConfirmationError('SETTLEMENT_CASH_RANGE', 409)
         effect.update(cash_before_minor=int(projection['balance'] * 100),
                       cash_after_minor=int(projection['balance'] * 100) + effect['cash_delta_minor'])
-        destination = close_to or reduce_to
+        destination = close_to or reduce_to or buy_from
         if destination:
             if close_to and not is_bond:
                 require_fund_archive_dependencies(holding_revision.holding, actor)
                 if plan_revision and not plan_revision.removed and plan_revision.as_of_date > day:
                     raise ConfirmationError('DCA_DATE_BEFORE_CURRENT', 409)
-            target = _cash_destination(actor, destination['position_id'], day, destination['revision_id'])
-            balance = target.amount_minor + amount
+            target = settlement_cash_revision(actor, destination['position_id'], day, destination['revision_id'])
+            balance = target.amount_minor + effect['cash_delta_minor']
+            if buy_from:
+                from .dca_deduction import cash_available_minor
+                if amount > cash_available_minor(target, day):
+                    raise ConfirmationError('INSUFFICIENT_SETTLEMENT_CASH', 409)
             if balance > INT64_MAX:
                 raise ConfirmationError('SETTLEMENT_CASH_RANGE', 409)
-            effect['close_to' if close_to else 'reduce_to'] = dict(**destination, name=target.storage_label or '未命名存放位置',
+            effect['close_to' if close_to else 'reduce_to' if reduce_to else 'buy_from'] = dict(
+                **destination, name=target.storage_label or '未命名存放位置',
                 cash_before_minor=target.amount_minor, cash_after_minor=balance)
     return effect
 
 
-def _sale_companion(sale, *, module, purpose, key, generation, facts):
+def _trade_companion(trade, *, module, purpose, key, generation, facts):
     from uuid import uuid4
     from .funds import digest
     from .models import AccountConfirmation
-    return AccountConfirmation.objects.create(owner=sale.owner, module=module, period=sale.period,
-        as_of_date=sale.as_of_date, confirmed_at=sale.confirmed_at, source_kind='USER_MANUAL',
-        content_hash=digest(dict(sale_confirmation=str(sale.pk), **facts)), preview_id=uuid4(),
-        idempotency_key=f'{key}:{sale.pk}', request_hash=sale.request_hash,
+    return AccountConfirmation.objects.create(owner=trade.owner, module=module, period=trade.period,
+        as_of_date=trade.as_of_date, confirmed_at=trade.confirmed_at, source_kind='USER_MANUAL',
+        content_hash=digest(dict(sale_confirmation=str(trade.pk), **facts)), preview_id=uuid4(),
+        idempotency_key=f'{key}:{trade.pk}', request_hash=trade.request_hash,
         published_generation=generation, purpose=purpose)
 
 
-def _write_sale_credit(confirmation, target, challenge, *, close):
+def _write_trade_cash(confirmation, target, challenge, *, key):
     from pam.core.audit import record_audit
     from pam.core.transactions import bump_generation
     from . import cash
@@ -392,7 +389,7 @@ def _write_sale_credit(confirmation, target, challenge, *, close):
 
     previous = CashPositionRevision.objects.select_related('position').get(pk=target['revision_id'])
     amount = target['cash_after_minor']
-    cash_confirmation = _sale_companion(confirmation, module='cash', purpose=MANUAL, key='close-cash' if close else 'reduce-cash',
+    cash_confirmation = _trade_companion(confirmation, module='cash', purpose=MANUAL, key=key,
         generation=bump_generation(confirmation.published_generation), facts=dict(position_id=str(previous.position_id),
             previous_revision=str(previous.pk), balance_minor=amount))
     fact = {**cash.cash_fact(previous), 'amount': encoded(amount, MONEY)}
@@ -410,7 +407,7 @@ def _write_close_archive(confirmation, sold, plan_revision, challenge):
     from .models import BondHolding, Holding
 
     holding = sold.holding
-    archived = _sale_companion(confirmation, module=confirmation.module, purpose=ARCHIVE, key='close-archive',
+    archived = _trade_companion(confirmation, module=confirmation.module, purpose=ARCHIVE, key='close-archive',
         generation=bump_generation(confirmation.published_generation + 1), facts=dict(holding_id=str(holding.pk),
             previous_revision=str(sold.pk)))
     if confirmation.module == 'bond':
@@ -431,13 +428,15 @@ def _write_close_archive(confirmation, sold, plan_revision, challenge):
     holding.archived_at = archived.confirmed_at
 
 
-def sale_destination_receipt(row):
+def cash_account_receipt(row):
     if row.cash_position_revision_id is None:
         return {}
     cash = row.cash_position_revision
     sold = row.bond_revision if row.bond_revision_id else row.fund_revision
     receipt = dict(cash_position_id=str(cash.position_id), cash_revision_id=str(cash.pk),
         cash_before=_money_text(cash.previous_revision.amount_minor), cash_after=_money_text(cash.amount_minor))
+    if row.kind == 'BUY':
+        return {'purchase_debit': receipt}
     if fact_from_revision(sold)['quantity'] > 0:
         return {'reduction': receipt}
     archive = sold.holding.revisions.get(previous_revision=sold, operation='ARCHIVE')
@@ -458,14 +457,15 @@ def write_settlement(confirmation, revision, effect, *, plan_revision=None, chal
         amount_minor=effect['amount_minor'], label='投资结算', actual_revision_id=revision.pk,
         published_generation=confirmation.published_generation, created_at=confirmation.confirmed_at,
         idempotency_key='investment:' + str(confirmation.pk), request_hash=digest(dict(confirmation=str(confirmation.pk), effect=effect)))
-    credit = None
-    if destination := close_to or effect.get('reduce_to'):
-        credit = _write_sale_credit(confirmation, destination, challenge, close=bool(close_to))
+    cash_revision = None
+    if destination := close_to or effect.get('reduce_to') or effect.get('buy_from'):
+        key = 'buy-cash' if effect['kind'] == 'BUY' else 'close-cash' if close_to else 'reduce-cash'
+        cash_revision = _write_trade_cash(confirmation, destination, challenge, key=key)
     if close_to:
         _write_close_archive(confirmation, revision, plan_revision, challenge)
     row = InvestmentSettlement.objects.create(owner=confirmation.owner, confirmation=confirmation, cash_event=event,
         **({'bond_revision': revision} if confirmation.module == 'bond' else {'fund_revision': revision}),
-        cash_position_revision=credit,
+        cash_position_revision=cash_revision,
         **{key: effect[key] for key in ('kind', 'amount_minor', 'quantity_delta', 'removed_cost_minor', 'realized_pl_minor', 'interest_minor')},
         created_at=confirmation.confirmed_at)
     change = AuditChange(EntityRef('cashflow_event', event.pk), None,

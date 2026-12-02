@@ -61,6 +61,7 @@ def test_confirmed_purchase_atomically_creates_holding_and_cash_with_one_generat
     assert result['balance'] == 9000
     row = InvestmentSettlement.objects.get()
     assert row.cash_event.published_generation == row.confirmation.published_generation == 2
+    assert row.cash_position_revision_id is None
     assert str(row.holding_revision_id) == accepted['holdings'][0]['revision_id']
     replay = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), 'settled-buy')
     assert replay.status_code == 200
@@ -135,6 +136,35 @@ def test_raw_cash_command_cannot_forge_investment_receipt(strategy_owner, strate
 def trade(kind='BUY', **changes):
     return dict(module='equity', holding_id=None, instrument_code='SYNTH-SETTLE', bucket='sp500', kind=kind,
         quantity=quantity('100'), amount=money('1000'), as_of='2026-11-03', base_generation=1) | changes
+
+
+@pytest.mark.parametrize('module', ['equity', 'gold', 'bond'])
+def test_buy_and_top_up_debit_selected_account(strategy_owner, strategy_browser, module):
+    from pam.accounts.models import InvestmentSettlement
+    from pam.core.transactions import read_generation
+    from tests.cash_fixtures import candidate as cash_candidate
+
+    baseline(strategy_owner)
+    account, _ = accept(strategy_browser, cash_candidate(amount='100.25'), key='buy-source')
+    cash = account['cash_positions'][0]
+    buy = trade(module=module, bucket='sp500' if module == 'equity' else None,
+        instrument_code='250420' if module == 'bond' else 'SYNTH-SETTLE', base_generation=read_generation(),
+        amount=money('40.21'), cash_position_id=cash['position_id'],
+        quantity={'value': '5', 'unit': 'bond_units', 'scale': 6} if module == 'bond' else quantity('12.345678'))
+    for expected, key in ((6004, 'buy-debit'), (1983, 'top-up-debit')):
+        response = post(strategy_browser, '/api/v1/investments/preview/', buy)
+        assert response.status_code == 200, response.content
+        binding = response.json()['data']
+        response = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), key)
+        assert response.status_code == 201, response.content
+        result = response.json()['data']
+        receipt = InvestmentSettlement.objects.get(confirmation_id=result['id'])
+        assert receipt.cash_position_revision.amount_minor == expected
+        assert receipt.cash_event.kind == 'INVESTMENT_BUY'
+        assert post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), key).status_code == 200
+        buy.update(holding_id=result['holdings'][0]['holding_id'], instrument_code=None, bucket=None,
+            base_generation=read_generation())
+    assert post(strategy_browser, '/api/v1/investments/preview/', buy).status_code == 409
 
 
 @pytest.mark.parametrize('module', ['equity', 'gold', 'bond'])

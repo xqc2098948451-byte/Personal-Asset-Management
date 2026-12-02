@@ -6,10 +6,14 @@ import type { ReadTransport } from '../read/resource'
 import '../manual/manual.css'
 import { convertMinorToCny,expenseBudget,expensePeriod,expenseReceipt,fxRate,newState,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
 import { expensePaymentStatus,expenseStatusLabel,parseMoneyInput } from './recurring-expenses'
+import CashAccountSelect from './CashAccountSelect.vue'
+import { useCashAccounts } from './accounts'
+import PaymentConfirmation from '../finance/PaymentConfirmation.vue'
 const props=defineProps<{transport:ReadTransport}>()
-const emit=defineEmits<{saved:[]}>()
+const emit=defineEmits<{saved:[generation?:number]}>()
 type Item={id:string;name:string;amount:string;expense_event_ids:string[];calibration_event_id:string|null;paid:string;
-  cadence:ExpenseItem['cadence'];currency:ExpenseItem['currency'];due_month:number|null;settled:boolean;updateReference:boolean}
+  cadence:ExpenseItem['cadence'];currency:ExpenseItem['currency'];due_month:number|null;settled:boolean;updateReference:boolean;
+  cash_position_id?:string|null}
 type StoredDraft={item:Item;base:string|null;generation:number}
 type ExpenseItem=ReturnType<typeof expenseBudget>['items'][number]
 type SavedItem=NonNullable<ReturnType<typeof payloadDecoder>['expense_budget']>['items'][number]
@@ -21,8 +25,18 @@ const pending=ref<Intent|null>((draftMemory.get(cache) as Intent|undefined)??nul
 const open=ref(!!pending.value),busy=ref(false),ready=ref(false),conflict=ref(false)
 const message=ref(pending.value?'保存结果待核对，请按原请求重试。':'')
 const item=ref<Item|null>(null),receipts=ref<ReturnType<typeof expenseReceipt>[]>([]),month=ref('')
+const accounts=useCashAccounts(props.transport,false),paymentActive=ref(false)
+const businessDate=ref('')
 const fx=ref<ReturnType<typeof fxRate>>(null)
 const savedItem=ref<ExpenseItem|null>(null)
+const paymentDefault=computed(()=>{
+  const saved=savedItem.value
+  if(!saved)return ''
+  const active=currentPeriod(saved)
+  if(active.expense_event_ids.length||active.calibration_event_id)return ''
+  const converted=convertMinorToCny(saved.original_amount_minor,saved.currency,fx.value?.rate)
+  return converted===null?'':showMinor(converted)
+})
 const evidencePeriod=computed(()=>item.value?expensePeriod(item.value.cadence,month.value):'')
 const eligibleReceipts=computed(()=>receipts.value.filter(receipt=>receipt.date.startsWith(evidencePeriod.value)))
 const annualStatus=computed(()=>{
@@ -46,6 +60,7 @@ function changeCadence() {
 }
 const dialog = ref<HTMLDialogElement | null>(null)
 const edited = ref(false)
+const retainedDraft = ref(false)
 let startedOutside = false
 const selection=ref<Selection>({kind:'add'})
 const mode=computed(()=>selection.value.kind)
@@ -66,14 +81,14 @@ function showDialog() {
 onMounted(() => { if (pending.value) showDialog() })
 function closeEditor() {
   if (dialog.value?.open && typeof dialog.value.close === 'function') dialog.value.close()
-  open.value = false
+  open.value = paymentActive.value = false
 }
 function dismissEditor() {
   if (busy.value || pending.value) return
   const draft = item.value
   if (draft && edited.value && epoch === api.state.sessionEpoch) {
     const previous = draftMemory.get(draftKey.value) as StoredDraft | undefined
-    const basis = previous ? { base: previous.base, generation: previous.generation } : { base, generation }
+    const basis = previous ? { base: previous.base, generation: previous.generation } : { base:base.value, generation }
     draftMemory.set(draftKey.value, { ...basis, item: { ...draft, expense_event_ids: [...draft.expense_event_ids] } })
   }
   closeEditor()
@@ -96,6 +111,7 @@ async function saveOnBackdrop(event: MouseEvent) {
   const startedHere = startedOutside || event.detail === 0
   startedOutside = false
   if (!startedHere || !outside(event) || busy.value) return
+  if (paymentActive.value) { dismissEditor(); return }
   if (pending.value) { closeEditor(); return }
   if (mode.value === 'delete' || !edited.value || !ready.value || message.value
       || !dialog.value?.querySelector('form')?.checkValidity()) {
@@ -129,7 +145,8 @@ async function toggleRemoval(kind: 'edit' | 'delete') {
   dialog.value?.querySelector<HTMLElement>(kind === 'delete' ? '[data-expense-back]' : '[data-expense-amount]')?.focus()
 }
 defineExpose({ edit })
-let baseline:ReturnType<typeof payloadDecoder>,base:string|null=null,generation=0
+let baseline:ReturnType<typeof payloadDecoder>,generation=0
+const base=ref<string|null>(null)
 const currentItems=ref<ExpenseItem[]>([])
 let storedItems:SavedItem[]=[]
 function currentPeriod(item: ExpenseItem) {
@@ -144,14 +161,16 @@ let alive=true
 onBeforeUnmount(()=>{alive=false})
 async function load(restoreDraft=false){
   busy.value=true;ready.value=false;conflict.value=false;message.value=''
+  retainedDraft.value=false
   item.value=null;savedItem.value=null;receipts.value=[];month.value='';fx.value=null
   try{
     const r=record(await props.transport.request('/api/v1/finance/state/'))
     if(!alive||epoch!==api.state.sessionEpoch)return
     const today=day(r.business_date),row=r.data===null?null:record(r.data)
+    businessDate.value=today
     month.value=today.slice(0,7);baseline=row?payloadDecoder(row.payload):newState(today)
     baseline.as_of=baseline.as_of>today?baseline.as_of:today
-    generation=integer(r.data_generation);base=row?text(row.id):null
+    generation=integer(r.data_generation);base.value=row?text(row.id):null
     receipts.value=r.expense_evidence===undefined?[]:list(expenseReceipt)(r.expense_evidence)
     fx.value=fxRate(r.fx_rate)
     const budget=baseline.expense_budget
@@ -173,13 +192,15 @@ async function load(restoreDraft=false){
       const active=currentPeriod(current)
       item.value={id:active.id,name:active.name,amount:showMinor(active.original_amount_minor),paid:showMinor(active.calibrated_paid_minor),
         calibration_event_id:active.calibration_event_id,expense_event_ids:[...active.expense_event_ids],
-        cadence:active.cadence,currency:active.currency,due_month:active.due_month,settled:active.settled,updateReference:false}
+        cadence:active.cadence,currency:active.currency,due_month:active.due_month,settled:active.settled,updateReference:false,
+        cash_position_id:active.cash_position_id}
     }
     if(target.kind!=='delete'){
       const draft=restoreDraft ? draftMemory.get(draftKey.value) as StoredDraft|undefined : undefined
       if(draft){
+        retainedDraft.value=true
         item.value={...draft.item,expense_event_ids:[...draft.item.expense_event_ids]}
-        conflict.value=draft.base!==base||draft.generation!==generation
+        conflict.value=draft.base!==base.value||draft.generation!==generation
         if(conflict.value)message.value='资料版本已更新。请核对保留的草稿，刷新基线后重新录入。'
       }else if(!restoreDraft){draftMemory.delete(draftKey.value);edited.value=false}
     }
@@ -190,7 +211,7 @@ async function load(restoreDraft=false){
   if(ready.value)dialog.value?.querySelector<HTMLElement>(focusTarget)?.focus()
 }
 async function save(){
-  if(busy.value||epoch!==api.state.sessionEpoch)return
+  if(busy.value||paymentActive.value||epoch!==api.state.sessionEpoch)return
   try{
     if(!pending.value){
       if(!ready.value||conflict.value||!item.value)return
@@ -213,13 +234,14 @@ async function save(){
           due_month:draft.cadence==='ANNUAL'?draft.due_month:null,
           original_amount_minor:draft.currency==='CNY'?parseMinor(showMinor(finalReference)):original,
           amount_minor:parseMinor(showMinor(finalReference)),
+          ...(draft.cash_position_id===undefined?{}:{cash_position_id:draft.cash_position_id}),
           settled:draft.settled,paid_period:draft.settled||draft.calibration_event_id||draft.expense_event_ids.length?evidencePeriod.value:null,
           calibrated_paid_minor:paid,calibration_event_id:draft.calibration_event_id,expense_event_ids:draft.expense_event_ids}
         if(!updated.name||(updated.cadence==='ANNUAL'&&(!updated.due_month||updated.due_month<1||updated.due_month>12)))throw new Error()
         items=mode.value==='add'?[...items,updated]:items.map(i=>i.id===updated.id?updated:i)
       }
       const payload=payloadDecoder({...baseline,expense_budget:{month:month.value,items}})
-      const intent={key:crypto.randomUUID(),body:{payload,base_revision:base,base_generation:generation}}
+      const intent={key:crypto.randomUUID(),body:{payload,base_revision:base.value,base_generation:generation}}
       pending.value=intent;draftMemory.set(cache,JSON.parse(JSON.stringify(intent)));unresolvedMutations.add(intent.key)
       draftMemory.delete(draftKey.value)
     }
@@ -241,11 +263,16 @@ async function save(){
     }else message.value='保存结果待核对，请按原请求重试。'
   }finally{busy.value=false}
 }
+function paymentSaved(generation:number|undefined,status:string){
+  closeEditor()
+  message.value=status
+  emit('saved',generation)
+}
 </script>
 <template><button type="button" @click="start({kind:'add'})">{{ pending ? '继续核对固定支出保存结果' : '＋ 添加支出' }}</button>
 <dialog v-if="open" ref="dialog" class="asset-form-modal budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
 <p v-if="message" role="status">{{ message }}</p>
-<form class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
+<form v-show="!paymentActive" class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
   <p v-if="item&&removalTarget">从固定支出中删除「{{ removalTarget.name }}」？<template v-if="currentItems.length===1">确认后固定支出列表为空。</template></p>
   <fieldset v-else-if="item" class="asset-form-fields" :aria-label="month + ' 固定支出'" :disabled="busy||!!pending||!ready">
     <label>周期<select v-model="item.cadence" data-expense-cadence @change="changeCadence">
@@ -264,6 +291,9 @@ async function save(){
         {{ fx ? (cnyPreview===null?'输入金额后显示折算参考':'CFETS 约合人民币 ¥'+showMinor(cnyPreview)) : 'CFETS 美元中间价尚未采集' }}
       </small>
     </label>
+    <CashAccountSelect :model-value="item.cash_position_id ?? null" label="扣款现金账户" empty="不绑定现金账户"
+      :accounts="accounts.value.value?.accounts ?? []" @update:model-value="item.cash_position_id=$event;markEdited()" @focusin="accounts.ensure" />
+    <p v-if="accounts.error.value" role="status">现金账户读取失败。<button type="button" @click="accounts.refresh()">重试读取</button></p>
     <p v-if="annualStatus" class="expense-hint">{{ month.slice(0,4) }} 年付款状态 · {{ annualStatus }}</p>
     <details>
       <summary>已扣支出依据</summary>
@@ -286,7 +316,12 @@ async function save(){
 <button v-else-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消</button>
 <button v-if="!pending && mode==='edit' && ready && !conflict" type="button" class="expense-remove" :disabled="busy" @click="toggleRemoval('delete')">删除支出</button>
 <button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load()">刷新基线</button></div>
-</form></dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
+</form>
+<PaymentConfirmation v-if="mode==='edit' && ready && savedItem && base" :key="savedItem.id" :transport="transport"
+  :payment="{ kind:'fixed', id:savedItem.id }" :base="base" :date="businessDate" :account="savedItem.cash_position_id ?? null"
+  :suggested="paymentDefault" :subject="savedItem.name" :disabled="busy||!!pending||conflict||edited||retainedDraft||currentPeriod(savedItem).settled"
+  @active="paymentActive=$event" @saved="paymentSaved" @reload="load()" />
+</dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
 .budget-dialog::backdrop { background: var(--asset-form-overlay); }
 .budget-dialog details { grid-column: 1 / -1; }

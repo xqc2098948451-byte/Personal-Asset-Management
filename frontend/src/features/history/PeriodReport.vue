@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Detail, Snapshot } from './contracts'
-import { frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf } from './presentation'
+import { frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf, reportSum } from './presentation'
 import { label, percent } from '../read/format'
 
 const props = defineProps<{ detail: Detail }>()
@@ -30,6 +30,21 @@ const assets = computed(() => review.value?.assets ?? (Object.keys(scopeNames) a
   change: null, target: null, strategy_weight: null, status: null,
 })))
 const cash = computed(() => assets.value.find(row => row.scope === 'cash'))
+const reconciliation = computed(() => {
+  const data = review.value
+  if (!data || !(data.pending_investment || data.simulated_pending_investment || data.cash_reconciliation)) return null
+  const total = (key: 'opening' | 'closing' | 'change') => reportSum([
+    ...assets.value.map(row => row[key]), data.pending_investment?.[key], data.cash_reconciliation?.[key],
+  ])
+  const { closing, change } = data.totals.gross
+  return [
+    { name: '在途定投（计入总资产）', amounts: data.pending_investment, pending: true },
+    { name: '配置现金与账本现金差额', amounts: data.cash_reconciliation },
+    { name: '资产明细加总', amounts: { opening: total('opening'), closing: total('closing'), change: total('change') } },
+    { name: '冻结总资产', amounts: { opening: reportDifference(closing, change), closing, change } },
+    { name: '模拟定投在途（供核对）', amounts: data.simulated_pending_investment },
+  ]
+})
 const positions = computed(() => frozenPositions(last.value?.snapshot ?? null))
 function direction(value: string | null) {
   if (value === null) return null
@@ -89,6 +104,16 @@ function barBottom(value: string) { return (Math.min(0, Number(value)) - extent.
         <p>{{ judgment(row) }}<template v-if="row.strategy_weight != null"> · 投资资产占比 {{ percent(row.strategy_weight, 2) }}%</template><template v-if="row.target?.lower != null && row.target?.upper != null">，目标 {{ percent(row.target.lower) }}–{{ percent(row.target.upper) }}%</template><template v-if="row.status"> · {{ label(row.status) }}</template></p></li></ul>
       <div v-else class="table-scroll"><table aria-label="月度资产变化"><thead><tr><th>类别</th><th>上月末（元）</th><th>本月末（元）</th><th>变动（元）</th></tr></thead><tbody>
         <tr v-for="row in assets" :key="row.scope"><th>{{ scopeNames[row.scope] }}</th><td>{{ reportMoney(row.opening) }}</td><td>{{ reportMoney(row.closing) }}</td><td>{{ signedMoney(row.change) }}</td></tr>
+      </tbody></table></div>
+    </section>
+    <section v-if="reconciliation" class="report-section">
+      <h3>在途定投与总资产核对</h3>
+      <p class="period-meta">资产明细加总包含股票、债券、黄金、账本现金、计入总资产的在途定投及现金口径差额。</p>
+      <div class="table-scroll"><table aria-label="总资产核对"><thead><tr><th scope="col">项目</th><th scope="col">期初（元）</th><th scope="col">期末（元）</th><th scope="col">变动（元）</th></tr></thead><tbody>
+        <tr v-for="row in reconciliation" :key="row.name" :data-pending-investment="row.pending ? '' : undefined">
+          <th scope="row">{{ row.name }}</th><td>{{ reportMoney(row.amounts?.opening) }}</td>
+          <td>{{ reportMoney(row.amounts?.closing) }}</td><td>{{ signedMoney(row.amounts?.change) }}</td>
+        </tr>
       </tbody></table></div>
     </section>
     <details v-if="report" class="report-section"><summary>月度数值与覆盖</summary>

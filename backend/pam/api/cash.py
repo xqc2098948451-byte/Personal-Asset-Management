@@ -47,6 +47,19 @@ def record_event(request):
     return response
 
 
+@endpoint('POST')
+def credit_salary(request):
+    from pam.accounts.cashflow_settlement import record_payment
+    from pam.accounts.monthly_expenses import wire_budget
+
+    body = _body(request, {'as_of_date', 'amount', 'base_generation', 'base_revision', 'cash_revision_id'})
+    result = record_payment(request.user, 'salary', body, request.headers.get('Idempotency-Key'))
+    response = JsonResponse(dict(schema_version='cashflow-command-v1', data=wire_budget(result),
+        data_generation=result['generation'], request_id=request.request_id), status=201)
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
 @endpoint('GET')
 def command_context(request):
     """Current command metadata, independent of the published valuation snapshot."""

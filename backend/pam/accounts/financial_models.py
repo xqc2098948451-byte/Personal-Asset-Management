@@ -125,17 +125,17 @@ class InvestmentSettlement(ImmutableModel):
         if self.cash_position_revision_id:
             cash = self.cash_position_revision
             previous = cash.previous_revision
-            full_close = fact_from_revision(revision)['quantity'] == 0
+            full_close = self.kind == 'SELL' and fact_from_revision(revision)['quantity'] == 0
             cash_confirmation = cash.confirmation
-            if (self.kind != 'SELL' or revision.operation != 'REVISE'
+            if (self.kind not in ('BUY', 'SELL') or self.kind == 'SELL' and revision.operation != 'REVISE'
                     or previous is None or cash.operation != 'REVISE' or previous.operation == 'ARCHIVE'
                     or cash.position.owner_id != self.owner_id or cash.cash_kind == 'FIXED_EXPENSE'
-                    or cash.amount_minor - previous.amount_minor != self.amount_minor
+                    or cash.amount_minor - previous.amount_minor != effect['cash_delta_minor']
                     or cash_confirmation.owner_id != self.owner_id or cash_confirmation.module != 'cash'
                     or cash_confirmation.as_of_date != self.confirmation.as_of_date
                     or cash_confirmation.confirmed_at != self.confirmation.confirmed_at
                     or cash_confirmation.published_generation != self.confirmation.published_generation + 1):
-                raise ValidationError('Sale cash position closure differs.')
+                raise ValidationError('Investment cash position closure differs.')
             if full_close:
                 archived = revision.holding.revisions.filter(previous_revision=revision, operation='ARCHIVE').select_related('confirmation').first()
                 if (archived is None or archived.confirmation.as_of_date != self.confirmation.as_of_date

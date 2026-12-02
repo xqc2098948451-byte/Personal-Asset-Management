@@ -5,9 +5,12 @@ import { day, integer, record, text } from '../read/decode'
 import { problem, useResource, type ReadTransport } from '../read/resource'
 import InstallmentEditor from './InstallmentEditor.vue'
 import { normalizedFinancialPayload, verifySavedFinancialPayload, newState, parseMinor, payloadDecoder, showMinor, type Debt } from './contracts'
+import CashAccountSelect from '../cash/CashAccountSelect.vue'
+import { useCashAccounts } from '../cash/accounts'
+import PaymentConfirmation from './PaymentConfirmation.vue'
 
 const props = defineProps<{ transport: ReadTransport }>()
-const emit = defineEmits<{ saved: [] }>()
+const emit = defineEmits<{ saved: [generation?: number] }>()
 type Payload = ReturnType<typeof payloadDecoder>
 type Intent = { key: string; body: { payload: Payload; base_revision: string | null; base_generation: number } }
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
@@ -31,6 +34,8 @@ const draft = ref(editable(baseline.value))
 const base = ref(original?.body.base_revision ?? null)
 let generation = original?.body.base_generation ?? 0
 const pendingSchedules = reactive(new Set<string>())
+const activePayments = reactive(new Set<string>())
+const accounts = useCashAccounts(props.transport, false)
 const dirty = computed(() => pendingSchedules.size > 0 || JSON.stringify(draft.value) !== JSON.stringify(editable(baseline.value)))
 const accepted = ref(false), busy = ref(false), uncertain = ref(!!original), conflict = ref(false), message = ref('')
 const fields = ref<HTMLFieldSetElement | null>(null)
@@ -41,7 +46,8 @@ function decode(value: unknown) {
 }
 const page = useResource(async () => {
   const result = record(await props.transport.request('/api/v1/finance/state/'))
-  return { row: result.data === null ? null : decode(result.data), generation: integer(result.data_generation) }
+  return { row: result.data === null ? null : decode(result.data), generation: integer(result.data_generation),
+    businessDate: result.business_date === undefined ? today : day(result.business_date) }
 })
 const locked = computed(() => busy.value || uncertain.value || page.busy.value || !page.value.value || !!page.error.value)
 watch(() => page.value.value, value => {
@@ -57,6 +63,7 @@ watch(() => api.state.sessionEpoch, () => {
   baseline.value = newState(today)
   draft.value = editable(baseline.value)
   pendingSchedules.clear()
+  activePayments.clear()
   base.value = null
   generation = 0
   accepted.value = uncertain.value = conflict.value = false
@@ -82,6 +89,19 @@ function remove(index: number) {
   changed()
 }
 type DraftDebt = ReturnType<typeof editable>['liabilities'][number]
+const repayments = computed(() => new Map(baseline.value.liabilities.map(debt => {
+  const row = debt.schedule?.rows[debt.paid_count]
+  const amount = row ? BigInt(row.principal_minor) + BigInt(row.interest_minor) : debt.payment_minor
+  return [debt.id, {
+    payment: { kind: 'debt' as const, id: debt.id, index: debt.paid_count + 1,
+      requiresPrincipal: debt.principal_minor !== null, scheduledPrincipal: row?.principal_minor },
+    amount: showMinor(amount), account: debt.cash_position_id ?? null, paid: debt.paid_count >= debt.count,
+  }]
+})))
+function paymentSaved(generation?: number) {
+  emit('saved', generation)
+  void page.refresh()
+}
 function setSchedule(debt: DraftDebt, value: Debt['schedule']) {
   if (value) { debt.schedule = value; debt.payment = '' }
   else delete debt.schedule
@@ -115,7 +135,7 @@ const validation = computed(() => {
   }
   return draft.value.liabilities.length && !draft.value.liabilities_confirmed ? '请核对全部负债并勾选确认。' : ''
 })
-const canConfirm = computed(() => !locked.value && !conflict.value && dirty.value && !validation.value)
+const canConfirm = computed(() => !locked.value && !conflict.value && dirty.value && !validation.value && !activePayments.size)
 async function rebase() {
   if (original || busy.value) return
   const epoch = api.state.sessionEpoch
@@ -189,7 +209,7 @@ async function send(intent: Intent) {
       <fieldset ref="fields" :disabled="locked" @input="changed" @change="changed">
         <div class="liability-bar settings-toolbar">
           <label class="debt-field">资料日期<input v-model="draft.as_of" type="date" :max="today"></label>
-          <button type="button" data-add-debt :disabled="draft.liabilities.length >= 50" @click="add">添加负债</button>
+          <button type="button" data-add-debt :disabled="draft.liabilities.length >= 50 || !!activePayments.size" @click="add">添加负债</button>
         </div>
         <p v-if="baseline.as_of > today && draft.as_of && draft.as_of <= today && baseline.expense_budget && baseline.expense_budget.month > draft.as_of.slice(0, 7)" class="read-note">
           纠正日期后，将沿用该日期已有的当月固定支出预算。没有当月预算时，固定支出将待确认。原预算保留在历史修订中。
@@ -205,7 +225,10 @@ async function send(intent: Intent) {
           <div class="debt-fields">
             <label class="debt-field">名称<input v-model="debt.name" data-debt-name maxlength="80"></label>
             <label class="debt-field">未偿本金（元）<input v-model="debt.principal" inputmode="decimal" placeholder="待核验"></label>
+            <CashAccountSelect class="debt-field" :model-value="debt.cash_position_id ?? null" label="扣款现金账户" empty="不绑定现金账户"
+              :accounts="accounts.value.value?.accounts ?? []" @update:model-value="debt.cash_position_id=$event;changed()" @focusin="accounts.ensure" />
           </div>
+          <p v-if="accounts.error.value" role="status">现金账户读取失败。<button type="button" @click="accounts.refresh()">重试读取</button></p>
           <div class="debt-fields">
             <label class="debt-field">首期应还日期<input v-model="debt.first_due" type="date"></label>
             <label class="debt-field">总期数<input v-model.number="debt.count" type="number" min="1" max="600"></label>
@@ -215,8 +238,14 @@ async function send(intent: Intent) {
             @schedule="setSchedule(debt,$event)" @pending="$event ? pendingSchedules.add(debt.id) : pendingSchedules.delete(debt.id)">
             <label class="debt-field">每期应还本息（元）<input v-model="debt.payment" inputmode="decimal"></label>
           </InstallmentEditor>
+          <template v-for="repayment in [repayments.get(debt.id)]" :key="repayment?.payment.id ?? debt.id">
+            <PaymentConfirmation v-if="base && repayment && page.value.value" :transport="transport" :base="base"
+              :payment="repayment.payment" :date="page.value.value.businessDate" :account="repayment.account" :suggested="repayment.amount"
+              :disabled="dirty||conflict||repayment.paid||(!!activePayments.size&&!activePayments.has(debt.id))"
+              @active="$event ? activePayments.add(debt.id) : activePayments.delete(debt.id)" @saved="paymentSaved" @reload="page.refresh" />
+          </template>
           <div class="debt-actions">
-            <button type="button" :aria-label="'移除负债 ' + (debt.name || index + 1)" @click="remove(index)">移除</button>
+            <button type="button" :aria-label="'移除负债 ' + (debt.name || index + 1)" :disabled="!!activePayments.size" @click="remove(index)">移除</button>
           </div>
         </details>
         <div class="settings-checks">

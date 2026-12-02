@@ -27,13 +27,30 @@ def integer(value, maximum=INT64_MAX, nullable=False):
     return value
 
 
+def validate_cash_position_id(value):
+    from uuid import UUID
+    if value is None:
+        return
+    identity = UUID(value) if type(value) is str else None
+    if identity is None or str(identity) != value or not identity.int:
+        raise ValueError('Canonical cash account identity required')
+
+
+def configured_cash_positions(payload):
+    ids = {payload.get('salary_cash_position_id')}
+    ids.update(debt.get('cash_position_id') for debt in payload['liabilities'])
+    ids.update(item.get('cash_position_id') for item in payload.get('expense_budget', {}).get('items', []))
+    return ids - {None}
+
+
 def normalize_financial_state(value):
     keys = {'as_of', 'liabilities_confirmed', 'liabilities', 'include_cash', 'include_bonds',
         'salary_minor', 'salary_day', 'salary_in_balance', 'monthly_dca_minor',
         'remaining_dca_minor', 'remaining_dca_month'}
-    if type(value) is not dict or not keys <= set(value) <= keys|{'salary_balance_month','expense_budget'}:
+    if type(value) is not dict or not keys <= set(value) <= keys|{'salary_balance_month','expense_budget','salary_cash_position_id'}:
         raise ValueError('Financial state fields differ')
     value = json.loads(canonical(value))
+    validate_cash_position_id(value.get('salary_cash_position_id'))
     if 'expense_budget' in value:
         from .monthly_expenses import normalize_budget
         # Keep the wire shape of legacy revisions so their CAS and replay hashes survive.
@@ -65,8 +82,9 @@ def normalize_financial_state(value):
     seen=set(); periods=0
     for debt in debts:
         fields = {'id','name','principal_minor','payment_minor','first_due','count','paid_count'}
-        if type(debt) is not dict or set(debt) not in (fields, fields | {'schedule'}):
+        if type(debt) is not dict or not fields <= set(debt) <= fields | {'schedule', 'cash_position_id'}:
             raise ValueError('Debt fields differ')
+        validate_cash_position_id(debt.get('cash_position_id'))
         if (type(debt['id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',debt['id'])
                 or debt['id'] in seen or type(debt['name']) is not str or not 1<=len(debt['name'])<=80):
             raise ValueError('Unique debt identity/name required')
@@ -182,17 +200,26 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
                     and payload['expense_budget']['month'] != payload['as_of'][:7]):
                 raise ValueError('Changed budget must match the financial revision month')
             validate_evidence(owner.pk,payload['expense_budget'],date.fromisoformat(payload['as_of']))
-        generation=bump_generation(base_generation)
-        row=FinancialStateRevision.objects.create(owner=owner,previous_revision=latest,
-            payload=payload,content_hash=hashed,as_of_date=date.fromisoformat(payload['as_of']),
-            published_generation=generation,idempotency_key=idempotency_key)
-        from pam.core.audit import AuditChange
-        from pam.core.models import CoreAudit
-        from pam.core.references import EntityRef, RevisionRef
-        change=AuditChange(EntityRef('financial_state',row.pk),
-            None if latest is None else RevisionRef('financial_state_revision',latest.pk,1),
-            RevisionRef('financial_state_revision',row.pk,1),row.created_at,'CREATE' if latest is None else 'REVISE')
-        CoreAudit.objects.create(actor=owner,created_at=row.created_at,schema_version=1,
-            payload=change.canonical_json(),content_hash=change.content_hash)
-        return row
+        from .models import CashPosition
+        positions = configured_cash_positions(payload)
+        if CashPosition.objects.filter(owner=owner, pk__in=positions).count() != len(positions):
+            raise ConfirmationError('SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE', 409)
+        return write_financial_state(owner, latest, payload, bump_generation(base_generation), idempotency_key)
     return run_short_write(mutate)
+
+
+def write_financial_state(owner, previous, payload, generation, key):
+    from pam.core.audit import AuditChange
+    from pam.core.models import CoreAudit
+    from pam.core.references import EntityRef, RevisionRef
+    from .financial_models import FinancialStateRevision
+
+    row = FinancialStateRevision.objects.create(owner=owner, previous_revision=previous,
+        payload=payload, content_hash=digest(payload), as_of_date=date.fromisoformat(payload['as_of']),
+        published_generation=generation, idempotency_key=key)
+    change = AuditChange(EntityRef('financial_state', row.pk),
+        None if previous is None else RevisionRef('financial_state_revision', previous.pk, 1),
+        RevisionRef('financial_state_revision', row.pk, 1), row.created_at, 'CREATE' if previous is None else 'REVISE')
+    CoreAudit.objects.create(actor=owner, created_at=row.created_at, schema_version=1,
+        payload=change.canonical_json(), content_hash=change.content_hash)
+    return row

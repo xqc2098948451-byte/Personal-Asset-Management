@@ -284,7 +284,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
       <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
       <template v-if="data">
         <p v-if="mode === 'CURRENT_CORRECTED_VIEW'" class="read-note">已更正视图 · 原估值结果未重算。</p>
-        <PeriodReport v-if="data.integrity_status === 'VALID'" :detail="data" />
+        <PeriodReport v-if="data.integrity_status === 'VALID'" :key="data.effective_hash ?? data.artifact_id" :detail="data" />
         <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
         <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件与更正</summary>
         <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>

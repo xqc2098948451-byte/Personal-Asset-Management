@@ -3,7 +3,9 @@ import json
 from datetime import date, datetime
 from uuid import UUID
 
-from pam.accounts.financial_state import normalize_financial_state, digest, POLICY, recorded_beijing_day, valid_revision_date
+from pam.accounts.financial_state import (
+    configured_cash_positions, normalize_financial_state, digest, POLICY, recorded_beijing_day, valid_revision_date,
+)
 from .restore import RestoreInvalid
 
 
@@ -35,6 +37,9 @@ def validate_financial_state(tables):
         generation=records('core_systemstate')
         maximum=generation[0]['data_generation'] if generation else 0
         events={str(UUID(str(e['id']))):e for e in records('accounts_cashflowevent')}
+        cash_owners = {str(UUID(r['id'])): r['owner_id'] for r in records('accounts_cashposition')}
+        cash_positions = {r['revision_id']: str(UUID(r['position_id'])) for r in records('accounts_cashpositionrevision')}
+        states_by_generation = {(row['owner_id'], row['published_generation']): row for row in states.values()}
         confirmations_by_owner={}
         for c in records('accounts_accountconfirmation'):
             if c['module']=='cash' and c['idempotency_key'].startswith('cal:'):
@@ -45,6 +50,8 @@ def validate_financial_state(tables):
                     or digest(payload)!=row['content_hash'] or payload['as_of']!=row['as_of_date']
                     or not 1<=row['published_generation']<=maximum):
                 raise ValueError('Financial state differs')
+            if any(cash_owners.get(identity) != row['owner_id'] for identity in configured_cash_positions(payload)):
+                raise ValueError('Financial cash account owner differs')
             if 'expense_budget' in payload:
                 from pam.accounts.monthly_expenses import validate_evidence_rows
                 budget=payload['expense_budget']
@@ -54,6 +61,18 @@ def validate_financial_state(tables):
                 if any(e['owner_id']!=row['owner_id'] or e['published_generation']>row['published_generation'] for e in evidence):
                     raise ValueError('Financial evidence owner or generation differs')
                 validate_evidence_rows(budget,date.fromisoformat(row['as_of_date']),evidence,confirmations_by_owner.get(row['owner_id'],set()))
+        for identity, event in events.items():
+            row = states_by_generation.get((event['owner_id'], event['published_generation']))
+            matches = row and row['idempotency_key'] == 'payment_' + digest(identity)
+            key = event.get('deduplication_key')
+            if not key and not matches:
+                continue
+            if not key or not matches or row['previous_revision_id'] is None or not re.fullmatch(
+                    r'payment:[0-9a-f]{64}', event['idempotency_key']):
+                raise ValueError('Payment financial revision closure differs')
+            payload = json.loads(row['payload'])
+            previous = json.loads(states[row['previous_revision_id']]['payload'])
+            _validate_payment(event, identity, payload, previous, row['previous_revision_id'], cash_positions)
         for owner in {r['owner_id'] for r in states.values()}:
             chain=sorted((r for r in states.values() if r['owner_id']==owner),key=lambda r:r['published_generation'])
             if chain[0]['previous_revision_id'] is not None:
@@ -111,3 +130,45 @@ def validate_financial_state(tables):
                 raise ValueError('Financial context differs')
     except (KeyError,TypeError,ValueError) as exc:
         raise RestoreInvalid('PERSONAL financial state closure differs.') from exc
+
+
+def _validate_payment(event, identity, payload, previous, previous_id, cash_positions):
+    from pam.accounts.monthly_expenses import recurring_budget, settle_fixed_expense
+    from pam.accounts.cashflow_settlement import _repay
+    from pam.accounts.errors import ConfirmationError
+
+    scope, obligation, *period = event['deduplication_key'].split(':')
+    day = date.fromisoformat(event['as_of_date'])
+    previous['as_of'] = max(previous['as_of'], event['as_of_date'])
+    revision = event.get('cash_position_revision_id')
+    if scope == 'salary':
+        if cash_positions.get(revision) != previous.get('salary_cash_position_id'):
+            raise ValueError('Salary cash binding differs')
+        previous.update(salary_in_balance=True, salary_balance_month=obligation)
+    elif scope == 'fixed':
+        budget = recurring_budget(previous['expense_budget'])
+        item = next((item for item in budget['items'] if item['id'] == obligation), None)
+        if item is None or item.get('cash_position_id') and revision is None:
+            raise ValueError('Fixed expense cash binding differs')
+        if len(period) == 2 and period[1] != UUID(previous_id).hex:
+            raise ValueError('Partial expense payment base differs')
+        try:
+            settle_fixed_expense(budget, item, day, identity, settled=len(period) == 1)
+        except ConfirmationError as exc:
+            raise ValueError('Fixed expense settlement differs') from exc
+        previous['expense_budget'] = budget
+    else:
+        debts = {debt['id']: debt for debt in previous['liabilities']}
+        updated = {debt['id']: debt for debt in payload['liabilities']}[obligation]
+        debt = debts[obligation]
+        if debt.get('cash_position_id') and revision is None:
+            raise ValueError('Liability cash binding differs')
+        principal = (None if debt['principal_minor'] is None else debt['principal_minor'] - updated['principal_minor'])
+        if principal is not None and not 0 <= principal <= event['amount_minor']:
+            raise ValueError('Liability principal payment differs')
+        try:
+            _repay(debt, int(period[0]), event['amount_minor'], principal)
+        except ConfirmationError as exc:
+            raise ValueError('Liability installment differs') from exc
+    if normalize_financial_state(previous) != payload:
+        raise ValueError('Payment financial state effect differs')

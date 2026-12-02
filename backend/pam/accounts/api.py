@@ -111,7 +111,7 @@ def investment_preview(request):
 
 @endpoint('GET')
 def investment_settlements(request):
-    from .investment_settlement import sale_destination_receipt
+    from .investment_settlement import cash_account_receipt
     from .models import InvestmentSettlement
     from .funds import uuid_text
     from pam.api.metrics import scaled_fact
@@ -129,7 +129,7 @@ def investment_settlements(request):
         code = row.fund_revision.holding.fund.fund_code if row.fund_revision_id else row.bond_revision.holding.instrument.bond_code
         records.append(dict(id=str(row.pk), preview_id=str(row.confirmation.preview_id), content_hash=row.confirmation.content_hash,
             module=row.confirmation.module, instrument_code=code, as_of_date=row.confirmation.as_of_date.isoformat(), kind=row.kind,
-            **sale_destination_receipt(row),
+            **cash_account_receipt(row),
             **{name: scaled_fact(getattr(row, name + '_minor'), 2) for name in ('amount', 'removed_cost', 'realized_pl', 'interest')}))
     from .models import InvestmentResolution
     resolution=InvestmentResolution.objects.filter(owner=request.user,preview_id=lookup).first() if lookup is not None else None
@@ -144,9 +144,9 @@ def _commit_response(request, body, purpose=None):
         actor=request.user, session_key=request.session.session_key)
     data = serialize_confirmation(result.confirmation)
     settlement = body['candidate'].get('cash_settlement', {})
-    if settlement.get('close_to') or settlement.get('reduce_to'):
-        from .investment_settlement import sale_destination_receipt
-        data.update(sale_destination_receipt(result.confirmation.investmentsettlement))
+    if any(settlement.get(key) for key in ('close_to', 'reduce_to', 'buy_from')):
+        from .investment_settlement import cash_account_receipt
+        data.update(cash_account_receipt(result.confirmation.investmentsettlement))
     return _response(request, data, status=200 if result.replayed else 201,
         replayed=result.replayed)
 

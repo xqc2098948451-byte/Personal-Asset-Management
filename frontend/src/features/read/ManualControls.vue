@@ -8,10 +8,11 @@ import type { Holding } from './assets'
 import { isBusinessDate, isBusinessPeriod } from '../manual/protocol-time'
 import type { ManualAction, ManualModule, ManualTransport } from '../manual/types'
 import type { PendingManualOperation } from '../manual/state'
+import { pendingBuyKey, type BuyEntry } from '../manual/entry'
 import { rememberReceipt, usePendingReceipts } from './pending-receipts'
 import type { CapturedAssessment, FactReceipt } from './pending-receipts'
 const props = defineProps<{ module: ManualModule; transport: ManualTransport; contextual?: boolean; assessment?: CapturedAssessment | null }>()
-const emit = defineEmits<{ saved: [id: string] }>()
+const emit = defineEmits<{ saved: [id: string, generation?: number] }>()
 const asOf = ref(chinaToday()), period = ref(asOf.value.slice(0, 7)), open = ref(false)
 type SaleMode = 'close' | 'reduce'
 type HoldingOperation = 'edit' | 'archive' | SaleMode
@@ -44,6 +45,7 @@ const unfinishedSale = computed(() => {
   }
   return undefined
 })
+const unfinishedBuy = computed(() => unresolvedMutations.size ? draftMemory.get(pendingBuyKey(props.module)) as BuyEntry | undefined : undefined)
 const saleLabel = (mode: SaleMode) => mode === 'close' ? '清仓' : '减仓'
 const closeNotice = ref('')
 const archiveId = ref<string>(), initialAction = ref<ManualAction>(), error = ref('')
@@ -51,6 +53,11 @@ let openingEpoch = api.state.sessionEpoch
 const pendingReceipts = usePendingReceipts(() => props.module, () => props.assessment)
 function recorded(receipt: FactReceipt) { rememberReceipt(receipt, openingEpoch) }
 function start(action?: ManualAction, id?: string, resume = false) {
+  const purchase = unfinishedBuy.value
+  if (purchase) {
+    action = purchase.holding ? { kind: 'holding-edit', holdingId: purchase.holding } : { kind: 'holding-add' }
+    id = undefined
+  }
   error.value = ''
   if (props.contextual && !resume && (id || action?.kind === 'dca-remove')) {
     asOf.value = chinaToday()
@@ -75,6 +82,10 @@ function saleSettled() {
   open.value = false
   closeNotice.value = `${saleLabel(completed.mode)}款已计入所选现金账户。持仓列表将在下一估值批次更新。`
   emit('saved', completed.id)
+}
+function buySettled(id: string, generation: number) {
+  closeNotice.value = '买入已确认，款项已从所选现金账户扣除。'
+  emit('saved', id, generation)
 }
 function clearManagement() {
   managedHolding.value = null
@@ -148,10 +159,11 @@ defineExpose({
   </section>
   <p v-if="closeNotice" role="status" class="read-notice">{{ closeNotice }}</p>
   <button v-if="unfinishedSale" type="button" @click="startSale(unfinishedSale.mode, unfinishedSale.id)">查询未确认的{{ saleLabel(unfinishedSale.mode) }}结果</button>
+  <button v-if="unfinishedBuy" type="button" @click="start()">查询未确认的买入结果</button>
   <ManualConfirmationDrawer v-model="open" :module="module" :period="period" :as-of="asOf" :initial-action="initialAction"
     :archive-holding-id="archiveId" :show-period-selector="contextual" :transport="transport" @update:period="changePeriod"
     :alternate-title="sale ? operationLabel(sale.mode) : undefined" :alternate-busy="saleBusy"
-    @closed="clearManagement" @recorded="recorded" @saved="$emit('saved', $event)"
+    @closed="clearManagement" @recorded="recorded" @saved="$emit('saved', $event)" @purchased="buySettled"
     @archive-request="start(undefined, $event)" @resume-pending="resumePending">
     <template #actions="{ disabled }">
       <div v-if="managedHolding && (operations.length > 1 || error)" class="holding-operation">

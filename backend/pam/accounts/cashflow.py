@@ -7,6 +7,7 @@ from datetime import date
 from decimal import Decimal
 from hashlib import sha256
 import json
+import re
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
@@ -277,12 +278,21 @@ def record_cashflow(*, owner, value, write_guard=None):
             if old.request_hash != request_hash:
                 raise ConfirmationError('IDEMPOTENCY_CONFLICT', 409)
             return serialize_event(old)
+        if re.fullmatch(r'payment:[0-9a-f]{64}', key):
+            raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
         if business_date > utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date():
             raise ConfirmationError('CASHFLOW_DATE_IN_FUTURE')
         compare_generation(value['base_generation'])
         snapshot = snapshot_cashflow(owner.pk, date.max)
         if snapshot['events'] and business_date < date.fromisoformat(snapshot['events'][-1]['as_of_date']):
             raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
+        if kind == 'SALARY':
+            from .cashflow_settlement import require_uncredited_salary
+            from .models import FinancialStateRevision
+            state = FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
+            if state and state.payload.get('salary_cash_position_id'):
+                raise ConfirmationError('SALARY_ACCOUNT_COMMAND_REQUIRED', 409)
+            require_uncredited_salary(owner, business_date)
         projected = project_cashflow(snapshot, business_date)
         if kind == 'BALANCE_CHECK' and projected['pending_simulation_ids']:
             raise ConfirmationError('CASH_PENDING_RECONCILIATION_REQUIRED', 409)
@@ -340,15 +350,20 @@ def record_cashflow(*, owner, value, write_guard=None):
             raise ConfirmationError('INVALID_CASHFLOW_TRANSITION', 409) from exc
         bump_generation(value['base_generation'])
         row.save()
-        from pam.core.audit import AuditChange
-        from pam.core.models import CoreAudit
-        from pam.core.references import EntityRef, RevisionRef
-        change = AuditChange(EntityRef('cashflow_event', row.pk), None,
-            RevisionRef('cashflow_event_revision', row.pk, 1), row.created_at, 'CREATE')
-        CoreAudit.objects.create(actor=owner, created_at=row.created_at, schema_version=1,
-            payload=change.canonical_json(), content_hash=change.content_hash)
+        audit_cashflow(row)
         return serialize_event(row)
     return run_short_write(save, idempotent=True, max_attempts=3)
+
+
+def audit_cashflow(row):
+    from pam.core.audit import AuditChange
+    from pam.core.models import CoreAudit
+    from pam.core.references import EntityRef, RevisionRef
+
+    change = AuditChange(EntityRef('cashflow_event', row.pk), None,
+        RevisionRef('cashflow_event_revision', row.pk, 1), row.created_at, 'CREATE')
+    CoreAudit.objects.create(actor=row.owner, created_at=row.created_at, schema_version=1,
+        payload=change.canonical_json(), content_hash=change.content_hash)
 
 
 def _require_dca_plan(owner, identity, business_date, *, require_active):

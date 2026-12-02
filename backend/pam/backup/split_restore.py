@@ -129,7 +129,7 @@ def _load(record, package):
     tables = payload['tables']
     from .schema_compat import CASHFLOW_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION
     from .schema_compat import FINANCIAL_STATE_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION
-    from .schema_compat import ASSET_REMOVAL_MIGRATION, DATED_FUND_CHECK_MIGRATION
+    from .schema_compat import ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION, DATED_FUND_CHECK_MIGRATION
     if ('accounts_datedfundcheck' in tables) != (list(DATED_FUND_CHECK_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL dated fund check table/schema differs.')
     if ('accounts_investmentresolution' in tables) != (list(INVESTMENT_RESOLUTION_MIGRATION) in manifest['migrations']):
@@ -148,6 +148,10 @@ def _load(record, package):
         raise RestoreInvalid('PERSONAL DCA removal column/schema differs.')
     if ('accounts_cashflowevent' in tables) != (list(CASHFLOW_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL cashflow table/schema differs.')
+    cashflow_columns = tables.get('accounts_cashflowevent', {}).get('columns', [])
+    has_payment_columns = list(CASH_ACCOUNT_SETTLEMENT_MIGRATION) in manifest['migrations']
+    if any((column in cashflow_columns) != has_payment_columns for column in contract.CASH_ACCOUNT_PAYMENT_COLUMNS):
+        raise RestoreInvalid('PERSONAL cash account settlement columns/schema differ.')
     if ('accounts_fundcalculationcheck' in tables) != (list(FUND_CHECK_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL fund check table/schema differs.')
     contract.validate_tables(tables)

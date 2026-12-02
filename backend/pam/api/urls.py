@@ -13,7 +13,7 @@ from .dividend_research import dividend_research
 from .dividend_returns import dividend_returns
 from .gold_pool import gold_pool
 from .purchase_monitor import purchase_monitor
-from .finance import financial_state, coverage, installment_preview
+from .finance import financial_state, coverage, installment_preview, settle_expense, repay_liability
 from . import bond_trial
 from . import dca_deductions
 
@@ -21,6 +21,8 @@ app_name = 'asset_read'
 urlpatterns = [
     path('finance/state/', financial_state, name='financial-state'),
     path('finance/installments/preview/', installment_preview, name='installment-preview'),
+    path('finance/expenses/settle/', settle_expense, name='expense-settlement'),
+    path('finance/liabilities/repay/', repay_liability, name='liability-repayment'),
     path('finance/coverage/', coverage, name='financial-coverage'),
     path('bonds/trial/context/', bond_trial.context, name='bond-trial-context'),
     path('bonds/trial/', bond_trial.calculate, name='bond-trial'),
@@ -58,6 +60,7 @@ urlpatterns = [
     path('cash/calibration/', cash.calibrate, name='cash-calibration'),
     path('cash/calibration-context/', cash.calibration_context, name='cash-calibration-context'),
     path('cash/events/', cash.record_event, name='cash-event'),
+    path('cash/salary/credit/', cash.credit_salary, name='salary-credit'),
     path('cash/command-context/', cash.command_context, name='cash-command-context'),
     path('cash/dca-deductions/', dca_deductions.deductions, name='cash-dca-deductions'),
     path('cash/dca-bindings/', dca_deductions.binding, name='cash-dca-binding'),

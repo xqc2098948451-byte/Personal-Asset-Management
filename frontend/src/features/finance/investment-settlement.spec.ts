@@ -19,6 +19,41 @@ async function fill(w: ReturnType<typeof mount>) {
 }
 
 describe('atomic investment settlement UI', () => {
+  it('signs a BUY against the selected cash revision and verifies the debit receipt', async () => {
+    const source = { position_id: 'cash', revision_id: 'cash-rev' }
+    const proof = { ...source, name: '活期', cash_before: '2000', cash_after: '1000' }
+    const signed = binding()
+    Object.assign(signed.candidate.changes[0]!, {
+      bucket: 'sp500', units: { value: '100', unit: 'fund_units', scale: 6 },
+      total_cost: { value: '1000', unit: 'CNY', scale: 2 },
+    })
+    Object.assign(signed.candidate.cash_settlement, { buy_from: source })
+    Object.assign(signed.change_summary.cash_settlement, { buy_from: proof })
+    const request = vi.fn(async (path: string, _options?: unknown) => {
+      if (path.includes('calibration-context')) return { data_generation: 7, data: { cash_positions: [
+        { ...source, cash_kind: 'INVESTMENT', storage_label: '活期', amount: { value: '2000', unit: 'CNY', scale: 2 } },
+      ] } }
+      if (path.includes('/context/')) return context
+      if (path.includes('/preview/')) return { data: signed }
+      return { data: { id: 'saved', preview_id: 'preview', content_hash: 'hash',
+        purchase_debit: { ...proof, cash_position_id: 'cash', cash_revision_id: 'next-cash-rev' } } }
+    })
+    const w = mount(InvestmentSettlementForm, { props: {
+      module: 'equity', transport: { request } as ReadTransport, purchase: { account: 'cash', code: '017641' },
+    } })
+    await flushPromises()
+    await w.get('[aria-label="投资结算日期"]').setValue('2026-11-03')
+    await w.get('[aria-label="交易份额"]').setValue('100')
+    await w.get('[aria-label="实付总额（元）"]').setValue('1000')
+    await w.get('form').trigger('submit'); await flushPromises()
+    expect(request.mock.calls.find(([path]) => path.includes('/preview/'))?.[1]).toMatchObject({
+      body: { kind: 'BUY', cash_position_id: 'cash', base_generation: 7 },
+    })
+    await w.get('[data-investment-commit]').trigger('click'); await flushPromises()
+    expect(w.emitted('saved')).toHaveLength(1)
+    w.unmount()
+  })
+
   it('discards a preview that arrives after the owner session changes',async()=>{
     let deliver!:(value:unknown)=>void
     const request=vi.fn(async(path:string)=>path.includes('/context/')?context:new Promise(resolve=>{deliver=resolve}))

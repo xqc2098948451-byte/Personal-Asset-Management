@@ -229,6 +229,21 @@ def resolve(candidate, bases, actor, *, check_current):
     return {"cash_positions": sorted(changes, key=lambda item: item["position_id"])}, high, parent, identities, old_revisions, {}
 
 
+def settlement_cash_revision(owner, position_id, day, revision_id=None):
+    from .confirmation import current_revision
+    from .models import CashPosition, CashPositionRevision
+
+    position = CashPosition.objects.filter(pk=position_id, owner=owner).first()
+    revision = current_revision(position, CashPositionRevision, 'position') if position else None
+    if revision is None or revision.operation == 'ARCHIVE' or revision.cash_kind == 'FIXED_EXPENSE':
+        raise ConfirmationError('SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE', 409)
+    if revision_id is not None and str(revision.pk) != revision_id:
+        raise ConfirmationError('STALE_REVISION', 409)
+    if revision.as_of_date > day:
+        raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
+    return revision
+
+
 def write_revision(position, old, fact, confirmation, operation):
     from .models import CashPositionRevision
     intended = fact["intended_asset"]

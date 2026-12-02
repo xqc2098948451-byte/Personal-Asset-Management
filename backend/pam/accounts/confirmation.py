@@ -15,7 +15,7 @@ from . import challenge, bonds, cash
 from .errors import ConfirmationError
 from .funds import (HASH, KEY, MONEY, UNITS, conflict_status, digest, encoded, module_period,
                     normalize_bases, normalize_candidate, scaled, uuid_text)
-from .investment_settlement import SALE_COMPANION_KEY_PREFIXES
+from .investment_settlement import TRADE_COMPANION_KEY_PREFIXES
 from .models import (AccountConfirmation, DatedFundCheck, DCAPlan, DCAPlanRevision, FundInstrument, Holding, HoldingRevision,
                      BondInstrument, BondHolding, BondHoldingRevision)
 
@@ -390,7 +390,7 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
     if InvestmentResolution.objects.filter(preview_id=preview_id,owner=actor).exists():
         raise ConfirmationError('PREVIEW_ABANDONED',409)
     if (not isinstance(idempotency_key, str) or not KEY.fullmatch(idempotency_key)
-            or idempotency_key.startswith(SALE_COMPANION_KEY_PREFIXES)):
+            or idempotency_key.startswith((*TRADE_COMPANION_KEY_PREFIXES, 'payment-cash:'))):
         raise ConfirmationError("INVALID_IDEMPOTENCY_KEY")
     computed = digest(normalized)
     if not isinstance(content_hash, str) or not HASH.fullmatch(content_hash) or not hmac.compare_digest(computed, content_hash):

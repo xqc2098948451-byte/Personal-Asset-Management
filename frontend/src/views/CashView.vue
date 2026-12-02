@@ -39,8 +39,9 @@ const expenseList = useResource(async () => {
     receipts: reply.expense_evidence === undefined ? [] : list(expenseReceipt)(reply.expense_evidence),
     generation: integer(reply.data_generation), date: day(reply.business_date), remainingDca: remainingDcaBudget(reply.dca_budget, month) }
 })
+const coverage = ref<InstanceType<typeof RepaymentCoverage> | null>(null)
 async function refreshBudget() {
-  await Promise.all([page.refresh(), expenseList.refresh()])
+  await Promise.all([page.refresh(), expenseList.refresh(), coverage.value?.refresh?.()])
 }
 const refreshAfterSave = usePostSaveRefresh(refreshBudget, () => page.value.value?.cash.data_generation, client)
 const value = page.value
@@ -174,7 +175,7 @@ function openCalibration() {
             <small v-if="fx" class="cash-fx-badge">CFETS 美元中间价 {{ fx.rate }}<template v-if="fx.as_of_date"> · {{ fx.as_of_date }}</template></small>
           </div>
         </div>
-        <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="refreshAfterSave()" />
+        <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="refreshAfterSave(undefined, $event)" />
         <p v-if="expenseList.error.value" class="read-note" role="status">当前支出明细读取失败。<button type="button" @click="expenseList.refresh()">重试读取固定支出</button></p>
         <section v-for="group in expenseGroups" :key="group.title" class="expense-group" :aria-label="group.title">
           <h3>{{ group.title }}</h3>
@@ -222,8 +223,8 @@ function openCalibration() {
     <div v-show="activeTab === 'liabilities'" class="cash-section liability-panel" data-panel="liabilities" role="tabpanel">
       <template v-if="liabilitiesVisited">
         <header class="cash-bar"><h2>负债到期覆盖</h2></header>
-        <RepaymentCoverage :transport="client" />
-        <LiabilityFinancialState :transport="client" @saved="refreshAfterSave()" />
+        <RepaymentCoverage ref="coverage" :transport="client" />
+        <LiabilityFinancialState :transport="client" @saved="refreshAfterSave(undefined, $event)" />
       </template>
     </div>
     <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="calibrating=false" />

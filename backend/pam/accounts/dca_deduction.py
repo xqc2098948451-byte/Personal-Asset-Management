@@ -46,9 +46,10 @@ def cash_account_is_bound(position):
 
 
 def cash_has_unreconciled_deductions(revision):
+    anchor = _cash_anchor(revision)
     rows = DCADeductionRecord.objects.filter(cash_position_id=revision.position_id,
-        deduction_date__gte=revision.as_of_date, status__in=(STATUS.PENDING_NAV, STATUS.CONFIRMED))
-    return any(_after_anchor(revision, row.deduction_date) for row in rows)
+        deduction_date__gte=anchor.as_of_date, status__in=(STATUS.PENDING_NAV, STATUS.CONFIRMED))
+    return any(_after_anchor(anchor, row.deduction_date) for row in rows)
 
 
 def _purchase_quote(amount_minor, revision):
@@ -293,10 +294,25 @@ def _status_at(row, at):
     return STATUS.PENDING_NAV
 
 
-def cash_delta(revision, records, *, at=None):
+def _cash_anchor(revision):
+    # Relative transfers copy the entered balance plus their own delta. Only
+    # a real balance input can absorb scheduled deductions into that amount.
+    return CashPositionRevision.objects.filter(position_id=revision.position_id,
+        confirmation__published_generation__lte=revision.confirmation.published_generation
+        ).filter(investmentsettlement__isnull=True, linked_cashflow_events__isnull=True
+        ).order_by('-confirmation__published_generation').first() or revision
+
+
+def cash_delta(anchor, records, *, at=None):
     return -sum(row.amount_minor for row in records
                 if _status_at(row, at) in (STATUS.PENDING_NAV, STATUS.CONFIRMED)
-                and _after_anchor(revision, row.deduction_date))
+                and _after_anchor(anchor, row.deduction_date))
+
+
+def cash_available_minor(revision, day):
+    rows = DCADeductionRecord.objects.filter(cash_position_id=revision.position_id,
+        deduction_date__lte=day, status__in=(STATUS.PENDING_NAV, STATUS.CONFIRMED))
+    return revision.amount_minor + cash_delta(_cash_anchor(revision), rows)
 
 
 def capture_effects(owner_id, accounts, day, at):
@@ -308,8 +324,9 @@ def capture_effects(owner_id, accounts, day, at):
             cash_position__owner_id=owner_id, bound_at__lte=at).exists():
         return None
     cash_ids = [a['reference']['id'] for a in accounts if a['reference']['entity_type'] == 'cash_position_revision']
-    cash = {str(revision.position_id): cash_delta(revision, (r for r in records if r.cash_position_id == revision.position_id), at=at)
-            for revision in CashPositionRevision.objects.filter(pk__in=cash_ids)}
+    cash = {str(revision.position_id): cash_delta(_cash_anchor(revision),
+                (r for r in records if r.cash_position_id == revision.position_id), at=at)
+            for revision in CashPositionRevision.objects.filter(pk__in=cash_ids).select_related('confirmation')}
     funds, holding_revisions = {}, {}
     live_holdings = {a['entity']['id'] for a in accounts if a['reference']['entity_type'] == 'holding_revision'}
     for row in records:

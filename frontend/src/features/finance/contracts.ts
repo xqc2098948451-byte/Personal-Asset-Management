@@ -9,7 +9,11 @@ export const installmentSchedule=shape({version:oneOf('MONTHLY_NOMINAL_HALF_UP_V
   rule:oneOf('LEVEL_PAYMENT','LEVEL_PRINCIPAL','INTEREST_ONLY','CONTRACT'),opening_principal_minor:readMinor,
   annual_rate:nullable(text),rows:list(installmentRow)})
 const legacyDebt=shape({id:text,name:text,principal_minor:nullable(readMinor),payment_minor:readMinor,first_due:day,count:integer,paid_count:integer})
-export const debtDecoder=(v:unknown)=>({...legacyDebt(v),...(record(v).schedule===undefined?{}:{schedule:installmentSchedule(record(v).schedule)})})
+function optionalAccount<K extends string>(raw: Record<string, unknown>, key: K): Partial<Record<K, string | null>> {
+  return raw[key] === undefined ? {} : { [key]: nullable(text)(raw[key]) } as Record<K, string | null>
+}
+export const debtDecoder=(v:unknown)=>({...legacyDebt(v),...optionalAccount(record(v),'cash_position_id'),
+  ...(record(v).schedule===undefined?{}:{schedule:installmentSchedule(record(v).schedule)})})
 export type Debt=ReturnType<typeof debtDecoder>
 export const withDefault = <T>(decode: Decoder<T>, fallback: T): Decoder<T> =>
   value => value === undefined ? fallback : decode(value)
@@ -50,7 +54,7 @@ export const expenseRecurrence = (value: unknown, amount: number | string) => {
   }
 }
 function storedExpenseItem(value: unknown, month: string) {
-  const raw = record(value), core = expenseCore(raw)
+  const raw = record(value), core = { ...expenseCore(raw), ...optionalAccount(raw, 'cash_position_id') }
   if (!['cadence', 'currency', 'due_month', 'original_amount_minor', 'settled', 'paid_period'].some(key => key in raw)) return core
   const recurring = expenseRecurrence(raw, core.amount_minor)
   return { ...core, ...recurring, paid_period: raw.paid_period === undefined
@@ -64,6 +68,7 @@ export const expenseItem = (value: unknown, month = '') => {
   const raw = record(value), core = expenseCore(raw), recurring = expenseRecurrence(raw, core.amount_minor)
   return { ...core, ...recurring, paid_period: raw.paid_period === undefined && month
     ? expensePaymentPeriod({ ...core, ...recurring }, month) : recurring.paid_period,
+    ...optionalAccount(raw, 'cash_position_id'),
     ...shape({ paid_minor: withDefault(nullable(readMinor), null), remaining_minor: withDefault(nullable(readMinor), null),
       status: withDefault(nullable(expenseStatus), null), fx_missing: withDefault(bool, false) })(raw),
   }
@@ -77,7 +82,8 @@ const state=shape({as_of:day,liabilities_confirmed:bool,liabilities:list(debtDec
   salary_minor:nullable(readMinor),salary_day:nullable(integer),salary_in_balance:nullable(bool),
   salary_balance_month:value=>value===undefined?null:nullable(text)(value),monthly_dca_minor:nullable(readMinor),
   remaining_dca_minor:nullable(readMinor),remaining_dca_month:nullable(text)})
-export const payloadDecoder=(v:unknown)=>({...state(v),...(record(v).expense_budget===undefined?{}:{expense_budget:storedExpenseBudget(record(v).expense_budget)})})
+export const payloadDecoder=(v:unknown)=>({...state(v),...optionalAccount(record(v),'salary_cash_position_id'),
+  ...(record(v).expense_budget===undefined?{}:{expense_budget:storedExpenseBudget(record(v).expense_budget)})})
 type FinancialPayload = ReturnType<typeof payloadDecoder>
 export function normalizedFinancialPayload(value: FinancialPayload) {
   const result = payloadDecoder(value)

@@ -4,7 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP, localcontext
 import re
 from uuid import UUID
 
-from .financial_state import integer
+from .financial_state import integer, validate_cash_position_id
 
 POLICY = 'CONFIRMED_MONTHLY_EXPENSES_V1'
 RECURRING_POLICY = 'RECURRING_FIXED_EXPENSES_V2'
@@ -71,8 +71,9 @@ def validate_budget(value):
         raise ValueError('Bounded expense items required')
     ids, receipts = set(), set()
     for item in items:
-        if type(item) is not dict or not _CORE <= item.keys() <= _CORE | _EVIDENCE | _RECURRING:
+        if type(item) is not dict or not _CORE <= item.keys() <= _CORE | _EVIDENCE | _RECURRING | {'cash_position_id'}:
             raise ValueError('Expense fields differ')
+        validate_cash_position_id(item.get('cash_position_id'))
         if not set(item) & _RECURRING and not _EVIDENCE <= item.keys():
             raise ValueError('Legacy expense fields differ')
     for raw, item in zip(items, recurring_budget(value)['items']):
@@ -211,10 +212,14 @@ def cash_budget(budget, day, legacy_items, events, balance_minor, remaining_dca_
             remaining = max(0, amount - paid)
         else:
             status = 'OVERDUE' if item['due_month'] < day.month else 'UPCOMING'
-        rows.append(dict(id=item['id'], name=item['name'], cadence=item['cadence'], currency=item['currency'],
+        row = dict(id=item['id'], name=item['name'], cadence=item['cadence'], currency=item['currency'],
             original_amount_minor=item['original_amount_minor'], amount_minor=amount, due_month=item['due_month'],
             settled=settled, paid_period=item['paid_period'] if active_period else None,
-            paid_minor=paid, remaining_minor=remaining, status=status, fx_missing=fx_missing))
+            paid_minor=paid, remaining_minor=remaining, status=status, fx_missing=fx_missing)
+        # Keep the frozen calculation shape for all previously accepted inputs.
+        if 'cash_position_id' in item:
+            row['cash_position_id'] = item['cash_position_id']
+        rows.append(row)
 
     monthly_total = sum(row['amount_minor'] for row in rows if row['cadence'] == 'MONTHLY')
     annual = [row for row in rows if row['cadence'] == 'ANNUAL']
@@ -250,7 +255,7 @@ def validate_evidence(owner_id, budget, as_of):
     items = recurring_budget(budget)['items']
     ids, calibrations = payment_evidence_ids(items)
     rows=list(CashflowEvent.objects.filter(owner_id=owner_id,pk__in=ids|calibrations).values(
-        'id','kind','as_of_date','amount_minor','published_generation','idempotency_key'))
+        'id','kind','as_of_date','amount_minor','published_generation','idempotency_key','deduplication_key'))
     confirmation_keys={key for key in AccountConfirmation.objects.filter(owner_id=owner_id,module='cash',
         published_generation__in=[r['published_generation'] for r in rows if str(r['id']) in calibrations])
         .values_list('idempotency_key','published_generation','as_of_date')}
@@ -268,7 +273,27 @@ def validate_evidence_rows(budget,as_of,rows,confirmations):
     if as_of.isoformat()[:7] < budget['month']:
         raise ValueError('Expense month exceeds financial date')
     lookup = {event['id']: event for event in events}
+    keys = {str(UUID(str(event['id']))): event.get('deduplication_key') for event in rows}
     for item in items:
         if item['paid_period'] is None and item['calibration_event_id']:
             item['paid_period'] = expense_period(item, budget['month'])
         _paid_minor(item, lookup, as_of.isoformat())
+        for identity in item['expense_event_ids']:
+            key = keys.get(identity)
+            if key and key.split(':')[:3] != ['fixed', item['id'], item['paid_period']]:
+                raise ValueError('Expense receipt belongs to another obligation')
+
+
+def settle_fixed_expense(budget, item, day, event_id, *, settled):
+    from .errors import ConfirmationError
+
+    month = day.isoformat()[:7]
+    period = expense_period(item, month)
+    if item['paid_period'] != period:
+        item.update(paid_period=period, settled=False, expense_event_ids=[],
+            calibrated_paid_minor=0, calibration_event_id=None)
+    if item['settled']:
+        raise ConfirmationError('FIXED_EXPENSE_ALREADY_SETTLED', 409)
+    item['expense_event_ids'].append(str(event_id))
+    item['settled'] = settled
+    budget['month'] = month

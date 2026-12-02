@@ -13,14 +13,14 @@ import { usePostSaveRefresh } from './post-save-refresh'
 function setup(initialGeneration = 7) {
   const generation = ref(initialGeneration), client = new ApiClient()
   const refresh = vi.fn(async () => {})
-  let saved!: () => void
+  let saved!: ReturnType<typeof usePostSaveRefresh>
   const wrapper = mount(defineComponent({
     setup() {
       saved = usePostSaveRefresh(refresh, () => generation.value, client)
       return () => null
     },
   }))
-  return { generation, client, refresh, saved: () => saved(), wrapper }
+  return { generation, client, refresh, saved: (minimum?: number) => saved(undefined, minimum), wrapper }
 }
 
 beforeEach(() => vi.useFakeTimers())
@@ -50,6 +50,20 @@ describe('post-save snapshot refresh', () => {
     expect(vi.getTimerCount()).toBe(0)
     await vi.advanceTimersByTimeAsync(10_000)
     expect(refresh).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+  })
+
+  it('polls at 2.5 seconds when the published snapshot has not reached the saved generation', async () => {
+    const { saved, refresh, generation, wrapper } = setup()
+    saved(9)
+    generation.value = 8
+    await vi.advanceTimersByTimeAsync(2499)
+    expect(refresh).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(refresh).toHaveBeenCalledTimes(3)
+    generation.value = 9
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(refresh).toHaveBeenCalledTimes(3)
     wrapper.unmount()
   })
 

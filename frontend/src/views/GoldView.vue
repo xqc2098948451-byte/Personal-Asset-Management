@@ -42,7 +42,7 @@ useAutoRefresh(refresh, () => page.busy.value)
   <div v-show="tab === 'pool'" data-panel="pool" role="tabpanel">
     <GoldFundPool ref="pool" :transport="client" :active="tab === 'pool'" @metadata="metadata = $event" />
   </div>
-  <ManualControls ref="manual" contextual module="gold" :transport="client" :assessment="value" @saved="refreshAfterSave()" />
+  <ManualControls ref="manual" contextual module="gold" :transport="client" :assessment="value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
     <section v-if="!data" class="common-card">

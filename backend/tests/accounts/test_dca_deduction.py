@@ -214,6 +214,54 @@ def test_daily_cutoff_negative_balance_pending_conservation_and_reversal(book):
     assert row.reversed_at == reversed_at
 
 
+def test_linked_cash_transfers_keep_dca_deductions_until_balance_reconciliation(book):
+    from pam.accounts.dca_deduction import cash_available_minor, refresh_deductions
+    from pam.accounts.models import CashflowEvent, CashPositionRevision, InvestmentSettlement
+    from pam.core.transactions import read_generation
+    from tests.account_fixtures import commit_body
+    from tests.api.test_investment_settlement import trade
+    from tests.database.test_cashflow_book import command
+    from tests.unit.test_liabilities import state
+
+    browser, owner, _, position = book
+    bind(book)
+    refresh_deductions(owner.pk, at=AT)
+    first = CashPositionRevision.objects.get(position_id=position)
+    day = DAY.isoformat()
+    for kind in ('BASELINE', 'BALANCE_CHECK'):
+        response = post(browser, '/api/v1/cash/events/', command(kind, '10', as_of_date=day,
+            generation=read_generation(), key=kind))
+        assert response.status_code == 201, response.content
+    payload = state(as_of=day, salary_cash_position_id=position)
+    configured = post(browser, '/api/v1/finance/state/', dict(payload=payload,
+        base_revision=None, base_generation=read_generation()), 'set-salary')
+    assert configured.status_code == 200, configured.content
+    response = post(browser, '/api/v1/cash/salary/credit/', dict(as_of_date=day,
+        base_revision=configured.json()['data']['id'], base_generation=read_generation(),
+        cash_revision_id=str(first.pk), amount=money('100')), 'dca-salary')
+    assert response.status_code == 201, response.content
+    credited = CashflowEvent.objects.get(kind='SALARY').cash_position_revision
+    assert credited.amount_minor == 11000 and cash_available_minor(credited, DAY) == 5975
+
+    buy = trade(as_of=day, base_generation=read_generation(), cash_position_id=position, amount=money('59.76'))
+    insufficient = post(browser, '/api/v1/investments/preview/', buy)
+    assert insufficient.status_code == 409 and insufficient.json()['code'] == 'INSUFFICIENT_SETTLEMENT_CASH'
+    accepted = post(browser, '/api/v1/investments/preview/', dict(buy, amount=money('20')))
+    assert accepted.status_code == 200, accepted.content
+    confirmed = post(browser, '/api/v1/manual-confirmations/commit/', commit_body(accepted.json()['data']), 'dca-buy')
+    assert confirmed.status_code == 201, confirmed.content
+    debited = InvestmentSettlement.objects.get().cash_position_revision
+    assert debited.amount_minor == 9000 and cash_available_minor(debited, DAY) == 3975
+
+    next_day = (DAY + timedelta(days=1)).isoformat()
+    response = post(browser, '/api/v1/cash/calibration/', dict(as_of_date=next_day, salary_in_balance=True,
+        accounts=[dict(position_id=position, revision_id=str(debited.pk), amount=money('39.75'))],
+        base_generation=read_generation(), idempotency_key='dca-reconciliation'))
+    assert response.status_code == 201, response.content
+    calibrated = CashPositionRevision.objects.get(pk=response.json()['data']['account_differences'][0]['revision_id'])
+    assert cash_available_minor(calibrated, DAY + timedelta(days=1)) == 3975
+
+
 @pytest.mark.parametrize(('book', 'offsets'), [
     ('DAILY', list(range(9))), ('WORKDAY', [7, 8]), ('WEEKLY', [5]), ('MONTHLY', [0]),
 ], indirect=['book'])

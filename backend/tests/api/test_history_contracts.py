@@ -7,6 +7,35 @@ from tests.history.test_amendments import prepared, fact_preview
 from tests.history.test_reports import report
 
 
+def test_period_review_reconciles_frozen_thirty_yuan_in_transit(monkeypatch):
+    from datetime import datetime, timezone
+    from decimal import Decimal
+    from types import SimpleNamespace
+    from pam.history import period_review as module
+
+    def publication(day, values):
+        return dict(valuation_date=day, metrics=[dict(metric_key=key, state='EVALUATED', value=str(value))
+            for key, value in values.items()])
+
+    asset_values = {'allocation.equity': 400, 'allocation.bond': 300, 'allocation.gold': 100,
+        'allocation.personal_total': 1000}
+    opening = publication('2026-10-31', dict(asset_values, **{'cashflow.balance': 200, 'allocation.cash_total': 200,
+        'allocation.pending_investment': 0, 'cashflow.pending_investment': 0}))
+    closing = publication('2026-11-30', dict(asset_values, **{'cashflow.balance': 165, 'allocation.cash_total': 170,
+        'allocation.pending_investment': 30, 'cashflow.pending_investment': 30}))
+    prior = SimpleNamespace(payload=json.dumps({'publication': opening}), payload_hash='opening')
+    monkeypatch.setattr(module.MonthlySnapshot.objects, 'filter', lambda **kwargs: SimpleNamespace(first=lambda: prior))
+    monkeypatch.setattr(module, 'validate_snapshot_integrity', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'frozen_inputs', lambda *args: None)
+    result = module.period_review(SimpleNamespace(captured_at=datetime(2026, 12, 1, tzinfo=timezone.utc)),
+        dict(period='2026-11', publication=closing), 1)
+    assert result['pending_investment'] == dict(opening='0', closing='30', change='30')
+    assert result['simulated_pending_investment']['closing'] == '30'
+    assert result['cash_reconciliation']['closing'] == '5'
+    assert (sum(Decimal(row['closing']) for row in result['assets']) + Decimal(result['pending_investment']['closing'])
+            + Decimal(result['cash_reconciliation']['closing'])) == Decimal(result['totals']['gross']['closing'])
+
+
 def test_history_list_and_detail_are_self_contained_and_write_free(history_api, history_browser):
     from pam.core.transactions import read_generation
     from pam.history.amendments import commit_snapshot_amendment

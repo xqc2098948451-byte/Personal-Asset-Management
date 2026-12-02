@@ -1,4 +1,4 @@
-"""Owner personal forecast assumptions; reads never produce actual cash."""
+"""Owner financial assumptions and explicit cash settlement commands."""
 from pam.accounts.api import endpoint, _body, _response
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.financial_state import save_financial_state
@@ -46,7 +46,8 @@ def state(request):
         compact=CurrentAssessment.objects.filter(owner=request.user).values_list('assessment__run__compact_manifest',flat=True).first()
         frozen=wire_budget(json.loads(compact).get('financial',{}).get('cash_budget')) if compact else None
         evidence=CashflowEvent.objects.filter(owner=request.user,as_of_date__range=(day.replace(day=1),day),
-            kind__in=('EXPENSE','BASELINE','BALANCE_CHECK')).order_by('published_generation')
+            kind__in=('EXPENSE','BASELINE','BALANCE_CHECK')).exclude(
+                deduplication_key__startswith='debt:').order_by('published_generation')
         confirmations=set(AccountConfirmation.objects.filter(owner=request.user,module='cash',as_of_date__range=(day.replace(day=1),day),
             idempotency_key__startswith='cal:').values_list('idempotency_key','published_generation','as_of_date'))
         receipts=[dict(id=str(e.pk),kind=e.kind,date=e.as_of_date.isoformat(),label=e.label,amount_minor=e.amount_minor)
@@ -81,6 +82,25 @@ def installment_preview(request):
     except (ValueError,TypeError,OverflowError):
         raise ConfirmationError('INVALID_INSTALLMENT_SCHEDULE') from None
     return _response(request,wire_budget(schedule))
+
+
+@endpoint('POST')
+def settle_expense(request):
+    return _payment_response(request, 'fixed', {'expense_id', 'settled'})
+
+
+@endpoint('POST')
+def repay_liability(request):
+    return _payment_response(request, 'debt', {'debt_id', 'installment_index'}, optional={'principal_minor'})
+
+
+def _payment_response(request, payment, fields, *, optional=frozenset()):
+    from pam.accounts.cashflow_settlement import record_payment
+
+    body = _body(request, {'as_of_date', 'amount', 'base_generation', 'base_revision'} | fields,
+        optional=optional | {'cash_position_id', 'cash_revision_id'})
+    result = record_payment(request.user, payment, read_money_fields(body), request.headers.get('Idempotency-Key'))
+    return _response(request, wire_budget(result), generation=result['generation'], status=201)
 
 
 from .common import asset_get

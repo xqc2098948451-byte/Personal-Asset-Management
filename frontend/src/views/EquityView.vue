@@ -77,7 +77,7 @@ useAutoRefresh(refresh, () => page.busy.value)
     </div>
   </dl></section>
   <AssetTabs v-model="tab" :items="tabs" />
-  <ManualControls ref="manual" contextual module="equity" :transport="client" :assessment="value" @saved="refreshAfterSave()" />
+  <ManualControls ref="manual" contextual module="equity" :transport="client" :assessment="value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
     <section v-if="!data" class="common-card">

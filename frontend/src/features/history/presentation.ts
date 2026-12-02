@@ -106,6 +106,17 @@ export function reportDifference(first: string | null, second: string | null) {
   if (first === null || second === null) return null
   const scale = Math.max(first.split('.')[1]?.length ?? 0, second.split('.')[1]?.length ?? 0)
   const n = scaled(first, scale) - scaled(second, scale)
+  return unscale(n, scale)
+}
+
+export function reportSum(parts: (string | null | undefined)[]) {
+  const values = parts.filter((value): value is string => value != null)
+  if (values.length !== parts.length) return null
+  const scale = Math.max(0, ...values.map(value => value.split('.')[1]?.length ?? 0))
+  return unscale(values.reduce((total, value) => total + scaled(value, scale), 0n), scale)
+}
+
+function unscale(n: bigint, scale: number) {
   if (scale === 0) return String(n)
   const digits = (n < 0n ? -n : n).toString().padStart(scale + 1, '0')
   return (n < 0n ? '-' : '') + digits.slice(0, -scale) + '.' + digits.slice(-scale)
