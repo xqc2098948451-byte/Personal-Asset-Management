@@ -12,6 +12,11 @@ const guidance = computed(() => problemGuidance(props.problem))
     <summary>
       <span class="problem-tag" :data-tone="['采集异常', '运行异常'].includes(problem.kind) ? 'bad' : 'warn'">{{ problem.kind }}</span>
       <span class="problem-text"><strong>{{ problem.title }}</strong><span>{{ problem.impact }}</span>
+        <span v-if="problem.failure?.summary" class="failure-summary">{{ problem.failure.summary }}</span>
+        <small v-if="problem.failure && (problem.nextCheck || problem.failure.retry)">
+          <template v-if="problem.nextCheck">下一计划检查 <time :datetime="problem.nextCheck">{{ when(problem.nextCheck) }}</time></template>
+          <template v-if="problem.failure.retry">{{ problem.nextCheck ? ' · ' : '' }}{{ problem.failure.retry }}</template>
+        </small>
         <small v-if="problem.today" class="window-state">{{ windowLabel(problem.today, problem.reason) }}<b v-if="problem.today.continuing"> · 持续未恢复</b></small>
         <small><template v-if="!formal">{{ monitorCadence(problem.root).tier }} · </template>{{ problem.source }} · {{ problem.checkedAt ? `检查 ${when(problem.checkedAt)}` : '检查时间未提供' }}</small></span>
       <span class="disclosure-hint" aria-hidden="true"><span class="closed-hint">详情</span><span class="open-hint">收起</span> <span class="chevron">⌄</span></span>
@@ -27,6 +32,7 @@ const guidance = computed(() => problemGuidance(props.problem))
         <dt>由谁处理</dt><dd>{{ guidance.owner }}</dd>
         <dt>下一步</dt><dd>{{ guidance.next }}</dd>
         <dt>如何确认恢复</dt><dd>{{ guidance.recovery }}</dd></dl>
+      <slot name="failure-details" />
       <details class="monitor-technical"><summary>技术依据</summary><p>观察时间：{{ when(problem.checkedAt) }}</p><p v-for="value in problem.technical" :key="value">{{ value }}</p><slot /></details>
     </div>
   </details>
@@ -41,6 +47,7 @@ summary::-webkit-details-marker { display: none; }
 .problem-text { display: grid; gap: 3px; min-width: 0; }
 .problem-text strong { font-size: 13px; color: var(--pam-ink); font-weight: 650; }
 .problem-text span { line-height: 1.65; }
+.failure-summary { font-weight: 600; }
 .problem-text small, .disclosure-hint { color: var(--pam-muted); font-size: 12px; line-height: 1.6; }
 .disclosure-hint { display: flex; gap: 7px; padding-top: 3px; white-space: nowrap; }
 .open-hint { display: none; }

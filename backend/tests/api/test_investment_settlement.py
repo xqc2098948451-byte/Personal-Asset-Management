@@ -114,6 +114,7 @@ def test_insufficient_or_unset_cash_does_not_allow_trade(strategy_owner, strateg
     baseline(strategy_owner, '999')
     response = preview(strategy_browser, purchase())
     assert response.status_code == 409 and response.json()['code'] == 'INSUFFICIENT_SETTLEMENT_CASH'
+    assert response.json()['details'] == {'field': 'amount', 'balance_scope': 'cash_book'}
 
 
 def test_regular_manual_correction_does_not_silently_move_cash(strategy_owner, strategy_browser):
@@ -394,7 +395,13 @@ def test_trade_preview_is_owner_csrf_and_generation_guarded(strategy_owner, stra
     assert strategy_browser.post('/api/v1/investments/preview/', trade(), content_type='application/json').status_code == 403
     baseline(strategy_owner)
     result = post(strategy_browser, '/api/v1/investments/preview/', trade(base_generation=0))
-    assert result.status_code == 409
+    assert result.status_code == 409 and result.json()['code'] == 'STALE_GENERATION'
+    assert result.json()['details'] == {'field': 'base_generation', 'submitted_generation': 0, 'current_generation': 1}
+    invalid = post(strategy_browser, '/api/v1/investments/preview/', trade(
+        module='bond', instrument_code='250420', bucket=None,
+        quantity={'value': '50.00001', 'unit': 'bond_units', 'scale': 6}))
+    assert invalid.status_code == 400 and invalid.json()['code'] == 'BOND_FACE_MINOR_PRECISION'
+    assert invalid.json()['details'] == {'field': 'quantity', 'allowed_scale': 4}
     assert InvestmentSettlement.objects.count() == 0
 
 

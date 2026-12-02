@@ -9,8 +9,8 @@ from django.db.models import Q
 
 from pam.core.transactions import bump_generation, compare_generation, run_short_write
 from pam.core.values import INT64_MAX, utc_now
-from .cashflow import audit_cashflow, project_cashflow, serialize_event, snapshot_cashflow
-from .errors import ConfirmationError
+from .cashflow import CashflowTransitionError, audit_cashflow, project_cashflow, serialize_event, snapshot_cashflow
+from .errors import ConfirmationError, date_conflict
 from .financial_state import digest, integer, normalize_financial_state, write_financial_state
 from .funds import MONEY, encoded, number, scaled, uuid_text
 from .monthly_expenses import expense_period, recurring_budget, settle_fixed_expense
@@ -43,28 +43,33 @@ def require_uncredited_salary(owner, day):
     if CashflowEvent.objects.filter(owner=owner, as_of_date__year=day.year, as_of_date__month=day.month).filter(
             Q(kind='SALARY') | Q(kind__in=('BASELINE', 'BALANCE_CHECK'),
                 idempotency_key__startswith='cal:', label=SALARY_INCLUDED_LABEL)).exists():
-        raise ConfirmationError('SALARY_ALREADY_RECORDED', 409)
+        raise ConfirmationError('SALARY_ALREADY_RECORDED', 409, details={'period': month})
     included = FinancialStateRevision.objects.filter(owner=owner, payload__salary_in_balance=True).filter(
         Q(payload__salary_balance_month=month) |
         Q(payload__salary_balance_month__isnull=True, as_of_date__gte=start,
           as_of_date__year=day.year, as_of_date__month=day.month))
     if included.exists():
-        raise ConfirmationError('SALARY_ALREADY_INCLUDED', 409)
+        raise ConfirmationError('SALARY_ALREADY_INCLUDED', 409, details={'period': month})
 
 
 def _repay(debt, index, amount, principal):
-    if index != debt['paid_count'] + 1 or index > debt['count']:
-        raise ConfirmationError('LIABILITY_INSTALLMENT_OUT_OF_SEQUENCE', 409)
+    expected = debt['paid_count'] + 1
+    if index != expected or index > debt['count']:
+        raise ConfirmationError('LIABILITY_INSTALLMENT_OUT_OF_SEQUENCE', 409, details={
+            'expected_installment': expected if expected <= debt['count'] else None,
+            'submitted_installment': index,
+        })
     if 'schedule' in debt:
         installment = debt['schedule']['rows'][index - 1]
         due_principal = installment['principal_minor']
         if amount != due_principal + installment['interest_minor'] or principal not in (None, due_principal):
-            raise ConfirmationError('LIABILITY_INSTALLMENT_AMOUNT_MISMATCH', 409)
+            field = 'amount' if amount != due_principal + installment['interest_minor'] else 'principal_minor'
+            raise ConfirmationError('LIABILITY_INSTALLMENT_AMOUNT_MISMATCH', 409, details={'field': field})
         principal = due_principal
     outstanding = debt['principal_minor']
     if outstanding is not None:
         if principal is None or principal > outstanding:
-            raise ConfirmationError('LIABILITY_PRINCIPAL_REQUIRED')
+            raise ConfirmationError('LIABILITY_PRINCIPAL_REQUIRED', details={'field': 'principal_minor'})
         debt['principal_minor'] = outstanding - principal
     debt['paid_count'] = index
 
@@ -96,37 +101,44 @@ def record_payment(owner, payment, value, client_key):
     from .models import CashflowEvent, FinancialStateRevision
 
     if not isinstance(client_key, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', client_key):
-        raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
+        raise ConfirmationError('INVALID_IDEMPOTENCY_KEY', details={'field': 'idempotency_key'})
     try:
         day = date.fromisoformat(value['as_of_date'])
         if day.isoformat() != value['as_of_date'] or day > utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date():
             raise ValueError()
+    except (TypeError, ValueError):
+        raise ConfirmationError('INVALID_PAYMENT_FACTS', details={'field': 'as_of_date'}) from None
+    try:
         generation = integer(value['base_generation'])
-        amount = scaled(number(value['amount'], MONEY), MONEY)
+    except ValueError:
+        raise ConfirmationError('INVALID_PAYMENT_FACTS', details={'field': 'base_generation'}) from None
+    try:
+        amount = scaled(number(value['amount'], MONEY, field='amount'), MONEY)
         if not amount:
             raise ValueError()
     except (TypeError, ValueError, OverflowError):
-        raise ConfirmationError('INVALID_PAYMENT_FACTS') from None
-    base_revision = uuid_text(value['base_revision'])
-    cash_revision_id = uuid_text(value['cash_revision_id']) if value.get('cash_revision_id') is not None else None
-    override = uuid_text(value['cash_position_id']) if value.get('cash_position_id') is not None else None
+        raise ConfirmationError('INVALID_PAYMENT_FACTS', details={'field': 'amount'}) from None
+    base_revision = uuid_text(value['base_revision'], field='base_revision')
+    cash_revision_id = uuid_text(value['cash_revision_id'], field='cash_revision_id') if value.get('cash_revision_id') is not None else None
+    override = uuid_text(value['cash_position_id'], field='cash_position_id') if value.get('cash_position_id') is not None else None
     month = day.isoformat()[:7]
     key = 'payment:' + digest(client_key)
     request_hash = digest(dict(payment=payment, **value))
     if payment != 'salary':
-        obligation_id = value['expense_id'] if payment == 'fixed' else value['debt_id']
+        obligation_field = 'expense_id' if payment == 'fixed' else 'debt_id'
+        obligation_id = value[obligation_field]
         if not isinstance(obligation_id, str) or not OBLIGATION_ID.fullmatch(obligation_id):
-            raise ConfirmationError('INVALID_OBLIGATION_ID')
+            raise ConfirmationError('INVALID_OBLIGATION_ID', details={'field': obligation_field})
     if payment == 'fixed' and type(value['settled']) is not bool:
-        raise ConfirmationError('EXPLICIT_EXPENSE_SETTLEMENT_REQUIRED')
+        raise ConfirmationError('EXPLICIT_EXPENSE_SETTLEMENT_REQUIRED', details={'field': 'settled'})
     if payment == 'debt':
         index = value['installment_index']
         if type(index) is not int or not 1 <= index <= 600:
-            raise ConfirmationError('INVALID_INSTALLMENT_INDEX')
+            raise ConfirmationError('INVALID_INSTALLMENT_INDEX', details={'field': 'installment_index'})
         try:
             principal = integer(value.get('principal_minor'), amount, nullable=True)
         except ValueError:
-            raise ConfirmationError('INVALID_LIABILITY_PRINCIPAL') from None
+            raise ConfirmationError('INVALID_LIABILITY_PRINCIPAL', details={'field': 'principal_minor'}) from None
 
     def result(row, financial):
         return dict(serialize_event(row), financial_revision_id=str(financial.pk),
@@ -138,13 +150,13 @@ def record_payment(owner, payment, value, client_key):
         previous_event = CashflowEvent.objects.filter(owner=owner, idempotency_key=key).first()
         if previous_event:
             if previous_event.request_hash != request_hash:
-                raise ConfirmationError('IDEMPOTENCY_CONFLICT', 409)
+                raise ConfirmationError('IDEMPOTENCY_CONFLICT', 409, details={'field': 'idempotency_key'})
             financial = FinancialStateRevision.objects.get(owner=owner,
                 published_generation=previous_event.published_generation)
             return result(previous_event, financial)
         financial = FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
         if financial is None or str(financial.pk) != base_revision:
-            raise ConfirmationError('STALE_FINANCIAL_REVISION', 409)
+            raise ConfirmationError('STALE_FINANCIAL_REVISION', 409, details={'field': 'base_revision'})
         compare_generation(generation)
         payload = deepcopy(financial.payload)
         payload['as_of'] = max(payload['as_of'], day.isoformat())
@@ -156,7 +168,10 @@ def record_payment(owner, payment, value, client_key):
             require_uncredited_salary(owner, day)
             position = payload.get('salary_cash_position_id')
             if position is None:
-                raise ConfirmationError('SALARY_CASH_ACCOUNT_REQUIRED', 409)
+                raise ConfirmationError('SALARY_CASH_ACCOUNT_REQUIRED', 409, details={
+                    'field': 'salary_cash_position_id', 'period': month,
+                })
+            payment_details = {'period': month}
             payload.update(salary_in_balance=True, salary_balance_month=month)
             event.deduplication_key, event.label = f'salary:{month}', '工资入账'
         elif payment == 'fixed':
@@ -166,6 +181,7 @@ def record_payment(owner, payment, value, client_key):
                 raise ConfirmationError('FIXED_EXPENSE_UNAVAILABLE', 409)
             position = override or item.get('cash_position_id')
             period = expense_period(item, month)
+            payment_details = {'period': period}
             final_expense_key = event.deduplication_key = f'fixed:{obligation_id}:{period}'
             if not value['settled']:
                 event.deduplication_key += ':' + base_revision.replace('-', '')
@@ -178,25 +194,30 @@ def record_payment(owner, payment, value, client_key):
                 raise ConfirmationError('LIABILITY_UNAVAILABLE', 409)
             position = override or debt.get('cash_position_id')
             event.deduplication_key, event.label = f'debt:{obligation_id}:{index}', '负债还款'
+            payment_details = {'installment_index': index}
             _repay(debt, index, amount, principal)
         keys = [event.deduplication_key, final_expense_key] if final_expense_key else [event.deduplication_key]
         if CashflowEvent.objects.filter(owner=owner, deduplication_key__in=keys).exists():
-            raise ConfirmationError('PAYMENT_ALREADY_RECORDED', 409)
+            raise ConfirmationError('PAYMENT_ALREADY_RECORDED', 409, details=payment_details)
         if bool(position) != bool(cash_revision_id):
-            raise ConfirmationError('CASH_ACCOUNT_REVISION_REQUIRED')
+            raise ConfirmationError('CASH_ACCOUNT_REVISION_REQUIRED', details={'field': 'cash_revision_id'})
         previous = settlement_cash_revision(owner, position, day, cash_revision_id) if position else None
         if previous:
             balance = previous.amount_minor + (amount if kind == 'SALARY' else -amount)
             if kind == 'EXPENSE' and amount > cash_available_minor(previous, day):
-                raise ConfirmationError('INSUFFICIENT_SETTLEMENT_CASH', 409)
+                raise ConfirmationError('INSUFFICIENT_SETTLEMENT_CASH', 409, details={
+                    'field': 'amount', 'balance_scope': 'cash_account',
+                })
             if not 0 <= balance <= INT64_MAX:
-                raise ConfirmationError('SETTLEMENT_CASH_RANGE', 409)
+                raise ConfirmationError('SETTLEMENT_CASH_RANGE', 409, details={'field': 'amount'})
         snapshot = snapshot_cashflow(owner.pk, date.max)
         if snapshot['events'] and snapshot['events'][-1]['as_of_date'] > day.isoformat():
-            raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
+            raise date_conflict(snapshot['events'][-1]['as_of_date'], day)
         try:
             payload = normalize_financial_state(payload)
             project_cashflow({**snapshot, 'events': [*snapshot['events'], serialize_event(event)]}, day)
+        except CashflowTransitionError as exc:
+            raise ConfirmationError('INVALID_CASHFLOW_TRANSITION', 409, details=exc.details) from None
         except (TypeError, ValueError):
             raise ConfirmationError('INVALID_CASHFLOW_TRANSITION', 409) from None
         bump_generation(generation)

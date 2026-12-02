@@ -430,12 +430,6 @@ function editDcaCode(plan: DcaChange, event: Event) {
     <slot name="actions" :disabled="busy || !!pendingBuy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />
     <slot v-if="alternateTitle" name="alternate" />
     <div v-else-if="state && session" class="manual-form-panel asset-form-panel" :class="{ 'bond-edit-panel': bondEditDates }">
-      <div v-if="purchaseEligible || purchase" class="manual-fields cash-purchase-source">
-        <CashAccountSelect v-model="cashAccount" label="扣款现金账户" empty="不从现金账户扣款"
-          :accounts="cashAccounts.value.value?.accounts ?? []" :disabled="locked || buyBusy || !!pendingBuy || cashAccounts.busy.value" />
-        <p v-if="!purchase && datedId && cashAccounts.value.value?.accounts.length" class="manual-note">选择扣款账户后可登记本次加仓的实际成交。</p>
-        <p v-if="cashAccounts.error.value" class="manual-note">现金账户读取失败。<button type="button" @click="cashAccounts.refresh()">重试读取</button></p>
-      </div>
       <InvestmentSettlementForm v-if="purchase && module !== 'cash'" :module="module" :transport="transport" :purchase="purchase"
         @busy-change="buyBusy = $event" @saved="purchased" />
       <template v-else>
@@ -558,6 +552,12 @@ function editDcaCode(plan: DcaChange, event: Event) {
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"
         @cancel="cancelReview" @confirm="session.confirmHighImpact()" />
       </template>
+      <div v-if="purchaseEligible || purchase" class="manual-fields cash-purchase-source">
+        <CashAccountSelect v-model="cashAccount" label="扣款现金账户" empty="不从现金账户扣款"
+          :accounts="cashAccounts.value.value?.accounts ?? []" :disabled="locked || buyBusy || !!pendingBuy || cashAccounts.busy.value" />
+        <p v-if="!purchase && datedId && cashAccounts.value.value?.accounts.length" class="manual-note">选择扣款账户后可登记本次加仓的实际成交。</p>
+        <p v-if="cashAccounts.error.value" class="manual-note">现金账户读取失败。<button type="button" @click="cashAccounts.refresh()">重试读取</button></p>
+      </div>
     </div>
   </ElDrawer>
   </div>

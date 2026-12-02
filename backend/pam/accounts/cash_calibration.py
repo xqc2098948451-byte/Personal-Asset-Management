@@ -2,7 +2,7 @@
 from datetime import date
 from uuid import uuid4
 
-from .errors import ConfirmationError
+from .errors import ConfirmationError, date_conflict
 from .funds import MONEY, KEY, number, scaled, uuid_text
 from .financial_state import digest
 
@@ -93,7 +93,7 @@ def calibrate(owner, value, *, today):
             raise ConfirmationError('INVALID_CASH_CALIBRATION')
         identity=uuid_text(row['position_id']);uuid_text(row['revision_id'])
         if identity in amounts:raise ConfirmationError('ALL_CASH_ACCOUNTS_REQUIRED')
-        amounts[identity]=(row['revision_id'],number(row['amount'],MONEY))
+        amounts[identity]=(row['revision_id'],number(row['amount'], MONEY, field='accounts.amount'))
     request_hash=digest(value)
     def result(confirmation):
         event=CashflowEvent.objects.get(owner=owner,idempotency_key='cal:'+key)
@@ -113,11 +113,13 @@ def calibrate(owner, value, *, today):
             if row and row.operation!='ARCHIVE' and row.cash_kind!='FIXED_EXPENSE':revisions[str(position.pk)]=row
         if set(amounts)!=set(revisions):raise ConfirmationError('ALL_CASH_ACCOUNTS_REQUIRED',409)
         for identity,row in revisions.items():
-            if str(row.pk)!=amounts[identity][0]:raise ConfirmationError('STALE_REVISION',409)
-            if day<row.as_of_date:raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST',409)
+            if str(row.pk) != amounts[identity][0]:
+                raise ConfirmationError('STALE_REVISION', 409, details={'field': 'accounts.revision_id'})
+            if day < row.as_of_date:
+                raise date_conflict(row.as_of_date, day)
         snapshot=snapshot_cashflow(owner.pk,date.max)
         if snapshot['events'] and day<date.fromisoformat(snapshot['events'][-1]['as_of_date']):
-            raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST',409)
+            raise date_conflict(snapshot['events'][-1]['as_of_date'], day)
         projected=project_cashflow(snapshot,day)
         if projected['pending_simulation_ids']:raise ConfirmationError('CASH_PENDING_RECONCILIATION_REQUIRED',409)
         total=sum(scaled(amount,MONEY) for _,amount in amounts.values())

@@ -11,6 +11,12 @@ class PersistenceError(Exception):
 class StaleGeneration(PersistenceError):
     code = "STALE_GENERATION"
 
+    def __init__(self, submitted=None, current=None):
+        self.details = {"field": "base_generation"}
+        if submitted is not None and current is not None:
+            self.details.update(submitted_generation=submitted, current_generation=current)
+        super().__init__()
+
 
 class GenerationOverflow(PersistenceError):
     code = "GENERATION_OVERFLOW"

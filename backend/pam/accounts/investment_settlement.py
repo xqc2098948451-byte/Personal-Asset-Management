@@ -3,7 +3,7 @@ from datetime import date
 from zoneinfo import ZoneInfo
 
 from pam.core.values import INT64_MAX, utc_now
-from .errors import ConfirmationError
+from .errors import ConfirmationError, date_conflict
 
 KINDS = ('BUY', 'SELL', 'COUPON', 'REDEMPTION')
 CASH_KINDS = ('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION')
@@ -12,8 +12,9 @@ TRADE_COMPANION_KEY_PREFIXES = ('close-cash:', 'close-archive:', 'reduce-cash:',
 
 def _actual_settlement_day(value):
     day = date.fromisoformat(value)
-    if day > utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date():
-        raise ConfirmationError('SETTLEMENT_DATE_IN_FUTURE')
+    today = utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date()
+    if day > today:
+        raise date_conflict(today, day, code='SETTLEMENT_DATE_IN_FUTURE', status=400)
     return day
 
 
@@ -60,7 +61,10 @@ def abandon_investment(owner,preview_id,content_hash,base_generation,proof_token
             if previous.owner_id!=owner.pk or previous.content_hash!=content_hash:raise ConfirmationError('PREVIEW_OWNER_OR_HASH_DIFFERS',409)
             return proof(previous,'ABANDONED')
         current=read_generation()
-        if base_generation>current:raise ConfirmationError('STALE_GENERATION',409)
+        if base_generation > current:
+            raise ConfirmationError('STALE_GENERATION', 409, details={
+                'field': 'base_generation', 'submitted_generation': base_generation, 'current_generation': current,
+            })
         generation=bump_generation(current)
         row=InvestmentResolution.objects.create(owner=owner,preview_id=identity,content_hash=content_hash,
             base_generation=base_generation,published_generation=generation)
@@ -124,7 +128,9 @@ def settlement_effect(old, new, kind, amount):
     old = _fact(old) if old is not None else {'quantity': 0, 'cost': 0}
     new = _fact(new)
     if kind not in KINDS or type(amount) is not int or not 0 < amount <= INT64_MAX:
-        raise ConfirmationError('INVALID_SETTLEMENT_AMOUNT_OR_KIND')
+        raise ConfirmationError('INVALID_SETTLEMENT_AMOUNT_OR_KIND', details={
+            'field': 'kind' if kind not in KINDS else 'amount',
+        })
     delta = new['quantity'] - old['quantity']
     removed = realized = interest = 0
     if kind == 'BUY':
@@ -151,10 +157,10 @@ def normalize_settlement(value):
     keys = ('kind', 'amount')
     exact_keys(value, (*keys, destination_key) if destination_key else keys)
     if value['kind'] not in KINDS:
-        raise ConfirmationError('INVALID_SETTLEMENT_KIND')
-    amount = number(value['amount'], MONEY)
+        raise ConfirmationError('INVALID_SETTLEMENT_KIND', details={'field': 'kind'})
+    amount = number(value['amount'], MONEY, field='amount')
     if scaled(amount, MONEY) <= 0:
-        raise ConfirmationError('INVALID_SETTLEMENT_AMOUNT_OR_KIND')
+        raise ConfirmationError('INVALID_SETTLEMENT_AMOUNT_OR_KIND', details={'field': 'amount'})
     result = dict(kind=value['kind'], amount=amount)
     if destination_key:
         expected_kind = 'BUY' if destination_key == 'buy_from' else 'SELL'
@@ -198,23 +204,25 @@ def build_candidate(value, actor):
     exact_keys(value, (*keys, 'cash_position_id') if cash_field else keys)
     module, kind = value['module'], value['kind']
     if module not in ('equity', 'gold', 'bond') or (not (close or reduction) and kind not in KINDS):
-        raise ConfirmationError('INVALID_SETTLEMENT_MODULE_OR_KIND')
-    day = business_date(value['as_of'])
+        raise ConfirmationError('INVALID_SETTLEMENT_MODULE_OR_KIND', details={
+            'field': 'module' if module not in ('equity', 'gold', 'bond') else 'kind',
+        })
+    day = business_date(value['as_of'], field='as_of')
     actual_day = _actual_settlement_day(day)
-    amount = scaled(number(value['amount'], MONEY), MONEY)
+    amount = scaled(number(value['amount'], MONEY, field='amount'), MONEY)
     destination = None
     if close or reduction or value.get('cash_position_id') is not None:
         if (close or reduction) and (value['holding_id'] is None or (close and value['quantity'] is not None)):
             raise ConfirmationError('INVALID_FULL_CLOSE' if close else 'INVALID_REDUCTION')
-        target = settlement_cash_revision(actor, uuid_text(value['cash_position_id']), actual_day)
+        target = settlement_cash_revision(actor, uuid_text(value['cash_position_id'], field='cash_position_id'), actual_day)
         destination = dict(position_id=str(target.position_id), revision_id=str(target.pk))
         if close or reduction:
             kind = 'SELL'
     if not close:
         unit = ORIGINAL_UNITS if module == 'bond' else UNITS
-        units = scaled(number(value['quantity'], unit), unit)
+        units = scaled(number(value['quantity'], unit, field='quantity'), unit)
         if module == 'bond' and units % 100:
-            raise ConfirmationError('BOND_FACE_MINOR_PRECISION')
+            raise ConfirmationError('BOND_FACE_MINOR_PRECISION', details={'field': 'quantity', 'allowed_scale': 4})
         size = units // 100 if module == 'bond' else units
     model, revisions = (BondHolding, BondHoldingRevision) if module == 'bond' else (Holding, HoldingRevision)
     holding = old = None
@@ -333,7 +341,7 @@ def validate_settlement(candidate, summary, actor, *, check_cash, holding_revisi
     if check_cash:
         snapshot = snapshot_cashflow(actor.pk, date.max)
         if snapshot['events'] and snapshot['events'][-1]['as_of_date'] > candidate['as_of']:
-            raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
+            raise date_conflict(snapshot['events'][-1]['as_of_date'], day)
         projection = project_cashflow(snapshot, day)
         if projection['state'] != 'READY':
             raise ConfirmationError('CASH_BASELINE_UNSET', 409)
@@ -343,7 +351,9 @@ def validate_settlement(candidate, summary, actor, *, check_cash, holding_revisi
             if DCAPlan.objects.filter(pk__in=plan_ids, module=candidate['module'], fund__fund_code=new['fund_code']).exists():
                 raise ConfirmationError('CASH_PENDING_RECONCILIATION_REQUIRED', 409)
         if projection['balance'] * 100 + effect['cash_delta_minor'] < 0:
-            raise ConfirmationError('INSUFFICIENT_SETTLEMENT_CASH', 409)
+            raise ConfirmationError('INSUFFICIENT_SETTLEMENT_CASH', 409, details={
+                'field': 'amount', 'balance_scope': 'cash_book',
+            })
         if projection['balance'] * 100 + effect['cash_delta_minor'] > INT64_MAX:
             raise ConfirmationError('SETTLEMENT_CASH_RANGE', 409)
         effect.update(cash_before_minor=int(projection['balance'] * 100),
@@ -359,7 +369,9 @@ def validate_settlement(candidate, summary, actor, *, check_cash, holding_revisi
             if buy_from:
                 from .dca_deduction import cash_available_minor
                 if amount > cash_available_minor(target, day):
-                    raise ConfirmationError('INSUFFICIENT_SETTLEMENT_CASH', 409)
+                    raise ConfirmationError('INSUFFICIENT_SETTLEMENT_CASH', 409, details={
+                        'field': 'amount', 'balance_scope': 'cash_account',
+                    })
             if balance > INT64_MAX:
                 raise ConfirmationError('SETTLEMENT_CASH_RANGE', 409)
             effect['close_to' if close_to else 'reduce_to' if reduce_to else 'buy_from'] = dict(
@@ -424,7 +436,7 @@ def _write_close_archive(confirmation, sold, plan_revision, challenge):
         record_audit(plan.reference, confirmation.owner, plan_revision, new_plan, 'ARCHIVE',
             confirmation=archived.reference, challenge=challenge, timestamp=confirmation.confirmed_at)
     if model.objects.filter(pk=holding.pk, archived_at__isnull=True).update(archived_at=archived.confirmed_at) != 1:
-        raise ConfirmationError('STALE_REVISION', 409)
+        raise ConfirmationError('STALE_REVISION', 409, details={'field': 'holding_id'})
     holding.archived_at = archived.confirmed_at
 
 

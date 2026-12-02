@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly code: string,
-    public readonly requestId: string | null = null) {
+    public readonly requestId: string | null = null, public readonly details?: Readonly<Record<string, unknown>>) {
     super(code)
     this.name = 'ApiError'
   }
@@ -15,10 +15,11 @@ export const unresolvedMutations = reactive(new Set<string>())
 const expiredCodes = new Set(['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED'])
 type SessionRole = 'ACCOUNT_ADMIN' | 'INVESTOR'
 type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }
-function record(value: unknown): Record<string, unknown> {
+function optionalRecord(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown> : {}
+    ? value as Record<string, unknown> : undefined
 }
+const record = (value: unknown) => optionalRecord(value) ?? {}
 
 export class ApiClient {
   readonly state = reactive({
@@ -113,8 +114,11 @@ export class ApiClient {
       try { value = await response.json() } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
       if (timedOut) throw new ApiError(0, 'READ_TIMEOUT')
       if (!response.ok) {
-        const details = record(value)
-        const code = typeof details.code === 'string' && details.code.length <= 128 ? details.code : 'REQUEST_REJECTED'
+        const responseBody = record(value), error = record(responseBody.error)
+        const code = [error.code, responseBody.code]
+          .find((code): code is string => typeof code === 'string' && code.length > 0 && code.length <= 128) ?? 'REQUEST_REJECTED'
+        const requestId = typeof error.request_id === 'string' ? error.request_id
+          : typeof responseBody.request_id === 'string' ? responseBody.request_id : null
         if (response.status === 403 && code === 'CSRF_FAILED') this.csrfToken = null
         if (response.status === 409 && code === 'ACCOUNT_SESSION_CHANGED' && accountId !== null && session === this.state.sessionEpoch) {
           this.forgetAccountData()
@@ -132,7 +136,7 @@ export class ApiClient {
           this.conditional.clear()
           this.csrfToken = null; this.expired()
         }
-        throw new ApiError(response.status, code, typeof details.request_id === 'string' ? details.request_id : null)
+        throw new ApiError(response.status, code, requestId, optionalRecord(error.details) ?? optionalRecord(responseBody.details))
       }
       if (accountId !== null && session !== this.state.sessionEpoch) throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
       const etag = response.headers.get('ETag')

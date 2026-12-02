@@ -37,7 +37,7 @@ def exact_keys(value, keys):
         raise ConfirmationError()
 
 
-def uuid_text(value):
+def uuid_text(value, *, field=None):
     try:
         parsed = UUID(value) if isinstance(value, str) else None
         require_uuid(parsed)
@@ -45,10 +45,10 @@ def uuid_text(value):
             raise ValueError()
         return value
     except (ValueError, TypeError, AttributeError):
-        raise ConfirmationError() from None
+        raise ConfirmationError(details={"field": field} if field else None) from None
 
 
-def business_date(value):
+def business_date(value, *, field=None):
     try:
         if not isinstance(value, str) or len(value) != 10:
             raise ValueError()
@@ -57,7 +57,7 @@ def business_date(value):
             raise ValueError()
         return value
     except ValueError:
-        raise ConfirmationError() from None
+        raise ConfirmationError(details={"field": field} if field else None) from None
 
 
 def module_period(module, period):
@@ -67,17 +67,21 @@ def module_period(module, period):
     return module, period
 
 
-def number(value, unit):
-    exact_keys(value, ("value", "unit", "scale"))
+def number(value, unit, *, field=None):
+    details = {"field": field} if field else None
+    if not isinstance(value, dict) or value.keys() != {"value", "unit", "scale"}:
+        raise ConfirmationError(details=details)
     if value["unit"] != (unit.currency_code or unit.kind) or type(value["scale"]) is not int or value["scale"] != unit.scale:
-        raise ConfirmationError()
+        if details is not None:
+            details.update(expected_unit=unit.currency_code or unit.kind, expected_scale=unit.scale)
+        raise ConfirmationError(details=details)
     try:
         parsed = DecimalValue(value["value"], unit)
         if parsed.value < 0:
             raise ValueError()
         return {"value": parsed.canonical, "unit": value["unit"], "scale": unit.scale}
     except (ValueError, TypeError, DecimalException):
-        raise ConfirmationError("INVALID_EXACT_VALUE") from None
+        raise ConfirmationError("INVALID_EXACT_VALUE", details=details) from None
 
 
 def scaled(value, unit):
@@ -257,8 +261,10 @@ def normalize_candidate(value, *, archive=False):
 
 
 def normalize_bases(value, generation, *, module=None):
-    if not isinstance(value, dict) or len(value) > 200 or type(generation) is not int or not 0 <= generation <= INT64_MAX:
-        raise ConfirmationError()
+    if not isinstance(value, dict) or len(value) > 200:
+        raise ConfirmationError(details={"field": "base_revisions"})
+    if type(generation) is not int or not 0 <= generation <= INT64_MAX:
+        raise ConfirmationError(details={"field": "base_generation"})
     if module == "cash":
         from .cash import normalize_bases as normalize_cash_bases
         return normalize_cash_bases(value)

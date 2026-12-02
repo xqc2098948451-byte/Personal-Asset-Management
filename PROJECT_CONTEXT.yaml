@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 162,
-      "summary": "PostgreSQL 守卫扩展支持 BUY 负向现金修订及 0023 现金账户联动流水，保留全部 691 项守卫与 3 秒账号刷新/报告/保留清理通路。",
+      "revision": 163,
+      "summary": "基金公告解析兼容 T 类份额笔误、跳过仅机构/非个人投资者公告并补齐红利限额与恢复解析；保留全部 691 项守卫与 3 秒刷新通路。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -88,8 +88,8 @@
     },
     {
       "id": "holdings",
-      "revision": 49,
-      "summary": "股/债/金新建与加仓支持可选「扣款现金账户」（默认不扣款），选定后经签名 BUY 原子写持仓、INVESTMENT_BUY 与现金借记。",
+      "revision": 50,
+      "summary": "股/债/金新建与加仓的「扣款现金账户」移至表单底部与减仓/清仓统一位置，选定后经签名 BUY 原子写持仓与现金借记。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -164,8 +164,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 41,
-      "summary": "新增 accounts.0023 现金账户联动迁移；工资、固定支出与负债支持绑定现金账户并原子入账/扣款防重；定投余额基线兼容新现金修订。",
+      "revision": 42,
+      "summary": "现金闭环 400/409 业务错误透传结构化 details（如日期/字段/期次/工资基线），前端统一展示两段式中文指引。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 174,
-      "summary": "前后端打通买入/加仓扣款、工资入账、固定支出结清与负债还款现金闭环并接入快速刷新；历史月报展示冻结在途定投与 30 元口径对账。",
+      "revision": 175,
+      "summary": "新建/加仓「扣款现金账户」移至表单底部与减仓/清仓对齐；前后端已打通买入/工资/固定支出/负债现金闭环与月报 30 元在途对账。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -265,8 +265,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 154,
-      "summary": "备份兼容链登记 accounts.0023_cash_account_settlements，扩展新旧 PERSONAL 备份恢复校验支持 BUY 负向现金修订与联动流水列。",
+      "revision": 155,
+      "summary": "认证与业务错误响应统一支持可选 details 透传，延续 0023 备份兼容链与日备核定。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -583,11 +583,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "7e55f0252d82b5fc3cc17d379bf58b5c38cf88123fbd2fb1e72e436c872afd66",
-      "frontend": "f63b3ecafd220f57ff30c82057750d7dacf92fd4c7fbb687b7e96127ec2bc522",
+      "backend": "155e6c75b094281ba16a7d9f2b643554525a7e0618f2ed15a5227f0d3c45025b",
+      "frontend": "a2fa2dcbd91d1d683b51296fa1893ef6138e94a536ee52b65d6e5403abd25933",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "ac745ab8a4c3a913a1d545765056e12ee134b7177236af4dab726ca85539890b"
+      "references": "69594fd61c61523df8e357cfb24156c62eead012aab4c21685409dc6bb1decce"
     }
   }
 }

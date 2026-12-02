@@ -18,9 +18,16 @@ def test_personal_state_is_cas_idempotent_owner_only_and_never_changes_cash(stra
     assert CashflowEvent.objects.count()==0
     assert post(strategy_browser,'/api/v1/finance/state/',value,'finance-1').json()['data']['id']==saved['id']
     assert FinancialStateRevision.objects.count()==1
-    assert post(strategy_browser,'/api/v1/finance/state/',value,'finance-other').status_code==409
+    stale = post(strategy_browser, '/api/v1/finance/state/', value, 'finance-other')
+    assert stale.status_code == 409 and stale.json()['code'] == 'STALE_FINANCIAL_REVISION'
+    assert stale.json()['details'] == {'field': 'base_revision'}
     bad=deepcopy(value);bad['payload']['salary_minor']+=1
     assert post(strategy_browser,'/api/v1/finance/state/',bad,'finance-1').status_code==409
+    invalid = post(strategy_browser, '/api/v1/finance/state/',
+        dict(value, payload=dict(value['payload'], salary_minor='untrusted-input')), 'invalid-salary')
+    assert invalid.status_code == 400 and invalid.json()['code'] == 'INVALID_FINANCIAL_STATE'
+    assert invalid.json()['details'] == {'field': 'salary_minor'}
+    assert b'untrusted-input' not in invalid.content
     strategy_browser.logout()
     assert strategy_browser.get('/api/v1/finance/state/').status_code==403
 
@@ -164,6 +171,7 @@ def test_future_financial_date_is_rejected_but_future_repayments_are_allowed(str
     request = dict(payload=payload, base_revision=None, base_generation=read_generation())
     rejected = post(strategy_browser, '/api/v1/finance/state/', request, 'reject-future')
     assert rejected.status_code == 400 and rejected.json()['code'] == 'FINANCIAL_DATE_IN_FUTURE'
+    assert rejected.json()['details'] == {'latest_date': day.isoformat(), 'submitted_date': future}
     payload['as_of'] = day.isoformat()
     assert post(strategy_browser, '/api/v1/finance/state/', request, 'future-payment').status_code == 200
 

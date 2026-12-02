@@ -1,17 +1,10 @@
 import { computed, onBeforeUnmount, onMounted, shallowRef, ref, watch } from 'vue'
-import { api, ApiClient, ApiError } from '../../api/client'
+import { api, ApiClient } from '../../api/client'
 import type { ManualTransport } from '../manual/types'
+import { formatError } from './error-messages'
 export type ReadTransport = ManualTransport
 export function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'READ_TIMEOUT') return '资料读取超时，请重试；已有内容保留。'
-    if (['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED'].includes(error.code)) return '登录已失效或没有访问权限，请重新登录。'
-    if (error.code === 'INCONSISTENT_RUN') return '数据批次或策略不一致，请重新读取后查看。'
-    if (error.code === 'CURRENT_ASSESSMENT_UNAVAILABLE') return '当前估值暂不可用，请重试读取；仍可通过录入入口提交事实。'
-    if (error.code === 'INVALID_RESPONSE') return '返回数据不符合已发布合同，当前内容不可用。'
-    return `服务暂时不可用（${error.code}），请稍后重试。`
-  }
-  return '网络或数据读取失败，请稍后重试。'
+  return formatError(error)
 }
 type CacheOptions = { key: string | (() => string); transport: ReadTransport; freshForMs?: number }
 type Snapshot = { value: unknown; receivedAt: string; storedAt: number; version: string; error: string }

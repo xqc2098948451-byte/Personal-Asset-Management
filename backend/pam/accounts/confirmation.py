@@ -166,7 +166,7 @@ def resolve(candidate, bases, actor, *, check_current):
     for identity in sorted(ids):
         if identity in creates:
             if check_current and Holding.objects.filter(pk=identity).exists():
-                raise ConfirmationError("STALE_REVISION", 409)
+                raise ConfirmationError("STALE_REVISION", 409, details={"field": "holding_id"})
             old_holdings[identity] = old_plans[identity] = None
             identities[identity] = None
             continue
@@ -176,7 +176,7 @@ def resolve(candidate, bases, actor, *, check_current):
             old = holding.revisions.get(pk=bases[identity]["holding_revision"])
             dca = DCAPlanRevision.objects.select_related("plan").get(pk=bases[identity]["dca_revision"], plan__holding=holding) if bases[identity]["dca_revision"] else None
         except (HoldingRevision.DoesNotExist, DCAPlanRevision.DoesNotExist):
-            raise ConfirmationError("STALE_REVISION", 409) from None
+            raise ConfirmationError("STALE_REVISION", 409, details={"field": "base_revisions"}) from None
         if (check_current and old.as_of_date > date.fromisoformat(candidate['as_of']) and 'fund_check_basis' not in candidate
                 and any(item.get('holding_id') == identity for key in ('changes', 'carry_forward') for item in candidate[key])):
             raise ConfirmationError('HISTORICAL_FUND_CHECK_REQUIRED', 409)
@@ -187,7 +187,7 @@ def resolve(candidate, bases, actor, *, check_current):
             plan = DCAPlan.objects.filter(holding=holding).first()
             current_dca = current_revision(plan, DCAPlanRevision, "plan") if plan else None
             if current is None or current.pk != old.pk or (str(current_dca.pk) if current_dca else None) != bases[identity]["dca_revision"]:
-                raise ConfirmationError("STALE_REVISION", 409)
+                raise ConfirmationError("STALE_REVISION", 409, details={"field": "base_revisions"})
         old_holdings[identity], old_plans[identity] = old, dca
     for identity, change in sorted(standalone.items()):
         if identity in standalone_creates:
@@ -326,9 +326,10 @@ def preview(*, candidate, base_revisions, base_generation, actor, session_key, p
             identity = normalized['changes'][0]['holding_id']
             summary['cash_settlement'] = public_effect(validate_settlement(normalized, summary, actor, check_cash=True,
                 holding_revision=previous[identity], plan_revision=plans[identity]))
-        if read_generation() != base_generation:
+        current = read_generation()
+        if current != base_generation:
             from pam.core.errors import StaleGeneration
-            raise StaleGeneration()
+            raise StaleGeneration(base_generation, current)
     preview_id, content_hash = str(uuid4()), digest(normalized)
     binding = _binding(normalized, bases, base_generation, preview_id, content_hash, high, actor, session_key, purpose)
     binding["expires_at"] = int(challenge.utc_now().timestamp()) + challenge.PREVIEW_SECONDS

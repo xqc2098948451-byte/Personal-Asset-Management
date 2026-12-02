@@ -2,7 +2,8 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { day, integer, invalid, nullable, record, text } from '../read/decode'
-import { problem, type ReadTransport } from '../read/resource'
+import type { ReadTransport } from '../read/resource'
+import { formatError } from '../read/error-messages'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
 import { readCashAccounts, useCashAccounts } from '../cash/accounts'
 import { parseMinor, readMinor, showMinor } from './contracts'
@@ -74,16 +75,6 @@ const alreadyRecorded: Record<string, string> = {
   PAYMENT_ALREADY_RECORDED: '本期付款已登记。',
 }
 const stale = new Set(['STALE_FINANCIAL_REVISION', 'STALE_GENERATION', 'STALE_REVISION', 'LIABILITY_INSTALLMENT_OUT_OF_SEQUENCE'])
-const errors: Record<string, string> = {
-  CASHFLOW_DATE_BEFORE_LATEST: '付款日期早于最新现金记录，请核对余额和付款日期。',
-  CASH_ACCOUNT_REVISION_REQUIRED: '现金账户资料已变化，请重新读取后确认。',
-  SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE: '所选现金账户已不可用，请核对账户。',
-  INSUFFICIENT_SETTLEMENT_CASH: '所选现金账户余额不足。',
-  INVALID_CASHFLOW_TRANSITION: '现金账本无法登记本笔款项，请先核对现金余额。',
-  LIABILITY_INSTALLMENT_AMOUNT_MISMATCH: '实付金额与已保存的本期本息不符。',
-  LIABILITY_PRINCIPAL_REQUIRED: '请核对本期归还的本金和剩余本金。',
-  SALARY_CASH_ACCOUNT_REQUIRED: '请先设置并保存工资入账账户。',
-}
 function complete(key: string, status: string, generation?: number) {
   clear(key)
   completedBase.value = props.base
@@ -174,14 +165,15 @@ async function submit() {
     if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500 &&
       !['IDEMPOTENCY_CONFLICT', 'INVALID_RESPONSE'].includes(cause.code)) {
       const previous = alreadyRecorded[cause.code]
-      if (previous) { complete(key, previous); return }
+      if (previous) { complete(key, cause.details ? formatError(cause) : previous); return }
       clear(key)
       if (stale.has(cause.code)) {
-        message.value = '资料版本已变化，请核对最新资料后重新确认。'
+        message.value = formatError(cause, cause.code === 'LIABILITY_INSTALLMENT_OUT_OF_SEQUENCE'
+          ? undefined : '请核对最新资料后重新确认')
         open.value = false
         emit('reload')
-      } else message.value = errors[cause.code] ?? problem(cause)
-    } else message.value = pending.value ? '付款结果待确认，请按原请求重试。' : '付款资料读取失败，请重试。'
+      } else message.value = formatError(cause)
+    } else message.value = formatError(cause, pending.value ? '付款结果待确认，请按原请求重试' : '请重新读取付款资料后重试')
     failed.value = true
   } finally { busy.value = false }
 }

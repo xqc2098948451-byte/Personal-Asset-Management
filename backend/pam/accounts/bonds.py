@@ -35,15 +35,15 @@ def quantity(value):
     elif basis != "DIRECT_FACE_AMOUNT":
         raise ConfirmationError()
     exact_keys(value, keys)
-    result = {"basis": basis, "face_amount": number(value["face_amount"], MONEY)}
+    result = {"basis": basis, "face_amount": number(value["face_amount"], MONEY, field="quantity.face_amount")}
     if basis == "UNITS_CONVERSION":
         exact_keys(value["unit_source"], ("kind",))
         if value["unit_source"]["kind"] != "USER_MANUAL":
             raise ConfirmationError("INVALID_UNIT_SOURCE")
-        units = number(value["original_units"], ORIGINAL_UNITS)
-        per_unit = number(value["face_value_per_unit"], MONEY)
+        units = number(value["original_units"], ORIGINAL_UNITS, field="quantity.original_units")
+        per_unit = number(value["face_value_per_unit"], MONEY, field="quantity.face_value_per_unit")
         if scaled(units, ORIGINAL_UNITS) * scaled(per_unit, MONEY) != scaled(result["face_amount"], MONEY) * UNIT_FACTOR:
-            raise ConfirmationError("QUANTITY_CONVERSION_MISMATCH")
+            raise ConfirmationError("QUANTITY_CONVERSION_MISMATCH", details={"field": "quantity.face_amount"})
         result.update(original_units=units, face_value_per_unit=per_unit, unit_source={"kind": "USER_MANUAL"})
     return result
 
@@ -99,7 +99,7 @@ def resolve(candidate, bases, actor, *, check_current):
     for identity in sorted(ids):
         if identity in creates:
             if check_current and BondHolding.objects.filter(pk=identity).exists():
-                raise ConfirmationError("STALE_REVISION", 409)
+                raise ConfirmationError("STALE_REVISION", 409, details={"field": "holding_id"})
             identities[identity] = old_holdings[identity] = None
             continue
         try:
@@ -109,13 +109,13 @@ def resolve(candidate, bases, actor, *, check_current):
         try:
             old = holding.revisions.select_related("confirmation").get(pk=bases[identity]["holding_revision"])
         except BondHoldingRevision.DoesNotExist:
-            raise ConfirmationError("STALE_REVISION", 409) from None
+            raise ConfirmationError("STALE_REVISION", 409, details={"field": "holding_revision"}) from None
         if check_current:
             if holding.archived_at is not None:
                 raise ConfirmationError("HOLDING_ARCHIVED", 409)
             leaf = current_revision(holding, BondHoldingRevision, "holding")
             if leaf is None or leaf.pk != old.pk:
-                raise ConfirmationError("STALE_REVISION", 409)
+                raise ConfirmationError("STALE_REVISION", 409, details={"field": "holding_revision"})
         identities[identity], old_holdings[identity] = holding, old
     changes, high, sources = [], [], {}
     for change in candidate["changes"]:

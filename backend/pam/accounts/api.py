@@ -33,9 +33,9 @@ def endpoint(method):
                     return error(request, "OWNER_REQUIRED", "Owner access required.", 403)
                 return view(request, *args, **kwargs)
             except ConfirmationError as exc:
-                return error(request, exc.code, "Account confirmation rejected.", exc.status)
+                return error(request, exc.code, "Account confirmation rejected.", exc.status, details=exc.details)
             except StaleGeneration as exc:
-                return error(request, exc.code, "Account generation is stale.", 409)
+                return error(request, exc.code, "Account generation is stale.", 409, details=exc.details)
             except PersistenceError as exc:
                 return error(request, exc.code, "Account storage temporarily unavailable.", 503)
             except (ValidationError, IntegrityError, OperationalError):
@@ -64,8 +64,12 @@ def _body(request, keys, *, max_bytes=32768, optional=()):
         if len(request.body) > max_bytes:
             raise ValueError()
         body = json.loads(request.body, object_pairs_hook=_unique_object, parse_constant=_nonfinite)
-        if not isinstance(body, dict) or not keys <= set(body) <= keys | set(optional):
+        if not isinstance(body, dict):
             raise ValueError()
+        missing = sorted(keys - body.keys())
+        if missing or body.keys() - (keys | set(optional)):
+            details = {"missing_fields": missing} if missing else None
+            raise ConfirmationError(details=details)
         return body
     except (ValueError, UnicodeError, RecursionError, RequestDataTooBig):
         raise ConfirmationError() from None

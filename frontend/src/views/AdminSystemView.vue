@@ -11,7 +11,7 @@ import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
 import { adminHealthData, adminSettingsData, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
-import { collectionImpact, collectionJobLane, monitorEvidence, monitorLanes, type MonitorProblem } from '../features/settings/problem-first'
+import { collectionImpact, collectionJobLane, monitorEvidence, monitorLaneFailure, monitorLanes, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
 import { accountRefresh, formalJobName, formalTaskRows } from '../features/settings/formal-task-catalog'
 
@@ -55,7 +55,8 @@ const problems = computed(() => {
   function add(id: string, kind: MonitorProblem['kind'], title: string, impact: string,
     details: Partial<Omit<MonitorProblem, 'id' | 'kind' | 'title' | 'impact'>> = {}) {
     rows.push({ id, root: id, kind, title, impact, source: '正式环境', reason: null,
-      checkedAt: null, businessDate: null, lastSuccess: null, nextCheck: null, technical: [], ...details })
+      checkedAt: null, businessDate: null, lastSuccess: null, nextCheck: null, ...details,
+      technical: [...(details.technical ?? []), ...(details.reason ? [details.reason] : [])] })
   }
   if (health.error.value) add('read:health', '无法判断', '运行状态读取失败', '调度、数据库和任务状态暂待核对。')
   if (settings.error.value) add('read:settings', '无法判断', '运行配置读取失败', '数据代次和版本记录暂待核对。')
@@ -98,7 +99,8 @@ const problems = computed(() => {
       lane.today?.status === 'FAILED' && job.scheduled_slot &&
       Date.parse(lane.today.window_start ?? '') === Date.parse(job.scheduled_slot))) continue
     const root = collectionJobLane(job.job_key)
-    add('job:' + job.job_id, '运行异常', formalJobName(job.job_key) + '运行失败',
+    const name = formalJobName(job.job_key)
+    add('job:' + job.job_id, '运行异常', (name === job.job_key ? '后台任务' : name) + '运行失败',
       root === 'fx-rate' ? collectionImpact(root) : '该任务暂未完成本轮运行。', {
       reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
       lastSuccess: job.last_success_at, technical: [job.job_key],
@@ -110,6 +112,7 @@ const problems = computed(() => {
       root, source: evidence.name, reason: evidence.reason, checkedAt: evidence.checked_at,
       businessDate: evidence.business_date, nextCheck: evidence.today?.next_start ?? evidence.next_slot,
       component: evidence.source_checks ? evidence.lane : undefined, today: evidence.today ?? undefined,
+      failure: monitorLaneFailure(evidence),
       technical: [evidence.lane, ...(evidence.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
     })
   }

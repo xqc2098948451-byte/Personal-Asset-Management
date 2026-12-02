@@ -1,7 +1,7 @@
 """Owner financial assumptions and explicit cash settlement commands."""
 from pam.accounts.api import endpoint, _body, _response
 from pam.accounts.errors import ConfirmationError
-from pam.accounts.financial_state import save_financial_state
+from pam.accounts.financial_state import InvalidFinancialStateField, save_financial_state
 from pam.accounts.financial_models import FinancialStateRevision
 from pam.core.transactions import read_transaction
 from pam.accounts.monthly_expenses import wire_budget
@@ -64,8 +64,10 @@ def save_state(request):
     try:
         row=save_financial_state(request.user,read_money_fields(body['payload']),body['base_revision'],body['base_generation'],
             request.headers.get('Idempotency-Key'))
+    except InvalidFinancialStateField as exc:
+        raise ConfirmationError('INVALID_FINANCIAL_STATE', details={'field': exc.field}) from None
     except (TypeError,ValueError):
-        raise ConfirmationError('INVALID_FINANCIAL_STATE') from None
+        raise ConfirmationError('INVALID_FINANCIAL_STATE', details={'field': 'payload'}) from None
     return _response(request,serialize(row))
 
 

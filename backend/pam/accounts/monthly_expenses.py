@@ -293,7 +293,7 @@ def settle_fixed_expense(budget, item, day, event_id, *, settled):
         item.update(paid_period=period, settled=False, expense_event_ids=[],
             calibrated_paid_minor=0, calibration_event_id=None)
     if item['settled']:
-        raise ConfirmationError('FIXED_EXPENSE_ALREADY_SETTLED', 409)
+        raise ConfirmationError('FIXED_EXPENSE_ALREADY_SETTLED', 409, details={'period': period})
     item['expense_event_ids'].append(str(event_id))
     item['settled'] = settled
     budget['month'] = month

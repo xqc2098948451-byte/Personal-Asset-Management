@@ -25,9 +25,27 @@ def test_cashflow_bad_transition_and_stale_generation_leave_accepted_fact_unchan
     assert post(strategy_browser, ROUTE, command()).status_code == 201
     salary = post(strategy_browser, ROUTE, command('SALARY', '10', generation=1, key='salary'))
     assert salary.status_code == 409 and salary.json()['code'] == 'INVALID_CASHFLOW_TRANSITION'
+    assert salary.json()['details'] == {
+        'reason': 'SALARY_BASELINE_REQUIRED', 'period': '2026-11', 'submitted_date': '2026-11-03',
+    }
     stale = post(strategy_browser, ROUTE, command('INCOME', '10', key='income'))
     assert stale.status_code == 409 and stale.json()['code'] == 'STALE_GENERATION'
+    assert stale.json()['details'] == {'field': 'base_generation', 'submitted_generation': 0, 'current_generation': 1}
     assert CashflowEvent.objects.count() == 1
+
+
+def test_cashflow_command_date_and_denomination_errors_expose_safe_details(strategy_browser):
+    assert post(strategy_browser, ROUTE, command()).status_code == 201
+    older = post(strategy_browser, ROUTE, command('INCOME', '10', generation=1,
+        key='older', as_of_date='2026-11-01'))
+    assert older.status_code == 409 and older.json()['code'] == 'CASHFLOW_DATE_BEFORE_LATEST'
+    assert older.json()['details'] == {'latest_date': '2026-11-03', 'submitted_date': '2026-11-01'}
+    invalid = post(strategy_browser, ROUTE, command('INCOME', generation=1, key='invalid') |
+        {'amount': {'value': '123.45', 'unit': 'untrusted-input', 'scale': 6}})
+    assert invalid.status_code == 400 and invalid.json()['code'] == 'INVALID_REQUEST'
+    assert invalid.json()['message'] == 'Account confirmation rejected.'
+    assert invalid.json()['details'] == {'field': 'amount', 'expected_unit': 'CNY', 'expected_scale': 2}
+    assert b'untrusted-input' not in invalid.content and b'123.45' not in invalid.content
 
 
 def test_command_context_reflects_accepted_cash_before_any_valuation_and_never_writes(strategy_browser):

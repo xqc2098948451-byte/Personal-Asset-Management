@@ -12,8 +12,11 @@ def payload(request, code, message):
             "request_id": getattr(request, "request_id", None) or uuid4().hex}
 
 
-def error(request, code, message, status):
-    response = JsonResponse(payload(request, code, message), status=status)
+def error(request, code, message, status, *, details=None):
+    data = payload(request, code, message)
+    if status in (400, 409) and details:
+        data["details"] = details
+    response = JsonResponse(data, status=status)
     response["Cache-Control"] = "no-store"
     return response
 

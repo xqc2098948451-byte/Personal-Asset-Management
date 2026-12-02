@@ -43,14 +43,14 @@ def _monitor_parents():
 def dca_notices(code, channel, day, at):
     from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX
     from pam.market.models import FundDisclosure
-    from pam.market.purchase_monitor_parser import PARSER_VERSION
+    from pam.market.purchase_monitor_parser import SUPPORTED_PARSER_VERSIONS
 
     parent = _monitor_parents().get(code)
     if parent is None:
         return ()
     day = day.isoformat()
     rows = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code=parent, observed_at__lte=at,
-        source__identifier__startswith=MONITOR_SOURCE_PREFIX, payload__parser_version=PARSER_VERSION)
+        source__identifier__startswith=MONITOR_SOURCE_PREFIX, payload__parser_version__in=SUPPORTED_PARSER_VERSIONS)
     seen, events = set(), []
     for document, payload in rows.order_by('document_id', '-observed_at', '-id').values_list('document_id', 'payload'):
         if document in seen:

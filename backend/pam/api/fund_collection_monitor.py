@@ -316,7 +316,8 @@ def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=
         ACTIVATION_KEY, ALREADY_COMPLETE, ROUND_BATCH, SHANGHAI, checks_state,
     )
     from pam.market.purchase_monitor_scope import universe
-    from pam.market.purchase_monitor_store import SOURCE_PREFIX, PARSER_VERSION
+    from pam.market.purchase_monitor_parser import SUPPORTED_PARSER_VERSIONS
+    from pam.market.purchase_monitor_store import SOURCE_PREFIX
 
     if active_from is None and not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
         return []
@@ -327,7 +328,7 @@ def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=
     local_day = at.astimezone(SHANGHAI).date().isoformat()
     pending, source_dates, seen, changed = set(), {}, set(), set()
     disclosures = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code__in=included, observed_at__lte=at,
-        source__identifier__startswith=SOURCE_PREFIX, payload__parser_version=PARSER_VERSION
+        source__identifier__startswith=SOURCE_PREFIX, payload__parser_version__in=SUPPORTED_PARSER_VERSIONS
     )
     if active_from is not None:
         disclosures = disclosures.filter(observed_at__gte=active_from) if run or dedicated else disclosures.none()

@@ -2,7 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { day, integer, record, text } from '../read/decode'
-import { problem, useResource, type ReadTransport } from '../read/resource'
+import { useResource, type ReadTransport } from '../read/resource'
+import { formatError } from '../read/error-messages'
 import InstallmentEditor from './InstallmentEditor.vue'
 import { normalizedFinancialPayload, verifySavedFinancialPayload, newState, parseMinor, payloadDecoder, showMinor, type Debt } from './contracts'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
@@ -194,9 +195,9 @@ async function send(intent: Intent) {
       unresolvedMutations.delete(`finance-liabilities:${intent.key}`)
       uncertain.value = false
       conflict.value = cause.status === 409
-      message.value = conflict.value ? '资料版本已变化，请刷新基线并核对保留的草稿。' : '输入未通过校验，草稿已保留。请核对资料日期及合同还款计划。'
+      message.value = formatError(cause)
     } else {
-      message.value = problem(cause) + ' 保存结果待核对，请按原请求重试。'
+      message.value = formatError(cause, '保存结果待核对，请按原请求重试')
     }
   } finally { busy.value = false }
 }

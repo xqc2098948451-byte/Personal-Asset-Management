@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch, onBeforeUnmount } from 'vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
-import { problem, useResource } from '../read/resource'
+import { useResource } from '../read/resource'
+import { formatError } from '../read/error-messages'
 import type { ReadTransport } from '../read/resource'
 import { decimal, integer, invalid, json, list, nullable, oneOf, record, shape, text } from '../read/decode'
 import { amount as display, chinaToday, isExactZero } from '../read/format'
@@ -76,22 +77,10 @@ watch(() => [form.kind, form.holding, form.code, form.bucket, form.day, form.uni
   if (!form.pending) form.binding = null
   saved.value = ''
 })
-const messages: Record<string, string> = {
-  CASH_BASELINE_UNSET: '请先在现金页面校对可用余额。', INSUFFICIENT_SETTLEMENT_CASH: '可用现金不足，不能确认这笔买入。',
-  CASH_PENDING_RECONCILIATION_REQUIRED: '该基金仍有模拟定投待校对，请先关联实际持仓或取消模拟，避免重复扣款。',
-  CASHFLOW_DATE_BEFORE_LATEST: '结算日期早于最近现金记录，请核对日期。', SETTLEMENT_DATE_IN_FUTURE: '实际结算日期不能晚于北京时间当天。',
-  SETTLEMENT_BOND_LOTS_MISMATCH: '购买批次与实际交易不一致，请重新生成预览。', SELL_EXCEEDS_HOLDING: '卖出份额超过当前持仓。',
-  BOND_FACE_MINOR_PRECISION: '债券卖出份额最多填写四位小数。',
-  INVALID_REDUCTION_QUANTITY: '减仓份额必须大于零且小于当前持仓。全部卖出请使用清仓操作。',
-  HOLDING_NOT_CLEARED: '当前持仓与预览不一致，请读取最新资料。',
-  HOLDING_UNAVAILABLE_FOR_SETTLEMENT: '当前持仓已变化，请刷新页面核对。',
-  SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE: '所选现金账户已变化，请重新选择。',
-  HOLDING_PENDING_SETTLEMENT: '该基金还有尚未核验的模拟扣款，请先处理。',
-  SETTLEMENT_PENDING_POSITION: '该持仓还有在途金额或份额，请先校对。',
-  HOLDING_ACTIVE_INDEPENDENT_PLAN: '请先停用或删除该基金仍在运行的独立定投计划。',
-  STALE_GENERATION: '账户已发生变化，已读取最新资料，请重新预览。', INVALID_RESPONSE: '预览内容与本次输入不一致，未允许提交。',
+function explanation(cause: unknown) {
+  return formatError(cause, cause instanceof ApiError && ['STALE_GENERATION', 'STALE_REVISION'].includes(cause.code)
+    ? '请核对最新资料后重新预览' : undefined)
 }
-function explanation(cause: unknown) { return cause instanceof ApiError ? messages[cause.code] ?? problem(cause) : problem(cause) }
 function canonical(value: string) {
   if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)) return invalid()
   return value.includes('.') ? value.replace(/0+$/, '').replace(/\.$/, '') : value
@@ -174,7 +163,13 @@ async function preview() {
       || result.base_generation !== context.value.value!.generation || result.change_summary.cash_settlement.kind !== form.kind
       || result.change_summary.cash_settlement.amount !== canonical(form.amount)) return invalid()
     form.binding = result
-  } catch (cause) { if(alive&&epoch===api.state.sessionEpoch){error.value = explanation(cause); await context.refresh()} }
+  } catch (cause) {
+    if (alive && epoch === api.state.sessionEpoch) {
+      error.value = cause instanceof ApiError && cause.code === 'INVALID_RESPONSE'
+        ? formatError(cause, '请核对预览内容并重新生成预览') : explanation(cause)
+      await context.refresh()
+    }
+  }
   finally { busy.value = false }
 }
 function checkReceipt(value: Record<string, unknown>, pending: Pending) {
@@ -227,7 +222,7 @@ async function commit() {
     if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500) {
       unresolvedMutations.delete(pending.key); clearPurchasePending(); form.pending = null; form.binding = null; await context.refresh()
     }
-    error.value = form.pending ? '结算结果尚未确认，请查询原操作结果；不会重新生成交易或重复扣款。' : explanation(cause)
+    error.value = form.pending ? formatError(cause, '结算结果尚未确认，请查询原操作结果') : explanation(cause)
   } finally { busy.value = false }
 }
 function abandoned(){

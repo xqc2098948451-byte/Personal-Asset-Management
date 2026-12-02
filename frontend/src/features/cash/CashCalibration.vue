@@ -2,7 +2,8 @@
 import { computed,reactive,ref,toRef,watch,onMounted,onBeforeUnmount,nextTick,useId } from 'vue'
 import { api,ApiError,draftMemory,unresolvedMutations } from '../../api/client'
 import type { ReadTransport } from '../read/resource'
-import { useResource,problem } from '../read/resource'
+import { useResource } from '../read/resource'
+import { formatError } from '../read/error-messages'
 import { record,text,integer,day } from '../read/decode'
 import { fixedDecimal } from '../read/format'
 import { parseMinor, showMinor } from '../finance/contracts'
@@ -241,7 +242,13 @@ async function save(){
  if(!pending.value){const key=`calibration:${crypto.randomUUID()}`;pending.value={key,body:{as_of_date:form.date,salary_in_balance:form.salary,accounts:form.accounts.map(r=>({position_id:r.position_id,revision_id:r.revision_id,amount:{value:r.amount,unit:'CNY',scale:2}})),...(Object.keys(expenseAmounts.value).length?{fixed_expense_paid:expenseAmounts.value}:{}),base_generation:stored.generation,idempotency_key:key}};unresolvedMutations.add(key)}
  const request=pending.value;busy.value=true;message.value=''
  try{const result=record(await props.transport.request('/api/v1/cash/calibration/',{method:'POST',body:request.body,idempotencyKey:request.key}));if(!alive||epoch!==api.state.sessionEpoch)return;const row=record(result.data);if(result.schema_version!=='cash-calibration-v1'||row.as_of_date!==request.body.as_of_date||row.salary_in_balance!==request.body.salary_in_balance)throw new ApiError(0,'INVALID_RESPONSE');const id=text(row.confirmation_id),generation=integer(result.data_generation),asOf=day(row.as_of_date);rememberReceipt({id,module:'cash',period:asOf.slice(0,7),as_of_date:asOf,published_generation:generation,description:'余额校对'},epoch);unresolvedMutations.delete(request.key);pending.value=null;saved.value=true;draftMemory.delete(memoryKey);message.value='已保存各账户余额与本月工资状态；汇总将在新数据发布后更新。';emit('saved')}
- catch(cause){if(!alive||epoch!==api.state.sessionEpoch)return;if(cause instanceof ApiError&&cause.status>=400&&cause.status<500&&!['IDEMPOTENCY_CONFLICT','INVALID_RESPONSE'].includes(cause.code)){unresolvedMutations.delete(request.key);pending.value=null;stored.needsRebase=cause.status===409;message.value=cause.code==='CASH_PENDING_RECONCILIATION_REQUIRED'?'请先关联实际投资或撤销待确认模拟，再校对余额。':stored.needsRebase?'校对未保存，资料版本或日期已变化。请刷新基线并核对保留的金额草稿。':'校对未保存，请核对日期、余额及支出已付金额。'}else message.value=problem(cause)+' 保存结果待核对，请重试原请求。'}finally{busy.value=false}
+ catch(cause){
+  if(!alive||epoch!==api.state.sessionEpoch)return
+  if(cause instanceof ApiError&&cause.status>=400&&cause.status<500&&!['IDEMPOTENCY_CONFLICT','INVALID_RESPONSE'].includes(cause.code)){
+   unresolvedMutations.delete(request.key);pending.value=null;stored.needsRebase=cause.status===409
+   message.value=formatError(cause)
+  }else message.value=formatError(cause, '保存结果待核对，请重试原请求')
+ }finally{busy.value=false}
 }
 async function rebase(){
  await page.refresh()

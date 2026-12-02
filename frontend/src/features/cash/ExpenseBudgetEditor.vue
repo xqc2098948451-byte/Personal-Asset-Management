@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ApiError, api, draftMemory, unresolvedMutations } from '../../api/client'
 import { day,integer,list,record,text } from '../read/decode'
 import type { ReadTransport } from '../read/resource'
+import { formatError } from '../read/error-messages'
 import '../manual/manual.css'
 import { convertMinorToCny,expenseBudget,expensePeriod,expenseReceipt,fxRate,newState,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
 import { expensePaymentStatus,expenseStatusLabel,parseMoneyInput } from './recurring-expenses'
@@ -205,7 +206,7 @@ async function load(restoreDraft=false){
       }else if(!restoreDraft){draftMemory.delete(draftKey.value);edited.value=false}
     }
     ready.value=true
-  }catch{message.value='读取月度支出版本失败，请重新读取。'}finally{busy.value=false}
+  }catch(cause){message.value=formatError(cause)}finally{busy.value=false}
   await nextTick()
   const focusTarget={add:'input[maxlength]',edit:'[data-expense-amount]',delete:'[data-expense-back]'}[mode.value]
   if(ready.value)dialog.value?.querySelector<HTMLElement>(focusTarget)?.focus()
@@ -259,8 +260,8 @@ async function save(){
     if(!alive||epoch!==api.state.sessionEpoch)return
     if(e instanceof ApiError&&e.status>=400&&e.status<500&&!['IDEMPOTENCY_CONFLICT','INVALID_RESPONSE'].includes(e.code)){
       unresolvedMutations.delete(intent.key);draftMemory.delete(cache);pending.value=null;conflict.value=e.status===409
-      message.value=conflict.value?'版本已变更。刷新基线后请重新录入。':'支出明细或付款依据未通过校验。'
-    }else message.value='保存结果待核对，请按原请求重试。'
+      message.value=formatError(e)
+    }else message.value=formatError(e, '保存结果待核对，请按原请求重试')
   }finally{busy.value=false}
 }
 function paymentSaved(generation:number|undefined,status:string){

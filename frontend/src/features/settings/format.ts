@@ -6,6 +6,59 @@ export const when = (value: string | null | undefined, showTimeZone = true) => v
   timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
   hour12: false }).format(new Date(value))}${showTimeZone ? '（北京时间）' : ''}`
 export const kind = (value: string) => ({ nav: '基金净值', fx: '汇率', index: '指数', gold: '黄金', quote: '债券报价', constraint: '申购约束', metadata_status: '元数据状态', body: '原文' })[value] ?? value
+type NoticeFailure = { label: string; retry: 'next' | 'laterDay' | 'manual' | 'none'; impact?: string }
+const noticeFailures: Readonly<Record<string, NoticeFailure>> = {
+  RELATED_NOTICE_PARSE_PENDING: { label: '关联公告待下一轮续查', retry: 'next' },
+  NOTICE_IDENTITY_OR_DATE_UNVERIFIED: { label: '基金身份或日期未通过核验', retry: 'next' },
+  UNSUPPORTED_OR_AMBIGUOUS_NOTICE: { label: '公告句式暂不支持', retry: 'laterDay' },
+  OUTSIDE_CNY_QUERY_SCOPE: { label: '公告不适用于当前人民币份额', retry: 'none', impact: '沿用适用于当前人民币份额的申购规则。' },
+  OUTSIDE_PERSONAL_INVESTOR_SCOPE: { label: '公告不适用于个人投资者', retry: 'none', impact: '沿用适用于个人投资者的申购规则。' },
+  INSTITUTION_ONLY: { label: '公告仅适用于机构投资者', retry: 'none', impact: '沿用适用于个人投资者的申购规则。' },
+  NO_PERSONAL_PURCHASE_RULE_CHANGE: { label: '公告未变更个人申购规则', retry: 'none', impact: '沿用当前个人申购规则。' },
+  UNRESOLVED_SHARE_SCOPE: { label: '公告适用份额待核对', retry: 'next' },
+  UNRESOLVED_CUSTOMER_SCOPE: { label: '公告适用投资者待核对', retry: 'next' },
+  NOTICE_CORRECTION_SCOPE_UNVERIFIED: { label: '更正公告的适用范围待核对', retry: 'next' },
+  INVALID_NOTICE_INPUT: { label: '公告正文或必要字段不完整', retry: 'next' },
+  NOTICE_DOWNLOAD_FAILED: { label: '公告原件下载失败', retry: 'next' },
+  NOTICE_PARSE_FAILED: { label: '公告原件解析失败', retry: 'next' },
+  NOTICE_RETRY_PENDING: { label: '公告正文等待补查', retry: 'next' },
+  PURCHASE_MONITOR_DOCUMENTS_PENDING: { label: '公告正文待核验', retry: 'next' },
+  OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE: { label: '官方公告目录依据缺失', retry: 'manual' },
+  OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED: { label: '官方目录或公告未完成核验', retry: 'next' },
+  CATALOGUE_CHANGED: { label: '检查期间公告目录发生变化', retry: 'next' },
+  REQUEST_BUDGET: { label: '公告请求达到本轮上限', retry: 'next' },
+  MORE_CATALOGUE_PAGES: { label: '公告目录仍有余页', retry: 'next' },
+  EID_NOTICE_SOURCE_BACKOFF: { label: '公告来源处于退避期', retry: 'next' },
+  EID_NOTICE_CATALOGUE_BACKOFF: { label: '公告目录请求处于退避期', retry: 'next' },
+  EID_NOTICE_INCOMPLETE_CATALOG: { label: '公告目录返回不完整', retry: 'next' },
+  EID_NOTICE_SOURCE_BUDGET: { label: '公告来源额度已用完', retry: 'next' },
+}
+
+function noticeFailure(code: string | null): NoticeFailure | undefined {
+  if (!code) return undefined
+  if (Object.hasOwn(noticeFailures, code)) return noticeFailures[code]
+  if (code.startsWith('EID_NOTICE_')) return { label: acquisitionReason(code)!, retry: 'next' }
+}
+
+export function collectionFailureReason(code: string | null) {
+  return noticeFailure(code)?.label ?? operationalReason(code)
+}
+
+export function collectionFailureGuidance(code: string | null, announcement: boolean, scheduled: boolean) {
+  const notice = noticeFailure(code)
+  const retry = notice?.retry === 'next' ? (scheduled ? '系统将在后续计划窗口自动续查。' : '计划可用时，系统会自动续查。')
+    : notice?.retry === 'laterDay' ? '系统会在后续日期的计划窗口自动复核，仍无法解析时需维护者核对原文。'
+      : notice?.retry === 'none' ? '当前查询范围无需重试。'
+        : notice?.retry === 'manual' ? '需维护者核对归档目录，自动续查需有可核验的目录依据。'
+          : '未确认是否会自动重试，请核对任务回执。'
+  return {
+    impact: notice?.impact ?? (announcement || notice ? '原生效限额继续适用，待核验公告暂不更新申购状态或限额。'
+      : '受影响项目暂未更新，已有有效资料继续保留。'),
+    retry,
+    automatic: notice?.retry === 'next' || notice?.retry === 'laterDay',
+    laterDay: notice?.retry === 'laterDay',
+  }
+}
 const messages: Record<string, string> = {
   EID_PRODUCT_SUMMARIES: '基金官方资料概要',
   EXACT_CNY_SHARE: '精确人民币基金份额',
@@ -115,6 +168,10 @@ const messages: Record<string, string> = {
   TODAY_DISABLED: '当前采集计划未启用。',
   COLLECTION_AUTHORIZATION_ENDED: '本次采集运行期限已结束。',
   PURCHASE_MONITOR_DOCUMENTS_PENDING: '已检查公告目录，部分公告正文待核验',
+  OFFICIAL_CATALOGUE_REVIEWED: '已复核官方公告目录',
+  EXPLICIT_CONTINUING_SUSPENSION: '公告明确继续暂停申购',
+  EXPLICIT_DAILY_ACCOUNT_SHARE_CAP: '公告明确单账户每日申购份额上限',
+  EXPLICIT_OPERATION_RULE: '公告已明确适用的申购规则',
   FUND_METADATA_COVERAGE_INCOMPLETE: '本周目录尚有基金资料待核验',
   ORIGINAL_FACT_DATES_RETAINED: '本次实际复核，保留原业务日期',
   BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039: '备份提供方尚未接入', LEASE_EXPIRED: '调度租约已过期', NO_HEARTBEAT: '尚无心跳记录',
@@ -165,6 +222,6 @@ function acquisitionReason(code:string):string|null {
 }
 export const operationalReason = (value: string | null | undefined) => value ? [...new Set(value.split(';').map(part => {
   const token = part.trim().replace(/^(?:current|metric|configuration):/, '')
-  return messages[token] ?? (token.startsWith('SOURCE05_') ? diagnosticReason(token) : null) ?? acquisitionReason(token) ?? reason(token)
+  return messages[token] ?? noticeFailure(token)?.label ?? (token.startsWith('SOURCE05_') ? diagnosticReason(token) : null) ?? acquisitionReason(token) ?? reason(token)
 }))].join('；') : reason(value)
 export const operationalLabel = (value: string | null | undefined) => value && messages[value] ? messages[value] : label(value)

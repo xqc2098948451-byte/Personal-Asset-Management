@@ -1,10 +1,63 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import AdminSystemView from '../../views/AdminSystemView.vue'
 import SettingsView from '../../views/SettingsView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
-import { ApiError } from '../../api/client'
+import { api, ApiError } from '../../api/client'
+import { monitorLaneFailure } from './problem-first'
 
 describe('approved problem-first page', () => {
+  it('shows collection counts, grouped codes and retry information in the problem drawer', async () => {
+    const lane = {
+      status: 'PARTIAL' as const, lane: 'dividend-announcements', reason: 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE',
+      name: '红利基金申购公告', scheduled_slot: null, business_date: null, checked_at: '2026-12-02T11:00:00Z',
+      succeeded_count: 9, failed_count: 11, next_slot: '2026-12-02T12:00:00Z',
+      failed_items: [
+        ...Array.from({ length: 10 }, (_, i) => ({ code: String(123450 + i), reason: 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', checked_at: null })),
+        { code: '123460', reason: 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED', checked_at: null },
+      ],
+    }
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { lanes: [lane] })
+    const transport = fixtureTransport({ '/api/v1/system/health/': health })
+    const request = vi.spyOn(api, 'request').mockImplementation((path, options) => transport.request(path, options))
+    const wrapper = mount(AdminSystemView)
+    try {
+      await flushPromises()
+      const problem = wrapper.get('[data-current-problems] [data-problem-root="dividend-announcements"]')
+      expect(problem.get('summary').text()).toContain('已成功 9 项，11 项未解析：10 项公告句式暂不支持，1 项基金身份或日期未通过核验')
+      expect(problem.get('summary').text()).toContain('下一计划检查 2026-12-02 20:00:00')
+      const groups = problem.get('[aria-label="待处理明细"]')
+      expect(groups.text()).toContain('原生效限额')
+      expect(groups.text()).toContain('自动复核')
+      expect(groups.text()).toContain('123457')
+      expect(groups.text()).not.toContain('123458')
+      await groups.get('button').trigger('click')
+      expect(groups.text()).toContain('123459')
+      await groups.get('button').trigger('click')
+      expect(groups.text()).not.toContain('123459')
+      expect(groups.text()).not.toContain(lane.reason)
+      expect(problem.get('.monitor-technical').text()).toContain(lane.reason)
+    } finally { wrapper.unmount(); request.mockRestore() }
+  })
+  it('explains pending announcements and out-of-scope reasons from failed lanes', () => {
+    const presentation = monitorLaneFailure({
+      lane: 'fund-announcements-SP500', status: 'FAILED', reason: 'RELATED_NOTICE_PARSE_PENDING',
+      succeeded_count: 0, failed_items: [{ code: '123450', reason: 'RELATED_NOTICE_PARSE_PENDING', checked_at: null }],
+    })
+    expect(presentation?.summary).toBe('已成功 0 项，1 项待处理：1 项关联公告待下一轮续查（原生效限额继续适用）')
+    expect(presentation?.retry).toContain('自动复核')
+    const scoped = monitorLaneFailure({
+      lane: 'gold-announcements', status: 'FAILED', reason: 'OUTSIDE_CNY_QUERY_SCOPE',
+      failed_items: [
+        { code: '123450', reason: 'OUTSIDE_CNY_QUERY_SCOPE', checked_at: null },
+        { code: '123451', reason: 'OUTSIDE_PERSONAL_INVESTOR_SCOPE', checked_at: null },
+      ],
+    })
+    expect(scoped?.summary).toBe('2 项待处理：1 项公告不适用于当前人民币份额，1 项公告不适用于个人投资者')
+    expect(scoped?.retry).toBe('')
+    expect(scoped?.groups.map(group => group.retry)).toEqual(['当前查询范围无需重试。', '当前查询范围无需重试。'])
+  })
   it('shows today and window position without historical date headings, and keeps waiting folded', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { lanes: [{ lane: 'fund-nav', name: '基金净值', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED',

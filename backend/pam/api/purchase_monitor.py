@@ -10,7 +10,7 @@ from pam.market.fund_disclosure_models import FundDisclosure
 from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX
 from pam.market.nav_collection_scope import collection_nav_codes
 from pam.market.purchase_monitor_collection import checks_state
-from pam.market.purchase_monitor_parser import PARSER_VERSION
+from pam.market.purchase_monitor_parser import SUPPORTED_PARSER_VERSIONS
 from pam.market.purchase_monitor_scope import universe
 from .common import AssetReadError, owner_get
 
@@ -28,7 +28,7 @@ def purchase_monitor(owner_id, query):
     queued = checks_state()
     by_share, pending_by_parent = defaultdict(list), {}
     rows = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code__in=included, observed_at__lte=at,
-        source__identifier__startswith=MONITOR_SOURCE_PREFIX, payload__parser_version=PARSER_VERSION)
+        source__identifier__startswith=MONITOR_SOURCE_PREFIX, payload__parser_version__in=SUPPORTED_PARSER_VERSIONS)
     revisions = rows.order_by('parent_code', 'document_id', '-observed_at', '-id')
     seen = set()
     for parent, document, payload in revisions.values_list('parent_code', 'document_id', 'payload').iterator(chunk_size=500):

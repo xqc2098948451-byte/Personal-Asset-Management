@@ -21,8 +21,10 @@ from .eid_transport import EIDHTTP, EIDRequest, LiveEIDRequest
 from .evidence import archive
 from .fund_live_nav import nav_targets, resolve_live_nav_contract, parse_live_nav, PARSER_VERSION as NAV_PARSER
 from .fund_disclosure_store import (VERSION, live_spec, publish_metadata, publish_announcement)
-from .fund_announcements import (CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER,
-                                 SUPPORTED_PARSER_VERSIONS, related_title)
+from .fund_announcements import (
+    CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER,
+    SUPPORTED_PARSER_VERSIONS, related_title, t_share_title,
+)
 from .funds import NAV_CONTRACTS
 from .models import (FundDisclosure, RawMarketEvidence, Observation, EvidenceParse, ActiveScope, SourceValidationRecord,
     PurchaseConstraintObservation)
@@ -334,7 +336,6 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         items,evidence,refs=[],[],[];today=started.astimezone(ZoneInfo('Asia/Shanghai')).date();downloads=0
         from pam.jobs import weekly_fund_policy as weekly
         weekly_checks = group is not None or weekly.active_at(started)
-        parser_version = CURRENT_PARSER_VERSION if group is not None else DUAL_CHANNEL_PARSER_VERSION
         for parent,target in roots.items():
             captured=[];parent_refs=[dict(kind='constraint',id=str(baseline[c].pk))for c in cny_codes(parent)]
             failure_reasons = {}; changed_codes = set()
@@ -361,6 +362,8 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                     doc=str(notice['uploadInfoId'])
                     catalog_hash = sha256(canonical(notice).encode()).hexdigest()
                     if target['known_fc'].get(doc) == catalog_hash or not related_title(notice['reportName']):continue
+                    parser_version = (CURRENT_PARSER_VERSION if group is not None or t_share_title(notice['reportName'])
+                                      else DUAL_CHANNEL_PARSER_VERSION)
                     try:
                         revisions=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
                             payload__parser_version__in=SUPPORTED_PARSER_VERSIONS).order_by('-observed_at','-id')

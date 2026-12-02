@@ -11,6 +11,12 @@ from pam.core.values import INT64_MAX
 POLICY = 'PERSONAL_FINANCIAL_STATE_V1'
 
 
+class InvalidFinancialStateField(ValueError):
+    def __init__(self, field):
+        self.field = field
+        super().__init__('Invalid financial state field')
+
+
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
 
@@ -19,10 +25,12 @@ def digest(value):
     return sha256(canonical(value).encode()).hexdigest()
 
 
-def integer(value, maximum=INT64_MAX, nullable=False):
+def integer(value, maximum=INT64_MAX, nullable=False, *, field=None):
     if value is None and nullable:
         return value
     if type(value) is not int or not 0 <= value <= maximum:
+        if field is not None:
+            raise InvalidFinancialStateField(field)
         raise ValueError('Exact nonnegative bounded integer required')
     return value
 
@@ -55,12 +63,15 @@ def normalize_financial_state(value):
         from .monthly_expenses import normalize_budget
         # Keep the wire shape of legacy revisions so their CAS and replay hashes survive.
         value['expense_budget'] = normalize_budget(value['expense_budget'])
-    day = date.fromisoformat(value['as_of'])
+    try:
+        day = date.fromisoformat(value['as_of'])
+    except (TypeError, ValueError):
+        raise InvalidFinancialStateField('as_of') from None
     if day.isoformat() != value['as_of']:
-        raise ValueError('Canonical date required')
+        raise InvalidFinancialStateField('as_of')
     for key in ('liabilities_confirmed','include_cash','include_bonds'):
         if type(value[key]) is not bool:
-            raise ValueError('Explicit boolean required')
+            raise InvalidFinancialStateField(key)
     if type(value['salary_in_balance']) is not bool and not ('salary_balance_month' in value and value['salary_in_balance'] is None):
         raise ValueError('Explicit monthly salary status required')
     if 'salary_balance_month' in value:
@@ -68,10 +79,10 @@ def normalize_financial_state(value):
         if salary_month is not None and (type(salary_month) is not str or not re.fullmatch(r'\d{4}-\d{2}',salary_month) or date.fromisoformat(salary_month+'-01').strftime('%Y-%m')!=salary_month):
             raise ValueError('Salary balance month required')
     for key in ('salary_minor','monthly_dca_minor','remaining_dca_minor'):
-        integer(value[key], nullable=True)
-    integer(value['salary_day'],31,nullable=True)
+        integer(value[key], nullable=True, field=key)
+    integer(value['salary_day'],31,nullable=True,field='salary_day')
     if value['salary_day'] == 0:
-        raise ValueError('Salary day starts at one')
+        raise InvalidFinancialStateField('salary_day')
     month = value['remaining_dca_month']
     if month is not None and (type(month) is not str or not re.fullmatch(r'\d{4}-\d{2}',month)
             or date.fromisoformat(month+'-01').strftime('%Y-%m') != month):
@@ -89,8 +100,8 @@ def normalize_financial_state(value):
                 or debt['id'] in seen or type(debt['name']) is not str or not 1<=len(debt['name'])<=80):
             raise ValueError('Unique debt identity/name required')
         seen.add(debt['id'])
-        integer(debt['principal_minor'],nullable=True)
-        integer(debt['payment_minor'])
+        integer(debt['principal_minor'], nullable=True, field='liabilities.principal_minor')
+        integer(debt['payment_minor'], field='liabilities.payment_minor')
         integer(debt['count'],600)
         integer(debt['paid_count'],debt['count'])
         if debt['count'] == 0 or ('schedule' not in debt and debt['payment_minor'] == 0):
@@ -146,13 +157,13 @@ def snapshot_financial_state(owner_id, valuation_date, valuation_at):
 
 def save_financial_state(owner, value, base_revision, base_generation, idempotency_key):
     from .financial_models import FinancialStateRevision
-    from .errors import ConfirmationError
+    from .errors import ConfirmationError, date_conflict
     from pam.core.transactions import run_short_write, bump_generation
     from pam.authentication import managed_accounts
     from pam.authentication.owner import is_owner
     requested=normalize_financial_state(value)
     if type(idempotency_key) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',idempotency_key):
-        raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
+        raise ConfirmationError('INVALID_IDEMPOTENCY_KEY', details={'field': 'idempotency_key'})
     def mutate():
         if managed_accounts.enabled() and not is_owner(owner):
             raise ConfirmationError('OWNER_REQUIRED', 403)
@@ -181,19 +192,19 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
         hashed=digest(payload)
         if old:
             if old.content_hash!=hashed or str(old.previous_revision_id or '')!=str(base_revision or ''):
-                raise ConfirmationError('IDEMPOTENCY_CONFLICT',409)
+                raise ConfirmationError('IDEMPOTENCY_CONFLICT', 409, details={'field': 'idempotency_key'})
             return old
         if str(latest.pk if latest else '')!=str(base_revision or ''):
-            raise ConfirmationError('STALE_FINANCIAL_REVISION',409)
+            raise ConfirmationError('STALE_FINANCIAL_REVISION', 409, details={'field': 'base_revision'})
         today = datetime.now(ZoneInfo('Asia/Shanghai')).date()
         as_of = date.fromisoformat(payload['as_of'])
         if as_of > today:
-            raise ConfirmationError('FINANCIAL_DATE_IN_FUTURE')
+            raise date_conflict(today, as_of, code='FINANCIAL_DATE_IN_FUTURE', status=400)
         effective = latest
         if latest and latest.as_of_date > today:
             effective = FinancialStateRevision.objects.filter(owner=owner, as_of_date__lte=today).order_by('-published_generation').first()
         if effective and as_of < effective.as_of_date:
-            raise ConfirmationError('FINANCIAL_DATE_BEFORE_CURRENT')
+            raise date_conflict(effective.as_of_date, as_of, code='FINANCIAL_DATE_BEFORE_CURRENT', status=400)
         if 'expense_budget' in payload:
             from .monthly_expenses import validate_evidence
             if (not restored_budget and payload['expense_budget'] != (latest.payload.get('expense_budget') if latest else None)
@@ -204,6 +215,7 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
         positions = configured_cash_positions(payload)
         if CashPosition.objects.filter(owner=owner, pk__in=positions).count() != len(positions):
             raise ConfirmationError('SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE', 409)
+        integer(base_generation, field='base_generation')
         return write_financial_state(owner, latest, payload, bump_generation(base_generation), idempotency_key)
     return run_short_write(mutate)
 

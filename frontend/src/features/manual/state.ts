@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { ApiError, draftMemory } from '../../api/client'
+import { formatError } from '../read/error-messages'
 import { admitContext, admitPreview } from './admission'
 import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
 import { calculateEntry } from './entry'
@@ -190,7 +191,7 @@ export class ManualSession {
       if (!this.pending) this.recalculateEntries()
       this.remember()
     }
-    catch { this.state.message = '读取确认资料失败。草稿保留在本标签页内存，请稍后重试。' }
+    catch (error) { this.state.message = formatError(error) + '草稿保留在本标签页内存。' }
     finally { this.state.busy = false }
   }
   changed(userEdited = false): void {
@@ -432,30 +433,23 @@ export class ManualSession {
   }
   private async rejected(error: unknown, write: boolean): Promise<void> {
     this.state.saved = null
-    const blockedRemoval: Record<string, string> = {
-      CASH_ACCOUNT_NONZERO: '请先校对该账户余额。余额为零后可以删除。',
-      CASH_ACCOUNT_BOUND_TO_DCA: '该现金账户仍绑定着生效中的定投计划，请先在「定投扣款管理」中更换或解绑扣款账户。',
-      CASH_PENDING_RECONCILIATION_REQUIRED: '该现金账户仍有待处理的扣款，请先核对扣款流水。',
-      CASH_ACCOUNT_ARCHIVED: '此账户已归档，请刷新账户列表。',
-      HOLDING_NOT_CLEARED: '持仓仍有份额、成本或在途项目，请完成清仓和校对后再删除。',
-      HOLDING_PENDING_SETTLEMENT: '此基金还有待核验的模拟扣款，请先处理。',
-      HOLDING_ACTIVE_INDEPENDENT_PLAN: '此基金还有启用的定投计划，请先停用或删除计划。',
-      DCA_PLAN_REMOVED: '此计划已删除，请刷新计划列表。',
-      DCA_DATE_BEFORE_CURRENT: '最新计划的事实日期晚于本次操作日期，请核对计划日期。',
-    }
-    if (error instanceof ApiError && blockedRemoval[error.code]) {
+    const editWithoutRebase = ['CASH_ACCOUNT_NONZERO', 'CASH_ACCOUNT_BOUND_TO_DCA', 'CASH_PENDING_RECONCILIATION_REQUIRED',
+      'CASH_ACCOUNT_ARCHIVED', 'HOLDING_NOT_CLEARED', 'HOLDING_PENDING_SETTLEMENT', 'HOLDING_ACTIVE_INDEPENDENT_PLAN',
+      'DCA_PLAN_REMOVED', 'DCA_DATE_BEFORE_CURRENT']
+    if (error instanceof ApiError && editWithoutRebase.includes(error.code)) {
       this.pending = null; this.state.preview = null; this.operationKey = null; this.state.phase = 'editing'
-      this.state.message = blockedRemoval[error.code]!
+      this.state.message = formatError(error)
     } else if (error instanceof ApiError && error.status === 409) {
       this.pending = null; this.state.preview = null; this.operationKey = null; this.state.phase = 'conflict'
-      this.state.message = '事实或预览已变化。草稿保留，请比较最新资料后重新预览。'
+      this.state.message = formatError(error, ['STALE_GENERATION', 'STALE_REVISION'].includes(error.code)
+        ? '草稿保留，请比较最新资料后重新预览' : undefined)
       try { this.state.latestContext = await this.context() } catch { /* keep the original draft and baseline */ }
     } else if (write && !(error instanceof ApiError && error.status >= 400 && error.status < 500)) {
-      this.state.phase = 'uncertain'; this.state.message = '保存结果尚未确认。先查询保存结果，再使用相同操作重试。'
+      this.state.phase = 'uncertain'
+      this.state.message = formatError(error, '保存结果尚未确认，请先查询保存结果，再使用相同操作重试')
     } else {
       this.pending = null; this.state.preview = null; this.operationKey = null; this.state.phase = 'editing'
-      this.state.message = error instanceof ApiError && ['SESSION_EXPIRED', 'AUTH_REQUIRED', 'OWNER_REQUIRED'].includes(error.code)
-        ? '请重新登录；未提交草稿仍保留在当前标签页内存。' : '请求未被接受。草稿保留，请核对输入后重新预览。'
+      this.state.message = formatError(error) + '草稿保留在当前标签页内存。'
     }
   }
   async retrySave(): Promise<void> {

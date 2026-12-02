@@ -13,8 +13,10 @@ from .contracts import canonical
 
 PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V3'
 DUAL_CHANNEL_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V4'
-CURRENT_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V5'
-SUPPORTED_PARSER_VERSIONS = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, CURRENT_PARSER_VERSION)
+SCOPE_PARSER_V5 = 'EID_PURCHASE_BODY_CNY_V5'
+CURRENT_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V6'
+SCOPE_PARSER_VERSIONS = (SCOPE_PARSER_V5, CURRENT_PARSER_VERSION)
+SUPPORTED_PARSER_VERSIONS = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, *SCOPE_PARSER_VERSIONS)
 DOCUMENT_PATH = '/fund/disclose/instance_show_pdf_id.do'
 DOCUMENT_URL_PREFIX = 'http://eid.csrc.gov.cn' + DOCUMENT_PATH + '?instanceid='
 MAX_TEXT = 200_000
@@ -37,6 +39,10 @@ def compact(value):
 
 def related_title(title):
     return bool(re.search(r'申购|定期定额|定投|暂停.*交易|恢复.*交易|限额|更正', compact(title)))
+
+
+def t_share_title(title):
+    return bool(re.search(r'T类(?:基金)?份额+(?:暂停|恢复|调整)', compact(title)))
 
 
 def extract_pdf(body):
@@ -93,9 +99,9 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
             or date.fromisoformat(source_date) > observed_on):
         raise ValueError('Exact official announcement identity/date required.')
     text, title = compact(text), compact(title)
-    current_parser = parser_version == CURRENT_PARSER_VERSION
+    scope_parser = parser_version in SCOPE_PARSER_VERSIONS
     original_text = text
-    if current_parser and title:
+    if scope_parser and title:
         # PDF layout extraction may place the preceding footer and repeated
         # title inside one operative sentence. Strip only the exact title.
         text = re.sub(r'第[1-9][0-9]*页共[1-9][0-9]*页' + re.escape(title), '', text)
@@ -113,9 +119,25 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
     operative = re.search(r'(?:起[,，]?|决定继续)([^。；;]{0,600}(?:申购)[^。；;]{0,300})', text)
     scope_text = title + (operative[1] if operative else '')
     classes = set(re.findall(r'([ACDEFIY])类', scope_text))
-    if current_parser and re.search(r'T类(?:基金)?份额(?:暂停|恢复|调整)', title):
-        explicit_t_scope = re.search(r'T类(?:基金)?份额(?:暂停|恢复|调整)', text)
+    t_share = 'T类(?:基金)?份额+' if parser_version == CURRENT_PARSER_VERSION else 'T类(?:基金)?份额'
+    t_scope = rf'{t_share}(?:暂停|恢复|调整)'
+    if scope_parser and re.search(t_scope, title):
+        explicit_t_scope = re.search(t_scope, text)
         parent_identified = parent in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text)
+        if parser_version == CURRENT_PARSER_VERSION:
+            body_scope = rf'(?:{t_scope}|(?:暂停|恢复|调整)(?:本基金的?)?{t_share}的?)(?:大额)?申购'
+            action = r'(?:暂停|恢复|调整|停止|开放)(?:办理|接受)?(?:本基金的?)?[^,。;]{0,45}申购'
+            body = re.sub(
+                r'(?:暂停|恢复|调整)大额申购(?:起始日|恢复日|的原因说明)', '', text.removeprefix(title))
+            parent_codes = re.findall(r'基金主?代码:?([0-9]{6})(?![0-9])', body)
+            published_days = re.findall(r'公告送出日期:?' + DATE, body)
+            parent_identified = set(parent_codes) == {parent} and all(
+                '-'.join((year, month.zfill(2), day.zfill(2))) == source_date for year, month, day in published_days)
+            clauses = re.split(r'[。;]', body)
+            changes = [clause for clause in clauses if re.search(action, clause)]
+            explicit_t_scope = bool(changes) and all(re.search(body_scope, clause)
+                and not re.search(r'[ACDEFIY]类', clause)
+                and not re.search(action, re.sub(body_scope, '', clause)) for clause in changes)
         if explicit_t_scope and parent_identified and not classes:
             classes = {'T'}
     if classes:
@@ -132,7 +154,7 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         if published and _day(published) != source_date: raise ValueError('Body/catalog publication day differs.')
         is_limit = '大额' in title or '限额' in title or '金额限制' in title
         dual = None
-        if is_limit and parser_version in (DUAL_CHANNEL_PARSER_VERSION, CURRENT_PARSER_VERSION):
+        if is_limit and parser_version != PARSER_VERSION:
             dual = _dual_channel_caps(text, {data['shares'][c]['share_class'] for c in codes})
         starts = {_day(m) for m in re.finditer(r'(?:自|决定自)' + DATE + r'起', text)}
         if dual:
@@ -193,7 +215,7 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
     if limits_by_channel:
         # Rebuild only the old pending events for this exact original. Each
         # channel replaces its share's blocker once the parsed rule is effective.
-        versions = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION) if current_parser else (PARSER_VERSION,)
+        versions = SUPPORTED_PARSER_VERSIONS[:SUPPORTED_PARSER_VERSIONS.index(parser_version)]
         for version in versions:
             legacy = parse_announcement(parent, title=title, text=original_text, source_date=source_date,
                 instance_id=instance_id, body_sha256=body_sha256, observed_on=observed_on, parser_version=version)

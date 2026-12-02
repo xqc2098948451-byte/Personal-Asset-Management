@@ -164,3 +164,185 @@ def test_current_parser_does_not_widen_explicit_untracked_t_share_scope():
     assert result['parse_status'] == 'IRRELEVANT'
     assert result['reason'] == 'OUTSIDE_CNY_QUERY_SCOPE'
     assert result['events'] == []
+
+
+@pytest.mark.parametrize('share_text', ['T类基金份额', 'T类基金份额额'])
+def test_t_share_title_and_body_scope_resolves_all_cny_pending_shares(share_text):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from pam.market.fund_announcements import CURRENT_PARSER_VERSION, SCOPE_PARSER_V5
+    from pam.market.fund_disclosure_store import has_pending_announcements, select_current_constraint
+
+    title = f'广发纳指基金{share_text}暂停大额申购的公告'
+    body = f'{title}。基金主代码270042。本基金自2026年12月1日起{share_text}暂停大额申购。'
+    args = dict(day='2026-11-30', instance_id='1637847', observed_on=date(2026, 12, 1))
+    current = parse('270042', title, body, parser_version=CURRENT_PARSER_VERSION, **args)
+    assert (current['parse_status'], current['reason'], current['events']) == (
+        'IRRELEVANT', 'OUTSIDE_CNY_QUERY_SCOPE', [])
+    if share_text.endswith('额额'):
+        previous = parse('270042', title, body, parser_version=SCOPE_PARSER_V5, **args)
+        assert previous['parse_status'] == 'PENDING'
+        assert {e['share_code'] for e in previous['events']} == {'270042', '006479', '021778'}
+        records = [SimpleNamespace(payload=payload, pk=index,
+                    observed_at=datetime(2026, 12, 1, index, tzinfo=timezone.utc))
+                   for index, payload in enumerate((previous, current))]
+        assert has_pending_announcements(records[:1], on_date=args['observed_on'])
+        assert not has_pending_announcements(records, on_date=args['observed_on'])
+        assert all(select_current_constraint(code, on_date=args['observed_on'], disclosures=records) is None
+                   for code in ('270042', '006479', '021778'))
+    mixed = parse('270042', title, body + '本基金自2026年12月1日起暂停办理人民币份额申购。',
+                  parser_version=CURRENT_PARSER_VERSION, **args)
+    assert mixed['parse_status'] == 'PENDING'
+
+
+def read_monitor(parent, title, body, *, verbose_identity=True, **kwargs):
+    from pam.market.purchase_monitor_parser import parse_notice
+    from pam.market.purchase_monitor_scope import universe
+
+    prefix = f'{title}。'
+    if verbose_identity:
+        prefix += f'公告送出日期：2026年12月1日。基金主代码：{parent}。'
+    return parse_notice(prefix + body, title=title, parent=parent,
+                        shares=universe()[parent]['shares'], published_on='2026-12-01', **kwargs)
+
+
+@pytest.mark.parametrize(('parent', 'heading', 'action'), [
+    ('009051', '暂停机构客户大额申购', '暂停机构客户大额申购'),
+    ('020602', '恢复机构客户大额申购', '恢复办理机构客户的大额申购'),
+    ('012643', '非个人投资者大额申购', '暂停接受非个人投资者大额申购'),
+])
+def test_dividend_institution_notices_skip_with_explicit_scope(parent, heading, action):
+    from pam.market.purchase_monitor_parser import LEGACY_PARSER_VERSION
+
+    title = f'关于红利基金{heading}的公告'
+    clause = f'本基金管理人决定自2026年12月2日起，{action}，个人投资者申购业务不受影响。'
+    body = f'基金代码：{parent}。{clause}基金管理人。2026年12月1日'
+    result = read_monitor(parent, title, body, verbose_identity=False)
+    assert result == dict(disposition='IRRELEVANT', reason='OUTSIDE_PERSONAL_INVESTOR_SCOPE', events=[])
+    previous = read_monitor(parent, title, body, verbose_identity=False, parser_version=LEGACY_PARSER_VERSION)
+    assert previous['reason'] == 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED'
+    for conflicting in (body.replace(parent, '999999'), body.replace('12月1日', '12月2日'),
+                        body.replace('不受影响', '暂停办理'), body + '本基金暂停申购业务。'):
+        result = read_monitor(parent, title, conflicting, verbose_identity=False)
+        assert result['disposition'] == 'PENDING' and not result['events']
+
+
+def test_dividend_notice_can_bind_non_personal_scope_in_body():
+    title = '关于红利基金暂停大额申购的公告'
+    body = ('本基金管理人决定自2026年12月2日起暂停大额申购业务。'
+            '本公告仅适用于非个人投资者。本次调整不影响个人投资者申购业务。')
+    assert read_monitor('020602', title, body)['reason'] == 'OUTSIDE_PERSONAL_INVESTOR_SCOPE'
+    mixed = read_monitor('020602', title, body + '自2026年12月3日起开放申购业务。')
+    assert mixed['disposition'] == 'PENDING' and not mixed['events']
+
+
+def test_dividend_resume_only_cancels_explicit_non_personal_caps():
+    title = '关于红利基金恢复大额申购、定投及转换转入业务的公告'
+    body = (
+        '基金主代码020602。'
+        '本基金管理人决定自2026年12月2日起取消本基金对非个人投资者大额申购、定投及转换转入的限制，'
+        '恢复办理本基金的正常申购、定投及转换转入业务。'
+        '基金管理人。2026年12月1日第2页共2页'
+    )
+    assert read_monitor('020602', title, body, verbose_identity=False)['reason'] == 'OUTSIDE_PERSONAL_INVESTOR_SCOPE'
+    mixed = read_monitor('020602', title, body.replace('正常申购、定投及转换转入', '正常申购'),
+                         verbose_identity=False)
+    assert mixed['disposition'] == 'PENDING' and not mixed['events']
+
+
+@pytest.mark.parametrize('scope', ['T类基金份额暂停大额申购', '暂停办理本基金T类基金份额额的大额申购'])
+def test_purchase_monitor_skips_only_the_untracked_t_class(scope):
+    title = '广发纳指基金T类基金份额额暂停大额申购的公告'
+    body = f'本基金自2026年12月2日起{scope}。'
+    assert read_monitor('270042', title, body) == dict(
+        disposition='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE', events=[])
+    mixed = read_monitor('270042', title, body + '本基金自2026年12月3日起恢复申购。')
+    assert mixed['disposition'] == 'PENDING' and not mixed['events']
+
+
+def test_pending_monitor_revision_obtains_fresh_evidence_after_parser_upgrade(monkeypatch):
+    from types import SimpleNamespace
+    from pam.market import purchase_monitor_collection as monitor
+    from pam.market.purchase_monitor_parser import LEGACY_PARSER_VERSION
+
+    day = date(2026, 12, 1)
+    row = {'uploadInfoId': '12345', 'reportSendDate': day.isoformat()}
+    catalogue = SimpleNamespace(pk='catalogue')
+    original = SimpleNamespace(pk='original')
+    previous = {'pending_documents': {'12345': monitor._pending_entry(catalogue, row, day,
+        'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', original, parser_version=LEGACY_PARSER_VERSION)}}
+    retained = {'catalogue': (b'catalogue', catalogue), 'original': (b'original', original), None: (None, None)}
+    monkeypatch.setattr(monitor, '_retained', lambda _, key: retained[key])
+    monkeypatch.setattr(monitor, 'decode_catalogue', lambda _: (1, [row]))
+    fresh = SimpleNamespace(pk='fresh')
+    requests = []
+
+    def read(request, kind):
+        requests.append((request.code, request.offset, kind))
+        return b'fresh', fresh
+
+    def publish(parent, body, item, *, evidence, catalog_evidence, **kwargs):
+        assert (parent, body, item, evidence, catalog_evidence) == ('009051', b'fresh', row, fresh, catalogue)
+        return SimpleNamespace(payload={'disposition': 'IRRELEVANT'})
+
+    monkeypatch.setattr(monitor, 'publish_notice', publish)
+    assert monitor._retry_documents(SimpleNamespace(owners=None), object(), '009051', previous,
+                                    day, read, lambda: True) == {}
+    assert requests == [('009051', 12345, 'DOCUMENT')]
+
+
+@pytest.mark.parametrize('temporary', [False, True])
+def test_dividend_large_purchase_notice_binds_operations_shares_and_dates(temporary):
+    from pam.accounts.purchase_notices import active_events
+
+    ops = '申购（含转换转入、定期定额投资）'
+    verb = '暂停及恢复' if temporary else '暂停'
+    title = f'关于红利联接基金{verb}大额{ops}的公告'
+    table = (
+        f'下属分级基金的交易代码 009051 009052 022925 该分级基金是否{verb}大额{ops} 是 是 是'
+        + ''.join(f'下属分级基金的限制{label}（单位：元） 100,000.00 100,000.00 100,000.00'
+                  for label in ('申购金额', '转换转入金额', '大额定期定额投资金额'))
+        + '2.其他需要提示的事项'
+    )
+    term = f'单个基金账户对本基金单个基金份额日累计金额超过10万元（不含10万元）的{ops}业务申请'
+    body = (
+        table + f'本基金管理人决定自2026年12月2日起暂停接受{term}。'
+        f'自2026年12月2日起，在暂停本基金大额业务期间，本基金单日单个基金账户单个基金份额'
+        f'累计金额10万元（含10万元）以下的{ops}业务正常办理。'
+    )
+    resume = f'本基金管理人现决定自2026年12月5日起恢复接受{term}。'
+    if temporary:
+        body += resume
+    result = read_monitor('009051', title, body)
+    assert result['disposition'] == 'PARSED'
+    assert {(e['share_code'], e['operation']) for e in result['events']} == {
+        (code, operation) for code in ('009051', '009052', '022925')
+        for operation in ('PURCHASE', 'TRANSFER_IN', 'DCA')
+    }
+    assert {(e['limit'], e['effect'], e['effective_date'], e['end_date']) for e in result['events']} == {
+        ('100000', 'LIMITED', '2026-12-02', '2026-12-04' if temporary else None),
+    }
+    if temporary:
+        events = [dict(e, document_id='1', published_on='2026-12-01') for e in result['events']
+                  if e['share_code'] == '009051']
+        assert len(active_events(events, '2026-12-04')) == 3
+        assert active_events(events, '2026-12-05') == []
+        mismatched = read_monitor('009051', title, body.replace(resume, resume.replace('10万元', '9万元')))
+        assert mismatched['disposition'] == 'PENDING' and not mismatched['events']
+    mismatched = read_monitor('009051', title, body.replace('100,000.00', '101,000.00', 1))
+    assert mismatched['disposition'] == 'PENDING' and not mismatched['events']
+
+
+def test_dividend_resume_requires_explicit_unrestricted_purchase_and_exact_shares():
+    title = '关于红利联接基金恢复申购的公告'
+    table = '下属分级基金的交易代码009051009052022925该分级基金是否恢复申购是是是2.其他需要提示的事项'
+    body = table + '本基金管理人决定自2026年12月2日起恢复申购，不再限制申购金额。'
+    result = read_monitor('009051', title, body)
+    assert result['disposition'] == 'PARSED'
+    assert {(e['share_code'], e['operation'], e['effect']) for e in result['events']} == {
+        (code, 'PURCHASE', 'OPEN') for code in ('009051', '009052', '022925')
+    }
+    for ambiguous in (body.replace('是是是', '是是否'), body.replace('，不再限制申购金额', ''),
+                      body + '本基金仍有其他申购限制。', body + '本基金单日累计申购金额不得超过1000元。'):
+        result = read_monitor('009051', title, ambiguous)
+        assert result['disposition'] == 'PENDING' and not result['events']

@@ -2,7 +2,7 @@ import type { Health, Settings } from './contracts'
 import { currentIssues, type MonitorIssue } from './monitoring'
 import type { Decoded } from '../read/decode'
 import { currentData } from '../risk/contracts'
-import { operationalReason } from './format'
+import { collectionFailureGuidance, collectionFailureReason, operationalReason } from './format'
 
 export type ProblemKind = '采集异常' | '资料待补' | '运行异常' | '无法判断'
 export interface MonitorProblem {
@@ -10,6 +10,7 @@ export interface MonitorProblem {
   reason: string | null; checkedAt: string | null; businessDate: string | null
   lastSuccess: string | null; nextCheck: string | null; technical: string[]; today?: NonNullable<Lane['today']>; scheduledSlot?: string | null
   component?: string
+  failure?: ReturnType<typeof monitorLaneFailure>
 }
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
 type Risk = Decoded<typeof currentData>
@@ -110,6 +111,44 @@ export function monitorEvidence(collectors?: Pick<Health['collectors'], 'lanes' 
     : [{ root: lane.lane, evidence: lane }])
 }
 
+type LaneFailure = Pick<Lane, 'lane' | 'status' | 'reason'> &
+  Partial<Pick<Lane, 'succeeded_count' | 'failed_count' | 'failed_items' | 'today' | 'next_slot'>>
+const unparsedReasons = new Set(['UNSUPPORTED_OR_AMBIGUOUS_NOTICE', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED',
+  'UNRESOLVED_SHARE_SCOPE', 'UNRESOLVED_CUSTOMER_SCOPE', 'NOTICE_CORRECTION_SCOPE_UNVERIFIED',
+  'INVALID_NOTICE_INPUT', 'NOTICE_PARSE_FAILED'])
+
+export function monitorLaneFailure(lane: LaneFailure) {
+  if (lane.status !== 'FAILED' && lane.status !== 'PARTIAL') return undefined
+  if (lane.succeeded_count == null && lane.failed_count == null && !lane.failed_items?.length) return undefined
+
+  const announcement = scheduleRoot(lane.lane) === 'fund-announcements'
+  const scheduled = !!(lane.today?.next_start ?? lane.next_slot)
+  const byReason = new Map<string | null, Set<string>>()
+  for (const item of lane.failed_items ?? []) {
+    const codes = byReason.get(item.reason) ?? new Set<string>()
+    codes.add(item.code)
+    byReason.set(item.reason, codes)
+  }
+  const groups = [...byReason].map(([reason, codes]) => ({
+    reason, label: collectionFailureReason(reason), codes: [...codes].sort(),
+    ...collectionFailureGuidance(reason, announcement, scheduled),
+  })).sort((a, b) => b.codes.length - a.codes.length)
+  const failed = lane.failed_count ?? (lane.failed_items ? lane.failed_items.length : null)
+  const breakdown = groups.map(group => `${group.codes.length} 项${group.label}`)
+  const missing = failed == null ? 0 : failed - groups.reduce((count, group) => count + group.codes.length, 0)
+  if (missing > 0 && groups.length) breakdown.push(`${missing} 项原因待核对`)
+  const unparsed = groups.length > 0 && missing <= 0 && groups.every(group => unparsedReasons.has(group.reason ?? ''))
+  const retained = groups.length === 1 && groups[0]?.reason === 'RELATED_NOTICE_PARSE_PENDING' ? '（原生效限额继续适用）' : ''
+  const counts = [
+    lane.succeeded_count != null ? `已成功 ${lane.succeeded_count} 项` : '',
+    failed == null ? '' : `${failed} 项${unparsed ? '未解析' : '待处理'}`,
+  ].filter(Boolean).join('，')
+  const automatic = groups.length ? groups : [collectionFailureGuidance(lane.reason, announcement, scheduled)]
+  const retry = automatic.some(group => group.automatic && !group.laterDay) ? '待续查项目将按计划自动复核'
+    : automatic.some(group => group.laterDay) ? '待解析项目将在后续日期自动复核' : ''
+  return { groups, summary: counts + (breakdown.length ? `：${breakdown.join('，')}${retained}` : ''), retry }
+}
+
 function riskProblem(row: MonitorIssue): MonitorProblem {
   const rules = row.rules ?? []
   const module = row.source.replace(/（\d+ 项规则）$/, '')
@@ -162,6 +201,7 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
     previous.lastSuccess = later(previous.lastSuccess, row.lastSuccess)
     previous.scheduledSlot ??= row.scheduledSlot
     previous.today ??= row.today
+    previous.failure ??= row.failure
     previous.technical = [...new Set([...previous.technical, ...row.technical])]
   }
   for (const row of supporting) {
@@ -225,7 +265,7 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       impact: collectionImpact(root), reason: lane.reason, checkedAt: lane.checked_at, businessDate: lane.business_date, today: lane.today ?? undefined,
       lastSuccess: job?.last_success_at ?? null, nextCheck: lane.today?.next_start ?? lane.next_slot,
       technical: [lane.lane, lane.reason ?? lane.status, ...(lane.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
-      scheduledSlot: lane.scheduled_slot, component: lane.source_checks ? lane.lane : undefined })
+      failure: monitorLaneFailure(lane), scheduledSlot: lane.scheduled_slot, component: lane.source_checks ? lane.lane : undefined })
   }
   const observation = h?.runtime_observation
   const verified = !!observation && !observation.reason

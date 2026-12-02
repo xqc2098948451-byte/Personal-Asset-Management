@@ -7,7 +7,7 @@ from django.db.models import Exists, OuterRef
 
 from pam.core.transactions import read_generation
 from pam.core.values import utc_now, utc_text
-from .errors import ConfirmationError
+from .errors import ConfirmationError, date_conflict
 from .funds import BUCKETS, MONEY, encoded, exact_keys, number, scaled, uuid_text
 
 CASH_KINDS = ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")
@@ -35,10 +35,10 @@ def normalize_change(value):
         raise ConfirmationError()
     keys.update(key for key in ("cash_kind", "storage_label", "planned_use") if key in value)
     exact_keys(value, keys)
-    uuid_text(value["position_id"])
+    uuid_text(value["position_id"], field="position_id")
     intended = normalize_intended_asset(value["intended_asset"])
     if value["currency"] != "CNY":
-        raise ConfirmationError("UNSUPPORTED_CASH_CURRENCY")
+        raise ConfirmationError("UNSUPPORTED_CASH_CURRENCY", details={"field": "currency", "expected_unit": "CNY"})
     if "cash_kind" in value and value["cash_kind"] not in CASH_KINDS:
         raise ConfirmationError("INVALID_CASH_CLASSIFICATION")
     if value.get("cash_kind") not in (None, "PENDING_ALLOCATION") and intended is not None:
@@ -49,7 +49,7 @@ def normalize_change(value):
     purpose = value.get("planned_use")
     if purpose is not None and (not isinstance(purpose, str) or len(purpose) > 160):
         raise ConfirmationError("INVALID_CASH_PLANNED_USE")
-    return {**value, "amount": number(value["amount"], MONEY), "intended_asset": intended,
+    return {**value, "amount": number(value["amount"], MONEY, field="amount"), "intended_asset": intended,
         **({"storage_label": label} if "storage_label" in value else {}),
         **({"planned_use": purpose} if "planned_use" in value else {})}
 
@@ -154,7 +154,7 @@ def resolve(candidate, bases, actor, *, check_current):
     for identity in sorted(ids):
         if identity in creates:
             if check_current and CashPosition.objects.filter(pk=identity).exists():
-                raise ConfirmationError("STALE_REVISION", 409)
+                raise ConfirmationError("STALE_REVISION", 409, details={"field": "position_id"})
             identities[identity] = old_revisions[identity] = None
             continue
         try:
@@ -164,11 +164,11 @@ def resolve(candidate, bases, actor, *, check_current):
         try:
             old = position.revisions.select_related("confirmation").get(pk=bases[identity]["cash_revision"])
         except CashPositionRevision.DoesNotExist:
-            raise ConfirmationError("STALE_REVISION", 409) from None
+            raise ConfirmationError("STALE_REVISION", 409, details={"field": "cash_revision"}) from None
         if check_current:
             current = current_revision(position, CashPositionRevision, "position")
             if current is None or current.pk != old.pk:
-                raise ConfirmationError("STALE_REVISION", 409)
+                raise ConfirmationError("STALE_REVISION", 409, details={"field": "cash_revision"})
         if old.operation == "ARCHIVE":
             raise ConfirmationError("CASH_ACCOUNT_ARCHIVED", 409)
         identities[identity], old_revisions[identity] = position, old
@@ -189,7 +189,7 @@ def resolve(candidate, bases, actor, *, check_current):
                 raise ConfirmationError("CASH_ACCOUNT_NONZERO", 409)
             day = date.fromisoformat(candidate["as_of"])
             if day < old.as_of_date:
-                raise ConfirmationError("CASHFLOW_DATE_BEFORE_LATEST", 409)
+                raise date_conflict(old.as_of_date, day)
             if check_current:
                 # Receipt replay uses the signed facts. Previews and new commits check the current ledger.
                 if day > utc_now().astimezone(ZoneInfo("Asia/Shanghai")).date():
@@ -236,11 +236,11 @@ def settlement_cash_revision(owner, position_id, day, revision_id=None):
     position = CashPosition.objects.filter(pk=position_id, owner=owner).first()
     revision = current_revision(position, CashPositionRevision, 'position') if position else None
     if revision is None or revision.operation == 'ARCHIVE' or revision.cash_kind == 'FIXED_EXPENSE':
-        raise ConfirmationError('SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE', 409)
+        raise ConfirmationError('SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE', 409, details={'field': 'cash_position_id'})
     if revision_id is not None and str(revision.pk) != revision_id:
-        raise ConfirmationError('STALE_REVISION', 409)
+        raise ConfirmationError('STALE_REVISION', 409, details={'field': 'cash_revision_id'})
     if revision.as_of_date > day:
-        raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
+        raise date_conflict(revision.as_of_date, day)
     return revision
 
 

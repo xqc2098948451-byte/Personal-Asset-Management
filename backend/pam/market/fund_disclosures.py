@@ -4,7 +4,7 @@ import re
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from .eid_transport import HOST, MAX_BYTES, _HTML
-from .fund_announcements import CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER
+from .fund_announcements import SUPPORTED_PARSER_VERSIONS
 from .fund_live_nav import parse_detail_bindings
 from .fund_metadata_fields import MANAGER_PARSER_VERSION, manager_name
 
@@ -92,18 +92,12 @@ def select_constraint_events(events, *, code, currency, on_date, channel='MANAGE
         if end is not None and on_date > end: continue
         candidates.append(dict(event))
     removed = {r for e in candidates for r in e.get('supersedes', ())}
-    # An effective dual-channel correction resolves the old parser blocker for
-    # the same official document and publication day, even if the PDF was repackaged.
-    corrected = {(e['source_url'], e['source_date']) for e in candidates
-                 if e.get('parser_version') == DUAL_CHANNEL_PARSER_VERSION and e.get('supersedes')}
+    # An effective correction also resolves earlier blockers for repackaged PDFs.
+    corrected = {(e['source_url'], e['source_date'], earlier)
+                 for e in candidates if e.get('supersedes') and e.get('parser_version') in SUPPORTED_PARSER_VERSIONS
+                 for earlier in SUPPORTED_PARSER_VERSIONS[:SUPPORTED_PARSER_VERSIONS.index(e['parser_version'])]}
     removed.update(e['revision'] for e in candidates if e['status'] == 'UNKNOWN'
-                   and e.get('parser_version') == LEGACY_ANNOUNCEMENT_PARSER
-                   and (e.get('source_url'), e['source_date']) in corrected)
-    corrected_now = {(e['source_url'], e['source_date']) for e in candidates
-                     if e.get('parser_version') == CURRENT_PARSER_VERSION and e.get('supersedes')}
-    removed.update(e['revision'] for e in candidates if e['status'] == 'UNKNOWN'
-                   and e.get('parser_version') in (LEGACY_ANNOUNCEMENT_PARSER, DUAL_CHANNEL_PARSER_VERSION)
-                   and (e.get('source_url'), e['source_date']) in corrected_now)
+                   and (e.get('source_url'), e['source_date'], e.get('parser_version')) in corrected)
     candidates = [e for e in candidates if e['revision'] not in removed]
     if not candidates:
         return dict(status='UNKNOWN', reason='NO_KNOWN_EFFECTIVE_CONSTRAINT', share_code=code,

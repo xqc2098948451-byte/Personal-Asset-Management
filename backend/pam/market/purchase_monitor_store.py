@@ -12,7 +12,7 @@ from .eid_transport import FC_PATH, HOST, MAX_BYTES, _HTML
 from .fund_announcements import DOCUMENT_PATH, extract_pdf
 from .fund_disclosure_store import (MONITOR_PAYLOAD_KIND as PAYLOAD_KIND, MONITOR_SOURCE_PREFIX as SOURCE_PREFIX,
                                     VERSION as RAW_PARSER, _publish, spec_dict)
-from .purchase_monitor_parser import PARSER_VERSION, parse_notice
+from .purchase_monitor_parser import PARSER_VERSION, SUPPORTED_PARSER_VERSIONS, parse_notice
 from .purchase_monitor_scope import decode_catalogue, universe, validate_catalogue
 from .registry import SourceSpec
 
@@ -71,7 +71,7 @@ def _check_evidence(parent, evidence, catalog_evidence):
     return catalog_evidence.fetched_at.astimezone(SHANGHAI).date()
 
 
-def _build_payload(parent, body, catalogue, *, evidence, catalog_evidence):
+def _build_payload(parent, body, catalogue, *, evidence, catalog_evidence, parser_version=PARSER_VERSION):
     day = _check_evidence(parent, evidence, catalog_evidence)
     if not isinstance(body, bytes) or sha256(body).hexdigest() != evidence.body_id:
         raise ValueError('Retained purchase monitor document body differs.')
@@ -83,8 +83,9 @@ def _build_payload(parent, body, catalogue, *, evidence, catalog_evidence):
     # deterministic PENDING event for that failure would make replay disagree.
     text = extract_pdf(body) if is_pdf else _HTML(body).root.text()
     parsed = parse_notice(text, title=catalogue['reportName'], parent=parent,
-                          shares=universe()[parent]['shares'], published_on=catalogue['reportSendDate'])
-    return dict(schema_version=1, kind=PAYLOAD_KIND, parent_code=parent, parser_version=PARSER_VERSION,
+                          shares=universe()[parent]['shares'], published_on=catalogue['reportSendDate'],
+                          parser_version=parser_version)
+    return dict(schema_version=1, kind=PAYLOAD_KIND, parent_code=parent, parser_version=parser_version,
                 request_profile=VERSION, instance_id=str(catalogue['uploadInfoId']),
                 source_date=catalogue['reportSendDate'], title=catalogue['reportName'],
                 body_sha256=evidence.body_id, catalog_row_sha256=sha256(canonical(catalogue).encode()).hexdigest(),
@@ -125,7 +126,8 @@ def validate_record(row):
     encoded = canonical(data).encode()
     if (row.kind != KIND or type(data) is not dict or data.keys() != _PAYLOAD
             or type(data['schema_version']) is not int or data['schema_version'] != 1
-            or data['kind'] != PAYLOAD_KIND or data['request_profile'] != VERSION or data['parser_version'] != PARSER_VERSION
+            or data['kind'] != PAYLOAD_KIND or data['request_profile'] != VERSION
+            or data['parser_version'] not in SUPPORTED_PARSER_VERSIONS
             or data['parent_code'] != row.parent_code or data['instance_id'] != row.document_id
             or not isinstance(row.document_id, str) or not re.fullmatch(r'[1-9][0-9]{0,8}', row.document_id)
             or _day(data['source_date']) != row.source_date or row.source_date > day
@@ -158,7 +160,8 @@ def validate_original(row, body, raw_catalog):
     validate_catalogue(row.parent_code, rows, observed_on=day)
     matches = [item for item in rows if str(item['uploadInfoId']) == row.document_id]
     if (len(matches) != 1 or _build_payload(row.parent_code, body, matches[0], evidence=row.evidence,
-                                          catalog_evidence=row.catalog_evidence) != row.payload):
+                                          catalog_evidence=row.catalog_evidence,
+                                          parser_version=row.payload['parser_version']) != row.payload):
         raise ValueError('Purchase monitor disclosure differs from replayed originals.')
 
 

@@ -10,7 +10,8 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from .contracts import canonical
 from .eid_transport import HOST, DETAIL_PATH, FC_PATH, MAX_BYTES
-from .fund_announcements import (CURRENT_PARSER_VERSION, DOCUMENT_PATH, DOCUMENT_URL_PREFIX, PARSER_VERSION as ANN_PARSER, SUPPORTED_PARSER_VERSIONS,
+from .fund_announcements import (DOCUMENT_PATH, DOCUMENT_URL_PREFIX, PARSER_VERSION as ANN_PARSER,
+                                 SCOPE_PARSER_VERSIONS, SUPPORTED_PARSER_VERSIONS,
                                  extract_pdf, parse_announcement)
 from .fund_disclosures import parse_metadata, select_constraint_events
 from .fund_metadata_fields import MANAGER_PARSER_VERSION
@@ -183,7 +184,7 @@ def notice_identity(payload):
 
 
 def is_scope_correction(payload):
-    return (payload.get('parser_version') == CURRENT_PARSER_VERSION
+    return (payload.get('parser_version') in SCOPE_PARSER_VERSIONS
             and payload.get('parse_status') == 'IRRELEVANT'
             and payload.get('reason') == 'OUTSIDE_CNY_QUERY_SCOPE')
 
@@ -202,7 +203,7 @@ def _notice_resolutions(records, on_date):
     resolutions = {}
     day = on_date.isoformat()
     for payload, _, observed in records:
-        if payload.get('parser_version') != CURRENT_PARSER_VERSION:
+        if payload.get('parser_version') not in SCOPE_PARSER_VERSIONS:
             continue
         if is_scope_correction(payload):
             scopes = (None,)

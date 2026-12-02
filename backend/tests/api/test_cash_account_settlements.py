@@ -59,7 +59,14 @@ def test_salary_credit_has_monthly_identity_and_account_closure(strategy_browser
     assert FinancialStateRevision.objects.latest('published_generation').payload['salary_in_balance'] is True
     assert post(strategy_browser, SALARY, body, 'salary-first').json()['data'] == response.json()['data']
     assert post(strategy_browser, SALARY, dict(body, amount=money('11.01')), 'salary-first').status_code == 409
-    assert post(strategy_browser, SALARY, body, 'salary-second').status_code == 409
+    stale = post(strategy_browser, SALARY, body, 'salary-stale')
+    assert stale.status_code == 409 and stale.json()['code'] == 'STALE_FINANCIAL_REVISION'
+    assert stale.json()['details'] == {'field': 'base_revision'}
+    current = response.json()['data']
+    duplicate = post(strategy_browser, SALARY, dict(body, base_generation=current['generation'],
+        base_revision=current['financial_revision_id'], cash_revision_id=current['cash_position_revision_id']), 'salary-second')
+    assert duplicate.status_code == 409 and duplicate.json()['code'] == 'SALARY_ALREADY_RECORDED'
+    assert duplicate.json()['details'] == {'period': DAY[:7]}
     assert CashflowEvent.objects.filter(kind='SALARY').count() == 1
 
 
@@ -67,8 +74,25 @@ def test_salary_in_calibration_cannot_be_credited(strategy_browser):
     from pam.accounts.models import CashflowEvent
 
     body = prepare(strategy_browser, included=True)
-    assert post(strategy_browser, SALARY, body, 'salary-duplicate').status_code == 409
+    response = post(strategy_browser, SALARY, body, 'salary-duplicate')
+    assert response.status_code == 409 and response.json()['code'] == 'SALARY_ALREADY_RECORDED'
+    assert response.json()['details'] == {'period': DAY[:7]}
     assert not CashflowEvent.objects.filter(kind='SALARY').exists()
+
+
+def test_salary_marked_in_financial_state_returns_the_included_period(strategy_browser, strategy_owner):
+    from pam.accounts.models import FinancialStateRevision
+
+    body = prepare(strategy_browser)
+    previous = FinancialStateRevision.objects.filter(owner=strategy_owner).latest('published_generation')
+    response = post(strategy_browser, '/api/v1/finance/state/', dict(base_revision=str(previous.pk),
+        base_generation=body['base_generation'], payload=dict(previous.payload, salary_in_balance=True)), 'salary-status')
+    assert response.status_code == 200, response.content
+    saved = response.json()['data']
+    duplicate = post(strategy_browser, SALARY, dict(body, base_revision=saved['id'],
+        base_generation=saved['base_generation']), 'salary-included')
+    assert duplicate.status_code == 409 and duplicate.json()['code'] == 'SALARY_ALREADY_INCLUDED'
+    assert duplicate.json()['details'] == {'period': DAY[:7]}
 
 
 def test_expense_and_debt_debit_are_distinct_and_idempotent(strategy_browser):
@@ -76,6 +100,12 @@ def test_expense_and_debt_debit_are_distinct_and_idempotent(strategy_browser):
     from pam.core.transactions import read_generation
 
     body = prepare(strategy_browser)
+    out_of_order = post(strategy_browser, DEBT, dict(body, debt_id='loan-1', installment_index=2), 'loan-out-of-order')
+    assert out_of_order.status_code == 409 and out_of_order.json()['code'] == 'LIABILITY_INSTALLMENT_OUT_OF_SEQUENCE'
+    assert out_of_order.json()['details'] == {'expected_installment': 1, 'submitted_installment': 2}
+    insufficient = post(strategy_browser, FIXED, dict(body, expense_id='rent', settled=True, amount=money('1001')), 'rent-too-large')
+    assert insufficient.status_code == 409 and insufficient.json()['code'] == 'INSUFFICIENT_SETTLEMENT_CASH'
+    assert insufficient.json()['details'] == {'field': 'amount', 'balance_scope': 'cash_account'}
     expense = dict(body, expense_id='rent', settled=False)
     response = post(strategy_browser, FIXED, expense, 'rent-first')
     assert response.status_code == 201, response.content
@@ -106,6 +136,17 @@ def test_expense_and_debt_debit_are_distinct_and_idempotent(strategy_browser):
     assert rejected.status_code == 400
 
 
+def test_final_fixed_expense_duplicate_returns_period(strategy_browser):
+    body = dict(prepare(strategy_browser), expense_id='rent', settled=True)
+    first = post(strategy_browser, FIXED, body, 'rent-final')
+    assert first.status_code == 201, first.content
+    saved = first.json()['data']
+    duplicate = post(strategy_browser, FIXED, dict(body, base_generation=saved['generation'],
+        base_revision=saved['financial_revision_id'], cash_revision_id=saved['cash_position_revision_id']), 'rent-duplicate')
+    assert duplicate.status_code == 409 and duplicate.json()['code'] == 'FIXED_EXPENSE_ALREADY_SETTLED'
+    assert duplicate.json()['details'] == {'period': DAY[:7]}
+
+
 def test_cross_owner_cash_binding_is_rejected(managed_users):
     from pam.core.transactions import read_generation
     from tests.api.test_managed_accounts import client_for
@@ -127,6 +168,9 @@ def test_cross_owner_cash_binding_is_rejected(managed_users):
     response = post(strategy_browser, FIXED, dict(body, expense_id='rent', settled=True,
         cash_position_id=position['position_id'], cash_revision_id=position['revision_id']), 'foreign-payment')
     assert response.status_code == 409 and response.json()['code'] == 'SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE'
+    assert response.json()['details'] == {'field': 'cash_position_id'}
+    assert position['position_id'].encode() not in response.content
+    assert position['revision_id'].encode() not in response.content
 
 
 def test_linked_salary_and_expense_restore_with_exact_evidence(strategy_browser, strategy_owner, tmp_path):

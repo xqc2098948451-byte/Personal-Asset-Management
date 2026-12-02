@@ -216,8 +216,9 @@ def compare_generation(expected, *, using="default"):
     if not _connection(using).in_atomic_block:
         raise ValueError("Generation comparison requires the saving transaction.")
     lock_transaction_writes(using=using)
-    if read_generation(using=using) != expected:
-        raise StaleGeneration()
+    current = read_generation(using=using)
+    if current != expected:
+        raise StaleGeneration(expected, current)
 
 
 def bump_generation(expected=None, *, using="default"):
@@ -233,7 +234,7 @@ def bump_generation(expected=None, *, using="default"):
         if rows.update(data_generation=F("data_generation") + 1) != 1:
             current = read_generation(using=using)
             if expected is not None and current != expected:
-                raise StaleGeneration()
+                raise StaleGeneration(expected, current)
             raise GenerationOverflow()
         return read_generation(using=using)
 

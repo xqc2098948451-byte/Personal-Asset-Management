@@ -21,6 +21,12 @@ KINDS = ('BASELINE', 'INCOME', 'EXPENSE', 'BALANCE_CHECK', 'SALARY',
 MAX_EVENTS = 10000
 
 
+class CashflowTransitionError(ValueError):
+    def __init__(self, message, **details):
+        self.details = details
+        super().__init__(message)
+
+
 def project_cashflow(snapshot, valuation_date):
     """Replay retained facts once; missing facts remain None, never invented zero."""
     with arithmetic():
@@ -88,6 +94,9 @@ def _project_cashflow(snapshot, valuation_date):
             balance = value
             continue
         if balance is None:
+            if kind == 'SALARY':
+                raise CashflowTransitionError('Cash baseline is unset.',
+                    reason='SALARY_BASELINE_REQUIRED', period=row['as_of_date'][:7], submitted_date=row['as_of_date'])
             raise ValueError('Cash baseline is unset.')
         if kind == 'BALANCE_CHECK':
             if set(pending) - reconciled:
@@ -98,7 +107,8 @@ def _project_cashflow(snapshot, valuation_date):
         elif kind in ('INCOME', 'SALARY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION'):
             if kind == 'SALARY':
                 if check_available != row['as_of_date']:
-                    raise ValueError('An unused same-day pre-salary balance check is required.')
+                    raise CashflowTransitionError('An unused same-day pre-salary balance check is required.',
+                        reason='SALARY_BASELINE_REQUIRED', period=row['as_of_date'][:7], submitted_date=row['as_of_date'])
                 check_available = None
             balance += value
             if this_month:
@@ -124,7 +134,8 @@ def _project_cashflow(snapshot, valuation_date):
                 simulation_dates.add(simulation_date)
                 pending[row['id']] = row
             if value > balance:
-                raise ValueError('Cash deduction exceeds the available book balance.')
+                raise CashflowTransitionError('Cash deduction exceeds the available book balance.',
+                    reason='INSUFFICIENT_SETTLEMENT_CASH', field='amount', balance_scope='cash_book')
             balance -= value
             if this_month:
                 expense = (expense or Decimal(0)) + value
@@ -227,7 +238,7 @@ def pending_actual_changes(snapshot, plans, accounts, lookup_revision):
 
 def record_cashflow(*, owner, value, write_guard=None):
     """Explicit owner command with durable idempotency and one generation CAS."""
-    from .errors import ConfirmationError
+    from .errors import ConfirmationError, date_conflict
     from .funds import KEY, MONEY, number, scaled, uuid_text
     from .models import CashflowEvent
     from pam.core.transactions import bump_generation, compare_generation, run_short_write
@@ -240,23 +251,26 @@ def record_cashflow(*, owner, value, write_guard=None):
     kind = value['kind']
     if kind in ('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION'):
         raise ConfirmationError('INVESTMENT_CONFIRMATION_REQUIRED')
-    if kind not in KINDS or type(value['base_generation']) is not int or not 0 <= value['base_generation'] <= INT64_MAX:
-        raise ConfirmationError('INVALID_CASHFLOW_REQUEST')
+    if kind not in KINDS:
+        raise ConfirmationError('INVALID_CASHFLOW_REQUEST', details={'field': 'kind'})
+    if type(value['base_generation']) is not int or not 0 <= value['base_generation'] <= INT64_MAX:
+        raise ConfirmationError('INVALID_CASHFLOW_REQUEST', details={'field': 'base_generation'})
     try:
         business_date = date.fromisoformat(value['as_of_date'])
     except (ValueError, TypeError):
-        raise ConfirmationError('INVALID_CASHFLOW_DATE') from None
+        raise ConfirmationError('INVALID_CASHFLOW_DATE', details={'field': 'as_of_date'}) from None
     if business_date.isoformat() != value['as_of_date']:
-        raise ConfirmationError('INVALID_CASHFLOW_DATE')
+        raise ConfirmationError('INVALID_CASHFLOW_DATE', details={'field': 'as_of_date'})
     label = value['label']
     key = value['idempotency_key']
-    if (label is not None and (not isinstance(label, str) or len(label) > 160)
-            or not isinstance(key, str) or not KEY.fullmatch(key)):
-        raise ConfirmationError('INVALID_CASHFLOW_REQUEST')
-    amount = scaled(number(value['amount'], MONEY), MONEY) if value['amount'] is not None else None
-    simulation = uuid_text(value['simulation_id']) if value['simulation_id'] is not None else None
-    actual = uuid_text(value['actual_revision_id']) if value['actual_revision_id'] is not None else None
-    plan_id = uuid_text(value['plan_id']) if value['plan_id'] is not None else None
+    if label is not None and (not isinstance(label, str) or len(label) > 160):
+        raise ConfirmationError('INVALID_CASHFLOW_REQUEST', details={'field': 'label'})
+    if not isinstance(key, str) or not KEY.fullmatch(key):
+        raise ConfirmationError('INVALID_CASHFLOW_REQUEST', details={'field': 'idempotency_key'})
+    amount = scaled(number(value['amount'], MONEY, field='amount'), MONEY) if value['amount'] is not None else None
+    simulation = uuid_text(value['simulation_id'], field='simulation_id') if value['simulation_id'] is not None else None
+    actual = uuid_text(value['actual_revision_id'], field='actual_revision_id') if value['actual_revision_id'] is not None else None
+    plan_id = uuid_text(value['plan_id'], field='plan_id') if value['plan_id'] is not None else None
     plan_kind = kind in ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'SIMULATED_INVESTMENT')
     if plan_kind != (plan_id is not None):
         raise ConfirmationError('CASH_SIMULATION_UNSET', 409)
@@ -264,7 +278,7 @@ def record_cashflow(*, owner, value, write_guard=None):
     if terminal != (simulation is not None) or (kind == 'RECONCILE_INVESTMENT') != (actual is not None):
         raise ConfirmationError('INVALID_CASHFLOW_RECONCILIATION')
     if (plan_kind or terminal) != (amount is None):
-        raise ConfirmationError('INVALID_CASHFLOW_AMOUNT')
+        raise ConfirmationError('INVALID_CASHFLOW_AMOUNT', details={'field': 'amount'})
     canonical = json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
     request_hash = sha256(canonical.encode()).hexdigest()
 
@@ -280,12 +294,13 @@ def record_cashflow(*, owner, value, write_guard=None):
             return serialize_event(old)
         if re.fullmatch(r'payment:[0-9a-f]{64}', key):
             raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
-        if business_date > utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date():
-            raise ConfirmationError('CASHFLOW_DATE_IN_FUTURE')
+        today = utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date()
+        if business_date > today:
+            raise date_conflict(today, business_date, code='CASHFLOW_DATE_IN_FUTURE', status=400)
         compare_generation(value['base_generation'])
         snapshot = snapshot_cashflow(owner.pk, date.max)
         if snapshot['events'] and business_date < date.fromisoformat(snapshot['events'][-1]['as_of_date']):
-            raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
+            raise date_conflict(snapshot['events'][-1]['as_of_date'], business_date)
         if kind == 'SALARY':
             from .cashflow_settlement import require_uncredited_salary
             from .models import FinancialStateRevision
@@ -346,6 +361,8 @@ def record_cashflow(*, owner, value, write_guard=None):
             published_generation=value['base_generation'] + 1)
         try:
             project_cashflow({**snapshot, 'events': [*snapshot['events'], serialize_event(row)]}, business_date)
+        except CashflowTransitionError as exc:
+            raise ConfirmationError('INVALID_CASHFLOW_TRANSITION', 409, details=exc.details) from None
         except ValueError as exc:
             raise ConfirmationError('INVALID_CASHFLOW_TRANSITION', 409) from exc
         bump_generation(value['base_generation'])

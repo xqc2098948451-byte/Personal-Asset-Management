@@ -15,7 +15,7 @@ from pam.jobs.models import SystemSetting
 from pam.jobs.scheduler import BatchResult, _check_context, commit_batch
 from .contracts import canonical
 from .evidence import archive
-from .purchase_monitor_parser import relevant_title
+from .purchase_monitor_parser import PARSER_VERSION, relevant_title
 from .purchase_monitor_scope import MonitorEIDRequest, PAGE_SIZE, catalogue_page, decode_catalogue, universe
 from .purchase_monitor_store import RAW_PARSER, monitor_spec, publish_notice
 from .registry import register_source
@@ -33,7 +33,8 @@ NOTICE_ERRORS = (ValueError, KeyError, ValidationError, httpx.HTTPError)
 
 
 def _pending_due(item, day):
-    return item.get('reason') != 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE' or item.get('day') != day.isoformat()
+    return (item.get('reason') != 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE'
+            or item.get('parser_version') != PARSER_VERSION or item.get('day') != day.isoformat())
 
 
 def due_parents(parents, checks, preferred_codes, day):
@@ -117,10 +118,13 @@ def _saved_notices(parent, identities):
             .order_by('observed_at', 'id')}
 
 
-def _pending_entry(catalogue, row, day, reason, evidence=None):
-    return dict(catalogue=str(catalogue.pk), document=str(evidence.pk) if evidence else None,
+def _pending_entry(catalogue, row, day, reason, evidence=None, *, parser_version=None):
+    result = dict(catalogue=str(catalogue.pk), document=str(evidence.pk) if evidence else None,
                 published=row['reportSendDate'], reason=reason, day=day.isoformat(),
                 catalog_row_sha256=sha256(canonical(row).encode()).hexdigest())
+    if parser_version is not None:
+        result['parser_version'] = parser_version
+    return result
 
 
 def _publish_document(collector, context, parent, row, catalogue, day, read, *, retained=None):
@@ -138,8 +142,14 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
                                                'SOURCE04', op))
     except NOTICE_ERRORS:
         return _pending_entry(catalogue, row, day, 'NOTICE_PARSE_FAILED', evidence)
-    if saved is not None and saved.payload['disposition'] == 'PENDING':
-        return _pending_entry(catalogue, row, day, saved.payload['reason'], evidence)
+    if saved is None:
+        saved = _saved_notices(parent, [identity]).get(identity)
+        if saved is None:
+            return _pending_entry(catalogue, row, day, 'NOTICE_PARSE_FAILED', evidence)
+        catalogue, evidence = saved.catalog_evidence, saved.evidence
+    if saved.payload['disposition'] == 'PENDING':
+        return _pending_entry(catalogue, row, day, saved.payload['reason'], evidence,
+                              parser_version=saved.payload['parser_version'])
     return None
 
 
@@ -164,7 +174,7 @@ def _pending_documents(collector, parent, previous, day):
                 continue
             if record and record.payload['disposition'] == 'PENDING':
                 pending[identity] = _pending_entry(record.catalog_evidence, row, day, record.payload['reason'],
-                                                   record.evidence)
+                                                   record.evidence, parser_version=record.payload['parser_version'])
             elif record is None and earliest and row['reportSendDate'] >= earliest:
                 pending[identity] = _pending_entry(catalogue, row, day, 'NOTICE_RETRY_PENDING')
     return pending
@@ -188,7 +198,13 @@ def _retry_documents(collector, context, parent, previous, day, read, has_capaci
             pending[identity] = {**item, 'reason': 'OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE'}
             continue
         attempted += 1
-        result = _publish_document(collector, context, parent, row, catalogue, day, read, retained=item['document'])
+        retained = item['document']
+        if (item.get('parser_version') != PARSER_VERSION and item['reason'] in (
+                'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED',
+                'UNRESOLVED_CUSTOMER_SCOPE', 'NOTICE_CORRECTION_SCOPE_UNVERIFIED')):
+            # A superseding immutable disclosure needs a later source observation.
+            retained = None
+        result = _publish_document(collector, context, parent, row, catalogue, day, read, retained=retained)
         if result is None:
             pending.pop(identity)
         else:
@@ -243,7 +259,7 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity)
         if record and record.payload['catalog_row_sha256'] == row_hash:
             if record.payload['disposition'] == 'PENDING':
                 pending[identity] = _pending_entry(record.catalog_evidence, row, day,
-                                                   record.payload['reason'], record.evidence)
+                    record.payload['reason'], record.evidence, parser_version=record.payload['parser_version'])
             else:
                 pending.pop(identity, None)
             continue
