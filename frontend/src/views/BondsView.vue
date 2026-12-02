@@ -19,6 +19,7 @@ import { amount, fixedDecimal, percent, reason } from '../features/read/format'
 import { intervalPosition } from '../features/read/interval'
 import { problem, useResource, type ReadTransport } from '../features/read/resource'
 import { useAutoRefresh } from '../features/read/auto-refresh'
+import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 const props=defineProps<{transport?:ReadTransport}>(), client=props.transport??api
 const manual=ref<InstanceType<typeof ManualControls>>()
 const tab=ref('holdings'),holdingType=ref('ALL')
@@ -33,6 +34,7 @@ async function openRollover(draft: NonNullable<typeof rolloverDraft.value>) {
 watch(() => api.state.sessionEpoch, () => { rolloverDraft.value = null }, { flush: 'sync' })
 const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'},{value:'cashflows',name:'现金流'}]
 const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData), { key: 'bonds:overview', transport: client })
+const refreshAfterSave = usePostSaveRefresh(page.refresh, () => page.value.value?.data_generation, client)
 const quotes = useBondQuotes(client)
 const bondNames = computed(() => new Map((quotes.value.value?.data ?? [])
   .filter(row => row.name.trim())
@@ -95,7 +97,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 </script>
 <template><div class="read-page asset-page investment-page">
   <InvestmentDate :date="page.value.value?.valuation_date" />
- <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="page.refresh" />
+ <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="refreshAfterSave()" />
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <AssetTabs v-model="tab" :items="tabs" />
  <section v-if="!data && tab==='holdings'" class="common-card" role="tabpanel" aria-label="持仓">

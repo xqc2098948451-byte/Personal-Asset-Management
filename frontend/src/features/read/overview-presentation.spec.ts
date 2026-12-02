@@ -125,6 +125,19 @@ describe('overview attention and compact presentation', () => {
     expect(bond!.text()).toContain('超出上限 2.80 年')
     w.unmount()
   })
+  it.each(['1.254', null])('explains missing duration settings with current duration %s', async current => {
+    const overview = clone(wire.assets.overview)
+    const sample = clone(wire.risk_cases[0]!.data.known_findings[0]!)
+    const duration = { ...sample, definition: { ...sample.definition, module: 'BOND_DURATION', unit: 'years' },
+      current, target: null, status: 'NOT_EVALUATED', reason: 'TARGET_OR_TOLERANCE_MISSING' }
+    Object.assign(overview.data, { known_findings: [], unknown_rules: [duration] })
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } })
+    await flushPromises()
+    const bond = w.get('.attention-card').findAll('article')[1]!
+    expect(bond.text()).toContain('达标区间或容忍度尚未设置，请在「计算参数 → 债券控制」配置。')
+    expect(bond.text().includes('当前修正久期 1.25 年')).toBe(current !== null)
+    w.unmount()
+  })
   it('renders whole-year goal path labels and hides only its underlying data table', async () => {
     const goal = clone(wire.assets.goals)
     const point = { years: '9.9986310746064339493497604380561259411362080766598', assets: clone(goal.data.current_assets) }

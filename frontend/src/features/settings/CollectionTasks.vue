@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import type { Health } from './contracts'
 import type { MonitorTaskRow } from './formal-task-catalog'
+import { formalGroups, formalTaskSchedule, type FormalGroup } from './formal-task-schedule'
 import { operationalReason, when } from './format'
 import CurveEvidence from './CurveEvidence.vue'
 import { laneWindow } from './today'
@@ -30,6 +31,8 @@ const cadences = {
   UNKNOWN: ['频率待核验', ''],
 } as const
 const cadenceDescriptions = Object.entries(cadences).map(([key, [label, rule]]) => ({ key, label, rule }))
+const formalDescriptions = Object.entries(formalGroups).map(([key, label]) => ({ key, label, rule: '' }))
+const frequencyOptions = computed(() => props.formal ? formalDescriptions : cadenceDescriptions)
 const sourceNames: Record<string, string> = {
   SP500: '新浪财经', NASDAQ100: '新浪财经', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
   'fx-rate': '中国货币网（CFETS）',
@@ -54,6 +57,17 @@ function cadence(lane: Lane): keyof typeof cadences {
   }
   return lane.frequency ?? 'UNKNOWN'
 }
+const formalFallback: Record<NonNullable<Lane['frequency']>, FormalGroup> = {
+  INTRADAY: 'INTRADAY_CONTINUOUS', DAILY: 'WEEKDAY_DAILY', WEEKLY: 'WEEKEND_ROUTINE', MONTHLY: 'WEEKEND_ROUTINE', REPORT: 'REPORT_WINDOW',
+}
+function frequencyGroup(lane: Lane) {
+  if (!props.formal) return cadence(lane)
+  return formalTaskSchedule.get(lane.lane)?.group ?? (lane.frequency ? formalFallback[lane.frequency] : 'UNKNOWN')
+}
+function scheduleLabel(lane: Lane) {
+  return (props.formal ? formalTaskSchedule.get(lane.lane)?.label : undefined) ?? cadences[cadence(lane)][0]
+}
+const scheduleOrder = (lane: Lane) => formalTaskSchedule.get(lane.lane)?.order ?? Infinity
 const group = ref(''), frequency = ref(''), term = ref(''), status = ref('')
 const hasFilters = computed(() => Boolean(group.value || frequency.value || term.value || status.value))
 function resetFilters() {
@@ -84,7 +98,7 @@ function laneStatus(lane: Check) {
 const statuses = computed(() => [...new Set(props.lanes.map(laneStatus))])
 const scoped = computed(() => props.lanes.filter(lane =>
   (!group.value || (group.value === 'OTHER' ? !lane.groups?.length : lane.groups?.includes(group.value))) &&
-  (!frequency.value || cadence(lane) === frequency.value)))
+  (!frequency.value || frequencyGroup(lane) === frequency.value)))
 const searchResults = computed(() => scoped.value.filter(lane => {
   const names = lane.groups?.map(key => groups[key as keyof typeof groups])
   return [lane.name, sourceLabel(lane), ...(names ?? [])].join(' ').toLowerCase().includes(term.value.trim().toLowerCase())
@@ -98,9 +112,12 @@ const statusDistribution = computed(() => {
   return [...counts].filter(([, count]) => count > 0)
 })
 const filtered = computed(() => searchResults.value.filter(lane => !status.value || status.value === laneStatus(lane)))
-const sections = computed(() => cadenceDescriptions.map(section => ({
-  ...section, rows: filtered.value.filter(lane => cadence(lane) === section.key),
-})).filter(section => section.rows.length))
+const sections = computed(() => frequencyOptions.value.map(section => {
+  const rows = filtered.value.filter(lane => frequencyGroup(lane) === section.key)
+  if (props.formal) rows.sort((a, b) => scheduleOrder(a) - scheduleOrder(b))
+  return { ...section, rows }
+}).filter(section => section.rows.length))
+watch(() => props.formal, () => { frequency.value = '' })
 const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', PARTIAL: '部分成功', FAILED: '检查失败', UNKNOWN: '状态待核验' }
 const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04', 'abc-bond': 'SOURCE05' }
 function receipt(lane: Check) {
@@ -168,7 +185,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
       <div class="filter-row">
         <div class="task-selects">
           <select v-model="group" aria-label="基金组"><option value="">全部采集</option><option v-for="(name,key) in groups" :key="key" :value="key">{{ name }}</option><option value="OTHER">非基金任务</option></select>
-          <select v-model="frequency" aria-label="频率"><option value="">全部频率</option><option v-for="{ key, label } in cadenceDescriptions" :key="key" :value="key">{{ label }}</option></select>
+          <select v-model="frequency" aria-label="频率"><option value="">全部频率</option><option v-for="{ key, label } in frequencyOptions" :key="key" :value="key">{{ label }}</option></select>
           <button v-if="hasFilters" type="button" @click="resetFilters">重置筛选</button>
         </div>
         <ul v-if="statusDistribution.length" class="status-distribution" aria-label="状态分布">
@@ -182,7 +199,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
       <tbody v-for="section in sections" :key="section.key" role="rowgroup">
         <tr class="frequency" role="row"><th scope="rowgroup" role="rowheader" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical" class="frequency-rule">{{ section.rule }}</span></th></tr>
         <tr v-for="lane in section.rows" :key="lane.lane" class="task-row" role="row" :data-status="laneStatus(lane)">
-          <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small></th>
+          <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small><small v-if="formal" class="task-schedule">{{ scheduleLabel(lane) }}</small></th>
           <td class="task-reading" role="cell"><span class="mobile-label" aria-hidden="true">计划轮次</span><span class="number">{{ slot(lane) }}</span></td>
           <td class="task-state" role="cell"><span class="outcome" :data-outcome="laneStatus(lane)">{{ laneStatus(lane) }}</span></td>
           <td class="task-reading task-output" role="cell"><span class="mobile-label" aria-hidden="true">{{ historical ? '上次产出' : '实际产出' }}</span><span>{{ output(lane) }}</span></td>
@@ -196,7 +213,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
-        <p class="schedule">{{ cadences[cadence(selected)][0] }} · 北京时间</p>
+        <p class="schedule">{{ scheduleLabel(selected) }} · 北京时间</p>
         <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
         <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
           <div v-if="selected.source_checks" class="check-heading">
@@ -283,6 +300,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .frequency span { margin-left: 8px; font-weight: 400; color: var(--pam-muted); }.frequency span + span { margin-left: 12px; }
 .task-name { display: block; font-size: 13px; font-weight: 650; }
 .collection-tasks tbody th small { display: block; margin-top: 3px; color: var(--pam-muted); font: 400 11px/1.4 DengXian, "Microsoft YaHei", sans-serif; }
+.task-schedule { overflow-wrap: anywhere; }
 .number { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .outcome { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--pam-unknown); background: var(--pam-unknown-soft); }
 .outcome::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }

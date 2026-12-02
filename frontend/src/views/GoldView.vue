@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, provide, ref, shallowRef } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
+import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import MarketReferenceCards from '../components/MarketReferenceCards.vue'
@@ -30,6 +31,7 @@ const page = useResource(async () => readEnvelope(await client.request('/api/v1/
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
 const { checkView, riskError, riskBusy, purchaseGaps, refreshChecks, refresh: refreshEvidence } = useFundEvidence(client, value)
 async function refresh() { await Promise.all([page.refresh(), refreshEvidence(), pool.value?.refresh()]) }
+const refreshAfterSave = usePostSaveRefresh(refresh, () => value.value?.data_generation, client)
 useAutoRefresh(refresh, () => page.busy.value)
 </script>
 
@@ -40,7 +42,7 @@ useAutoRefresh(refresh, () => page.busy.value)
   <div v-show="tab === 'pool'" data-panel="pool" role="tabpanel">
     <GoldFundPool ref="pool" :transport="client" :active="tab === 'pool'" @metadata="metadata = $event" />
   </div>
-  <ManualControls ref="manual" contextual module="gold" :transport="client" :assessment="value" @saved="refresh" />
+  <ManualControls ref="manual" contextual module="gold" :transport="client" :assessment="value" @saved="refreshAfterSave()" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
     <section v-if="!data" class="common-card">

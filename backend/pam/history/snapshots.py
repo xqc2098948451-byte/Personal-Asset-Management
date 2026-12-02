@@ -43,7 +43,8 @@ def period_bounds(period):
     year, month = map(int, period.split('-'))
     end = date(year, month, calendar.monthrange(year, month)[1])
     next_month = end + timedelta(days=1)
-    earliest = datetime(next_month.year, next_month.month, 6, tzinfo=timezone(timedelta(hours=8)))
+    # Model, integrity and restore validation accept formal originals from day 2.
+    earliest = datetime(next_month.year, next_month.month, 2, tzinfo=timezone(timedelta(hours=8)))
     return end, earliest.astimezone(timezone.utc)
 
 
@@ -282,11 +283,15 @@ def snapshot_checkpoint(row):
         snapshot_kind=row.snapshot_kind, coverage_status=row.coverage_status, manifest_hash=row.manifest_hash)
 
 
-def capture_snapshot(*, owner_id, period, owners, clock=utc_now, run_id=None, job_context=None):
+def capture_snapshot(*, owner_id, period, owners, clock=utc_now, run_id=None, job_context=None,
+                     formal=False, write_guard=None):
     captured_at = require_utc(clock())
     end, earliest = period_bounds(period)
+    if not formal:
+        earliest += timedelta(days=4)
     if captured_at < earliest:
-        raise CaptureNotEligible('Confirmation window ends on next-month day 6 Asia/Shanghai.')
+        day = 2 if formal else 6
+        raise CaptureNotEligible(f'Confirmation window ends on next-month day {day} Asia/Shanghai.')
     for attempt in range(3):
         selected = run_short_write(lambda: selection(owner_id, end, captured_at, run_id))
         existing = MonthlySnapshot.objects.filter(owner_id=owner_id, period=period, snapshot_kind='INITIAL').first()
@@ -299,6 +304,8 @@ def capture_snapshot(*, owner_id, period, owners, clock=utc_now, run_id=None, jo
             status = 'CREATED'
         expected_checkpoint = snapshot_checkpoint(row)
         def write():
+            if write_guard is not None:
+                write_guard()
             register_owners(owners)
             actual = MonthlySnapshot.objects.filter(owner_id=owner_id, period=period, snapshot_kind='INITIAL').first()
             created = False
@@ -314,12 +321,15 @@ def capture_snapshot(*, owner_id, period, owners, clock=utc_now, run_id=None, jo
             # its immutable ledger/checkpoint. Never persist an unverified candidate.
             if snapshot_checkpoint(actual) != expected_checkpoint:
                 raise SelectionChanged('Concurrent INITIAL differs from prepared identity.')
+            if write_guard is not None:
+                write_guard()
             return BatchResult(accepted=int(created), skipped=int(not created))
         try:
             if job_context is None:
                 run_short_write(write)
             else:
-                commit_batch(job_context, 'monthly-snapshot:' + period, expected_checkpoint, write)
+                key = f'monthly-snapshot:{owner_id}:{period}' if formal else 'monthly-snapshot:' + period
+                commit_batch(job_context, key, expected_checkpoint, write)
             actual = MonthlySnapshot.objects.get(pk=row.pk, owner_id=owner_id)
             validate_snapshot_integrity(actual, owner_id=owner_id)
             return SnapshotResult(actual, status)

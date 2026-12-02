@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
+import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import MarketReferenceCards from '../components/MarketReferenceCards.vue'
@@ -54,6 +55,7 @@ watch([holdingBucket, holdingIndex], () => { holdingOffset.value = 0 })
 watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.length) holdingOffset.value = 0 })
 const { checkView, riskError, riskBusy, purchaseGaps, refreshChecks, refresh: refreshEvidence } = useFundEvidence(client, value)
 async function refresh() { await Promise.all([page.refresh(), refreshEvidence()]) }
+const refreshAfterSave = usePostSaveRefresh(refresh, () => value.value?.data_generation, client)
 useAutoRefresh(refresh, () => page.busy.value)
 </script>
 <template><div class="read-page asset-page investment-page">
@@ -75,7 +77,7 @@ useAutoRefresh(refresh, () => page.busy.value)
     </div>
   </dl></section>
   <AssetTabs v-model="tab" :items="tabs" />
-  <ManualControls ref="manual" contextual module="equity" :transport="client" :assessment="value" @saved="refresh" />
+  <ManualControls ref="manual" contextual module="equity" :transport="client" :assessment="value" @saved="refreshAfterSave()" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
     <section v-if="!data" class="common-card">

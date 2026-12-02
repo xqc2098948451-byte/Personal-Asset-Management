@@ -1,4 +1,4 @@
-"""Disabled-by-default bounded retention handler; no scheduler or activation side effects."""
+"""Bounded retention handler; callers own admission and scheduling."""
 from dataclasses import asdict
 from datetime import date, datetime
 import time
@@ -18,6 +18,7 @@ from .scheduler import BatchResult, JobOutcome, VersionChanged, _check_context, 
 
 
 KINDS = ('nav', 'fx', 'index', 'gold', 'quote', 'constraint', 'metadata_status')
+JOB_KEY = 'market-data-retention'
 
 
 class RetentionUnavailable(JobFailure):
@@ -52,8 +53,10 @@ class MarketDataRetentionJob:
     intent. Only this run may resume that selection; final actual bytes/state and
     the completion checkpoint commit together while storage coordination is held.
     """
-    def __init__(self, service, *, clock=utc_now, monotonic=time.monotonic):
+    def __init__(self, service, *, clock=utc_now, monotonic=time.monotonic,
+                 policy_version=None, progress_guard=None):
         self.service, self.clock, self.monotonic = service, clock, monotonic
+        self.policy_version, self.progress_guard = policy_version, progress_guard
 
     def _policy(self):
         state = MarketState.objects.select_related('policy').get(pk=1)
@@ -63,6 +66,8 @@ class MarketDataRetentionJob:
                 raise ValueError()
         except (ValueError, TypeError, AttributeError):
             raise RetentionUnavailable('INVALID_RETENTION_POLICY') from None
+        if self.policy_version is not None and policy.version != self.policy_version:
+            raise RetentionUnavailable('RETENTION_POLICY_SCOPE')
         return state, policy
 
     def _protection(self, now, pending=None):
@@ -123,6 +128,8 @@ class MarketDataRetentionJob:
         return query.order_by('effective_date', 'pk').first()
 
     def __call__(self, context):
+        if self.progress_guard is not None:
+            self.progress_guard()
         active_run = run_short_write(lambda: _checked(context))
         enabled = context.config.get('cleanup_enabled', False)
         if type(enabled) is not bool:
@@ -159,6 +166,8 @@ class MarketDataRetentionJob:
         # Each destructive transaction contains at most one candidate, bounded by
         # every valid batch-size budget, and releases the SQLite writer afterward.
         while self.monotonic() - started < budget:
+            if self.progress_guard is not None:
+                self.progress_guard()
             self._protection(now, checkpoint.get('pending_body'))
             if checkpoint['phase'] == 'complete':
                 return JobOutcome(True)

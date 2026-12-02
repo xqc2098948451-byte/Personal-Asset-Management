@@ -1,26 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ApiClient } from '../../api/client'
-import { readEnvelope, metric } from '../read/contracts'
-import { shape } from '../read/decode'
-import { useResource } from '../read/resource'
 import { fixedDecimal } from '../read/format'
 import { showMinor } from '../finance/contracts'
 import type { Value } from './fields'
 
-const props = defineProps<{ client: ApiClient; strategyId: string; target?: Value; enabled: boolean; contribution: string }>()
-const current = useResource(async () => {
-  const result = readEnvelope(await props.client.request('/api/v1/overview/'), 'asset-read-v1',
-    shape({ net_assets: value => value === undefined ? null : metric(value) }))
-  const net = result.data.net_assets
-  return { strategyId: result.strategy_version_id, value: net?.state === 'EVALUATED' && net.unit === 'CNY' ? net.value : null }
-}, { key: () => 'strategy:goal-net:' + props.strategyId, transport: props.client })
-const net = computed(() => current.value.value?.strategyId === props.strategyId ? current.value.value.value : null)
+const props = defineProps<{ net: string | null; error: string; target?: Value; enabled: boolean; contribution: string }>()
+defineEmits<{ retry: [] }>()
 const totals = computed(() => {
-  if (!props.enabled || net.value == null || typeof props.target !== 'string' || !/^\d+(?:\.\d{1,2})?$/.test(props.target)) return null
-  const scale = Math.max(2, net.value.split('.')[1]?.length ?? 0)
+  if (!props.enabled || props.net == null || typeof props.target !== 'string' || !/^\d+(?:\.\d{1,2})?$/.test(props.target)) return null
+  const scale = Math.max(2, props.net.split('.')[1]?.length ?? 0)
   const scaled = (value: string) => { const [whole, fraction = ''] = value.split('.'); return BigInt(whole! + fraction.padEnd(scale,'0')) }
-  const value = scaled(net.value), target = scaled(props.target)
+  const value = scaled(props.net), target = scaled(props.target)
   if (target <= 0n) return null
   const round = (n: bigint, d: bigint) => n < 0n ? -((-n + d / 2n) / d) : (n + d / 2n) / d
   return { gap: showMinor(round(target - value, 10n ** BigInt(scale - 2))), percentage: showMinor(round(10000n * value, target)) }
@@ -33,7 +23,7 @@ const totals = computed(() => {
       <div><dt>月均计划投入</dt><dd>{{ contribution }}</dd></div></dl>
     <p v-if="totals">完成度 <strong>{{ totals.percentage }}%</strong></p>
     <progress v-if="totals" max="100" :value="totals.percentage" aria-label="净资产目标完成度" />
-    <p v-if="current.error.value" role="status">{{ current.error.value }} <button type="button" @click="current.refresh">重试读取</button></p>
+    <p v-if="error" role="status">{{ error }} <button type="button" @click="$emit('retry')">重试读取</button></p>
     <p v-else-if="!enabled">目标已关闭</p><p v-else-if="!totals">等待同策略净资产及有效目标。</p>
   </section>
 </template>

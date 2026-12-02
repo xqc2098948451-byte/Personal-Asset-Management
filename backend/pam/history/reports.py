@@ -83,7 +83,8 @@ def _selection(owner_id, periods):
         owner_id=owner_id, period__in=periods, snapshot_kind='INITIAL').order_by('period')}
 
 
-def publish_report(*, owner_id, report_kind, report_start_period, report_end_period, clock=utc_now):
+def publish_report(*, owner_id, report_kind, report_start_period, report_end_period, clock=utc_now,
+                   write_guard=None):
     periods = expected_periods(report_kind, report_start_period, report_end_period)
     created_at = require_utc(clock())
     identity = dict(owner_id=owner_id, report_kind=report_kind,
@@ -91,6 +92,8 @@ def publish_report(*, owner_id, report_kind, report_start_period, report_end_per
     # Only immutable history is read in this bounded DB writer transaction. This
     # also fences newly arriving monthly originals against report idempotency.
     def write():
+        if write_guard is not None:
+            write_guard()
         content = _selection(owner_id, periods)
         p, m = compose_report(report_kind, report_start_period, report_end_period, content)
         selection_hash = digest(json_text(m['present_snapshots']))
@@ -109,6 +112,8 @@ def publish_report(*, owner_id, report_kind, report_start_period, report_end_per
             HistoricalReportItem.objects.create(report=row, period=period, snapshot_id=summary['snapshot_id'],
                 summary=summary, leaf_digest=digest(json_text(summary)))
         validate_report_integrity(row, owner_id=owner_id)
+        if write_guard is not None:
+            write_guard()
         return ReportResult(row, 'CREATED')
     return run_short_write(write)
 

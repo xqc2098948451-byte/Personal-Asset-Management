@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
+import { usePostSaveRefresh } from '../features/read/post-save-refresh'
+import { readEnvelope, metric } from '../features/read/contracts'
+import { shape } from '../features/read/decode'
+import { useResource } from '../features/read/resource'
 import { api } from '../api/client'
 import type { ApiClient } from '../api/client'
 import GoalSummary from '../features/strategy/GoalSummary.vue'
@@ -11,7 +15,20 @@ import { displayValue, parameterFields, goalFields, benchmarkFields, groupSwitch
 import type { Value } from '../features/strategy/fields'
 import { createStrategyModel } from '../features/strategy/model'
 const props = defineProps<{ client?: ApiClient }>()
-const model = createStrategyModel(props.client ?? api), state = model.state
+const client = props.client ?? api
+const publishedGoal = useResource(async () => {
+  const result = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1',
+    shape({ net_assets: value => value === undefined ? null : metric(value) }))
+  const net = result.data.net_assets
+  return { strategyId: result.strategy_version_id, generation: result.data_generation,
+    net: net?.state === 'EVALUATED' && net.unit === 'CNY' ? net.value : null }
+}, { key: 'strategy:goal-net', transport: client }, { immediate: false })
+const refreshAfterSave = usePostSaveRefresh(publishedGoal.refresh, () => publishedGoal.value.value?.generation, client)
+const model = createStrategyModel(client, { onSaved: refreshAfterSave }), state = model.state
+const goalNet = computed(() => {
+  const snapshot = publishedGoal.value.value
+  return snapshot && snapshot.strategyId === state.current?.id ? snapshot.net : null
+})
 const monthlyContribution = computed(()=>{
   const goal = state.draft?.goal
   if (!goal?.enabled || goal.annual_contribution == null) return '—'
@@ -21,6 +38,9 @@ const tab = ref('allocation')
 const incomeVisited = ref(false)
 const incomeStatus = ref('正在读取收入假设…')
 watch(tab, value=>{ if(value==='income')incomeVisited.value=true })
+watch([tab, () => !!state.current], ([active, hasCurrent]) => {
+  if (active === 'goals' && hasCurrent && !publishedGoal.busy.value) void publishedGoal.refresh()
+})
 const tabs = { allocation:'配置目标', bond:'债券控制', goals:'长期目标', income:'收入假设' }
 const groups = { allocation:'资产配置目标', equity:'股票子类配置', bond:'债券控制', cash:'现金口径', rebalance:'再平衡检查' }
 const mainGoalFields = ['target_assets', 'target_date', 'annual_contribution']
@@ -99,19 +119,20 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
             <h3>{{ group.title }}</h3><span>{{ group.summary }}</span>
             <span v-if="group.names.some(name=>errors[name])" class="field-error">需检查输入</span>
           </header>
+          <p v-if="group.id === 'duration'" class="duration-hint">理想目标仅作债券页参考；下限和上限用于总览达标判定；容忍度为超出区间后的警告缓冲。</p>
           <div class="fields"><FieldControl v-for="name in group.names" :key="name" :name="name" :spec="specs[name]!" :value="value(name)" :error="errors[name]" :disabled="state.recovery||!enabled('bond')" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></section>
       </div>
       <section v-show="tab==='goals'" class="strategy-content">
         <div class="section-head"><h2>长期目标</h2><label><input type="checkbox" :checked="state.draft.goal.enabled===true" :disabled="state.recovery" @change="model.setGoal('enabled',($event.target as HTMLInputElement).checked)">启用</label></div>
         <div class="goal-scenario">
           <div class="fields goal-main"><FieldControl v-for="name in mainGoalFields" :key="name" :name="'goal.'+name" :spec="goalFields[name]!" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" /></div>
-          <GoalSummary v-if="tab === 'goals' && state.current" :client="props.client ?? api" :strategy-id="state.current.id" :target="state.draft.goal.target_assets" :enabled="state.draft.goal.enabled === true" :contribution="monthlyContribution" />
+          <GoalSummary v-if="tab === 'goals' && state.current" :net="goalNet" :error="publishedGoal.error.value" :target="state.draft.goal.target_assets" :enabled="state.draft.goal.enabled === true" :contribution="monthlyContribution" @retry="publishedGoal.refresh" />
         </div>
         <section class="goal-assumptions"><h3 class="settings-heading">其他规划假设</h3><div class="fields">
           <FieldControl v-for="name in otherGoalFields" :key="name" :name="'goal.'+name" :spec="goalFields[name]!" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" />
         </div></section>
       </section>
-      <div v-show="tab==='income'" class="strategy-content"><FinancialState v-if="incomeVisited" :transport="props.client??api" section="assumptions" @assumption-status="incomeStatus=$event" /></div>
+      <div v-show="tab==='income'" class="strategy-content"><FinancialState v-if="incomeVisited" :transport="client" section="assumptions" @saved="refreshAfterSave()" @assumption-status="incomeStatus=$event" /></div>
       <ul v-if="Object.keys(errors).length" class="validation-summary" data-validation-summary><li v-for="(message,path) in errors" :key="path"><button :data-error-field="path" @click="focusField(path)">{{ (path.startsWith('goal.')?goalFields[path.slice(5)]:specs[path])?.label }}：{{ message }}</button></li></ul>
     </div>
   </section>

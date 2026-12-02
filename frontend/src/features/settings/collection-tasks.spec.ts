@@ -1,0 +1,39 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { expect, it } from 'vitest'
+import CollectionTasks from './CollectionTasks.vue'
+import { formalTaskRows } from './formal-task-catalog'
+
+it('groups the formal task catalogue in schedule order and keeps schedule labels on the task rows', async () => {
+  const { rows, unconnected } = formalTaskRows([], [])
+  const w = mount(CollectionTasks, { props: { lanes: rows.reverse(), unconnected, formal: true } })
+  expect(w.findAll('tbody .frequency th').map(heading => heading.text())).toEqual([
+    '盘中与持续任务6 项', '工作日定时采集11 项', '周末例行维护8 项', '收益报告与集中披露4 项',
+  ])
+  expect(w.findAll('tbody tr.task-row')).toHaveLength(rows.length)
+  const weekdays = w.findAll('tbody')[1]!
+  expect(weekdays.findAll('.task-schedule').map(label => label.text())).toEqual([
+    '每天 08:15、13:15、20:15',
+    '工作日 08:38、12:08、15:08、17:08、19:40、21:40（22:40 补查）',
+    '工作日 09:30（10:00 条件重试）',
+    '工作日 11:08、20:40（23:08 补查）',
+    '开市日 18:00（18:30 条件重试）',
+    '工作日 18:00、22:00（09:05、23:30 补缺）',
+    '工作日 18:20、20:20（22:20 复核）',
+    '工作日 19:00、20:00、21:00（09:05、23:30 补缺）',
+    '工作日 19:15、20:15、21:15、22:15（09:05、23:30 补缺）',
+    '工作日 19:15、20:15、21:15、22:15（09:05、23:30 补缺）',
+    '工作日 19:20、21:20（22:20 复核）',
+  ])
+  await w.get('select[aria-label="频率"]').setValue('WEEKDAY_DAILY')
+  await w.get('input[type="search"]').setValue('中国货币网（CFETS）')
+  expect(w.findAll('.task-row')).toHaveLength(1)
+  expect(w.get('.task-name').text()).toBe('美元/人民币中间价')
+  expect(w.get('.task-state .outcome').text()).toBe('待接入')
+  const dialog = w.get<HTMLDialogElement>('dialog')
+  dialog.element.showModal ??= () => { dialog.element.open = true }
+  await w.get('button[aria-haspopup="dialog"]').trigger('click')
+  await flushPromises()
+  expect(dialog.element.open).toBe(true)
+  expect(w.get('dialog .schedule').text()).toBe('工作日 09:30（10:00 条件重试） · 北京时间')
+  w.unmount()
+})

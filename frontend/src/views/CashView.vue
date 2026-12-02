@@ -7,6 +7,7 @@ import { routeLocationKey } from 'vue-router'
 import ExpenseBudgetEditor from '../features/cash/ExpenseBudgetEditor.vue'
 import { convertMinorToCny, expenseBudget, expensePeriod, expenseReceipt, fxRate, showMinor } from '../features/finance/contracts'
 import { useAutoRefresh } from '../features/read/auto-refresh'
+import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ChartPanel from '../components/ChartPanel.vue'
@@ -44,6 +45,7 @@ const expenseList = useResource(async () => {
 async function refreshBudget() {
   await Promise.all([page.refresh(), expenseList.refresh()])
 }
+const refreshAfterSave = usePostSaveRefresh(refreshBudget, () => page.value.value?.cash.data_generation, client)
 const history = useResource(() => loadMonthly(client), { key: 'assets:monthly-trend', transport: client })
 const value = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
 const data = computed(() => value.value?.cash.data)
@@ -133,7 +135,7 @@ function openCalibration() {
 <template>
   <div class="read-page cash-page">
     <h1 class="sr-only">现金</h1>
-    <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="page.refresh" />
+    <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <SnapshotWarning v-if="value" :sources="[{ label: '现金估值', snapshot: value.cash.snapshot }]" />
     <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
@@ -179,7 +181,7 @@ function openCalibration() {
             <small v-if="fx" class="cash-fx-badge">CFETS 美元中间价 {{ fx.rate }}<template v-if="fx.as_of_date"> · {{ fx.as_of_date }}</template></small>
           </div>
         </div>
-        <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="refreshBudget" />
+        <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="refreshAfterSave()" />
         <p v-if="expenseList.error.value" class="read-note" role="status">当前支出明细读取失败。<button type="button" @click="expenseList.refresh()">重试读取固定支出</button></p>
         <section v-for="group in expenseGroups" :key="group.title" class="expense-group" :aria-label="group.title">
           <h3>{{ group.title }}</h3>
@@ -219,7 +221,7 @@ function openCalibration() {
         </section>
         <section id="dca-deductions" class="cash-extra" aria-labelledby="dca-manager-title">
           <h2 id="dca-manager-title">定投扣款管理</h2>
-          <CashflowForm :transport="client" @saved="page.refresh" />
+          <CashflowForm :transport="client" @saved="refreshAfterSave()" />
           <InvestmentHistory :transport="client" />
         </section>
     <section class="cash-extra common-card" aria-labelledby="cash-monthly-trend"><h2 id="cash-monthly-trend">月度余额与收支趋势</h2><p class="cash-caption">数据来自已保存的月度快照，缺失月份留空。</p>
@@ -238,10 +240,10 @@ function openCalibration() {
       <template v-if="liabilitiesVisited">
         <header class="cash-bar"><h2>负债到期覆盖</h2></header>
         <RepaymentCoverage :transport="client" />
-        <LiabilityFinancialState :transport="client" @saved="page.refresh" />
+        <LiabilityFinancialState :transport="client" @saved="refreshAfterSave()" />
       </template>
     </div>
-    <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshBudget" @rebased="expenseList.refresh()" @close="calibrating=false" />
+    <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="calibrating=false" />
   </div>
 </template>
 <style scoped src="./cash-page.css"></style>

@@ -220,7 +220,6 @@ def test_formal_idle_tick_skips_writes_but_new_input_wakes_it(managed_users, mon
         runtime._execute_pending(definition.pk, startup=True)
         previous = JobRun.objects.get(definition=definition, status='SUCCEEDED')
         at = django_timezone.now() + timedelta(minutes=1)
-        monkeypatch.setattr(formal_runtime, 'STAGGERED_EFFECTIVE_FROM', previous.scheduled_slot)
         monkeypatch.setattr(formal_runtime, 'timezone', SimpleNamespace(now=lambda: at))
         ticks = []
         monkeypatch.setattr(formal_runtime.SchedulerRuntime, '_tick', lambda self, pk: ticks.append(pk))

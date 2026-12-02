@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 160,
-      "summary": "缺专属日历的纳指/标普 QDII 基金申购日历回退至 SSE+Nasdaq/NYSE 双开市日历，修复 016452 预计确认日与自动结算。",
+      "revision": 161,
+      "summary": "正式账号刷新轮询缩短至 3 秒，接入月报/半年报/年报归档与每日 05:30 保留清理，新增 generate_formal_reports 补算命令。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -164,8 +164,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 38,
-      "summary": "现金页近 30 天定投扣款流水改为按扣款日每页展示 1 天，配日期切换器与跨日待净值确认快捷跳转。",
+      "revision": 39,
+      "summary": "现金页保存后接入有限次快照补查以 2–3 秒内自动同步视图；近 30 天定投扣款流水按日分页展示。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 171,
-      "summary": "债券页拆分市场组合 YTM 与五类基准 YTM 为 4 列对齐，DV01 增 ±1% 影响提示，融合期限结构与风险贡献为单卡；现金定投流水按日分页。",
+      "revision": 172,
+      "summary": "资产与策略页保存后自动补查快照；总览缺久期区间时展示当前修正久期与配置入口；策略页补久期字段说明；系统监控按排期表 4 组与逐行排期展示。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -583,11 +583,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "8443d8b0d28a7b1378ad2b12a922d7a457b44ba079227007673345f2751c7e84",
-      "frontend": "0b9ff72d86467a1f48172a90af23170c255d9bcbb126a66af14399ad0307a09d",
+      "backend": "6fc763324db9b2b7c6acb2b77b7e6c7ab397d3d70475bfdc1f39184d9f33126c",
+      "frontend": "921dda6dbb1d75d1484ae49d4aae96cbe1644a5eb0757808fec31b757a804c9a",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "f9a8b7522309ca700d1fa6450b6799c1127b19cff82f6eac1c4b84fe9c2fb83e"
+      "references": "ec4549a816c6837267350e52cb8d6ff3ad347d80791a18979dbdd8ff7e45b1c7"
     }
   }
 }

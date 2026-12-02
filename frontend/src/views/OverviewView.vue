@@ -130,6 +130,10 @@ function issueStatus(row?: Finding) {
   return label(row.status)
 }
 function issueDescription(row: Finding | undefined, name: string) {
+  if (name === '债券久期' && row?.status === 'NOT_EVALUATED' && row.reason === 'TARGET_OR_TOLERANCE_MISSING') {
+    const current = row.current == null ? '' : `当前修正久期 ${explain(row.current, 'years', 2)}，`
+    return current + '达标区间或容忍度尚未设置，请在「计算参数 → 债券控制」配置。'
+  }
   if (!row || row.current == null) return name + '暂无法判断。'
   const unit = row.definition.unit
   const subject = name === '资产配置' ? label(row.definition.scope) + '占比' : '修正久期'

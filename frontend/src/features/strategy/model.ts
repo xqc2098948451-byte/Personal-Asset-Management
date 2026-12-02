@@ -159,7 +159,7 @@ interface OriginalIntent {
   key: string
   body: { candidate: Candidate; base_version: string; base_generation: number; preview_id: string; content_hash: string; challenge: string }
 }
-export function createStrategyModel(client: ApiClient, options: { now?: () => number; key?: () => string } = {}) {
+export function createStrategyModel(client: ApiClient, options: { now?: () => number; key?: () => string; onSaved?: (baseGeneration: number) => void } = {}) {
   const now = options.now ?? Date.now, key = options.key ?? (() => crypto.randomUUID())
   let originalIntent = copy(draftMemory.get('strategy-original-intent') ?? null) as OriginalIntent | null
   const state = reactive({ current: null as Version | null, draft: null as Candidate | null,
@@ -373,6 +373,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       const newerDraft = !sameCandidate(state.draft!, operation.body.candidate) || Object.values(state.fieldErrors).some(Boolean)
       invalidate(); state.saved = saved; state.current = saved
       if (!newerDraft) { draftMemory.delete('strategy'); state.draft = copy(saved.configuration) }
+      options.onSaved?.(operation.body.base_generation)
       try { await currentRead(true); if (!dirtyCount.value && !Object.values(state.fieldErrors).some(Boolean)) draftMemory.delete('strategy') }
       catch { state.notice = '版本已保存，列表刷新未完成；可查询当前版本。' }
     } catch (error) {

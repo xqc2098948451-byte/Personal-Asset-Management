@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { ApiClient, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
 import GoalSummary from './GoalSummary.vue'
-import { wire } from '../../../tests/fixtures/read'
 import StrategyView from '../../views/StrategyView.vue'
 import { parameterFields, goalFields, groupSwitchFields, benchmarkFields, displayValue, inputValue, parseInput } from './fields'
 import { parseVersion, createStrategyModel } from './model'
@@ -85,19 +84,14 @@ describe('UDR015 current cash configuration wording', () => {
     expect(app.requests.some(request => request.init.method === 'POST')).toBe(false)
     w.unmount()
   })
-  it('updates goal progress for the draft target using only net assets from the current strategy', async () => {
-    const overview = clone(wire.assets.overview)
-    Object.assign(overview.data, { net_assets: { ...overview.data.personal_total, metric_key: 'finance.net_assets',
-      value: '9007199254740993.255', state: 'EVALUATED', not_evaluated_reason: null } })
-    const fetcher = vi.fn(async () => response(overview))
-    const w = mount(GoalSummary, { props: { client: new ApiClient(fetcher as typeof fetch), strategyId: overview.strategy_version_id,
+  it('updates goal progress for the draft target with exact net assets', async () => {
+    const w = mount(GoalSummary, { props: { net: '9007199254740993.255', error: '',
       enabled: true, target: '9007199254741000.00', contribution: '—' } })
-    await flushPromises()
     expect(w.text()).toContain('6.75 元')
     expect(w.text()).toContain('100.00%')
     await w.setProps({ target: '18014398509482000.00' })
     expect(w.text()).toContain('50.00%')
-    await w.setProps({ strategyId: 'changed-strategy' }); await flushPromises()
+    await w.setProps({ net: null })
     expect(w.find('progress').exists()).toBe(false)
     expect(w.text()).not.toContain('9007199254740993')
     w.unmount()

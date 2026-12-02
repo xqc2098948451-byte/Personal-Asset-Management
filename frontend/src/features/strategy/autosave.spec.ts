@@ -5,9 +5,10 @@ import contract from '../../../tests/fixtures/strategy-contract.json'
 import StrategyView from '../../views/StrategyView.vue'
 import { createStrategyModel } from './model'
 import { groupSwitchFields, goalFields, conservativeDefaults } from './fields'
+import { wire } from '../../../tests/fixtures/read'
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v))
-function server() {
+function server(readOverview?: () => unknown) {
   let current: any = clone(contract.current), resolveWrite: (() => void) | undefined
   let hold = false, holdPreview = false, rejectPreview = false
   let resolvePreview: (()=>void)|undefined
@@ -16,6 +17,7 @@ function server() {
     const url = String(path), body = init.body ? JSON.parse(String(init.body)) : {}
     const response = (data: any, status = 200) => new Response(JSON.stringify(data), { status })
     if (url === '/auth/csrf/') return response({ csrfToken: 'test' })
+    if (url === '/api/v1/overview/' && readOverview) return response(readOverview())
     if (url.endsWith('/current/')) return response(current)
     if (url.includes('?')) return response(contract.history)
     if (url.endsWith('/preview/')) {
@@ -44,6 +46,37 @@ function server() {
 beforeEach(()=>{draftMemory.clear();vi.useFakeTimers()})
 afterEach(()=>vi.useRealTimers())
 describe('strategy debounce and continuous drafts',()=>{
+  it('polls the published goal snapshot until the newly saved strategy is reflected', async () => {
+    const overview = clone(wire.assets.overview)
+    overview.strategy_version_id = contract.current.data.id
+    overview.data_generation = contract.current.data_generation
+    const net = { ...overview.data.personal_total, metric_key: 'finance.net_assets',
+      value: '10000.00', state: 'EVALUATED', not_evaluated_reason: null }
+    Object.assign(overview.data, { net_assets: net })
+    const readOverview = vi.fn(() => overview)
+    const serverState = server(readOverview)
+    const w = mount(StrategyView, { props: { client: serverState.client } })
+    await flushPromises()
+    await w.get('[data-strategy-tab="bond"]').trigger('click')
+    expect(w.get('.duration-hint').text()).toContain('容忍度为超出区间后的警告缓冲')
+    await w.get('[data-strategy-field="bond.duration.target"] input').setValue('2')
+    await vi.advanceTimersByTimeAsync(900)
+    expect(serverState.posts).toHaveLength(1)
+    expect(readOverview).toHaveBeenCalledTimes(1)
+    await w.get('[data-strategy-tab="goals"]').trigger('click')
+    await flushPromises()
+    expect(w.get('.goal-summary').text()).not.toContain('10000.00 元')
+    await vi.advanceTimersByTimeAsync(1500)
+    overview.strategy_version_id = w.get('[data-current-version]').attributes('title')!
+    overview.data_generation++
+    net.value = '12000.00'
+    await vi.advanceTimersByTimeAsync(1800)
+    expect(w.get('.goal-summary').text()).toContain('12000.00 元')
+    expect(readOverview).toHaveBeenCalledTimes(4)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(readOverview).toHaveBeenCalledTimes(4)
+    w.unmount()
+  })
   it('adopts a remote version when clean and never submits stale untouched fields on the next edit',async()=>{
     const s=server(),m=createStrategyModel(s.client);await m.load();s.remote('bond.duration.target','2');await m.load(true)
     expect(m.dirtyCount.value).toBe(0);expect(m.state.draft!.parameters['bond.duration.target']!.value).toBe('2')

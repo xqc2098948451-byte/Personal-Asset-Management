@@ -4,6 +4,9 @@ from hashlib import sha256
 import json
 
 from django.db import connections
+from django.db.models import BigIntegerField, CharField, Exists, OuterRef, Subquery, Value
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Cast, Concat, Replace
 from django.utils import timezone
 
 from pam.authentication import managed_accounts
@@ -11,24 +14,24 @@ from pam.core.transactions import run_short_write
 from pam.market.retention import OwnerRegistry
 
 from .cash_simulation import process_due_simulations
-from .formal_inputs import MAX_ACCOUNTS, investors, managed_input_config
+from .formal_inputs import MAX_ACCOUNTS, SHANGHAI, investors, managed_input_config
 from .health import JobFailure, StorageHealth
 from .lease import FenceLost, assert_fence
 from .models import JobBatch, JobDefinition, JobRun, SystemSetting
 from .scheduler import (BatchResult, JobOutcome, RunUnavailable, SchedulerRuntime, VersionChanged,
                         _check_context, commit_batch)
+from .snapshot import ensure_formal_reports, previous_month
 from .valuation_refresh import ValuationRefreshJob
-from .weekly_fund_policy import STAGGERED_EFFECTIVE_FROM
 
 JOB_KEY = 'formal-account-refresh'
 CURSOR_KEY = 'formal-account-cursor-v1'
 SCOPE_KEY = 'account-scope'
-DEFAULT_ACCOUNT_LIMIT = 4
+DEFAULT_ACCOUNT_LIMIT = MAX_ACCOUNTS
 RESULT_KEY = 'formal-account-refresh-result:'
 VALUATION_KEY = 'formal-account-valuation:'
 IDLE_REFRESH_INTERVAL = timedelta(minutes=5)
-DEFINITION = dict(handler_key=JOB_KEY, enabled=True, config_version=1, config={}, version_bindings={},
-                  interval_seconds=60, missed_policy='LATEST', misfire_grace_seconds=120, max_attempts=3)
+DEFINITION = dict(handler_key=JOB_KEY, enabled=True, config_version=2, config={}, version_bindings={},
+                  interval_seconds=3, missed_policy='LATEST', misfire_grace_seconds=120, max_attempts=3)
 
 
 def _require_investor(owner_id):
@@ -62,43 +65,35 @@ def _fingerprint(config):
 
 
 def _refresh_due(definition_id, at):
-    """Check for work before reconciling an interval slot or writing a receipt."""
-    from pam.calculation.models import CurrentAssessment
-
-    if at < STAGGERED_EFFECTIVE_FROM:
-        return True
-    runs = JobRun.objects.filter(definition_id=definition_id, scheduled_slot__lte=at)
-    if runs.filter(status__in=('QUEUED', 'FAILED'), attempt__lt=DEFINITION['max_attempts'],
-                   config_version=DEFINITION['config_version']).exclude(error_category='VERSION_CHANGED').exists():
-        return True
-    previous_slot = runs.filter(status='SUCCEEDED').order_by('-scheduled_slot').values_list(
-        'scheduled_slot', flat=True).first()
-    if previous_slot is None or at >= previous_slot + IDLE_REFRESH_INTERVAL:
-        return True
-    owners = list(investors().values_list('pk', flat=True))
-    from pam.accounts.dca_deduction import SHANGHAI, cutoff
+    """One read-only statement over the ledger, generations and active account bindings."""
+    from pam.accounts.dca_deduction import cutoff
     from pam.accounts.models import DCACashBinding
+    from pam.calculation.models import CurrentAssessment
+    from pam.core.models import SYSTEM_STATE_ID, SystemState
+    from pam.market.models import MarketState
 
-    if previous_slot < cutoff(at.astimezone(SHANGHAI).date()) <= at and DCACashBinding.objects.filter(
-            plan__owner_id__in=owners, cash_position__owner_id__in=owners).exists():
-        return True
-    assessments = dict(CurrentAssessment.objects.filter(owner_id__in=owners).values_list('owner_id', 'assessment_id'))
-    fingerprints = dict(SystemSetting.objects.filter(pk__in=[f'{VALUATION_KEY}{owner}' for owner in owners])
-                        .values_list('pk', 'value'))
-    for owner in owners:
-        assessment = assessments.get(owner)
-        previous = fingerprints.get(f'{VALUATION_KEY}{owner}')
-        if assessment is None or not previous or previous.get('assessment_id') != str(assessment):
-            return True
-        try:
-            current = _fingerprint(managed_input_config(owner, at=at))
-        except Exception:
-            # The fenced handler records typed per-account failures and keeps
-            # processing the other accounts in the batch.
-            return True
-        if previous.get('inputs') != current:
-            return True
-    return False
+    runs = JobRun.objects.filter(definition_id=definition_id, scheduled_slot__lte=at)
+    previous = runs.filter(status='SUCCEEDED').order_by('-scheduled_slot').values('scheduled_slot')[:1]
+    pending = runs.filter(status__in=('QUEUED', 'FAILED'), attempt__lt=DEFINITION['max_attempts'],
+                          config_version=DEFINITION['config_version']).exclude(error_category='VERSION_CHANGED')
+    active = investors()
+    assessment = CurrentAssessment.objects.filter(owner_id=OuterRef(OuterRef('pk'))).values('assessment_id')
+    # SQLite stores UUIDs without dashes. Normalize the comparison on both DBs.
+    observed = SystemSetting.objects.filter(pk=Concat(Value(VALUATION_KEY), Cast(OuterRef('pk'), CharField())))
+    observed = observed.alias(
+        core=Cast(KeyTextTransform('generation', 'value'), BigIntegerField()),
+        market=Cast(KeyTextTransform('market_generation', 'value'), BigIntegerField()),
+        assessment=Replace(KeyTextTransform('assessment_id', 'value'), Value('-'), Value(''), output_field=CharField()),
+    ).filter(core=Subquery(SystemState.objects.filter(pk=SYSTEM_STATE_ID).values('data_generation')),
+             market=Subquery(MarketState.objects.filter(pk=1).values('data_generation')),
+             assessment=Replace(Cast(Subquery(assessment), CharField()), Value('-'), Value('')))
+    stale = active.filter(~Exists(observed))
+    bindings = DCACashBinding.objects.filter(plan__owner_id__in=active, cash_position__owner_id__in=active)
+    previous_slot, has_pending, has_stale, has_deductions = JobDefinition.objects.filter(pk=definition_id).annotate(
+        previous=Subquery(previous), pending=Exists(pending), stale=Exists(stale), deductions=Exists(bindings),
+    ).values_list('previous', 'pending', 'stale', 'deductions').get()
+    return (has_pending or has_stale or previous_slot is None or at >= previous_slot + IDLE_REFRESH_INTERVAL
+            or has_deductions and previous_slot < cutoff(at.astimezone(SHANGHAI).date()) <= at)
 
 
 class ManagedAccountRefresh:
@@ -138,14 +133,16 @@ class ManagedAccountRefresh:
         refresh_deductions(owner_id, at=at, guard=guard)
         config = managed_input_config(owner_id, at=at)
         fingerprint = _fingerprint(config)
+        generations = dict(generation=config['expected_generation'], market_generation=config['expected_market_generation'])
         previous = SystemSetting.objects.filter(pk=key).values_list('value', flat=True).first()
         identity = _assessment_id(owner_id)
-        if identity is not None and previous == {'inputs': fingerprint, 'assessment_id': str(identity)}:
-            return 'UNCHANGED', None
+        if (identity is not None and previous and previous.get('inputs') == fingerprint
+                and previous.get('assessment_id') == str(identity)):
+            return 'UNCHANGED', previous | generations
         valuation = ValuationRefreshJob(self.owners, input_provider=lambda _: config,
             scope_checker=lambda _context, _operation: _require_investor(owner_id))
         valuation(context)
-        return 'SUCCEEDED', {'inputs': fingerprint, 'assessment_id': str(_assessment_id(owner_id))}
+        return 'SUCCEEDED', {'inputs': fingerprint, 'assessment_id': str(_assessment_id(owner_id)), **generations}
 
     def _checked(self, operation, fallback, errors, stage):
         try:
@@ -195,6 +192,18 @@ class ManagedAccountRefresh:
         for owner_id in selected:
             if not JobBatch.objects.filter(run_id=context.ref.run_id, batch_key=f'account:{owner_id}').exists():
                 self._refresh(owner_id, context)
+        if run.scheduled_slot.astimezone(SHANGHAI).day >= 2:
+            period = previous_month(run.scheduled_slot)
+            # Historical capture has its own coverage checks for each active book.
+            for owner_id in investors().filter(pk__in=selected).values_list('pk', flat=True):
+                batch_key = f'account-reports:{owner_id}:{period}'
+                if JobBatch.objects.filter(run=run, batch_key=batch_key).exists():
+                    continue
+                errors = {}
+                statuses = self._checked(lambda: ensure_formal_reports(owner_id=owner_id, period=period,
+                    owners=self.owners, at=timezone.now(), job_context=context), {}, errors, 'reports')
+                if errors or any(status == 'CREATED' for status in statuses.values()):
+                    commit_batch(context, batch_key, {'periods': statuses, 'errors': errors}, BatchResult)
         # A completed scan carries private per-account outcomes. It never
         # reports source success or substitutes its date for an account value.
         return JobOutcome(True)
@@ -243,6 +252,7 @@ class FormalSchedulerRuntime(SchedulerRuntime):
 
     def _prepare_definitions(self):
         from .formal_collection_scope import SUPPORTED_JOBS, definition_fields, definition_matches
+        from .formal_retention import JOB_KEY as RETENTION_JOB_KEY, prepare_retention
 
         expected = {}
         if self.market is not None:
@@ -255,10 +265,21 @@ class FormalSchedulerRuntime(SchedulerRuntime):
         def prepare():
             assert_fence(self.token)
             allowed = {JOB_KEY, *(SUPPORTED_JOBS if self.market_stopped else expected)}
+            if self.market is not None or self.market_stopped:
+                allowed.add(RETENTION_JOB_KEY)
             if JobDefinition.objects.filter(enabled=True).exclude(job_key__in=allowed).exists():
                 raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
             definition, _ = JobDefinition.objects.get_or_create(job_key=JOB_KEY,
                 defaults={**DEFINITION, 'start_at': timezone.now()})
+            legacy = {**DEFINITION, 'interval_seconds': 60, 'config_version': 1}
+            if all(getattr(definition, key) == value for key, value in legacy.items()):
+                # Version the cadence change under the existing definition guard.
+                # Existing receipts keep their bindings, and stale attempts close via reconciliation.
+                definition.interval_seconds = DEFINITION['interval_seconds']
+                definition.config_version = DEFINITION['config_version']
+                if definition.next_slot is not None:
+                    definition.next_slot = min(definition.next_slot, timezone.now())
+                definition.save(update_fields=['interval_seconds', 'config_version', 'next_slot'])
             if any(getattr(definition, key) != value for key, value in DEFINITION.items()):
                 raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
             for key, fields in expected.items():
@@ -269,8 +290,12 @@ class FormalSchedulerRuntime(SchedulerRuntime):
                     job.enabled = True
                     job.config_version += 1
                     job.save(update_fields=['enabled', 'config_version'])
+            if self.market is not None:
+                return prepare_retention(self.market.profile)
 
-        self.storage.write(lambda: run_short_write(prepare, idempotent=True, max_attempts=3))
+        retention = self.storage.write(lambda: run_short_write(prepare, idempotent=True, max_attempts=3))
+        if retention is not None:
+            self.market.bind_retention(self.token, retention)
 
     def _tick(self, definition_id):
         from .health import log_event

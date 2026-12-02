@@ -47,6 +47,12 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
             raise ValueError('FORMAL_COLLECTION_HANDLER_SET')
         self.supervisor = ProcessSupervisor(systemd=os.name == 'posix', formal=True)
         self._deferred = None
+        self.retention = None
+
+    def bind_retention(self, token, definition):
+        from .formal_retention import FormalRetention
+
+        self.retention = FormalRetention(self.profile, token, definition, self.logger)
 
     def _collection_end(self, slot):
         # The original per-lane windows still apply. There is no trial expiry.
@@ -122,6 +128,13 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
         try:
             self._poll()
             at = utc_now()
+            if self.retention is not None and not self.supervisor.active and not self.running:
+                try:
+                    self.retention.tick(at)
+                except Exception as exc:
+                    log_event(self.logger, 'formal_collection_deferred', job_key='market-data-retention', status='DEFERRED',
+                              error_category=self.storage.classify(exc))
+                at = utc_now()
             if any(slot <= at for slot in self.due.values()):
                 verify_live_host(self.profile)
             with self.profile.policy_context():
