@@ -1,4 +1,4 @@
-import { accountRefresh } from './formal-task-catalog'
+import { accountRefresh, marketDataRetention } from './formal-task-catalog'
 
 export const formalGroups = {
   INTRADAY_CONTINUOUS: '盘中与持续任务',
@@ -22,6 +22,7 @@ const schedules: Record<Exclude<FormalGroup, 'UNKNOWN'>, readonly (readonly [str
     [accountRefresh, '变更 3 秒内触发 / 空闲每 5 分钟'],
   ],
   WEEKDAY_DAILY: [
+    [marketDataRetention, '每天 05:30 后（日备前）'],
     ['calendar', '每天 08:15、13:15、20:15'],
     ['dividend-announcements', '工作日 08:38、12:08、15:08、17:08、19:40、21:40（22:40 补查）'],
     ['fx-rate', '工作日 09:30（10:00 条件重试）'],

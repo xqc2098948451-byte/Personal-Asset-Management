@@ -7,9 +7,11 @@ type Job = Collectors['jobs'][number]
 export type MonitorTaskRow = Lane & { job?: Job }
 
 export const accountRefresh = 'formal-account-refresh'
+export const marketDataRetention = 'market-data-retention'
 const fxJob = 'fx-rate-refresh'
 const jobNames: Record<string, string> = {
   [accountRefresh]: '账号估值与展示更新',
+  [marketDataRetention]: '行情数据保留清理',
   [fxJob]: '美元/人民币中间价',
 }
 export const formalJobName = (key: string) => jobNames[key] ?? key
@@ -24,6 +26,7 @@ const referenceTasks: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>[] = [
   { lane: 'abc-bond', name: '农行报价与资料补齐', frequency: 'INTRADAY', groups: [] },
   { lane: 'yield-curve', name: '收盘收益率曲线', frequency: 'DAILY', groups: [] },
   { lane: 'fx-rate', name: formalJobName(fxJob), frequency: 'DAILY', groups: [] },
+  { lane: marketDataRetention, name: formalJobName(marketDataRetention), frequency: 'DAILY', groups: [] },
   { lane: 'calendar', name: '官方交易日历', frequency: 'INTRADAY', groups: [] },
   { lane: accountRefresh, name: formalJobName(accountRefresh), frequency: 'INTRADAY', groups: [] },
 ]
@@ -48,7 +51,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
   const unconnected = new Set<string>()
   function row(identity: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>): MonitorTaskRow {
     const evidence = byId.get(identity.lane)
-    if (evidence) return { ...evidence, name: identity.lane === 'fx-rate' ? identity.name : evidence.name,
+    if (evidence) return { ...evidence, name: identity.lane === 'fx-rate' || identity.lane === marketDataRetention ? identity.name : evidence.name,
       frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
     const job = byJob.get(identity.lane === 'fx-rate' ? fxJob : identity.lane)
     if (!job) unconnected.add(identity.lane)

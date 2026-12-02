@@ -351,10 +351,10 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
       </div>
       <button v-if="nextAfter !== null" class="load-more" type="button" :disabled="busy" @click="loadAccounts(nextAfter)">载入更多</button>
     </section>
-    <dialog ref="dialog" aria-labelledby="account-dialog-title" @close="resetDialog"
+    <dialog ref="dialog" :aria-label="issued ? linkLabel + '已签发' : selected ? '管理账号 · ' + selected.username : '开通账号'" @close="resetDialog"
       @cancel="busy && $event.preventDefault()" @click.self="dismissBackdrop">
       <template v-if="issued">
-        <h2 id="account-dialog-title">{{ linkLabel }}已签发</h2>
+        <h2>{{ linkLabel }}已签发</h2>
         <p>请私下交给 <strong>{{ issued.result.account.username }}</strong>。关闭后无法再次查看这条链接。</p>
         <label for="account-link">{{ linkLabel }}
           <input id="account-link" ref="linkInput" :value="linkUrl" type="text" readonly autocomplete="off" />
@@ -368,14 +368,14 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
         </div>
       </template>
       <template v-else-if="selected">
-        <h2 id="account-dialog-title">管理账号 · {{ selected.username }}</h2>
-        <span class="status-badge" :data-state="selected.status">{{ labels[selected.status] }}</span>
+        <div class="account-identity"><strong>{{ selected.username }}</strong>
+          <span class="status-badge" :data-state="selected.status">{{ labels[selected.status] }}</span>
+        </div>
         <form v-if="confirmation" class="dialog-form" @submit.prevent="performOperation">
           <p v-if="confirmation === 'reissue'">重新签发后，原激活链接立即失效。</p>
           <p v-else-if="confirmation === 'reset'">签发后，之前的密码重置链接立即失效。用户完成密码重置后，旧会话将失效。</p>
           <p v-else-if="confirmation === 'disable'">停用后，该账号无法登录，现有会话失效。历史数据会保留。</p>
           <div v-else class="danger-zone">
-            <h3>彻底删除账号</h3>
             <p id="delete-warning">此操作将永久清除该账号的全部金融数据，包括持仓、现金、定投和历史记录，且无法恢复。</p>
             <label for="delete-account-name">输入完整账号以确认删除
               <input id="delete-account-name" v-model="deleteName" type="text" autocomplete="off" autocapitalize="none"
@@ -420,7 +420,6 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
         <p v-if="operationError" role="alert" class="error-message">{{ operationError }}</p>
       </template>
       <form v-else class="open-account" @submit.prevent="openAccount">
-        <h2 id="account-dialog-title">开通账号</h2>
         <label for="managed-username">账号
           <input id="managed-username" ref="usernameInput" v-model="username" type="text" name="username" maxlength="150"
             placeholder="例如：alice_01（英文字母或数字开头）"
@@ -505,7 +504,8 @@ dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); pa
   border-top: 3px solid var(--pam-sage); border-radius: var(--pam-radius); box-shadow: var(--pam-dialog-shadow); }
 dialog[open] { display: grid; gap: 14px; }
 dialog::backdrop { background: var(--pam-backdrop); }
-dialog > .status-badge { justify-self: start; }
+.account-identity { display: flex; align-items: center; gap: 8px; }
+.account-identity strong { min-width: 0; overflow-wrap: anywhere; }
 dialog input[readonly] { background: var(--pam-paper); }
 dialog time { font-variant-numeric: tabular-nums; }
 dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--pam-border-soft); }
@@ -513,7 +513,6 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
 .note-form button { min-height: 38px; }
 .danger-zone { display: grid; justify-items: start; gap: 8px; padding: 10px 12px;
   border: 1px solid var(--pam-danger-border); border-radius: var(--pam-control-radius); }
-.danger-zone h3 { color: var(--pam-danger); font-size: 14px; margin: 0; }
 .danger-zone label { width: 100%; }
 @media (max-width: 650px) {
   .account-table { overflow: visible; border: 0; background: none; backdrop-filter: none; }

@@ -22,17 +22,18 @@ describe('quiet display reads across asset pages', () => {
       const transport = fixtureTransport()
       const first = mount(component, { props: { transport }, global: { stubs } }); mounted.push(first)
       await flushPromises()
-      const text = first.find('.common-card').text(); expect(text).not.toContain('正在读取资料')
+      const display = name === 'cash' ? '[aria-label="现金分类与存放明细"]' : '.common-card'
+      const text = first.get(display).text(); expect(text).not.toContain('正在读取资料')
       first.unmount()
       const second = mount(component, { props: { transport }, global: { stubs } }); mounted.push(second)
       // No promise flush: the same login's decoded snapshot must already be rendered.
-      expect(second.find('.common-card').text()).toBe(text)
+      expect(second.get(display).text()).toBe(text)
       expect(second.findAll('[role="status"]').some(row => row.text() === '正在读取资料…')).toBe(false)
       await flushPromises()
     })
   }
   for (const [name, component, delayed] of [
-    ['overview', Overview, '/api/v1/history/'], ['cash', Cash, '/api/v1/history/'],
+    ['overview', Overview, '/api/v1/history/'], ['cash', Cash, '/api/v1/finance/state/'],
     ['bonds', Bonds, '/api/v1/bonds/cashflows/'],
   ] as const) {
     it(`${name} shows current assets without waiting for auxiliary records`, async () => {

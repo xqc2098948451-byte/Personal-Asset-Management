@@ -262,7 +262,7 @@ onBeforeUnmount(()=>{
 })
 </script>
 <template><div ref="backdrop" class="calibration-backdrop" @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop"><section ref="dialog" role="dialog" aria-modal="true" aria-label="余额校对" tabindex="-1" class="asset-form-sheet calibration-dialog">
- <header class="calibration-header"><h2>余额校对</h2><button type="button" data-close-calibration :disabled="busy" @click="close">关闭</button></header>
+ <div class="calibration-close"><button type="button" data-close-calibration :disabled="busy" @click="close">关闭</button></div>
  <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
  <form class="asset-form-panel" @submit.self.prevent="save"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="edit">
  <div class="calibration-field"><label>校对业务日<input v-model="form.date" type="date" :max="page.value.value?.data.today" :min="page.value.value?.data.last_calibration_date??undefined" :aria-invalid="!!dateError" :aria-describedby="dateError?`${fieldId}-date-error`:undefined" required></label>
@@ -334,8 +334,7 @@ onBeforeUnmount(()=>{
 <style scoped>
 .calibration-backdrop{position:fixed;inset:0;z-index:100;background:var(--asset-form-overlay);display:flex;justify-content:flex-end}
 .calibration-dialog{width:min(620px,calc(100vw - 48px))}
-.calibration-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.calibration-header h2{margin:0;font-size:18px}
+.calibration-close{display:flex;justify-content:flex-end;margin-bottom:14px}
 .calibration-dialog fieldset{grid-template-columns:minmax(0,1fr)}
 .calibration-dialog input[aria-invalid=true]{border-color:var(--pam-danger,#b42318)}
 .calibration-field label{max-width:190px}

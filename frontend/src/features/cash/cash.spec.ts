@@ -43,7 +43,10 @@ describe('WU035 monthly cash facts', () => {
       expect(edit.text()).toBe('管理支出')
       await edit.trigger('click')
       await flushPromises()
-      expect(w.get('dialog input[inputmode="decimal"]').element).toHaveProperty('value', '87.65')
+      const dialog = w.get('dialog')
+      expect(dialog.attributes('aria-label')).toBe('编辑固定支出')
+      expect(dialog.find('h2,h3,legend').exists()).toBe(false)
+      expect(dialog.get('input[inputmode="decimal"]').element).toHaveProperty('value', '87.65')
     } finally { w.unmount() }
   })
   it('shows separate cash and fixed-expense totals with calibration and preserved fact rows', async () => {
@@ -71,45 +74,18 @@ describe('WU035 monthly cash facts', () => {
     expect(w.find(`[data-state="${status}"]`).exists()).toBe(false)
     expect(w.text()).not.toContain('需人工检查'); w.unmount()
   })
-  it('reads immutable original snapshots and preserves null gaps without source metadata', async () => {
+  it('shows current cash facts without requesting or rendering the monthly cash trend', async () => {
     const transport = fixtureTransport(), w = mount(CashView, options(transport)); await flushPromises()
-    const chart = w.getComponent({ name: 'ChartPanel' }).props('chart')
-    expect(chart.title).toBe('现金月度历史'); expect(chart.series).toHaveLength(3)
-    expect(chart.series[0].values.slice(0, 11)).toEqual(Array(11).fill(null))
-    expect(chart.series.every((row: { values: unknown[] }) => row.values.at(-1) === null)).toBe(true)
-    expect(w.text()).not.toContain(wire.history.snapshot_original.data.effective.strategy.id)
-    expect(transport.calls.filter(call => call.path.includes('/snapshots/')).every(call => call.path.endsWith('?mode=ORIGINAL'))).toBe(true)
+    expect(w.get('[aria-label="现金分类与存放明细"]').text()).toContain('3,000.00')
+    expect(w.text()).not.toContain('月度余额与收支趋势')
+    expect(w.find('[aria-label="现金逐月余额"]').exists()).toBe(false)
+    expect(transport.calls.some(call => call.path.startsWith('/api/v1/history/'))).toBe(false)
     w.unmount()
   })
-  it('keeps current facts when historical read fails and exposes partial availability', async () => {
-    const w = mount(CashView, options(fixtureTransport({ '/api/v1/history/?limit=100&offset=0': new ApiError(503, 'UNAVAILABLE') }))); await flushPromises()
-    expect(w.get('[aria-label="现金分类与存放明细"]').text()).toContain('3,000.00'); expect(w.text()).toContain('历史暂不可用')
-    expect(w.find('[role="alert"]').exists()).toBe(true); w.unmount()
-  })
-  it('keeps historical source issues out of the cash balance table', async () => {
-    const snapshot = clone(wire.history.snapshot_original)
-    Object.assign(snapshot.data.effective, { data_status: 'CONFLICT', investment_risk_status: 'YELLOW', coverage_status: 'PARTIAL', missing_reasons: ['SYNTHETIC_HISTORY_MISSING'] })
-    const path = `/api/v1/history/snapshots/${snapshot.data.artifact_id}/?mode=ORIGINAL`
-    const w = mount(CashView, options(fixtureTransport({ [path]: snapshot }))); await flushPromises()
-    const history = w.get('[aria-label="现金逐月余额"]')
-    expect(history.text()).toContain('2026-10')
-    expect(history.text()).not.toContain('SYNTHETIC_HISTORY_MISSING')
-    w.unmount()
-  })
-  it('keeps a null monthly point when original integrity fails', async () => {
-    const snapshot = clone(wire.history.snapshot_original); snapshot.data.effective_hash = 'different'
-    const path = `/api/v1/history/snapshots/${snapshot.data.artifact_id}/?mode=ORIGINAL`
-    const w = mount(CashView, options(fixtureTransport({ [path]: snapshot }))); await flushPromises()
-    expect(w.text()).toContain('历史部分可用')
-    const chart = w.getComponent({ name: 'ChartPanel' }).props('chart')
-    expect(chart.series.every((row: { values: unknown[] }) => row.values.at(-1) === null)).toBe(true)
-    w.unmount()
-  })
-  it('shows empty cash facts, confirmations and history without fabricating accounts', async () => {
+  it('shows empty cash facts without fabricating accounts', async () => {
     const cash = clone(wire.assets.cash); cash.data.categories = []; cash.data.intended_asset = []; cash.data.confirmation_date = []
-    const history = clone(wire.history.list); history.data = []; history.pagination.count = 0
-    const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash, '/api/v1/history/?limit=100&offset=0': history }))); await flushPromises()
-    for (const text of ['暂无已确认现金明细', '尚无月度原始快照']) expect(w.text()).toContain(text)
+    const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
+    expect(w.text()).toContain('暂无已确认现金明细')
     expect(w.text()).not.toContain('人工确认日期')
     w.unmount()
   })

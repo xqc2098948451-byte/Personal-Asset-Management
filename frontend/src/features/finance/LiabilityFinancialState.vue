@@ -182,8 +182,7 @@ async function send(intent: Intent) {
 }
 </script>
 <template>
-  <section class="liability-editor" aria-labelledby="liability-editor-heading">
-    <h2 id="liability-editor-heading">负债明细与偿债预测设置</h2>
+  <section class="liability-editor" aria-label="负债明细与偿债预测设置">
     <div class="settings-body">
       <p v-if="page.error.value" role="alert">{{ page.error.value }} <button type="button" @click="page.refresh">重新读取</button></p>
       <p v-else-if="page.busy.value && !page.value.value" role="status">正在读取负债设置…</p>

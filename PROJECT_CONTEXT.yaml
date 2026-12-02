@@ -88,8 +88,8 @@
     },
     {
       "id": "holdings",
-      "revision": 47,
-      "summary": "录入抽屉按体量分级：现金添加账户居中自适应，持仓/定投桌面加宽至 560px 且窄屏留 48px 背景退出区、日期输入全宽，保持点击空白退出。",
+      "revision": 48,
+      "summary": "全部录入与编辑表单移除顶部冗余标题（如「余额校对」），保留容器无障碍名称与点击空白退出交互。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -164,8 +164,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 39,
-      "summary": "现金页保存后接入有限次快照补查以 2–3 秒内自动同步视图；近 30 天定投扣款流水按日分页展示。",
+      "revision": 40,
+      "summary": "现金页移除月度余额与收支趋势图表及重复数据表，余额校对与支出表单移除顶部标题文字；近 30 天定投流水按日分页。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 172,
-      "summary": "资产与策略页保存后自动补查快照；总览缺久期区间时展示当前修正久期与配置入口；策略页补久期字段说明；系统监控按排期表 4 组与逐行排期展示。",
+      "revision": 173,
+      "summary": "系统监控登记「行情数据保留清理」并归入日常排期首位；修复大型首期月报解码触发 INVALID_RESPONSE；移除现金月度历史区及全站表单顶部冗余标题。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -584,10 +584,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "6fc763324db9b2b7c6acb2b77b7e6c7ab397d3d70475bfdc1f39184d9f33126c",
-      "frontend": "921dda6dbb1d75d1484ae49d4aae96cbe1644a5eb0757808fec31b757a804c9a",
+      "frontend": "99c02f01408dd6402ac5f3736c12e555663d909e1922a76acdf2ca3cf1a1620a",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "ec4549a816c6837267350e52cb8d6ff3ad347d80791a18979dbdd8ff7e45b1c7"
+      "references": "f938a28af8496f36cf1e6f8196d3f091eeb36d9097f4e51bffd8c67dccec3cd6"
     }
   }
 }

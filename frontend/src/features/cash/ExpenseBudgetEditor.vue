@@ -247,8 +247,7 @@ async function save(){
 <p v-if="message" role="status">{{ message }}</p>
 <form class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
   <p v-if="item&&removalTarget">从固定支出中删除「{{ removalTarget.name }}」？<template v-if="currentItems.length===1">确认后固定支出列表为空。</template></p>
-  <fieldset v-else-if="item" class="asset-form-fields" :disabled="busy||!!pending||!ready">
-    <legend>{{ month }} 固定支出</legend>
+  <fieldset v-else-if="item" class="asset-form-fields" :aria-label="month + ' 固定支出'" :disabled="busy||!!pending||!ready">
     <label>周期<select v-model="item.cadence" data-expense-cadence @change="changeCadence">
       <option value="MONTHLY">每月</option><option value="ANNUAL">每年</option>
     </select></label>
@@ -290,7 +289,6 @@ async function save(){
 </form></dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
 .budget-dialog::backdrop { background: var(--asset-form-overlay); }
-.budget-dialog legend { margin-bottom: 12px; }
 .budget-dialog details { grid-column: 1 / -1; }
 .budget-dialog details label { margin-block: 8px; }
 .budget-dialog .expense-check { display: flex; align-items: center; gap: 8px; }

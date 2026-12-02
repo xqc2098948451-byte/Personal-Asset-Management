@@ -1,6 +1,6 @@
 import { ApiError } from '../../api/client'
 import { bool, day, decimal, dictionary, integer, json, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
-import type { Decoded, Json } from '../read/decode'
+import type { Decoded, Decoder, Json } from '../read/decode'
 import { constraint, coverage, dataStatus, finding, inputDate, pagination, reference, riskStatus, target } from '../read/contracts'
 
 export const validId = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value) && value !== '00000000-0000-0000-0000-000000000000'
@@ -12,9 +12,9 @@ const kind = oneOf('SNAPSHOT', 'REPORT'), reportKind = oneOf('SEMIANNUAL', 'ANNU
 const fields = { artifact_kind: kind, artifact_id: uuid, original_hash: hash, manifest_hash: hash, coverage_status: oneOf('COMPLETE', 'INCOMPLETE'), strategy_bindings: bindings }
 const meta = shape(fields)
 export function readIndex(value: unknown) {
-  const body = shape({ schema_version: oneOf('history-read-v1'), data: list(json), pagination })(value)
-  return { ...body, data: body.data.map(value => {
-    const r = record(value), common = { ...meta(r), ...shape({ has_corrections: bool, amendment_count: integer, integrity_status: oneOf('VALID', 'INVALID') })(r) }
+  const body = shape({ schema_version: oneOf('history-read-v1'), data: list(record), pagination })(value)
+  return { ...body, data: body.data.map(r => {
+    const common = { ...meta(r), ...shape({ has_corrections: bool, amendment_count: integer, integrity_status: oneOf('VALID', 'INVALID') })(r) }
     return common.artifact_kind === 'SNAPSHOT' ? { ...common, ...shape({ period, period_end: day, captured_at: text })(r), report_kind: null, report_start_period: null, report_end_period: null, created_at: null }
       : { ...common, ...shape({ report_kind: reportKind, report_start_period: period, report_end_period: period, created_at: text })(r), period: null, period_end: null, captured_at: null }
   }) }
@@ -28,15 +28,19 @@ function canonical(value: Json): Json {
   if (keys.length === 1 && ['$date', '$decimal', '$ref'].includes(keys[0]!)) return canonical(value[keys[0]!]!)
   return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, canonical(child)]))
 }
-const historicMetric = shape({ metric_key: text, value: nullable(decimal), unit: text, state: oneOf('EVALUATED', 'NOT_EVALUATED'), as_of_date: nullable(day), not_evaluated_reason: nullable(text), input_dates: list(inputDate), provenance: list(reference), input_hash: hash, calculator_version: text })
+// Each frozen record carries its own canonical evidence. The detail response
+// repeats evidence in original, effective and metadata, so decode it per record.
+const frozenJson = (value: unknown) => canonical(json(value))
+const frozen = <T>(decode: Decoder<T>): Decoder<T> => value => decode(frozenJson(value))
+const historicMetric = frozen(shape({ metric_key: text, value: nullable(decimal), unit: text, state: oneOf('EVALUATED', 'NOT_EVALUATED'), as_of_date: nullable(day), not_evaluated_reason: nullable(text), input_dates: list(inputDate), provenance: list(reference), input_hash: hash, calculator_version: text }))
 const notApplicable = (value: unknown) => { const row = record(value); return finding({ ...row, status: row.status === null ? 'NOT_APPLICABLE' : text(row.status) }) }
 const assessment = shape({ investment_risk_status: riskStatus, data_status: dataStatus, worst_known_risk: nullable(oneOf('GREEN', 'YELLOW', 'RED')), coverage,
-  known_findings: list(finding), unknown_rules: list(finding), not_applicable_rules: list(notApplicable), info_items: list(json) })
+  known_findings: list(frozen(finding)), unknown_rules: list(frozen(finding)), not_applicable_rules: list(frozen(notApplicable)), info_items: list(frozenJson) })
 const rebalance = shape({ strategy_version_id: uuid, assessment_only: bool, cashflows_received: bool,
-  deviations: list(shape({ scope: text, status: nullable(text), reason: nullable(text), current: nullable(decimal), deviation: nullable(decimal), target })),
-  funding_order: list(text), execution_constraints: list(constraint), major_risks: list(json) })
+  deviations: list(frozen(shape({ scope: text, status: nullable(text), reason: nullable(text), current: nullable(decimal), deviation: nullable(decimal), target }))),
+  funding_order: list(text), execution_constraints: list(frozen(constraint)), major_risks: list(frozenJson) })
 export const snapshot = shape({ period, period_end: day, captured_at: text, strategy: nullable(strategy), coverage_status: oneOf('COMPLETE', 'INCOMPLETE'), missing_reasons: list(text), data_status: dataStatus, investment_risk_status: riskStatus,
-  accounts: list(shape({ module: text, confirmed_at: text, reference, data: json })), confirmations: list(shape({ id: uuid, module: text, as_of_date: day, confirmed_at: text, source_kind: text })),
+  accounts: list(shape({ module: text, confirmed_at: text, reference, data: frozenJson })), confirmations: list(shape({ id: uuid, module: text, as_of_date: day, confirmed_at: text, source_kind: text })),
   publication: nullable(shape({ run_id: uuid, valuation_date: day, valuation_at: text, metrics: list(historicMetric), coverage, risk_assessment: assessment, rebalance_assessment: rebalance })) })
 export type Snapshot = Decoded<typeof snapshot>
 const report = shape({ report_kind: reportKind, report_start_period: period, report_end_period: period, created_at: text, coverage_status: oneOf('COMPLETE', 'INCOMPLETE'), expected_periods: list(period), expected_snapshot_count: integer, present_snapshot_count: integer,
@@ -46,7 +50,7 @@ export type Report = Decoded<typeof report>
 export const amendment = shape({ id: uuid, previous_amendment_id: nullable(uuid), correction_run_id: uuid, corrected_at: text, reason: text, manifest_hash: hash, original_value_hash: hash, corrected_payload_hash: hash })
 export type Amendment = Decoded<typeof amendment>
 export type Mode = 'ORIGINAL' | 'CURRENT_CORRECTED_VIEW'
-const review = shape({
+const review = frozen(shape({
   opening_period: period, closing_period: period, opening_date: nullable(day), closing_date: nullable(day),
   movement_after: day, opening_hash: nullable(hash), assets: list(shape({
     scope: oneOf('equity','bond','gold','cash'), opening: nullable(decimal), closing: nullable(decimal),
@@ -54,9 +58,9 @@ const review = shape({
   })), cash_movements: nullable(dictionary(decimal)), unexplained_cash_change: nullable(decimal),
   totals: shape({ gross: shape({ closing: nullable(decimal), change: nullable(decimal) }), net: shape({ closing: nullable(decimal), change: nullable(decimal) }) }),
   liabilities: nullable(list(shape({ name: text, first_due: day, paid: integer, periods: integer, principal: nullable(decimal) }))),
-})
+}))
 export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, offset: number) {
-  const envelope = shape({ schema_version: oneOf('history-read-v1'), data: json })(value), raw = record(envelope.data)
+  const { data: raw } = shape({ schema_version: oneOf('history-read-v1'), data: record })(value)
   const body = shape({ ...fields, mode: oneOf('ORIGINAL', 'CURRENT_CORRECTED_VIEW'), effective_hash: nullable(hash), integrity_status: oneOf('VALID', 'INVALID'), integrity_reason: nullable(text), replay_availability: oneOf('AVAILABLE', 'UNAVAILABLE'), evidence_availability: oneOf('AVAILABLE', 'UNAVAILABLE', 'NOT_REQUIRED'),
     correction_scope: nullable(oneOf('EXPLICIT_VERIFIABLE_CORRECTION_INPUT')), calculation_reproduced: bool, amendment_chain: list(amendment), amendment_pagination: pagination })(raw)
   const orig = record(raw.original)
@@ -65,8 +69,8 @@ export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, of
     || orig.original_hash !== body.original_hash || orig.artifact_id !== body.artifact_id || orig.artifact_kind !== body.artifact_kind || body.amendment_pagination.offset !== offset
     || (mode === 'ORIGINAL' && body.effective_hash !== null && body.effective_hash !== body.original_hash)) throw new ApiError(0, 'INVALID_RESPONSE')
   const decode = body.artifact_kind === 'SNAPSHOT' ? snapshot : report
-  const original = decode(canonical(json(orig.payload)))
-  const effective = raw.effective === null ? null : decode(canonical(json(raw.effective)))
+  const original = decode(orig.payload)
+  const effective = raw.effective === null ? null : decode(raw.effective)
   for (const payload of [original, effective]) {
     if (!payload) continue
     if ('period' in payload) {
@@ -77,7 +81,7 @@ export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, of
     }
   }
   if (body.integrity_status === 'VALID' && effective === null) throw new ApiError(0, 'INVALID_RESPONSE')
-  return { ...body, original, effective, review: raw.period_review == null ? null : review(canonical(json(raw.period_review))) }
+  return { ...body, original, effective, review: raw.period_review == null ? null : review(raw.period_review) }
 }
 export type Detail = ReturnType<typeof readDetail>
 export type Correction = { entity_type: 'cash_position' | 'holding' | 'bond_holding' | 'dca_plan'; revision_id: string; field: 'amount_minor' | 'units_scaled' | 'total_cost_minor' | 'face_amount_minor' }

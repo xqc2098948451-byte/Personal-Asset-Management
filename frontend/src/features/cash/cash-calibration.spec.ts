@@ -142,6 +142,8 @@ it('takes initial focus, traps both Tab directions, isolates the background and 
  const w=mount(Host,{attachTo:document.body})
  const entry=w.get<HTMLButtonElement>('[data-entry]');entry.element.focus();await entry.trigger('click');await flushPromises()
  const dialog=w.get('[role="dialog"]'),date=w.get<HTMLInputElement>('input[type="date"]')
+ expect(dialog.attributes('aria-label')).toBe('余额校对')
+ expect(dialog.find('header h2').exists()).toBe(false)
  expect(document.activeElement).toBe(date.element)
  expect(entry.element.closest('[inert]')).not.toBeNull()
  const close=w.get<HTMLButtonElement>('[data-close-calibration]'),cancel=w.get<HTMLButtonElement>('[data-cancel-calibration]')

@@ -309,6 +309,7 @@ describe('shared manual drawer interactions', () => {
     const { wrapper } = drawer('gold', { kind: 'dca-edit', holdingId: independentId }, client)
     await flushPromises()
     expect(wrapper.text()).toContain('SYNTH-UNHELD')
+    expect(wrapper.get('.manual-draft-card').find('h3').exists()).toBe(false)
     expect(wrapper.text()).toContain('渠道和申购费用未知')
     expect(wrapper.find('input[aria-label="已持有份额（份）"]').exists()).toBe(false)
     await wrapper.get('input[aria-label="当前定投金额（元）"]').setValue('95')
@@ -324,6 +325,7 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toContain('校对持仓')
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
     expect(wrapper.text()).toContain('TEST030')
+    expect(wrapper.get('.manual-draft-card').find('h3').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('TEST031')
     for (const extra of ['编辑事实', '沿用为草稿', '编辑定投计划', '归档', '新增基金事实', '上月（']) {
       expect(wrapper.text()).not.toContain(extra)
@@ -763,6 +765,7 @@ describe('shared manual drawer interactions', () => {
     const { wrapper } = drawer('cash', { kind: 'holding-add' })
     await flushPromises()
     expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe('添加现金账户')
+    expect(wrapper.find('[role="dialog"] :is(h2,h3,legend)').exists()).toBe(false)
     expect(wrapper.find('select[aria-label="业务类型"]').exists()).toBe(false)
     expect(wrapper.find('input[type="month"]').exists()).toBe(false)
     expect(wrapper.find('input[type="date"]').exists()).toBe(false)

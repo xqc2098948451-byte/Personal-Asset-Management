@@ -7,11 +7,14 @@ it('groups the formal task catalogue in schedule order and keeps schedule labels
   const { rows, unconnected } = formalTaskRows([], [])
   const w = mount(CollectionTasks, { props: { lanes: rows.reverse(), unconnected, formal: true } })
   expect(w.findAll('tbody .frequency th').map(heading => heading.text())).toEqual([
-    '盘中与持续任务6 项', '工作日定时采集11 项', '周末例行维护8 项', '收益报告与集中披露4 项',
+    '盘中与持续任务6 项', '工作日定时采集12 项', '周末例行维护8 项', '收益报告与集中披露4 项',
   ])
   expect(w.findAll('tbody tr.task-row')).toHaveLength(rows.length)
   const weekdays = w.findAll('tbody')[1]!
+  expect(weekdays.get('.task-name').text()).toBe('行情数据保留清理')
+  expect(weekdays.get('.task-row').text()).toContain('正式数据库与归档目录')
   expect(weekdays.findAll('.task-schedule').map(label => label.text())).toEqual([
+    '每天 05:30 后（日备前）',
     '每天 08:15、13:15、20:15',
     '工作日 08:38、12:08、15:08、17:08、19:40、21:40（22:40 补查）',
     '工作日 09:30（10:00 条件重试）',

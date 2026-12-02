@@ -187,7 +187,7 @@ describe('自动定投扣款', () => {
     } }))
     const wrapper = mount(CashflowForm, { props: { transport: { request } as ManualTransport } })
     await flushPromises()
-    const bindingHeads = wrapper.findAll('table[aria-labelledby="dca-bindings-title"] tbody th').map(cell => cell.text())
+    const bindingHeads = wrapper.findAll('table[aria-label="定投扣款账户绑定"] tbody th').map(cell => cell.text())
     expect(bindingHeads[0]).toBe('易方达中证红利低波动ETF联接发起式A')
     expect(bindingHeads[1]).toBe('富国上海金ETF联接A')
     expect(wrapper.get('table[aria-labelledby="dca-records-title"] tbody th').text()).toBe('富国中证红利低波动ETF发起式联接A')

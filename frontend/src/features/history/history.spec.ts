@@ -87,6 +87,55 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(movements.text()).toContain('本月末现金（账本）1,000.00')
     w.unmount()
   })
+  it('opens the first incomplete November 2026 snapshot with an extensive frozen date vector', async () => {
+    const fixture = wire.history.snapshot_original
+    const period = '2026-11', periodEnd = '2026-11-30', capturedAt = '2026-12-02T01:00:00+00:00'
+    const original = fixture.data.original.payload, publication = original.publication!
+    const sample = publication.metrics[0]!
+    const inputDates = Array.from({ length: 64 }, (_, index) => ({
+      kind: 'account', as_of_date: { $date: periodEnd },
+      reference: { $ref: { entity_type: 'holding_revision',
+        id: `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}`, version: 1 } },
+    }))
+    const holdingMetrics = Array.from({ length: 80 }, (_, index) => ({ ...sample,
+      metric_key: `fund.${index}.market_value`, input_dates: inputDates,
+      provenance: inputDates.map(date => date.reference),
+    }))
+    const snapshot = { ...original, period, period_end: periodEnd, captured_at: capturedAt,
+      coverage_status: 'INCOMPLETE', missing_reasons: ['HISTORICAL_ASSESSMENT_INCOMPLETE'],
+      publication: { ...publication, valuation_date: periodEnd, metrics: [...publication.metrics, ...holdingMetrics],
+        valuation_date_vector: holdingMetrics.flatMap(metric => metric.input_dates) },
+    }
+    const metadata = { period, period_end: periodEnd, captured_at: capturedAt, coverage_status: snapshot.coverage_status,
+      strategy_bindings: { [period]: snapshot.strategy }, business_dates: snapshot.publication.valuation_date_vector }
+    const originalIndex = wire.history.list.data.find(row => row.artifact_id === fixture.data.artifact_id)!
+    const index = { ...wire.history.list, data: [{ ...originalIndex, ...metadata, has_corrections: false, amendment_count: 0 }],
+      pagination: { limit: 50, offset: 0, count: 1 } }
+    const response = { ...fixture, data: { ...fixture.data, ...metadata, effective: snapshot, amendment_chain: [],
+      amendment_pagination: { limit: 50, offset: 0, count: 0 },
+      original: { ...fixture.data.original, ...metadata, payload: snapshot },
+      period_review: {
+        opening_period: '2026-10', opening_date: null, opening_hash: null,
+        closing_period: period, closing_date: periodEnd, movement_after: '2026-10-31',
+        assets: ['equity', 'bond', 'gold', 'cash'].map(scope => ({
+          scope, opening: null, closing: null, change: null, strategy_weight: null, target: null, status: null,
+        })),
+        cash_movements: null, unexplained_cash_change: null, liabilities: null,
+        totals: { gross: { closing: null, change: null }, net: { closing: null, change: null } },
+      },
+    } }
+    const path = `/api/v1/history/snapshots/${fixture.data.artifact_id}/?mode=ORIGINAL`
+    const w = mountPage(transport({ '/api/v1/history/?limit=50&offset=0': index, [path]: response,
+      [path + '&review=1&amendment_limit=50&amendment_offset=0']: response }))
+    try {
+      await monthly(w)
+      const dialog = w.get('dialog[open]')
+      expect(dialog.attributes('aria-label')).toBe('2026-11 月度报告')
+      expect(dialog.text()).not.toContain('返回数据不符合已发布合同')
+      expect(dialog.find('[aria-label="月度资产变化"]').exists()).toBe(true)
+      expect(dialog.get('[data-effective-hash]').text()).toBe(fixture.data.original_hash)
+    } finally { w.unmount() }
+  })
   it('lists monthly business dates and exact original totals before opening a report', async () => {
     const w = mountPage()
     await flushPromises()

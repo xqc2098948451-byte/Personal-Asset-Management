@@ -57,6 +57,9 @@ it('shows server counts without auto-pagination and searches Chinese notes', asy
 it('opens an account with a note and shows the one-time activation link', async () => {
   const { wrapper, request, click, kpis } = await setup()
   await click('开通账号')
+  const dialog = wrapper.get('dialog')
+  expect(dialog.attributes('aria-label')).toBe('开通账号')
+  expect(dialog.find('form h2').exists()).toBe(false)
   await wrapper.get('#managed-username').setValue('pending')
   const note = wrapper.get('#open-account-note')
   expect(note.attributes('maxlength')).toBe('120')

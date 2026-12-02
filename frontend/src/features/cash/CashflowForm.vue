@@ -167,7 +167,6 @@ function reverse(id: string) {
     <p v-if="writeError" class="deduction-error" role="alert">{{ writeError }}</p>
     <p v-if="status" class="deduction-success" role="status">{{ status }}</p>
 
-    <h3 id="dca-bindings-title">定投扣款账户绑定</h3>
     <p v-if="data && !data.plans.length" class="read-empty">暂无生效中的定投计划。</p>
     <div v-if="data?.plans.length" class="binding-actions">
       <label>全部设为
@@ -184,7 +183,7 @@ function reverse(id: string) {
         @click="saveBindings">批量保存（已改 {{ changedPlans.length }} 项）</button>
     </div>
     <div v-if="data?.plans.length" class="table-scroll deduction-bindings" tabindex="0" aria-label="定投扣款账户绑定表">
-      <table role="table" aria-labelledby="dca-bindings-title">
+      <table role="table" aria-label="定投扣款账户绑定">
         <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">基金</th><th scope="col" role="columnheader">频率</th><th scope="col" role="columnheader" class="numeric">每期金额（元）</th>
           <th scope="col" role="columnheader">扣款现金账户</th></tr></thead>
         <tbody role="rowgroup">

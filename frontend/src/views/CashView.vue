@@ -10,7 +10,6 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
-import ChartPanel from '../components/ChartPanel.vue'
 import SnapshotWarning from '../features/read/SnapshotWarning.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import ManualControls from '../features/read/ManualControls.vue'
@@ -23,8 +22,6 @@ import { balanceBasis } from '../features/cash/balance-basis'
 import { day, integer, list, record } from '../features/read/decode'
 import { readEnvelope } from '../features/read/contracts'
 import { amount, fixedDecimal, isExactZero } from '../features/read/format'
-import { loadMonthly, monthlyChart } from '../features/read/monthly'
-import type { MonthlyPoint } from '../features/read/monthly'
 import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 
@@ -46,10 +43,9 @@ async function refreshBudget() {
   await Promise.all([page.refresh(), expenseList.refresh()])
 }
 const refreshAfterSave = usePostSaveRefresh(refreshBudget, () => page.value.value?.cash.data_generation, client)
-const history = useResource(() => loadMonthly(client), { key: 'assets:monthly-trend', transport: client })
-const value = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
+const value = page.value
 const data = computed(() => value.value?.cash.data)
-useAutoRefresh(() => Promise.all([refreshBudget(), history.refresh()]), () => page.busy.value || history.busy.value || expenseList.busy.value)
+useAutoRefresh(refreshBudget, () => page.busy.value || expenseList.busy.value)
 const activeTab = ref('accounts'), calibrating = ref(false)
 const liabilitiesVisited = ref(false)
 watch(activeTab, tab => { if (tab === 'liabilities') liabilitiesVisited.value = true }, { flush: 'sync' })
@@ -122,9 +118,6 @@ const minor = (value: number | string | bigint | null | undefined) => value == n
 const isNegative = (value: number | string | null | undefined) => Number(value) < 0
 const flow = computed(() => data.value?.cashflow)
 const cashBasis = computed(() => data.value ? balanceBasis(data.value.total_cash.value, data.value.categories) : null)
-const series = [{ key: 'cashflow.balance', name: '余额' }, { key: 'cashflow.monthly_income', name: '收入' }, { key: 'cashflow.monthly_expense', name: '支出' }]
-const historicPoints = computed<MonthlyPoint[]>(() => value.value?.monthly.points ?? [])
-const trend = computed(() => monthlyChart(historicPoints.value, series, '现金月度历史'))
 const manual = ref<InstanceType<typeof ManualControls> | null>(null)
 function openCalibration() {
   calibrating.value = true
@@ -224,16 +217,6 @@ function openCalibration() {
           <CashflowForm :transport="client" @saved="refreshAfterSave()" />
           <InvestmentHistory :transport="client" />
         </section>
-    <section class="cash-extra common-card" aria-labelledby="cash-monthly-trend"><h2 id="cash-monthly-trend">月度余额与收支趋势</h2><p class="cash-caption">数据来自已保存的月度快照，缺失月份留空。</p>
-      <ResourceFeedback :busy="history.busy.value" :error="history.error.value?'历史暂不可用 · '+history.error.value:''" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
-      <p v-if="!history.busy.value && !history.error.value && !value.monthly.points.length" class="read-empty">尚无月度原始快照。</p>
-      <template v-if="value.monthly.points.length"><ChartPanel :chart="trend" /><p v-if="value.monthly.partial" role="status" class="read-notice">历史部分可用，缺少原件的月份保留空段。</p>
-        <div class="table-scroll" tabindex="0" aria-label="现金逐月余额"><table><thead><tr><th>月份</th><th>余额</th><th>收入</th><th>支出</th></tr></thead><tbody>
-          <tr v-for="row in historicPoints" :key="row.period"><th scope="row">{{ row.period }}</th><td v-for="item in series" :key="item.key" class="numeric">{{ amount(row.values[item.key], 'CNY', 2) }}</td></tr>
-        </tbody></table></div>
-        <p class="cash-caption">收支取已发布指标，旧月份未记录的收支留空。</p>
-      </template>
-    </section>
       </template>
     </div>
     <div v-show="activeTab === 'liabilities'" class="cash-section liability-panel" data-panel="liabilities" role="tabpanel">

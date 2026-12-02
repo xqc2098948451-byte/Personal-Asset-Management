@@ -5,12 +5,14 @@ import { fixturePreview } from '../src/features/manual/manual-fixtures'
 import { newState } from '../src/features/finance/contracts'
 import type { ManualCandidate, ManualContext } from '../src/features/manual/types'
 
-test('WU035 monthly facts, three-category history, keyboard focus and responsive viewports', async ({ page }, info) => {
+test('WU035 current cash facts, keyboard focus and responsive viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page); await page.goto('/cash')
   await expect(page.getByRole('tab', { name: '现金账户' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('region', { name: '现金账户' }).getByRole('cell', { name: '3,000.00' })).toBeVisible()
-  await expect(page.getByRole('img', { name: /现金月度历史/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: '月度余额与收支趋势' })).toHaveCount(0)
+  await expect(page.getByLabel('现金逐月余额', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('img', { name: /现金月度历史/ })).toHaveCount(0)
   await expect(page.getByText(/月度生活费假设缺失/)).toBeVisible()
   for (const width of [1440, 1280, 1044, 945, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`cash-${width}.png`), fullPage: true })
@@ -145,19 +147,10 @@ test('mobile expense backdrop preserves incomplete fields and saves a valid proj
   await page.getByRole('button', { name: '＋ 添加支出' }).click()
   await expect(name).toHaveValue('合成手机端支出')
   expect(writes).toBe(0)
-  await form.getByLabel('本月金额（元）', { exact: true }).fill('12.34')
+  await form.getByLabel('人民币（元）', { exact: true }).fill('12.34')
   await page.mouse.click(8, 100)
   await expect(form).toHaveCount(0)
   expect(writes).toBe(1)
-})
-
-test('WU035 history failure retains current monthly cash facts and provides a retry', async ({ page }, info) => {
-  await installReads(page, { '/api/v1/history/': new Error('synthetic unavailable') }); await page.goto('/cash')
-  const trend = page.getByRole('region', { name: '月度余额与收支趋势' })
-  await expect(trend.getByRole('alert')).toContainText('历史暂不可用')
-  await expect(trend.getByRole('button', { name: '重试读取' })).toBeVisible()
-  await expect(page.getByRole('cell', { name: '3,000.00', exact: true })).toBeVisible()
-  await page.screenshot({ path: info.outputPath('cash-history-error.png'), fullPage: true })
 })
 
 test('WU035 loading, ordinary permission denial and empty cash states preserve page recovery', async ({ page }, info) => {
@@ -203,8 +196,6 @@ for (const code of ['OWNER_REQUIRED', 'SESSION_EXPIRED'] as const) {
     await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible()
     await expect(page.locator('[data-metric-value]')).toHaveCount(0)
     await expect(page.getByLabel('现金分类与存放明细', { exact: true })).toHaveCount(0)
-    await expect(page.getByLabel('现金逐月余额', { exact: true })).toHaveCount(0)
-    await expect(page.getByRole('img', { name: /现金月度历史/ })).toHaveCount(0)
     await expect(page.getByText('3,000.00', { exact: true })).toHaveCount(0)
     await expect(page.getByText(wire.assets.cash.data.categories[0]!.position_id, { exact: true })).toHaveCount(0)
     if (code === 'SESSION_EXPIRED') await expect(page.getByRole('status')).toContainText('登录已过期')
@@ -212,7 +203,7 @@ for (const code of ['OWNER_REQUIRED', 'SESSION_EXPIRED'] as const) {
   })
 }
 
-test('WU035 real drawer previews cash old/new and requires high-impact confirmation without changing history', async ({ page }) => {
+test('WU035 real drawer previews cash old/new and requires high-impact confirmation', async ({ page }) => {
   const row = wire.assets.cash.data.categories[1]!, id = row.position_id
   await page.clock.setFixedTime(new Date('2026-10-31T04:00:00Z'))
   const period = '2026-10', asOf = '2026-10-31'
@@ -236,9 +227,6 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
     await route.fulfill({ status: 201, json: { data: { id, module: 'cash', period, as_of_date: asOf, confirmed_at: '2026-10-31T08:00:00Z', preview_id: id, content_hash: 'a'.repeat(64), published_generation: 7 } } })
   })
   await page.goto('/cash')
-  await expect(page.getByRole('img', { name: /现金月度历史/ })).toBeVisible()
-  const history = page.getByLabel('现金逐月余额', { exact: true })
-  const historyBefore = await history.textContent()
   await page.getByRole('region', { name: '现金账户' }).getByRole('row').filter({ hasText: '1,000.00' }).locator('[data-cash-edit]').click()
   const month = (await page.getByLabel('确认月份', { exact: true }).boundingBox())!
   const cutoff = (await page.getByLabel('本模块事实截至日期', { exact: true }).boundingBox())!
@@ -251,7 +239,6 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
   await expect(page.getByRole('button', { name: '我已核对，确认此修改', exact: true })).toBeVisible(); expect(commits).toBe(0)
   await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByText('人工确认已保存。', { exact: true })).toBeVisible(); await expect.poll(() => reads).toBe(2)
-  expect(await history.textContent()).toBe(historyBefore)
 })
 
 test('expanded DCA manager batch saves bindings and refreshes cash after a reversal', async ({ page }) => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import type { Health } from './contracts'
+import { marketDataRetention } from './formal-task-catalog'
 import type { MonitorTaskRow } from './formal-task-catalog'
 import { formalGroups, formalTaskSchedule, type FormalGroup } from './formal-task-schedule'
 import { operationalReason, when } from './format'
@@ -36,6 +37,7 @@ const frequencyOptions = computed(() => props.formal ? formalDescriptions : cade
 const sourceNames: Record<string, string> = {
   SP500: '新浪财经', NASDAQ100: '新浪财经', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
   'fx-rate': '中国货币网（CFETS）',
+  [marketDataRetention]: '正式数据库与归档目录',
   'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
   valuation: '持仓与估值输入', 'fund-nav': '基金管理人 · 证监会基金披露',
   'fund-returns': '证监会基金披露 · Vanguard · Invesco · 外汇局',

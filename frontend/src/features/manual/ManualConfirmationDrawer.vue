@@ -404,13 +404,14 @@ function editDcaCode(plan: DcaChange, event: Event) {
       </p>
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
       <form v-if="!state.saved" ref="formElement" @submit.prevent="prepare">
-        <fieldset :disabled="locked"><legend v-if="!initialAction && !archiveHoldingId">本次 {{ period }} 确认</legend>
+        <fieldset :disabled="locked" :aria-label="!initialAction && !archiveHoldingId ? `本次 ${period} 确认` : undefined">
           <p v-if="cashEntry" class="manual-note">余额日期 {{ state.draft.as_of }}</p>
           <div v-else-if="!archiveHoldingId && initialAction?.kind !== 'dca-remove'" :class="{ 'entry-dates': groupedEntryDates, 'bond-edit-dates': bondEditDates, 'cash-confirmation-dates': cashConfirmationDates }">
             <label v-if="groupedEntryDates && showPeriodSelector" class="manual-date">确认月份
               <input :value="period" type="month" aria-label="确认月份" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
             </label>
-            <label class="manual-date">{{ datedId ? '校对日期' : initialAction ? '事实截至日期' : '本模块事实截至日期' }}
+            <label class="manual-date"><span>{{ datedId ? '校对日期' : initialAction ? '事实截至日期' : '本模块事实截至日期' }}
+              <small v-if="initialAction?.kind === 'holding-edit' && labels[initialAction.holdingId]"> · {{ labels[initialAction.holdingId] }}</small></span>
               <input :value="state.draft.as_of" type="date" :aria-label="datedId ? '校对日期' : '本模块事实截至日期'" required @input="changeDate">
             </label>
           </div>
@@ -454,9 +455,9 @@ function editDcaCode(plan: DcaChange, event: Event) {
               <button type="button" @click="session.selectCurrent(identity(carry))">改为编辑</button><button type="button" @click="session.remove(identity(carry))">移出本次草稿</button>
             </section>
             </template>
-            <section v-for="change in state.draft.changes" :key="identity(change)" class="manual-draft-card">
-              <h3 v-if="initialAction?.kind === 'holding-edit'">{{ labels[identity(change)] }}</h3>
-              <h3 v-else-if="!initialAction">未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
+            <section v-for="change in state.draft.changes" :key="identity(change)" class="manual-draft-card"
+              :aria-label="initialAction?.kind === 'holding-edit' ? labels[identity(change)] : undefined">
+              <h3 v-if="!initialAction">未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
               <button v-if="module === 'bond' && state.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'"
                 type="button" class="bond-correction" @click="session.selectCurrent(identity(change))">补录历史批次 / 余额纠错</button>
               <ManualFactFields :as-of="state.draft.as_of" :change="change" :module="module" :cash-entry="cashEntry" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
@@ -464,12 +465,14 @@ function editDcaCode(plan: DcaChange, event: Event) {
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button v-if="!initialAction" type="button" @click="session.remove(identity(change))">移出本次草稿</button>
             </section>
-            <section v-for="plan in state.draft.dca_changes.filter(plan => plan.operation !== 'REMOVE')" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields">
-              <h3 v-if="plan.operation === 'REVISE' || plan.holding_id">{{ labels[dcaIdentity(plan)] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
+            <section v-for="plan in state.draft.dca_changes.filter(plan => plan.operation !== 'REMOVE')" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields"
+              :aria-label="initialAction ? labels[dcaIdentity(plan)] : undefined">
+              <h3 v-if="!initialAction && (plan.operation === 'REVISE' || plan.holding_id)">{{ labels[dcaIdentity(plan)] }} · 当前定投计划 · 未保存</h3>
               <p v-if="!initialAction && !archiveHoldingId" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
               <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input :value="plan.fund_code" aria-label="定投基金代码" placeholder="如 050025" maxlength="32" required @input="editDcaCode(plan, $event)"></label>
               <p v-if="module === 'equity' && plan.plan_id && plan.operation === 'CREATE' && holdingFundName(plan.fund_code) !== '名称未提供'" class="manual-note">{{ holdingFundName(plan.fund_code) }}</p>
-              <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed(true)"></label>
+              <label><span>计划生效日期<small v-if="initialAction?.kind === 'dca-edit'"> · {{ labels[dcaIdentity(plan)] }}</small></span>
+                <input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed(true)"></label>
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" placeholder="如 500.00" inputmode="decimal" required @input="session.changed(true)"></label>
               <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed(true)"><option value="DAILY">每日（自然日）</option><option value="WORKDAY">每个申购开放日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <p v-if="module === 'gold'" class="manual-note">{{ goldIdentity(dcaCode(plan))?.name ?? '名称未提供' }} · {{ goldIdentity(dcaCode(plan))?.category ?? '分类待核验' }}</p>
@@ -508,7 +511,6 @@ function editDcaCode(plan: DcaChange, event: Event) {
 <style scoped>
 .bond-edit-panel .bond-edit-dates { max-width: none; margin-inline: 0; gap: 10px 20px; }
 .bond-edit-panel .manual-draft-card { margin-block: 12px; padding-block: 8px; }
-.bond-edit-panel .manual-draft-card h3 { margin-top: 0; }
 .bond-edit-panel .manual-date, .bond-edit-panel :deep(.manual-fields label) { gap: 3px; }
 .bond-edit-panel :deep(.manual-fields) { row-gap: 10px; }
 .bond-edit-panel .bond-correction {
