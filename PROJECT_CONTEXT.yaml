@@ -88,8 +88,8 @@
     },
     {
       "id": "holdings",
-      "revision": 51,
-      "summary": "定投确认份额按公募 TA 标准 2 位小数 ROUND_HALF_UP 舍入；新建与加仓「扣款现金账户」位于底部与减仓/清仓对齐。",
+      "revision": 52,
+      "summary": "收紧债券「管理持仓」抽屉，现金账户编辑沿用居中弹窗，扣款现金账户保留单控件并置于预览按钮前；定投按 2 位小数 ROUND_HALF_UP。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -164,8 +164,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 43,
-      "summary": "定投已确认流水同时展示净值日与确认日（如 6.00 份 · 2026-12-01 净值 · 2026-12-02 确认）；现金闭环 400/409 错误透传 details。",
+      "revision": 44,
+      "summary": "余额校对移除顶部关闭按钮（支持点击外部空白/Esc 关闭），现金账户修改改为紧凑居中弹窗；定投流水展示净值日与确认日。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 176,
-      "summary": "定投流水接口返回北京时间确认日并按 2 位小数对齐展示净值日与确认日；前后端已打通精细报错、系统监控问题分组与全链路资金闭环。",
+      "revision": 177,
+      "summary": "债券页 4+4 指标重排、DV01 降序与期限同色联动及现金流磨砂化；策略页四卡磨砂化；历史报告升级居中宽幅弹窗与 ECharts 环形/对比/趋势图。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -584,10 +584,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "12ef49728a34837910a1a80dba1f04c4b497c1e1e2b4e080779875db6e38ba8c",
-      "frontend": "0abb2c6f1141c067ba3c9b4c396c6d4f5741e30b6d7d6e574debdc0b360e2c02",
+      "frontend": "fd37858af5dded61ef2f01c9864c50e7567797cbacce84196c5c2e14abf7f269",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "7a2d2f7c8a3a78b8dd92f431393867e28631f9071434ee4d0c5dabe36d52492d"
+      "references": "81433e72f5230f7690c8b9536a565bf11620f14e14b1d1982cb4507f3bc5a759"
     }
   }
 }

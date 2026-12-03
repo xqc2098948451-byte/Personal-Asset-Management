@@ -60,6 +60,10 @@ button.manual-primary {
   padding-bottom: max(24px, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
+.manual-drawer.bond-edit-drawer .el-drawer__body {
+  padding: clamp(12px, 3vw, 18px);
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
 .compact-entry-drawer .manual-draft-card { background: transparent; border: 0; margin: 12px 0; padding: 0; }
 .compact-entry-drawer .manual-date { margin: 8px 0; }
 .entry-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
@@ -83,7 +87,7 @@ button.manual-primary {
 .manual-lot-row { padding: 12px 0; border-bottom: 1px solid var(--pam-border); }
 :root {
   --asset-form-width: min(560px, calc(100vw - 48px));
-  --asset-form-modal-width: min(480px, calc(100vw - 48px));
+  --asset-form-modal-width: min(520px, calc(100vw - 48px));
   --asset-form-padding: clamp(14px, 4vw, 24px);
   --asset-form-overlay: var(--pam-backdrop);
 }

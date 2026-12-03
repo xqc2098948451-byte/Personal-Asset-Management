@@ -3,7 +3,6 @@ import { computed, nextTick, inject, onBeforeUnmount, onMounted, reactive, ref, 
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { onBeforeRouteLeave, routerKey } from 'vue-router'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../api/client'
-import ChartPanel from '../components/ChartPanel.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
@@ -13,7 +12,7 @@ import PeriodReport from '../features/history/PeriodReport.vue'
 import HistorySnapshot from '../features/history/HistorySnapshot.vue'
 import { readCommit, readDetail, readIndex, readPreview, validId } from '../features/history/contracts'
 import type { Correction, CorrectionRequest, HistoryItem, Mode, Preview } from '../features/history/contracts'
-import { itemTitle, months, reportOf, reportPeriodTitle, trend } from '../features/history/presentation'
+import { itemTitle, months, reportOf, reportPeriodTitle } from '../features/history/presentation'
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const category = ref('MONTHLY'), offset = ref(0), chainOffset = ref(0), selected = shallowRef<HistoryItem | null>(null), mode = ref<Mode>('ORIGINAL')
@@ -28,6 +27,7 @@ const data = computed(() => { const value = detail.value.value; return value && 
 const items = computed(() => (catalog.value.value?.data.filter(item => category.value === 'MONTHLY' ? item.artifact_kind === 'SNAPSHOT' : item.report_kind === category.value) ?? [])
   .sort((a,b) => (b.period ?? b.report_end_period ?? '').localeCompare(a.period ?? a.report_end_period ?? '')))
 const sheet = ref<HTMLDialogElement>(), sheetNotices = ref<HTMLElement>(), sheetOpen = ref(false), technicalOpen = ref(false)
+let startedOnBackdrop: boolean | null = null
 function rememberDisclosure(event: Event) {
   technicalOpen.value = (event.currentTarget as HTMLDetailsElement).open
 }
@@ -51,6 +51,13 @@ function closeSheet() {
   sheetOpen.value = false
   if (sheet.value?.close) sheet.value.close()
   else if (sheet.value) sheet.value.open = false
+}
+function closeOnBackdrop(event: MouseEvent) {
+  const startedHere = startedOnBackdrop ?? event.detail === 0
+  startedOnBackdrop = null
+  const bounds = sheet.value?.getBoundingClientRect()
+  if (startedHere && bounds && (event.clientX < bounds.left || event.clientX >= bounds.right ||
+    event.clientY < bounds.top || event.clientY >= bounds.bottom)) closeSheet()
 }
 watch(sheet, () => { sheetOpen.value = false; openSheet() }, { flush:'post' })
 function choosePeriod(event: Event) {
@@ -268,23 +275,26 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
     <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度报告' }, { key: 'SEMIANNUAL', title: '半年度报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
     <ResourceFeedback :busy="catalog.busy.value" :error="catalog.error.value" :has-value="!!catalog.value.value" :received-at="catalog.receivedAt.value" @retry="refresh" />
     <section v-if="catalog.value.value" class="archive-index">
-      <div class="archive-title">
-        <h2>{{ category === 'MONTHLY' ? '月度报告' : selected ? periodTitle(selected) + '资产回顾' : category === 'ANNUAL' ? '年度报告' : '半年度报告' }}</h2>
-        <select v-if="category !== 'MONTHLY' && items.length" aria-label="报告期" :data-artifact="selected?.artifact_id" :value="selected?.artifact_id" :disabled="locked" @change="choosePeriod">
+      <div v-if="category !== 'MONTHLY' && items.length" class="archive-period-picker">
+        <select aria-label="报告期" :data-artifact="selected?.artifact_id" :value="selected?.artifact_id" :disabled="locked" @change="choosePeriod">
           <option v-for="item in items" :key="item.artifact_id" :value="item.artifact_id">{{ periodTitle(item) }}</option>
         </select>
+        <button v-if="selected" type="button" @click="openSheet">查看报告</button>
       </div>
       <MonthlyIndex v-if="category === 'MONTHLY' && items.length" :items="items" :transport="client" :disabled="locked || detail.busy.value" @select="select"/>
       <p v-if="!items.length" class="read-empty">{{ catalog.value.value.pagination.count ? '当前索引页暂无此类记录，可翻页查看。' : '暂无历史记录。' }}</p>
       <div v-if="offset || catalog.value.value.pagination.count > 50" class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 当前偏移 {{ offset }}</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
     </section>
-    <component :is="selected.artifact_kind === 'SNAPSHOT' ? 'dialog' : 'div'" v-if="selected" ref="sheet" class="report-host" :aria-label="itemTitle(selected)" @cancel="mutationBusy && $event.preventDefault()" @close="sheetOpen = false">
-      <div v-if="selected.artifact_kind === 'SNAPSHOT'" class="archive-title"><h2>{{ itemTitle(selected) }}</h2><button type="button" :disabled="mutationBusy" aria-label="关闭月度报告" @click="closeSheet">关闭</button></div>
-      <div v-if="selected.artifact_kind === 'SNAPSHOT'" ref="sheetNotices"></div>
+    <dialog v-if="selected" :key="draftKey(selected)" ref="sheet" class="report-host" :aria-label="itemTitle(selected)" @cancel.prevent="closeSheet" @close="sheetOpen = !!sheet?.open"
+      @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
+      <div class="report-content" tabindex="-1" autofocus>
+      <div ref="sheetNotices"></div>
       <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
       <template v-if="data">
         <p v-if="mode === 'CURRENT_CORRECTED_VIEW'" class="read-note">已更正视图 · 原估值结果未重算。</p>
-        <PeriodReport v-if="data.integrity_status === 'VALID'" :key="data.effective_hash ?? data.artifact_id" :detail="data" />
+        <template v-if="data.integrity_status === 'VALID'">
+          <PeriodReport v-if="sheetOpen" :key="data.effective_hash ?? data.artifact_id" :detail="data" />
+        </template>
         <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
         <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件与更正</summary>
         <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
@@ -305,7 +315,6 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
       <section v-if="data.integrity_status !== 'VALID'" class="common-card"><h2>历史内容不可用</h2><p role="alert">原件或更正链未通过完整性验证，无法作为可靠历史金融资料展示。</p></section>
       <template v-else><section v-if="report" class="common-card"><h2>报告覆盖与月度来源</h2><p>应有 {{ report.expected_snapshot_count }} 月，已保存 {{ report.present_snapshot_count }} 月。{{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</p><p>缺月：{{ report.missing_periods.join('、') || '无' }}</p><p>历史覆盖不足月份：{{ report.incomplete_snapshot_periods.join('、') || '无' }}</p><p>{{ report.reasons.map(reason).join('；') }}</p>
         <div class="table-scroll" tabindex="0" aria-label="月度原件来源"><table><caption>月度原件来源与明确更正</caption><thead><tr><th>月份</th><th>原快照 / 原哈希</th><th>采用的更正</th></tr></thead><tbody><tr v-for="month in report.expected_periods" :key="month"><th scope="row">{{ month }}</th><td>{{ report.periods[month]?.snapshot_id ?? '缺月' }}<small>{{ report.periods[month]?.snapshot_payload_hash }}</small></td><td>{{ report.periods[month]?.snapshot_amendment_id ?? '未采用更正' }}<small>{{ report.periods[month]?.snapshot_amendment_hash }}</small></td></tr></tbody></table></div></section>
-        <ChartPanel :chart="trend(data)" />
         <section class="common-card"><h2>历史金融数据与风险</h2><template v-for="row in snapshots" :key="row.period"><HistorySnapshot v-if="row.snapshot" :snapshot="row.snapshot" /><p v-else class="read-notice">{{ row.period }}：缺月，无历史快照；图表保留空段。</p></template></section>
       </template>
       <section class="common-card"><h2>更正链</h2><p class="read-note">按链顺序保留更正时间、原因、前后哈希及更正运行来源。查看原件仍可追溯更正链。当前读取合同提供更正运行与来源清单哈希，未提供逐项更正输入的修订 ID；本次创建的来源可在确认前的预览中核对。</p><ol v-if="data.amendment_chain.length" :start="data.amendment_pagination.offset + 1"><li v-for="entry in data.amendment_chain" :key="entry.id"><strong>{{ entry.corrected_at }}</strong> · {{ entry.reason || '未填写原因' }}<dl class="fact-list"><dt>更正 ID</dt><dd>{{ entry.id }}</dd><dt>上次更正</dt><dd>{{ entry.previous_amendment_id ?? '从原件开始' }}</dd><dt>更正运行来源</dt><dd>{{ entry.correction_run_id }}</dd><dt>前值哈希</dt><dd>{{ entry.original_value_hash }}</dd><dt>更正值哈希</dt><dd>{{ entry.corrected_payload_hash }}</dd><dt>来源清单哈希</dt><dd>{{ entry.manifest_hash }}</dd></dl></li></ol><p v-else class="read-empty">当前链页暂无更正。</p>
@@ -322,7 +331,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
           <label><input v-model="confirmed" type="checkbox" name="confirm-correction" :disabled="locked || preview.status !== 'READY'" />我已核对上述来源和影响，明确确认创建新更正记录</label><div class="history-controls"><button type="button" data-commit :disabled="locked || !confirmed || preview.status !== 'READY'" @click="submit(false)">确认保存更正</button><button type="button" :disabled="locked" @click="editPreview">返回编辑</button></div>
         </div>
       </section></details></template>
-    </component>
+      </div>
+    </dialog>
   </div>
 </template>
 <style scoped>
@@ -360,13 +370,31 @@ button:is([data-preview], [data-commit]) {
 .archive-topline { font-size:12px; font-weight:500;color:var(--pam-muted);margin:0 0 18px;padding:0 0 11px;border-bottom:1px solid var(--pam-border);line-height:18px; }
 .history-controls[aria-label="历史类别"] { display:inline-flex;margin:0;gap:0; }
 .archive-index { margin:18px 0 0;border-top:1px solid var(--pam-border);padding-top:15px; }
-.archive-title { display:flex;justify-content:space-between;gap:12px;align-items:baseline; }
-.archive-title h2 { margin:0;font-size:16px; }
-.archive-title select { width:auto;max-width:65%; min-height:32px; font-size:12px;padding:5px 8px; }
-dialog.report-host { box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0; }
-dialog.report-host .archive-title h2 { font-size:22px;margin:0; }
-dialog::backdrop { background:var(--pam-backdrop); }
+.archive-period-picker { display:flex;flex-wrap:wrap;gap:8px;align-items:center; }
+.archive-period-picker :is(select,button) { width:auto;min-height:32px;font-size:12px;padding:5px 8px; }
+.report-host {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(960px, 92vw);
+  max-width:none;
+  max-height:calc(100dvh - 48px);
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:color-mix(in srgb,var(--pam-surface) 84%,transparent);
+  backdrop-filter:var(--pam-glass-blur);
+  color:var(--pam-text);
+  border:1px solid var(--pam-glass-border);
+  border-radius:var(--pam-radius);
+  box-shadow:var(--pam-dialog-shadow);
+}
+.report-host::backdrop { background:var(--pam-backdrop); }
+.report-content { padding:clamp(14px, 3vw, 26px);outline:none; }
 .technical-details { border-top:1px solid var(--pam-border);margin:18px 0 0;padding-top:14px; }
 .technical-details>summary { font-size:14px;font-weight:600; }
-@media(max-width:650px){.archive-topline{margin-bottom:12px} }
+@media(max-width:650px){
+  .archive-topline{margin-bottom:12px}
+  .report-host{width:100%;max-height:calc(100dvh - 32px);}
+}
 </style>

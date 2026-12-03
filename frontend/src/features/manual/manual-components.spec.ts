@@ -722,6 +722,7 @@ describe('shared manual drawer interactions', () => {
     const { wrapper } = drawer('cash', { kind: 'holding-edit', holdingId: id })
     await flushPromises()
     expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe('现金 · 修改待分配现金（旧记录）')
+    expect(wrapper.get('[role="dialog"]').classes()).toContain('asset-form-modal')
     expect(wrapper.find('input[aria-label="账户 / 存放"]').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="现金金额（元）"]').exists()).toBe(true)
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)

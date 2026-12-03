@@ -4,6 +4,10 @@
   --pam-page: #ffffff;
   --pam-paper: #f0f4f1;
   --pam-surface: #ffffff;
+  --pam-glass-surface: color-mix(in srgb, var(--pam-surface) 68%, transparent);
+  --pam-glass-inset: color-mix(in srgb, var(--pam-surface) 42%, transparent);
+  --pam-glass-border: color-mix(in srgb, var(--pam-border) 65%, transparent);
+  --pam-glass-blur: blur(12px);
   --pam-inset: #e6ebe8;
   --pam-ink: #181822;
   --pam-text: #41414b;

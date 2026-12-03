@@ -10,13 +10,14 @@ import BondPortfolioTrial from '../features/bonds/BondPortfolioTrial.vue'
 import BondQuotesPanel from '../features/bonds/BondQuotesPanel.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import BondHoldingsTable from '../features/bonds/BondHoldingsTable.vue'
+import { maturityBand, maturityBandNames } from '../features/bonds/maturity-bands'
 import ManualControls from '../features/read/ManualControls.vue'
 import { bondsData, cashflowsData } from '../features/bonds/contracts'
 import { bondTypeFilters, useBondQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
 import { record } from '../features/read/decode'
-import { amount, fixedDecimal, percent, reason } from '../features/read/format'
-import { intervalPosition } from '../features/read/interval'
+import { amount, deviationTone, fixedDecimal, percent, reason } from '../features/read/format'
+import { intervalPosition, ratioPercent } from '../features/read/interval'
 import { problem, useResource, type ReadTransport } from '../features/read/resource'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
@@ -66,8 +67,27 @@ const data=computed(()=>{
 const visibleHoldings=computed(()=>(data.value?.holdings??[]).filter(r=>holdingType.value==='ALL'||(holdingType.value==='UNKNOWN'?!r.bond_type:r.bond_type===holdingType.value)))
 const holdingTypeOptions = computed(() => data.value?.holdings.some(row => !row.bond_type)
   ? [...bondTypeFilters, { value: 'UNKNOWN', name: '类型待核验' }] : bondTypeFilters)
-const bandNames:Record<string,string>={UP_TO_ONE:'1年及以内',ONE_TO_THREE:'1–3年',THREE_TO_FIVE:'3–5年',FIVE_TO_SEVEN:'5–7年',SEVEN_TO_TEN:'7–10年',OVER_TEN:'10年以上'}
 const bands=computed(()=>data.value?.presentation?.bands??[])
+const riskPositions = computed(() => {
+  const maturities = new Map(data.value?.holdings.map(row => [row.holding_id, row.maturity_date]))
+  return (data.value?.presentation?.positions ?? []).map(row => ({
+    ...row, band: maturityBand(maturities.get(row.holding_id), page.value.value?.valuation_date),
+  })).sort((a, b) => Number(b.risk_share.value ?? -Infinity) - Number(a.risk_share.value ?? -Infinity))
+})
+const floating = computed(() => {
+  if (!data.value) return null
+  const { market_value: market, total_cost: cost } = data.value
+  const gap = intervalPosition(market.value, { lower: cost.value, upper: cost.value })
+  const value = gap ? (gap.direction === 'LOW' ? '-' : '') + gap.distance : null
+  return {
+    metric: {
+      ...market, metric_key: 'bond_portfolio.unrealized_pl', value,
+      state: value === null ? 'NOT_EVALUATED' as const : 'EVALUATED' as const,
+      not_evaluated_reason: value === null ? market.not_evaluated_reason ?? cost.not_evaluated_reason : null,
+    },
+    rate: value !== null && cost.value !== null ? ratioPercent(value, cost.value) : null,
+  }
+})
 const durationGap = computed(() => {
   const target = data.value?.duration_target.value
   const gap = intervalPosition(data.value?.modified_duration.value, { lower: target, upper: target })
@@ -77,15 +97,16 @@ const durationGap = computed(() => {
   const direction = gap.direction === 'LOW' ? '偏短' : '偏长'
   return { text: `${direction} ${distance === '0.00' ? '< 0.01' : distance} 年`, atTarget: false }
 })
-const benchmarkSpread = computed(() => {
-  const benchmark = data.value?.weighted_benchmark.value
-  const gap = intervalPosition(data.value?.portfolio_ytm.value, { lower: benchmark, upper: benchmark })
+function spreadFrom(reference: string | null | undefined) {
+  const gap = intervalPosition(data.value?.portfolio_ytm.value, { lower: reference, upper: reference })
   if (!gap) return null
   const percentagePoints = percent(gap.distance)
   const basisPoints = percent(percentagePoints, 0)
   const sign = basisPoints === '0' ? '' : gap.direction === 'LOW' ? '−' : '+'
   return `${sign}${basisPoints} bp`
-})
+}
+const benchmarkSpread = computed(() => spreadFrom(data.value?.weighted_benchmark.value))
+const costSpread = computed(() => spreadFrom(data.value?.cost_xirr.value))
 const rateShiftImpact = computed(() => {
   const value = data.value?.dv01.value
   return value == null ? null : percent(value.replace(/^-/, ''), 2)
@@ -107,25 +128,39 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <template v-if="data">
  <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
   <section class="common-card">
-   <div class="metrics-four"><MetricValue compact label="债券市值" :metric="data.market_value"/><MetricValue compact label="持仓面额" :metric="data.face_amount"/><MetricValue compact label="总成本" :metric="data.total_cost"/><MetricValue compact signed label="成本年化 XIRR" :metric="data.cost_xirr"/></div>
-   <div class="bond-market-summary">
+   <div class="metrics-four bond-metrics">
      <div>
-       <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/>
-       <small v-if="benchmarkSpread">较基准 {{ benchmarkSpread }}</small>
+       <MetricValue compact label="债券市值" :metric="data.market_value"/>
+       <small>面额 {{ amount(data.face_amount.value, data.face_amount.unit, 2) }}</small>
      </div>
-     <div data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
-       <MetricValue compact label="五类债券加权基准 YTM" :metric="data.weighted_benchmark"/>
-       <small v-if="data.weighted_benchmark.as_of_date">
-         <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time>
-         <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 收盘曲线</span>
-       </small>
-       <small v-if="data.weighted_benchmark.value !== null && data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason">
-         {{ reason(data.weighted_benchmark.data_status_reason) }}
-       </small>
+     <MetricValue compact label="总成本" :metric="data.total_cost"/>
+     <div v-if="floating">
+       <MetricValue compact signed label="浮动盈亏" :metric="floating.metric"/>
+       <small v-if="floating.rate !== null" class="floating-return" :class="deviationTone(floating.rate)">{{ floating.rate }} %</small>
      </div>
      <div>
        <MetricValue compact label="修正久期" :metric="data.modified_duration"/>
        <small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template><template v-if="durationGap"> · <span class="duration-gap" :class="{ 'at-target': durationGap.atTarget }">{{ durationGap.text }}</span></template></small>
+     </div>
+   </div>
+   <div class="bond-market-summary">
+     <MetricValue compact signed label="成本年化 XIRR" :metric="data.cost_xirr"/>
+     <div>
+       <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/>
+       <small v-if="costSpread">较成本 {{ costSpread }}</small>
+     </div>
+     <div data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
+       <MetricValue compact label="五类债券加权基准 YTM" :metric="data.weighted_benchmark"/>
+       <small v-if="data.weighted_benchmark.as_of_date || benchmarkSpread">
+         <template v-if="data.weighted_benchmark.as_of_date">
+           <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time>
+           <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 收盘曲线</span>
+         </template>
+         <span v-if="benchmarkSpread">{{ data.weighted_benchmark.as_of_date ? ' · ' : '' }}较基准 {{ benchmarkSpread }}</span>
+       </small>
+       <small v-if="data.weighted_benchmark.value !== null && data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason">
+         {{ reason(data.weighted_benchmark.data_status_reason) }}
+       </small>
      </div>
      <div>
        <MetricValue compact label="组合 DV01" :metric="data.dv01"/>
@@ -142,14 +177,20 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
         <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
       </div>
       <dl v-if="visibleBands.length" class="maturity-labels">
-        <div v-for="band in visibleBands" :key="band.key"><dt>{{ bandNames[band.key] ?? band.key }}</dt><dd>{{ amount(band.proportion.value, 'fraction', 2) }}</dd></div>
+        <div v-for="band in visibleBands" :key="band.key" class="maturity-pill" :data-band="band.key"><dt>{{ maturityBandNames.get(band.key) ?? band.key }}</dt><dd>{{ amount(band.proportion.value, 'fraction', 2) }}</dd></div>
       </dl>
       <p v-else class="read-empty">当前批次暂无期限结构。</p>
     </div>
     <div class="bond-risk">
-      <dl v-if="data.presentation?.positions.length" class="risk-breakdown">
-        <div v-for="row in data.presentation.positions" :key="row.holding_id">
-          <dt><span class="holding-identity bond-identity"><strong>{{ bondNames.get(row.code) ?? row.code }}</strong><small v-if="bondNames.has(row.code)">{{ row.code }}</small></span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
+      <dl v-if="riskPositions.length" class="risk-breakdown">
+        <div v-for="row in riskPositions" :key="row.holding_id" :data-band="row.band?.key">
+          <dt>
+            <span class="holding-identity bond-identity">
+              <strong>{{ bondNames.get(row.code) ?? row.code }}</strong><small v-if="bondNames.has(row.code)">{{ row.code }}</small>
+              <span class="maturity-pill">{{ row.band?.label ?? '期限未提供' }}</span>
+            </span>
+            <span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span>
+          </dt>
           <dd>
             <div class="risk-metrics">
               <span>久期贡献 {{ amount(row.duration_contribution.value, 'years', 2) }}</span>
@@ -185,19 +226,50 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px 20px;
 }
+.bond-metrics small { display: block; margin-top: 5px; color: var(--pam-muted); font-size: 12px; line-height: 1.5; }
+.floating-return.positive { color: var(--pam-success); }
+.floating-return.negative { color: var(--pam-danger); }
 .read-page.investment-page .bond-composition { display: block; padding-block: 14px; }
+.bond-composition {
+  --band-color: var(--pam-accent-border);
+}
+.bond-composition [data-band="UP_TO_ONE"] { --band-color: #71958b; }
+.bond-composition [data-band="ONE_TO_THREE"] { --band-color: #748fa9; }
+.bond-composition [data-band="THREE_TO_FIVE"] { --band-color: #9a9362; }
+.bond-composition [data-band="FIVE_TO_SEVEN"] { --band-color: #ae826c; }
+.bond-composition [data-band="SEVEN_TO_TEN"] { --band-color: #a67e92; }
+.bond-composition [data-band="OVER_TEN"] { --band-color: #8880aa; }
 .bond-composition .analysis-heading { flex-wrap: wrap; gap: 4px 9px; }
 .bond-composition .maturity-stack { margin-block: 10px 8px; }
+.bond-composition .maturity-stack > span { background: var(--band-color); }
 .bond-composition .maturity-labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.bond-composition .maturity-labels > div {
+.bond-composition .maturity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 2px 8px;
-  border: 1px solid var(--pam-border);
+  border: 1px solid color-mix(in srgb, var(--band-color) 65%, transparent);
   border-radius: 999px;
-  background: var(--pam-inset);
+  background: color-mix(in srgb, var(--band-color) 15%, transparent);
+  color: var(--pam-text);
+  font-size: 11px;
+  white-space: nowrap;
 }
+.maturity-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--band-color);
+}
+.bond-composition .bond-identity .maturity-pill { display: inline-flex; padding: 0 6px; font-weight: 500; }
 .bond-risk { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pam-border); }
 .bond-composition .risk-breakdown { margin: 0; }
 .bond-composition .risk-breakdown > div { padding: 0; border: 0; }
+.risk-breakdown progress { appearance: none; border: 0; background: var(--pam-inset); color: var(--band-color); }
+.risk-breakdown progress::-webkit-progress-bar { background: var(--pam-inset); }
+.risk-breakdown progress::-webkit-progress-value { background: var(--band-color); }
+.risk-breakdown progress::-moz-progress-bar { background: var(--band-color); }
 .bond-composition .read-empty { margin-block: 6px 0; }
 .duration-gap { color: var(--pam-warning); font-variant-numeric: tabular-nums; }
 .duration-gap.at-target { color: var(--pam-success); }

@@ -32,3 +32,13 @@ export function intervalPosition(current: unknown, target: unknown): Position | 
   if (actual > maximum) return { direction: 'HIGH', distance: unscaled(actual - maximum, places) }
   return { direction: 'WITHIN', distance: '0' }
 }
+
+/** Format a decimal ratio as a percentage with two places, rounded half up. */
+export function ratioPercent(value: string, base: string): string | null {
+  const places = Math.max(value.split('.')[1]?.length ?? 0, base.split('.')[1]?.length ?? 0)
+  const denominator = scaled(base, places), numerator = scaled(value, places) * 10000n
+  if (denominator <= 0n) return null
+  const magnitude = numerator < 0n ? -numerator : numerator
+  const rounded = (magnitude + denominator / 2n) / denominator
+  return (numerator < 0n && rounded !== 0n ? '-' : '') + unscaled(rounded, 2)
+}

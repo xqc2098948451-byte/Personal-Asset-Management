@@ -3,7 +3,7 @@ import { installReads } from './read-support'
 
 const context={schema_version:'cash-calibration-context-v1',data_generation:4,data:{today:'2026-11-09',last_calibration_date:'2026-11-01',salary_day:15,salary_in_balance:null,salary_balance_month:null,cash_positions:[{position_id:'synthetic-account',revision_id:'synthetic-revision',cash_kind:'INVESTMENT',storage_label:'合成校对账户',as_of_date:'2026-11-01',amount:{value:'100',unit:'CNY',scale:2}}]}}
 
-test('mobile backdrop submits a complete calibration once and closes after acknowledgement', async ({ page }) => {
+test('mobile backdrop retains the calibration draft and explicit confirmation submits it once', async ({ page }) => {
  await page.setViewportSize({width:390,height:844})
  await installReads(page,{'/api/v1/cash/calibration-context/':context})
  let posts=0
@@ -23,10 +23,17 @@ test('mobile backdrop submits a complete calibration once and closes after ackno
  expect(posts).toBe(0)
  await entry.click()
  await expect(dialog.locator('[data-account-amount]')).toHaveValue('123.45')
- await dialog.locator('[data-salary-status="not-arrived"]').check()
+ await dialog.getByText('未到账',{exact:true}).click()
  await page.mouse.click(8,100)
  await expect(dialog).toHaveCount(0)
+ expect(posts).toBe(0)
+ await entry.click()
+ await expect(dialog.locator('[data-salary-status="not-arrived"]')).toBeChecked()
+ await dialog.getByRole('button',{name:'确认校对',exact:true}).click()
+ await expect(dialog.getByRole('status')).toContainText('已保存各账户余额')
  expect(posts).toBe(1)
+ await page.keyboard.press('Escape')
+ await expect(dialog).toHaveCount(0)
 })
 
 test('cash calibration isolates keyboard focus and safely returns to its entry at mobile width',async({page})=>{
@@ -38,7 +45,7 @@ test('cash calibration isolates keyboard focus and safely returns to its entry a
  await expect(dialog.getByRole('button',{name:'关闭',exact:true})).toHaveCount(0)
  await expect(date).toBeFocused()
  expect(await entry.evaluate(element=>!!element.closest('[inert]'))).toBe(true)
- await page.keyboard.press('Shift+Tab');await expect(dialog.locator('[data-salary-status="arrived"]')).toBeFocused()
+ await page.keyboard.press('Shift+Tab');await expect(dialog.getByRole('button',{name:'取消',exact:true})).toBeFocused()
  await page.keyboard.press('Tab');await expect(date).toBeFocused()
  for(let index=0;index<12;index++){
   await page.keyboard.press('Tab')
@@ -66,12 +73,10 @@ test('cash calibration reopens an uncertain result after backdrop dismissal and 
  const entry=page.getByRole('button',{name:'余额校对',exact:true})
  await entry.click()
  const dialog=page.getByRole('dialog',{name:'余额校对'})
- await dialog.getByLabel('未到账',{exact:true}).check();await dialog.locator('[data-account-amount]').fill('222.22')
- await dialog.getByRole('button',{name:'预览校对',exact:true}).click()
+ await dialog.getByText('未到账',{exact:true}).click();await dialog.locator('[data-account-amount]').fill('222.22')
  await expect(dialog.locator('[data-calibration-preview]')).toContainText('222.22 元')
  await dialog.getByRole('button',{name:'确认校对',exact:true}).click()
  await expect(dialog.getByRole('status')).toContainText('保存结果待核对')
- await page.keyboard.press('Escape');await expect(dialog).toBeVisible()
  await page.mouse.click(8,100);await expect(dialog).toHaveCount(0)
  await entry.click();await expect(dialog.getByRole('status')).toContainText('结果待核对')
  await dialog.getByRole('button',{name:'重试原请求',exact:true}).click();await expect(dialog.getByRole('status')).toContainText('已保存各账户余额')

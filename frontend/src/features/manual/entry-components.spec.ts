@@ -49,12 +49,18 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
     await h.view.setProps({ initialAction: { kind: 'holding-add' } })
     await flushPromises()
     const dropdown = h.view.get<HTMLSelectElement>('select[aria-label="扣款现金账户"]')
+    if (module === 'bond') {
+      const preview = h.button('预览变更')
+      expect(dropdown.element.compareDocumentPosition(preview.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect((preview.element as HTMLButtonElement).form).toBe(h.view.get('form').element)
+    }
     expect(dropdown.findAll('option')[0]?.text()).toBe('不从现金账户扣款')
     expect(dropdown.findAll('option')[1]?.text()).toContain('活期')
     expect(h.button('预览变更')).toBeDefined()
     await dropdown.setValue(id)
     await flushPromises()
     expect(h.button('预览买入')).toBeDefined()
+    expect(h.view.findAll('select[aria-label="扣款现金账户"]')).toHaveLength(1)
     expect(h.button('预览变更')).toBeUndefined()
     expect(h.view.find('.el-drawer__header').exists()).toBe(false)
     await dropdown.setValue(dropdown.findAll('option')[0]!.element.value)

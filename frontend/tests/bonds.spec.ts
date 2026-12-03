@@ -26,8 +26,14 @@ test('bond management uses the quote name and aligns its dates with the trade fi
   })
   await page.goto('/bonds')
   await page.getByRole('button', { name: '管理持仓，' + row.asset_code }).click()
-  const drawer = page.getByRole('dialog')
-  await expect(drawer.getByRole('heading', { name: `${quote.name} ${row.asset_code}`, exact: true })).toBeVisible()
+  const drawer = page.getByRole('dialog', { name: `债券 · ${quote.name} ${row.asset_code}`, exact: true })
+  await expect(drawer).toBeVisible()
+  expect((await drawer.boundingBox())!.width).toBeCloseTo(560, 0)
+  const [account, preview] = await Promise.all([
+    drawer.getByRole('combobox', { name: '扣款现金账户' }).boundingBox(),
+    drawer.getByRole('button', { name: '预览变更', exact: true }).boundingBox(),
+  ])
+  expect(account!.y + account!.height).toBeLessThan(preview!.y)
   const [month, asOf, settlement, shares] = await drawer.evaluate(element =>
     ['确认月份', '本模块事实截至日期', '本次买入结算日', '本次加仓份额（份，每份面值100元）']
       .map(label => element.querySelector(`input[aria-label="${label}"]`)!.getBoundingClientRect()))
@@ -70,7 +76,7 @@ test('WU033 bond sections, buy quotes and responsive wide-table display', async 
     missing_holdings:[], holdings:[{code:'999000',units:'10'}], instruments:[{code:'999000',name:'合成债券',buy:'100.50',sell:'99.50'}],
     basis:'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } }
   await installReads(page, { '/api/v1/bonds/': bonds, '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds(), '/api/v1/bonds/trial/context/': context }); await page.goto('/bonds')
-  for (const section of ['期限结构', '风险贡献']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '期限结构与风险贡献', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '再平衡检查', exact: true })).toHaveCount(0)
   const holding = page.getByRole('list', { name: '债券持仓明细' }).getByRole('listitem').first()
   const bondName = quotedBonds().data.find(row => row.instrument_code === '999000')!.name
@@ -113,7 +119,7 @@ test('WU033 bond sections, buy quotes and responsive wide-table display', async 
   await expect(add).toBeVisible()
   await expect(add.getByRole('heading', { name: '债券 · 添加持仓', exact: true })).toHaveCount(0)
   await expect(add.getByRole('button', { name: 'Close this dialog' })).toHaveCount(0)
-  await expect(add.getByRole('alert')).toContainText('读取确认资料失败')
+  await expect(add.getByRole('alert')).toContainText('所请求的记录已不可用')
   await page.mouse.click(8, 100)
   await expect(add).toHaveCount(0)
   expect(errors).toEqual([])

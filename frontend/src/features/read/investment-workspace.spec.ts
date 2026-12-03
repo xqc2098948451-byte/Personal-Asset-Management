@@ -53,6 +53,31 @@ it('shows positive and unknown maturity bands without a zero-share breakdown', a
   w.unmount()
 })
 
+it('orders bond risk shares and uses the same maturity keys for bars and pills', async () => {
+  const bonds = clone(wire.assets.bonds), holding = bonds.data.holdings[0]!
+  const fraction = (value: string | null) => ({ ...wire.assets.overview.data.top_level_weights.bond, value })
+  Object.assign(holding, { maturity_date: '2027-10-12' })
+  const long = { ...holding, holding_id: 'long', asset_code: 'LONG', maturity_date: '2032-10-12' }
+  bonds.data.holdings.push(long)
+  Object.assign(bonds.data, { presentation: {
+    bands: [{ key: 'UP_TO_ONE', proportion: fraction('0.4') }, { key: 'FIVE_TO_SEVEN', proportion: fraction('0.6') }],
+    positions: [[holding.holding_id, holding.asset_code!, '0.1819'], ['long', 'LONG', '0.8181'], ['unknown', 'UNKNOWN', null]]
+      .map(([holding_id, code, share]) => ({ holding_id, code, risk_share: fraction(share ?? null), duration_contribution: fraction(null), dv01: fraction(null) })),
+  } })
+  const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': bonds }) }, global: { stubs } })
+  await flushPromises()
+  const risk = w.findAll('.risk-breakdown > div')
+  expect(risk.map(row => row.get('strong').text())).toEqual(['LONG', holding.asset_code, 'UNKNOWN'])
+  expect(risk[0]!.text()).toContain('81.81 %')
+  for (const [row, band, label] of [[risk[0]!, 'FIVE_TO_SEVEN', '5–7年'], [risk[1]!, 'UP_TO_ONE', '1年及以内']] as const) {
+    expect(row.attributes('data-band')).toBe(band)
+    expect(row.get('.maturity-pill').text()).toBe(label)
+    expect(w.find(`.maturity-stack [data-band="${band}"]`).exists()).toBe(true)
+    expect(w.get(`.maturity-labels [data-band="${band}"] dt`).text()).toBe(label)
+  }
+  w.unmount()
+})
+
 it.each(['2032-01-20', null, undefined])('reads each holding’s material date independently of quotes and cashflows: %s', async maturity => {
   const bonds = clone(wire.assets.bonds), quotes = quotedBonds()
   if (maturity !== undefined) Object.assign(bonds.data.holdings[0]!, { maturity_date: maturity })

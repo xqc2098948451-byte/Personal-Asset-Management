@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { ElDrawer } from 'element-plus'
 import { api, draftMemory, unresolvedMutations } from '../../api/client'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
@@ -37,6 +37,7 @@ const blockedAction = ref(false)
 const savingFromBackdrop = ref(false)
 const closeAfterReview = ref(false)
 const formElement = ref<HTMLFormElement | null>(null)
+const formId = useId()
 const previewElement = ref<HTMLElement | null>(null)
 let startedOnBackdrop: boolean | null = null
 let dismissedPreview: ConfirmationPreview | null = null
@@ -93,14 +94,16 @@ const removePlan = computed(() => {
   return action?.kind === 'dca-remove' ? state.value?.context?.dca_plans?.find(plan => plan.plan_id === action.planId) : undefined
 })
 const cashEntry = computed(() => props.module === 'cash' && props.initialAction?.kind === 'holding-add')
+const cashModal = computed(() => props.module === 'cash' &&
+  (props.initialAction?.kind === 'holding-add' || props.initialAction?.kind === 'holding-edit'))
+const bondEditDates = computed(() => props.module === 'bond' && props.initialAction?.kind === 'holding-edit')
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
-  || cashEntry.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
+  || cashModal.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
 const drawerSize = computed(() => {
-  if (cashEntry.value) return 'var(--asset-form-modal-width)'
-  if (compactEntry.value || props.alternateTitle) return 'var(--asset-form-width)'
+  if (cashModal.value) return 'var(--asset-form-modal-width)'
+  if (compactEntry.value || bondEditDates.value || props.alternateTitle) return 'var(--asset-form-width)'
   return 'min(860px, calc(100vw - 48px))'
 })
-const bondEditDates = computed(() => props.module === 'bond' && props.initialAction?.kind === 'holding-edit')
 const cashConfirmationDates = computed(() => props.module === 'cash' && !cashEntry.value && !props.archiveHoldingId)
 const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value || cashConfirmationDates.value)
 const basis = ref<string | null>(null)
@@ -424,7 +427,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
 <template>
   <div @mousedown="startBackdrop" @click="saveOnBackdrop">
   <ElDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
-    :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashEntry }" :close-on-click-modal="false" :close-on-press-escape="!busy"
+    :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashModal, 'bond-edit-drawer': bondEditDates }" :close-on-click-modal="false" :close-on-press-escape="!busy"
     :before-close="done => { if (!busy) done() }"
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
     <slot name="actions" :disabled="busy || !!pendingBuy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />
@@ -451,7 +454,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
         所选记录已变化，请刷新页面后重新操作。
       </p>
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
-      <form v-if="!state.saved" ref="formElement" @submit.prevent="prepare">
+      <form v-if="!state.saved" :id="formId" ref="formElement" @submit.prevent="prepare">
         <fieldset :disabled="locked" :aria-label="!initialAction && !archiveHoldingId ? `本次 ${period} 确认` : undefined">
           <p v-if="cashEntry" class="manual-note">余额日期 {{ state.draft.as_of }}</p>
           <div v-else-if="!archiveHoldingId && initialAction?.kind !== 'dca-remove'" :class="{ 'entry-dates': groupedEntryDates, 'bond-edit-dates': bondEditDates, 'cash-confirmation-dates': cashConfirmationDates }">
@@ -530,10 +533,18 @@ function editDcaCode(plan: DcaChange, event: Event) {
             </section>
           </template>
         </fieldset>
-        <div :class="{ 'cash-confirmation-actions': module === 'cash' }">
-          <button type="submit" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary">预览变更</button>
-        </div>
       </form>
+      </template>
+      <div v-if="purchaseEligible || purchase" class="manual-fields cash-purchase-source">
+        <CashAccountSelect v-model="cashAccount" label="扣款现金账户" empty="不从现金账户扣款"
+          :accounts="cashAccounts.value.value?.accounts ?? []" :disabled="locked || buyBusy || !!pendingBuy || cashAccounts.busy.value" />
+        <p v-if="!purchase && datedId && cashAccounts.value.value?.accounts.length" class="manual-note">选择扣款账户后可登记本次加仓的实际成交。</p>
+        <p v-if="cashAccounts.error.value" class="manual-note">现金账户读取失败。<button type="button" @click="cashAccounts.refresh()">重试读取</button></p>
+      </div>
+      <template v-if="!purchase">
+      <div v-if="!state.saved" :class="{ 'cash-confirmation-actions': module === 'cash' }">
+        <button type="submit" :form="formId" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary">预览变更</button>
+      </div>
       <section v-if="state.latestContext" class="manual-conflict"><h3>最新事实已变化，草稿未覆盖</h3>
         <ChangePreview :summary="conflictSummary" :labels="labels" title="当前草稿与最新事实比较" />
         <button type="button" :disabled="state.busy" @click="useLatest">保留草稿值，采用最新事实基线重新预览</button>
@@ -552,12 +563,6 @@ function editDcaCode(plan: DcaChange, event: Event) {
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"
         @cancel="cancelReview" @confirm="session.confirmHighImpact()" />
       </template>
-      <div v-if="purchaseEligible || purchase" class="manual-fields cash-purchase-source">
-        <CashAccountSelect v-model="cashAccount" label="扣款现金账户" empty="不从现金账户扣款"
-          :accounts="cashAccounts.value.value?.accounts ?? []" :disabled="locked || buyBusy || !!pendingBuy || cashAccounts.busy.value" />
-        <p v-if="!purchase && datedId && cashAccounts.value.value?.accounts.length" class="manual-note">选择扣款账户后可登记本次加仓的实际成交。</p>
-        <p v-if="cashAccounts.error.value" class="manual-note">现金账户读取失败。<button type="button" @click="cashAccounts.refresh()">重试读取</button></p>
-      </div>
     </div>
   </ElDrawer>
   </div>
@@ -566,7 +571,8 @@ function editDcaCode(plan: DcaChange, event: Event) {
 <style scoped>
 .cash-purchase-source { margin-bottom: 12px; }
 .bond-edit-panel .bond-edit-dates { max-width: none; margin-inline: 0; gap: 10px 20px; }
-.bond-edit-panel .manual-draft-card { margin-block: 12px; padding-block: 8px; }
+.bond-edit-panel fieldset { margin-block: 10px; }
+.bond-edit-panel .manual-draft-card { margin-block: 8px; padding-block: 6px; }
 .bond-edit-panel .manual-date, .bond-edit-panel :deep(.manual-fields label) { gap: 3px; }
 .bond-edit-panel :deep(.manual-fields) { row-gap: 10px; }
 .bond-edit-panel .bond-correction {

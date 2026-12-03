@@ -28,7 +28,7 @@ const totals = computed(() => {
   </section>
 </template>
 <style scoped>
-.goal-summary { border:1px solid var(--pam-border);border-radius:5px;padding:11px 14px;background:var(--pam-surface); }
+.goal-summary { border:1px solid var(--pam-glass-border);border-radius:5px;padding:11px 14px;background:var(--pam-glass-inset); }
 h3 { margin:0;font-size:14px; }.goal-summary dl { margin:8px 0; }.goal-summary dl>div { display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--pam-border); }
 dd { margin:0; }.goal-summary p { margin:7px 0;color:var(--pam-muted);font-size:12px; }progress { width:100%;height:6px;accent-color:#697d70; }
 </style>

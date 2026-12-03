@@ -139,6 +139,13 @@ function rollover(row: Row) {
 </template>
 
 <style scoped>
+.flow-timeline {
+  padding-inline: clamp(12px, 3vw, 24px);
+  background: var(--pam-glass-surface);
+  border: 1px solid var(--pam-glass-border);
+  border-radius: var(--pam-radius);
+  backdrop-filter: var(--pam-glass-blur);
+}
 .flow-payments { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .flow-timeline .flow-payments .flow-payment-table { min-width: 560px; width: 100%; table-layout: auto; }
 .flow-payment-table :is(.bond-identity, .bond-trial-action) { white-space: nowrap; }

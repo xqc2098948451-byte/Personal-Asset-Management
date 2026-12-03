@@ -24,16 +24,25 @@ describe('bond overview weighted reference and duration target', () => {
   it('renders the supplied fraction and midpoint target while retaining the original source date', async () => {
     const response = withReferences()
     Object.assign(response.data.portfolio_ytm, { value: '0.01572847', state: 'EVALUATED', not_evaluated_reason: null })
+    Object.assign(response.data, { cost_xirr: { ...response.data.portfolio_ytm, metric_key: 'bond_portfolio.cost_xirr', unit: 'DECIMAL_RATE', value: '0.01602847' } })
+    Object.assign(response.data.market_value, { value: '98.75', state: 'EVALUATED', not_evaluated_reason: null })
+    Object.assign(response.data.total_cost, { value: '100', state: 'EVALUATED', not_evaluated_reason: null })
     Object.assign(response.data.dv01, { value: '-1.23456', state: 'EVALUATED', not_evaluated_reason: null })
     const transport = fixtureTransport({ '/api/v1/bonds/': response })
     const view = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     const benchmark = view.get('[data-reference="weighted-benchmark"]')
     const summary = view.get('.bond-market-summary')
-    expect(summary.findAll(':scope > div .metric-label').map(label => label.text())).toEqual([
-      '市场组合 YTM', '五类债券加权基准 YTM', '修正久期', '组合 DV01',
+    expect(view.get('.metrics-four').findAll('.metric-label').map(label => label.text())).toEqual([
+      '债券市值', '总成本', '浮动盈亏', '修正久期',
     ])
-    expect(summary.text()).toContain('较基准 +21 bp')
+    expect(view.get('.metrics-four .signed-negative').text()).toBe('-1.25')
+    expect(view.get('.metrics-four').text()).toContain('-1.25 %')
+    expect(summary.findAll(':scope > div .metric-label').map(label => label.text())).toEqual([
+      '成本年化 XIRR', '市场组合 YTM', '五类债券加权基准 YTM', '组合 DV01',
+    ])
+    expect(summary.text()).toContain('较成本 −3 bp')
+    expect(benchmark.text()).toContain('较基准 +21 bp')
     expect(summary.text()).toContain('利率 ±1% 约影响 ±123.46 元')
     expect(benchmark.get('[data-metric-value]').text()).toBe('1.36')
     expect(benchmark.get('time').attributes('datetime')).toBe('2026-11-02')
