@@ -23,7 +23,7 @@ from .registry import register_source
 
 CHECK_PREFIX = 'purchase-monitor-v1:'
 ACTIVATION_KEY = 'purchase-monitor-enabled'
-REQUEST_LIMIT = 12
+REQUEST_LIMIT = 45
 DOCUMENT_RETRIES_PER_PARENT = 2
 WINDOW_RESERVE_SECONDS = 75
 SHANGHAI = ZoneInfo('Asia/Shanghai')

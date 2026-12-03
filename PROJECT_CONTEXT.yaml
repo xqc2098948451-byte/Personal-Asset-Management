@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 168,
-      "summary": "采集错峰，失败保留限长诊断，公告按来源复核。",
+      "revision": 169,
+      "summary": "采集错峰，滚动公告单轮配额提升至 45，失败保留限长诊断。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -193,8 +193,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 184,
-      "summary": "采集监控展示失败诊断；Element Plus 按需加载，ESLint 锁定 cross-spawn 7.1.2。",
+      "revision": 185,
+      "summary": "v1.7.11；采集监控展示失败诊断；Element Plus 按需加载，cross-spawn 7.1.2。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -566,11 +566,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "57f6281c18df9be801272213e83ce6a71fcccbf91619a78ed3ae0dc6a4c5c514",
+      "backend": "235fe19b8b0d9971a00ccfac5321396bd1f2ae698dc92adaff8b65814dd4d858",
       "frontend": "1d0fb3706f7bb03c675aa4ba259158869690bce407d2380f0c71637c51a7988a",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "7d04934eb58b3b03ad00f95b17bb49b5ba9335fdbe3b2e87c803508c9db27178"
+      "references": "c161a2e12568cb190dde29a1bc9326bcf97c8c330e611a4ab334fe1644c8c634"
     }
   }
 }
