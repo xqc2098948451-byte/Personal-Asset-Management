@@ -271,8 +271,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 155,
-      "summary": "认证与业务错误响应统一支持可选 details 透传，延续 0023 备份兼容链与日备核定。",
+      "revision": 156,
+      "summary": "新增正式服 30 天滚动日志清理脚本、每日用户态 systemd 定时器模板与 root journald 30 天保留脚本；延续 0023 备份兼容链与日备核定。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -320,8 +320,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 94,
-      "summary": "金融规则索引补充申购公告 V3 的身份、份额与除息暂停区间，复核生成摘要与任务基线。",
+      "revision": 95,
+      "summary": "补充 30 天滚动日志清理单元测试与正式运维说明，归档 v1.5.9 及更早开发日志并复核项目索引。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -599,9 +599,9 @@
     "fingerprints_lf_sha256": {
       "backend": "57f6281c18df9be801272213e83ce6a71fcccbf91619a78ed3ae0dc6a4c5c514",
       "frontend": "ee54b8eac0e6f7ed59ae556ee9a024761ae70add8e8522db5412b3ba2727ce71",
-      "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
+      "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "63a86fdd6218f9b7f1d3bff114c9c9a577480b00651a2c36cad07d95229cb9c0"
+      "references": "562d95741576d56697aa82b6e686d3ddc7e40cf4809302fed61169fd0fc34fb8"
     }
   }
 }

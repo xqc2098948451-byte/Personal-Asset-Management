@@ -37,3 +37,27 @@ Caddy 继续使用受审的证书、监听和静态文件配置。切换前核�
 ```
 
 检查覆盖链接目标、三个后端单元已加载的工作目录和启动入口，以及当前主进程的实际目录。盘中角色可在轮次之间没有主进程。发布包指纹、服务健康、HTTPS 和下一轮采集结果需依据各自现场回执核验后再决定清理范围。
+
+## 运维日志保留 30 天
+
+以 `pamtest` 身份将 `--log-dir` 指向专用的日志目录。可重复传入该选项，工具只检查各目录的直接子项。请把数据库、备份、回执和证据目录留在清理范围之外。工具忽略软链接、硬链接和包含数据库、备份、证据等受保护名称片段的文件。Linux 删除前会临时申请独占文件租约，以跳过仍处于打开状态的日志。清理目录应由运行账户控制，日志写入端应在轮转后关闭旧文件。 [Linux 文件租约](https://man7.org/linux/man-pages/man2/F_SETLEASE.2const.html)
+
+默认按修改时间保留 30 天，恰好达到截止时间的文件仍保留。允许的名称为 `*.log`、`*.log.*` 和 `*.jsonl`。`--days` 最小为 1，JSON Lines 日志至少保留 30 天。实际清理需要支持文件租约的 Linux 文件系统。先从包含该工具的发布根预览。
+
+```sh
+cd "$HOME/pam-formal-current"
+"$HOME/pam-formal-runtime/venv/bin/python" -B -m ops.server.formal.log_retention \
+  --log-dir "$HOME/pam-formal/logs" --days 30 --dry-run --json
+```
+
+JSON 摘要中的 `scanned` 统计扫描到的普通文件，`pruned` 和 `freed_bytes` 分别统计清理文件数和文件字节数。预览时这两项为预计值。非 Linux 主机可预览文件名、类型和时间，打开状态须在 Linux 核对。
+
+模板每天在北京时间 05:45 由用户实例运行，错过时段后于计时器再次启动时补跑。默认目录为 `$HOME/pam-formal/logs`，目录不存在时服务跳过。正式启用前核对专用目录和预览结果，将服务和计时器复制到 `~/.config/systemd/user/`。若使用其他日志目录，同步调整服务中的 `ConditionPathIsDirectory` 和 `ExecStart`。经授权后执行以下命令启用并核对排期。
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now pam-formal-log-retention.timer
+systemctl --user list-timers pam-formal-log-retention.timer
+```
+
+主机默认命名空间的 journal 由 root 单独配置。经主机变更授权后，在已审发布目录运行 `sudo sh ops/server/formal/install_journald_30d_retention.sh`。脚本在 `/etc/systemd/journald.conf.d/pam-retention.conf` 设置 `[Journal]` 的 `MaxRetentionSec=30day`。重复运行会保留相同配置并重启 `systemd-journald.service`。管理员可通过 `systemd-analyze cat-config systemd/journald.conf` 核对最终生效顺序及 `MaxRetentionSec`，并通过 `systemctl is-active systemd-journald.service` 核对服务状态。该设置适用于主机默认 journal 中的全部服务，journald 按归档文件清理。 [journald 配置参考](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html)

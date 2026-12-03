@@ -1,0 +1,10 @@
+[Unit]
+Description=Prune inactive PAM formal logs after 30 days
+ConditionPathIsDirectory=%h/pam-formal/logs
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=%h/pam-formal-current
+ExecStart=%h/pam-formal-runtime/venv/bin/python -B -m ops.server.formal.log_retention --log-dir %h/pam-formal/logs --days 30 --json
