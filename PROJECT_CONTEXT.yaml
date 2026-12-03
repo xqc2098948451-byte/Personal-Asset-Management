@@ -165,8 +165,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 44,
-      "summary": "余额校对移除顶部关闭按钮（支持点击外部空白/Esc 关闭），现金账户修改改为紧凑居中弹窗；定投流水展示净值日与确认日。",
+      "revision": 45,
+      "summary": "移除现金页顶部展示数据过期提示横幅；余额校对移除顶部关闭按钮，现金账户修改改为紧凑居中弹窗；定投流水展示净值日与确认日。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -202,8 +202,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 179,
-      "summary": "历史索引直供原件估值摘要，原件复盘只传一份完整载荷，报告合并标题元数据、简化环图和首期现金展示。正式系统健康跳过通用采集通路，聚合读数缓存 12 秒，手动复查直读。金融计算口径一致。",
+      "revision": 180,
+      "summary": "历史索引直供原件估值摘要，原件复盘只传一份完整载荷，报告合并标题元数据、简化环图并修复右侧裁边；移除总览与现金页过期提示横幅；正式系统健康缓存 12 秒，手动复查直读。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -587,10 +587,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "5c9e4a59a73f3f20785fc2a39a08c2c7fddcc5bce95b30cac713cb872b21217a",
-      "frontend": "3d2b962e845863e87519a97f36782659f18656ff08c2d77266aa7b7fa727c46f",
+      "frontend": "b76264360e23bd58827eeb70c5cdf5d9ed0f02f8e2290e69cabc60280ce460bb",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "68092b6dd369281918ffcf3c665c2c4d4307e581b6ed0ab1991a969fde231064"
+      "references": "49e603f46ac9a42dde1ec114306ac0607432141eb1bf3d42fdd728f162bab9e4"
     }
   }
 }

@@ -7,7 +7,6 @@ import { createOverviewTrend } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
 import ChartPanel from '../components/ChartPanel.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
-import SnapshotWarning from '../features/read/SnapshotWarning.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, metric, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Finding, Goal } from '../features/read/contracts'
@@ -171,7 +170,6 @@ const path = computed(() => {
 <template>
   <div class="read-page overview-page">
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
-    <SnapshotWarning v-if="state" :sources="state.snapshots" />
     <template v-if="state && data">
       <h1 class="visually-hidden">资产总览</h1>
       <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time></div>

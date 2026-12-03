@@ -15,19 +15,17 @@ afterEach(() => { vi.useRealTimers() })
 
 describe('账户页面的快照状态', () => {
   for (const [view, page] of [[OverviewView, 'overview'], [CashView, 'cash']] as const) {
-    it.each(['ERROR', 'STALE'] as const)(page + ' 标出上次成功时间和当前状态 %s', async state => {
+    it.each(['ERROR', 'STALE'] as const)(page + ' 不再显示顶部快照过期横幅 %s', async state => {
       const data = { ...wire.assets[page], display_snapshot: snapshot(state) }
       const wrapper = mount(view, { props: { transport: fixtureTransport({ ['/api/v1/' + page + '/']: data }) },
         global: { stubs: { ChartPanel: true, RouterLink: true, ManualControls: true } } })
       try {
         await flushPromises()
-        const notice = wrapper.get('[data-snapshot-warning]')
-        expect(notice.text()).toContain(state === 'ERROR' ? '更新失败' : '已过期')
-        expect(notice.get('time').attributes('datetime')).toBe(checkedAt)
+        expect(wrapper.find('[data-snapshot-warning]').exists()).toBe(false)
       } finally { wrapper.unmount() }
     })
   }
-  it('总览停留到有效期结束时自动提示', async () => {
+  it('总览停留到有效期结束时不再弹出过期横幅', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
     vi.setSystemTime(new Date(checkedAt))
     const transport = fixtureTransport({ '/api/v1/overview/': { ...wire.assets.overview, display_snapshot: snapshot('CURRENT') } })
@@ -36,7 +34,7 @@ describe('账户页面的快照状态', () => {
       await flushPromises()
       expect(wrapper.find('[data-snapshot-warning]').exists()).toBe(false)
       await vi.advanceTimersByTimeAsync(30001)
-      expect(wrapper.get('[data-snapshot-warning]').text()).toContain('已过期')
+      expect(wrapper.find('[data-snapshot-warning]').exists()).toBe(false)
     } finally { wrapper.unmount() }
   })
 

@@ -204,7 +204,7 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
 .report-chart :deep(p) { display:none; }
 .composition-chart :deep(h2) { display:none; }
 .report-chart :deep(.chart-canvas) { height:220px;min-height:0; }
-.asset-breakdown { min-width:0;font-variant-numeric:tabular-nums; }
+.asset-breakdown { min-width:0;padding-inline-end:8px;font-variant-numeric:tabular-nums; }
 .asset-breakdown ul { list-style:none;padding:0;margin:0; }
 .asset-breakdown-head,.asset-breakdown li { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px clamp(6px,1.5vw,14px);text-align:right; }
 .has-asset-deltas :is(.asset-breakdown-head,li) { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr); }
