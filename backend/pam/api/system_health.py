@@ -17,6 +17,7 @@ from pam.backup.health import backup_health
 from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
+from pam.jobs.error_summary import job_error_summary
 from pam.jobs.market_retention import INCOMPLETE_PROTECTION_CATEGORY, INCOMPLETE_PROTECTION_REASON
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat, STATUSES as JOB_STATUSES
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshPolicy, SourceRefreshState,
@@ -100,10 +101,12 @@ def _jobs():
     for definition in JobDefinition.objects.order_by('job_key'):
         # A newly queued logical slot is not a new execution attempt. Preserve
         # the latest actual start/outcome until that slot really starts.
-        latest = JobRun.objects.filter(definition=definition).order_by('-started_at', '-scheduled_slot', '-id').first()
+        latest = JobRun.objects.filter(definition=definition).order_by(
+            F('started_at').desc(nulls_last=True), '-scheduled_slot', '-id').first()
         accepted_date = JobRun.objects.filter(definition=definition, status='SUCCEEDED').aggregate(
             day=Max('last_success_data_date'))['day']
         accepted_date = max((d for d in (definition.last_success_data_date, accepted_date) if d), default=None)
+        summary = job_error_summary(latest)
         result.append(state(latest.status if latest else 'UNKNOWN', None if latest else 'NEVER_RUN',
             job_id=str(definition.pk), job_key=identity(definition.job_key), enabled=definition.enabled,
             last_attempt_at=(latest.started_at if latest else None),
@@ -112,7 +115,8 @@ def _jobs():
             last_outcome=latest.status if latest else None,
             error_category=category(latest.error_category) if latest else None,
             schema_validation_status='NOT_APPLICABLE',
-            last_success_data_date=accepted_date))
+            last_success_data_date=accepted_date,
+            **({'error_summary': summary} if summary else {})))
     return result
 
 
@@ -462,10 +466,14 @@ def read_system_health(owner_id, *, include_account=True, include_lanes: bool = 
     collectors = dict(jobs=jobs, sources=sources, weighted_yield=read_yield_health())
     profile = evidence.get('profile')
     if include_lanes and profile:
+        from pam.jobs import collection_scope
         from .collection_lane_health import read_lanes
+        from .formal_collection_health import add_lane_error_summaries
         fee_items = next((row.get('items', ()) for row in sources if row.get('source_id') == 'EID_PRODUCT_SUMMARIES'), ())
-        lanes = read_lanes(profile, reports=evidence.get('reports', {}), fee_items=fee_items)
+        at = timezone.now()
+        lanes = read_lanes(profile, reports=evidence.get('reports', {}), fee_items=fee_items, at=at)
         if lanes is not None:
+            add_lane_error_summaries(lanes, job_lanes=collection_scope.active_lanes(), at=at)
             collectors['lanes'] = lanes
     if confirmed is not None:
         collectors['confirmed_collection'] = confirmed

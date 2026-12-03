@@ -11,7 +11,7 @@ import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
 import { adminHealthData, adminSettingsData, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
-import { collectionImpact, collectionJobLane, monitorEvidence, monitorLaneFailure, monitorLanes, type MonitorProblem } from '../features/settings/problem-first'
+import { collectionImpact, collectionJobLane, monitorEvidence, monitorLaneFailure, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
 import { accountRefresh, formalJobName, formalTaskRows } from '../features/settings/formal-task-catalog'
 
@@ -102,13 +102,14 @@ const problems = computed(() => {
   if (schedulerState.value !== 'HEALTHY')
     add('scheduler', schedulerState.value === 'DEGRADED' ? '运行异常' : '无法判断', '调度与租约需核对',
       '当前调度心跳或租约尚未通过核验。', { reason: scheduler.reason, checkedAt: scheduler.observed_at })
-  for (const { root, evidence } of monitorEvidence(collectors)) {
+  const collectionChecks = monitorEvidence(collectors)
+  for (const { root, evidence } of collectionChecks) {
     if (evidence.status !== 'FAILED' && evidence.status !== 'PARTIAL') continue
     add('lane:' + evidence.lane, '采集异常', evidence.name + (evidence.status === 'PARTIAL' ? '部分成功' : '检查失败'), collectionImpact(root), {
       root, source: evidence.name, reason: evidence.reason, checkedAt: evidence.checked_at,
       businessDate: evidence.business_date, nextCheck: evidence.today?.next_start ?? evidence.next_slot,
       component: evidence.source_checks ? evidence.lane : undefined, today: evidence.today ?? undefined,
-      failure: monitorLaneFailure(evidence),
+      failure: monitorLaneFailure(evidence), errorSummary: evidence.error_summary,
       technical: [evidence.lane, ...(evidence.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
     })
   }
@@ -124,10 +125,13 @@ const problems = computed(() => {
     add('job:' + job.job_id, '运行异常', (name === job.job_key ? '后台任务' : name) + '运行失败',
       root === 'fx-rate' ? collectionImpact(root) : '该任务暂未完成本轮运行。', {
       reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
-      lastSuccess: job.last_success_at, technical: [job.job_key],
+      lastSuccess: job.last_success_at, technical: [job.job_key], errorSummary: job.error_summary,
     })
   }
-  return todayProblems(rows, data)
+  const checksByLane = new Map(collectionChecks.map(({ evidence }) => [evidence.lane, evidence]))
+  return todayProblems(rows, data).map(row => ({
+    ...row, errorSummary: row.errorSummary ?? monitorWindowErrorSummary(row, checksByLane.get(row.component ?? row.root)),
+  }))
 })
 
 const unavailable = computed(() => !currentHealth.value || !settingsCurrent.value)

@@ -281,7 +281,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             with nullcontext() if waiting else trace():
                 try:
                     if JobRun.objects.filter(pk=context.ref.run_id,status='RUNNING').exists():
-                        finish_run(context,succeeded=False,error_category='TIMEOUT'if timed_out else'JOB_ERROR')
+                        finish_run(context,succeeded=False,error_category='TIMEOUT'if timed_out else'JOB_ERROR',
+                                   error='Request timed out' if timed_out else None)
                 except Exception as exc:
                     if error_code(exc) != 'DB_LOCKED':
                         raise
@@ -328,7 +329,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             record('worker','FAILED',code=error_code(exc,default=category))
             if JobRun.objects.filter(pk=run.pk,status='RUNNING').exists():
                 with stage('finish'):
-                    finish_run(context,succeeded=False,error_category=category)
+                    finish_run(context,succeeded=False,error_category=category,error=exc)
             raise
         finally:connections.close_all()
 

@@ -15,11 +15,11 @@ describe('approved problem-first page', () => {
     const lane = { lane: 'fund-announcements-NASDAQ100', name: '纳指100申购状态、限额及公告', status,
       reason: status === 'CHANGED' ? null : 'SOURCE_FAILED', checked_at: '2026-12-02T11:00:00Z',
       scheduled_slot: windowFailed ? slot : null, next_slot: null, business_date: null,
-      ...(windowFailed ? { succeeded_count: 0, today: { date: '2026-12-02', evaluated_at: '2026-12-02T11:00:00Z',
+      ...(windowFailed ? { succeeded_count: 0, error_summary: 'HTTP 502', today: { date: '2026-12-02', evaluated_at: '2026-12-02T11:00:00Z',
         phase: 'AFTER', status: 'FAILED', window_start: slot, window_end: '2026-12-02T11:00:00Z',
         next_start: null, continuing: false, reason: 'SOURCE_FAILED' } } : {}) }
     const failedJob = { job_id: 'nasdaq-job', job_key: 'purchase-constraint-nasdaq100-refresh',
-      enabled: true, status: 'FAILED', reason: null, error_category: 'SOURCE_FAILED',
+      enabled: true, status: 'FAILED', reason: null, error_category: 'SOURCE_FAILED', error_summary: 'Request timed out',
       last_attempt_at: '2026-12-02T11:00:00Z', last_success_at: null, scheduled_slot: lane.scheduled_slot,
       last_outcome: 'FAILED', schema_validation_status: 'NOT_VALIDATED', last_success_data_date: null }
     Object.assign(health.data.collectors, { lanes: [lane], jobs: [failedJob,
@@ -30,21 +30,33 @@ describe('approved problem-first page', () => {
     try {
       await flushPromises()
       const problems = wrapper.get('[data-current-problems]')
-      expect(problems.get('[data-problem-root="job:standalone-job"]').get('summary').text()).toContain('后台任务运行失败')
+      const standalone = problems.get('[data-problem-root="job:standalone-job"]')
+      expect(standalone.get('summary').text()).toContain('后台任务运行失败')
+      expect(standalone.get('summary').text()).not.toContain(failedJob.error_summary)
+      expect(standalone.attributes('open')).toBeUndefined()
+      standalone.element.setAttribute('open', '')
+      expect(standalone.get('.problem-error-summary').text()).toContain(failedJob.error_summary)
       expect(problems.find('[data-problem-root="job:nasdaq-job"]').exists()).toBe(outcome === 'CHANGED')
       const collection = problems.findAll('[data-problem-root="fund-announcements-NASDAQ100"]')
       expect(collection).toHaveLength(outcome === 'CHANGED' ? 0 : 1)
       if (outcome !== 'CHANGED') expect(collection[0]!.get('summary').text()).toContain(lane.name)
+      if (windowFailed) {
+        expect(collection[0]!.get('summary').text()).not.toContain('HTTP 502')
+        collection[0]!.element.setAttribute('open', '')
+        expect(collection[0]!.get('.problem-error-summary').text()).toContain('HTTP 502')
+      }
     } finally { wrapper.unmount(); request.mockRestore() }
   })
 
   it('shows collection counts, grouped codes and retry information in the problem drawer', async () => {
+    const title = '关于暂停大额申购业务的公告 · 2026-12-02'
     const lane = {
       status: 'PARTIAL' as const, lane: 'dividend-announcements', reason: 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE',
       name: '红利基金申购公告', scheduled_slot: null, business_date: null, checked_at: '2026-12-02T11:00:00Z',
-      succeeded_count: 9, failed_count: 11, next_slot: '2026-12-02T12:00:00Z',
+      succeeded_count: 9, failed_count: 11, next_slot: '2026-12-02T12:00:00Z', error_summary: 'HTTP 503',
       failed_items: [
-        ...Array.from({ length: 10 }, (_, i) => ({ code: String(123450 + i), reason: 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', checked_at: null })),
+        ...Array.from({ length: 10 }, (_, i) => ({ code: String(123450 + i), reason: 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE',
+          checked_at: null, detail: i === 0 ? title : undefined })),
         { code: '123460', reason: 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED', checked_at: null },
       ],
     }
@@ -58,7 +70,13 @@ describe('approved problem-first page', () => {
       const problem = wrapper.get('[data-current-problems] [data-problem-root="dividend-announcements"]')
       expect(problem.get('summary').text()).toContain('已成功 9 项，11 项未解析：10 项公告句式暂不支持，1 项基金身份或日期未通过核验')
       expect(problem.get('summary').text()).toContain('下一计划检查 2026-12-02 20:00:00')
+      expect(problem.get('summary').text()).not.toContain(lane.error_summary)
+      expect(problem.get('summary').text()).not.toContain(title)
+      expect(problem.attributes('open')).toBeUndefined()
+      problem.element.setAttribute('open', '')
+      expect(problem.get('.problem-error-summary').text()).toContain(lane.error_summary)
       const groups = problem.get('[aria-label="待处理明细"]')
+      expect(groups.text()).toContain('123450（' + title + '）')
       expect(groups.text()).toContain('原生效限额')
       expect(groups.text()).toContain('自动复核')
       expect(groups.text()).toContain('123457')

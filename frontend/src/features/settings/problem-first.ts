@@ -10,6 +10,7 @@ export interface MonitorProblem {
   reason: string | null; checkedAt: string | null; businessDate: string | null
   lastSuccess: string | null; nextCheck: string | null; technical: string[]; today?: NonNullable<Lane['today']>; scheduledSlot?: string | null
   component?: string
+  errorSummary?: string | null
   failure?: ReturnType<typeof monitorLaneFailure>
 }
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
@@ -106,9 +107,16 @@ export function monitorLanes(collectors?: Pick<Health['collectors'], 'lanes' | '
 export function monitorEvidence(collectors?: Pick<Health['collectors'], 'lanes' | 'jobs'> | null) {
   return monitorLanes(collectors).flatMap(lane => lane.source_checks?.length
     ? lane.source_checks.map(check => ({ root: lane.lane, evidence: {
-      ...lane, ...check, name: `${lane.name} · ${check.name}`,
+      ...lane, ...check, error_summary: check.error_summary, name: `${lane.name} · ${check.name}`,
     } }))
     : [{ root: lane.lane, evidence: lane }])
+}
+
+export function monitorWindowErrorSummary(problem: MonitorProblem, lane?: Lane) {
+  if (problem.kind === '采集异常' && lane?.today?.status === 'FAILED' &&
+    lane.scheduled_slot === lane.today.window_start && problem.reason === lane.today.reason) {
+    return lane.error_summary
+  }
 }
 
 type LaneFailure = Pick<Lane, 'lane' | 'status' | 'reason'> &
@@ -123,14 +131,14 @@ export function monitorLaneFailure(lane: LaneFailure) {
 
   const announcement = scheduleRoot(lane.lane) === 'fund-announcements'
   const scheduled = !!(lane.today?.next_start ?? lane.next_slot)
-  const byReason = new Map<string | null, Set<string>>()
+  const byReason = new Map<string | null, Map<string, string | null>>()
   for (const item of lane.failed_items ?? []) {
-    const codes = byReason.get(item.reason) ?? new Set<string>()
-    codes.add(item.code)
+    const codes = byReason.get(item.reason) ?? new Map<string, string | null>()
+    codes.set(item.code, codes.get(item.code) ?? item.detail ?? null)
     byReason.set(item.reason, codes)
   }
   const groups = [...byReason].map(([reason, codes]) => ({
-    reason, label: collectionFailureReason(reason), codes: [...codes].sort(),
+    reason, label: collectionFailureReason(reason), codes: [...codes.keys()].sort(), details: codes,
     ...collectionFailureGuidance(reason, announcement, scheduled),
   })).sort((a, b) => b.codes.length - a.codes.length)
   const failed = lane.failed_count ?? (lane.failed_items ? lane.failed_items.length : null)
@@ -265,7 +273,8 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       impact: collectionImpact(root), reason: lane.reason, checkedAt: lane.checked_at, businessDate: lane.business_date, today: lane.today ?? undefined,
       lastSuccess: job?.last_success_at ?? null, nextCheck: lane.today?.next_start ?? lane.next_slot,
       technical: [lane.lane, lane.reason ?? lane.status, ...(lane.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
-      failure: monitorLaneFailure(lane), scheduledSlot: lane.scheduled_slot, component: lane.source_checks ? lane.lane : undefined })
+      failure: monitorLaneFailure(lane), errorSummary: lane.error_summary,
+      scheduledSlot: lane.scheduled_slot, component: lane.source_checks ? lane.lane : undefined })
   }
   const observation = h?.runtime_observation
   const verified = !!observation && !observation.reason

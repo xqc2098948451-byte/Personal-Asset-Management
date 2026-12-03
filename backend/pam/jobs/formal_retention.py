@@ -145,5 +145,5 @@ class FormalRetention:
                 self.next_check = slot + timedelta(days=1)
         except Exception as exc:
             category = self.storage.classify(exc)
-            finish_run(context, succeeded=False, error_category=category)
+            finish_run(context, succeeded=False, error_category=category, error=exc)
             log_event(self.logger, 'job_failed', job_key=JOB_KEY, run_id=str(context.ref.run_id), error_category=category)

@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 166,
-      "summary": "申购监控解析器升级后自动重解析当日失败的已归档公告，并增强个人/全体投资者与特定渠道范围识别，保留旧版回放与严核验。",
+      "revision": 167,
+      "summary": "任务失败在现有运行检查点记录限长诊断，优先保留 HTTP 状态、超时或错误类别，重试时清除旧摘要。申购监控继续按现有版本重解析和核验公告。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -40,6 +40,7 @@
         "backend/pam/market/nav_disclosure_policy.py",
         "backend/pam/jobs/collection_schedule.py",
         "backend/pam/jobs/collection_diagnostics.py",
+        "backend/pam/jobs/error_summary.py",
         "backend/pam/market/yield_runtime.py",
         "backend/pam/jobs/report_collection_schedule.py",
         "backend/pam/market/formal_reference_schedule.py",
@@ -81,6 +82,7 @@
           "backend/tests/collector/test_fund_live_collectors.py",
           "backend/tests/collector/test_fund_announcements.py",
           "backend/tests/collector/test_fund_disclosure_store.py",
+          "backend/tests/api/test_system_contracts.py",
           "backend/tests/integration/test_market_retention_job.py",
           "backend/tests/market/test_batch2_collection.py",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
@@ -202,8 +204,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 182,
-      "summary": "版本升至 v1.7.8。正式系统监控优先显示同采集通道的失败或部分成功，保留独立后台任务失败；历史原件复盘直读单份完整载荷，健康缓存 12 秒。",
+      "revision": 183,
+      "summary": "系统健康接口为失败任务和对应采集通道提供可选错误摘要，正式监控关联失败份额的归档公告标题或日期并在「详情」展示。保留通道优先展示和 12 秒健康缓存。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -595,11 +597,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "049e76ecd4434de2120a5e9d6af931fd3ad4ca5ca577485bad3b39ca83a7e265",
-      "frontend": "b33dfa5bee3355c09ab108498d2798451db3e3d3af383936ece76191e636d06f",
+      "backend": "57f6281c18df9be801272213e83ce6a71fcccbf91619a78ed3ae0dc6a4c5c514",
+      "frontend": "ee54b8eac0e6f7ed59ae556ee9a024761ae70add8e8522db5412b3ba2727ce71",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "763bafea69da257f0682940ba3e1c25852fbe74f4c99a92d095ce520bcf4eba9"
+      "references": "f2294bad07fce67bbb0c191dcff8b3a0805d69d0b883530b64f41e0c15bba05e"
     }
   }
 }

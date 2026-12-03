@@ -178,6 +178,53 @@ def test_collector_job_preserves_category(system_env, system_browser, failure):
     result = data(system_browser)['collectors']['jobs'][0]
     assert result['status'] == 'FAILED' and result['error_category'] == failure
     assert result['last_attempt_at'] == attempt.started_at.isoformat()
+    assert 'error_summary' not in result
+
+
+@pytest.mark.parametrize('text, expected', [
+    (r'''HTTP 502 reading "C:\Private Folder\cache.pdf" password="test only secret"''',
+     'HTTP 502 reading [redacted] [redacted]'),
+    ('HTTP 503 from https://user:secret@example.invalid/api?access_token=test-secret',
+     'HTTP 503 from [redacted]'),
+    ('Could not read /srv/private files/notice.pdf', 'Could not read [redacted]'),
+    ('Could not read %2Fsrv%2Fprivate%20files%2Fnotice.pdf', 'Could not read [redacted]'),
+    (r'Could not read \\server\private folder\notice.pdf', 'Could not read [redacted]'),
+    ('Request timed out\nTraceback (most recent call last):\n  File "/srv/private.py", line 1',
+     'Request timed out'),
+    ('Traceback (most recent call last):\n  File "/srv/private.py", line 1\nValueError: secret', None),
+    ('Authorization: Bearer test-secret', None),
+    ('HTTP 429 --api-key test-secret', 'HTTP 429 [redacted]'),
+    ('公告' * 100, '公告' * 80),
+])
+def test_sanitizes_troubleshooting_text(text, expected):
+    from pam.jobs.error_summary import sanitize_error_summary
+
+    assert sanitize_error_summary(text) == expected
+
+
+def test_failed_run_persists_and_exposes_only_safe_summary(system_env, system_browser):
+    import httpx
+    from pam.jobs.lease import acquire
+    from pam.jobs.scheduler import BatchResult, begin_run, commit_batch, finish_run
+
+    definition = job(max_attempts=2)
+    slot = timezone.now()
+    lease = acquire('test-scheduler', ttl_seconds=120)
+    context = begin_run(definition.pk, slot, lease)
+    commit_batch(context, 'test-checkpoint', {'cursor': 'part-1'}, BatchResult)
+    request = httpx.Request('GET', 'https://user:secret@example.invalid/?token=test-secret')
+    error = httpx.HTTPStatusError('HTTP 503 at /srv/private.pdf\npassword=test-secret', request=request,
+                                  response=httpx.Response(503, request=request))
+    finish_run(context, succeeded=False, error_category='SOURCE_HTTP', error=error)
+
+    saved = JobRun.objects.get(pk=context.ref.run_id)
+    assert saved.checkpoint == {'cursor': 'part-1', 'last_error_summary': 'HTTP 503'}
+    assert data(system_browser)['collectors']['jobs'][0]['error_summary'] == 'HTTP 503'
+
+    retry = begin_run(definition.pk, slot, lease)
+    assert retry.checkpoint == {'cursor': 'part-1'}
+    finish_run(retry, succeeded=True)
+    assert 'error_summary' not in data(system_browser)['collectors']['jobs'][0]
 
 
 def test_retention_protection_category_is_expanded_for_monitor(system_env, system_browser):
@@ -329,8 +376,10 @@ def test_invalid_maintenance_event_is_not_claimed_healthy(system_env, system_bro
 def test_queued_slot_does_not_hide_latest_actual_collector_attempt(system_env, system_browser):
     definition = job()
     attempted = timezone.now() - timedelta(days=1)
-    run(definition, status='FAILED', started_at=attempted, error_category='SOURCE_TIMEOUT')
+    run(definition, status='FAILED', started_at=attempted, error_category='SOURCE_TIMEOUT',
+        checkpoint={'last_error_summary': 'Request timed out'})
     run(definition, status='QUEUED')
     result = data(system_browser)['collectors']['jobs'][0]
     assert result['last_attempt_at'] == attempted.isoformat()
     assert result['last_outcome'] == 'FAILED' and result['error_category'] == 'SOURCE_TIMEOUT'
+    assert result['error_summary'] == 'Request timed out'

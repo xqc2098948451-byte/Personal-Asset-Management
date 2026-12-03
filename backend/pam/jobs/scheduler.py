@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from pam.core.transactions import run_short_write
 from pam.core.values import INT64_MAX
+from .error_summary import ERROR_SUMMARY_KEY, failure_summary
 from .lease import (FencingToken, LeaseUnavailable, ProcessLock, acquire, assert_fence, heartbeat,
                     identifier, release, require_scheduler_enabled)
 from .models import JobAttempt, JobBatch, JobDefinition, JobRun, SystemSetting
@@ -186,7 +187,11 @@ def begin_run(definition_id, scheduled_slot, token, *, versions=None, check_sche
         run.attempt += 1
         run.status, run.owner, run.fencing_generation = "RUNNING", token.owner, token.generation
         run.started_at, run.finished_at, run.error_category = now, None, ""
-        run.save(update_fields=["attempt", "status", "owner", "fencing_generation", "started_at", "finished_at", "error_category"])
+        fields = ["attempt", "status", "owner", "fencing_generation", "started_at", "finished_at", "error_category"]
+        if ERROR_SUMMARY_KEY in run.checkpoint:
+            run.checkpoint.pop(ERROR_SUMMARY_KEY)
+            fields.append("checkpoint")
+        run.save(update_fields=fields)
         JobAttempt.objects.create(run=run, number=run.attempt, owner=token.owner, fencing_generation=token.generation, started_at=now)
         if advance_slot is not None:
             advance_slot()
@@ -230,13 +235,14 @@ def commit_batch(context, batch_key, checkpoint, mutation):
     return run_short_write(publish, idempotent=True, max_attempts=3, operation="collection_publish")
 
 
-def finish_run(context, *, succeeded, error_category="", latest_source_as_of=None, last_success_data_date=None):
+def finish_run(context, *, succeeded, error_category="", error=None, latest_source_as_of=None, last_success_data_date=None):
     if type(succeeded) is not bool:
         raise ValueError("Completeness must be explicit.")
     if error_category:
         identifier(error_category)
         if len(error_category) > 32:
             raise ValueError("Invalid error category.")
+    summary = failure_summary(error, error_category or "INCOMPLETE") if not succeeded and error is not None else None
     def finish():
         run = _check_context(context, versions=succeeded)
         if succeeded and (error_category or run.result.get("rejected", 0)):
@@ -248,7 +254,16 @@ def finish_run(context, *, succeeded, error_category="", latest_source_as_of=Non
             run.latest_source_as_of = latest_source_as_of
         if succeeded and last_success_data_date is not None:
             run.last_success_data_date = last_success_data_date
-        run.save(update_fields=["status", "finished_at", "error_category", "latest_source_as_of", "last_success_data_date"])
+        fields = ["status", "finished_at", "error_category", "latest_source_as_of", "last_success_data_date"]
+        if summary:
+            # A full checkpoint must still be usable when the slot is retried.
+            try:
+                run.checkpoint = _json({**run.checkpoint, ERROR_SUMMARY_KEY: summary})
+            except ValueError:
+                pass
+            else:
+                fields.append("checkpoint")
+        run.save(update_fields=fields)
         JobAttempt.objects.filter(run=run, number=run.attempt, status="RUNNING").update(
             status=run.status, finished_at=now, error_category=run.error_category)
         if succeeded:
@@ -510,7 +525,7 @@ class SchedulerRuntime:
             log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id),
                 error_category=category, elapsed_ms=int((monotonic() - started) * 1000))
             try:
-                self.storage.write(lambda: finish_run(context, succeeded=False, error_category=category))
+                self.storage.write(lambda: finish_run(context, succeeded=False, error_category=category, error=exc))
             except Exception as finish_error:
                 log_event(self.logger, "job_finish_failed", run_id=str(run.id), error_category=self.storage.classify(finish_error))
 

@@ -81,12 +81,15 @@ function dismissIssueBackdrop(event: MouseEvent) {
         <h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
         <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" :formal="formal">
           <template #failure-details>
+            <p v-if="problem.errorSummary" class="problem-error-summary"><strong>错误摘要</strong> {{ problem.errorSummary }}</p>
             <section v-if="problem.failure?.groups.length" class="problem-failures" aria-label="待处理明细">
               <h4>待处理明细</h4>
               <ul>
                 <li v-for="group in problem.failure.groups" :key="groupKey(problem.id, group.reason)">
                   <strong>{{ group.label }} · {{ group.codes.length }} 项</strong>
-                  <p>受影响代码 {{ (expandedCodes.has(groupKey(problem.id, group.reason)) ? group.codes : group.codes.slice(0, codeLimit)).join('、') }}</p>
+                  <p>受影响代码 <template v-for="(code, index) in (expandedCodes.has(groupKey(problem.id, group.reason)) ? group.codes : group.codes.slice(0, codeLimit))" :key="code">
+                    {{ index ? '、' : '' }}<span>{{ code }}<template v-if="group.details.get(code)">（{{ group.details.get(code) }}）</template></span>
+                  </template></p>
                   <button v-if="group.codes.length > codeLimit" type="button"
                     :aria-expanded="expandedCodes.has(groupKey(problem.id, group.reason))"
                     @click="toggleCodes(groupKey(problem.id, group.reason))">
@@ -167,6 +170,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-category > h3 span { font-size:12px; color:var(--pam-muted); font-weight:400; margin-left:8px; }
 .monitor-category :deep(.monitor-problem) { margin-top: 0; padding-inline: 0; border-top: 1px solid var(--pam-border-soft); }
 .monitor-category :deep(.monitor-problem > summary:focus-visible) { outline-offset: -2px; }
+.problem-error-summary { margin:12px 0 0; }
 .problem-failures { margin-top:16px; border-top:1px solid var(--pam-border-soft); padding-top:12px; }
 .problem-failures h4 { margin:0; font-size:13px; }
 .problem-failures ul { margin:0; padding:0; list-style:none; }

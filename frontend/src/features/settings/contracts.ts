@@ -10,6 +10,19 @@ const timestamp: Decoder<string> = value => typeof value === 'string' && /^\d{4}
 const timezone: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z_+-]+(?:\/[A-Za-z_+-]+){0,2}$/.test(value) ? value : invalid()
 const time: Decoder<string> = value => typeof value === 'string' && /^\d{2}:\d{2}:\d{2}$/.test(value) ? value : invalid()
 const optional = <T>(decode: Decoder<T>): Decoder<T | null> => value => value === undefined || value === null ? null : decode(value)
+function withSummary<T extends object, K extends 'error_summary' | 'detail'>(decode: Decoder<T>, key: K, maximum: number):
+  Decoder<T & Partial<Record<K, string>>> {
+  return value => {
+    const fields: Partial<Record<K, string>> = {}
+    const input = record(value)[key]
+    if (input != null) {
+      const summary = text(input)
+      if (!summary || /[\r\n\u0085\u2028\u2029]/.test(summary) || [...summary].length > maximum) return invalid()
+      fields[key] = summary
+    }
+    return { ...decode(value), ...fields }
+  }
+}
 function namedMap<const K extends string, T>(keys: readonly K[], decode: Decoder<T>): Decoder<Partial<Record<K, T>>> {
   return value => { const row = record(value), result: Partial<Record<K, T>> = {}
     for (const key of keys) if (Object.hasOwn(row, key)) result[key] = decode(row[key])
@@ -76,7 +89,8 @@ const collectionCheck = {
   status: oneOf('PENDING','RUNNING','CHANGED','UNCHANGED','PARTIAL','FAILED','UNKNOWN'),
   succeeded_count: optional(integer), failed_count: optional(integer),
   parents_checked: optional(integer), parents_expected: optional(integer), round_requests: optional(integer),
-  failed_items: optional(list(shape({ code: identity, reason: nullable(category), checked_at: optional(timestamp) }))),
+  failed_items: optional(list(withSummary(shape({ code: identity, reason: nullable(category), checked_at: optional(timestamp) }),
+    'detail', 120))),
   scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
   checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today),
 }
@@ -84,14 +98,15 @@ const databaseHealth = shape({ ...stateFields, database_bytes: nullable(integer)
   schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) })
 const schedulerHealth = shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
   observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer })
-const jobHealth = shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
+const jobHealth = withSummary(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
   last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
-  error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })
+  error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) }),
+  'error_summary', 160)
 
 const collectionDetails = {
-  lanes: optional(list(shape({ ...collectionCheck,
+  lanes: optional(list(withSummary(shape({ ...collectionCheck,
     frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
-    source_checks: optional(list(shape(collectionCheck))) }))),
+    source_checks: optional(list(withSummary(shape(collectionCheck), 'error_summary', 160))) }), 'error_summary', 160))),
   weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection),
 }
 const marketRefresh = shape({ ...stateFields, last_success_data_date: nullable(day) })
