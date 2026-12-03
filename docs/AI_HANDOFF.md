@@ -13,7 +13,7 @@
 | `AGENTS.md` | 项目级协作规则与强约束（先读） |
 | `PROJECT_CONTEXT.yaml` | 机器校验的模块索引（**严格 ≤ 24 KiB**，修改受管模块必须递增 `revision` 并更新 `summary`） |
 | `VERSION` / `docs/CURRENT_VERSION.md` | 仓库版本、正式服务器当前版本和采集排期 |
-| `backend/pam/accounts/` | 账户持仓、现金、定投计划、定投自动扣款（`0022_dca_deductions`）与人工确认账本 |
+| `backend/pam/accounts/` | 账户持仓、现金、定投计划、定投自动扣款（`0022_dca_deductions`）、全链路资金闭环（`0023_cash_account_settlements`）与人工确认账本 |
 | `backend/pam/authentication/` & `backend/pam/managed_accounts/` | 正式多账号体系、认证中间件白名单（`middleware.py`）、密码重置、受控彻底删号（`account_purge.py`） |
 | `backend/pam/calculation/` | 纯函数估值、债券 YTM/久期/试算/滚动骑乘推荐（`bonds/`）、资产配置与风险评估 |
 | `backend/pam/market/` & `backend/pam/jobs/` | 基金/债券/黄金/汇率/收益率曲线采集、7×24 错峰排期与正式账户调度运行时 |
@@ -87,9 +87,8 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
   - 引导角色 `pam_formal_bootstrap` 用于受审的迁移、授权及日备结构预置。凭据文件由正式运维账户私有保管。
   - 日备角色 `pam_formal_backup` 按正式库和获准列授予只读权限。日备运行使用该账号，数据库结构变化后按受控流程重新核定。
 
-- **严禁删除的历史保留目录**：
-  - `/home/pamtest/pam-wu040/data/postgresql-16.15`（原试运行独立历史库）
-  - `/home/pamtest/pam-formal-staging/ui-monitor-20261126.index-source.yaqpA7Gs`
+- **初始基线冻结文档**：`docs/BASELINE_MANIFEST.md`、`docs/BUSINESS_BASELINE.md`、`docs/FRONTEND_BASELINE.md`、`docs/REQUIREMENTS_TRACEABILITY.md` 为项目初期冻结基线参考；日常维护仅更新 `docs/CURRENT_VERSION.md` 与 `docs/DEVELOPMENT_STATUS.md`（早期演练流水归档于 `docs/archive/`）。
+- **正式服务器目录边界**：仅保留 `pam-formal/`、`pam-formal-runtime/`、`pam-formal-releases/`（现役 + 上一版回滚）、`pam-formal-current` 与 `SERVER_INDEX.md`；历史演练目录已于 2026-12-03 清理。
 
 正式备份三项状态取自 `/home/pamtest/pam-formal/operations/formal-backup-evidence.json`。使用 `ops/local/pull_formal_backup.py` 取回同轮密文到 `D:/Asset Manage/pam-formal-independent-backups`，核对大小和 SHA-256 后登记独立副本。 [备份运行手册](../ops/server/formal/README.md)
 
