@@ -33,7 +33,7 @@ async function openRollover(draft: NonNullable<typeof rolloverDraft.value>) {
   trialPanel.value?.focus()
 }
 watch(() => api.state.sessionEpoch, () => { rolloverDraft.value = null }, { flush: 'sync' })
-const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'},{value:'cashflows',name:'现金流'}]
+const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'}]
 const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData), { key: 'bonds:overview', transport: client })
 const refreshAfterSave = usePostSaveRefresh(page.refresh, () => page.value.value?.data_generation, client)
 const quotes = useBondQuotes(client)
@@ -210,10 +210,10 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
     <button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
    <BondHoldingsTable :rows="visibleHoldings" :names="bondNames" @manage="manual?.manageHolding($event)"/>
   </section>
- </div>
- <BondCashflowsPanel v-show="tab==='cashflows'" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
+  <BondCashflowsPanel :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
    :flow-received-at="flow.receivedAt.value" :holdings="data.holdings" :bond-names="bondNames" :valuation-date="page.value.value?.valuation_date"
    @retry="flow.refresh" @rollover="openRollover" />
+ </div>
  </template>
  <BondQuotesPanel v-show="tab==='quotes'" :transport="client" :quotes="quotes" role="tabpanel" aria-label="行情"/>
  <div v-show="tab==='trial'" ref="trialPanel" role="tabpanel" aria-label="组合试算" tabindex="-1">

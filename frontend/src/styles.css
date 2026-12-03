@@ -141,7 +141,7 @@ tbody tr:hover { background: var(--pam-paper); }
 .allocation-track { position: relative; height: 5px; border-radius: var(--pam-control-radius); background: var(--pam-inset); margin: 12px 2px; }
 .allocation-track i, .allocation-track b { position: absolute; height: 100%; border-radius: var(--pam-control-radius); background: var(--pam-accent-border); }
 .allocation-track b { top: -3px; width: 3px; height: 11px; background: var(--pam-ink); }
-.flow-timeline { padding: clamp(12px, 3vw, 28px); background: var(--pam-surface); border-block: 1px solid var(--pam-border); }
+.flow-timeline { padding: clamp(12px, 3vw, 28px); background: transparent; border-block: 1px solid var(--pam-border-soft); }
 .flow-timeline header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 .flow-timeline header strong { font-size:1.55rem; }
 .flow-dates { display:flex; overflow-x:auto; gap:6px; margin:20px 0; padding:4px; }

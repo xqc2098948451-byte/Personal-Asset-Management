@@ -14,11 +14,21 @@ const palettes = {
 }
 
 export type ChartKind = 'line' | 'bar' | 'donut'
+export type PeriodChartData = ChartData & { appearance: 'period-report' }
+type StyledChart = ChartData & Partial<Pick<PeriodChartData, 'appearance'>>
 
-function sharedOptions(chart: ChartData, theme: Theme) {
+export const periodChartColors = {
+  light: ['#4a6b8a', '#3d7a6e', '#b5884a', '#7a8694'],
+  dark: ['#8aa7c1', '#76a99c', '#c6a273', '#a3aab3'],
+} as const
+
+const compactNumber = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 })
+
+function sharedOptions(chart: StyledChart, theme: Theme) {
   const palette = palettes[theme]
-  return { animation: false, aria: { enabled: true, description: `${chart.title}：${chart.description}；单位 ${chart.unit}`, decal: { show: true } },
-    color: [...palette.series],
+  const isPeriodReport = chart.appearance === 'period-report'
+  return { animation: false, aria: { enabled: true, description: `${chart.title}：${chart.description}；单位 ${chart.unit}`, decal: { show: !isPeriodReport } },
+    color: [...(isPeriodReport ? periodChartColors[theme] : palette.series)],
     textStyle: { color: palette.label, fontFamily: 'Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif' },
     tooltip: { renderMode: 'richText' as const,
       valueFormatter: (value: string | number) => fixedDecimal(String(value), 2),
@@ -26,16 +36,17 @@ function sharedOptions(chart: ChartData, theme: Theme) {
   }
 }
 
-function cartesianOptions(chart: ChartData, theme: Theme) {
+function cartesianOptions(chart: StyledChart, theme: Theme) {
   const palette = palettes[theme], shared = sharedOptions(chart, theme)
+  const isPeriodReport = chart.appearance === 'period-report'
   return { ...shared,
     tooltip: { ...shared.tooltip, trigger: 'axis' as const, axisPointer: { lineStyle: { color: palette.axis } } },
     legend: { data: chart.series.map(series => series.name), bottom: 0, textStyle: { color: palette.label } },
-    grid: { left: 60, right: 28, top: 24, bottom: 64 },
+    grid: isPeriodReport ? { left: 52, right: 18, top: 26, bottom: 48 } : { left: 60, right: 28, top: 24, bottom: 64 },
     xAxis: { type: 'category' as const, data: [...chart.dates],
-      axisLine: { lineStyle: { color: palette.axis } }, axisLabel: { color: palette.label } },
+      axisLine: { lineStyle: { color: palette.axis } }, axisLabel: { color: palette.label, hideOverlap: isPeriodReport } },
     yAxis: { type: 'value' as const, name: chart.unit, nameTextStyle: { color: palette.label },
-      axisLabel: { color: palette.label, formatter: (value: number) => fixedDecimal(String(value), 2) },
+      axisLabel: { color: palette.label, formatter: (value: number) => isPeriodReport ? compactNumber.format(value) : fixedDecimal(String(value), 2) },
       splitLine: { lineStyle: { color: palette.grid } } },
   }
 }
@@ -49,7 +60,7 @@ function validate(chart: ChartData) {
 }
 
 /** Visual mapping only: preserve the input and the null gaps. */
-export function chartOptions(chart: ChartData, theme: Theme = 'light') {
+export function chartOptions(chart: StyledChart, theme: Theme = 'light') {
   validate(chart)
   return { ...cartesianOptions(chart, theme),
     series: chart.series.map(series => ({ name: series.name, type: 'line' as const,
@@ -57,7 +68,7 @@ export function chartOptions(chart: ChartData, theme: Theme = 'light') {
   }
 }
 
-export function chartOptionsForKind(chart: ChartData, theme: Theme, kind: ChartKind) {
+export function chartOptionsForKind(chart: StyledChart, theme: Theme, kind: ChartKind) {
   if (kind === 'line') return chartOptions(chart, theme)
   validate(chart)
   if (kind === 'bar') return { ...cartesianOptions(chart, theme),
@@ -65,11 +76,13 @@ export function chartOptionsForKind(chart: ChartData, theme: Theme, kind: ChartK
       data: [...series.values], barMaxWidth: 40 })),
   }
   const shared = sharedOptions(chart, theme), values = chart.series[0]?.values
+  const isPeriodReport = chart.appearance === 'period-report'
   return { ...shared,
     tooltip: { ...shared.tooltip, trigger: 'item' as const },
-    legend: { data: [...chart.dates], bottom: 0, textStyle: { color: palettes[theme].label } },
+    legend: { show: !isPeriodReport, data: [...chart.dates], bottom: 0, textStyle: { color: palettes[theme].label } },
     series: [{
-      type: 'pie' as const, radius: ['46%', '72%'], center: ['50%', '45%'], label: { show: false },
+      type: 'pie' as const, radius: isPeriodReport ? ['66%', '88%'] : ['46%', '72%'],
+      center: ['50%', isPeriodReport ? '50%' : '45%'], label: { show: false },
       stillShowZeroSum: false,
       data: chart.dates.map((name, index) => ({
         name, value: values?.[index] == null ? undefined : Number(values[index]),

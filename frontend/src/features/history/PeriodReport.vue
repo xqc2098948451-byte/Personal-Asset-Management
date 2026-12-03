@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { init } from 'echarts'
 import ChartPanel from '../../components/ChartPanel.vue'
-import type { ChartData } from '../../api/types'
-import type { ChartKind } from '../../charts/options'
+import { periodChartColors, type PeriodChartData } from '../../charts/options'
 import type { Detail, Snapshot } from './contracts'
 import { frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf, reportSum, trend } from './presentation'
-import { label, percent } from '../read/format'
+import { theme } from '../theme/seasonal-theme'
 
 const props = defineProps<{ detail: Detail }>()
 const report = computed(() => reportOf(props.detail))
 const review = computed(() => props.detail.review)
 const scopeNames = { equity: '股票基金', bond: '债券', gold: '黄金基金', cash: '现金' }
+const scopes = Object.keys(scopeNames) as Array<keyof typeof scopeNames>
 const movementNames: Record<string,string> = { SALARY: '工资到账', INCOME: '其他收入', EXPENSE: '实际支出', INVESTMENT_BUY: '投资买入', INVESTMENT_SELL: '投资卖出', BOND_COUPON: '债券票息', BOND_REDEMPTION: '债券还本' }
 const fields = { gross: '总资产', debt: '未偿本金', net: '净资产' } as const
 function balances(snapshot: Snapshot | null) {
@@ -19,6 +20,7 @@ function balances(snapshot: Snapshot | null) {
 }
 const points = computed(() => months(props.detail).map(row => ({ ...row, ...balances(row.snapshot) })))
 const last = computed(() => points.value.at(-1))
+const valuationDate = computed(() => review.value ? review.value.closing_date : last.value?.snapshot?.publication?.valuation_date)
 const closing = computed(() => {
   if (!review.value) return last.value ?? { gross: null, debt: null, net: null }
   const gross = review.value.totals.gross.closing, net = review.value.totals.net.closing
@@ -28,16 +30,20 @@ const change = computed(() => {
   const gross = review.value?.totals.gross.change ?? null, net = review.value?.totals.net.change ?? null
   return { gross, net, debt: reportDifference(gross, net) }
 })
-const assets = computed(() => review.value?.assets ?? (Object.keys(scopeNames) as Array<keyof typeof scopeNames>).map(scope => ({
-  scope, opening: null, closing: historyMetric(last.value?.snapshot ?? null, scope === 'cash' ? 'cashflow.balance' : 'allocation.' + scope),
-  change: null, target: null, strategy_weight: null, status: null,
-})))
+const assets = computed(() => scopes.map(scope => {
+  const row = review.value?.assets.find(row => row.scope === scope)
+  return {
+    scope, opening: row?.opening ?? null, change: row?.change ?? null,
+    closing: review.value ? row?.closing ?? null
+      : historyMetric(last.value?.snapshot ?? null, scope === 'cash' ? 'cashflow.balance' : 'allocation.' + scope),
+  }
+}))
 const cash = computed(() => assets.value.find(row => row.scope === 'cash'))
 const reconciliation = computed(() => {
   const data = review.value
   if (!data || !(data.pending_investment || data.simulated_pending_investment || data.cash_reconciliation)) return null
   const total = (key: 'opening' | 'closing' | 'change') => reportSum([
-    ...assets.value.map(row => row[key]), data.pending_investment?.[key], data.cash_reconciliation?.[key],
+    ...data.assets.map(row => row[key]), data.pending_investment?.[key], data.cash_reconciliation?.[key],
   ])
   const { closing, change } = data.totals.gross
   return [
@@ -57,61 +63,90 @@ function signedMoney(value: string | null | undefined) {
   const printed = reportMoney(value)
   return value != null && direction(value) === 1 && printed !== '0.00' ? '+' + printed : printed
 }
-function judgment(row: typeof assets.value[number]) {
-  if (row.scope === 'cash') {
-    const move = direction(row.change)
-    return move === null ? '现金变动待核对' : move === 0 ? '现金余额持平' : move > 0 ? '现金余额增加' : '现金余额减少'
-  }
-  const current = row.strategy_weight, low = row.target?.lower, high = row.target?.upper
-  if (current == null || low == null || high == null) return '配置评价待核对'
-  if (direction(reportDifference(current, low)) === -1) return '低于目标'
-  if (direction(reportDifference(current, high)) === 1) return '高于目标'
-  return '处于目标区间'
+function delta(value: string | null) {
+  const move = direction(value)
+  if (move === null) return null
+  const presentation = { [-1]: { icon: '↓', tone: 'loss' }, 0: { icon: '→', tone: 'flat' }, 1: { icon: '↑', tone: 'gain' } }
+  return { ...presentation[move], amount: signedMoney(value) }
 }
-const visual = computed<{ kind: ChartKind; chart: ChartData } | null>(() => {
-  const historicalTrend = trend(props.detail)
+const balanceItems = computed(() => (Object.keys(fields) as Array<keyof typeof fields>).map(key => ({
+  key, name: fields[key], amount: reportMoney(closing.value[key]), delta: delta(change.value[key]),
+})))
+const assetItems = computed(() => assets.value.map((row, index) => ({
+  ...row, name: scopeNames[row.scope], color: periodChartColors[theme.value][index],
+  share: grossShare(row.closing, closing.value.gross), delta: delta(row.change),
+})))
+const hasAssetDeltas = computed(() => assetItems.value.some(row => row.delta !== null))
+const chartBase = computed<PeriodChartData>(() => ({ ...trend(props.detail), appearance: 'period-report' }))
+const composition = computed<PeriodChartData | null>(() => {
+  const values = assets.value.map(row => row.closing)
+  if (values.some(value => value === null || Number(value) < 0) || !values.some(value => Number(value) > 0)) return null
+  return { ...chartBase.value, dates: scopes.map(scope => scopeNames[scope]), title: '四类资产构成图',
+    description: '环图按四类资产期末余额绘制。', series: [{ name: '本期末', values }],
+  }
+})
+const grossLabel = computed(() => reportMoney(closing.value.gross))
+const hasCompositionDifference = computed(() => closing.value.gross !== null &&
+  direction(reportDifference(closing.value.gross, reportSum(assets.value.map(row => row.closing)))) !== 0)
+const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>(() => {
+  const historicalTrend = chartBase.value
   if (report.value && points.value.length > 1 && historicalTrend.series.some(series => series.values.some(value => value !== null))) {
     return { kind: 'line', chart: { ...historicalTrend, title: '月末资产走势' } }
   }
-  const scopes = Object.keys(scopeNames) as Array<keyof typeof scopeNames>
-  const dates = scopes.map(scope => scopeNames[scope])
-  const rows = scopes.map(scope => assets.value.find(row => row.scope === scope))
-  const opening = rows.map(row => row?.opening ?? null), closing = rows.map(row => row?.closing ?? null)
+  const opening = assets.value.map(row => row.opening), closing = assets.value.map(row => row.closing)
   if (opening.some((value, index) => value !== null && closing[index] !== null)) {
-    return { kind: 'bar', chart: { ...historicalTrend, dates, title: '期末资产比较',
+    return { kind: 'bar', chart: { ...historicalTrend, dates: scopes.map(scope => scopeNames[scope]), title: '期末资产比较',
       description: '各资产类别的上期末与本期末余额，缺失值留空。',
       series: [{ name: '上期末', values: opening }, { name: '本期末', values: closing }],
     } }
   }
-  if (closing.some(value => value === null || Number(value) < 0) || !closing.some(value => Number(value) > 0)) return null
-  return { kind: 'donut', chart: { ...historicalTrend, dates, title: '本期末资产构成',
-    description: '按四类资产的期末余额计算构成。',
-    series: [{ name: '本期末', values: closing }],
-  } }
+  return null
 })
+const createReportChart = (element: HTMLElement) => init(element, undefined, { renderer: 'svg', height: 220 })
 </script>
 
 <template>
   <div class="period-report">
-    <p class="period-meta" v-if="report">期末估值 {{ (review ? review.closing_date : last?.snapshot?.publication?.valuation_date) ?? '未提供' }} · 月度原件 {{ report.present_snapshot_count }} / {{ report.expected_snapshot_count }} · {{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</p>
-    <p class="period-meta" v-else>估值业务日 {{ review?.opening_date ?? '期初未提供' }} → {{ (review ? review.closing_date : last?.snapshot?.publication?.valuation_date) ?? '期末未提供' }}</p>
-    <dl class="report-balances">
-      <div v-for="(name, key) in fields" :key="key"><dt>{{ name }}</dt><dd>{{ reportMoney(closing[key]) }} <small>元</small></dd>
-        <dd class="report-change">{{ report ? '较上期末' : '较上月末' }} {{ signedMoney(change[key]) }} 元</dd></div>
+    <dl class="report-meta">
+      <div><dt>估值业务日</dt><dd><template v-if="review?.opening_date"><time :datetime="review.opening_date">{{ review.opening_date }}</time> 至 </template><time v-if="valuationDate" :datetime="valuationDate">{{ valuationDate }}</time><template v-else>未提供</template></dd></div>
+      <div><dt>口径</dt><dd>{{ detail.mode === 'ORIGINAL' ? '冻结原件' : '已更正视图' }}</dd></div>
+      <div v-if="report"><dt>月度原件</dt><dd>{{ report.present_snapshot_count }} / {{ report.expected_snapshot_count }} · {{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</dd></div>
     </dl>
-    <ChartPanel v-if="visual" class="report-chart" :chart="visual.chart" :kind="visual.kind" :show-data-table="false" />
-    <p v-else class="period-meta">暂无足够的已评估数据绘制图表。</p>
-    <section class="report-section">
-      <h3>资产变化</h3>
-      <div class="table-scroll" tabindex="0"><table :aria-label="report ? '报告期资产变化' : '月度资产变化'"><thead><tr><th>类别</th><th>上期末（元）</th><th>本期末（元）</th><th>变动（元）</th><th v-if="report">占总资产 / 期末评价</th></tr></thead><tbody>
-        <tr v-for="row in assets" :key="row.scope">
-          <th scope="row">{{ scopeNames[row.scope] }}</th><td>{{ reportMoney(row.opening) }}</td><td>{{ reportMoney(row.closing) }}</td><td>{{ signedMoney(row.change) }}</td>
-          <td v-if="report">{{ grossShare(row.closing, closing.gross) ?? '—' }} · {{ judgment(row) }}
-            <small class="basis-date"><template v-if="row.strategy_weight != null">投资资产占比 {{ percent(row.strategy_weight, 2) }}%</template><template v-if="row.target?.lower != null && row.target?.upper != null"> · 目标 {{ percent(row.target.lower) }}–{{ percent(row.target.upper) }}%</template><template v-if="row.status"> · {{ label(row.status) }}</template></small>
-          </td>
-        </tr>
-      </tbody></table></div>
+    <dl class="report-balances">
+      <div v-for="item in balanceItems" :key="item.key" :class="{ 'report-net': item.key === 'net' }">
+        <dt>{{ item.name }}</dt>
+        <dd class="balance-value">{{ item.amount }} <small v-if="item.amount !== '—'">元</small></dd>
+        <dd v-if="item.delta" class="balance-context"><span class="visually-hidden">较期初 </span><span class="delta-badge" :class="item.delta.tone"><span aria-hidden="true">{{ item.delta.icon }}</span> {{ item.delta.amount }} 元</span></dd>
+        <dd v-else-if="item.key === 'net' && !review?.opening_date" class="balance-context"><span class="baseline-badge">首期基线</span></dd>
+      </div>
+    </dl>
+    <section class="report-section report-composition" aria-label="期末资产构成">
+      <h3>期末资产构成</h3>
+      <div class="composition-layout">
+        <div v-if="composition" class="composition-plot">
+          <ChartPanel class="report-chart composition-chart" :chart="composition" kind="donut" :show-data-table="false" :create-chart="createReportChart" />
+          <div class="donut-total">
+            <span>总资产</span>
+            <strong :class="{ 'long-total': grossLabel.length > 15 }">{{ grossLabel }}</strong>
+            <span v-if="grossLabel !== '—'">元</span>
+          </div>
+        </div>
+        <p v-else class="composition-empty">四类资产余额不足以绘制构成图。</p>
+        <div class="asset-breakdown" :class="{ 'has-asset-deltas': hasAssetDeltas }">
+          <div class="asset-breakdown-head" aria-hidden="true"><span>类别</span><span>占总资产</span><span>期末金额（元）</span><span v-if="hasAssetDeltas">较期初（元）</span></div>
+          <ul aria-label="期末资产明细">
+            <li v-for="row in assetItems" :key="row.scope">
+              <span class="asset-name"><i aria-hidden="true" :style="{ backgroundColor: row.color }" />{{ row.name }}</span>
+              <span class="asset-share"><span class="visually-hidden">占总资产 </span>{{ row.share ?? '—' }}</span>
+              <span class="asset-amount"><span class="visually-hidden">期末金额（元） </span>{{ reportMoney(row.closing) }}</span>
+              <span v-if="row.delta" class="delta-badge" :class="row.delta.tone"><span class="visually-hidden">较期初（元） </span><span aria-hidden="true">{{ row.delta.icon }}</span> {{ row.delta.amount }}</span>
+            </li>
+          </ul>
+          <p v-if="composition && hasCompositionDifference" class="period-meta composition-note">环图按四类资产余额绘制，占比以冻结总资产为分母。</p>
+        </div>
+      </div>
     </section>
+    <ChartPanel v-if="visual" class="report-chart report-trend" :chart="visual.chart" :kind="visual.kind" :show-data-table="false" :create-chart="createReportChart" />
     <section class="report-section">
       <h3>资金变化</h3>
       <div class="table-scroll"><table aria-label="报告期资金变化"><thead><tr><th>项目</th><th>金额（元）</th></tr></thead><tbody>
@@ -150,18 +185,57 @@ const visual = computed<{ kind: ChartKind; chart: ChartData } | null>(() => {
 </template>
 
 <style scoped>
-.period-meta,.report-change { color:var(--pam-muted); font-size:12px; margin:6px 0 12px; }
-.report-balances { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 190px),1fr)); gap:8px; margin:16px 0; }
-.report-balances > div { min-width:0;padding:10px 12px;border:1px solid var(--pam-glass-border);border-radius:var(--pam-radius);background:var(--pam-glass-surface); }
-.report-balances dt { font-size:12px;color:var(--pam-muted); }
-.report-balances dd { margin:4px 0 0;font-size:clamp(16px,2.3vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto; }
-.report-balances dd small,.report-balances dd.report-change { display:inline;font-size:12px; }
-.report-balances dd.report-change { display:block; }
-.period-report .report-chart { min-width:0;margin:0;padding:12px;border:1px solid var(--pam-glass-border);background:var(--pam-glass-surface);box-shadow:none; }
+.period-meta { color:var(--pam-muted);font-size:12px;margin:6px 0 12px; }
+.report-meta { display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px; }
+.report-meta > div { display:flex;flex-wrap:wrap;gap:0 6px;padding:3px 9px;border:1px solid var(--pam-border-soft);border-radius:999px;background:var(--pam-glass-inset);font-size:12px; }
+.report-meta dt,.report-balances dt { color:var(--pam-muted); }
+.report-meta dd,.report-balances dd { margin:0;font-variant-numeric:tabular-nums; }
+.report-balances { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px; }
+.report-balances > div { min-width:0;padding:9px clamp(8px,2vw,15px);border:1px solid var(--pam-glass-border);border-radius:var(--pam-control-radius);background:var(--pam-glass-inset); }
+.report-balances .report-net { border-inline-start:3px solid var(--pam-link);background:color-mix(in srgb,var(--pam-accent-soft) 50%,transparent); }
+.report-balances dt,.balance-value small { font-size:12px; }
+.balance-value { margin-block:3px;color:var(--pam-ink);font-size:clamp(15px,2.4vw,24px);font-weight:600;line-height:1.25;overflow-wrap:anywhere; }
+.balance-value small { display:inline;color:var(--pam-muted);font-weight:400; }
+.report-net .balance-value { font-weight:750; }
+.balance-context { padding-top:5px; }
+.delta-badge,.baseline-badge { display:inline-block;border-radius:4px;padding:2px 5px;color:var(--pam-muted);background:var(--pam-glass-inset);font-size:11px;line-height:1.35; }
+.delta-badge.gain { color:var(--pam-success);background:var(--pam-success-soft); }
+.delta-badge.loss { color:var(--pam-danger);background:var(--pam-danger-soft); }
+.period-report .report-composition { margin-top:0; }
+.composition-layout { display:grid;grid-template-columns:minmax(220px,0.9fr) minmax(0,1.6fr);align-items:center;gap:4px 18px; }
+.composition-plot { position:relative;min-width:0; }
+.composition-empty { text-align:center;color:var(--pam-muted);font-size:12px; }
+.period-report .report-chart { min-width:0;margin:0;padding:0;box-shadow:none; }
+.period-report .composition-chart { border:0;background:transparent; }
+.report-chart :deep(p) { display:none; }
+.composition-chart :deep(h2) { display:none; }
+.report-chart :deep(.chart-canvas) { height:220px;min-height:0; }
+.donut-total { position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none;color:var(--pam-muted);font-size:12px;line-height:1.25; }
+.donut-total strong { color:var(--pam-ink);font-size:20px;font-variant-numeric:tabular-nums; }
+.donut-total .long-total { font-size:12px; }
+.asset-breakdown { min-width:0;font-variant-numeric:tabular-nums; }
+.asset-breakdown ul { list-style:none;padding:0;margin:0; }
+.asset-breakdown-head,.asset-breakdown li { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px clamp(6px,1.5vw,14px);text-align:right; }
+.has-asset-deltas :is(.asset-breakdown-head,li) { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr); }
+.asset-breakdown-head { padding:0 0 7px;color:var(--pam-muted);font-size:11px; }
+.asset-breakdown li { padding:9px 0;border-top:1px solid var(--pam-border-soft);font-size:13px; }
+.asset-breakdown-head > :first-child,.asset-name { text-align:left; }
+.asset-name { display:flex;align-items:center;gap:6px;font-weight:600; }
+.asset-name i { flex:0 0 8px;height:8px;border-radius:50%; }
+.asset-share { color:var(--pam-muted); }
+.asset-amount { color:var(--pam-ink);font-weight:600;overflow-wrap:anywhere; }
+.asset-breakdown .delta-badge { justify-self:end;max-width:100%;overflow-wrap:anywhere; }
+.composition-note { margin-block:8px 0; }
+.period-report .report-trend { margin-top:16px;padding:10px 12px 5px;border:1px solid var(--pam-border-soft);border-radius:var(--pam-control-radius);background:var(--pam-glass-inset); }
+.report-trend :deep(h2) { margin:0 0 5px;font-size:14px;font-weight:650; }
 .report-section { margin:21px 0 0;padding-top:15px;border-top:1px solid var(--pam-border); }
 .report-section h3,.report-section summary { margin:0;font-weight:650;font-size:14px; }
 .basis-date { display:block;color:var(--pam-muted);font-size:11px; }
 .period-report table { margin:7px 0 0;min-width:0; }
 .period-report th,.period-report td { padding:9px 3px;background:transparent; }
 .period-report th:not(:first-child),.period-report td { text-align:right; }
+@media (max-width:680px) {
+  .composition-layout { grid-template-columns:minmax(0,1fr); }
+  .asset-breakdown-head { padding-top:5px; }
+}
 </style>

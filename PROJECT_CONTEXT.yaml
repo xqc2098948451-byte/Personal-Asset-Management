@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 177,
-      "summary": "债券页 4+4 指标重排、DV01 降序与期限同色联动及现金流磨砂化；策略页四卡磨砂化；历史报告升级居中宽幅弹窗与 ECharts 环形/对比/趋势图。",
+      "revision": 178,
+      "summary": "策略页四卡与债券现金流去白底通透化；债券现金流合并回持仓页签；历史报告重构主标题、净资产高亮 KPI、去花纹环图与右侧结构明细。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -584,10 +584,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "12ef49728a34837910a1a80dba1f04c4b497c1e1e2b4e080779875db6e38ba8c",
-      "frontend": "fd37858af5dded61ef2f01c9864c50e7567797cbacce84196c5c2e14abf7f269",
+      "frontend": "d1ba599fafd86faf4818119a5b9c42fb756c90b9a003a878f4f63c7eaf58077f",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "81433e72f5230f7690c8b9536a565bf11620f14e14b1d1982cb4507f3bc5a759"
+      "references": "85d7fb71130c7214682cd956ac1103ad5e3f8cd421d82d9317a3bb87f8d4f8ed"
     }
   }
 }

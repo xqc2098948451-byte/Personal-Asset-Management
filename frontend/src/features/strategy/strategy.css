@@ -6,11 +6,10 @@
 .strategy-tabs { margin:2px 0 18px; }
 .strategy-content {
   min-width:0;
-  padding:clamp(14px,3vw,24px);
-  border:1px solid var(--pam-glass-border);
-  border-radius:var(--pam-radius);
-  background:var(--pam-glass-surface);
-  backdrop-filter:var(--pam-glass-blur);
+  padding:20px 0;
+  border:0;
+  border-top:1px solid var(--pam-border);
+  background:transparent;
 }
 .allocation-group,.allocation-options { min-width:0;padding:17px 0 20px;border-top:1px solid var(--pam-border); }
 .strategy-content> .section-head:first-child { margin-bottom:6px; }

@@ -20,7 +20,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
   it('shows buy quotations without sell price, sell yield, maturity date or availability', async () => {
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.findAll('[role=tab]').map(node => node.text())).toEqual(['持仓', '行情', '组合试算', '现金流'])
+    expect(w.findAll('[role=tab]').map(node => node.text())).toEqual(['持仓', '行情', '组合试算'])
     const table = w.find('[aria-label="债券公开报价"]')
     const headers = table.findAll('thead th').map(node => node.text())
     expect(headers).toHaveLength(8)
@@ -85,7 +85,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
   })
   it('shows API-known unavailable cashflows and source errors without inventing prices', async () => {
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': new ApiError(503, 'UNAVAILABLE') }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
-    await flushPromises(); expect(w.get('[aria-label=现金流]').text()).toContain('部分持仓合同资料不足'); expect(w.text()).toContain('UNAVAILABLE'); w.unmount()
+    await flushPromises(); expect(w.get('[aria-labelledby=future-bond-cashflows]').text()).toContain('部分持仓合同资料不足'); expect(w.text()).toContain('UNAVAILABLE'); w.unmount()
   })
   it('groups contractual cashflows by date on one timeline', async () => {
     const cashflows = clone(wire.assets.cashflows)
@@ -96,8 +96,11 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     ] } }
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/cashflows/?limit=50&offset=0': response }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    await w.get('[data-tab=cashflows]').trigger('click')
-    const timeline = w.get('[aria-label="合同回款日期"]')
+    const holdings = w.get('[role=tabpanel][aria-label=持仓]')
+    const cashflowsSection = holdings.get('[aria-labelledby=future-bond-cashflows]')
+    expect(cashflowsSection.isVisible()).toBe(true)
+    expect(cashflowsSection.get('h2').text()).toBe('未来现金流')
+    const timeline = cashflowsSection.get('[aria-label="合同回款日期"]')
     expect(timeline.findAll('time').map(node => node.text())).toEqual(['2027-05-15', '2028-05-15'])
     const table = w.get('[aria-label="所选日期回款明细"] table')
     expect(table.findAll('thead th').map(th => th.text())).toEqual(['债券','回款类型','预计金额（元）','操作'])
@@ -131,7 +134,6 @@ describe('WU033 bond sections and independent customer quote directions', () => 
         missing_holdings: [], holdings: [], instruments: [], basis: 'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } },
     }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    await w.get('[data-tab=cashflows]').trigger('click')
     const summary = w.get('.flow-summary')
     expect(summary.findAll('dt').map(node => node.text())).toEqual(['近 12 个月预计回款', '最近一笔本金到期', '全周期累计预计回款'])
     const [upcoming, nearest, full] = summary.findAll('dd')

@@ -39,6 +39,10 @@ function periodTitle(item: HistoryItem) {
   if (!item.report_end_period || !item.report_start_period) return itemTitle(item)
   return reportPeriodTitle(item.report_kind!, item.report_start_period, item.report_end_period)
 }
+function reportTitle(item: HistoryItem) {
+  if (item.artifact_kind === 'SNAPSHOT') return `${item.period} · 月度报告`
+  return `${item.report_start_period} 至 ${item.report_end_period} · ${item.report_kind === 'ANNUAL' ? '年度报告' : '半年度报告'}`
+}
 function openSheet() {
   const dialog = sheet.value
   if (dialog?.tagName !== 'DIALOG' || dialog.open) return
@@ -285,19 +289,20 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
       <p v-if="!items.length" class="read-empty">{{ catalog.value.value.pagination.count ? '当前索引页暂无此类记录，可翻页查看。' : '暂无历史记录。' }}</p>
       <div v-if="offset || catalog.value.value.pagination.count > 50" class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 当前偏移 {{ offset }}</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
     </section>
-    <dialog v-if="selected" :key="draftKey(selected)" ref="sheet" class="report-host" :aria-label="itemTitle(selected)" @cancel.prevent="closeSheet" @close="sheetOpen = !!sheet?.open"
+    <dialog v-if="selected" :key="draftKey(selected)" ref="sheet" class="report-host" aria-labelledby="history-report-title" @cancel.prevent="closeSheet" @close="sheetOpen = !!sheet?.open"
       @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
       <div class="report-content" tabindex="-1" autofocus>
+      <header class="report-header"><h2 id="history-report-title">{{ reportTitle(selected) }}</h2></header>
       <div ref="sheetNotices"></div>
       <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
       <template v-if="data">
-        <p v-if="mode === 'CURRENT_CORRECTED_VIEW'" class="read-note">已更正视图 · 原估值结果未重算。</p>
         <template v-if="data.integrity_status === 'VALID'">
           <PeriodReport v-if="sheetOpen" :key="data.effective_hash ?? data.artifact_id" :detail="data" />
         </template>
         <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
         <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件与更正</summary>
         <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
+        <p v-if="mode === 'CURRENT_CORRECTED_VIEW'" class="read-note">原估值结果未重算。</p>
         <section v-if="data.review && data.integrity_status === 'VALID'" class="common-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
         <p>期初 {{ data.review.opening_date ?? data.review.opening_period + ' 原件缺失或无同月估值' }} · 期末 {{ data.review.closing_date ?? data.review.closing_period + ' 估值待核对' }}</p>
         <dl class="report-totals"><div v-for="(value,key) in data.review.totals" :key="key"><dt>{{ key === 'net' ? '期末净资产' : '期末总资产' }}</dt><dd>{{ amount(value.closing, 'CNY', 2) }}<small>较期初 <span class="asset-change" :class="changeTone(value.change)">{{ amount(value.change, 'CNY', 2) }}</span></small></dd></div></dl>
@@ -391,6 +396,7 @@ button:is([data-preview], [data-commit]) {
 }
 .report-host::backdrop { background:var(--pam-backdrop); }
 .report-content { padding:clamp(14px, 3vw, 26px);outline:none; }
+.report-header h2 { margin:0;color:var(--pam-ink);font-size:clamp(18px,3vw,27px);font-weight:700;line-height:1.3; }
 .technical-details { border-top:1px solid var(--pam-border);margin:18px 0 0;padding-top:14px; }
 .technical-details>summary { font-size:14px;font-weight:600; }
 @media(max-width:650px){

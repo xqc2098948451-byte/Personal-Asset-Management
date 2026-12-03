@@ -54,6 +54,49 @@ async function previewSnapshot(page: Page) {
   await expect(page.getByRole('heading', { name: /更正预览/ })).toBeVisible()
 }
 
+test('period report keeps composition, comparison, and the frozen total together in both themes', async ({ page }, info) => {
+  const snapshot = clone(wire.history.snapshot_original)
+  Object.assign(snapshot.data, { period_review: {
+    opening_period: '2026-09', closing_period: '2026-10', opening_date: '2026-09-30', closing_date: '2026-10-31',
+    opening_hash: null, movement_after: '2026-09-30', cash_movements: null, unexplained_cash_change: null, liabilities: null,
+    assets: [
+      { scope: 'equity', opening: '42000', closing: '45000', change: '3000' },
+      { scope: 'bond', opening: '27000', closing: '25000', change: '-2000' },
+      { scope: 'gold', opening: '10000', closing: '10000', change: '0' },
+      { scope: 'cash', opening: '17000', closing: '20000', change: '3000' },
+    ].map(row => ({ ...row, strategy_weight: null, target: null, status: null })),
+    totals: { gross: { closing: '100000', change: '4000' }, net: { closing: '85000', change: '5000' } },
+  } })
+  await installReads(page, { [`/api/v1/history/snapshots/${snapshot.data.artifact_id}/`]: snapshot })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/history')
+  const dialog = page.getByRole('dialog', { name: '2026-10 · 月度报告' })
+  const plot = dialog.getByRole('img', { name: /四类资产构成图/ })
+  const assets = dialog.getByRole('list', { name: '期末资产明细' })
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') await page.getByTitle('切换为深色', { exact: true }).click()
+    await page.locator('[data-artifact]').click()
+    await expect(plot.locator('svg')).toBeVisible()
+    await expect(plot.locator('pattern')).toHaveCount(0)
+    await expect(dialog.locator('.donut-total')).toContainText('100,000.00')
+    await expect(dialog.locator('.report-net .delta-badge')).toContainText('↑ +5,000.00 元')
+    await expect(assets.getByRole('listitem')).toHaveCount(4)
+    await expect(assets.getByRole('listitem').nth(1)).toContainText('25.00%')
+    await expect(assets.getByRole('listitem').nth(1)).toContainText('↓ -2,000.00')
+    await expect(assets.locator('i').first()).toHaveCSS('background-color', theme === 'light' ? 'rgb(74, 107, 138)' : 'rgb(138, 167, 193)')
+    await expect(dialog.getByRole('img', { name: /期末资产比较/ }).locator('svg')).toBeVisible()
+    const ring = (await plot.boundingBox())!
+    const total = (await dialog.locator('.donut-total strong').boundingBox())!
+    expect(ring.x).toBeLessThan((await assets.boundingBox())!.x)
+    expect(total.x + total.width / 2).toBeCloseTo(ring.x + ring.width / 2, 0)
+    await dialog.screenshot({ path: info.outputPath(`period-report-${theme}.png`), animations: 'disabled' })
+    if (theme === 'light') await page.keyboard.press('Escape')
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect((await plot.boundingBox())!.y + (await plot.boundingBox())!.height).toBeLessThan((await assets.boundingBox())!.y)
+  expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+})
+
 test('WU037 immutable history, original/corrected modes, null gaps, keyboard and four widths', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await historyRoutes(page); await page.goto('/history'); await selectMonthly(page)
@@ -70,14 +113,14 @@ test('WU037 immutable history, original/corrected modes, null gaps, keyboard and
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: '半年度报告', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: '2026-05 至 2026-10 半年度报告', exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: '2026-05 至 2026-10 · 半年度报告', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: /月末资产走势/ }).locator('svg')).toBeVisible()
   await openOriginalEvidence(page)
   await expect(page.getByText('2026-05：缺月，无历史快照；图表保留空段。', { exact: true })).toBeVisible()
   await page.mouse.click(2, 2)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: '年度报告', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: '2025-11 至 2026-10 年度报告', exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: '2025-11 至 2026-10 · 年度报告', exact: true })).toBeVisible()
   await openOriginalEvidence(page)
   await expect(page.getByText('应有 12 月', { exact: false })).toBeVisible()
   const original = page.getByRole('button', { name: '原件', exact: true }); await original.focus(); await page.keyboard.press('Enter')

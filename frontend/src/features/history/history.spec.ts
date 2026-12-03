@@ -1,7 +1,9 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import HistoryView from '../../views/HistoryView.vue'
+import ChartPanel from '../../components/ChartPanel.vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
+import { chartOptionsForKind, periodChartColors } from '../../charts/options'
 import { clone, wire } from '../../../tests/fixtures/read'
 import { readDetail, readIndex, validId } from './contracts'
 import { frozenPositions, grossShare, months, reportPeriodTitle } from './presentation'
@@ -90,6 +92,9 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(chart.props('chart').series.map(({ name, values }: { name: string; values: string[] }) => [name, values])).toEqual([
       ['上期末', [null, null, null, '850']], ['本期末', [null, null, null, '1000']],
     ])
+    expect(w.get('.report-balances .delta-badge.gain').text()).toContain('↑ +150.00 元')
+    expect(w.get('.asset-breakdown li:last-child .delta-badge.gain').text()).toContain('↑ +150.00')
+    expect(w.find('.baseline-badge').exists()).toBe(false)
     w.unmount()
   })
   it('opens the first incomplete November 2026 snapshot with an extensive frozen date vector', async () => {
@@ -139,13 +144,23 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     try {
       await monthly(w)
       const dialog = w.get('dialog[open]')
-      expect(dialog.attributes('aria-label')).toBe('2026-11 月度报告')
+      expect(dialog.get('#history-report-title').text()).toBe('2026-11 · 月度报告')
       expect(dialog.text()).not.toContain('返回数据不符合已发布合同')
-      expect(dialog.find('[aria-label="月度资产变化"]').exists()).toBe(true)
+      expect(dialog.get('.report-meta').text()).toContain('冻结原件')
+      expect(dialog.get('.report-net .baseline-badge').text()).toBe('首期基线')
+      expect(dialog.find('.delta-badge').exists()).toBe(false)
+      expect(dialog.get('.donut-total').text()).toBe('总资产528.00元')
+      expect(dialog.get('[aria-label="期末资产明细"]').findAll('li')).toHaveLength(4)
+      expect(dialog.get('.asset-breakdown li:last-child .asset-share').text()).toContain('37.88%')
       expect(dialog.get('details:has([aria-label="总资产核对"])').attributes('open')).toBeUndefined()
       const chart = dialog.getComponent({ name: 'ChartPanel' })
       expect(chart.props('kind')).toBe('donut')
       expect(chart.props('chart').dates).toEqual(['股票基金', '债券', '黄金基金', '现金'])
+      for (const theme of ['light', 'dark'] as const) {
+        const options = chartOptionsForKind(chart.props('chart'), theme, 'donut')
+        expect(options.aria.decal.show).toBe(false)
+        expect(options.color).toEqual([...periodChartColors[theme]])
+      }
       expect(dialog.get('[data-pending-investment]').text()).toContain('30.00')
       const rows = dialog.get('[aria-label="总资产核对"]').findAll('tbody tr')
       expect(rows.filter(row => row.text().includes('528.00'))).toHaveLength(2)
@@ -164,7 +179,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     await table.get('button').trigger('click')
     await flushPromises()
     const dialog = w.get('dialog[open]')
-    expect(dialog.text()).toContain('资产变化')
+    expect(dialog.text()).toContain('期末资产构成')
     expect(dialog.text()).toContain('资金变化')
     expect(dialog.find('[aria-label="关闭月度报告"]').exists()).toBe(false)
     await dialog.get('.period-report').trigger('click')
@@ -183,7 +198,8 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     await flushPromises()
     expect((w.get('select[aria-label="报告期"]').element as HTMLSelectElement).value).toBe(wire.history.report_original.data.artifact_id)
     const dialog = w.get('dialog[open]')
-    expect(dialog.getComponent({ name: 'ChartPanel' }).props('kind')).toBe('line')
+    const charts = w.findAllComponents(ChartPanel)
+    expect(charts.find(chart => chart.classes().includes('report-trend'))?.props('kind')).toBe('line')
     const months = dialog.get('[aria-label="月度数值表"]').findAll('tbody tr')
     expect(months).toHaveLength(6)
     expect(months[0]!.text()).toContain('缺月')
@@ -216,7 +232,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
   })
   it('preserves report missing months as null trend gaps and shows monthly source chain', async () => {
     const w = mountPage(); await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises()
-    const chart = w.getComponent({ name: 'ChartPanel' }).props('chart')
+    const chart = w.findAllComponents(ChartPanel).find(chart => chart.classes().includes('report-trend'))!.props('chart')
     expect(chart.series[0].values).toEqual([null, null, null, null, null, '1000'])
     expect(w.text()).toContain('2026-05'); expect(w.text()).toContain('缺月'); expect(w.text()).toContain('月度原件来源'); w.unmount()
   })

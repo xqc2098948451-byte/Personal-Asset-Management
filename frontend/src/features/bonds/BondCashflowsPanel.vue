@@ -87,7 +87,8 @@ function rollover(row: Row) {
 </script>
 
 <template>
-  <section class="common-card" role="tabpanel" aria-label="现金流">
+  <section class="common-card" aria-labelledby="future-bond-cashflows">
+    <h2 id="future-bond-cashflows">未来现金流</h2>
     <ResourceFeedback :busy="flowBusy" :error="flowError" :has-value="!!flows" :received-at="flowReceivedAt" @retry="emit('retry')" />
     <p v-if="!flowBusy && flows?.coverage !== 'FULL'" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
     <template v-if="rows.length">
@@ -110,7 +111,7 @@ function rollover(row: Row) {
         <button type="button" :aria-pressed="!maturityOnly" @click="maturityOnly = false">全部回款</button>
         <button type="button" :aria-pressed="maturityOnly" @click="maturityOnly = true">仅看本金到期</button>
       </div>
-      <div v-if="selectedGroup" class="flow-timeline">
+      <div v-if="selectedGroup" class="flow-timeline" role="group" aria-label="未来合同现金流时间轴">
         <header><strong role="status"><span class="visually-hidden">预计回款 </span>{{ selectedGroup.total }}</strong><time :datetime="selectedGroup.date">{{ selectedGroup.date }}</time></header>
         <div class="flow-dates" role="group" aria-label="合同回款日期">
           <button v-for="group in groups" :key="group.date" type="button" :aria-pressed="group.date === selectedGroup.date"
@@ -139,13 +140,6 @@ function rollover(row: Row) {
 </template>
 
 <style scoped>
-.flow-timeline {
-  padding-inline: clamp(12px, 3vw, 24px);
-  background: var(--pam-glass-surface);
-  border: 1px solid var(--pam-glass-border);
-  border-radius: var(--pam-radius);
-  backdrop-filter: var(--pam-glass-blur);
-}
 .flow-payments { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .flow-timeline .flow-payments .flow-payment-table { min-width: 560px; width: 100%; table-layout: auto; }
 .flow-payment-table :is(.bond-identity, .bond-trial-action) { white-space: nowrap; }

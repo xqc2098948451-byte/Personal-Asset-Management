@@ -2,6 +2,32 @@ import { expect, test } from '@playwright/test'
 import { installReads } from './read-support'
 import contract from './fixtures/strategy-contract.json' with { type: 'json' }
 
+test('strategy panels stay transparent while fields and summaries use the translucent inset', async ({ page }) => {
+  await installReads(page, {
+    '/api/v1/strategies/current/': contract.current,
+    '/api/v1/finance/state/': { data: null, business_date: '2026-10-26', data_generation: 0, expense_evidence: [] },
+  })
+  await page.goto('/strategy')
+  const panels = page.locator('.strategy-content')
+  const insetColor = /(?:\/\s*|,\s*)0\.25\)$/
+  await expect(panels).toHaveCount(4)
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') await page.getByTitle('切换为深色', { exact: true }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    for (const tab of ['allocation', 'bond', 'goals', 'income'] as const) {
+      await page.locator(`[data-strategy-tab="${tab}"]`).click()
+      const panel = page.locator('.strategy-content:visible')
+      await expect(panel).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(panel).toHaveCSS('border-top-width', '1px')
+      await expect(panel).toHaveCSS('border-left-width', '0px')
+      await expect(panel).toHaveCSS('padding', '20px 0px')
+      const inset = { allocation: '.strategy-field input', bond: '.strategy-field select', goals: '.goal-summary', income: '.income-summary' }[tab]
+      await expect(panel.locator(inset).first()).toHaveCSS('background-color', insetColor)
+      await expect(panel.locator(inset).first()).toHaveCSS('border-top-width', '1px')
+    }
+  }
+})
+
 test('overview and calculation parameters fit phone and tablet without document overflow', async ({ page }, info) => {
   await installReads(page, { '/api/v1/strategies/current/': contract.current,
     '/api/v1/strategies/': { data: [contract.current.data], pagination: { count: 1, limit: 20, offset: 0 } } })
