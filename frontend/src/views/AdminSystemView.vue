@@ -102,19 +102,6 @@ const problems = computed(() => {
   if (schedulerState.value !== 'HEALTHY')
     add('scheduler', schedulerState.value === 'DEGRADED' ? '运行异常' : '无法判断', '调度与租约需核对',
       '当前调度心跳或租约尚未通过核验。', { reason: scheduler.reason, checkedAt: scheduler.observed_at })
-  for (const job of collectors.jobs) {
-    if (!job.enabled || job.status !== 'FAILED') continue
-    if (collectors.lanes?.some(lane => lane.succeeded_count != null && lane.lane === collectionJobLane(job.job_key) &&
-      lane.today?.status === 'FAILED' && job.scheduled_slot &&
-      Date.parse(lane.today.window_start ?? '') === Date.parse(job.scheduled_slot))) continue
-    const root = collectionJobLane(job.job_key)
-    const name = formalJobName(job.job_key)
-    add('job:' + job.job_id, '运行异常', (name === job.job_key ? '后台任务' : name) + '运行失败',
-      root === 'fx-rate' ? collectionImpact(root) : '该任务暂未完成本轮运行。', {
-      reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
-      lastSuccess: job.last_success_at, technical: [job.job_key],
-    })
-  }
   for (const { root, evidence } of monitorEvidence(collectors)) {
     if (evidence.status !== 'FAILED' && evidence.status !== 'PARTIAL') continue
     add('lane:' + evidence.lane, '采集异常', evidence.name + (evidence.status === 'PARTIAL' ? '部分成功' : '检查失败'), collectionImpact(root), {
@@ -123,6 +110,21 @@ const problems = computed(() => {
       component: evidence.source_checks ? evidence.lane : undefined, today: evidence.today ?? undefined,
       failure: monitorLaneFailure(evidence),
       technical: [evidence.lane, ...(evidence.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
+    })
+  }
+  const failedLanes = new Set(rows.filter(row => row.kind === '采集异常' &&
+    row.today?.phase !== 'DISABLED' && row.today?.status !== 'DISABLED').map(row => row.root))
+  for (const job of collectors.jobs) {
+    const root = collectionJobLane(job.job_key)
+    if (!job.enabled || job.status !== 'FAILED' || failedLanes.has(root)) continue
+    if (collectors.lanes?.some(lane => lane.succeeded_count != null && lane.lane === root &&
+      lane.today?.status === 'FAILED' && job.scheduled_slot &&
+      Date.parse(lane.today.window_start ?? '') === Date.parse(job.scheduled_slot))) continue
+    const name = formalJobName(job.job_key)
+    add('job:' + job.job_id, '运行异常', (name === job.job_key ? '后台任务' : name) + '运行失败',
+      root === 'fx-rate' ? collectionImpact(root) : '该任务暂未完成本轮运行。', {
+      reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
+      lastSuccess: job.last_success_at, technical: [job.job_key],
     })
   }
   return todayProblems(rows, data)

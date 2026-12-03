@@ -7,6 +7,37 @@ import { api, ApiError } from '../../api/client'
 import { monitorLaneFailure } from './problem-first'
 
 describe('approved problem-first page', () => {
+  it.each(['FAILED', 'PARTIAL', 'CHANGED', 'WINDOW_FAILED'] as const)('shows job errors only when there is no matching collection failure (%s)', async outcome => {
+    const health = clone(wire.assets.health)
+    const slot = '2026-12-02T10:00:00Z'
+    const windowFailed = outcome === 'WINDOW_FAILED'
+    const status = windowFailed ? 'CHANGED' : outcome
+    const lane = { lane: 'fund-announcements-NASDAQ100', name: '纳指100申购状态、限额及公告', status,
+      reason: status === 'CHANGED' ? null : 'SOURCE_FAILED', checked_at: '2026-12-02T11:00:00Z',
+      scheduled_slot: windowFailed ? slot : null, next_slot: null, business_date: null,
+      ...(windowFailed ? { succeeded_count: 0, today: { date: '2026-12-02', evaluated_at: '2026-12-02T11:00:00Z',
+        phase: 'AFTER', status: 'FAILED', window_start: slot, window_end: '2026-12-02T11:00:00Z',
+        next_start: null, continuing: false, reason: 'SOURCE_FAILED' } } : {}) }
+    const failedJob = { job_id: 'nasdaq-job', job_key: 'purchase-constraint-nasdaq100-refresh',
+      enabled: true, status: 'FAILED', reason: null, error_category: 'SOURCE_FAILED',
+      last_attempt_at: '2026-12-02T11:00:00Z', last_success_at: null, scheduled_slot: lane.scheduled_slot,
+      last_outcome: 'FAILED', schema_validation_status: 'NOT_VALIDATED', last_success_data_date: null }
+    Object.assign(health.data.collectors, { lanes: [lane], jobs: [failedJob,
+      { ...failedJob, job_id: 'standalone-job', job_key: 'standalone-refresh' }] })
+    const transport = fixtureTransport({ '/api/v1/system/health/': health })
+    const request = vi.spyOn(api, 'request').mockImplementation((path, options) => transport.request(path, options))
+    const wrapper = mount(AdminSystemView)
+    try {
+      await flushPromises()
+      const problems = wrapper.get('[data-current-problems]')
+      expect(problems.get('[data-problem-root="job:standalone-job"]').get('summary').text()).toContain('后台任务运行失败')
+      expect(problems.find('[data-problem-root="job:nasdaq-job"]').exists()).toBe(outcome === 'CHANGED')
+      const collection = problems.findAll('[data-problem-root="fund-announcements-NASDAQ100"]')
+      expect(collection).toHaveLength(outcome === 'CHANGED' ? 0 : 1)
+      if (outcome !== 'CHANGED') expect(collection[0]!.get('summary').text()).toContain(lane.name)
+    } finally { wrapper.unmount(); request.mockRestore() }
+  })
+
   it('shows collection counts, grouped codes and retry information in the problem drawer', async () => {
     const lane = {
       status: 'PARTIAL' as const, lane: 'dividend-announcements', reason: 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE',

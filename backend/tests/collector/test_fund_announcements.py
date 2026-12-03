@@ -346,3 +346,95 @@ def test_dividend_resume_requires_explicit_unrestricted_purchase_and_exact_share
                       body + '本基金仍有其他申购限制。', body + '本基金单日累计申购金额不得超过1000元。'):
         result = read_monitor('009051', title, ambiguous)
         assert result['disposition'] == 'PENDING' and not result['events']
+
+
+@pytest.mark.parametrize(('catalog_name', 'body_name'), [
+    ('中证红利ETF联接（发起式）', '中证红利交易型开放式指数证券投资基金发起式联接基金'),
+    ('中证红利指数', '中证红利指数型证券投资基金'),
+])
+@pytest.mark.parametrize('publication', ['公告发布日期：2026-12-01。', '\n2026年12月1日'])
+def test_purchase_monitor_verifies_normalized_heading_and_alternate_metadata(catalog_name, body_name, publication):
+    from pam.market.purchase_monitor_parser import parse_notice
+
+    title = f'关于某管理人{catalog_name}暂停申购的公告'
+    body = (f'关于某管理人{body_name}暂停申购的公告。基金代码：123450。'
+            f'本基金自2026年12月2日起暂停办理申购。{publication}')
+    args = dict(title=title, parent='123450', shares={'123450': 'A'}, published_on='2026-12-01')
+    result = parse_notice(body, **args)
+    assert result['disposition'] == 'PARSED'
+    assert [(e['share_code'], e['effective_date'], e['effect']) for e in result['events']] == [
+        ('123450', '2026-12-02', 'SUSPENDED')]
+    old = parse_notice(body, parser_version='PURCHASE_MONITOR_NOTICE_V2', **args)
+    assert old == dict(disposition='PENDING', reason='NOTICE_IDENTITY_OR_DATE_UNVERIFIED', events=[])
+    for ambiguous in (body.replace('中证红利', '中证红利低波'), body.replace('123450', '123451'),
+                      body.replace('基金代码：123450。', ''), body.replace(publication, ''),
+                      body + '。公告送出日期：2026年11月30日。',
+                      body.replace(publication, '公告送出日期：2026年11月30日。' + publication)):
+        assert parse_notice(ambiguous, **args) == dict(
+            disposition='PENDING', reason='NOTICE_IDENTITY_OR_DATE_UNVERIFIED', events=[])
+
+
+def test_purchase_monitor_reads_multi_share_table_with_explicit_class_and_code_order():
+    from pam.market.purchase_monitor_parser import parse_notice
+
+    title = '某管理人红利指数型基金暂停申购的公告'
+    classes = '某管理人红利指数A、某管理人红利指数C、某管理人红利指数E、某管理人红利指数I、某管理人红利指数Y'
+    codes = '123450、123451、123452、123453、123454'
+    table = (f'下属分级基金的基金简称：{classes}。下属分级基金的交易代码：{codes}。'
+             '该分级基金是否暂停申购：是、是、是、是、是。2.其他需要提示的事项')
+    body = (f'{title}。基金主代码123450。公告送出日期2026年12月1日。{table}'
+            '本基金自2026年12月2日起暂停办理申购。')
+    args = dict(title=title, parent='123450', shares=dict(zip(codes.split('、'), 'ACEIY', strict=True)),
+                published_on='2026-12-01')
+    for layout in (body, body.replace(classes, 'A/C/E/I/Y类基金份额'),
+                   body.replace(classes, classes.replace('、', ' ')), body.replace(classes, 'A类 C类 E类 I类 Y类')):
+        result = parse_notice(layout, **args)
+        assert result['disposition'] == 'PARSED'
+        assert {(e['share_code'], e['effect']) for e in result['events']} == {
+            (code, 'SUSPENDED') for code in args['shares']}
+    for ambiguous in (body.replace('123453、123454', '123454、123453'),
+                      body.replace('123452、', ''), body.replace('、123454', '、123455'),
+                      body.replace('、是。', '、否。'), body.replace('指数E、', '指数T、'),
+                      body.replace('指数I、', '指数C、'), body.replace('红利指数E', '沪深300指数E')):
+        assert parse_notice(ambiguous, **args) == dict(
+            disposition='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
+    for explicit_classes in ('A/C', 'A类、C类'):
+        scoped = f'某管理人红利指数{explicit_classes}暂停申购的公告'
+        assert parse_notice(body.replace(title, scoped), **(args | {'title': scoped}))['events'] == []
+
+
+@pytest.mark.parametrize('layout', ['clauses', 'table'])
+def test_purchase_monitor_dividend_ex_date_suspension_expires_without_open_event(layout):
+    from pam.accounts.purchase_notices import active_events
+
+    title = '某管理人红利ETF联接因分红暂停及恢复申购、定期定额投资业务的公告'
+    shares = ('下属分级基金的交易代码009051、009052、022925。'
+              '该分级基金是否暂停及恢复申购、定期定额投资业务是、是、是。2.其他需要提示的事项。')
+    timing = ('本基金于2026年12月2日（除息日）暂停办理申购、定期定额投资业务，'
+              '并于2026年12月3日恢复办理申购、定期定额投资业务。' if layout == 'clauses' else
+              '除息日：2026年12月2日。暂停申购起始日：2026年12月2日。'
+              '暂停定期定额投资起始日：2026年12月2日。恢复申购日：2026年12月3日。'
+              '恢复定期定额投资日：2026年12月3日。')
+    result = read_monitor('009051', title, shares + timing)
+    assert result['disposition'] == 'PARSED'
+    assert {(e['share_code'], e['operation']) for e in result['events']} == {
+        (code, operation) for code in ('009051', '009052', '022925') for operation in ('PURCHASE', 'DCA')}
+    assert {(e['effect'], e['effective_date'], e['end_date']) for e in result['events']} == {
+        ('SUSPENDED', '2026-12-02', '2026-12-02')}
+    events = [dict(e, document_id='1', published_on='2026-12-01') for e in result['events'] if e['share_code'] == '009051']
+    assert len(active_events(events, '2026-12-02')) == 2
+    assert active_events(events, '2026-12-03') == []
+    if layout == 'clauses':
+        wording = timing.replace('本基金于', '本基金将于').replace('恢复办理申购、定期定额投资', '恢复上述')
+        assert read_monitor('009051', title, shares + wording) == result
+    else:
+        wording = timing.replace('除息日：', '除息日为').replace('。暂停', '暂停').replace('。恢复', '恢复')
+        assert read_monitor('009051', title, shares + wording) == result
+
+    for ambiguous in (timing.replace('12月3日', '12月2日'), timing.replace('除息日', '权益登记日'),
+                      timing.replace('恢复办理申购、定期定额投资', '恢复办理申购').replace('恢复定期定额投资日', '恢复转换转入日'),
+                      timing + '自2026年12月4日起暂停申购。', timing + '恢复后单日申购限额100元。',
+                      timing + '本次业务仅针对机构客户。', timing + '本基金申购业务不受影响。',
+                      timing.replace('除息日', '预计除息日')):
+        result = read_monitor('009051', title, shares + ambiguous)
+        assert result['disposition'] == 'PENDING' and not result['events']
