@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ElDialog } from 'element-plus'
+import { ElDialog } from 'element-plus/es/components/dialog/index.mjs'
 import ChangePreview from './ChangePreview.vue'
 import type { ConfirmationPreview } from './types'
 defineProps<{ modelValue: boolean; preview: ConfirmationPreview; labels?: Record<string, string> }>()

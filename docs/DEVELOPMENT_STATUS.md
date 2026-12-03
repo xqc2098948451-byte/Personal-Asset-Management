@@ -1,4 +1,6 @@
-> 2026-12-03，发布 `v1.7.9`：管理员监控「详情」新增脱敏排障摘要（失败任务在既有 `JobRun.checkpoint` 记录 ≤160 字符脱敏摘要，红利/美股/黄金公告失败项附带归档标题与日期，展开详情直出）。后端定向 81 项 pytest、前端监控 Vitest 与 Vite 构建通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
+> 2026-12-03，发布 `v1.7.10`：前端 `element-plus` 改为按需引入（`element-plus` CSS `360 kB → 15.2 kB`、JS `~1,073 kB → 129.7 kB`）；修复前端 `cross-spawn` 高危漏洞（`npm audit` 归零）；`PROJECT_CONTEXT.yaml` 瘦身至 `21.4 KiB`。前端 `eslint --max-warnings 0`、Vitest 与生产构建通过，纯前端与索引优化，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
+
+> 2026-12-03，发布 `v1.7.9`（`0a72e94c`）：管理员监控「详情」新增脱敏排障摘要（失败任务在既有 `JobRun.checkpoint` 记录 ≤160 字符脱敏摘要，红利/美股/黄金公告失败项附带归档标题与日期，展开详情直出）。后端定向 81 项 pytest、前端监控 Vitest 与 Vite 构建通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
 
 > 2026-12-03，发布 `v1.7.8`（`8b1fe790`）：公告解析器升级后自动重解析当日失败的已归档公告（不再沿用旧版失败缓存）；增强 `UNRESOLVED_CUSTOMER_SCOPE` 个人/全体投资者及特定渠道范围识别。后端定向 71 项 pytest 通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
 

@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 167,
-      "summary": "任务失败在现有运行检查点记录限长诊断，优先保留 HTTP 状态、超时或错误类别，重试时清除旧摘要。申购监控继续按现有版本重解析和核验公告。",
+      "revision": 168,
+      "summary": "采集错峰，失败保留限长诊断，公告按来源复核。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -36,10 +36,8 @@
       "refs": [
         "backend/pam/market/calendar_collection.py",
         "backend/pam/market/gold_report_repair.py",
-        "backend/pam/market/nav_collection_scope.py",
         "backend/pam/market/nav_disclosure_policy.py",
         "backend/pam/jobs/collection_schedule.py",
-        "backend/pam/jobs/collection_diagnostics.py",
         "backend/pam/jobs/error_summary.py",
         "backend/pam/market/yield_runtime.py",
         "backend/pam/jobs/report_collection_schedule.py",
@@ -49,7 +47,6 @@
         "backend/pam/market/bond_quote_store.py",
         "backend/pam/jobs/formal_collection_scope.py",
         "backend/pam/market/universe_store.py",
-        "backend/pam/market/formal_collection_window.py",
         "backend/pam/jobs/management/commands/check_formal_release_idle.py",
         "backend/tests/jobs/test_staggered_schedule.py",
         "docs/superpowers/plans/2026-12-01-announcement-isolation.md"
@@ -71,28 +68,21 @@
           "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
           "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
           "docs/evidence/formal-gold-annual-repair-20261129.json",
-          "docs/superpowers/plans/2026-11-26-formal-fund-supplement.md",
           "docs/evidence/formal-market-collection-20261126.json",
-          "docs/evidence/formal-index-source-repair-20261126.json",
-          "docs/evidence/formal-reference-collection-20261125.json",
           "docs/evidence/fund-purchase-monitor-20261123.json",
           "backend/tests/market/test_batch2_collection.py",
           "backend/tests/market/test_batch2_nav.py",
-          "backend/tests/market/test_batch2_yield.py",
           "backend/tests/collector/test_fund_live_collectors.py",
           "backend/tests/collector/test_fund_announcements.py",
-          "backend/tests/collector/test_fund_disclosure_store.py",
-          "backend/tests/api/test_system_contracts.py",
           "backend/tests/integration/test_market_retention_job.py",
-          "backend/tests/market/test_batch2_collection.py",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "holdings",
-      "revision": 52,
-      "summary": "收紧债券「管理持仓」抽屉，现金账户编辑沿用居中弹窗，扣款现金账户保留单控件并置于预览按钮前；定投按 2 位小数 ROUND_HALF_UP。",
+      "revision": 53,
+      "summary": "人工确认弹层按需加载，定投金额按两位小数 ROUND_HALF_UP。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -123,14 +113,15 @@
           "frontend/src/features/manual/manual-language.spec.ts",
           "frontend/src/features/manual/manual-components.spec.ts",
           "frontend/src/features/manual/entry-components.spec.ts",
-          "docs/evidence/EVIDENCE_ARCHIVE.md"
+          "docs/evidence/EVIDENCE_ARCHIVE.md",
+          "frontend/tests/manual-confirmation.spec.ts"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 49,
-      "summary": "分红暂停以明确的除息日、份额及恢复日限定区间，到期沿用其他有效约束。红利与黄金公告未完成时保留原有效依据。",
+      "revision": 50,
+      "summary": "分红暂停按明确区间生效，公告未完成时保留有效依据。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -139,7 +130,6 @@
       ],
       "refs": [
         "docs/context/finance.yaml",
-        "backend/pam/accounts/dca_deduction.py",
         "docs/superpowers/specs/2026-11-14-deviation-calculation-standard.md",
         "backend/pam/calculation/assessment.py",
         "backend/pam/jobs/formal_inputs.py",
@@ -167,8 +157,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 45,
-      "summary": "移除现金页顶部展示数据过期提示横幅；余额校对移除顶部关闭按钮，现金账户修改改为紧凑居中弹窗；定投流水展示净值日与确认日。",
+      "revision": 46,
+      "summary": "现金账户居中编辑，定投流水分列净值日与确认日。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -193,7 +183,6 @@
       "evidence": {
         "as_of": "2026-11-24",
         "refs": [
-          "docs/evidence/asset-workspace-alignment-release-20261119.json",
           "docs/evidence/backup-liability-release-20261115.json",
           "frontend/src/features/cash/cashflow-form.spec.ts",
           "frontend/src/features/cash/dca-deductions.spec.ts",
@@ -204,25 +193,25 @@
     },
     {
       "id": "api-ui",
-      "revision": 183,
-      "summary": "系统健康接口为失败任务和对应采集通道提供可选错误摘要，正式监控关联失败份额的归档公告标题或日期并在「详情」展示。保留通道优先展示和 12 秒健康缓存。",
+      "revision": 184,
+      "summary": "采集监控展示失败诊断；Element Plus 按需加载，ESLint 锁定 cross-spawn 7.1.2。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
         "frontend/src/",
         "backend/pam/core/",
         "VERSION",
-        "docs/VERSIONING.md"
+        "docs/VERSIONING.md",
+        "frontend/package.json",
+        "frontend/package-lock.json"
       ],
       "refs": [
         "backend/pam/api/system_health.py",
         "frontend/src/features/settings/FormalOperations.vue",
         "backend/pam/api/urls.py",
-        "backend/pam/config/urls.py",
         "frontend/src/api/client.ts",
         "frontend/src/router/index.ts",
         "frontend/src/router/router.spec.ts",
-        "frontend/src/views/",
         "frontend/tests/fund-holding-display.spec.ts",
         "frontend/tests/managed-accounts.spec.ts",
         "frontend/src/features/",
@@ -231,9 +220,7 @@
         "backend/pam/api/fund_collection_monitor.py",
         "docs/context/display-snapshots.yaml",
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
-        "backend/pam/api/formal_collection_health.py",
-        "frontend/src/features/bonds/BondFilterRow.vue",
-        "frontend/src/features/settings/CollectionTasks.vue"
+        "backend/pam/api/formal_collection_health.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -249,30 +236,18 @@
           "backend/tests/api/test_formal_collection_health.py",
           "backend/tests/unit/test_collection_day_health.py",
           "frontend/src/features/settings/problem-page.spec.ts",
-          "frontend/src/features/managed-accounts/",
           "frontend/src/features/settings/formal-operations.spec.ts",
-          "frontend/src/features/read/workspace-redesign.spec.ts",
-          "frontend/src/features/equity/dividend-live.spec.ts",
-          "frontend/src/features/equity/presentation.spec.ts",
-          "frontend/src/features/read/dca-filters.spec.ts",
-          "frontend/src/features/read/fund-evidence.spec.ts",
           "frontend/src/features/market-references/market-references.spec.ts",
-          "frontend/src/features/finance/investment-settlement.spec.ts",
-          "frontend/src/features/bonds/weighted-benchmark.spec.ts",
-          "frontend/src/features/gold/pool.spec.ts",
           "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
-          "frontend/src/features/bonds/bonds.spec.ts",
-          "frontend/src/features/strategy/strategy.spec.ts",
-          "frontend/src/features/history/history.spec.ts",
           "docs/evidence/formal-account-admin-release-20261125.json",
-          "docs/evidence/formal-operations-rollout-20261125.json"
+          "frontend/src/runtime.spec.ts"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 156,
-      "summary": "新增正式服 30 天滚动日志清理脚本、每日用户态 systemd 定时器模板与 root journald 30 天保留脚本；延续 0023 备份兼容链与日备核定。",
+      "revision": 157,
+      "summary": "正式日备沿用 0023 兼容链，日志保留 30 天。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -288,12 +263,9 @@
         "backend/pam/config/formal.py",
         "backend/pam/backup/split_all_sources_contract.py",
         "backend/tests/integration/test_fund_disclosure_backup.py",
-        "backend/pyproject.toml",
-        "backend/tests/unit/test_formal_settings.py",
         "ops/server/formal/README.md",
         "ops/tests/test_formal_units.py",
         "ops/local/README.md",
-        "ops/local/release_formal.ps1",
         "backend/pam/backup/split_restore.py",
         "ops/server/formal/backup_daily.py",
         "ops/local/pull_formal_backup.py",
@@ -313,15 +285,14 @@
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/AI_HANDOFF.md",
-          "backend/tests/api/test_managed_accounts.py",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 95,
-      "summary": "补充 30 天滚动日志清理单元测试与正式运维说明，归档 v1.5.9 及更早开发日志并复核项目索引。",
+      "revision": 96,
+      "summary": "校验索引体积、引用和模块修订。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -331,7 +302,6 @@
         "docs/evidence/EVIDENCE_ARCHIVE.md"
       ],
       "refs": [
-        "ops/project_context.py",
         "ops/tests/test_project_context.py",
         "docs/superpowers/specs/2026-11-08-project-context-design.md",
         "docs/superpowers/plans/2026-11-08-project-context.md",
@@ -350,7 +320,6 @@
       "evidence": {
         "as_of": "2026-11-27",
         "refs": [
-          "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/project-context-20261108.json",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
@@ -598,10 +567,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "57f6281c18df9be801272213e83ce6a71fcccbf91619a78ed3ae0dc6a4c5c514",
-      "frontend": "ee54b8eac0e6f7ed59ae556ee9a024761ae70add8e8522db5412b3ba2727ce71",
+      "frontend": "1d0fb3706f7bb03c675aa4ba259158869690bce407d2380f0c71637c51a7988a",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "562d95741576d56697aa82b6e686d3ddc7e40cf4809302fed61169fd0fc34fb8"
+      "references": "7d04934eb58b3b03ad00f95b17bb49b5ba9335fdbe3b2e87c803508c9db27178"
     }
   }
 }

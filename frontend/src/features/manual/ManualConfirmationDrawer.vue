@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useId, watch } from 'vue'
-import { ElDrawer } from 'element-plus'
+import { ElDrawer } from 'element-plus/es/components/drawer/index.mjs'
 import { api, draftMemory, unresolvedMutations } from '../../api/client'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
 import { useCashAccounts } from '../cash/accounts'
