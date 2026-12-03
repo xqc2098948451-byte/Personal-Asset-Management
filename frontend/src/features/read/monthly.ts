@@ -1,5 +1,6 @@
 import type { ChartData, DataStatus, InvestmentRiskStatus } from '../../api/types'
 import { ApiError } from '../../api/client'
+import { readListSummary } from '../history/contracts'
 import { bool, day, decimal, json, list, nullable, oneOf, period, record, shape, text } from './decode'
 import { dataStatus, pagination, riskStatus } from './contracts'
 import { problem } from './resource'
@@ -19,7 +20,7 @@ export type MonthlyPoint = { period: string; snapshotId: string | null; strategy
 
 export async function monthlySources(transport: ReadTransport) {
   const decode = shape({ schema_version: oneOf('history-read-v1'), data: list(json), pagination })
-  const items = new Map<string, ReturnType<typeof historyItem>>()
+  const items = new Map<string, ReturnType<typeof historyItem> & { summary: ReturnType<typeof readListSummary> }>()
   let offset = 0, count: number | null = null
   do {
     const page = decode(await transport.request(`/api/v1/history/?limit=100&offset=${offset}`))
@@ -31,9 +32,9 @@ export async function monthlySources(transport: ReadTransport) {
     for (const value of page.data) {
       const meta = historyItem(value)
       if (meta.artifact_kind !== 'SNAPSHOT') continue
-      const month = period(record(value).period)
+      const row = record(value), month = period(row.period)
       if (items.has(month)) throw new ApiError(0, 'INVALID_RESPONSE')
-      items.set(month, meta)
+      items.set(month, { ...meta, summary: readListSummary(row) })
     }
     offset += page.data.length
   } while (offset < count)
@@ -59,7 +60,19 @@ export async function loadMonthly(transport: ReadTransport, range: 'year' | 'all
       originalHash: row?.original_hash ?? null, dataDate: null, values: {}, problem: null,
       dataStatus: null, riskStatus: null, coverageStatus: null, missingReasons: [] }
     if (!row) { partial = true; return { ...result, problem: '尚无该月原始快照' } }
+    if (row.integrity_status !== 'VALID') { partial = true; return { ...result, problem: '历史原件未通过完整性验证' } }
     try {
+      if (row.summary) {
+        const summary = row.summary, strategy = record(row.strategy_bindings)[current]
+        result.strategyId = strategy == null ? null : text(record(strategy).id)
+        result.dataDate = summary.valuation_date
+        result.dataStatus = summary.data_status; result.riskStatus = summary.investment_risk_status
+        result.coverageStatus = row.coverage_status; result.missingReasons = summary.missing_reasons
+        if (summary.data_status !== 'FRESH' || row.coverage_status !== 'COMPLETE') partial = true
+        result.values = { ...summary.trend_metrics, 'allocation.personal_total': summary.personal_total }
+        result.problem = summary.valuation_date ? null : '历史估值不可用'
+        return result
+      }
       const response = shape({ schema_version: text, data: shape({ artifact_id: text, mode: oneOf('ORIGINAL'),
         integrity_status: oneOf('VALID'), original_hash: text, effective_hash: text, effective: snapshotPayload }) })(
           await transport.request(`/api/v1/history/snapshots/${row.artifact_id}/?mode=ORIGINAL`))

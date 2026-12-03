@@ -17,6 +17,7 @@ from pam.backup.health import backup_health
 from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
+from pam.jobs.market_retention import INCOMPLETE_PROTECTION_CATEGORY, INCOMPLETE_PROTECTION_REASON
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat, STATUSES as JOB_STATUSES
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshPolicy, SourceRefreshState,
     BondQuoteRefreshState, BondQuoteSnapshot, MarketState, SourceValidationRecord)
@@ -51,7 +52,18 @@ def category(value):
         return None
     if not isinstance(value, str) or not re.fullmatch(r'[A-Z][A-Z0-9_]{0,63}', value):
         raise ValueError('Invalid public operational category.')
-    return value
+    return INCOMPLETE_PROTECTION_REASON if value == INCOMPLETE_PROTECTION_CATEGORY else value
+
+
+def _retention_maintenance():
+    result = retention_health()
+    if result.get('reason') == INCOMPLETE_PROTECTION_CATEGORY:
+        result['reason'] = INCOMPLETE_PROTECTION_REASON
+    if result.get('last_run') is not None:
+        for key in ('error_category', 'failure_reason'):
+            if result['last_run'].get(key) == INCOMPLETE_PROTECTION_CATEGORY:
+                result['last_run'][key] = INCOMPLETE_PROTECTION_REASON
+    return result
 
 
 def state(status='UNKNOWN', reason=None, **evidence):
@@ -436,7 +448,7 @@ def maintenance(*, releases_only=False):
     return result
 
 
-def read_system_health(owner_id, *, include_account=True) -> SystemHealthDTO:
+def read_system_health(owner_id, *, include_account=True, include_lanes: bool = True) -> SystemHealthDTO:
     summary = job_health.read_health()
     if summary.database not in {'HEALTHY'}:
         raise ValueError('Database evidence unavailable.')
@@ -448,11 +460,13 @@ def read_system_health(owner_id, *, include_account=True) -> SystemHealthDTO:
     sources, jobs = _sources(), _jobs()
     from .yield_health import read_yield_health
     collectors = dict(jobs=jobs, sources=sources, weighted_yield=read_yield_health())
-    from .collection_lane_health import read_lanes
-    profile=evidence.get('profile')
-    fee_items=next((row.get('items', ()) for row in sources if row.get('source_id')=='EID_PRODUCT_SUMMARIES'), ())
-    lanes=read_lanes(profile,reports=evidence.get('reports',{}),fee_items=fee_items)if profile else None
-    if lanes is not None:collectors['lanes']=lanes
+    profile = evidence.get('profile')
+    if include_lanes and profile:
+        from .collection_lane_health import read_lanes
+        fee_items = next((row.get('items', ()) for row in sources if row.get('source_id') == 'EID_PRODUCT_SUMMARIES'), ())
+        lanes = read_lanes(profile, reports=evidence.get('reports', {}), fee_items=fee_items)
+        if lanes is not None:
+            collectors['lanes'] = lanes
     if confirmed is not None:
         collectors['confirmed_collection'] = confirmed
     # Last accepted date, never a timestamp from an HTTP request or the clock.
@@ -475,7 +489,7 @@ def read_system_health(owner_id, *, include_account=True) -> SystemHealthDTO:
         write_elapsed_ms=summary.write_elapsed_ms, schema=schema), scheduler=_scheduler(summary),
         collectors=collectors,
         market_refresh=state('HEALTHY' if day else 'UNKNOWN', None if day else 'NO_ACCEPTED_MARKET_DATA',
-            last_success_data_date=day), maintenance=maintenance(), retention_maintenance=retention_health(),
+            last_success_data_date=day), maintenance=maintenance(), retention_maintenance=_retention_maintenance(),
         storage=storage_health(summary.database_bytes))
     if include_account:
         result.update(account_health(owner_id))

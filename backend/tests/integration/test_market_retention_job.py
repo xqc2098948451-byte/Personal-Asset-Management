@@ -266,8 +266,14 @@ def test_retention_job_unknown_policy_or_protection_fails_closed(env, invalid):
     else:
         env['m'].MarketState.objects.filter(pk=1).update(protection_complete=False)
     context = job_context({'cleanup_enabled': True})
-    with pytest.raises(RetentionUnavailable):
+    with pytest.raises(RetentionUnavailable) as failure:
         MarketDataRetentionJob(env['service'], clock=lambda: NOW)(context)
+    if invalid == 'coverage':
+        from pam.jobs.models import JobRun
+        from pam.jobs.scheduler import finish_run
+        assert str(failure.value) == failure.value.reason == 'INCOMPLETE_PROTECTION_OR_INTEGRITY'
+        finish_run(context, succeeded=False, error_category=failure.value.category)
+        assert JobRun.objects.get(pk=context.ref.run_id).error_category == 'RETENTION_PROTECTION_INCOMPLETE'
     assert env['m'].Observation.objects.filter(pk=row.pk).exists()
     assert env['store'].read(row.evidence.body_id) == b'official-fixture'
 

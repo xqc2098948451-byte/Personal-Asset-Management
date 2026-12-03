@@ -13,7 +13,10 @@ ACCOUNTS = '/api/v1/admin/accounts/'
 
 
 @pytest.fixture
-def managed(strategy_disk, settings, monkeypatch):
+def managed(strategy_disk, settings, monkeypatch, request):
+    from pam.api.system import clear_formal_health_cache
+    clear_formal_health_cache()
+    request.addfinalizer(clear_formal_health_cache)
     settings.INSTALLED_APPS = [*settings.INSTALLED_APPS, 'pam.managed_accounts']
     settings.PAM_MANAGED_ACCOUNTS = True
     settings.ROOT_URLCONF = 'pam.config.formal_urls'
@@ -85,6 +88,45 @@ def test_formal_monitor_includes_market_jobs_and_independent_reference_feed_lane
     assert rows['gold-announcements']['status'] == 'PENDING'
     assert rows['SP500']['reason'] == 'FORMAL_REFERENCE_FIRST_RECEIPT_PENDING'
     assert collectors['formal_reference_history'] == []
+
+
+def test_formal_monitor_cache_expiry_refresh_and_lane_projection(managed, settings, monkeypatch):
+    from pam.api import system
+
+    settings.ENVIRONMENT = 'formal'
+    settings.ORIGIN = 'https://testserver'
+    settings.PAM_FORMAL_OPERATIONS_ROOT = None
+    current = 100.0
+    calls = []
+    read_health = system.read_health
+
+    def count_read(owner_id, *, include_account, include_lanes):
+        calls.append((owner_id, include_account, include_lanes))
+        return read_health(owner_id, include_account=include_account, include_lanes=include_lanes)
+
+    monkeypatch.setattr(system, 'monotonic', lambda: current)
+    monkeypatch.setattr(system, 'read_health', count_read)
+    path = '/api/v1/system/health/'
+
+    def fetch(query=''):
+        response = managed.get(path + query, secure=True)
+        assert response.status_code == 200, response.json()
+        assert response['Cache-Control'] == 'no-store'
+        return response.json()
+
+    first = fetch()
+    current += 11
+    cached = fetch()
+    assert cached['data'] == first['data'] and cached['request_id'] != first['request_id']
+    assert calls == [(None, False, False)]
+    current += 1
+    fetch()
+    forced = fetch('?refresh=1')
+    assert fetch()['data'] == forced['data']
+    assert calls == [(None, False, False)] * 3
+    assert managed.get(path + '?refresh=1&refresh=1', secure=True).status_code == 400
+    assert managed.get('/api/v1/system/settings/?refresh=1', secure=True).status_code == 400
+    assert calls == [(None, False, False)] * 3
 
 
 def test_managed_open_activate_and_disable_leaves_other_account_valid(managed):

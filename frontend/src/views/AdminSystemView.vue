@@ -17,7 +17,16 @@ import { accountRefresh, formalJobName, formalTaskRows } from '../features/setti
 
 const healthPath = '/api/v1/system/health/'
 const settingsPath = '/api/v1/system/settings/'
-const display = useDisplaySnapshotReader(api)
+let refreshHealth = false
+const display = useDisplaySnapshotReader({
+  request(path, options) {
+    if (path === healthPath && refreshHealth) {
+      refreshHealth = false
+      return api.request(healthPath + '?refresh=1', options)
+    }
+    return api.request(path, options)
+  },
+})
 const readOptions = { retainErrorWhileRefreshing: true }
 const health = useResource(() => display.read(healthPath, raw => readSystem(raw, adminHealthData)), undefined, readOptions)
 const settings = useResource(() => display.read(settingsPath, raw => readSystem(raw, adminSettingsData)), undefined, readOptions)
@@ -124,6 +133,7 @@ const summary = computed(() => unavailable.value ? '当前运行资料待核验'
   : problems.value.length ? problems.value.length + ' 项需要关注' : '已读取的运行状态未发现异常')
 
 async function refresh() {
+  refreshHealth = true
   await Promise.all([health.refresh(), settings.refresh()])
 }
 useAutoRefresh(health.refresh, () => health.busy.value, 10_000)

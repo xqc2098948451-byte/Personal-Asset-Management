@@ -292,12 +292,14 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
     <dialog v-if="selected" :key="draftKey(selected)" ref="sheet" class="report-host" aria-labelledby="history-report-title" @cancel.prevent="closeSheet" @close="sheetOpen = !!sheet?.open"
       @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
       <div class="report-content" tabindex="-1" autofocus>
-      <header class="report-header"><h2 id="history-report-title">{{ reportTitle(selected) }}</h2></header>
+      <h2 v-if="!sheetOpen || data?.integrity_status !== 'VALID'" id="history-report-title" class="report-title">{{ reportTitle(selected) }}</h2>
       <div ref="sheetNotices"></div>
       <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
       <template v-if="data">
         <template v-if="data.integrity_status === 'VALID'">
-          <PeriodReport v-if="sheetOpen" :key="data.effective_hash ?? data.artifact_id" :detail="data" />
+          <PeriodReport v-if="sheetOpen" :key="data.effective_hash ?? data.artifact_id" :detail="data">
+            <template #title><h2 id="history-report-title" class="report-title">{{ reportTitle(selected) }}</h2></template>
+          </PeriodReport>
         </template>
         <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
         <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件与更正</summary>
@@ -396,7 +398,7 @@ button:is([data-preview], [data-commit]) {
 }
 .report-host::backdrop { background:var(--pam-backdrop); }
 .report-content { padding:clamp(14px, 3vw, 26px);outline:none; }
-.report-header h2 { margin:0;color:var(--pam-ink);font-size:clamp(18px,3vw,27px);font-weight:700;line-height:1.3; }
+.report-title { margin:0;color:var(--pam-ink);font-size:clamp(18px,3vw,24px);font-weight:700;line-height:1.3; }
 .technical-details { border-top:1px solid var(--pam-border);margin:18px 0 0;padding-top:14px; }
 .technical-details>summary { font-size:14px;font-weight:600; }
 @media(max-width:650px){

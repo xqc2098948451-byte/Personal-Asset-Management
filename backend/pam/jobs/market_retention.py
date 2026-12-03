@@ -19,13 +19,20 @@ from .scheduler import BatchResult, JobOutcome, VersionChanged, _check_context, 
 
 KINDS = ('nav', 'fx', 'index', 'gold', 'quote', 'constraint', 'metadata_status')
 JOB_KEY = 'market-data-retention'
+INCOMPLETE_PROTECTION_REASON = 'INCOMPLETE_PROTECTION_OR_INTEGRITY'
+INCOMPLETE_PROTECTION_CATEGORY = 'RETENTION_PROTECTION_INCOMPLETE'
 
 
 class RetentionUnavailable(JobFailure):
     """Maintenance failure only; never an investment-risk or fact-status change."""
     def __init__(self, reason):
         self.reason = reason
-        super().__init__(reason if len(reason) <= 32 else 'RETENTION_PROTECTION')
+        if reason == INCOMPLETE_PROTECTION_REASON:
+            # JobRun and JobAttempt store categories in 32-character columns.
+            super().__init__(INCOMPLETE_PROTECTION_CATEGORY)
+            self.args = (reason,)
+        else:
+            super().__init__(reason if len(reason) <= 32 else 'RETENTION_PROTECTION')
 
 
 def _checked(context):
@@ -205,7 +212,7 @@ class MarketDataRetentionJob:
             next_checkpoint = dict(checkpoint, cursor=cursor)
             if not decision.eligible:
                 if decision.reason in {'INTEGRITY_UNKNOWN', 'UNKNOWN_REFERENCE', 'UNKNOWN_OWNER',
-                        'UNKNOWN_GENERATION', 'INVALID_POLICY', 'INCOMPLETE_PROTECTION_OR_INTEGRITY'}:
+                        'UNKNOWN_GENERATION', 'INVALID_POLICY', INCOMPLETE_PROTECTION_REASON}:
                     raise RetentionUnavailable(decision.reason)
                 reasons = dict(checkpoint['reasons'])
                 reasons[decision.reason] = reasons.get(decision.reason, 0) + 1

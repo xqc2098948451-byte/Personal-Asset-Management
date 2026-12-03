@@ -182,7 +182,7 @@ def test_formal_retention_beijing_window_and_monitor_receipt(managed_users, monk
         formal.FormalRetention(profile, token, definition, configure_logging()).tick(now)
     else:
         assert last['status'] == 'FAILED'
-        assert last['error_category'] == 'RETENTION_PROTECTION'
+        assert last['error_category'] == 'RETENTION_PROTECTION_INCOMPLETE'
         assert last['deleted_observations'] is None
     now = slot + timedelta(minutes=35)
     runtime.tick(now)

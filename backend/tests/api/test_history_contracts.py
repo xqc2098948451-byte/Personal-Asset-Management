@@ -47,7 +47,10 @@ def test_history_list_and_detail_are_self_contained_and_write_free(history_api, 
     a = commit_snapshot_amendment(p, owner_id=e['owner'].pk, token=p.token)
     review = browser.get(route('SNAPSHOT', s.pk) + '?mode=ORIGINAL&review=1')
     assert review.status_code == 200
-    values = review.json()['data']['period_review']
+    review_data = review.json()['data']
+    assert review_data['original']['payload'] is None and review_data['original']['payload_matches_effective'] is True
+    assert review_data['effective'] == json.loads(s.payload)
+    values = review_data['period_review']
     assert {asset['scope'] for asset in values['assets']} == {'equity', 'bond', 'gold', 'cash'}
     assert values['opening_hash'] is None and all(asset['change'] is None for asset in values['assets'])
     assert 'gross' in values['totals'] and 'net' in values['totals']
@@ -66,6 +69,7 @@ def test_history_list_and_detail_are_self_contained_and_write_free(history_api, 
     assert data['original_hash'] == s.payload_hash and data['effective_hash'] == a.corrected_payload_hash
     assert data['original']['payload'] == json.loads(s.payload)
     assert original.json()['data']['effective'] == json.loads(s.payload)
+    assert original.json()['data']['original']['payload'] == json.loads(s.payload)
     assert data['effective']['accounts'][0]['data']['amount_minor'] == 120000
     assert data['integrity_status'] == 'VALID'
     assert data['calculation_reproduced'] is False
@@ -75,6 +79,28 @@ def test_history_list_and_detail_are_self_contained_and_write_free(history_api, 
     writes = [q['sql'] for q in queries if q['sql'].lstrip().split(' ', 1)[0].upper() in ('INSERT', 'UPDATE', 'DELETE', 'REPLACE')]
     assert writes and all('django_session' in sql for sql in writes)
     assert corrected['Cache-Control'] == 'no-store'
+
+
+def test_list_projects_frozen_closing_metrics_for_snapshots_and_reports(history_api, history_browser):
+    from pam.api.metrics import public_value
+    from tests.history.helpers import historical_run, snapshot
+
+    historical_run(history_api)
+    frozen = snapshot(history_api).snapshot
+    covered = report(history_api).report
+    missing = report(history_api, report_start_period='2026-06', report_end_period='2026-11').report
+    rows = {row['artifact_id']: row for row in history_browser.get('/api/v1/history/').json()['data']}
+    publication = json.loads(frozen.payload)['publication']
+    metrics = {m['metric_key']: public_value(m['value']) if m['state'] == 'EVALUATED' else None
+               for m in publication['metrics']}
+    for artifact in (frozen, covered):
+        item = rows[str(artifact.pk)]
+        assert item['valuation_date'] == publication['valuation_date']
+        assert item['personal_total'] == metrics['allocation.personal_total']
+        assert item['trend_metrics']['allocation.equity'] == metrics['allocation.equity']
+        assert 'accounts' not in item and 'publication' not in item
+    assert rows[str(missing.pk)]['valuation_date'] is None
+    assert rows[str(missing.pk)]['trend_metrics'] == {}
 
 
 def test_history_chain_order_and_stable_pagination(history_api, history_browser):

@@ -2,6 +2,8 @@
 from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
+from threading import Lock
+from time import monotonic
 
 from django.conf import settings as app_settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
@@ -18,6 +20,9 @@ from .system_health import read_system_health as read_health
 from .system_settings import read_settings
 
 SYSTEM_READ_SCHEMA_VERSION = 'system-read-v1'
+FORMAL_HEALTH_TTL = 12
+_formal_health_lock = Lock()
+_formal_health_cache = None
 
 
 @contextmanager
@@ -74,13 +79,19 @@ def system_get(reader, component, *, account_scoped=False):
                 response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
                 response['Allow'] = 'GET'
                 return response
-            validated_query(request, set(), False)
+            formal_health = reader is _health and formal and getattr(app_settings, 'ENVIRONMENT', None) == 'formal'
+            query = validated_query(request, {'refresh'} if formal_health else set(), False)
+            if 'refresh' in query and query['refresh'] != '1':
+                raise AssetReadError('INVALID_REQUEST')
             from .display_snapshot_response import cached_response
             cached = cached_response(request, {}) if account_scoped or not formal else None
             if cached is not None:
                 return cached
-            with operational_read():
-                body = public_value(reader(request.user.pk))
+            if formal_health:
+                body = _read_cached_formal_health(refresh=query.get('refresh') == '1')
+            else:
+                with operational_read():
+                    body = public_value(reader(request.user.pk))
             response = JsonResponse(dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION,
                 request_id=request.request_id))
             response['Cache-Control'] = 'no-store'
@@ -94,11 +105,33 @@ def system_get(reader, component, *, account_scoped=False):
     return view
 
 
+def clear_formal_health_cache():
+    global _formal_health_cache
+    with _formal_health_lock:
+        _formal_health_cache = None
+
+
+def _read_cached_formal_health(*, refresh):
+    global _formal_health_cache
+    # Share the aggregate sample across authorized administrators in this process.
+    with _formal_health_lock:
+        if not refresh and _formal_health_cache is not None:
+            expires, body = _formal_health_cache
+            if monotonic() < expires:
+                return body
+        _formal_health_cache = None
+        with operational_read():
+            body = public_value(_health(None))
+        _formal_health_cache = (monotonic() + FORMAL_HEALTH_TTL, body)
+        return body
+
+
 def _health(owner_id):
     if managed.enabled():
-        result = read_health(None, include_account=False)
+        formal = getattr(app_settings, 'ENVIRONMENT', None) == 'formal'
+        result = read_health(None, include_account=False, include_lanes=not formal)
         result.pop('_display_runtime_binding', None)
-        if getattr(app_settings, 'ENVIRONMENT', None) == 'formal':
+        if formal:
             from django.utils import timezone
             from pam.jobs.formal_collection_scope import require_collection
             from pam.market.formal_reference_schedule import require_schedule
@@ -116,7 +149,6 @@ def _health(owner_id):
                 database=app_settings.DATABASES['default']['NAME'], now=at)
             result['formal_business'] = read_formal_business(at=at)
             collectors = result['collectors']
-            collectors.pop('lanes', None)
             try:
                 profile = require_collection(at)
                 collectors['lanes'] = read_formal_collection_lanes(profile, at=at)

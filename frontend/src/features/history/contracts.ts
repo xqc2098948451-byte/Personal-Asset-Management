@@ -11,10 +11,19 @@ const bindings = dictionary(nullable(strategy))
 const kind = oneOf('SNAPSHOT', 'REPORT'), reportKind = oneOf('SEMIANNUAL', 'ANNUAL')
 const fields = { artifact_kind: kind, artifact_id: uuid, original_hash: hash, manifest_hash: hash, coverage_status: oneOf('COMPLETE', 'INCOMPLETE'), strategy_bindings: bindings }
 const meta = shape(fields)
+const listSummary = shape({ valuation_date: nullable(day), personal_total: nullable(decimal),
+  trend_metrics: dictionary(nullable(decimal)), data_status: nullable(dataStatus),
+  investment_risk_status: nullable(riskStatus), missing_reasons: list(text) })
+export function readListSummary(row: Record<string, unknown>) {
+  return row.valuation_date === undefined || row.personal_total === undefined ? null : listSummary({
+    trend_metrics: {}, data_status: null, investment_risk_status: null, missing_reasons: [], ...row,
+  })
+}
 export function readIndex(value: unknown) {
   const body = shape({ schema_version: oneOf('history-read-v1'), data: list(record), pagination })(value)
   return { ...body, data: body.data.map(r => {
-    const common = { ...meta(r), ...shape({ has_corrections: bool, amendment_count: integer, integrity_status: oneOf('VALID', 'INVALID') })(r) }
+    const common = { ...meta(r), ...shape({ has_corrections: bool, amendment_count: integer, integrity_status: oneOf('VALID', 'INVALID') })(r),
+      summary: readListSummary(r) }
     return common.artifact_kind === 'SNAPSHOT' ? { ...common, ...shape({ period, period_end: day, captured_at: text })(r), report_kind: null, report_start_period: null, report_end_period: null, created_at: null }
       : { ...common, ...shape({ report_kind: reportKind, report_start_period: period, report_end_period: period, created_at: text })(r), period: null, period_end: null, captured_at: null }
   }) }
@@ -28,8 +37,7 @@ function canonical(value: Json): Json {
   if (keys.length === 1 && ['$date', '$decimal', '$ref'].includes(keys[0]!)) return canonical(value[keys[0]!]!)
   return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, canonical(child)]))
 }
-// Each frozen record carries its own canonical evidence. The detail response
-// repeats evidence in original, effective and metadata, so decode it per record.
+// Decode canonical evidence per frozen record, including the full legacy response.
 const frozenJson = (value: unknown) => canonical(json(value))
 const frozen = <T>(decode: Decoder<T>): Decoder<T> => value => decode(frozenJson(value))
 const historicMetric = frozen(shape({ metric_key: text, value: nullable(decimal), unit: text, state: oneOf('EVALUATED', 'NOT_EVALUATED'), as_of_date: nullable(day), not_evaluated_reason: nullable(text), input_dates: list(inputDate), provenance: list(reference), input_hash: hash, calculator_version: text }))
@@ -73,9 +81,13 @@ export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, of
     || orig.original_hash !== body.original_hash || orig.artifact_id !== body.artifact_id || orig.artifact_kind !== body.artifact_kind || body.amendment_pagination.offset !== offset
     || (mode === 'ORIGINAL' && body.effective_hash !== null && body.effective_hash !== body.original_hash)) throw new ApiError(0, 'INVALID_RESPONSE')
   const decode = body.artifact_kind === 'SNAPSHOT' ? snapshot : report
-  const original = decode(orig.payload)
+  const periodReview = raw.period_review == null ? null : review(raw.period_review)
   const effective = raw.effective === null ? null : decode(raw.effective)
-  for (const payload of [original, effective]) {
+  const sharedPayload = orig.payload_matches_effective === true
+  if (sharedPayload && (mode !== 'ORIGINAL' || body.integrity_status !== 'VALID' || !periodReview || !effective
+    || orig.payload !== null || body.effective_hash !== body.original_hash)) throw new ApiError(0, 'INVALID_RESPONSE')
+  const original = sharedPayload && effective ? effective : decode(orig.payload)
+  for (const payload of sharedPayload ? [original] : [original, effective]) {
     if (!payload) continue
     if ('period' in payload) {
       if (payload.period !== expected.period || JSON.stringify(payload.strategy) !== JSON.stringify(body.strategy_bindings[payload.period])) throw new ApiError(0, 'INVALID_RESPONSE')
@@ -85,7 +97,7 @@ export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, of
     }
   }
   if (body.integrity_status === 'VALID' && effective === null) throw new ApiError(0, 'INVALID_RESPONSE')
-  return { ...body, original, effective, review: raw.period_review == null ? null : review(raw.period_review) }
+  return { ...body, original, effective, review: periodReview }
 }
 export type Detail = ReturnType<typeof readDetail>
 export type Correction = { entity_type: 'cash_position' | 'holding' | 'bond_holding' | 'dca_plan'; revision_id: string; field: 'amount_minor' | 'units_scaled' | 'total_cost_minor' | 'face_amount_minor' }

@@ -39,6 +39,7 @@ const assets = computed(() => scopes.map(scope => {
   }
 }))
 const cash = computed(() => assets.value.find(row => row.scope === 'cash'))
+const hasCashComparison = computed(() => cash.value?.opening != null || review.value?.cash_movements != null)
 const reconciliation = computed(() => {
   const data = review.value
   if (!data || !(data.pending_investment || data.simulated_pending_investment || data.cash_reconciliation)) return null
@@ -85,9 +86,6 @@ const composition = computed<PeriodChartData | null>(() => {
     description: '环图按四类资产期末余额绘制。', series: [{ name: '本期末', values }],
   }
 })
-const grossLabel = computed(() => reportMoney(closing.value.gross))
-const hasCompositionDifference = computed(() => closing.value.gross !== null &&
-  direction(reportDifference(closing.value.gross, reportSum(assets.value.map(row => row.closing)))) !== 0)
 const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>(() => {
   const historicalTrend = chartBase.value
   if (report.value && points.value.length > 1 && historicalTrend.series.some(series => series.values.some(value => value !== null))) {
@@ -107,11 +105,14 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
 
 <template>
   <div class="period-report">
-    <dl class="report-meta">
-      <div><dt>估值业务日</dt><dd><template v-if="review?.opening_date"><time :datetime="review.opening_date">{{ review.opening_date }}</time> 至 </template><time v-if="valuationDate" :datetime="valuationDate">{{ valuationDate }}</time><template v-else>未提供</template></dd></div>
-      <div><dt>口径</dt><dd>{{ detail.mode === 'ORIGINAL' ? '冻结原件' : '已更正视图' }}</dd></div>
-      <div v-if="report"><dt>月度原件</dt><dd>{{ report.present_snapshot_count }} / {{ report.expected_snapshot_count }} · {{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</dd></div>
-    </dl>
+    <header class="period-header">
+      <slot name="title" />
+      <dl class="report-meta">
+        <div><dt>估值业务日</dt><dd><template v-if="review?.opening_date"><time :datetime="review.opening_date">{{ review.opening_date }}</time> 至 </template><time v-if="valuationDate" :datetime="valuationDate">{{ valuationDate }}</time><template v-else>未提供</template></dd></div>
+        <div><dt>口径</dt><dd>{{ detail.mode === 'ORIGINAL' ? '冻结原件' : '已更正视图' }}</dd></div>
+        <div v-if="report"><dt>月度原件</dt><dd>{{ report.present_snapshot_count }} / {{ report.expected_snapshot_count }} · {{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</dd></div>
+      </dl>
+    </header>
     <dl class="report-balances">
       <div v-for="item in balanceItems" :key="item.key" :class="{ 'report-net': item.key === 'net' }">
         <dt>{{ item.name }}</dt>
@@ -123,14 +124,7 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
     <section class="report-section report-composition" aria-label="期末资产构成">
       <h3>期末资产构成</h3>
       <div class="composition-layout">
-        <div v-if="composition" class="composition-plot">
-          <ChartPanel class="report-chart composition-chart" :chart="composition" kind="donut" :show-data-table="false" :create-chart="createReportChart" />
-          <div class="donut-total">
-            <span>总资产</span>
-            <strong :class="{ 'long-total': grossLabel.length > 15 }">{{ grossLabel }}</strong>
-            <span v-if="grossLabel !== '—'">元</span>
-          </div>
-        </div>
+        <ChartPanel v-if="composition" class="report-chart composition-chart" :chart="composition" kind="donut" :show-data-table="false" :create-chart="createReportChart" />
         <p v-else class="composition-empty">四类资产余额不足以绘制构成图。</p>
         <div class="asset-breakdown" :class="{ 'has-asset-deltas': hasAssetDeltas }">
           <div class="asset-breakdown-head" aria-hidden="true"><span>类别</span><span>占总资产</span><span>期末金额（元）</span><span v-if="hasAssetDeltas">较期初（元）</span></div>
@@ -142,12 +136,11 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
               <span v-if="row.delta" class="delta-badge" :class="row.delta.tone"><span class="visually-hidden">较期初（元） </span><span aria-hidden="true">{{ row.delta.icon }}</span> {{ row.delta.amount }}</span>
             </li>
           </ul>
-          <p v-if="composition && hasCompositionDifference" class="period-meta composition-note">环图按四类资产余额绘制，占比以冻结总资产为分母。</p>
         </div>
       </div>
     </section>
     <ChartPanel v-if="visual" class="report-chart report-trend" :chart="visual.chart" :kind="visual.kind" :show-data-table="false" :create-chart="createReportChart" />
-    <section class="report-section">
+    <section v-if="hasCashComparison" class="report-section">
       <h3>资金变化</h3>
       <div class="table-scroll"><table aria-label="报告期资金变化"><thead><tr><th>项目</th><th>金额（元）</th></tr></thead><tbody>
         <tr><th>{{ report ? '期初现金' : '上月末现金' }}</th><td>{{ reportMoney(cash?.opening) }}</td></tr>
@@ -157,6 +150,7 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
         <tr><th>{{ report ? '期间现金净变动' : '本月现金净变动' }}</th><td>{{ signedMoney(cash?.change) }}</td></tr><tr><th>{{ report ? '期末现金（账本）' : '本月末现金（账本）' }}</th><td>{{ reportMoney(cash?.closing) }}</td></tr>
       </tbody></table></div>
     </section>
+    <p v-else class="report-section period-meta">资金变化暂缺期初现金及冻结流水。</p>
     <details v-if="reconciliation" class="report-section">
       <summary>在途定投与总资产核对</summary>
       <p class="period-meta">资产明细加总包含股票、债券、黄金、账本现金、计入总资产的在途定投及现金口径差额。</p>
@@ -186,7 +180,8 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
 
 <style scoped>
 .period-meta { color:var(--pam-muted);font-size:12px;margin:6px 0 12px; }
-.report-meta { display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px; }
+.period-header { display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px; }
+.report-meta { display:flex;flex-wrap:wrap;gap:6px;margin:0; }
 .report-meta > div { display:flex;flex-wrap:wrap;gap:0 6px;padding:3px 9px;border:1px solid var(--pam-border-soft);border-radius:999px;background:var(--pam-glass-inset);font-size:12px; }
 .report-meta dt,.report-balances dt { color:var(--pam-muted); }
 .report-meta dd,.report-balances dd { margin:0;font-variant-numeric:tabular-nums; }
@@ -203,16 +198,12 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
 .delta-badge.loss { color:var(--pam-danger);background:var(--pam-danger-soft); }
 .period-report .report-composition { margin-top:0; }
 .composition-layout { display:grid;grid-template-columns:minmax(220px,0.9fr) minmax(0,1.6fr);align-items:center;gap:4px 18px; }
-.composition-plot { position:relative;min-width:0; }
 .composition-empty { text-align:center;color:var(--pam-muted);font-size:12px; }
 .period-report .report-chart { min-width:0;margin:0;padding:0;box-shadow:none; }
 .period-report .composition-chart { border:0;background:transparent; }
 .report-chart :deep(p) { display:none; }
 .composition-chart :deep(h2) { display:none; }
 .report-chart :deep(.chart-canvas) { height:220px;min-height:0; }
-.donut-total { position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none;color:var(--pam-muted);font-size:12px;line-height:1.25; }
-.donut-total strong { color:var(--pam-ink);font-size:20px;font-variant-numeric:tabular-nums; }
-.donut-total .long-total { font-size:12px; }
 .asset-breakdown { min-width:0;font-variant-numeric:tabular-nums; }
 .asset-breakdown ul { list-style:none;padding:0;margin:0; }
 .asset-breakdown-head,.asset-breakdown li { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px clamp(6px,1.5vw,14px);text-align:right; }
@@ -225,7 +216,6 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
 .asset-share { color:var(--pam-muted); }
 .asset-amount { color:var(--pam-ink);font-weight:600;overflow-wrap:anywhere; }
 .asset-breakdown .delta-badge { justify-self:end;max-width:100%;overflow-wrap:anywhere; }
-.composition-note { margin-block:8px 0; }
 .period-report .report-trend { margin-top:16px;padding:10px 12px 5px;border:1px solid var(--pam-border-soft);border-radius:var(--pam-control-radius);background:var(--pam-glass-inset); }
 .report-trend :deep(h2) { margin:0 0 5px;font-size:14px;font-weight:650; }
 .report-section { margin:21px 0 0;padding-top:15px;border-top:1px solid var(--pam-border); }

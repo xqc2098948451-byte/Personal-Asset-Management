@@ -119,11 +119,12 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     const metadata = { period, period_end: periodEnd, captured_at: capturedAt, coverage_status: snapshot.coverage_status,
       strategy_bindings: { [period]: snapshot.strategy }, business_dates: snapshot.publication.valuation_date_vector }
     const originalIndex = wire.history.list.data.find(row => row.artifact_id === fixture.data.artifact_id)!
-    const index = { ...wire.history.list, data: [{ ...originalIndex, ...metadata, has_corrections: false, amendment_count: 0 }],
+    const index = { ...wire.history.list, data: [{ ...originalIndex, ...metadata, has_corrections: false, amendment_count: 0,
+      valuation_date: periodEnd, personal_total: '528' }],
       pagination: { limit: 50, offset: 0, count: 1 } }
     const response = { ...fixture, data: { ...fixture.data, ...metadata, effective: snapshot, amendment_chain: [],
       amendment_pagination: { limit: 50, offset: 0, count: 0 },
-      original: { ...fixture.data.original, ...metadata, payload: snapshot },
+      original: { ...fixture.data.original, ...metadata, payload: null, payload_matches_effective: true },
       period_review: {
         opening_period: '2026-10', opening_date: null, opening_hash: null,
         closing_period: period, closing_date: periodEnd, movement_after: '2026-10-31',
@@ -139,17 +140,26 @@ describe('WU037 immutable history and explicit correction workflow', () => {
       },
     } }
     const path = `/api/v1/history/snapshots/${fixture.data.artifact_id}/?mode=ORIGINAL`
-    const w = mountPage(transport({ '/api/v1/history/?limit=50&offset=0': index, [path]: response,
-      [path + '&review=1&amendment_limit=50&amendment_offset=0']: response }))
+    const modalPath = path + '&review=1&amendment_limit=50&amendment_offset=0'
+    const client = transport({ '/api/v1/history/?limit=50&offset=0': index, [modalPath]: response })
+    const w = mountPage(client)
     try {
+      await flushPromises()
+      expect(w.get('.monthly-index tbody').text()).toContain('2026-11-30528.00')
+      expect(client.calls.map(call => call.path)).toEqual(['/api/v1/history/?limit=50&offset=0'])
       await monthly(w)
+      expect(client.calls.map(call => call.path)).toEqual(['/api/v1/history/?limit=50&offset=0', modalPath])
       const dialog = w.get('dialog[open]')
       expect(dialog.get('#history-report-title').text()).toBe('2026-11 · 月度报告')
       expect(dialog.text()).not.toContain('返回数据不符合已发布合同')
-      expect(dialog.get('.report-meta').text()).toContain('冻结原件')
+      expect(dialog.get('.period-header .report-meta').text()).toContain('冻结原件')
       expect(dialog.get('.report-net .baseline-badge').text()).toBe('首期基线')
       expect(dialog.find('.delta-badge').exists()).toBe(false)
-      expect(dialog.get('.donut-total').text()).toBe('总资产528.00元')
+      expect(dialog.find('.donut-total').exists()).toBe(false)
+      expect(dialog.get('.report-balances').text()).toContain('528.00')
+      expect(dialog.find('[aria-label="报告期资金变化"]').exists()).toBe(false)
+      expect(dialog.text()).toContain('资金变化暂缺期初现金及冻结流水。')
+      expect(dialog.text()).not.toContain('环图按四类资产余额绘制，占比以冻结总资产为分母。')
       expect(dialog.get('[aria-label="期末资产明细"]').findAll('li')).toHaveLength(4)
       expect(dialog.get('.asset-breakdown li:last-child .asset-share').text()).toContain('37.88%')
       expect(dialog.get('details:has([aria-label="总资产核对"])').attributes('open')).toBeUndefined()

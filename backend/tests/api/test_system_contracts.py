@@ -180,6 +180,18 @@ def test_collector_job_preserves_category(system_env, system_browser, failure):
     assert result['last_attempt_at'] == attempt.started_at.isoformat()
 
 
+def test_retention_protection_category_is_expanded_for_monitor(system_env, system_browser):
+    from pam.jobs.market_retention import INCOMPLETE_PROTECTION_CATEGORY, INCOMPLETE_PROTECTION_REASON
+
+    run(job('market-data-retention'), status='FAILED', error_category=INCOMPLETE_PROTECTION_CATEGORY,
+        started_at=timezone.now())
+    result = data(system_browser)
+    assert result['collectors']['jobs'][0]['error_category'] == INCOMPLETE_PROTECTION_REASON
+    maintenance = result['retention_maintenance']
+    assert maintenance['reason'] == INCOMPLETE_PROTECTION_REASON
+    assert maintenance['last_run']['error_category'] == maintenance['last_run']['failure_reason'] == INCOMPLETE_PROTECTION_REASON
+
+
 def test_http_success_keeps_old_accepted_nav_date(system_env, system_browser):
     old = date(2026, 9, 30)
     add(system_env, old)

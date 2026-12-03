@@ -78,7 +78,8 @@ test('period report keeps composition, comparison, and the frozen total together
     await page.locator('[data-artifact]').click()
     await expect(plot.locator('svg')).toBeVisible()
     await expect(plot.locator('pattern')).toHaveCount(0)
-    await expect(dialog.locator('.donut-total')).toContainText('100,000.00')
+    await expect(dialog.locator('.donut-total')).toHaveCount(0)
+    await expect(dialog.locator('.report-balances')).toContainText('100,000.00')
     await expect(dialog.locator('.report-net .delta-badge')).toContainText('↑ +5,000.00 元')
     await expect(assets.getByRole('listitem')).toHaveCount(4)
     await expect(assets.getByRole('listitem').nth(1)).toContainText('25.00%')
@@ -86,9 +87,10 @@ test('period report keeps composition, comparison, and the frozen total together
     await expect(assets.locator('i').first()).toHaveCSS('background-color', theme === 'light' ? 'rgb(74, 107, 138)' : 'rgb(138, 167, 193)')
     await expect(dialog.getByRole('img', { name: /期末资产比较/ }).locator('svg')).toBeVisible()
     const ring = (await plot.boundingBox())!
-    const total = (await dialog.locator('.donut-total strong').boundingBox())!
     expect(ring.x).toBeLessThan((await assets.boundingBox())!.x)
-    expect(total.x + total.width / 2).toBeCloseTo(ring.x + ring.width / 2, 0)
+    const title = (await dialog.locator('#history-report-title').boundingBox())!
+    const metadata = (await dialog.locator('.report-meta').boundingBox())!
+    expect(metadata.x).toBeGreaterThan(title.x + title.width)
     await dialog.screenshot({ path: info.outputPath(`period-report-${theme}.png`), animations: 'disabled' })
     if (theme === 'light') await page.keyboard.press('Escape')
   }

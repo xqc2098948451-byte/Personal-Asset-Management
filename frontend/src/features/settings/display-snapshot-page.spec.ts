@@ -3,10 +3,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import SettingsView from '../../views/SettingsView.vue'
 import AdminSystemView from '../../views/AdminSystemView.vue'
 import { api } from '../../api/client'
+import { operationalReason } from './format'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); api.state.authenticated = null })
 describe('independent monitor safety refresh', () => {
+  it('bypasses formal health caching only for a manual recheck', async () => {
+    const healthPath = '/api/v1/system/health/'
+    const transport = fixtureTransport({ [healthPath + '?refresh=1']: wire.assets.health })
+    const request = vi.spyOn(api, 'request').mockImplementation((path, options) => transport.request(path, options))
+    const wrapper = mount(AdminSystemView)
+    try {
+      await flushPromises()
+      expect(request.mock.calls.filter(([path]) => path.startsWith(healthPath)).map(([path]) => path)).toEqual([healthPath])
+      await wrapper.get('.monitor-recheck').trigger('click')
+      await flushPromises()
+      expect(request.mock.calls.filter(([path]) => path.startsWith(healthPath)).map(([path]) => path)).toEqual([healthPath, healthPath + '?refresh=1'])
+      expect(operationalReason('INCOMPLETE_PROTECTION_OR_INTEGRITY')).toBe('行情保留保护状态尚未初始化')
+    } finally { wrapper.unmount() }
+  })
   it('keeps formal scheduling healthy during a passive refresh with server clock skew', async () => {
     vi.useFakeTimers()
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')

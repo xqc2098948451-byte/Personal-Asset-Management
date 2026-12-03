@@ -1,6 +1,6 @@
 import { defineComponent, h } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../api/client'
 import { useResource } from './resource'
 import { readEnvelope, overviewData, sameRun } from './contracts'
@@ -52,6 +52,23 @@ describe('shared immutable read lifecycle and DTO boundary', () => {
     expect(chart.series[0]!.values[11]).toBe('0')
     expect(result.points[11]!.dataDate).toBe('2026-10-31')
     expect(result.points[11]!.strategyId).toBe('ec2e96e1-4503-5e47-b6db-b3f43e40df28')
+  })
+  it('builds monthly trends directly from index summaries including unavailable values', async () => {
+    const path = '/api/v1/history/?limit=100&offset=0'
+    const index = clone(wire.history.list)
+    const month = index.data.find(item => item.artifact_kind === 'SNAPSHOT')!
+    Object.assign(month, { valuation_date: '2026-10-31', personal_total: '123456.78',
+      trend_metrics: { 'allocation.active_cash': '0', 'allocation.bond': null }, data_status: 'CONFLICT',
+      investment_risk_status: 'NOT_EVALUATED', missing_reasons: ['HISTORICAL_ASSESSMENT_INCOMPLETE'] })
+    const transport = fixtureTransport({ [path]: index })
+    const request = vi.spyOn(transport, 'request')
+    const result = await loadMonthly(transport, 'all')
+    expect(request.mock.calls).toEqual([[path]])
+    expect(result.partial).toBe(true)
+    expect(result.points.at(-1)).toMatchObject({ snapshotId: month.artifact_id, originalHash: month.original_hash,
+      strategyId: 'ec2e96e1-4503-5e47-b6db-b3f43e40df28', dataDate: '2026-10-31', dataStatus: 'CONFLICT',
+      missingReasons: ['HISTORICAL_ASSESSMENT_INCOMPLETE'], problem: null,
+      values: { 'allocation.personal_total': '123456.78', 'allocation.active_cash': '0', 'allocation.bond': null } })
   })
   it('reads beyond the first index page for inception and starts at the earliest actual month', async () => {
     const index = clone(wire.history.list)

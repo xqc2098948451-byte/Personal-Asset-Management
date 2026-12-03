@@ -7,13 +7,13 @@ import { historyMetric, reportMoney } from './presentation'
 
 const props = defineProps<{ items: HistoryItem[]; transport: ReadTransport; disabled: boolean }>()
 defineEmits<{ select: [item: HistoryItem] }>()
-const key = computed(() => 'history:monthly-list:' + props.items.map(row => row.artifact_id + ':' + row.original_hash + ':' + row.integrity_status).join(','))
+const legacyItems = computed(() => props.items.filter(item => item.integrity_status === 'VALID' && !item.summary))
+const key = computed(() => 'history:monthly-list:' + legacyItems.value.map(row => row.artifact_id + ':' + row.original_hash).join(','))
 const summaries = useResource(async () => {
-  const items = props.items, epoch = api.state.sessionEpoch
+  const items = legacyItems.value, epoch = api.state.sessionEpoch
   const result: Record<string, { date: string | null; total: string | null; failed: boolean }> = {}
   for (let i = 0; i < items.length && epoch === api.state.sessionEpoch; i += 3) {
     await Promise.all(items.slice(i,i+3).map(async item => {
-      if (item.integrity_status !== 'VALID') return
       try {
         const raw = await props.transport.request('/api/v1/history/snapshots/' + item.artifact_id + '/?mode=ORIGINAL')
         const detail = readDetail(raw, item, 'ORIGINAL', 0)
@@ -31,7 +31,7 @@ const failed = computed(() => Object.values(summaries.value.value ?? {}).some(ro
     <table><thead><tr><th>报告期</th><th>业务日期</th><th>总资产（元）</th><th>完整性</th><th>操作</th></tr></thead>
       <tbody><tr v-for="item in items" :key="item.artifact_id">
         <th scope="row">{{ item.period?.slice(0,4) }} 年 {{ Number(item.period?.slice(5)) }} 月</th>
-        <td>{{ summaries.value.value?.[item.artifact_id]?.date ?? '—' }}</td><td>{{ reportMoney(summaries.value.value?.[item.artifact_id]?.total) }}</td>
+        <td>{{ (item.summary ? item.summary.valuation_date : summaries.value.value?.[item.artifact_id]?.date) ?? '—' }}</td><td>{{ reportMoney(item.summary ? item.summary.personal_total : summaries.value.value?.[item.artifact_id]?.total) }}</td>
         <td><span class="archive-status" :class="{ complete: item.integrity_status === 'VALID' && item.coverage_status === 'COMPLETE' }">{{ item.integrity_status !== 'VALID' ? '原件异常' : item.coverage_status === 'COMPLETE' ? '完整' : '部分覆盖' }}</span></td>
         <td><button type="button" :data-artifact="item.artifact_id" :disabled="disabled" @click="$emit('select',item)">查看报告</button></td>
       </tr></tbody>
