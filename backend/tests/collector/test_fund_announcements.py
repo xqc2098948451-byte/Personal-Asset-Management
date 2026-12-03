@@ -250,6 +250,58 @@ def test_dividend_resume_only_cancels_explicit_non_personal_caps():
     assert mixed['disposition'] == 'PENDING' and not mixed['events']
 
 
+@pytest.mark.parametrize(('audience', 'channel', 'customer', 'scope'), [
+    ('全体投资者', '', 'ALL', 'ALL'),
+    ('个人投资者和机构投资者', '', 'ALL', 'ALL'),
+    ('机构投资者及个人投资者', '', 'ALL', 'ALL'),
+    ('个人及机构投资者', '', 'ALL', 'ALL'),
+    ('个人投资者', '本公司直销渠道', 'PERSONAL', 'MANAGER_OWN_DIRECT'),
+    ('个人投资者', '所有销售机构(含直销和代销)', 'PERSONAL', 'ALL'),
+])
+def test_purchase_monitor_resolves_explicit_customer_and_sales_scope(audience, channel, customer, scope):
+    title = f'关于示例基金暂停接受{audience}{channel}申购业务的公告'
+    body = f'本基金管理人决定自2026年12月2日起暂停接受{audience}的{channel}申购业务。'
+    result = read_monitor('160719', title, body + '投资者可通过各销售机构咨询有关详情。')
+    assert result['disposition'] == 'PARSED'
+    assert [(event['customer'], event['channel'], event['effect']) for event in result['events']] == [
+        (customer, scope, 'SUSPENDED'),
+    ]
+
+
+@pytest.mark.parametrize('audience', ['机构投资者', '非个人投资者'])
+def test_purchase_monitor_excludes_institutional_body_under_generic_title(audience):
+    title = '关于示例基金暂停申购业务的公告'
+    body = f'本基金管理人决定自2026年12月2日起暂停接受{audience}的申购业务。'
+    assert read_monitor('160719', title, body) == dict(
+        disposition='IRRELEVANT', reason='OUTSIDE_PERSONAL_INVESTOR_SCOPE', events=[])
+    assert read_monitor('160719', title, f'本公告适用对象为{audience}。'
+                        '本基金管理人决定自2026年12月2日起暂停申购业务。')['disposition'] == 'IRRELEVANT'
+
+
+@pytest.mark.parametrize(('heading', 'operative', 'extra'), [
+    ('个人投资者', '机构投资者', ''),
+    ('个人投资者和机构投资者', '个人投资者', ''),
+    ('全体投资者', '全体投资者', '本次调整仅适用于非个人投资者。'),
+    ('', '个人投资者通过部分销售渠道', ''),
+    ('', '个人投资者通过某银行销售机构', ''),
+    ('', '', '本业务面向非个人客户。'),
+    ('', '', '本基金暂停办理自然人申购业务。'),
+])
+def test_purchase_monitor_keeps_conflicting_or_unmapped_scope_pending(heading, operative, extra):
+    title = f'关于示例基金暂停接受{heading}申购业务的公告'
+    body = f'本基金管理人决定自2026年12月2日起暂停接受{operative}申购业务。{extra}'
+    assert read_monitor('160719', title, body) == dict(
+        disposition='PENDING', reason='UNRESOLVED_CUSTOMER_SCOPE', events=[])
+
+
+def test_purchase_monitor_preserves_v3_replay_for_new_customer_wording():
+    title = '关于示例基金暂停接受个人投资者和机构投资者申购业务的公告'
+    body = '本基金管理人决定自2026年12月2日起暂停接受个人投资者和机构投资者申购业务。'
+    assert read_monitor('160719', title, body, parser_version='PURCHASE_MONITOR_NOTICE_V3') == dict(
+        disposition='PENDING', reason='UNRESOLVED_CUSTOMER_SCOPE', events=[])
+    assert read_monitor('160719', title, body)['disposition'] == 'PARSED'
+
+
 @pytest.mark.parametrize('scope', ['T类基金份额暂停大额申购', '暂停办理本基金T类基金份额额的大额申购'])
 def test_purchase_monitor_skips_only_the_untracked_t_class(scope):
     title = '广发纳指基金T类基金份额额暂停大额申购的公告'
@@ -260,39 +312,65 @@ def test_purchase_monitor_skips_only_the_untracked_t_class(scope):
     assert mixed['disposition'] == 'PENDING' and not mixed['events']
 
 
-def test_pending_monitor_revision_obtains_fresh_evidence_after_parser_upgrade(monkeypatch):
+@pytest.mark.parametrize('reason', [
+    'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED', 'UNRESOLVED_CUSTOMER_SCOPE',
+])
+@pytest.mark.parametrize('version', ['PURCHASE_MONITOR_NOTICE_V3', None])
+def test_pending_monitor_revision_reparses_archived_notice_after_parser_upgrade(monkeypatch, reason, version):
     from types import SimpleNamespace
     from pam.market import purchase_monitor_collection as monitor
-    from pam.market.purchase_monitor_parser import LEGACY_PARSER_VERSION
+    from pam.market import purchase_monitor_store as store
 
-    day = date(2026, 12, 1)
+    day = date(2026, 12, 3)
     row = {'uploadInfoId': '12345', 'reportSendDate': day.isoformat()}
     catalogue = SimpleNamespace(pk='catalogue')
-    original = SimpleNamespace(pk='original')
-    previous = {'pending_documents': {'12345': monitor._pending_entry(catalogue, row, day,
-        'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', original, parser_version=LEGACY_PARSER_VERSION)}}
+    original = SimpleNamespace(pk='original', body_id='hash', mime_type='application/pdf')
+    previous = {'reviewed_on': day.isoformat(), 'pending_documents': {
+        '12345': monitor._pending_entry(catalogue, row, day, reason, original, parser_version=version)}}
+    parents = {'009051': {'shares': ('009051',)}}
+    assert monitor.due_parents(parents, {'009051': previous}, set(), day) == ['009051']
+    current = {**previous, 'pending_documents': {'12345': {
+        **previous['pending_documents']['12345'], 'parser_version': monitor.PARSER_VERSION}}}
+    assert monitor.due_parents(parents, {'009051': current}, set(), day) == []
+
     retained = {'catalogue': (b'catalogue', catalogue), 'original': (b'original', original), None: (None, None)}
     monkeypatch.setattr(monitor, '_retained', lambda _, key: retained[key])
     monkeypatch.setattr(monitor, 'decode_catalogue', lambda _: (1, [row]))
-    fresh = SimpleNamespace(pk='fresh')
-    requests = []
+    fresh = SimpleNamespace(pk='fresh', body_id='hash', mime_type='application/pdf')
+    calls = []
 
     def read(request, kind):
-        requests.append((request.code, request.offset, kind))
-        return b'fresh', fresh
+        calls.append((request.code, request.offset, kind))
+        return b'original', fresh
 
-    def publish(parent, body, item, *, evidence, catalog_evidence, **kwargs):
-        assert (parent, body, item, evidence, catalog_evidence) == ('009051', b'fresh', row, fresh, catalogue)
-        return SimpleNamespace(payload={'disposition': 'IRRELEVANT'})
+    def build(parent, body, item, *, evidence, catalog_evidence):
+        assert (parent, body, item, evidence, catalog_evidence) == ('009051', b'original', row, original, catalogue)
+        calls.append('archive')
+        return {'disposition': 'IRRELEVANT'}
 
-    monkeypatch.setattr(monitor, 'publish_notice', publish)
-    assert monitor._retry_documents(SimpleNamespace(owners=None), object(), '009051', previous,
+    def publish(kind, parent, payload, *, evidence, catalog_evidence, **kwargs):
+        assert (parent, evidence, catalog_evidence) == ('009051', fresh, catalogue)
+        return SimpleNamespace(payload=payload)
+
+    monkeypatch.setattr(store, '_build_payload', build)
+    monkeypatch.setattr(store, '_check_evidence', lambda *args: None)
+    monkeypatch.setattr(store, '_publish', publish)
+    collector = SimpleNamespace(owners=None, clock=lambda: day)
+    assert monitor._retry_documents(collector, object(), '009051', previous,
                                     day, read, lambda: True) == {}
-    assert requests == [('009051', 12345, 'DOCUMENT')]
+    assert calls == ['archive', ('009051', 12345, 'DOCUMENT')]
+
+    def unavailable(*args):
+        raise ValueError('Source not available')
+
+    retry, = monitor._retry_documents(collector, object(), '009051', previous,
+                                      day, unavailable, lambda: True).values()
+    assert retry == {**previous['pending_documents']['12345'], 'last_retry_at': day.isoformat()}
 
 
 @pytest.mark.parametrize('temporary', [False, True])
-def test_dividend_large_purchase_notice_binds_operations_shares_and_dates(temporary):
+@pytest.mark.parametrize('audience', ['', '本公告仅适用于个人投资者。'])
+def test_dividend_large_purchase_notice_binds_operations_shares_and_dates(temporary, audience):
     from pam.accounts.purchase_notices import active_events
 
     ops = '申购（含转换转入、定期定额投资）'
@@ -306,7 +384,7 @@ def test_dividend_large_purchase_notice_binds_operations_shares_and_dates(tempor
     )
     term = f'单个基金账户对本基金单个基金份额日累计金额超过10万元（不含10万元）的{ops}业务申请'
     body = (
-        table + f'本基金管理人决定自2026年12月2日起暂停接受{term}。'
+        audience + table + f'本基金管理人决定自2026年12月2日起暂停接受{term}。'
         f'自2026年12月2日起，在暂停本基金大额业务期间，本基金单日单个基金账户单个基金份额'
         f'累计金额10万元（含10万元）以下的{ops}业务正常办理。'
     )
@@ -315,6 +393,7 @@ def test_dividend_large_purchase_notice_binds_operations_shares_and_dates(tempor
         body += resume
     result = read_monitor('009051', title, body)
     assert result['disposition'] == 'PARSED'
+    assert {e['customer'] for e in result['events']} == {'PERSONAL' if audience else 'ALL'}
     assert {(e['share_code'], e['operation']) for e in result['events']} == {
         (code, operation) for code in ('009051', '009052', '022925')
         for operation in ('PURCHASE', 'TRANSFER_IN', 'DCA')

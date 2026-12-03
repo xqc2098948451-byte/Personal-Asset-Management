@@ -30,11 +30,19 @@ SHANGHAI = ZoneInfo('Asia/Shanghai')
 ROUND_BATCH = 'purchase-monitor-round'
 ALREADY_COMPLETE = 'PURCHASE_MONITOR_ALREADY_COMPLETE'
 NOTICE_ERRORS = (ValueError, KeyError, ValidationError, httpx.HTTPError)
+PARSER_FAILURES = frozenset({
+    'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED', 'UNRESOLVED_CUSTOMER_SCOPE',
+})
+REPARSE_REASONS = PARSER_FAILURES | {'NOTICE_CORRECTION_SCOPE_UNVERIFIED'}
 
 
 def _pending_due(item, day):
-    return (item.get('reason') != 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE'
+    return (item.get('reason') not in PARSER_FAILURES
             or item.get('parser_version') != PARSER_VERSION or item.get('day') != day.isoformat())
+
+
+def _parser_upgrade(item):
+    return item.get('reason') in REPARSE_REASONS and item.get('parser_version') != PARSER_VERSION
 
 
 def due_parents(parents, checks, preferred_codes, day):
@@ -45,10 +53,14 @@ def due_parents(parents, checks, preferred_codes, day):
                 or ('pending_documents' not in check and bool(check.get('pending_from'))))
 
     due = [parent for parent in parents if needs_work(parent)]
-    return sorted(due, key=lambda parent: (checks.get(parent, {}).get('reviewed_on') == day.isoformat(),
-        checks.get(parent, {}).get('attempt_on') == day.isoformat(),
-        not preferred_codes.intersection(parents[parent]['shares']),
-        checks.get(parent, {}).get('attempt_at', ''), parent))
+    def priority(parent):
+        check = checks.get(parent, {})
+        reviewed_today = check.get('reviewed_on') == day.isoformat()
+        upgrade_due = reviewed_today and any(_parser_upgrade(item) for item in check.get('pending_documents', {}).values())
+        return (not upgrade_due, reviewed_today, check.get('attempt_on') == day.isoformat(),
+                not preferred_codes.intersection(parents[parent]['shares']), check.get('attempt_at', ''), parent)
+
+    return sorted(due, key=priority)
 
 
 def review_window(day, previous):
@@ -127,17 +139,23 @@ def _pending_entry(catalogue, row, day, reason, evidence=None, *, parser_version
     return result
 
 
-def _publish_document(collector, context, parent, row, catalogue, day, read, *, retained=None):
+def _publish_document(collector, context, parent, row, catalogue, day, read, *, retained=None, reparse=False):
     identity = str(row['uploadInfoId'])
+
+    def download():
+        return read(MonitorEIDRequest.document(parent, identity), 'DOCUMENT')
+
     raw, evidence = _retained(collector, retained)
+    reobserve = download if evidence is not None and reparse else None
     if evidence is None:
         try:
-            raw, evidence = read(MonitorEIDRequest.document(parent, identity), 'DOCUMENT')
+            raw, evidence = download()
         except NOTICE_ERRORS:
             return _pending_entry(catalogue, row, day, 'NOTICE_DOWNLOAD_FAILED')
     try:
         saved = publish_notice(
             parent, raw, row, evidence=evidence, catalog_evidence=catalogue, owners=collector.owners,
+            reobserve=reobserve,
             commit=lambda op: collector._batch(context, 'purchase-monitor-doc:' + parent + ':' + identity,
                                                'SOURCE04', op))
     except NOTICE_ERRORS:
@@ -183,31 +201,30 @@ def _pending_documents(collector, parent, previous, day):
 def _retry_documents(collector, context, parent, previous, day, read, has_capacity):
     pending = _pending_documents(collector, parent, previous, day)
     attempted = 0
-    for identity, item in sorted(pending.items(), key=lambda entry: (entry[1].get('last_retry_at', ''), entry[0])):
+    for identity, item in sorted(pending.items(), key=lambda entry: (
+            not _parser_upgrade(entry[1]), entry[1].get('last_retry_at', ''), entry[0])):
         if not has_capacity() or attempted == DOCUMENT_RETRIES_PER_PARENT:
             break
         if not _pending_due(item, day):
             continue
+        reparse = _parser_upgrade(item)
         raw, catalogue = _retained(collector, item['catalogue'])
-        if catalogue is None:
-            pending[identity] = {**item, 'reason': 'OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE'}
-            continue
-        _, rows = decode_catalogue(raw)
+        rows = decode_catalogue(raw)[1] if catalogue is not None else ()
         row = next((row for row in rows if str(row['uploadInfoId']) == identity), None)
         if row is None:
-            pending[identity] = {**item, 'reason': 'OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE'}
+            if not reparse:
+                pending[identity] = {**item, 'reason': 'OFFICIAL_CATALOGUE_EVIDENCE_UNAVAILABLE'}
             continue
         attempted += 1
-        retained = item['document']
-        if (item.get('parser_version') != PARSER_VERSION and item['reason'] in (
-                'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED',
-                'UNRESOLVED_CUSTOMER_SCOPE', 'NOTICE_CORRECTION_SCOPE_UNVERIFIED')):
-            # A superseding immutable disclosure needs a later source observation.
-            retained = None
-        result = _publish_document(collector, context, parent, row, catalogue, day, read, retained=retained)
+        result = _publish_document(collector, context, parent, row, catalogue, day, read,
+                                   retained=item.get('document'), reparse=reparse)
         if result is None:
             pending.pop(identity)
         else:
+            if reparse and result.get('parser_version') != PARSER_VERSION:
+                # Publication did not produce a current-version result. Keep the
+                # archived evidence and retry eligibility for the next slot.
+                result = item
             pending[identity] = {**result, 'last_retry_at': collector.clock().isoformat()}
     return pending
 

@@ -165,7 +165,19 @@ def validate_original(row, body, raw_catalog):
         raise ValueError('Purchase monitor disclosure differs from replayed originals.')
 
 
-def publish_notice(parent, body, catalogue, *, evidence, catalog_evidence, owners, commit=None):
+def publish_notice(parent, body, catalogue, *, evidence, catalog_evidence, owners, commit=None, reobserve=None):
     payload = _build_payload(parent, body, catalogue, evidence=evidence, catalog_evidence=catalog_evidence)
+    if reobserve is not None:
+        # Reparse the retained bytes first. A superseding immutable disclosure
+        # still needs a real later observation, with the same scope and body.
+        fresh_body, fresh_evidence = reobserve()
+        if fresh_body == body and fresh_evidence.mime_type == evidence.mime_type:
+            _check_evidence(parent, fresh_evidence, catalog_evidence)
+            if fresh_evidence.body_id != evidence.body_id:
+                raise ValueError('Reobserved purchase monitor document body differs.')
+        else:
+            payload = _build_payload(parent, fresh_body, catalogue, evidence=fresh_evidence,
+                                     catalog_evidence=catalog_evidence)
+        evidence = fresh_evidence
     return _publish(KIND, parent, payload, evidence=evidence, catalog_evidence=catalog_evidence,
                     owners=owners, commit=commit)

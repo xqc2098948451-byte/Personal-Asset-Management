@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 165,
-      "summary": "申购监控解析 V3 支持红利公告的标题别名、份额表与除息暂停区间，保留旧版回放。行情留存保护未初始化仍保留专用失败类别。",
+      "revision": 166,
+      "summary": "申购监控解析器升级后自动重解析当日失败的已归档公告，并增强个人/全体投资者与特定渠道范围识别，保留旧版回放与严核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -202,8 +202,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 181,
-      "summary": "正式系统监控优先显示同采集通道的失败或部分成功，并保留独立后台任务失败。历史原件复盘直读单份完整载荷，健康缓存 12 秒，手动复查直读。",
+      "revision": 182,
+      "summary": "版本升至 v1.7.8。正式系统监控优先显示同采集通道的失败或部分成功，保留独立后台任务失败；历史原件复盘直读单份完整载荷，健康缓存 12 秒。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -595,11 +595,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "e266e174241c5263f2b734b7ea042e7ed4969082d73571bf44a7144e5b43caa5",
+      "backend": "049e76ecd4434de2120a5e9d6af931fd3ad4ca5ca577485bad3b39ca83a7e265",
       "frontend": "b33dfa5bee3355c09ab108498d2798451db3e3d3af383936ece76191e636d06f",
       "tooling": "e5af574ac1277801802ceab36df86b14a6859a6b0d1d17b1f8670f06f7bae7cc",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "50b0d14c39434b6b838b7474536178a0f955dbe7bed828452c200527fe551b1c"
+      "references": "763bafea69da257f0682940ba3e1c25852fbe74f4c99a92d095ce520bcf4eba9"
     }
   }
 }

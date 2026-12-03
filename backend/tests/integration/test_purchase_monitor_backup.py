@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -25,16 +26,16 @@ BODY = ('公告送出日期：2026年11月18日。基金主代码 160719。'
         '本基金管理人决定自2026年11月19日起暂停办理本基金申购业务。')
 
 
-def originals(env, *, doc_id=123456, title=TITLE, content=BODY, at=NOW):
+def originals(env, *, doc_id=123456, title=TITLE, content=BODY, at=NOW, parent=PARENT):
     from pam.market.purchase_monitor_scope import universe
-    catalogue = dict(fundCode=PARENT, fundId=universe()[PARENT]['fund_id'], reportName=title,
+    catalogue = dict(fundCode=parent, fundId=universe()[parent]['fund_id'], reportName=title,
                      reportSendDate='2026-11-18', uploadInfoId=doc_id, tableName='PDF')
     catalogue_body = json.dumps(dict(aaData=[catalogue], iTotalRecords=1, iTotalDisplayRecords=1)).encode()
     body = pdf_original(content)
-    spec = monitor.monitor_spec('CATALOG', PARENT)
+    spec = monitor.monitor_spec('CATALOG', parent)
     cat = archive(register_source(spec), env['store'], catalogue_body, fetched_at=at,
                   mime_type='application/json', request_path=spec.paths[0], parser_version=monitor.RAW_PARSER)
-    spec = monitor.monitor_spec('DOCUMENT', PARENT)
+    spec = monitor.monitor_spec('DOCUMENT', parent)
     ev = archive(register_source(spec), env['store'], body, fetched_at=at,
                  mime_type='application/pdf', request_path=spec.paths[0], parser_version=monitor.RAW_PARSER)
     return body, catalogue, catalogue_body, ev, cat
@@ -74,6 +75,73 @@ def test_archive_replays_monitor_pdf_and_keeps_its_evidence_out_of_execution(env
 
     with pytest.raises(RestoreInvalid):
         backup.validate_body_provenance(tables, corrupt_catalogue, NOW.isoformat())
+
+
+def test_rolling_slot_reparses_same_day_archive_and_publishes_a_current_revision(env, monkeypatch):
+    from pam.authentication import managed_accounts, owner
+    from pam.core.transactions import run_short_write
+    from pam.jobs.models import SystemSetting
+    from pam.market import purchase_monitor_collection as collection
+    from pam.market.purchase_monitor_parser import DIVIDEND_PARSER_VERSION, PARSER_VERSION
+    from pam.market.purchase_monitor_scope import universe
+
+    parent = '009051'
+    at = NOW.replace(hour=9, minute=8)  # 17:08 Asia/Shanghai
+    prior = at - timedelta(minutes=5)
+    day = at.date()
+    title = '关于示例基金暂停接受个人投资者和机构投资者申购业务的公告'
+    content = (
+        '公告送出日期：2026年11月18日。基金主代码：009051。'
+        '下属分级基金的交易代码 009051 009052 022925 该分级基金是否暂停申购 是 是 是'
+        '2.其他需要提示的事项。'
+        '本基金管理人决定自2026年11月22日起暂停接受个人投资者和机构投资者申购业务。'
+    )
+    body, row, raw_catalogue, evidence, catalogue = originals(
+        env, title=title, content=content, at=prior, parent=parent)
+    payload = monitor._build_payload(parent, body, row, evidence=evidence, catalog_evidence=catalogue,
+                                     parser_version=DIVIDEND_PARSER_VERSION)
+    assert payload['reason'] == 'UNRESOLVED_CUSTOMER_SCOPE'
+    old = monitor._publish(monitor.KIND, parent, payload, evidence=evidence,
+                           catalog_evidence=catalogue, owners=env['owners'])
+    key = collection.CHECK_PREFIX + parent
+    SystemSetting.objects.create(key=key, value={
+        'reviewed_on': day.isoformat(), 'checked_on': day.isoformat(), 'attempt_at': prior.isoformat(),
+        'status': 'CHECKED_WITH_PENDING_DOCUMENTS', 'pages': {'0': str(catalogue.pk)},
+        'pending_documents': {'123456': collection._pending_entry(
+            catalogue, row, day, payload['reason'], evidence, parser_version=DIVIDEND_PARSER_VERSION)},
+    })
+
+    monkeypatch.setattr(collection.settings, 'ENVIRONMENT', 'formal')
+    monkeypatch.setattr(collection.collection_context, 'current',
+                        lambda: ('dividend-announcements', at, at + timedelta(minutes=5)))
+    monkeypatch.setattr(collection, 'universe', lambda: {parent: universe()[parent]})
+    monkeypatch.setattr(collection, '_check_context', lambda _: None)
+    monkeypatch.setattr(collection, 'commit_batch', lambda *args: args[-1]())
+    monkeypatch.setattr(owner, 'get_owner', lambda: None)
+    monkeypatch.setattr(managed_accounts, 'investor_ids', lambda: ())
+    requests = []
+
+    def get(request, *, guard):
+        guard()
+        requests.append((request.code, request.offset))
+        return SimpleNamespace(url=request.url, body=body, fetched_at=at,
+                               headers={'content-type': 'application/pdf'})
+
+    collector = SimpleNamespace(clock=lambda: at, store=env['store'], owners=env['owners'],
+                                client=SimpleNamespace(get=get), scope_checker=lambda *args: None,
+                                _batch=lambda *args: run_short_write(args[-1]))
+    collection.run_monitor(collector, object(), group='DIVIDEND', begin=lambda: at)
+    collection.run_monitor(collector, object(), group='DIVIDEND', begin=lambda: pytest.fail('Redundant request'))
+
+    assert requests == [(parent, 123456)]
+    assert SystemSetting.objects.get(pk=key).value['pending_documents'] == {}
+    rows = env['m'].FundDisclosure.objects.order_by('observed_at')
+    previous, current = rows
+    assert (previous.pk, current.observed_at, current.payload['parser_version']) == (old.pk, at, PARSER_VERSION)
+    assert previous.payload == payload
+    assert {event['customer'] for event in current.payload['events']} == {'ALL'}
+    monitor.validate_original(previous, body, raw_catalogue)
+    monitor.validate_original(current, body, raw_catalogue)
 
 
 def test_replay_rejects_body_and_catalogue_tampering(env):
