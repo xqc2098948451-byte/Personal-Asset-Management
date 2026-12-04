@@ -41,8 +41,8 @@ describe('bond overview weighted reference and duration target', () => {
     expect(summary.findAll(':scope > div .metric-label').map(label => label.text())).toEqual([
       '成本年化 XIRR', '市场组合 YTM', '五类债券加权基准 YTM', '组合 DV01',
     ])
-    expect(summary.text()).toContain('较成本 −3 bp')
-    expect(benchmark.text()).toContain('较基准 +21 bp')
+    expect(summary.text()).toContain('较成本 −3 bp · 较基准 +21 bp')
+    expect(benchmark.text()).not.toContain('较基准')
     expect(summary.text()).toContain('利率 ±1% 约影响 ±123.46 元')
     expect(benchmark.get('[data-metric-value]').text()).toBe('1.36')
     expect(benchmark.get('time').attributes('datetime')).toBe('2026-11-02')

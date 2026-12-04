@@ -144,17 +144,14 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    <div class="bond-market-summary">
      <MetricValue compact signed label="成本年化 XIRR" :metric="data.cost_xirr"/>
      <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm">
-       <template #secondary><span v-if="costSpread" class="metric-secondary">较成本 {{ costSpread }}</span></template>
+       <template #secondary><span v-if="costSpread || benchmarkSpread" class="metric-secondary"><template v-if="costSpread">较成本 {{ costSpread }}</template><template v-if="benchmarkSpread">{{ costSpread ? ' · ' : '' }}较基准 {{ benchmarkSpread }}</template></span></template>
      </MetricValue>
      <MetricValue compact label="五类债券加权基准 YTM" :metric="data.weighted_benchmark"
        data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
        <template #secondary>
-       <span v-if="data.weighted_benchmark.as_of_date || benchmarkSpread" class="metric-secondary">
-         <template v-if="data.weighted_benchmark.as_of_date">
-           <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time>
-           <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 收盘曲线</span>
-         </template>
-         <span v-if="benchmarkSpread">{{ data.weighted_benchmark.as_of_date ? ' · ' : '' }}较基准 {{ benchmarkSpread }}</span>
+       <span v-if="data.weighted_benchmark.as_of_date" class="metric-secondary">
+         <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time>
+         <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 收盘曲线</span>
        </span>
        <span v-if="data.weighted_benchmark.value !== null && data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason" class="metric-secondary">
          {{ reason(data.weighted_benchmark.data_status_reason) }}

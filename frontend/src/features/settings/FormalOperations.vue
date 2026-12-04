@@ -56,7 +56,6 @@ const resources = computed(() => [
 
 <template>
   <div class="formal-operations common-card">
-    <h2><a href="#formal-core-services">运行与运维详情</a></h2>
     <section aria-labelledby="formal-core-services">
       <h3 id="formal-core-services">核心服务与主机水位</h3>
       <section aria-labelledby="formal-inspection">

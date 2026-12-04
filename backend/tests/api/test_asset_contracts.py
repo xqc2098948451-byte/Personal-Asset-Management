@@ -261,6 +261,9 @@ def test_daily_assets_use_latest_strictly_earlier_owner_snapshot(asset_publicati
 def test_overview_survives_read_only_daily_write(asset_publication, asset_browser, monkeypatch):
     from django.db import OperationalError
     from pam.history import daily_assets
+    from pam.history.models import DailyAssetSnapshot
+
+    DailyAssetSnapshot.objects.all().delete()
 
     def read_only(*args, **kwargs):
         assert not connection.in_atomic_block

@@ -7,7 +7,7 @@ import json
 from django.db import DatabaseError, connection, transaction
 
 from pam.calculation.context import arithmetic
-from pam.calculation.models import CurrentAssessment, ValuationRun
+from pam.calculation.models import CalculatedMetric, CurrentAssessment, ValuationRun
 from pam.core.errors import PersistenceError
 from pam.core.transactions import run_short_write
 
@@ -15,6 +15,33 @@ from .models import DailyAssetSnapshot
 
 
 AMOUNTS = ('total_assets', 'net_worth', 'debt_principal', 'equity', 'bond', 'gold', 'cash')
+METRIC_KEY_TO_FIELD = {
+    'allocation.personal_total': 'total_assets',
+    'finance.net_assets': 'net_worth',
+    'allocation.equity': 'equity',
+    'allocation.bond': 'bond',
+    'allocation.gold': 'gold',
+    'allocation.cash_total': 'cash',
+}
+
+
+def record_published_daily_snapshot(run):
+    """Automatically persist a daily snapshot right after a valuation run is published."""
+    if run is None or type(run.valuation_date) is not date:
+        return
+    try:
+        rows = CalculatedMetric.objects.filter(
+            run_id=run.pk,
+            metric_key__in=METRIC_KEY_TO_FIELD.keys(),
+        ).values('metric_key', 'state', 'unit', 'value')
+        amounts = {field: None for field in METRIC_KEY_TO_FIELD.values()}
+        for row in rows:
+            if row['state'] == 'EVALUATED' and row['unit'] == 'CNY' and row['value'] is not None:
+                amounts[METRIC_KEY_TO_FIELD[row['metric_key']]] = format(Decimal(row['value']), 'f')
+        amounts['debt_principal'] = debt_principal(run.owner_id, run.pk, run.valuation_date)
+        upsert_daily_snapshot(run.owner_id, run.pk, run.valuation_date, amounts)
+    except (DatabaseError, PersistenceError, ValueError, DecimalException, TypeError):
+        return
 
 
 def debt_principal(owner_id, run_id, business_date):

@@ -212,6 +212,11 @@ def publish(calculation, *, owners, job_context=None):
                 release_superseded(identity, owners)
             except Exception:
                 pending = True
+    try:
+        from pam.history.daily_assets import record_published_daily_snapshot
+        record_published_daily_snapshot(published)
+    except Exception:
+        pass
     return PublicationResult(published.pk, published.assessment.pk, replayed, pending)
 
 
