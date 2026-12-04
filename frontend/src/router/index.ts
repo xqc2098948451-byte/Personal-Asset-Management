@@ -23,6 +23,17 @@ export const adminNavigation = [
   { path: '/admin/system', name: 'admin-system', label: '系统监控', icon: '⌁', component: () => import('../views/AdminSystemView.vue') },
 ] as const
 
+let prefetchedMain = false
+export function prefetchMainRoutes() {
+  if (prefetchedMain) return
+  prefetchedMain = true
+  for (const item of navigation) {
+    if (typeof item.component === 'function') {
+      void Promise.resolve((item.component as () => Promise<unknown>)()).catch(() => {})
+    }
+  }
+}
+
 export function nextRoute(value: unknown): string {
   return [...navigation, ...adminNavigation].find(item => item.path === value)?.path ?? '/overview'
 }

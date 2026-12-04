@@ -95,7 +95,7 @@ watch(selected, async (url, _, onCleanup) => {
 </template>
 
 <style scoped>
-.seasonal-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--pam-page); }
+.seasonal-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--pam-page); contain: strict; will-change: transform; }
 .seasonal-painting, .seasonal-mist { position: absolute; inset: 0; }
 .seasonal-painting { background-size: cover; background-position: center center; }
 @media (max-width: 768px), ((max-width: 1024px) and (orientation: portrait)) {

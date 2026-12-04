@@ -10,7 +10,7 @@ type CacheOptions = { key: string | (() => string); transport: ReadTransport; fr
 type Snapshot = { value: unknown; receivedAt: string; storedAt: number; version: string; error: string }
 let caches = new WeakMap<ReadTransport, Map<string, Snapshot>>()
 watch(() => [api.state.sessionEpoch, api.state.authenticated], () => { caches = new WeakMap() }, { flush: 'sync' })
-const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
+const copy = <T>(value: T): T => typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value)) as T
 /** Opt-in caches contain decoded display DTOs only, never command/preview contexts. */
 export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
   options?: { immediate?: boolean; retainErrorWhileRefreshing?: boolean; refreshOnKeyChange?: boolean }) {
@@ -53,7 +53,7 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
       if (requestedVersion !== version()) { invalidated = true; return }
       // Read contracts are JSON-only. Retain object identity on an unchanged
       // snapshot so mounted tables, chart tooltips and drafts stay undisturbed.
-      if (JSON.stringify(value.value) !== JSON.stringify(next)) value.value = next
+      if (value.value === null || JSON.stringify(value.value) !== JSON.stringify(next)) value.value = next
       receivedAt.value = new Date().toISOString()
       error.value = ''
       const values = entries()

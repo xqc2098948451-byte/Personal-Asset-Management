@@ -5,11 +5,12 @@ import { api, unresolvedMutations } from './api/client'
 import { installFinancialUnload } from './api/financial-unload'
 import SeasonalBackdrop from './components/SeasonalBackdrop.vue'
 import { applySeasonalTheme, refreshCalendarSeason, seasonMode } from './features/theme/seasonal-theme'
-import { nextRoute } from './router/index'
+import { nextRoute, prefetchMainRoutes } from './router/index'
 import SessionEntryView from './views/SessionEntryView.vue'
 const router = useRouter(), route = useRoute()
 let removeUnload: (() => void) | undefined
 let seasonTimer: number | undefined
+let prefetchTimer: number | undefined
 watchEffect(applySeasonalTheme, { flush: 'sync' })
 watch(seasonMode, mode => {
   window.clearInterval(seasonTimer)
@@ -22,13 +23,21 @@ onMounted(() => {
 onBeforeUnmount(() => {
   removeUnload?.()
   window.clearInterval(seasonTimer)
+  window.clearTimeout(prefetchTimer)
   document.removeEventListener('visibilitychange', refreshCalendarSeason)
 })
 watch(() => api.state.authenticated, authenticated => {
   if (authenticated === false && route.meta.requiresSession) {
     void router.replace({ name: 'login', query: { next: nextRoute(route.path) } })
+  } else if (authenticated === true && api.state.role !== 'ACCOUNT_ADMIN') {
+    window.clearTimeout(prefetchTimer)
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => prefetchMainRoutes(), { timeout: 2000 })
+    } else {
+      prefetchTimer = window.setTimeout(prefetchMainRoutes, 1500)
+    }
   }
-})
+}, { immediate: true })
 </script>
 
 <template>

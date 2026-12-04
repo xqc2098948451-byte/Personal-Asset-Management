@@ -1,3 +1,5 @@
+> 2026-12-04，发布 `v1.7.14`：前端切页流畅度优化——登录后利用 `requestIdleCallback` 静默预加载主导航路由分包、`useResource` 缓存克隆由同步 `JSON.parse(JSON.stringify)` 升级为原生 `structuredClone`、`SeasonalBackdrop` 全屏背景隔离为独立合成层（`contain: strict; will-change: transform`）。前端 Vitest、零 ESLint 警告与 Vite 生产构建全通过，纯前端优化，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
+
 > 2026-12-04，发布 `v1.7.13`：日线快照自动落库接入后端估值发布主链路（`publication.py`），后台定时任务每日更新估值后自动写入 `DailyAssetSnapshot`，无需打开网页；债券页「较基准」移至「市场组合 YTM」后与「较成本」同行展示；管理员监控移除冗余的「运行与运维详情」链接标题。后端 36 项资产契约 pytest、前端定向 Vitest、零 ESLint 警告与 Vite 生产构建全通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
 
 > 2026-12-04，发布 `v1.7.12`：新增只增不减日线快照表 `history.0007_daily_asset_snapshot`（已登记备份兼容链），全站资产页上线单行顶部指标排版、绿涨红跌日变化（去债券面额说明）、总览「资产走势」日线细化（近30天/近3月/近6月/使用以来 + 六类资产切换 + Y 轴自适应）与历史报告日线趋势图；债券行情移除 `10年以上` 期限筛选；组合试算与股/金基金池顶部说明条压为单行；组合试算、股票基金池（后端内联批量费率消灭 N+1 + `limit=100` + 子池保活）与历史报告（不可变摘要/回顾缓存 + gzip）全面提速。后端 75 项核心 pytest、前端 96 个文件 1,072 项 Vitest、零 ESLint 警告与 Vite 生产构建全通过。 [现行排期](CURRENT_VERSION.md)
