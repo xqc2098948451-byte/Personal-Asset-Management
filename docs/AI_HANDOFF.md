@@ -88,7 +88,7 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
   - 日备角色 `pam_formal_backup` 按正式库和获准列授予只读权限。日备运行使用该账号，数据库结构变化后按受控流程重新核定。
 
 - **初始基线冻结文档**：`docs/BASELINE_MANIFEST.md`、`docs/BUSINESS_BASELINE.md`、`docs/FRONTEND_BASELINE.md`、`docs/REQUIREMENTS_TRACEABILITY.md` 为项目初期冻结基线参考；日常维护仅更新 `docs/CURRENT_VERSION.md` 与 `docs/DEVELOPMENT_STATUS.md`（早期演练流水归档于 `docs/archive/`）。
-- **正式服务器目录边界**：仅保留 `pam-formal/`、`pam-formal-runtime/`、`pam-formal-releases/`（现役 + 上一版回滚）、`pam-formal-current` 与 `SERVER_INDEX.md`；历史演练目录已于 2026-12-03 清理。
+- **正式服务器目录边界（严禁删除）**：`pam-formal/`、`pam-formal-runtime/`、`pam-formal-releases/`（现役 + 上一版回滚）、`pam-formal-current`、`SERVER_INDEX.md`，以及 **`pam-formal-staging/config/`（日备引导凭据与加密密钥）与 `pam-formal-staging/backups/`（日备密文与发布暂存根目录）**。
 
 正式备份三项状态取自 `/home/pamtest/pam-formal/operations/formal-backup-evidence.json`。使用 `ops/local/pull_formal_backup.py` 取回同轮密文到 `D:/Asset Manage/pam-formal-independent-backups`，核对大小和 SHA-256 后登记独立副本。 [备份运行手册](../ops/server/formal/README.md)
 
