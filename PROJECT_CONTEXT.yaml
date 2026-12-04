@@ -194,7 +194,7 @@
     {
       "id": "api-ui",
       "revision": 185,
-      "summary": "v1.7.11；采集监控展示失败诊断；Element Plus 按需加载，cross-spawn 7.1.2。",
+      "summary": "v1.7.15；日线快照自动落库与走势图，ECharts/Element Plus 按需引入，主导航 KeepAlive 与全站池子/历史/行情缓存。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
