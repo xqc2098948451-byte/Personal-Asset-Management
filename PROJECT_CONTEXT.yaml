@@ -194,7 +194,7 @@
     {
       "id": "api-ui",
       "revision": 185,
-      "summary": "v1.7.16；日线快照自动落库与走势图，ECharts/Element Plus 按需引入、WebP 背景与 ManualControls 懒加载，主导航 KeepAlive 与后端 manifest/池子/历史缓存。",
+      "summary": "v1.7.17；日线快照自动落库与走势图，ECharts/Element Plus 按需引入、WebP 背景与 ManualControls 懒加载，主导航 KeepAlive 与后端 manifest/池子/历史/债券行情缓存。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
