@@ -19,7 +19,7 @@
 | `backend/pam/market/` & `backend/pam/jobs/` | 基金/债券/黄金/汇率/收益率曲线采集、7×24 错峰排期与正式账户调度运行时 |
 | `backend/pam/core/postgresql_guards.py` | 正式库 691 项防删/防篡改守卫（**严禁破坏或绕过**） |
 | `backend/pam/core/security_audit.py` | 结构化安全审计事件白名单（新增写操作事件必须先登记到 `EVENTS`） |
-| `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
+| `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `history` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
 | `frontend/src/views/` & `frontend/src/features/` | Vue 3 + TypeScript + Vite 前端（按领域拆分子模块） |
 | `ops/local/release_formal.ps1` | 正式发布脚本。核对 CI 和采集空闲，按标签构建、切换并验证，最后保留现役与上一发布目录 |
 | `ops/server/formal/backup_daily.py` | 正式日备、服务器原生恢复及同轮独立副本回执 |
