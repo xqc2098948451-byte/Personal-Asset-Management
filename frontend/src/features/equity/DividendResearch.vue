@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { api } from '../../api/client'
+import FundPoolTable from '../read/FundPoolTable.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
-import NavReading from '../read/NavReading.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
-import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
 import { useResource, type ReadTransport } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
@@ -61,7 +60,21 @@ const sorted = computed(() => {
     return (Number(a) - Number(b)) * direction
   })
 })
-const visible = computed(() => sorted.value.slice(offset.value, offset.value + pageSize))
+const tableRows = computed(() => sorted.value.slice(offset.value, offset.value + pageSize).map(row => {
+  const comparison = returnRows.value.get(row.share_code)
+  return {
+    code: row.share_code,
+    name: row.share_name,
+    navValue: row.live_nav?.unit_nav,
+    navDate: row.live_nav?.as_of_date,
+    manager: row.manager_name ?? '未提供',
+    fee: row.fee?.comprehensive_rate == null
+      ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : `${fixedDecimal(row.fee.comprehensive_rate, 2)} %`,
+    comparison: returnText(comparison),
+    comparisonTone: comparison?.reason ? undefined : deviationTone(comparison?.deviation_pp),
+    purchase: notices.get(row.share_code).cell,
+  }
+}))
 watch([() => props.selected, () => props.kind], ([selected, kind]) => { if (selected && kind) returnKind.value = kind })
 watch(returnKind, kind => { emit('update:kind', kind) })
 watch(selectedGroup, () => { if (!indexes.value.some(method => method.index_code === selectedIndex.value)) selectedIndex.value = 'ALL' })
@@ -75,8 +88,6 @@ function toggleSort(column: 'fee' | 'comparison') {
   feeOrder.value = comparisonOrder.value = 'DEFAULT'
   selected.value = next
 }
-function ariaSort(order: FeeOrder) { return order === 'ASC' ? 'ascending' : order === 'DESC' ? 'descending' : 'none' }
-function arrow(order: FeeOrder) { return order === 'ASC' ? '↑' : order === 'DESC' ? '↓' : '↕' }
 const returnReasonLabels: Record<string, string> = {
   OFFICIAL_REPORT_NOT_COLLECTED: '报告待核验',
   REPORT_PERIOD_NOT_COVERED: '报告未覆盖完整期间',
@@ -90,10 +101,6 @@ const returnReasonLabels: Record<string, string> = {
 function returnText(row: ReturnType<typeof decodeDividendReturns>['rows'][number] | undefined) {
   if (row?.reason) return returnReasonLabels[row.reason] ?? '待核验'
   return percent(row?.deviation_pp ?? null, true)
-}
-function returnTone(code: string) {
-  const row = returnRows.value.get(code)
-  return row?.reason ? undefined : deviationTone(row?.deviation_pp)
 }
 const feeReasonLabels: Record<string, string> = {
   EID_COMPREHENSIVE_NOT_MEASURED: '官方暂无测算',
@@ -123,19 +130,8 @@ function feeLabel(reason: string | null) {
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!page.value.value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <ResourceFeedback :busy="returns.busy.value" :error="returns.error.value" :has-value="!!currentReturns" :received-at="returns.receivedAt.value" @retry="returns.refresh" />
     <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
-    <template v-if="page.value.value">
-      <div v-if="visible.length" class="table-scroll" tabindex="0" aria-label="A股红利指数场外份额"><table class="pool-table unified-pool-table pool-with-purchase">
-        <colgroup><col style="width:28%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:21%"></colgroup>
-        <thead><tr><th>基金代码 / 基金名称</th><th>管理公司</th>
-          <th class="numeric pool-fee-column" :aria-sort="ariaSort(feeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('fee')">综合费率（年化）<span aria-hidden="true">{{ arrow(feeOrder) }}</span></button></th>
-          <th class="numeric" :aria-sort="ariaSort(comparisonOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按${comparisonLabel}${comparisonOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('comparison')">{{ comparisonLabel }}<span aria-hidden="true">{{ arrow(comparisonOrder) }}</span></button><small>{{ tracksIndex ? '百分点' : '百分点 · H00922' }}</small></th>
-          <th class="purchase-column">当前申购状态 / 限额</th>
-        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_name }}<small>{{ row.share_code }}</small><small v-if="row.live_nav?.unit_nav != null"><NavReading show-label :value="row.live_nav.unit_nav" :date="row.live_nav.as_of_date" /></small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : `${fixedDecimal(row.fee.comprehensive_rate, 2)} %` }}</td><td class="numeric" :class="returnTone(row.share_code)">{{ returnText(returnRows.get(row.share_code)) }}</td>
-          <PurchaseStatusCell v-bind="notices.get(row.share_code).cell" />
-        </tr></tbody>
-      </table></div>
-      <p v-else class="read-empty">当前筛选下暂无份额。</p>
-      <div v-if="sorted.length" class="read-actions" aria-label="红利候选分页"><button type="button" :disabled="offset === 0" @click="offset -= pageSize">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ sorted.length }} 份额</span><button type="button" :disabled="offset + pageSize >= sorted.length" @click="offset += pageSize">下一页</button></div>
-    </template>
+    <FundPoolTable v-if="page.value.value" variant="dividend" :rows="tableRows" :fee-sort="feeOrder" :comparison-sort="comparisonOrder"
+      :comparison-label="comparisonLabel" :comparison-unit="tracksIndex ? '百分点' : '百分点 · H00922'" empty-text="当前筛选下暂无份额。"
+      :pagination="{ label: '红利候选分页', offset, pageSize, total: sorted.length }" @sort="toggleSort" @page="offset = $event" />
   </div>
 </template>

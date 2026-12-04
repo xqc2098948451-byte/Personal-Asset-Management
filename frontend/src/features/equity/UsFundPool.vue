@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api } from '../../api/client'
+import FundPoolTable from '../read/FundPoolTable.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
-import NavReading from '../read/NavReading.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
-import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { useResource, problem, type ReadTransport } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { sameRun } from '../read/contracts'
@@ -49,6 +48,7 @@ const feePoolKey = computed(() => poolValue.value && legacyMembers.value.length 
   poolValue.value.data.snapshot_version, poolValue.value.data.manifest_hash,
   legacyMembers.value.map(row => row.share_code)]) : '')
 let feeGeneration = 0
+// The legacy batch cancels with this view and retains its own previous fee results.
 const fees = useResource(async (): Promise<{ key: string; rates: Record<string, string | null>; failed: string[] }> => {
   const key = feePoolKey.value, selected = poolValue.value
   if (!key || !selected) return { key: '', rates: {}, failed: [] as string[] }
@@ -60,7 +60,7 @@ const fees = useResource(async (): Promise<{ key: string; rates: Record<string, 
     result.rates[code] = previous.rates[code] ?? null
   }
   return { key: current() ? key : '', ...result }
-}, { key: () => `equity:pool-fees:${feePoolKey.value}`, transport: client })
+}, { key: () => `equity:pool-fees:${feePoolKey.value}`, transport: client, coalesce: false })
 const currentFees = computed(() => fees.value.value?.key === feePoolKey.value ? fees.value.value : null)
 const feeRates = computed(() => {
   const rates = { ...currentFees.value?.rates }
@@ -72,7 +72,27 @@ const feeRates = computed(() => {
 const sorted = computed(() => returnOrder.value === 'DEFAULT'
   ? sortPoolByFee(filtered.value, feeRates.value, feeOrder.value)
   : sortPoolByDeviation(filtered.value, currentReturns.value?.rows ?? [], returnOrder.value))
-const visible = computed(() => sorted.value.slice(offset.value, offset.value + pageSize))
+const tableRows = computed(() => sorted.value.slice(offset.value, offset.value + pageSize).map(row => {
+  const comparison = returnRows.value.get(row.share_code)
+  const checkedAt = row.catalog_check?.checked_at
+  return {
+    code: row.share_code,
+    name: fundName(row),
+    navValue: row.candidate_nav?.value,
+    navDate: row.candidate_nav?.as_of_date,
+    manager: row.manager_name ?? '未提供',
+    fee: feeText(row.share_code),
+    comparison: percent(comparison?.deviation_pp ?? null, true),
+    comparisonTone: deviationTone(comparison?.deviation_pp),
+    comparisonDetails: comparison?.reason ? [reasonText[comparison.reason] ?? '收益输入尚未核实'] : undefined,
+    purchase: {
+      status: label(row.purchase_status),
+      limit: purchaseLimit(row),
+      checkedAt,
+      checkNote: row.catalog_check?.status === 'UNCHANGED_RECONFIRMED' && checkedAt ? '未变化' : undefined,
+    },
+  }
+}))
 watch([index, returnKind], () => { offset.value = 0 })
 watch(feeOrder, order => { offset.value = 0; if (order !== 'DEFAULT') returnOrder.value = 'DEFAULT' })
 watch(returnOrder, order => { offset.value = 0; if (order !== 'DEFAULT') feeOrder.value = 'DEFAULT' })
@@ -86,6 +106,10 @@ async function refresh() {
 }
 useAutoRefresh(refresh, () => !props.active || pool.busy.value || returns.busy.value || fees.busy.value)
 function feeText(code: string) { const rate = feeRates.value[code]; return rate == null ? '—' : `${fixedDecimal(rate, 2)} %` }
+function toggleSort(column: 'fee' | 'comparison') {
+  const order = column === 'fee' ? feeOrder : returnOrder
+  order.value = order.value === 'ASC' ? 'DESC' : 'ASC'
+}
 function retryFees() { offset.value = 0; return fees.refresh() }
 function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSelectElement).value as ReturnKind) }
 </script>
@@ -101,21 +125,8 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
     <ResourceFeedback :busy="pool.busy.value" :error="pool.error.value || poolProblem" :has-value="!!poolValue" :received-at="pool.receivedAt.value" @retry="pool.refresh" />
     <ResourceFeedback :busy="returns.busy.value" :error="returns.error.value" :has-value="!!currentReturns" :received-at="returns.receivedAt.value" @retry="returns.refresh" />
     <div v-if="fees.error.value || currentFees?.failed.length" class="read-actions read-note"><span>{{ fees.error.value || '部分费率读取失败；已有费率保留，缺失值为空。' }}</span><button type="button" aria-label="重新读取基金池费率" @click="retryFees">重试费率</button></div>
-    <template v-if="poolValue">
-      <p v-if="!poolValue.data.members.length" class="read-empty">当前范围暂无可展示份额。</p>
-      <p v-else-if="!filtered.length" class="read-empty">当前筛选条件下暂无份额。</p>
-      <div v-else class="table-scroll" tabindex="0" aria-label="基金池份额"><table class="pool-table unified-pool-table">
-        <colgroup><col style="width:30%"><col style="width:18%"><col style="width:17%"><col style="width:17%"><col style="width:18%"></colgroup>
-        <thead><tr><th>基金代码 / 基金名称</th><th>管理公司</th>
-          <th class="numeric pool-fee-column" :aria-sort="feeOrder === 'ASC' ? 'ascending' : feeOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="feeOrder = feeOrder === 'ASC' ? 'DESC' : 'ASC'">综合费率（年化）<span aria-hidden="true">{{ feeOrder === 'ASC' ? '↑' : feeOrder === 'DESC' ? '↓' : '↕' }}</span></button></th>
-          <th class="numeric pool-return-column" :aria-sort="returnOrder === 'ASC' ? 'ascending' : returnOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按收益偏差${returnOrder === 'ASC' ? '降序' : '升序'}排序`" @click="returnOrder = returnOrder === 'ASC' ? 'DESC' : 'ASC'">收益偏差<span aria-hidden="true">{{ returnOrder === 'ASC' ? '↑' : returnOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>百分点</small></th>
-          <th class="purchase-column">当前申购状态 / 限额</th></tr></thead>
-        <tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ fundName(row) }}<small>{{ row.share_code }}</small><small v-if="row.candidate_nav?.value != null"><NavReading show-label :value="row.candidate_nav.value" :date="row.candidate_nav.as_of_date" /></small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric pool-fee-column">{{ feeText(row.share_code) }}</td><td class="numeric pool-return-column" :class="deviationTone(returnRows.get(row.share_code)?.deviation_pp)">{{ percent(returnRows.get(row.share_code)?.deviation_pp ?? null, true) }}<small v-if="returnRows.get(row.share_code)?.reason">{{ reasonText[returnRows.get(row.share_code)!.reason!] ?? '收益输入尚未核实' }}</small></td>
-          <PurchaseStatusCell :status="label(row.purchase_status)" :limit="purchaseLimit(row)" :checked-at="row.catalog_check?.checked_at"
-            :check-note="row.catalog_check?.status === 'UNCHANGED_RECONFIRMED' && row.catalog_check.checked_at ? '未变化' : undefined" />
-        </tr></tbody>
-      </table></div>
-      <div v-if="filtered.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="offset === 0" @click="offset -= pageSize">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filtered.length }} 份额</span><button type="button" :disabled="offset + pageSize >= filtered.length" @click="offset += pageSize">下一页</button></div>
-    </template>
+    <FundPoolTable v-if="poolValue" variant="us" :rows="tableRows" :fee-sort="feeOrder" :comparison-sort="returnOrder"
+      comparison-label="收益偏差" :empty-text="poolValue.data.members.length ? '当前筛选条件下暂无份额。' : '当前范围暂无可展示份额。'"
+      :pagination="{ label: '基金池分页', offset, pageSize, total: filtered.length }" @sort="toggleSort" @page="offset = $event" />
   </div>
 </template>

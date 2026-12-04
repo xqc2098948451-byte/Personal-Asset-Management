@@ -6,11 +6,29 @@ export type ReadTransport = ManualTransport
 export function problem(error: unknown): string {
   return formatError(error)
 }
-type CacheOptions = { key: string | (() => string); transport: ReadTransport; freshForMs?: number }
+type CacheOptions = { key: string | (() => string); transport: ReadTransport; freshForMs?: number; coalesce?: boolean }
 type Snapshot = { value: unknown; receivedAt: string; storedAt: number; version: string; error: string }
-let caches = new WeakMap<ReadTransport, Map<string, Snapshot>>()
+type PendingRead = { promise: Promise<unknown>; shared: boolean }
+type TransportCache = { snapshots: Map<string, Snapshot>; pending: Map<string, PendingRead> }
+let caches = new WeakMap<ReadTransport, TransportCache>()
 watch(() => [api.state.sessionEpoch, api.state.authenticated], () => { caches = new WeakMap() }, { flush: 'sync' })
 const copy = <T>(value: T): T => typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value)) as T
+
+function coalesceRead<T>(pending: TransportCache['pending'], key: string, version: string, loader: () => Promise<T>) {
+  const id = JSON.stringify([key, version])
+  const existing = pending.get(id)
+  if (existing) {
+    existing.shared = true
+    return existing
+  }
+  const request: PendingRead = {
+    promise: loader().finally(() => { pending.delete(id) }),
+    shared: false,
+  }
+  pending.set(id, request)
+  return request
+}
+
 /** Opt-in caches contain decoded display DTOs only, never command/preview contexts. */
 export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
   options?: { immediate?: boolean; retainErrorWhileRefreshing?: boolean; refreshOnKeyChange?: boolean }) {
@@ -18,14 +36,17 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
   let generation = 0, mounted = false
   const key = computed(() => typeof cache?.key === 'function' ? cache.key() : cache?.key ?? '')
   const version = () => `${api.state.sessionEpoch}:${cache?.transport instanceof ApiClient ? cache.transport.readVersion : ''}`
-  function entries() {
+  function transportCache() {
     if (!cache) return null
     let values = caches.get(cache.transport)
-    if (!values) { values = new Map(); caches.set(cache.transport, values) }
+    if (!values) {
+      values = { snapshots: new Map(), pending: new Map() }
+      caches.set(cache.transport, values)
+    }
     return values
   }
   function snapshot() {
-    const values = entries(), saved = values?.get(key.value)
+    const values = transportCache()?.snapshots, saved = values?.get(key.value)
     if (saved && (saved.version !== version() || Date.now() - saved.storedAt >= 300_000)) {
       values?.delete(key.value); return undefined
     }
@@ -44,26 +65,32 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
   }
   async function refresh() {
     const own = ++generation, session = api.state.sessionEpoch, requestedKey = key.value, requestedVersion = version()
+    const sessionCache = caches, currentCache = transportCache()
+    const isCurrent = () => own === generation && session === api.state.sessionEpoch && requestedKey === key.value
+      && (!cache || sessionCache === caches)
     let invalidated = false
     busy.value = true
     if (!options?.retainErrorWhileRefreshing) error.value = ''
     try {
-      const next = await loader()
-      if (own !== generation || session !== api.state.sessionEpoch || requestedKey !== key.value) return
+      const request = currentCache && requestedKey && cache?.coalesce !== false
+        ? coalesceRead(currentCache.pending, requestedKey, requestedVersion, loader) : null
+      const result = request ? await request.promise as T : await loader()
+      if (!isCurrent()) return
       if (requestedVersion !== version()) { invalidated = true; return }
+      const next = request?.shared ? copy(result) : result
       // Read contracts are JSON-only. Retain object identity on an unchanged
       // snapshot so mounted tables, chart tooltips and drafts stay undisturbed.
       if (value.value === null || JSON.stringify(value.value) !== JSON.stringify(next)) value.value = next
       receivedAt.value = new Date().toISOString()
       error.value = ''
-      const values = entries()
+      const values = currentCache?.snapshots
       if (values && requestedKey) {
         values.delete(requestedKey)
         values.set(requestedKey, { value: copy(next), receivedAt: receivedAt.value, storedAt: Date.now(), version: requestedVersion, error: '' })
         while (values.size > 80) values.delete(values.keys().next().value!)
       }
     } catch (cause) {
-      if (own === generation && session === api.state.sessionEpoch && requestedKey === key.value) {
+      if (isCurrent()) {
         if (requestedVersion !== version()) invalidated = true
         else {
           error.value = problem(cause)

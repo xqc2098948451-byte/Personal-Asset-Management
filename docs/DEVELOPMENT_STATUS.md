@@ -1,3 +1,5 @@
+> 2026-12-04，发布 `v1.7.20`：架构瘦身第二期——抽取共享 [FundPoolTable.vue](../frontend/src/features/read/FundPoolTable.vue) 供美股/A 股红利/黄金三大基金池统一复用；移出 `frontend/src/` 内两份测试 JSON 夹具（共 1,734 行）至 `frontend/tests/fixtures/`；[resource.ts](../frontend/src/features/read/resource.ts) 实现零依赖同 key 并发请求去重（In-flight Coalescing），同时修复保存后刷新测试替身。前端全量 96 个文件 1,077 项 Vitest、390px/1440px 布局基线比对、零 ESLint 警告与 Vite 生产构建全通过，纯前端重构，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
+
 > 2026-12-04，发布 `v1.7.19`：架构止血第一期——[resource.ts](../frontend/src/features/read/resource.ts) 补齐 `onActivated` 钩子，解决 `<KeepAlive>` 保活视图跨页记账后切回的刷新延迟；[formal_runtime.py](../backend/pam/jobs/formal_runtime.py) 定时刷新末尾接入 `ensure_daily_snapshots_for_owners` 兜底同步，杜绝活跃正式账号日线快照断档。后端 36 项资产契约 pytest、前端 19 项缓存/资源 Vitest、零 ESLint 警告与 Vite 生产构建全通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
 
 > 2026-12-04，发布 `v1.7.18`：申购公告解析器升级至 `PURCHASE_MONITOR_NOTICE_V5`（[purchase_monitor_parser.py](../backend/pam/market/purchase_monitor_parser.py)）——跳过仅面向机构/非个人投资者及非监控份额（如 T 类）的专属公告；识别个人投资者明确恢复办理为 `OPEN`、持续暂停提示性公告为 `SUSPENDED`；补齐申购上限调整、恢复大额申购及无份额后缀母基金全份额默认归属规则；递增解析器版本自动触发存量失败公告重解析。后端 120 项公告与解析器测试全通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)

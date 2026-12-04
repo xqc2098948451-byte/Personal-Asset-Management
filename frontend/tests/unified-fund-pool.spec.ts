@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import { researchBody, returnsBody } from './fixtures/dividend'
-import comparisons from '../src/features/fund-returns/fixtures/accepted-response.json' with { type: 'json' }
+import comparisons from './fixtures/fund-returns-accepted-response.json' with { type: 'json' }
 import { summaryFixture } from '../src/features/fund-fees/summary-fixtures'
 
 for (const width of [1440, 390]) test(`unified pool direction, filters and sortable columns at ${width}px`, async ({ page }, info) => {

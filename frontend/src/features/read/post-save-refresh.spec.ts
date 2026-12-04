@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, ref, type Component } from 'vue'
+import { defineComponent, ref, type Component, type PropType } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiClient } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
@@ -7,8 +7,16 @@ import BondsView from '../../views/BondsView.vue'
 import CashView from '../../views/CashView.vue'
 import EquityView from '../../views/EquityView.vue'
 import GoldView from '../../views/GoldView.vue'
-import ManualControls from './ManualControls.vue'
+import type ManualControls from './ManualControls.vue'
 import { usePostSaveRefresh } from './post-save-refresh'
+
+const ManualControlsStub = defineComponent({
+  props: {
+    assessment: Object as PropType<InstanceType<typeof ManualControls>['$props']['assessment']>,
+  },
+  emits: ['saved'],
+  render: () => null,
+})
 
 function setup(initialGeneration = 7) {
   const generation = ref(initialGeneration), client = new ApiClient()
@@ -100,9 +108,9 @@ describe('post-save snapshot refresh', () => {
   it.each(views)('updates the %s assessment after a delayed snapshot publication', async (asset, view) => {
     const path = `/api/v1/${asset}/`, snapshot = clone(wire.assets[asset])
     const transport = fixtureTransport({ [path]: snapshot })
-    const w = mount(view, { props: { transport }, global: { stubs: { ManualControls: true, ChartPanel: true } } })
+    const w = mount(view, { props: { transport }, global: { stubs: { ManualControls: ManualControlsStub, ChartPanel: true } } })
     await flushPromises()
-    const controls = w.getComponent(ManualControls)
+    const controls = w.getComponent(ManualControlsStub)
     const reads = () => transport.calls.filter(call => call.path === path).length
     expect(controls.props('assessment')?.data_generation).toBe(snapshot.data_generation)
     controls.vm.$emit('saved', 'synthetic-confirmation')

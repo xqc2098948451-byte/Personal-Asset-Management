@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { installReads } from './read-support'
 import { clone, wire } from './fixtures/read'
-import returns from '../src/features/fund-returns/fixtures/accepted-response.json' with { type: 'json' }
+import returns from './fixtures/fund-returns-accepted-response.json' with { type: 'json' }
 import goldPool from '../../backend/tests/fixtures/gold-fund-pool-v1.json' with { type: 'json' }
 
 test('all five asset pages reuse recent reads on SPA return without a document reload', async ({ page }) => {

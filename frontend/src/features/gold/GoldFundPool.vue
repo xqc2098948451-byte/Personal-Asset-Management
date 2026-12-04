@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { api } from '../../api/client'
+import FundPoolTable from '../read/FundPoolTable.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
-import NavReading from '../read/NavReading.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
-import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
 import { matchesPurchase } from '../equity/pool'
 import { useResource } from '../read/resource'
@@ -21,7 +20,7 @@ const sortByFee = ref(false), direction = ref<1 | -1>(-1), page = ref(1)
 const reportMode = ref<'absolute' | 'signed'>('absolute')
 const comparisonKey = computed(() => group.value === 'all' ? 'common' : 'report')
 const sort = computed<Sort>(() => sortByFee.value ? 'fee' : comparisonKey.value)
-const sortDirection = computed(() => direction.value === 1 ? 'ascending' : 'descending')
+const sortDirection = computed(() => direction.value === 1 ? 'ASC' : 'DESC')
 const absoluteDeviation = computed(() => sort.value === 'report' && reportMode.value === 'absolute')
 watch(comparisonKey, key => {
   reportMode.value = 'absolute'
@@ -42,7 +41,28 @@ const filtered = computed(() => selectRows(current.value?.rows ?? [], {
 }).filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value)))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 10)))
 watch(pages, count => { page.value = Math.min(page.value, count) })
-const visible = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
+const tableRows = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10).map(row => {
+  const comparison = row.comparison[comparisonKey.value]
+  const nameDetails = [`${row.share_class === 'BASE' ? '未分级' : row.share_class + '类'} / 人民币`]
+  if (row.identity_reason) nameDetails.push(goldReason(row.identity_reason))
+  return {
+    code: row.code,
+    name: row.name,
+    navValue: row.nav?.unit_nav,
+    navDate: row.nav?.as_of_date,
+    nameDetails,
+    manager: row.manager ?? '管理公司待采集',
+    fee: number(row.fees?.comprehensive_rate ?? null, '%'),
+    feeDetail: goldReason(row.fee_reason),
+    comparison: deviationText(comparison.deviation_pp),
+    comparisonTone: deviationTone(comparison.deviation_pp),
+    comparisonDetails: [
+      comparison.reason ? goldReason(comparison.reason) : undefined,
+      comparisonKey.value === 'report' && row.comparison.report.benchmark_changed ? '期间基准变更' : undefined,
+    ],
+    purchase: notices.get(row.code).cell,
+  }
+}))
 const selected = computed(() => current.value?.periods[kind.value])
 function periodLabel(which: 'quarter' | 'annual') {
   const p = data.value?.periods[which]
@@ -80,40 +100,38 @@ defineExpose({ refresh })
     </div>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
-    <template v-if="current">
-      <div class="table-scroll" tabindex="0" aria-label="黄金基金池明细"><table class="gold-pool-table pool-with-purchase">
-        <colgroup><col style="width:28%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:21%"></colgroup>
-        <thead><tr><th>基金名称 / 代码</th><th class="gold-manager">管理公司</th>
-          <th class="numeric" :aria-sort="sortByFee ? sortDirection : 'none'"><button type="button" @click="order('fee')">综合费率（年化） ↕</button></th>
-          <th class="numeric" :aria-sort="sortByFee ? 'none' : absoluteDeviation ? 'other' : sortDirection">
-            <button type="button" @click="order('comparison')">{{ comparisonKey === 'report' ? '报告基准偏差' : 'Au99.99相对收益' }} ↕</button>
-            <small>百分点</small>
-          </th>
-          <th class="purchase-column">当前申购状态 / 限额</th>
-        </tr></thead>
-        <tbody><template v-for="row in visible" :key="row.code"><tr><th scope="row">{{ row.name }}<small>{{ row.code }}</small><small v-if="row.nav?.unit_nav != null"><NavReading show-label :value="row.nav.unit_nav" :date="row.nav.as_of_date" /></small><small>{{ row.share_class === 'BASE' ? '未分级' : row.share_class + '类' }} / 人民币</small><small v-if="row.identity_reason">{{ goldReason(row.identity_reason) }}</small></th>
-          <td class="gold-manager">{{ row.manager ?? '管理公司待采集' }}</td>
-          <td class="numeric">{{ number(row.fees?.comprehensive_rate ?? null, '%') }}<small>{{ goldReason(row.fee_reason) }}</small></td>
-          <td class="numeric" :class="deviationTone(row.comparison[comparisonKey].deviation_pp)">
-            {{ deviationText(row.comparison[comparisonKey].deviation_pp) }}
-            <small v-if="row.comparison[comparisonKey].reason">{{ goldReason(row.comparison[comparisonKey].reason) }}</small>
-            <small v-if="comparisonKey === 'report' && row.comparison.report.benchmark_changed">期间基准变更</small>
-          </td>
-          <PurchaseStatusCell v-bind="notices.get(row.code).cell" />
-        </tr>
-        </template><tr v-if="!visible.length"><td colspan="5">没有符合条件的基金。</td></tr></tbody>
-      </table></div>
-      <div class="gold-pager"><span v-if="selected">{{ selected.period }} · {{ selected.start }} 至 {{ selected.end }}</span><span v-else>暂无已取得的完整{{ kind === 'quarter' ? '季度' : '年度' }}报告</span><span role="status">筛选结果 {{ filtered.length }} / {{ current.rows.length }} 份额</span><span>每页10条 · {{ absoluteDeviation ? '偏差绝对值' : sortByFee ? '数值' : '带符号数值' }}{{ direction === 1 ? '升序' : '降序' }} · 缺失最后</span><div><button type="button" :disabled="page <= 1" @click="page--">上一页</button><span>第 {{ page }} / {{ pages }} 页</span><button type="button" :disabled="page >= pages" @click="page++">下一页</button></div></div>
-    </template>
+    <FundPoolTable v-if="current" variant="gold" :rows="tableRows" :fee-sort="sortByFee ? sortDirection : 'DEFAULT'"
+      :comparison-sort="sortByFee ? 'DEFAULT' : absoluteDeviation ? 'ABS' : sortDirection"
+      :comparison-label="comparisonKey === 'report' ? '报告基准偏差' : 'Au99.99相对收益'"
+      empty-text="没有符合条件的基金。" @sort="order">
+      <template #pagination>
+        <div class="gold-pager">
+          <span v-if="selected">{{ selected.period }} · {{ selected.start }} 至 {{ selected.end }}</span>
+          <span v-else>暂无已取得的完整{{ kind === 'quarter' ? '季度' : '年度' }}报告</span>
+          <span role="status">筛选结果 {{ filtered.length }} / {{ current.rows.length }} 份额</span>
+          <span>每页10条 · {{ absoluteDeviation ? '偏差绝对值' : sortByFee ? '数值' : '带符号数值' }}{{ direction === 1 ? '升序' : '降序' }} · 缺失最后</span>
+          <div>
+            <button type="button" :disabled="page <= 1" @click="page--">上一页</button>
+            <span>第 {{ page }} / {{ pages }} 页</span>
+            <button type="button" :disabled="page >= pages" @click="page++">下一页</button>
+          </div>
+        </div>
+      </template>
+    </FundPoolTable>
   </section>
 </template>
 <style scoped>
-.gold-pool-table .numeric small{white-space:normal;overflow-wrap:anywhere}
-.gold-pool-table .positive{color:var(--pam-success)}
-.gold-pool-table .negative{color:var(--pam-danger)}
-.gold-filters{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin:20px 0}.gold-filters label{display:grid;gap:6px;font-size:.875rem;color:var(--pam-muted)}.gold-filters select{max-width:310px}.gold-groups{display:flex;gap:6px;flex-wrap:wrap}.gold-groups [aria-pressed=true]{background:var(--pam-ink);color:var(--pam-surface);border-color:var(--pam-ink)}.gold-pool-table{width:100%;min-width:900px;table-layout:fixed}.gold-pool-table th,.gold-pool-table td{padding:16px;vertical-align:top;overflow-wrap:anywhere}.gold-pool-table th:first-child{width:25%}.gold-pool-table small{display:block;font-size:.8rem;font-weight:400;color:var(--pam-muted);margin:5px 0}.gold-pool-table .numeric{text-align:right;font-variant-numeric:tabular-nums}.gold-pool-table thead button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit}.gold-pool-table tbody th button{margin-top:8px}.gold-fee-detail{background:var(--pam-inset)}.gold-fee-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8rem}.gold-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;font-size:.8rem;color:var(--pam-muted)}.gold-pager>div{display:flex;gap:12px;align-items:center}@media(max-width:640px){.gold-filters label,.gold-filters select{width:100%;max-width:100%}.gold-pager>div{width:100%;justify-content:space-between}}
+.gold-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+.gold-filters label { display: grid; gap: 6px; font-size: .875rem; color: var(--pam-muted); }
+.gold-filters select { max-width: 310px; }
+.gold-groups { display: flex; gap: 6px; flex-wrap: wrap; }
+.gold-groups [aria-pressed=true] { background: var(--pam-ink); color: var(--pam-surface); border-color: var(--pam-ink); }
+.gold-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0; font-size: .8rem; color: var(--pam-muted); }
+.gold-pager > div { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 640px) {
+  .gold-filters label, .gold-filters select { width: 100%; max-width: 100%; }
+  .gold-pager > div { width: 100%; justify-content: space-between; }
+}
 .gold-fund-pool .gold-filters > .gold-report-period { width: min(100%, 210px); }
 .gold-report-period select { width: 100%; white-space: nowrap; }
-.gold-pool-table th.gold-manager { white-space: nowrap; }
-.gold-pool-table td.gold-manager { text-wrap: balance; }
 </style>

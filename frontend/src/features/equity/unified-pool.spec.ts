@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import EquityView from '../../views/EquityView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
-import comparisons from '../fund-returns/fixtures/accepted-response.json' with { type: 'json' }
+import comparisons from '../../../tests/fixtures/fund-returns-accepted-response.json' with { type: 'json' }
 
 const mountPage = () => mount(EquityView, { props: { transport: fixtureTransport() },
   global: { stubs: { ManualConfirmationDrawer: true } } })

@@ -244,7 +244,7 @@ it('accepts recovery only from a later whole-batch receipt and does not replay a
 })
 
 it('keeps native budget skips visible as pending rather than successful collection or a service outage', async () => {
-  const native = (await import('./fixtures/native-budget-collection.json')).default
+  const native = (await import('../../../tests/fixtures/native-budget-collection.json')).default
   const raw = clone(wire.assets.health)
   Object.assign(raw.data.collectors, { ...native.collectors, sources: [] })
   const issues = currentIssues(readSystem(raw, healthData), null, checked)
@@ -254,7 +254,7 @@ it('keeps native budget skips visible as pending rather than successful collecti
   expect(issues.filter(row => row.category === '数据源' && row.section === 'runtime')).toHaveLength(0)
 })
 it.each(['FAILED', 'DEGRADED', 'PARTIAL', 'UNKNOWN'] as const)('does not downgrade native budget coverage with a concrete %s source', async status => {
-  const native = (await import('./fixtures/native-budget-collection.json')).default
+  const native = (await import('../../../tests/fixtures/native-budget-collection.json')).default
   const raw = clone(wire.assets.health), collection = clone(native.collectors.confirmed_collection)
   Object.assign(collection.sources[0]!, { status, reason: 'SOURCE_BUDGET_UNAVAILABLE' })
   Object.assign(raw.data.collectors, { confirmed_collection: collection, jobs: [], sources: [] })

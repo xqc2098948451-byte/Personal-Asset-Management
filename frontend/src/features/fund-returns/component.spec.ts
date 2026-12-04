@@ -1,7 +1,7 @@
 import { describe,it,expect } from 'vitest'
 import { mount,flushPromises } from '@vue/test-utils'
 import EquityView from '../../views/EquityView.vue'
-import actual from './fixtures/accepted-response.json'
+import actual from '../../../tests/fixtures/fund-returns-accepted-response.json'
 import { decodeReturns,type Index } from './contracts'
 import type { ReadTransport } from '../read/resource'
 import { fixtureTransport } from '../../../tests/fixtures/read'

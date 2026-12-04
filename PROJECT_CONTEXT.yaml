@@ -194,7 +194,7 @@
     {
       "id": "api-ui",
       "revision": 185,
-      "summary": "v1.7.19；KeepAlive onActivated 刷新与后台日线快照兜底同步，公告解析器 V5 与全站性能收官。",
+      "summary": "v1.7.20；三大基金池统一 FundPoolTable、移出 src 测试夹具、useResource 并发请求去重，KeepAlive 与日线快照兜底。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -567,10 +567,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "7c4216992278257f3187523beda871c34e3aab133b26eefdfe14502cac407a0f",
-      "frontend": "c1ce54ade535d1d1c2aa18f3812f076b1df395893d9d41b6b6c3f2432388cc09",
+      "frontend": "07179295edbdb0cc82e2572e1e26c451a0ab36cc66081f04f5cc4ca846d578c1",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "a9e3606335398204dd7b90bf2b9e2fafe47488850f6738615a6504a2516b2bbf"
+      "references": "31c45e0b8147c3597a8a83b1c074cde77c1b2d88a503ad19582884e41eb0036a"
     }
   }
 }
