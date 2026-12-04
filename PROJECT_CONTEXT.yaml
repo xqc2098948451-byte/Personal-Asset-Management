@@ -194,7 +194,7 @@
     {
       "id": "api-ui",
       "revision": 185,
-      "summary": "v1.7.17；日线快照自动落库与走势图，ECharts/Element Plus 按需引入、WebP 背景与 ManualControls 懒加载，主导航 KeepAlive 与后端 manifest/池子/历史/债券行情缓存。",
+      "summary": "v1.7.18；公告解析器升级至 V5（机构/非目标份额跳过、持续暂停与上限调整规则），日线快照自动落库与全站性能收官。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -566,11 +566,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "a06a8c9b323f12455f475ef49d55a1fee3a0e3668d2f0248c98633425c05ea57",
+      "backend": "90791d13b5755509ce38c0d129b6a9c454c54c8943366fac9194c9c54da048bf",
       "frontend": "e71e758c0d63165a697e493ebbc896c25cf08b9b4d66d709617d7acc4bfa94d7",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "7640badcc9a60c8047c520abdea35588f43595ad855f465fc200607b0346ca5d"
+      "references": "893be143739020609dfe51d74dd42f6146c32b29bec2f3e4877ea1a4195cbe1a"
     }
   }
 }

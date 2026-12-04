@@ -314,8 +314,9 @@ def test_purchase_monitor_skips_only_the_untracked_t_class(scope):
 
 @pytest.mark.parametrize('reason', [
     'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED', 'UNRESOLVED_CUSTOMER_SCOPE',
+    'UNRESOLVED_SHARE_SCOPE',
 ])
-@pytest.mark.parametrize('version', ['PURCHASE_MONITOR_NOTICE_V3', None])
+@pytest.mark.parametrize('version', ['PURCHASE_MONITOR_NOTICE_V3', 'PURCHASE_MONITOR_NOTICE_V4', None])
 def test_pending_monitor_revision_reparses_archived_notice_after_parser_upgrade(monkeypatch, reason, version):
     from types import SimpleNamespace
     from pam.market import purchase_monitor_collection as monitor

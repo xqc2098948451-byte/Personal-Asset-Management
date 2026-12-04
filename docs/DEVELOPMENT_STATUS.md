@@ -1,3 +1,5 @@
+> 2026-12-04，发布 `v1.7.18`：申购公告解析器升级至 `PURCHASE_MONITOR_NOTICE_V5`（[purchase_monitor_parser.py](../backend/pam/market/purchase_monitor_parser.py)）——跳过仅面向机构/非个人投资者及非监控份额（如 T 类）的专属公告；识别个人投资者明确恢复办理为 `OPEN`、持续暂停提示性公告为 `SUSPENDED`；补齐申购上限调整、恢复大额申购及无份额后缀母基金全份额默认归属规则；递增解析器版本自动触发存量失败公告重解析。后端 120 项公告与解析器测试全通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
+
 > 2026-12-04，发布 `v1.7.17`：热修复 [bonds.py](../backend/pam/api/bonds.py) 债券行情缓存键中 `BondQuoteRefreshState.attempted_at` 字段名笔误（`checked_at → attempted_at`），恢复正式服债券行情页正常读取。零数据库迁移。 [现行排期](CURRENT_VERSION.md)
 
 > 2026-12-04，发布 `v1.7.16`：后端 `@asset_get`（[common.py](../backend/pam/api/common.py)）对不可变 `ValuationRun.input_manifest` 增加进程内 LRU 缓存，消除 6 大主资产接口重复反序列化；16 张四季水墨背景图全部由 JPG 转为 WebP（总体积 `3,369 kB → 1,209 kB`，降幅 64.1%）；4 个资产页的 `ManualControls` 改为 `defineAsyncComponent` 异步懒加载；放宽 `frontend/package.json` `engines.node` 消除本地 `EBADENGINE` 告警并忽略本地残留目录。后端 36 项资产契约 pytest、前端定向 Vitest、零 ESLint 警告与 Vite 生产构建全通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
