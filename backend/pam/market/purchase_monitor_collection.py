@@ -2,17 +2,18 @@
 
 from datetime import date, timedelta
 from hashlib import sha256
+from itertools import takewhile
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
-import httpx
 
 from pam.core.transactions import run_short_write
 from pam.jobs import collection_context
+from pam.jobs.health import JobFailure
 from pam.jobs.collection_schedule import ANNOUNCEMENT_LANE, ROLLING_ANNOUNCEMENT_LANES, ROLLING_ANNOUNCEMENT_TIMES
 from pam.jobs.models import SystemSetting
 from pam.jobs.scheduler import BatchResult, _check_context, commit_batch
+from . import pipeline
 from .contracts import canonical
 from .evidence import archive
 from .purchase_monitor_parser import PARSER_VERSION, relevant_title
@@ -29,7 +30,7 @@ WINDOW_RESERVE_SECONDS = 75
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 ROUND_BATCH = 'purchase-monitor-round'
 ALREADY_COMPLETE = 'PURCHASE_MONITOR_ALREADY_COMPLETE'
-NOTICE_ERRORS = (ValueError, KeyError, ValidationError, httpx.HTTPError)
+NOTICE_ERRORS = (*pipeline.ITEM_ERRORS, JobFailure)
 PARSER_FAILURES = frozenset({
     'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED', 'UNRESOLVED_CUSTOMER_SCOPE',
     'UNRESOLVED_SHARE_SCOPE',
@@ -151,7 +152,8 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
     if evidence is None:
         try:
             raw, evidence = download()
-        except NOTICE_ERRORS:
+        except NOTICE_ERRORS as exc:
+            pipeline.check_item_failure(exc)
             return _pending_entry(catalogue, row, day, 'NOTICE_DOWNLOAD_FAILED')
     try:
         saved = publish_notice(
@@ -159,7 +161,8 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
             reobserve=reobserve,
             commit=lambda op: collector._batch(context, 'purchase-monitor-doc:' + parent + ':' + identity,
                                                'SOURCE04', op))
-    except NOTICE_ERRORS:
+    except NOTICE_ERRORS as exc:
+        pipeline.check_item_failure(exc)
         return _pending_entry(catalogue, row, day, 'NOTICE_PARSE_FAILED', evidence)
     if saved is None:
         saved = _saved_notices(parent, [identity]).get(identity)
@@ -353,10 +356,14 @@ def run_monitor(collector, context, *, group=None, begin=None):
         collector.scope_checker(context, 'wire')
 
     def read(request, kind):
-        nonlocal requests
-        requests += 1
-        started = collector.clock()
-        response = collector.client.get(request, guard=guard)
+        def fetch():
+            nonlocal requests
+            requests += 1
+            return collector.clock(), collector.client.get(request, guard=guard)
+
+        started, response = pipeline.retry_transient(
+            fetch, reserve_seconds=WINDOW_RESERVE_SECONDS, can_retry=has_capacity,
+        )
         if (response.url not in (request.url, request.url.replace('https://', 'http://', 1))
                 or not started <= response.fetched_at <= collector.clock()):
             raise ValueError('PURCHASE_MONITOR_RESPONSE_IDENTITY')
@@ -371,20 +378,25 @@ def run_monitor(collector, context, *, group=None, begin=None):
             write_guard=lambda: _check_context(context))
         return response.body, evidence
 
-    for parent in targets:
-        if not has_capacity():
-            break
+    def collect_parent(parent):
         previous = previous_checks.get(parent, {})
-        try:
-            if previous.get('reviewed_on') == day.isoformat():
-                pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity)
-                current = _catalogue_outcome(previous, pending)
-            else:
-                current = _collect_page(collector, context, parent, previous, day, read, has_capacity)
-        except (*NOTICE_ERRORS, OSError):
-            current = dict(previous, status='CHECK_FAILED', reason='OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED')
+        if previous.get('reviewed_on') == day.isoformat():
+            pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity)
+            return _catalogue_outcome(previous, pending)
+        return _collect_page(collector, context, parent, previous, day, read, has_capacity)
+
+    def save_parent(parent, current):
         collector.scope_checker(context, 'publication')
-        _save_check(context, parent, previous,
+        _save_check(context, parent, previous_checks.get(parent, {}),
                     dict(current, attempt_on=day.isoformat(), attempt_at=collector.clock().isoformat()))
+
+    def fail_parent(parent, _error):
+        save_parent(parent, dict(previous_checks.get(parent, {}), status='CHECK_FAILED',
+                                 reason='OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED'))
+
+    pipeline.run_items_isolated(
+        takewhile(lambda _: has_capacity(), targets), collect_parent,
+        on_error=fail_parent, on_success=save_parent, errors=(*pipeline.ITEM_ERRORS, OSError),
+    )
     if dedicated:
         commit_batch(context, ROUND_BATCH, {'reason': None, 'requests': requests}, BatchResult)

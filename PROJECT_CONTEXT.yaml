@@ -194,7 +194,7 @@
     {
       "id": "api-ui",
       "revision": 185,
-      "summary": "v1.7.20；三大基金池统一 FundPoolTable、移出 src 测试夹具、useResource 并发请求去重，KeepAlive 与日线快照兜底。",
+      "summary": "v1.7.21；DisplaySnapshot 物化读模型收口（含日线/试算/报价失效链）与采集器公共 Pipeline 瞬时重试/单只隔离。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -566,11 +566,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "7c4216992278257f3187523beda871c34e3aab133b26eefdfe14502cac407a0f",
+      "backend": "12b94fce762939eb5fe90969b910146f99c462d35e2c26079d40bbe1c07674ed",
       "frontend": "07179295edbdb0cc82e2572e1e26c451a0ab36cc66081f04f5cc4ca846d578c1",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "31c45e0b8147c3597a8a83b1c074cde77c1b2d88a503ad19582884e41eb0036a"
+      "references": "a1449b872ebd0d868ebae9df0db5dc5ee2efb33b20ac04662d02c4bfeb31917c"
     }
   }
 }

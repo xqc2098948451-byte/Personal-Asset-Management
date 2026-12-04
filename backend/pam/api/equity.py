@@ -13,6 +13,7 @@ from pam.market.fund_product_summary_models import FundProductSummaryResult
 from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation, MarketSource, EvidenceParse
 from pam.market.universe_store import validate_persisted_snapshot
 from .common import asset_get, page
+from .display_snapshot_response import display_get
 from .equity_read_cache import pool_version
 from .holdings import account_facts, dca_facts
 from .metrics import metric, unavailable, decimal_string
@@ -95,7 +96,7 @@ def pool_fee_rates(codes, at):
     return {code: row.get('comprehensive_rate') for code, row in packaged.items()}
 
 
-@asset_get(selectors=('bucket',), paginated=True, cache_version=pool_version)
+@display_get(asset_get, selectors=('bucket',), paginated=True, cache_version=pool_version)
 def fund_pool(ctx, query):
     pointer = FundUniverseCurrent.objects.select_related('publication__snapshot').filter(pk=1).first()
     snapshot = pointer.publication.snapshot if pointer else None

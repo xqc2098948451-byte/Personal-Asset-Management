@@ -2,10 +2,12 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import httpx
 import pytest
 
+from pam.jobs import collection_context
 from pam.jobs.collection_context import worker_context
-from pam.market import gold_catalog, gold_collectors, purchase_monitor_collection
+from pam.market import gold_catalog, gold_collectors, pipeline, purchase_monitor_collection
 
 
 def test_purchase_monitor_uses_managed_account_union_without_single_owner():
@@ -28,6 +30,7 @@ def test_purchase_monitor_without_legacy_flag_only_runs_in_formal_mode(monkeypat
     from django.conf import settings
 
     now = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(collection_context, 'utc_now', lambda: now)
     collector = SimpleNamespace(clock=lambda: now, client=SimpleNamespace(blocked=False))
     monkeypatch.setattr(settings, 'ENVIRONMENT', environment)
     activation = Mock()
@@ -49,6 +52,57 @@ def test_purchase_monitor_without_legacy_flag_only_runs_in_formal_mode(monkeypat
     assert [call.args[1] for call in save.call_args_list] == (['000001', '000002'] if expected else [])
     assert collect.call_count == (2 if expected else 0)
     assert activation.called is not expected
+
+
+@pytest.mark.parametrize(('limit', 'blocked', 'statuses'), [
+    (3, False, ['CHECKED', 'CHECKED']),
+    (1, False, ['CHECK_FAILED']),
+    (3, True, ['CHECK_FAILED']),
+])
+def test_monitor_retry_respects_round_quota_and_host_backoff(monkeypatch, settings, limit, blocked, statuses):
+    monitor = purchase_monitor_collection
+    now = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    client = SimpleNamespace(blocked=False)
+    calls = []
+    saved = []
+
+    def get(request, *, guard):
+        guard()
+        calls.append(request.code)
+        if len(calls) == 1:
+            client.blocked = blocked
+            raise httpx.ReadTimeout('temporary')
+        return SimpleNamespace(url=request.url, fetched_at=now, body=b'{}', headers={'content-type': 'application/json'})
+
+    def collect(_collector, _context, parent, _previous, _day, read, _has_capacity):
+        read(SimpleNamespace(code=parent, url='https://example.test/', path='/'), 'CATALOG')
+        return {'status': 'CHECKED'}
+
+    client.get = get
+    collector = SimpleNamespace(clock=lambda: now, client=client, scope_checker=Mock(), store=None)
+    settings.ENVIRONMENT = 'formal'
+    monkeypatch.setattr(collection_context, 'utc_now', lambda: now)
+    monkeypatch.setattr('pam.authentication.owner.get_owner', lambda: None)
+    monkeypatch.setattr('pam.authentication.managed_accounts.investor_ids', lambda: ())
+    monkeypatch.setattr(monitor, 'REQUEST_LIMIT', limit)
+    monkeypatch.setattr(monitor, 'universe', lambda: {'000001': {'shares': []}, '000002': {'shares': []}})
+    monkeypatch.setattr(monitor, 'checks_state', dict)
+    monkeypatch.setattr(monitor, '_collect_page', collect)
+    monkeypatch.setattr(monitor, '_save_check', lambda _context, _parent, _previous, result: saved.append(result['status']))
+    monkeypatch.setattr(monitor, 'monitor_spec', Mock())
+    monkeypatch.setattr(monitor, '_check_context', Mock())
+    monkeypatch.setattr(monitor, 'register_source', Mock())
+    monkeypatch.setattr(monitor, 'run_short_write', lambda operation: operation())
+    monkeypatch.setattr(monitor, 'archive', Mock())
+    retry = pipeline.retry_transient
+    monkeypatch.setattr(pipeline, 'retry_transient', lambda operation, **kwargs:
+                        retry(operation, sleep=lambda _: None, **kwargs))
+
+    with worker_context('fund-announcements', now, now + timedelta(minutes=15), lambda: None):
+        monitor.run_monitor(collector, None)
+
+    assert saved == statuses
+    assert calls == (['000001', '000001', '000002'] if len(statuses) == 2 else ['000001'])
 
 
 def test_gold_host_block_records_remaining_active_share_without_requesting_it(strategy_disk):

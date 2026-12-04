@@ -6,6 +6,8 @@ from django.db import transaction
 from django.test import Client
 from django.utils import timezone
 
+from tests.collector.test_purchase_constraints import publish as publish_constraints
+
 
 def test_refresh_round_isolates_locked_owner_lookup(settings, monkeypatch):
     import sqlite3
@@ -162,8 +164,170 @@ def test_get_snapshot_read_has_no_database_writes(snapshots):
 def test_registry_excludes_history_and_command_bases():
     from pam.api.display_snapshot_registry import get_spec
     for path in ('/api/v1/history/', '/api/v1/cash/calibration-context/',
-                 '/api/v1/finance/state/', '/api/v1/bonds/trial/context/'):
+                 '/api/v1/finance/state/', '/api/v1/bonds/trial/'):
         assert get_spec(path) is None
+
+
+def test_daily_asset_changes_invalidate_only_the_owners_snapshot(snapshots, asset_publication, asset_browser):
+    from django.contrib.auth import get_user_model
+    from pam.history.models import DailyAssetSnapshot
+
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/overview/')
+    owner = env['owner']
+    assert asset_browser.get(route.path).status_code == 200  # Seed the current daily row.
+    valuation_date = DailyAssetSnapshot.objects.get(owner=owner).business_date
+    assert refresh(route, owner.pk, {}) == 'PUBLISHED'
+    first = asset_browser.get(route.path)
+    assert first.json()['display_snapshot']['state'] == 'CURRENT'
+    prior_date = valuation_date - timedelta(days=1)
+    with transaction.atomic():
+        other = get_user_model().objects.create(username='other-daily-snapshot-owner')
+        DailyAssetSnapshot.objects.create(owner=other, business_date=prior_date, equity='100')
+        assert read(route, owner.pk, {}).metadata['state'] == 'CURRENT'
+        transaction.set_rollback(True)  # Restore the single-owner API fixture.
+
+    DailyAssetSnapshot.objects.create(owner=owner, business_date=prior_date, equity='100')
+    changed = asset_browser.get(route.path, HTTP_IF_NONE_MATCH=first['ETag'])
+    assert changed.status_code == 200
+    assert changed.json()['display_snapshot']['state'] == 'STALE'
+    assert changed.json()['data']['previous_day_delta']['business_date'] == prior_date.isoformat()
+    assert refresh(route, owner.pk, {}) == 'PUBLISHED'
+    assert read(route, owner.pk, {}).metadata['state'] == 'CURRENT'
+
+
+def test_quote_refresh_stamp_invalidates_without_an_epoch_change(snapshots, asset_publication, asset_browser):
+    from django.test import override_settings
+    from pam.core.models import DisplayEpoch
+    from pam.market.bond_quote_store import BondQuoteStore
+    from pam.market.models import MarketSource, MarketState
+    from pam.market.registry import source05_raw_evidence_spec
+
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/bonds/quotes/')
+    source = source05_raw_evidence_spec()
+    MarketSource.objects.create(identifier=source['identifier'], version=source['version'], spec=source)
+    store = BondQuoteStore(env['store'], env['owners'])
+    attempted_at = timezone.now().replace(microsecond=100)
+    store.failed_refresh(attempted_at=attempted_at)
+    assert refresh(route, None, {}) == 'PUBLISHED'
+    first = asset_browser.get(route.path)
+    assert first.json()['display_snapshot']['state'] == 'CURRENT'
+    epoch = DisplayEpoch.objects.get(pk='PUBLIC').revision
+    market = MarketState.objects.filter(pk=1)
+    generation = market.get().data_generation
+    # Isolate the source stamp from the two existing invalidation signals.
+    with override_settings(PAM_DISPLAY_SNAPSHOTS_ENABLED=False):
+        store.failed_refresh(attempted_at=attempted_at + timedelta(microseconds=1))
+    market.update(data_generation=generation)
+    assert DisplayEpoch.objects.get(pk='PUBLIC').revision == epoch
+
+    assert read(route, None, {}).metadata['state'] == 'STALE'
+    live = asset_browser.get(route.path, HTTP_IF_NONE_MATCH=first['ETag'])
+    assert live.status_code == 200
+    assert 'display_snapshot' not in live.json()
+    assert refresh(route, None, {}) == 'PUBLISHED'
+    assert asset_browser.get(route.path).json()['display_snapshot']['state'] == 'CURRENT'
+
+
+def test_successful_fund_summary_replaces_stale_inline_fee(
+        snapshots, asset_publication, asset_browser, monkeypatch):
+    from django.test import override_settings
+    from pam.jobs.models import SystemSetting
+    from pam.market import fund_product_summary_runtime as runtime, fund_product_summary_scope as scope
+    from tests.integration.test_fund_product_summary_collection import AT, CODE, Wire, collector, run
+
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/equity/fund-pool/')
+    publish_constraints(asset_publication)
+    monkeypatch.setattr(scope, '_sealed', None)
+    manifest = scope.expected_manifest()
+    scope.install_scope(manifest)
+    SystemSetting.objects.create(key=scope.SETTING_KEY, version=1, value=manifest)
+    monkeypatch.setattr(runtime, 'utc_now', lambda: AT)
+    params = {'limit': 100}
+
+    def rate(response):
+        assert response.status_code == 200, response.content
+        return next(row['comprehensive_rate'] for row in response.json()['data']['members']
+                    if row['share_code'] == CODE)
+
+    assert refresh(route, None, {}) == 'PUBLISHED'
+    first = asset_browser.get(route.path, params)
+    assert rate(first) != '0.77'
+
+    def collect(code, **kwargs):
+        payload, evidence = collector(code, **kwargs)
+        return {**payload, 'comprehensive_rate': '0.77'}, evidence
+
+    # The new result has to invalidate the projection even without save signals.
+    with override_settings(PAM_DISPLAY_SNAPSHOTS_ENABLED=False):
+        assert run((env, [AT]), Wire([AT]), collect=collect)['succeeded'] == 1
+    assert read(route, None, {}).metadata['state'] == 'STALE'
+    live = asset_browser.get(route.path, params, HTTP_IF_NONE_MATCH=first['ETag'])
+    assert rate(live) == '0.77'
+    assert 'display_snapshot' not in live.json()
+    assert refresh(route, None, {}) == 'PUBLISHED'
+    current = asset_browser.get(route.path, params)
+    assert rate(current) == '0.77'
+    assert current.json()['display_snapshot']['state'] == 'CURRENT'
+
+
+@pytest.mark.parametrize(('path', 'scope', 'query', 'params'), [
+    ('overview', 'ACCOUNT', {}, {}),
+    ('bonds/quotes', 'PUBLIC', {}, {'limit': 1}),
+    ('equity/fund-pool', 'PUBLIC', {'bucket': 'nasdaq100'}, {'bucket': 'nasdaq100', 'limit': 2}),
+    ('gold/fund-pool', 'PUBLIC', {'kind': 'quarter'}, {}),
+    ('bonds/trial/context', 'ACCOUNT', {}, {}),
+])
+def test_enabled_snapshot_routes_bypass_ttl_cache_and_preserve_response(
+        snapshots, asset_publication, asset_browser, monkeypatch, path, scope, query, params):
+    from pam.api import bonds, read_cache
+
+    def unexpected_cache(*args, **kwargs):
+        pytest.fail('DisplaySnapshot mode accessed the process-local TTL cache')
+
+    for cache in (read_cache.response_cache, bonds._QUOTES_CACHE):
+        monkeypatch.setattr(cache, 'get', unexpected_cache)
+        monkeypatch.setattr(cache, 'put', unexpected_cache)
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/' + path + '/')
+    assert route.scope == scope
+    owner = env['owner'].pk if scope == 'ACCOUNT' else None
+    if path == 'equity/fund-pool':
+        publish_constraints(asset_publication)
+
+    cold = asset_browser.get(route.path, params)
+    assert cold.status_code == 200, cold.content
+    assert refresh(route, owner, query) == 'PUBLISHED'
+    assert 'request_id' not in read(route, owner, query).payload
+    hot = asset_browser.get(route.path, params)
+    assert hot.status_code == 200, hot.content
+    cold_body, hot_body = cold.json(), hot.json()
+    metadata = hot_body.pop('display_snapshot')
+    assert metadata['scope'] == scope and metadata['state'] == 'CURRENT'
+    assert hot_body.pop('request_id') != cold_body.pop('request_id')
+    assert hot_body == cold_body
+    assert asset_browser.get(route.path, params, HTTP_IF_NONE_MATCH=hot['ETag']).status_code == 304
+    assert Client().get(route.path, params, HTTP_IF_NONE_MATCH=hot['ETag']).status_code == 403
+
+
+def test_trial_context_with_new_market_inputs_uses_live_command_basis(snapshots, asset_publication, asset_browser):
+    from pam.api.display_snapshots import mark_scopes
+
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/bonds/trial/context/')
+    owner = env['owner'].pk
+    assert refresh(route, owner, {}) == 'PUBLISHED'
+    first = asset_browser.get(route.path)
+    assert first.json()['display_snapshot']['state'] == 'CURRENT'
+
+    mark_scopes('PUBLIC')
+    assert read(route, owner, {}).metadata['state'] == 'STALE'
+    second = asset_browser.get(route.path, HTTP_IF_NONE_MATCH=first['ETag'])
+    assert second.status_code == 200
+    assert 'display_snapshot' not in second.json()
+    assert second.json()['data']['context_hash']
 
 
 def test_authenticated_get_uses_persisted_result_without_builder(snapshots, asset_browser, monkeypatch):
@@ -432,4 +596,5 @@ def test_warm_public_variants_share_one_token_per_round(snapshots, monkeypatch):
     monkeypatch.setattr(worker, 'queries', lambda _: variants)
     with CaptureQueriesContext(connection) as trace:
         assert worker.refresh_round(scopes=['PUBLIC']) == {'UNCHANGED': 2}
-    assert sum('MAX(' in row['sql'].upper() for row in trace) == 1
+    for table in ('jobs_jobrun', 'market_bondquoterefreshstate', 'market_fundproductsummaryresult'):
+        assert sum('MAX(' in row['sql'].upper() and table in row['sql'] for row in trace) == 1

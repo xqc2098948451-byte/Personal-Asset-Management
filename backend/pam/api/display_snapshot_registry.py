@@ -1,6 +1,8 @@
 """Finite display resource identities; history and command bases are excluded."""
 from dataclasses import dataclass, field
 
+BOND_TRIAL_CONTEXT_PATH = '/api/v1/bonds/trial/context/'
+
 
 @dataclass(frozen=True)
 class Spec:
@@ -26,6 +28,7 @@ _SPECS = [Spec('/api/v1/' + name + '/', 'ACCOUNT') for name in
           ('overview', 'equity', 'bonds', 'gold', 'cash', 'risk', 'goals', 'finance/coverage', 'system/fund-checks')]
 _SPECS += [
     Spec('/_display/account-health/', 'ACCOUNT', max_age=120),
+    Spec(BOND_TRIAL_CONTEXT_PATH, 'ACCOUNT', max_age=60),
     Spec('/api/v1/holdings/', 'ACCOUNT', page_field=('data',)),
     Spec('/api/v1/market-references/', 'PUBLIC', max_age=60),
     Spec('/api/v1/calendars/', 'PUBLIC', max_age=60),

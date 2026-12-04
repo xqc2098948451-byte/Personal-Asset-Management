@@ -1,4 +1,5 @@
 """Owner-only temporary calculations over immutable accepted quote inputs."""
+from contextlib import nullcontext
 from datetime import date
 from decimal import Decimal, DecimalException
 from types import SimpleNamespace
@@ -6,7 +7,7 @@ from pam.calculation.bonds.admission import trial_admission
 from pam.calculation.bonds.budget import calculation_budget,check_budget
 from django.db.models import OuterRef,Exists
 
-from pam.core.transactions import read_transaction
+from pam.core.transactions import read_generation, read_transaction
 
 from pam.accounts.api import endpoint, _body, _response
 from pam.accounts.errors import ConfirmationError
@@ -16,8 +17,11 @@ from pam.calculation.bonds.rollover_recommendations import rollover_recommendati
 from pam.market.bond_calculation_terms import from_payload, term_payload
 from pam.market.bond_metric_store import current_metrics, digest as metric_digest, input_key
 from pam.market.models import BondMetricSnapshot, BondQuoteCurrent, BondQuotePublication, BondReferenceSnapshot
+from pam.strategy.service import current_activation
 from .common import CurrentAssetReadContext, AssetReadError
 from .bonds import _current_quote_rows
+from .display_snapshot_response import cached_response
+from .display_snapshots import enabled as display_snapshots_enabled
 from .metrics import public_value
 from .read_cache import market_generation, publication_stamp, response_cache, valuation_stamp
 
@@ -110,8 +114,8 @@ def fingerprint(data,run_id):
         curve=data.get('curve_identity'),actual=data.get('actual_revisions',[]),conflicts=data.get('conflicts',[]),as_of=None if data['as_of'] is None else data['as_of'].isoformat()))
 
 
-def _context_stamp(owner_id):
-    return (valuation_stamp(owner_id), market_generation(),
+def market_context_stamp():
+    return (market_generation(),
         publication_stamp(BondQuotePublication.objects.all(), 'created_at'),
         publication_stamp(BondMetricSnapshot.objects.all(), 'computed_at'),
         publication_stamp(BondReferenceSnapshot.objects.all(), 'observed_at'))
@@ -127,25 +131,51 @@ def _context_data(ctx, data):
         basis='QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY'))
 
 
+def _read_context(owner_id, *, projection=False):
+    key = data = None
+    # The display worker already runs in read-only autocommit and checks the
+    # source token again at publication. A live GET needs a read transaction.
+    with trial_admission(owner_id, record_attempt=False), calculation_budget():
+        with nullcontext() if projection else read_transaction():
+            if not projection and not display_snapshots_enabled():
+                valuation = valuation_stamp(owner_id)
+                generation = valuation[1]
+                key = ('bond_trial', owner_id, (valuation, *market_context_stamp()))
+                data = response_cache.get(key)
+            else:
+                generation = read_generation()
+            if data is None:
+                ctx = _context(owner_id)
+                inputs = _materialize(ctx)
+        if data is None:
+            data = _context_data(ctx, inputs)
+            if key is not None:
+                response_cache.put(key, data)
+    return data, generation
+
+
 @endpoint('GET')
 def context(request):
     if request.GET:raise ConfirmationError()
     try:
-        owner_id = request.user.pk
-        with trial_admission(owner_id, record_attempt=False), calculation_budget():
-            with read_transaction():
-                stamp = _context_stamp(owner_id)
-                key = ('bond_trial', owner_id, stamp)
-                data = response_cache.get(key)
-                if data is None:
-                    ctx = _context(owner_id)
-                    inputs = _materialize(ctx)
-            if data is None:
-                data = _context_data(ctx, inputs)
-                response_cache.put(key, data)
-        return _response(request, data, generation=stamp[0][1])
+        # The context hash is submitted with a trial. An obsolete result would
+        # send the caller straight into TRIAL_CONTEXT_CHANGED on POST.
+        cached = cached_response(request, {}, require_current=True)
+        if cached is not None:
+            return cached
+        data, generation = _read_context(request.user.pk)
+        return _response(request, data, generation=generation)
     except (ValueError,KeyError,AssetReadError,DecimalException):
         raise ConfirmationError('BOND_TRIAL_INPUT_UNAVAILABLE',503) from None
+
+
+def _display_context(owner_id, query):
+    data, generation = _read_context(owner_id, projection=True)
+    return dict(data=data, data_generation=generation,
+        strategy_version_id=str(current_activation(owner_id).strategy_version_id))
+
+
+context._display_reader = _display_context
 
 
 @endpoint('POST')

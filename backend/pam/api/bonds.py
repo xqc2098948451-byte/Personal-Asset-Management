@@ -3,6 +3,7 @@ from pam.market.bond_quote_store import accepted_quote
 from pam.market.models import BondQuoteCurrent, BondQuoteRefreshState
 from .bond_maturities import holding_maturities
 from .common import AssetReadError, asset_get, page
+from .display_snapshots import enabled as display_snapshots_enabled
 from .holdings import account_facts
 from .metrics import decimal_string, metric, unavailable
 from .read_cache import ReadCache
@@ -69,15 +70,17 @@ def quotes(ctx, query):
         price_basis='DIRTY', currency='CNY', face_unit=100).select_related('quote').order_by('instrument_code', 'side'))
     refresh = BondQuoteRefreshState.objects.select_related('snapshot').filter(
         source__identifier='SOURCE05', source__version='2').first()
-    cache_key = (
-        ctx.run_id,
-        refresh.snapshot_id if refresh else None,
-        refresh.attempted_at.isoformat() if refresh and refresh.attempted_at else None,
-        tuple((p.instrument_code, p.side, p.quote_id) for p in pointers),
-    )
-    cached = _QUOTES_CACHE.get(cache_key)
-    if cached is not None:
-        return page(cached, query)
+    cache_key = None
+    if not display_snapshots_enabled():
+        cache_key = (
+            ctx.run_id,
+            refresh.snapshot_id if refresh else None,
+            refresh.attempted_at.isoformat() if refresh and refresh.attempted_at else None,
+            tuple((p.instrument_code, p.side, p.quote_id) for p in pointers),
+        )
+        cached = _QUOTES_CACHE.get(cache_key)
+        if cached is not None:
+            return page(cached, query)
     grouped = {}
     from pam.market.bond_metric_store import current_metrics,digest,input_key
     derived=current_metrics(tuple(p.quote_id for p in pointers))
@@ -135,7 +138,8 @@ def quotes(ctx, query):
                 dv01_per_100=decimal_string(values.get('dv01_per_100')))
             item['quote_date'][label] = price['quote_date']
         output.append(item)
-    _QUOTES_CACHE.put(cache_key, output)
+    if cache_key is not None:
+        _QUOTES_CACHE.put(cache_key, output)
     return page(output, query)
 
 

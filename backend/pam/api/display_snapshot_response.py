@@ -1,6 +1,7 @@
 """Authenticated adapters, public/account composition and conditional reads."""
 from copy import deepcopy
 from datetime import datetime, timedelta
+from functools import wraps
 
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
@@ -9,6 +10,20 @@ from pam.core.transactions import read_transaction
 
 from .display_snapshot_registry import get_spec, resolve_spec
 from .display_snapshots import digest, enabled, read_snapshot
+
+
+def display_get(decorator, *, cache_version, **kwargs):
+    """Apply the process-local cache only in legacy mode."""
+    def decorate(reader):
+        snapshot_view = decorator(**kwargs)(reader)
+        legacy_view = decorator(cache_version=cache_version, **kwargs)(reader)
+
+        @wraps(snapshot_view)
+        def view(request):
+            return (snapshot_view if enabled() else legacy_view)(request)
+
+        return view
+    return decorate
 
 
 def bind_public(data, ctx, kind):
@@ -37,7 +52,7 @@ def bind_public(data, ctx, kind):
     return data
 
 
-def cached_response(request, query, *, daily_scope=None):
+def cached_response(request, query, *, daily_scope=None, require_current=False):
     if not enabled():
         return None
     spec = resolve_spec(request.path)
@@ -51,6 +66,10 @@ def cached_response(request, query, *, daily_scope=None):
             return None
     found = read_snapshot(spec, request.user.pk, query)
     if found is None:
+        return None
+    # Mixed projections carry live quote and fee fields. Re-read their accepted
+    # sources when the stored projection is no longer current.
+    if (require_current or spec.mixed) and found.metadata['state'] != 'CURRENT':
         return None
     body = deepcopy(found.payload)
     if spec.mixed == 'fund_pool' and any('comprehensive_rate' not in row for row in body['data']['members']):

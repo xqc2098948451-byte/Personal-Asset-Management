@@ -5,13 +5,14 @@ from hashlib import sha256
 import json
 from zoneinfo import ZoneInfo
 
-from django.core.exceptions import ValidationError
 import httpx
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from pam.jobs import collection_context
+from pam.jobs.health import JobFailure
 from pam.jobs.scheduler import JobOutcome
+from . import pipeline
 from .confirmed_funds import (ConfirmedFundCollectors, catalog, confirmed_nav_codes,
     parse_eid_nav, _detail_nav)
 from .contracts import canonical
@@ -31,7 +32,8 @@ from .models import (FundDisclosure, RawMarketEvidence, Observation, EvidencePar
 from .observations import select_latest
 from .registry import register_source
 
-ERRORS = (ValueError, ValidationError, httpx.HTTPError, PermissionError, KeyError, InvalidOperation)
+ITEM_ERRORS = (*pipeline.ITEM_ERRORS, PermissionError, InvalidOperation)
+DOCUMENT_REQUEST_LIMIT = 20
 
 
 def cny_codes(parent):
@@ -93,8 +95,25 @@ def validate_live_request_binding(evidence, request, source_id):
 
 class LiveFundCollectors(ConfirmedFundCollectors):
     def _fetch(self, context, request, identifier=None):
-        self.scope_checker(context,'wire'); self.wire_requested += 1
-        response = self.client.get(request,guard=lambda:self.scope_checker(context,'wire'))
+        document = request.kind == 'document'
+
+        def guard():
+            self.scope_checker(context, 'wire')
+
+        def fetch():
+            if document and self.document_requested >= DOCUMENT_REQUEST_LIMIT:
+                raise ValueError('NEW_DOCUMENT_BATCH_BOUND')
+            guard()
+            if document:
+                self.document_requested += 1
+            self.wire_requested += 1
+            return self.client.get(request, guard=guard)
+
+        def can_retry():
+            return (not getattr(self.client, 'blocked', False)
+                    and (not document or self.document_requested < DOCUMENT_REQUEST_LIMIT))
+
+        response = pipeline.retry_transient(fetch, can_retry=can_retry)
         now=self.clock();require_utc(response.fetched_at)
         if (response.url not in (request.url,request.url.replace('https://','http://',1))
             or not self._batch_started<=response.fetched_at<=now):
@@ -108,7 +127,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         return run_short_write(lambda:register_source(spec)),response
 
     def _begin(self, context, source_id, **kwargs):
-        self.wire_requested = self.wire_received = 0
+        self.wire_requested = self.wire_received = self.document_requested = 0
         self.detail_cache = {}
         self._requests = []
         return super()._begin(context, source_id, **kwargs)
@@ -229,53 +248,74 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             max_attempts=1,request_guard=lambda:self.scope_checker(context,'wire'))
         items,evidence,refs=[],[],[];manager_requested=manager_received=0
         day=started.astimezone(ZoneInfo('Asia/Shanghai')).date()
-        for code in codes:
-            contract=resolve_live_nav_contract(code)
-            try:
-                if code in NAV_CONTRACTS:
-                    manager_requested+=1
-                    with request_item(code):
-                        result=self.manager.refresh(code,now=self.clock(),_commit=lambda operation,data_date=None,c=code:
-                            self._batch(context,'nav:'+c,'SOURCE01',operation,day=data_date))
-                    if result.reason=='REFRESH_FAILED'or result.status=='CONFLICT':raise ValueError('MANAGER_NAV_FAILED')
-                    manager_received+=1
-                    evs=[result.capture] if result.capture is not None else []
-                    if not evs:raise ValueError('NO_ACTUAL_CAPTURE')
-                    evidence.extend(evs)
-                    current_refs = [dict(kind='nav', id=str(result.capture.evidenceparse.observation_identity))]
-                    refs.extend(current_refs)
-                    items.append(self._item(code, 'PUBLISHED' if result.publication == 'NAV_LATEST_ADVANCED'
-                        else 'UNCHANGED_RECONFIRMED', day=result.capture.as_of_date, evidence=evs, refs=current_refs,
-                        reason=result.publication));continue
-                parent=catalog()['shares'][code]['parent_code']
-                confirmed = code in confirmed_nav_codes()
-                use_detail = not confirmed and contract.metadata['route'] == 'DETAIL_HTML'
-                detail_required = confirmed or use_detail
-                if detail_required:
-                    detail_request, detail, detail_ev = self._detail(context, parent, evidence)
-                if use_detail:
-                    request,response=detail_request,detail
-                    source=run_short_write(lambda:register_source(contract.spec))
-                    with request_item(code), stage('parse', default_error='VALIDATION'):
-                        nav=parse_live_nav(contract,response.body,observed_on=day).nav
-                else:
-                    request=LiveEIDRequest.nav(code,day-timedelta(days=30),day)
-                    source,response=self._fetch(context,request)
-                    raw=self._archive(source,response,request);evidence.append(raw)
-                    with request_item(code), stage('parse', default_error='VALIDATION'):
-                        nav=(parse_eid_nav(code,response.body,start=request.start,end=request.end,observed_on=day)
-                             if code in confirmed_nav_codes()else parse_live_nav(contract,response.body,observed_on=day).nav)
-                        if not request.start<=nav.as_of_date<=request.end:raise ValueError('NAV_OUTSIDE_REQUEST')
-                if confirmed:_detail_nav(code,detail.body,nav)
-                ev=self._archive(source,response,request,day=nav.as_of_date);evidence.append(ev)
-                row,status=self._publish_nav(context,contract,nav,source,ev)
-                current_refs=[dict(kind='nav',id=str(row.pk))];refs.extend(current_refs)
-                items.append(self._item(code,'PUBLISHED'if status == 'NAV_LATEST_ADVANCED' else'UNCHANGED_RECONFIRMED',
-                    day=nav.as_of_date, evidence=(ev, detail_ev) if detail_required else (ev,), refs=current_refs,
-                    reason=status))
-            except ERRORS:
-                source_result(code, 'update', 'FAILED', 'EXACT_CNY_NAV_VALIDATION_FAILED')
-                items.append(self._item(code,'FAILED',reason='EXACT_CNY_NAV_VALIDATION_FAILED'))
+
+        def manager_error(error):
+            pipeline.check_item_failure(error)
+            if isinstance(error, httpx.HTTPError):
+                raise error
+
+        def refresh_manager(code):
+            nonlocal manager_requested
+            manager_requested += 1
+            return self.manager.refresh(code, now=self.clock(), _on_error=manager_error,
+                _commit=lambda operation, data_date=None: self._batch(
+                    context, 'nav:' + code, 'SOURCE01', operation, day=data_date))
+
+        def collect_nav(code):
+            nonlocal manager_received
+            contract = resolve_live_nav_contract(code)
+            if code in NAV_CONTRACTS:
+                with request_item(code):
+                    result = pipeline.retry_transient(lambda: refresh_manager(code))
+                if result.reason == 'REFRESH_FAILED' or result.status == 'CONFLICT':
+                    raise ValueError('MANAGER_NAV_FAILED')
+                manager_received += 1
+                capture = result.capture
+                if capture is None:
+                    raise ValueError('NO_ACTUAL_CAPTURE')
+                evidence.append(capture)
+                current_refs = [dict(kind='nav', id=str(capture.evidenceparse.observation_identity))]
+                refs.extend(current_refs)
+                items.append(self._item(code, 'PUBLISHED' if result.publication == 'NAV_LATEST_ADVANCED'
+                    else 'UNCHANGED_RECONFIRMED', day=capture.as_of_date, evidence=(capture,),
+                    refs=current_refs, reason=result.publication))
+                return
+            parent = catalog()['shares'][code]['parent_code']
+            confirmed = code in confirmed_nav_codes()
+            use_detail = not confirmed and contract.metadata['route'] == 'DETAIL_HTML'
+            detail_required = confirmed or use_detail
+            if detail_required:
+                detail_request, detail, detail_ev = self._detail(context, parent, evidence)
+            if use_detail:
+                request, response = detail_request, detail
+                source = run_short_write(lambda: register_source(contract.spec))
+                with request_item(code), stage('parse', default_error='VALIDATION'):
+                    nav = parse_live_nav(contract, response.body, observed_on=day).nav
+            else:
+                request = LiveEIDRequest.nav(code, day - timedelta(days=30), day)
+                source, response = self._fetch(context, request)
+                evidence.append(self._archive(source, response, request))
+                with request_item(code), stage('parse', default_error='VALIDATION'):
+                    nav = (parse_eid_nav(code, response.body, start=request.start, end=request.end, observed_on=day)
+                           if confirmed else parse_live_nav(contract, response.body, observed_on=day).nav)
+                    if not request.start <= nav.as_of_date <= request.end:
+                        raise ValueError('NAV_OUTSIDE_REQUEST')
+            if confirmed:
+                _detail_nav(code, detail.body, nav)
+            ev = self._archive(source, response, request, day=nav.as_of_date)
+            evidence.append(ev)
+            row, status = self._publish_nav(context, contract, nav, source, ev)
+            current_refs = [dict(kind='nav', id=str(row.pk))]
+            refs.extend(current_refs)
+            items.append(self._item(code, 'PUBLISHED' if status == 'NAV_LATEST_ADVANCED' else 'UNCHANGED_RECONFIRMED',
+                day=nav.as_of_date, evidence=(ev, detail_ev) if detail_required else (ev,), refs=current_refs,
+                reason=status))
+
+        def fail_nav(code, _error):
+            source_result(code, 'update', 'FAILED', 'EXACT_CNY_NAV_VALIDATION_FAILED')
+            items.append(self._item(code, 'FAILED', reason='EXACT_CNY_NAV_VALIDATION_FAILED'))
+
+        pipeline.run_items_isolated(codes, collect_nav, on_error=fail_nav, errors=ITEM_ERRORS)
         return self._finish(context,'SOURCE01',started,items,evidence,refs,
             requested=self.wire_requested+manager_requested,received=self.wire_received+manager_received)
 
@@ -284,17 +324,20 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         if started is None:return JobOutcome(True)
         self._baseline_universe(context)
         items,evidence,refs=[],[],[]
-        for parent in catalog()['parents']:
-            try:
-                request,response,ev=self._detail(context,parent,evidence)
-                before=FundDisclosure.objects.filter(kind='METADATA',parent_code=parent).order_by('-observed_at','-id').first()
-                row=publish_metadata(parent,response.body,evidence=ev,owners=self.owners,
-                    commit=lambda op,p=parent:self._batch(context,'metadata:'+p,'SOURCE02',op,count=len(cny_codes(p))))
-                current_refs=[dict(kind='fund_disclosure',id=str(row.pk))];refs.extend(current_refs)
-                status='UNCHANGED_RECONFIRMED'if before and before.pk==row.pk else'PUBLISHED'
-                items.extend(self._item(c,status,evidence=(ev,),refs=current_refs)for c in cny_codes(parent))
-            except ERRORS:
-                items.extend(self._item(c,'FAILED',reason='CURRENT_METADATA_VALIDATION_FAILED')for c in cny_codes(parent))
+
+        def collect_metadata(parent):
+            request,response,ev=self._detail(context,parent,evidence)
+            before=FundDisclosure.objects.filter(kind='METADATA',parent_code=parent).order_by('-observed_at','-id').first()
+            row=publish_metadata(parent,response.body,evidence=ev,owners=self.owners,
+                commit=lambda op:self._batch(context,'metadata:'+parent,'SOURCE02',op,count=len(cny_codes(parent))))
+            current_refs=[dict(kind='fund_disclosure',id=str(row.pk))];refs.extend(current_refs)
+            status='UNCHANGED_RECONFIRMED'if before and before.pk==row.pk else'PUBLISHED'
+            items.extend(self._item(c,status,evidence=(ev,),refs=current_refs)for c in cny_codes(parent))
+
+        def fail_metadata(parent, _error):
+            items.extend(self._item(c,'FAILED',reason='CURRENT_METADATA_VALIDATION_FAILED')for c in cny_codes(parent))
+
+        pipeline.run_items_isolated(catalog()['parents'], collect_metadata, on_error=fail_metadata, errors=ITEM_ERRORS)
         return self._finish(context,'SOURCE02',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)
 
     def monitor_constraints(self, context, *, group=None):
@@ -333,82 +376,103 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 _commit=lambda op:self._batch(context,'archived-constraints','SOURCE04',op,count=79,status='ARCHIVED_ACCEPTED'))
             current=self.constraint_store.current()
         baseline={r.share_code:r for r in PurchaseConstraintObservation.objects.filter(snapshot_version=current.snapshot_version)}
-        items,evidence,refs=[],[],[];today=started.astimezone(ZoneInfo('Asia/Shanghai')).date();downloads=0
+        items,evidence,refs=[],[],[];today=started.astimezone(ZoneInfo('Asia/Shanghai')).date()
         from pam.jobs import weekly_fund_policy as weekly
         weekly_checks = group is not None or weekly.active_at(started)
-        for parent,target in roots.items():
-            captured=[];parent_refs=[dict(kind='constraint',id=str(baseline[c].pk))for c in cny_codes(parent)]
-            failure_reasons = {}; changed_codes = set()
-            first_item=len(items);disclosures=[]
-            try:
-                rows=[];catalog_pages={};total=None
-                for offset in range(0,80,20):
-                    req=LiveEIDRequest.fc(parent,date.fromisoformat(catalog()['archived_checkpoint']),today,offset)
-                    source,response=self._fetch(context,req);ev=self._archive(source,response,req)
-                    evidence.append(ev);captured.append(ev)
-                    page=json.loads(response.body)
-                    if (type(page) is not dict or type(page.get('aaData')) is not list or type(page.get('iTotalRecords'))is not int
-                        or page['iTotalRecords']!=page.get('iTotalDisplayRecords')or not 0<=page['iTotalRecords']<=80
-                        or len(page['aaData'])>20 or total is not None and total!=page['iTotalRecords']):
-                        raise ValueError('INCOMPLETE_CATALOG')
-                    validate_catalog(parent, page['aaData'], today=today)
-                    total=page['iTotalRecords'];rows.extend(page['aaData'])
-                    for notice in page['aaData']:catalog_pages[str(notice['uploadInfoId'])]=ev
-                    if len(rows)>=total:break
-                    if len(page['aaData'])!=20:raise ValueError('INCOMPLETE_CATALOG')
-                if len(rows)!=total:raise ValueError('INCOMPLETE_CATALOG')
-                validate_catalog(parent,rows,today=today)
-                for notice in rows:
-                    doc=str(notice['uploadInfoId'])
-                    catalog_hash = sha256(canonical(notice).encode()).hexdigest()
-                    if target['known_fc'].get(doc) == catalog_hash or not related_title(notice['reportName']):continue
-                    parser_version = (CURRENT_PARSER_VERSION if group is not None or t_share_title(notice['reportName'])
-                                      else DUAL_CHANNEL_PARSER_VERSION)
-                    try:
-                        revisions=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
-                            payload__parser_version__in=SUPPORTED_PARSER_VERSIONS).order_by('-observed_at','-id')
-                        saved = revisions.filter(payload__catalog_row_sha256=catalog_hash).first()
-                        if saved is None or (saved.payload['parse_status'] == 'PENDING'
-                                and (group is not None or saved.payload['parser_version'] != parser_version)):
-                            if downloads>=20:raise ValueError('NEW_DOCUMENT_BATCH_BOUND')
-                            downloads+=1;request=LiveEIDRequest.document(parent,doc)
-                            source,response=self._fetch(context,request)
-                            body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
-                            saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
-                                parser_version=parser_version,
-                                commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
-                            changed_codes.update(e['share_code']for e in saved.payload['events'])
-                        saved.clean();disclosures.append(saved);parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
-                        if saved.payload['parse_status'] == 'PENDING':
-                            failure_reasons.update((e['share_code'], 'RELATED_NOTICE_PARSE_PENDING')
-                                                   for e in saved.payload['events'])
-                        if weekly_checks and (any(event['supersedes'] for event in saved.payload['events'])
-                                or group is not None and saved.payload['parse_status'] == 'PARSED'):
-                            # The old unresolved rule still applies before the new rule's effective date.
-                            prior = revisions.filter(source_id=saved.source_id, source_date=saved.source_date,
-                                observed_at__lt=saved.observed_at,
-                                payload__parser_version__in=SUPPORTED_PARSER_VERSIONS
-                                if group is not None else (LEGACY_ANNOUNCEMENT_PARSER,), payload__parse_status='PENDING').first()
-                            if prior is not None:
-                                prior.clean()
-                                disclosures.append(prior)
-                                parent_refs.append(dict(kind='fund_disclosure', id=str(prior.pk)))
-                    except ERRORS as exc:
-                        if group is None:
-                            raise
-                        # Without a validated document body, its exact impact
-                        # is unknown. Keep this fund's successful publications.
-                        failure_reasons.update(dict.fromkeys(cny_codes(parent), notice_failure(exc)))
-                refs.extend(parent_refs)
-                items.extend(self._item(c,'FAILED' if c in failure_reasons else
-                    'PUBLISHED' if c in changed_codes else 'UNCHANGED_RECONFIRMED',
-                    evidence=captured,refs=parent_refs,reason=failure_reasons.get(c, 'ORIGINAL_FACT_DATES_RETAINED'))
-                    for c in cny_codes(parent))
-            except ERRORS as exc:
-                items.extend(self._item(c, 'FAILED', refs=parent_refs, reason=notice_failure(exc))
-                             for c in cny_codes(parent))
+
+        def collect_parent(work):
+            parent, target, parent_refs, disclosures = work
+            captured = []
+            failure_reasons, changed_codes = {}, set()
+            rows=[];catalog_pages={};total=None
+            for offset in range(0,80,20):
+                req=LiveEIDRequest.fc(parent,date.fromisoformat(catalog()['archived_checkpoint']),today,offset)
+                source,response=self._fetch(context,req);ev=self._archive(source,response,req)
+                evidence.append(ev);captured.append(ev)
+                page=json.loads(response.body)
+                if (type(page) is not dict or type(page.get('aaData')) is not list or type(page.get('iTotalRecords'))is not int
+                    or page['iTotalRecords']!=page.get('iTotalDisplayRecords')or not 0<=page['iTotalRecords']<=80
+                    or len(page['aaData'])>20 or total is not None and total!=page['iTotalRecords']):
+                    raise ValueError('INCOMPLETE_CATALOG')
+                validate_catalog(parent, page['aaData'], today=today)
+                total=page['iTotalRecords'];rows.extend(page['aaData'])
+                for notice in page['aaData']:catalog_pages[str(notice['uploadInfoId'])]=ev
+                if len(rows)>=total:break
+                if len(page['aaData'])!=20:raise ValueError('INCOMPLETE_CATALOG')
+            if len(rows)!=total:raise ValueError('INCOMPLETE_CATALOG')
+            validate_catalog(parent,rows,today=today)
+            for notice in rows:
+                doc=str(notice['uploadInfoId'])
+                catalog_hash = sha256(canonical(notice).encode()).hexdigest()
+                if target['known_fc'].get(doc) == catalog_hash or not related_title(notice['reportName']):continue
+                parser_version = (CURRENT_PARSER_VERSION if group is not None or t_share_title(notice['reportName'])
+                                  else DUAL_CHANNEL_PARSER_VERSION)
+                try:
+                    revisions=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
+                        payload__parser_version__in=SUPPORTED_PARSER_VERSIONS).order_by('-observed_at','-id')
+                    saved = revisions.filter(payload__catalog_row_sha256=catalog_hash).first()
+                    if saved is None or (saved.payload['parse_status'] == 'PENDING'
+                            and (group is not None or saved.payload['parser_version'] != parser_version)):
+                        request=LiveEIDRequest.document(parent,doc)
+                        source,response=self._fetch(context,request)
+                        body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
+                        saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
+                            parser_version=parser_version,
+                            commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
+                        changed_codes.update(e['share_code']for e in saved.payload['events'])
+                    saved.clean();disclosures.append(saved);parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
+                    if saved.payload['parse_status'] == 'PENDING':
+                        failure_reasons.update((e['share_code'], 'RELATED_NOTICE_PARSE_PENDING')
+                                               for e in saved.payload['events'])
+                    if weekly_checks and (any(event['supersedes'] for event in saved.payload['events'])
+                            or group is not None and saved.payload['parse_status'] == 'PARSED'):
+                        # The old unresolved rule still applies before the new rule's effective date.
+                        prior = revisions.filter(source_id=saved.source_id, source_date=saved.source_date,
+                            observed_at__lt=saved.observed_at,
+                            payload__parser_version__in=SUPPORTED_PARSER_VERSIONS
+                            if group is not None else (LEGACY_ANNOUNCEMENT_PARSER,), payload__parse_status='PENDING').first()
+                        if prior is not None:
+                            prior.clean()
+                            disclosures.append(prior)
+                            parent_refs.append(dict(kind='fund_disclosure', id=str(prior.pk)))
+                except (*ITEM_ERRORS, JobFailure) as exc:
+                    if group is None:
+                        raise
+                    pipeline.check_item_failure(exc)
+                    # Without a validated document body, its exact impact
+                    # is unknown. Keep this fund's successful publications.
+                    failure_reasons.update(dict.fromkeys(cny_codes(parent), notice_failure(exc)))
+            parent_items = [
+                self._item(code, 'FAILED' if code in failure_reasons else
+                    'PUBLISHED' if code in changed_codes else 'UNCHANGED_RECONFIRMED',
+                    evidence=captured, refs=parent_refs,
+                    reason=failure_reasons.get(code, 'ORIGINAL_FACT_DATES_RETAINED'))
+                for code in cny_codes(parent)
+            ]
+            refs.extend(parent_refs)
+            return parent_items
+
+        def save_parent(work, parent_items):
+            parent, _, _, disclosures = work
+            items.extend(parent_items)
             if weekly_checks:
-                record_parent(context,parent,items[first_item:],baseline,disclosures,today,self.clock())
+                record_parent(context, parent, parent_items, baseline, disclosures, today, self.clock())
+
+        def fail_parent(work, error):
+            parent, _, parent_refs, _ = work
+            save_parent(work, [
+                self._item(code, 'FAILED', refs=parent_refs, reason=notice_failure(error))
+                for code in cny_codes(parent)
+            ])
+
+        work = (
+            (parent, target, [dict(kind='constraint', id=str(baseline[code].pk))
+                              for code in cny_codes(parent)], [])
+            for parent, target in roots.items()
+        )
+        pipeline.run_items_isolated(
+            work, collect_parent, on_error=fail_parent, on_success=save_parent, errors=ITEM_ERRORS,
+        )
         if group is not None:
             return self._finish(context, 'SOURCE04', started, items, evidence, refs,
                                 requested=self.wire_requested, received=self.wire_received, partial_ok=True)

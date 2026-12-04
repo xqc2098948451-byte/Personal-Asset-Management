@@ -8,11 +8,13 @@ from uuid import uuid4
 from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection
-from django.db.models import F
+from django.db.models import F, Max
 from django.utils import timezone
 
 from pam.core.models import DisplayEpoch, DisplaySnapshot, SystemState
 from pam.core.transactions import run_short_write
+
+from .display_snapshot_registry import BOND_TRIAL_CONTEXT_PATH
 
 SCHEMA = 1
 MAX_BYTES = 8 * 1024 * 1024
@@ -40,19 +42,33 @@ def mark_scopes(*scopes):
     return update() if connection.in_atomic_block else run_short_write(update)
 
 
+def latest_timestamp(rows, field):
+    value = rows.aggregate(latest=Max(field))['latest']
+    # The JSON encoder truncates datetimes to milliseconds.
+    return value.isoformat() if value is not None else None
+
+
 def source_token(spec, owner_id):
     from pam.market.models import MarketState
     from pam.calculation.models import CurrentAssessment
     epochs = dict(DisplayEpoch.objects.values_list('scope', 'revision'))
     parts = [SCHEMA, spec.scope, epochs.get(spec.scope, 0)]
     if spec.scope == 'PUBLIC':
-        from django.db.models import Max
         from pam.jobs.models import JobRun
+        from pam.market.fund_product_summary_models import FundProductSummaryResult
+        from pam.market.models import BondQuoteRefreshState
         parts += [MarketState.objects.filter(pk=1).values_list('data_generation', flat=True).first(),
-            JobRun.objects.filter(status='SUCCEEDED').aggregate(at=Max('finished_at'))['at']]
+            latest_timestamp(JobRun.objects.filter(status='SUCCEEDED'), 'finished_at'),
+            latest_timestamp(BondQuoteRefreshState.objects.all(), 'attempted_at'),
+            latest_timestamp(FundProductSummaryResult.objects.filter(status='SUCCEEDED'), 'completed_at')]
     if spec.scope == 'ACCOUNT':
+        from pam.history.models import DailyAssetSnapshot
         parts += [owner_id, SystemState.objects.values_list('data_generation', flat=True).first(),
-                  str(CurrentAssessment.objects.filter(owner_id=owner_id).values_list('assessment_id', flat=True).first())]
+                  str(CurrentAssessment.objects.filter(owner_id=owner_id).values_list('assessment_id', flat=True).first()),
+                  latest_timestamp(DailyAssetSnapshot.objects.filter(owner_id=owner_id), 'updated_at')]
+        if spec.path == BOND_TRIAL_CONTEXT_PATH:
+            from .bond_trial import market_context_stamp
+            parts += [epochs.get('PUBLIC', 0), market_context_stamp()]
         if spec.path == '/_display/account-health/':
             from .system_health import account_health
             parts += [account_health(owner_id)]
@@ -60,7 +76,7 @@ def source_token(spec, owner_id):
         from pam.jobs.models import JobRun, JobDefinition, SystemSetting
         # Bulk recovery updates bypass model signals. Heartbeats deliberately
         # stay out: they are rechecked cheaply on every health response.
-        from django.db.models import Count, Max
+        from django.db.models import Count
         parts += [list(JobRun.objects.values('definition_id', 'status').annotate(
             count=Count('id'), finished=Max('finished_at'), started=Max('started_at')).order_by('definition_id', 'status')),
             list(JobDefinition.objects.order_by('pk').values_list('id', 'enabled', 'config_version', 'next_slot')),

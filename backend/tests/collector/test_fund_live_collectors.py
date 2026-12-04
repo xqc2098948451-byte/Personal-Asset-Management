@@ -3,6 +3,7 @@ from hashlib import sha256
 import importlib
 import json
 
+import httpx
 import pytest
 from tests.collector.test_retention_foundation import env, market_template
 from tests.collector.test_confirmed_funds import collection_context, DetailFixtureClient
@@ -53,9 +54,27 @@ class AnnClient:
             {'content-type':'application/json'},request.url,NOW)
 
 
-def test_new_announcement_is_downloaded_once_parsed_and_committed_after_catalog_validation(env):
+@pytest.mark.parametrize('transient', [False, True])
+def test_new_announcement_is_parsed_and_committed_after_catalog_validation(env, monkeypatch, transient):
     reports=[];client=AnnClient()
     from pam.market.collection_reports import _validate
+    from pam.market import pipeline
+    from pam.jobs.market_refresh import MarketJobFailure
+
+    attempts = []
+    original_get = client.get
+    def get(request, *, guard):
+        if request.kind == 'document':
+            attempts.append(request)
+            if transient and len(attempts) == 1:
+                guard()
+                raise MarketJobFailure('SOURCE_FAILED')
+        return original_get(request, guard=guard)
+
+    client.get = get
+    retry = pipeline.retry_transient
+    monkeypatch.setattr(pipeline, 'retry_transient', lambda operation, **kwargs:
+                        retry(operation, sleep=lambda _: None, **kwargs))
     def reporter(context,report):
         _validate(report,context=context);reports.append(report)
     collector=api().LiveFundCollectors(env['store'],env['owners'],scope_checker=lambda *_:None,
@@ -67,6 +86,8 @@ def test_new_announcement_is_downloaded_once_parsed_and_committed_after_catalog_
     assert row.document_id=='1595894' and row.catalog_evidence_id
     assert {e['limit']for e in row.payload['events']}=={'100'}
     assert len([r for r in client.calls if r.kind=='document'])==1
+    assert len(attempts) == (2 if transient else 1)
+    assert reports[0]['counts']['requested'] == len(client.calls) + int(transient)
     assert reports[0]['counts']['failed']==0
     assert len(reports[0]['items'])==55
 
@@ -193,10 +214,18 @@ def test_nav_expansion_persists_52_eid_targets_and_keeps_manager_failures_honest
     from pam.market.http import PublicResponse
     from pam.market.collection_reports import _validate
     from pam.jobs.market_refresh import MarketJobFailure
-    data=catalog();reports=[];calls=[]
+    from pam.market import pipeline
+    data=catalog();reports=[];calls=[];retries=[]
+    retry = pipeline.retry_transient
+    monkeypatch.setattr(pipeline, 'retry_transient', lambda operation, **kwargs:
+                        retry(operation, sleep=lambda _: None, **kwargs))
     class Client:
         def get(self,request,*,guard):
-            guard();calls.append(request)
+            guard()
+            if request.kind == 'nav' and not retries:
+                retries.append(request)
+                raise httpx.ReadTimeout('temporary')
+            calls.append(request)
             if request.kind=='detail':
                 raw=f"<td id='sp_fundCode'>{request.code}</td><td id='sp_fundName'>官方母基金</td>"
                 for i,code in enumerate(data['parents'][request.code]['share_codes']):
@@ -223,7 +252,13 @@ def test_nav_expansion_persists_52_eid_targets_and_keeps_manager_failures_honest
     def reporter(context,report):_validate(report,context=context);reports.append(report)
     collector=api().LiveFundCollectors(env['store'],env['owners'],scope_checker=lambda *_:None,
         clock=lambda:NOW,client=Client(),reporter=reporter)
-    def manager_unavailable(*args,**kwargs):raise ValueError('Synthetic test deliberately omits manager HTTP.')
+    manager_attempts = []
+    def manager_unavailable(code, *, _on_error, **kwargs):
+        manager_attempts.append(code)
+        if len(manager_attempts) == 1:
+            _on_error(httpx.ReadTimeout('temporary manager response failure'))
+        raise ValueError('Synthetic test deliberately omits manager HTTP.')
+
     monkeypatch.setattr(collector.manager,'refresh',manager_unavailable)
     context=collection_context(env,'fund-nav-refresh',{'codes':[c.code for c in nav_targets()]})
     with pytest.raises(MarketJobFailure):collector.nav(context)
@@ -231,6 +266,9 @@ def test_nav_expansion_persists_52_eid_targets_and_keeps_manager_failures_honest
     accepted={r.payload['instrument']for r in env['m'].Observation.objects.filter(kind='nav')}
     assert accepted==expected
     assert len(accepted)==52 and len(reports[0]['items'])==58 and reports[0]['counts']['failed']==6
+    assert len(retries) == 1 and calls.count(retries[0]) == 1
+    assert len(manager_attempts) == 7 and manager_attempts[0] == manager_attempts[1]
+    assert reports[0]['counts']['requested'] == len(calls) + len(retries) + len(manager_attempts)
     details=[r.code for r in calls if r.kind=='detail']
     assert len(details)==len(set(details))
     assert all(r.kind!='nav'or data['shares'][r.code]['currency']=='CNY'for r in calls)
