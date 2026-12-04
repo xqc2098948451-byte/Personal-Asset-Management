@@ -1,3 +1,5 @@
+> 2026-12-04，发布 `v1.7.16`：后端 `@asset_get`（[common.py](../backend/pam/api/common.py)）对不可变 `ValuationRun.input_manifest` 增加进程内 LRU 缓存，消除 6 大主资产接口重复反序列化；16 张四季水墨背景图全部由 JPG 转为 WebP（总体积 `3,369 kB → 1,209 kB`，降幅 64.1%）；4 个资产页的 `ManualControls` 改为 `defineAsyncComponent` 异步懒加载；放宽 `frontend/package.json` `engines.node` 消除本地 `EBADENGINE` 告警并忽略本地残留目录。后端 36 项资产契约 pytest、前端定向 Vitest、零 ESLint 警告与 Vite 生产构建全通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
+
 > 2026-12-04，发布 `v1.7.15`：性能收官版——ECharts 改为 `echarts/core` 按需注册（仅含 Line/Bar/Pie + Grid/Tooltip/Legend/Title/Dataset + Canvas/SVG，图表+zrender 体积由 `1,176 kB` 降至 `603 kB`，降幅 49%）；[AppShell.vue](../frontend/src/layouts/AppShell.vue) 对 6 大主导航只读视图启用 `<KeepAlive :max="6">`（按账号隔离，退出即销毁）；后端黄金基金池与债券行情补齐 60s 版本缓存。后端 43 项核心 pytest、前端 102 项图表/页面 Vitest、零 ESLint 警告与 Vite 生产构建（`1.33s`）全通过，零数据库迁移。 [现行排期](CURRENT_VERSION.md)
 
 > 2026-12-04，发布 `v1.7.14`：前端切页流畅度优化——登录后利用 `requestIdleCallback` 静默预加载主导航路由分包、`useResource` 缓存克隆由同步 `JSON.parse(JSON.stringify)` 升级为原生 `structuredClone`、`SeasonalBackdrop` 全屏背景隔离为独立合成层（`contain: strict; will-change: transform`）。前端 Vitest、零 ESLint 警告与 Vite 生产构建全通过，纯前端优化，零数据库迁移。 [现行排期](CURRENT_VERSION.md)

@@ -34,3 +34,6 @@ ops/local/.artifacts/
 .dividend-eid-evidence/
 *.scratch.sqlite3
 .env.local
+
+# Local Windows pytest cache stray directory
+backend/AI-Collaborationwork*

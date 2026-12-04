@@ -2,7 +2,7 @@
 import AssetTabs from '../components/AssetTabs.vue'
 import RepaymentCoverage from '../features/finance/RepaymentCoverage.vue'
 import LiabilityFinancialState from '../features/finance/LiabilityFinancialState.vue'
-import { computed, inject, nextTick, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, ref, watch } from 'vue'
 import { routeLocationKey } from 'vue-router'
 import ExpenseBudgetEditor from '../features/cash/ExpenseBudgetEditor.vue'
 import { convertMinorToCny, expenseBudget, expensePeriod, expenseReceipt, fxRate, showMinor } from '../features/finance/contracts'
@@ -12,7 +12,8 @@ import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import MetricDelta from '../components/MetricDelta.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
-import ManualControls from '../features/read/ManualControls.vue'
+import type ManualControlsComponent from '../features/read/ManualControls.vue'
+const ManualControls = defineAsyncComponent(() => import('../features/read/ManualControls.vue'))
 import CashflowForm from '../features/cash/CashflowForm.vue'
 import CashCalibration from '../features/cash/CashCalibration.vue'
 import InvestmentHistory from '../features/finance/InvestmentHistory.vue'
@@ -119,7 +120,7 @@ const minor = (value: number | string | bigint | null | undefined) => value == n
 const isNegative = (value: number | string | null | undefined) => Number(value) < 0
 const flow = computed(() => data.value?.cashflow)
 const cashBasis = computed(() => data.value ? balanceBasis(data.value.total_cash.value, data.value.categories) : null)
-const manual = ref<InstanceType<typeof ManualControls> | null>(null)
+const manual = ref<InstanceType<typeof ManualControlsComponent> | null>(null)
 function openCalibration() {
   calibrating.value = true
   void expenseList.refresh()

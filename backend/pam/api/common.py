@@ -2,9 +2,30 @@
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import DecimalException
+from collections import OrderedDict
 from functools import wraps
 import json
 import re
+from threading import Lock
+
+_MANIFEST_CACHE = OrderedDict()
+_MANIFEST_LOCK = Lock()
+
+
+def _parse_manifest(run_id, input_hash, raw):
+    key = (str(run_id), input_hash)
+    with _MANIFEST_LOCK:
+        cached = _MANIFEST_CACHE.get(key)
+        if cached is not None:
+            _MANIFEST_CACHE.move_to_end(key)
+            return cached
+    parsed = json.loads(raw)
+    with _MANIFEST_LOCK:
+        _MANIFEST_CACHE[key] = parsed
+        _MANIFEST_CACHE.move_to_end(key)
+        while len(_MANIFEST_CACHE) > 16:
+            _MANIFEST_CACHE.popitem(last=False)
+    return parsed
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import DatabaseError
@@ -54,7 +75,7 @@ class CurrentAssetReadContext:
                 or view['strategy_version_id'] != str(run.strategy_version_id)
                 or run.capture.manifest != run.input_manifest):
             raise ValueError('Inconsistent publication.')
-        manifest = json.loads(run.input_manifest)
+        manifest = _parse_manifest(run.pk, run.input_hash, run.input_manifest)
         if (manifest['owner_id'] != owner_id or manifest['strategy_id'] != str(run.strategy_version_id)
                 or manifest['strategy_hash'] != run.strategy_version.content_hash):
             raise ValueError('Inconsistent captured owner or strategy.')

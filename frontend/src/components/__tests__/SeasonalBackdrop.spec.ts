@@ -51,8 +51,8 @@ describe('SeasonalBackdrop', () => {
     matchesMobile = false
     const wrapper = mount(SeasonalBackdrop)
     const style = wrapper.find('.seasonal-painting').attributes('style') || ''
-    expect(style).toContain('spring-light.jpg')
-    expect(style).not.toContain('-mobile.jpg')
+    expect(style).toContain('spring-light.webp')
+    expect(style).not.toContain('-mobile.webp')
     wrapper.unmount()
   })
 
@@ -62,7 +62,7 @@ describe('SeasonalBackdrop', () => {
     toggleTheme()
     const wrapper = mount(SeasonalBackdrop)
     const style = wrapper.find('.seasonal-painting').attributes('style') || ''
-    expect(style).toContain('autumn-dark-mobile.jpg')
+    expect(style).toContain('autumn-dark-mobile.webp')
     wrapper.unmount()
   })
 
@@ -70,14 +70,14 @@ describe('SeasonalBackdrop', () => {
     matchesMobile = false
     setSeasonMode('winter')
     const wrapper = mount(SeasonalBackdrop)
-    expect(wrapper.find('.seasonal-painting').attributes('style')).toContain('winter-light.jpg')
+    expect(wrapper.find('.seasonal-painting').attributes('style')).toContain('winter-light.webp')
 
     listeners.forEach((cb) => cb({ matches: true } as MediaQueryListEvent))
     await nextTick()
     await Promise.resolve()
     await nextTick()
 
-    expect(wrapper.find('.seasonal-painting').attributes('style')).toContain('winter-light-mobile.jpg')
+    expect(wrapper.find('.seasonal-painting').attributes('style')).toContain('winter-light-mobile.webp')
     wrapper.unmount()
   })
 })

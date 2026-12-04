@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { api } from '../api/client'
 import AssetTabs from '../components/AssetTabs.vue'
 import InvestmentDate from '../components/InvestmentDate.vue'
@@ -11,7 +11,8 @@ import BondQuotesPanel from '../features/bonds/BondQuotesPanel.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import BondHoldingsTable from '../features/bonds/BondHoldingsTable.vue'
 import { maturityBand, maturityBandNames } from '../features/bonds/maturity-bands'
-import ManualControls from '../features/read/ManualControls.vue'
+import type ManualControlsComponent from '../features/read/ManualControls.vue'
+const ManualControls = defineAsyncComponent(() => import('../features/read/ManualControls.vue'))
 import { bondsData, cashflowsData } from '../features/bonds/contracts'
 import { bondTypeFilters, useBondQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
@@ -22,7 +23,7 @@ import { problem, useResource, type ReadTransport } from '../features/read/resou
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 const props=defineProps<{transport?:ReadTransport}>(), client=props.transport??api
-const manual=ref<InstanceType<typeof ManualControls>>()
+const manual=ref<InstanceType<typeof ManualControlsComponent>>()
 const tab=ref('holdings'),holdingType=ref('ALL')
 const rolloverDraft = ref<InstanceType<typeof BondPortfolioTrial>['$props']['rolloverDraft']>(null)
 const trialPanel = ref<HTMLElement>()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, shallowRef } from 'vue'
+import { computed, defineAsyncComponent, provide, ref, shallowRef } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { api } from '../api/client'
@@ -10,7 +10,8 @@ import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import FundChecks from '../features/settings/FundChecks.vue'
 import { useFundEvidence } from '../features/read/fund-evidence'
-import ManualControls from '../features/read/ManualControls.vue'
+import type ManualControlsComponent from '../features/read/ManualControls.vue'
+const ManualControls = defineAsyncComponent(() => import('../features/read/ManualControls.vue'))
 import AssetTabs from '../components/AssetTabs.vue'
 import InvestmentDate from '../components/InvestmentDate.vue'
 import { goldData } from '../features/gold/contracts'
@@ -23,7 +24,7 @@ import type { GoldPool } from '../features/gold/pool'
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const tab = ref('holdings'), tabs = [{value:'holdings',name:'持仓'}, {value:'dca',name:'定投计划'}, {value:'pool',name:'基金池'}]
-const manual = ref<InstanceType<typeof ManualControls>>()
+const manual = ref<InstanceType<typeof ManualControlsComponent>>()
 const pool = ref<InstanceType<typeof GoldFundPool>>()
 const metadata = shallowRef<GoldPool | null>(null)
 provide(goldMetadata, metadata)

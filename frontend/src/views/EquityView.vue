@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { api } from '../api/client'
@@ -11,7 +11,8 @@ import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import FundChecks from '../features/settings/FundChecks.vue'
 import { useFundEvidence } from '../features/read/fund-evidence'
-import ManualControls from '../features/read/ManualControls.vue'
+import type ManualControlsComponent from '../features/read/ManualControls.vue'
+const ManualControls = defineAsyncComponent(() => import('../features/read/ManualControls.vue'))
 import AssetTabs from '../components/AssetTabs.vue'
 import InvestmentDate from '../components/InvestmentDate.vue'
 import { decodeDividendResearch } from '../features/equity/dividend-research'
@@ -23,7 +24,7 @@ import { amount, explain, percent } from '../features/read/format'
 import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
-const manual = ref<InstanceType<typeof ManualControls>>()
+const manual = ref<InstanceType<typeof ManualControlsComponent>>()
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/equity/'), 'asset-read-v1', equityData), { key: 'equity:overview', transport: client })
 const tab = ref('holdings'), tabs = [{value:'holdings',name:'持仓'}, {value:'dca',name:'定投计划'}, {value:'pool',name:'基金池'}]
 const identities = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
