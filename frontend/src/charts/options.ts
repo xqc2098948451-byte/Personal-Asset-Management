@@ -1,6 +1,7 @@
 import type { ChartData } from '../api/types'
 import { fixedDecimal } from '../features/read/format'
 import type { Theme } from '../features/theme/seasonal-theme'
+import { reportMoney } from '../features/history/presentation'
 
 const palettes = {
   light: {
@@ -15,7 +16,8 @@ const palettes = {
 
 export type ChartKind = 'line' | 'bar' | 'donut'
 export type PeriodChartData = ChartData & { appearance: 'period-report' }
-type StyledChart = ChartData & Partial<Pick<PeriodChartData, 'appearance'>>
+export type AssetTrendChartData = ChartData & { assetTrend: { deltas: (string | null)[]; overview: boolean } }
+type StyledChart = ChartData & Partial<Pick<PeriodChartData, 'appearance'> & Pick<AssetTrendChartData, 'assetTrend'>>
 
 export const periodChartColors = {
   light: ['#4a6b8a', '#3d7a6e', '#b5884a', '#7a8694'],
@@ -62,9 +64,29 @@ function validate(chart: ChartData) {
 /** Visual mapping only: preserve the input and the null gaps. */
 export function chartOptions(chart: StyledChart, theme: Theme = 'light') {
   validate(chart)
-  return { ...cartesianOptions(chart, theme),
+  const base = cartesianOptions(chart, theme), trend = chart.assetTrend
+  return { ...base,
+    ...(trend && {
+      legend: { show: false },
+      grid: { left: 52, right: 14, top: 15, bottom: 30 },
+      tooltip: { ...base.tooltip, formatter: (params: { dataIndex: number } | { dataIndex: number }[]) => {
+        const index = (Array.isArray(params) ? params[0] : params)?.dataIndex
+        if (index === undefined) return ''
+        const series = chart.series[0], value = series?.values[index], delta = trend.deltas[index]
+        const comparison = delta == null ? '' : '\n较上一估值日 ' + (Number(delta) > 0 ? '+' : '') + reportMoney(delta) + ' 元'
+        return chart.dates[index] + '\n' + series?.name + ' ' + reportMoney(value) + (value == null ? '' : ' 元') + comparison
+      } },
+      xAxis: { ...base.xAxis, boundaryGap: false, axisTick: { show: false },
+        axisLabel: { ...base.xAxis.axisLabel, hideOverlap: true, formatter: (value: string) =>
+          value.length === 7 || chart.dates[0]?.slice(0, 4) !== chart.dates.at(-1)?.slice(0, 4) ? value.slice(2) : value.slice(5) } },
+      yAxis: { ...base.yAxis, scale: true, name: '', splitNumber: 4,
+        axisLabel: { ...base.yAxis.axisLabel, formatter: (value: number) => compactNumber.format(value) } },
+    }),
     series: chart.series.map(series => ({ name: series.name, type: 'line' as const,
-      data: [...series.values], connectNulls: false, showSymbol: true })),
+      data: [...series.values], connectNulls: false, showSymbol: !trend || chart.dates.length < 40,
+      ...(trend && { lineStyle: { width: 2 }, symbol: 'circle', symbolSize: 5 }),
+      ...(trend?.overview && { areaStyle: { opacity: 0.10 } }),
+    })),
   }
 }
 

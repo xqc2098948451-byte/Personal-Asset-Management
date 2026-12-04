@@ -1,3 +1,4 @@
+import { assetDelta } from '../read/daily-assets'
 import { confirmation, holding } from '../read/assets'
 import { expenseRecurrence, expenseStatus, fxRate, readMinor, withDefault } from '../finance/contracts'
 import { dataStatus, metric } from '../read/contracts'
@@ -86,7 +87,7 @@ const cashPosition = (value: unknown) => {
   if (row.module !== 'cash' || !['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE'].includes(row.classification)) return invalid()
   return row
 }
-export const cashData = shape({ total_cash: metric, emergency_cash: metric, investment_cash: metric,
+export const cashData = shape({ previous_day_delta: assetDelta('cash'), total_cash: metric, emergency_cash: metric, investment_cash: metric,
   cash_budget:value=>value==null?null:budget(value),
   cashflow: value => value === undefined ? null : flow(value),
   pending_allocation_cash: metric, categories: list(cashPosition),

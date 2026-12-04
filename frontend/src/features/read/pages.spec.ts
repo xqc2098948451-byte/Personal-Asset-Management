@@ -54,7 +54,7 @@ for (const item of cases) describe(`${item.unit} common acceptance matrix`, () =
 })
 describe('cross-WU publication binding', () => {
   it.each([
-    { view: EquityView, path: '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0', value: wire.assets.pool },
+    { view: EquityView, path: '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0', value: wire.assets.pool },
     { view: BondsView, path: '/api/v1/bonds/quotes/?limit=50&offset=0', value: wire.assets.quotes },
   ])('rejects secondary resource from another strategy on $path', async ({ view, path, value }) => {
     const secondary = clone(value); secondary.strategy_version_id = 'other-strategy'

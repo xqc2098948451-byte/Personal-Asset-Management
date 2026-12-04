@@ -16,7 +16,7 @@ import { decodeDividendReturns, type DividendBenchmarkMode } from './dividend-re
 import { feeDeviationNote, periodLabel, type ReturnKind } from './pool-presentation'
 import { matchesPurchase } from './pool'
 
-const props = withDefaults(defineProps<{ transport?: ReadTransport; kind?: ReturnKind; active?: boolean }>(), { active: true })
+const props = withDefaults(defineProps<{ transport?: ReadTransport; kind?: ReturnKind; active?: boolean; selected?: boolean }>(), { active: true, selected: true })
 const emit = defineEmits<{ 'update:kind': [value: ReturnKind] }>()
 const client = props.transport ?? api
 const page = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
@@ -62,13 +62,13 @@ const sorted = computed(() => {
   })
 })
 const visible = computed(() => sorted.value.slice(offset.value, offset.value + pageSize))
-watch(() => props.kind, kind => { if (kind) returnKind.value = kind })
+watch([() => props.selected, () => props.kind], ([selected, kind]) => { if (selected && kind) returnKind.value = kind })
 watch(returnKind, kind => { emit('update:kind', kind) })
 watch(selectedGroup, () => { if (!indexes.value.some(method => method.index_code === selectedIndex.value)) selectedIndex.value = 'ALL' })
 watch(benchmarkMode, () => { comparisonOrder.value = 'DEFAULT' })
 watch([selectedGroup, selectedIndex, feeOrder, comparisonOrder, returnKind, purchaseStatus], () => { offset.value = 0 })
 watch(sorted, members => { if (offset.value >= members.length) offset.value = 0 })
-useAutoRefresh(() => Promise.all([page.refresh(), returns.refresh(), notices.refresh()]), () => page.busy.value || returns.busy.value)
+useAutoRefresh(() => Promise.all([page.refresh(), returns.refresh(), notices.refresh()]), () => !props.active || page.busy.value || returns.busy.value)
 function toggleSort(column: 'fee' | 'comparison') {
   const selected = column === 'fee' ? feeOrder : comparisonOrder
   const next = selected.value === 'ASC' ? 'DESC' : 'ASC'
@@ -112,10 +112,7 @@ function feeLabel(reason: string | null) {
 </script>
 <template>
   <div>
-    <div class="fund-pool-benchmark">
-      <p>{{ tracksIndex ? '跟踪偏差以所选指数的人民币全收益为基准。' : '相对收益以中证红利全收益（H00922）为共同基准。' }}</p>
-      <p>{{ feeDeviationNote }}</p>
-    </div>
+    <p class="fund-pool-benchmark" :title="feeDeviationNote">{{ tracksIndex ? '跟踪偏差以所选指数的人民币全收益为基准' : '共同基准 · 中证红利全收益（H00922）' }}</p>
     <div class="fund-pool-filters" role="group" aria-label="基金池筛选">
       <label><select v-model="returnKind" aria-label="基金池偏差数据"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
       <label><select v-model="selectedIndex" aria-label="红利跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="index in indexes" :key="index.index_code" :value="index.index_code">{{ index.index_code }} {{ index.index_name }}</option></select></label>

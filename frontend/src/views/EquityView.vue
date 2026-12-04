@@ -85,7 +85,15 @@ useAutoRefresh(refresh, () => page.busy.value)
       <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
     </section>
     <template v-else>
-    <section class="common-card" aria-label="股票持仓摘要"><div class="metric-grid four"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact signed label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact signed label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
+    <section class="common-card" aria-label="股票持仓摘要">
+      <div class="metric-grid four">
+        <MetricValue compact label="股票市值" :metric="data.market_value"
+          :delta="data.previous_day_delta?.equity" :delta-date="data.previous_day_delta?.business_date" />
+        <MetricValue compact label="总成本" :metric="data.total_cost" />
+        <MetricValue compact signed label="浮动盈亏" :metric="data.unrealized_pl" />
+        <MetricValue compact signed label="浮动收益率" :metric="data.unrealized_return" :decimals="2" />
+      </div>
+    </section>
     <section class="common-card"><div class="entry-toolbar"><div class="read-actions filter-choices holding-filters">
         <div class="holding-category-options" role="group" aria-label="持仓基金类别筛选">
           <button v-for="option in holdingBuckets" :key="option.value" type="button"

@@ -1,15 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { init } from 'echarts'
 import ChartPanel from '../../components/ChartPanel.vue'
+import AssetTrendControls from '../../components/AssetTrendControls.vue'
 import { periodChartColors, type PeriodChartData } from '../../charts/options'
 import type { Detail, Snapshot } from './contracts'
 import { frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf, reportSum, trend } from './presentation'
 import { theme } from '../theme/seasonal-theme'
+import { assetTrend } from '../overview/trend'
+import type { AssetCategory } from '../read/daily-assets'
 
 const props = defineProps<{ detail: Detail }>()
 const report = computed(() => reportOf(props.detail))
 const review = computed(() => props.detail.review)
+const dailyCategory = ref<AssetCategory>('net_worth')
+const dailyTrend = computed(() => ({
+  ...assetTrend('日度资产走势', dailyCategory.value, review.value?.daily_series ?? []),
+  appearance: 'period-report' as const,
+}))
 const scopeNames = { equity: '股票基金', bond: '债券', gold: '黄金基金', cash: '现金' }
 const scopes = Object.keys(scopeNames) as Array<keyof typeof scopeNames>
 const movementNames: Record<string,string> = { SALARY: '工资到账', INCOME: '其他收入', EXPENSE: '实际支出', INVESTMENT_BUY: '投资买入', INVESTMENT_SELL: '投资卖出', BOND_COUPON: '债券票息', BOND_REDEMPTION: '债券还本' }
@@ -138,6 +146,10 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
           </ul>
         </div>
       </div>
+    </section>
+    <section v-if="dailyTrend.dates.length" class="report-section" aria-label="日度资产走势">
+      <AssetTrendControls v-model="dailyCategory" />
+      <ChartPanel class="report-chart report-trend" :chart="dailyTrend" :show-data-table="false" :create-chart="createReportChart" />
     </section>
     <ChartPanel v-if="visual" class="report-chart report-trend" :chart="visual.chart" :kind="visual.kind" :show-data-table="false" :create-chart="createReportChart" />
     <section v-if="hasCashComparison" class="report-section">

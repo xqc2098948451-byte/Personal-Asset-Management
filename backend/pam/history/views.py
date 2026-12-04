@@ -27,8 +27,9 @@ class HistoricalView:
 
 
 class HistoryView:
-    def __init__(self, *, owner_id, store=None):
+    def __init__(self, *, owner_id, store=None, resolve_artifact=None):
         self.owner_id, self.store = owner_id, store
+        self.resolve_artifact = resolve_artifact
 
     def snapshot(self, snapshot_id, *, mode='CURRENT_CORRECTED_VIEW'):
         return self._read('SNAPSHOT', snapshot_id, mode)
@@ -42,11 +43,11 @@ class HistoryView:
         model = MonthlySnapshot if kind == 'SNAPSHOT' else HistoricalReport
         row = model.objects.get(pk=identity, owner_id=self.owner_id)
         try:
-            original, latest, payload, chain = effective_artifact(kind, row.pk, self.owner_id, include_chain=True)
+            resolve = self.resolve_artifact or effective_artifact
+            original, latest, payload, chain = resolve(kind, row.pk, self.owner_id, include_chain=True)
         except (ValueError, KeyError, TypeError, ValidationError, ObjectDoesNotExist) as exc:
             return HistoricalView(kind, str(row.pk), mode, row.payload_hash, None, None, [], 'INVALID',
                 'UNAVAILABLE', 'UNAVAILABLE', None, False, str(exc))
-        sources = [row] if kind == 'SNAPSHOT' else [v.snapshot for v in row.items.select_related('snapshot')]
         # Report evidence is evaluated from the selected frozen view, including
         # explicitly admitted late monthly originals; no automatic snapshot rebase.
         if kind == 'REPORT':
@@ -55,6 +56,7 @@ class HistoryView:
                 pk__in=[v['snapshot_id'] for v in selected['periods'].values()]))
             expected_complete = not selected['missing_periods']
         else:
+            sources = [row]
             expected_complete = True
         replay = 'AVAILABLE' if sources and expected_complete and all(snapshot_replay_availability(
             s, owner_id=self.owner_id, store=self.store) == 'AVAILABLE' for s in sources) else 'UNAVAILABLE'

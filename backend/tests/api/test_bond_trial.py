@@ -92,8 +92,18 @@ def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,stra
     sample['instruments']['SHORT'] = instrument(code='SHORT', maturity=sample['as_of'].replace(year=2027))
     sample['curve_date'] = sample['as_of'] - timedelta(days=1)
     sample['curves']['CYCC000'] = [(Decimal('.25'), Decimal('.02')), (Decimal(10), Decimal('.03'))]
-    monkeypatch.setattr(bond_trial,'_materialize',lambda ctx:sample)
-    result=strategy_browser.get('/api/v1/bonds/trial/context/')
+    from pam.api import read_cache
+    from pam.core.transactions import bump_generation, run_short_write
+
+    calls = []
+    clock = [0]
+    def materialize(ctx):
+        calls.append(ctx.owner_id)
+        return sample
+    monkeypatch.setattr(read_cache, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(bond_trial, '_materialize', materialize)
+    route = '/api/v1/bonds/trial/context/'
+    result = strategy_browser.get(route)
     assert result.status_code==200,result.content
     payload = result.json()['data']
     assert payload == dict(
@@ -115,6 +125,14 @@ def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,stra
     assert recommendations['rolling'][0]['same_quarter_overlap'] is False
     assert [row['code'] for row in recommendations['riding']] == ['T']
     assert recommendations['steepest_segments'][0]['curve_id'] == 'CYCC000'
+    assert strategy_browser.get(route).json()['data'] == payload
+    assert len(calls) == 1
+    clock[0] = 60
+    assert strategy_browser.get(route).json()['data'] == payload
+    assert len(calls) == 2
+    run_short_write(bump_generation)
+    assert strategy_browser.get(route).json()['data'] == payload
+    assert len(calls) == 3
 
 
 def test_trial_blocks_real_facts_forward_or_captured_contract_conflict():

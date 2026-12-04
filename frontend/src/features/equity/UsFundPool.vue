@@ -10,7 +10,7 @@ import { useAutoRefresh } from '../read/auto-refresh'
 import { sameRun } from '../read/contracts'
 import { deviationTone, fixedDecimal, label } from '../read/format'
 import { readPool, filterPool } from './pool'
-import { createPoolFeeReader, sortPoolByFee, type FeeOrder } from './fee-sort'
+import { type createPoolFeeReader, sortPoolByFee, type FeeOrder } from './fee-sort'
 import { decodeReturns, type Index } from '../fund-returns/contracts'
 import { sortPoolByDeviation, percent, reasonText, type PoolOrder } from '../fund-returns/sort'
 import { fundName } from './fund-names'
@@ -18,39 +18,43 @@ import { purchaseLimit } from './purchase-limit'
 import { feeDeviationNote, periodLabel, type ReturnKind } from './pool-presentation'
 
 const props = defineProps<{ bucket: 'sp500' | 'nasdaq100'; kind: ReturnKind;
-  context?: Parameters<typeof sameRun>[0]; transport?: ReadTransport }>()
+  context?: Parameters<typeof sameRun>[0]; transport?: ReadTransport; active: boolean; selected: boolean;
+  readFees: ReturnType<typeof createPoolFeeReader> }>()
 const emit = defineEmits<{ 'update:kind': [value: ReturnKind] }>()
 const client = props.transport ?? api
-const offset = ref(0), pageSize = 10, purchaseStatus = ref('ALL')
+const offset = ref(0), pageSize = 10
+const purchaseStatus = defineModel<string>('purchaseStatus', { required: true })
 const feeOrder = ref<FeeOrder>('DEFAULT'), returnOrder = ref<PoolOrder>('DEFAULT')
 const index = computed<Index>(() => props.bucket === 'nasdaq100' ? 'NASDAQ100' : 'SP500')
-const pool = useResource(() => readPool(client, props.bucket), { key: () => `equity:pool:${props.bucket}:${props.context?.run_id ?? ''}:${props.context?.data_generation ?? ''}`, transport: client })
+const pool = useResource(() => readPool(client, props.bucket), { key: () => `equity:pool:${props.bucket}:${props.context?.run_id ?? ''}:${props.context?.strategy_version_id ?? ''}:${props.context?.data_generation ?? ''}`, transport: client })
 const poolProblem = computed(() => {
   if (!props.context || !pool.value.value || pool.value.value.selectedBucket !== props.bucket) return ''
   try { sameRun(props.context, pool.value.value); return '' } catch (cause) { return problem(cause) }
 })
 const poolValue = computed(() => !poolProblem.value && pool.value.value?.selectedBucket === props.bucket ? pool.value.value : null)
+const returnKind = ref(props.kind)
+watch([() => props.selected, () => props.kind], ([selected, kind]) => { if (selected) returnKind.value = kind })
 const returns = useResource(async () => {
-  const selected = index.value, kind = props.kind
+  const selected = index.value, kind = returnKind.value
   const data = decodeReturns(await client.request(`/api/v1/equity/fund-returns/?index=${selected}&kind=${kind}`), selected)
   if (data.bounds?.kind !== (kind === 'quarter' ? 'QUARTERLY' : 'ANNUAL')) throw new Error('INVALID_RESPONSE')
   return { index: selected, kind, data }
-}, { key: () => `equity:returns:${index.value}:${props.kind}`, transport: client })
-const currentReturns = computed(() => returns.value.value?.index === index.value && returns.value.value.kind === props.kind
+}, { key: () => `equity:returns:${index.value}:${returnKind.value}`, transport: client })
+const currentReturns = computed(() => returns.value.value?.index === index.value && returns.value.value.kind === returnKind.value
   ? returns.value.value.data : null)
 const returnRows = computed(() => new Map((currentReturns.value?.rows ?? []).map(row => [row.code, row])))
 const filtered = computed(() => filterPool(poolValue.value?.data.members ?? [], purchaseStatus.value))
-const feePoolKey = computed(() => poolValue.value ? JSON.stringify([poolValue.value.selectedBucket,
+const legacyMembers = computed(() => poolValue.value?.data.members.filter(row => row.comprehensive_rate === undefined) ?? [])
+const feePoolKey = computed(() => poolValue.value && legacyMembers.value.length ? JSON.stringify([poolValue.value.selectedBucket,
   poolValue.value.data.snapshot_version, poolValue.value.data.manifest_hash,
-  poolValue.value.data.members.map(row => row.share_code)]) : '')
-const readPoolFeeRates = createPoolFeeReader(client)
+  legacyMembers.value.map(row => row.share_code)]) : '')
 let feeGeneration = 0
 const fees = useResource(async (): Promise<{ key: string; rates: Record<string, string | null>; failed: string[] }> => {
   const key = feePoolKey.value, selected = poolValue.value
   if (!key || !selected) return { key: '', rates: {}, failed: [] as string[] }
   const own = ++feeGeneration, session = api.state.sessionEpoch
   const current = () => own === feeGeneration && feePoolKey.value === key && props.bucket === selected.selectedBucket && session === api.state.sessionEpoch
-  const result = await readPoolFeeRates(selected.data.members, current)
+  const result = await props.readFees(legacyMembers.value, current)
   const previous = fees.value.value
   if (current() && previous?.key === key) for (const code of result.failed) {
     result.rates[code] = previous.rates[code] ?? null
@@ -58,11 +62,18 @@ const fees = useResource(async (): Promise<{ key: string; rates: Record<string, 
   return { key: current() ? key : '', ...result }
 }, { key: () => `equity:pool-fees:${feePoolKey.value}`, transport: client })
 const currentFees = computed(() => fees.value.value?.key === feePoolKey.value ? fees.value.value : null)
+const feeRates = computed(() => {
+  const rates = { ...currentFees.value?.rates }
+  for (const row of poolValue.value?.data.members ?? []) {
+    if (row.comprehensive_rate !== undefined) rates[row.share_code] = row.comprehensive_rate
+  }
+  return rates
+})
 const sorted = computed(() => returnOrder.value === 'DEFAULT'
-  ? sortPoolByFee(filtered.value, currentFees.value?.rates ?? {}, feeOrder.value)
+  ? sortPoolByFee(filtered.value, feeRates.value, feeOrder.value)
   : sortPoolByDeviation(filtered.value, currentReturns.value?.rows ?? [], returnOrder.value))
 const visible = computed(() => sorted.value.slice(offset.value, offset.value + pageSize))
-watch([index, () => props.kind], () => { offset.value = 0 })
+watch([index, returnKind], () => { offset.value = 0 })
 watch(feeOrder, order => { offset.value = 0; if (order !== 'DEFAULT') returnOrder.value = 'DEFAULT' })
 watch(returnOrder, order => { offset.value = 0; if (order !== 'DEFAULT') feeOrder.value = 'DEFAULT' })
 watch(purchaseStatus, () => { offset.value = 0 })
@@ -73,18 +84,15 @@ async function refresh() {
   await Promise.all([pool.refresh(), returns.refresh()])
   if (feePoolKey.value && feePoolKey.value === previousKey) await fees.refresh()
 }
-useAutoRefresh(refresh, () => pool.busy.value || returns.busy.value || fees.busy.value)
-function feeText(code: string) { const rate = currentFees.value?.rates[code]; return rate == null ? '—' : `${fixedDecimal(rate, 2)} %` }
+useAutoRefresh(refresh, () => !props.active || pool.busy.value || returns.busy.value || fees.busy.value)
+function feeText(code: string) { const rate = feeRates.value[code]; return rate == null ? '—' : `${fixedDecimal(rate, 2)} %` }
 function retryFees() { offset.value = 0; return fees.refresh() }
 function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSelectElement).value as ReturnKind) }
 </script>
 
 <template>
   <div>
-    <div class="fund-pool-benchmark">
-      <p>收益偏差基准：{{ bucket === 'sp500' ? '标普500 · VOO' : '纳斯达克100 · QQQM' }}。采用分红再投资的 NAV 总回报，按同期汇率折算人民币。</p>
-      <p>{{ feeDeviationNote }}</p>
-    </div>
+    <p class="fund-pool-benchmark" :title="feeDeviationNote">{{ bucket === 'sp500' ? '标普500 · VOO' : '纳斯达克100 · QQQM' }} · NAV 总回报（分红再投资，折算人民币）</p>
     <div class="fund-pool-filters" role="group" aria-label="基金池筛选">
       <label><select :value="kind" aria-label="基金池偏差数据" @change="changeKind"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
       <PurchaseFilters v-model:status="purchaseStatus" />

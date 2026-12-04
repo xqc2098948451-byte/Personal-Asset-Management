@@ -10,6 +10,7 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
+import MetricDelta from '../components/MetricDelta.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import CashflowForm from '../features/cash/CashflowForm.vue'
@@ -132,13 +133,16 @@ function openCalibration() {
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
     <dl class="cash-metrics">
-      <div data-budget-available><dt>可用现金余额</dt><dd><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
+      <div data-budget-available><dt>可用现金余额</dt><dd class="metric-line"><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
         <small v-if="isNegative(budget?.available_minor)" class="negative-balance-note">余额为负</small></dd></div>
-      <div><dt>账户余额合计</dt><dd>{{ cashNumber(cashBasis?.accountTotal) }} <small>元</small></dd></div>
-      <div><dt>本月固定生活开支</dt><dd>{{ minor(budget?.total_minor) }} <small>元</small>
+      <div><dt>账户余额合计</dt><dd class="metric-line"><span>{{ cashNumber(cashBasis?.accountTotal) }}</span> <small>元</small>
+        <MetricDelta :value="data?.previous_day_delta?.cash" :date="data?.previous_day_delta?.business_date"
+          :label="!cashBasis || cashBasis.mismatch ? '估值现金' : undefined" />
+      </dd></div>
+      <div><dt>本月固定生活开支</dt><dd class="metric-line"><span>{{ minor(budget?.total_minor) }}</span> <small>元</small>
         <small v-if="budget?.annual_due_total_minor != null && BigInt(budget.annual_due_total_minor) > 0n" class="cash-metric-caption">含本月到期年付 {{ minor(budget.annual_due_total_minor) }} 元</small>
       </dd></div>
-      <div><dt>本月剩余定投预计支出</dt><dd>{{ minor(budget?.remaining_dca_minor) }} <small>元</small></dd></div>
+      <div><dt>本月剩余定投预计支出</dt><dd class="metric-line"><span>{{ minor(budget?.remaining_dca_minor) }}</span> <small>元</small></dd></div>
     </dl>
     <AssetTabs v-model="activeTab" :items="tabs" />
     <div v-show="activeTab === 'accounts'" data-panel="accounts" role="tabpanel">

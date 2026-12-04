@@ -8,7 +8,7 @@ from django.http import JsonResponse
 from pam.core.transactions import read_transaction
 
 
-@asset_get()
+@asset_get(daily_scope='cash')
 def cash(ctx, query):
     from pam.accounts.monthly_expenses import wire_budget
     rows = account_facts(ctx, 'cash')

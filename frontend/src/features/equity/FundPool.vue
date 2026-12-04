@@ -1,25 +1,39 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { api } from '../../api/client'
 import type { ReadTransport } from '../read/resource'
 import type { sameRun } from '../read/contracts'
 import UsFundPool from './UsFundPool.vue'
 import DividendResearch from './DividendResearch.vue'
 import type { ReturnKind } from './pool-presentation'
+import { createPoolFeeReader } from './fee-sort'
 
-withDefaults(defineProps<{ transport?: ReadTransport; context?: Parameters<typeof sameRun>[0]; active?: boolean }>(), { active: true })
-const bucket = ref<'sp500' | 'nasdaq100' | 'dividend'>('sp500')
+const props = withDefaults(defineProps<{ transport?: ReadTransport; context?: Parameters<typeof sameRun>[0]; active?: boolean }>(), { active: true })
+const usBuckets = ['sp500', 'nasdaq100'] as const
+type Bucket = typeof usBuckets[number] | 'dividend'
+const bucket = ref<Bucket>('sp500')
+const visited = ref(new Set<Bucket>(['sp500']))
 const kind = ref<ReturnKind>('quarter')
+const purchaseStatus = ref('ALL')
+const readFees = createPoolFeeReader(props.transport ?? api)
+function select(next: Bucket) {
+  visited.value.add(next)
+  bucket.value = next
+}
 </script>
 <template>
   <section class="common-card unified-fund-pool">
-    <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><button type="button" :aria-pressed="bucket === 'sp500'" @click="bucket = 'sp500'">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="bucket = 'nasdaq100'">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="bucket = 'dividend'">A股红利</button></div>
-    <UsFundPool v-if="bucket !== 'dividend'" :bucket="bucket" v-model:kind="kind" :transport="transport" :context="context" />
-    <DividendResearch v-else v-model:kind="kind" :transport="transport" :active="active" />
+    <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><button type="button" :aria-pressed="bucket === 'sp500'" @click="select('sp500')">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="select('nasdaq100')">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="select('dividend')">A股红利</button></div>
+    <template v-for="index in usBuckets" :key="index">
+      <UsFundPool v-if="visited.has(index)" v-show="bucket === index" :data-fund-pool="index"
+        :bucket="index" v-model:kind="kind" v-model:purchase-status="purchaseStatus"
+        :transport="transport" :context="context" :read-fees="readFees" :selected="bucket === index" :active="active && bucket === index" />
+    </template>
+    <DividendResearch v-if="visited.has('dividend')" v-show="bucket === 'dividend'" data-fund-pool="dividend"
+      v-model:kind="kind" :transport="transport" :selected="bucket === 'dividend'" :active="active && bucket === 'dividend'" />
   </section>
 </template>
 <style scoped>
-.unified-fund-pool :deep(.fund-pool-benchmark) { display: grid; gap: 3px; padding: 8px 12px; margin-block: 8px 12px; background: var(--pam-inset); border: 1px solid var(--pam-border); color: var(--pam-muted); font-size: .75rem; }
-.unified-fund-pool :deep(.fund-pool-benchmark p) { margin: 0; }
 .unified-fund-pool :deep(.fund-pool-filters) { display: flex; align-items: end; flex-wrap: wrap; gap: 14px 18px; margin-block: 18px; }
 .unified-fund-pool :deep(.fund-pool-filters label) { display: grid; gap: 6px; color: var(--pam-muted); font-size: .875rem; }
 .unified-fund-pool :deep(.fund-pool-filters select) { min-width: 150px; max-width: 280px; }

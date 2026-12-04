@@ -72,6 +72,7 @@ defineExpose({ refresh })
 <template>
   <section class="common-card gold-fund-pool">
     <h2 class="visually-hidden">黄金基金池</h2>
+    <p class="fund-pool-benchmark">{{ comparisonKey === 'report' ? '跟踪基准 · 各基金定期报告披露的业绩比较基准' : '共同基准 · 上海黄金交易所 Au99.99' }}</p>
     <div class="gold-filters" role="group" aria-label="基金池筛选">
       <div role="group" aria-label="黄金基金分类" class="gold-groups"><button type="button" :aria-pressed="group === 'all'" @click="group = 'all'">全部</button><button v-for="g in data?.groups ?? []" :key="g.key" type="button" :aria-pressed="group === g.key" @click="group = g.key">{{ g.name }}</button></div>
       <label class="gold-report-period"><select v-model="kind" aria-label="黄金报告期"><option value="quarter">{{ periodLabel('quarter') }}</option><option value="annual">{{ periodLabel('annual') }}</option></select></label>

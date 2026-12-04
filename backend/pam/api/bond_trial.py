@@ -15,10 +15,11 @@ from pam.calculation.bonds.portfolio_trial import trial_portfolio
 from pam.calculation.bonds.rollover_recommendations import rollover_recommendations
 from pam.market.bond_calculation_terms import from_payload, term_payload
 from pam.market.bond_metric_store import current_metrics, digest as metric_digest, input_key
-from pam.market.models import BondQuoteCurrent
+from pam.market.models import BondMetricSnapshot, BondQuoteCurrent, BondQuotePublication, BondReferenceSnapshot
 from .common import CurrentAssetReadContext, AssetReadError
 from .bonds import _current_quote_rows
 from .metrics import public_value
+from .read_cache import market_generation, publication_stamp, response_cache, valuation_stamp
 
 CURVES={'TREASURY':'CYCC000','CDB':'CYCC021','ADBC':'CYCC023','EXIMBANK':'CYCC024','LOCAL_GOVERNMENT':'CYCC84A'}
 def _context(owner_id):
@@ -109,20 +110,40 @@ def fingerprint(data,run_id):
         curve=data.get('curve_identity'),actual=data.get('actual_revisions',[]),conflicts=data.get('conflicts',[]),as_of=None if data['as_of'] is None else data['as_of'].isoformat()))
 
 
+def _context_stamp(owner_id):
+    return (valuation_stamp(owner_id), market_generation(),
+        publication_stamp(BondQuotePublication.objects.all(), 'created_at'),
+        publication_stamp(BondMetricSnapshot.objects.all(), 'computed_at'),
+        publication_stamp(BondReferenceSnapshot.objects.all(), 'observed_at'))
+
+
+def _context_data(ctx, data):
+    recommendations = rollover_recommendations(data)
+    return public_value(dict(context_hash=fingerprint(data,ctx.run_id),run_id=ctx.run_id,
+        as_of=data['as_of'],benchmark=data['benchmark'],missing_holdings=data['missing']+data.get('conflicts',[]),
+        instruments=[dict(code=k,name=v['name'],buy=v['buy'],sell=v['sell']) for k,v in sorted(data['instruments'].items())],
+        holdings=[dict(code=h['code'],units=h['face']/100) for h in data['holdings']],
+        curve_date=recommendations['curve_date'],curve_basis=recommendations['curve_basis'],recommendations=recommendations,
+        basis='QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY'))
+
+
 @endpoint('GET')
 def context(request):
     if request.GET:raise ConfirmationError()
     try:
-        with trial_admission(request.user.pk,record_attempt=False),calculation_budget():
+        owner_id = request.user.pk
+        with trial_admission(owner_id, record_attempt=False), calculation_budget():
             with read_transaction():
-                ctx=_context(request.user.pk);data=_materialize(ctx)
-            recommendations = rollover_recommendations(data)
-        return _response(request,public_value(dict(context_hash=fingerprint(data,ctx.run_id),run_id=ctx.run_id,
-            as_of=data['as_of'],benchmark=data['benchmark'],missing_holdings=data['missing']+data.get('conflicts',[]),
-            instruments=[dict(code=k,name=v['name'],buy=v['buy'],sell=v['sell']) for k,v in sorted(data['instruments'].items())],
-            holdings=[dict(code=h['code'],units=h['face']/100) for h in data['holdings']],
-            curve_date=recommendations['curve_date'],curve_basis=recommendations['curve_basis'],recommendations=recommendations,
-            basis='QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY')))
+                stamp = _context_stamp(owner_id)
+                key = ('bond_trial', owner_id, stamp)
+                data = response_cache.get(key)
+                if data is None:
+                    ctx = _context(owner_id)
+                    inputs = _materialize(ctx)
+            if data is None:
+                data = _context_data(ctx, inputs)
+                response_cache.put(key, data)
+        return _response(request, data, generation=stamp[0][1])
     except (ValueError,KeyError,AssetReadError,DecimalException):
         raise ConfirmationError('BOND_TRIAL_INPUT_UNAVAILABLE',503) from None
 

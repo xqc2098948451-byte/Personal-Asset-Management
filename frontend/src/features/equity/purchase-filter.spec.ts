@@ -29,7 +29,7 @@ const mountPool = (transport = transportWithPool()) => mount(EquityView, {
 
 describe('fund pool purchase status filter', () => {
   it('filters across every API page and resets display pagination without more reads', async () => {
-    const transport = transportWithPool(), w = mountPool(transport)
+    const transport = transportWithPool(false, 50), w = mountPool(transport)
     await flushPromises()
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
     expect(w.find('select[aria-label="基金池限额信息"]').exists()).toBe(false)
@@ -68,7 +68,7 @@ describe('fund pool purchase status filter', () => {
   })
 
   it('rejects mixed source snapshots instead of filtering a partial merged pool', async () => {
-    const w = mountPool(transportWithPool(true))
+    const w = mountPool(transportWithPool(true, 50))
     await flushPromises()
     expect(w.find('.pool-table').exists()).toBe(false)
     expect(w.text()).toContain('数据批次或策略不一致')

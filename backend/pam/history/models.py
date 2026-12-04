@@ -14,6 +14,25 @@ CANONICALIZATION_VERSION = 'sorted-ascii-json-v1'
 HASH_VERSION = 'sha256-v1'
 
 
+class DailyAssetSnapshot(models.Model):
+    """Owner valuation for a business date. Unknown amounts stay null."""
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    business_date = BusinessDateField()
+    # Like CalculatedMetric, keep the published decimal exact on SQLite and PostgreSQL.
+    total_assets = models.TextField(null=True)
+    net_worth = models.TextField(null=True)
+    debt_principal = models.TextField(null=True)
+    equity = models.TextField(null=True)
+    bond = models.TextField(null=True)
+    gold = models.TextField(null=True)
+    cash = models.TextField(null=True)
+    updated_at = UTCDateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('owner', 'business_date'),
+            name='history_unique_daily_asset_date')]
+
+
 class MonthlySnapshot(ImmutableModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

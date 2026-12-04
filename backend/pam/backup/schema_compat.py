@@ -38,6 +38,7 @@ GOLD_MIGRATION=('market','0036_gold_fund_data_revisions')
 INTRADAY_REFERENCE_MIGRATION=('market','0029_intraday_references')
 DISPLAY_SNAPSHOT_MIGRATION=('core','0003_display_snapshots')
 ACCOUNT_ADMIN_MIGRATION=('managed_accounts','0002_account_admin_enhancements')
+DAILY_ASSET_MIGRATION=('history','0007_daily_asset_snapshot')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -52,6 +53,8 @@ def trusted_migrations(value):
     # The managed-account additions are independent of the asset migration chains.
     if ACCOUNT_ADMIN_MIGRATION not in recorded:
         current.discard(ACCOUNT_ADMIN_MIGRATION)
+    if DAILY_ASSET_MIGRATION not in recorded:
+        current.discard(DAILY_ASSET_MIGRATION)
     prefixes=[current];removed_market=set()
     for migration in (GOLD_MIGRATION,CALENDAR_MIGRATION,DIVIDEND_DATA_MIGRATION,DIVIDEND_RETURN_MIGRATION,FUND_RETURN_MIGRATION,COLLECTION_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
         if migration in current:

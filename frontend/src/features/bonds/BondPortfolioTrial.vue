@@ -141,9 +141,11 @@ watch(() => props.active, active => {
   <button type="button" class="bond-trial-action" @click="emit('clearRollover')">清除预算</button>
  </div>
  <div class="trial-context">
-  <span v-if="source">报价日 {{ source.as_of ?? '尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark, 'DECIMAL_RATE', 2) }}</span>
+  <div v-if="source" class="trial-context-summary">
+    报价日 {{ source.as_of ?? '尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark, 'DECIMAL_RATE', 2) }}
+    <template v-if="contextCurveHint"> · <span class="trial-curve-basis">{{ contextCurveHint }}</span></template>
+  </div>
   <button data-test="load-trial" type="button" :disabled="busy" @click="load()">{{ source ? '刷新试算资料' : '载入试算资料' }}</button>
-  <p v-if="contextCurveHint" class="trial-curve-basis">{{ contextCurveHint }}</p>
  </div>
  <p v-if="error" role="alert">{{ error }}</p>
  <template v-if="source">
@@ -243,8 +245,10 @@ watch(() => props.active, active => {
 .trial-recommendations .table-scroll :is(.bond-identity strong, tbody small, time, .numeric, .bond-trial-action) {
   white-space: nowrap;
 }
-.trial-context, .order-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; }
-.trial-context { color: var(--pam-muted); font-size: 12px; }
+.order-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; }
+.trial-context { display: flex; align-items: baseline; gap: 10px; color: var(--pam-muted); font-size: 12px; white-space: nowrap; }
+.trial-context-summary { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.trial-context button { flex: none; }
 .trial-order { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 13px 17px; }
 .trial-order .read-controls.buy-order { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; gap: 8px 17px; align-items: start; }
 .order-tools { grid-column: 1 / -1; color: var(--pam-muted); }

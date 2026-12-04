@@ -226,13 +226,51 @@ def test_stable_bounded_holdings_pages(asset_publication, asset_browser):
     assert asset_browser.get(url('holdings') + '?archived=true').json()['data'] == []
 
 
-def test_get_does_not_issue_any_business_write(asset_publication, asset_browser):
+def test_get_only_writes_session_and_daily_projection(asset_publication, asset_browser):
+    from pam.history.models import DailyAssetSnapshot
+
     with CaptureQueriesContext(connection) as queries:
         for route in ROUTES:
             assert asset_browser.get(url(route)).status_code == 200
     writes = [q['sql'] for q in queries if q['sql'].lstrip().upper().startswith(('INSERT ', 'UPDATE ', 'DELETE ', 'REPLACE '))]
-    # Existing server session last-seen refresh is the only permitted write.
-    assert all('django_session' in sql for sql in writes)
+    assert all('django_session' in sql or 'history_dailyassetsnapshot' in sql for sql in writes)
+    assert DailyAssetSnapshot.objects.filter(owner=asset_publication['owner']).count() == 1
+
+
+def test_daily_assets_use_latest_strictly_earlier_owner_snapshot(asset_publication, asset_browser):
+    from datetime import timedelta
+    from pam.history.models import DailyAssetSnapshot
+
+    owner = asset_publication['owner']
+    first = asset_browser.get(url('overview')).json()['data']
+    assert first['previous_day_delta'] is None
+    current = DailyAssetSnapshot.objects.get(owner=owner)
+    prior = current.business_date - timedelta(days=3)
+    DailyAssetSnapshot.objects.create(owner=owner, business_date=prior, equity=900)
+    DailyAssetSnapshot.objects.create(owner=owner, business_date=current.business_date + timedelta(days=1), equity=999)
+    overview = asset_browser.get(url('overview')).json()['data']
+    assert overview['previous_day_delta']['business_date'] == prior.isoformat()
+    assert overview['previous_day_delta']['equity'] == '100'
+    assert [row['business_date'] for row in overview['daily_series']] == [prior.isoformat(), current.business_date.isoformat()]
+    assert asset_browser.get(url('equity')).json()['data']['previous_day_delta']['equity'] == '100'
+    for route, scope in [('bonds', 'bond'), ('gold', 'gold'), ('cash', 'cash')]:
+        assert asset_browser.get(url(route)).json()['data']['previous_day_delta'] == {
+            'business_date': prior.isoformat(), scope: None}
+
+
+def test_overview_survives_read_only_daily_write(asset_publication, asset_browser, monkeypatch):
+    from django.db import OperationalError
+    from pam.history import daily_assets
+
+    def read_only(*args, **kwargs):
+        assert not connection.in_atomic_block
+        raise OperationalError('synthetic read-only transaction')
+
+    monkeypatch.setattr(daily_assets, 'run_short_write', read_only)
+    response = asset_browser.get(url('overview'))
+    assert response.status_code == 200
+    assert response.json()['data']['daily_series'] == []
+    assert response.json()['data']['previous_day_delta'] is None
 
 
 @pytest.mark.parametrize('resource', ['trade', 'orders', 'transactions', 'broker', 'bank-account',

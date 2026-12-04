@@ -1,7 +1,8 @@
+import { assetDelta } from '../read/daily-assets'
 import { bool, day, decimal, dictionary, list, nullable, oneOf, record, shape, text } from '../read/decode'
 import { constraint, deviation, metric, summaryFields, target, unavailable } from '../read/contracts'
 import { dca, holdings } from '../read/assets'
-export const equityData = shape({ market_value: metric, total_cost: metric, unrealized_pl: metric, unrealized_return: metric,
+export const equityData = shape({ previous_day_delta: assetDelta('equity'), market_value: metric, total_cost: metric, unrealized_pl: metric, unrealized_return: metric,
   current_weight: metric, bucket_weights: dictionary(metric), target_ranges: dictionary(target), target_range: target,
   deviations: list(deviation), holdings, dca_plans: list(dca), pending_allocation: holdings,
   execution_constraints: list(constraint), index_data: unavailable, ...summaryFields })
@@ -10,6 +11,7 @@ const candidateNav = shape({ status: oneOf('ACCEPTED', 'MISSING', 'NOT_AVAILABLE
   observation_id: nullable(text), source_refs: list(text), used_in_current_run: bool })
 const optionalCandidateNav = (value: unknown) => value === undefined || value === null ? null : candidateNav(value)
 export const poolMember = shape({ share_code: text, parent_code: text, share_class: text, currency: text, candidate_nav: optionalCandidateNav,
+  comprehensive_rate: (value: unknown) => value === undefined ? undefined : nullable(decimal)(value),
   share_name: (value: unknown) => value === undefined ? null : nullable(text)(value),
   catalog_check: (value:unknown) => value === undefined || value === null ? null : shape({status:text,reason:nullable(text),checked_at:nullable(text),attempted_at:nullable(text)})(value),
   target_index: text, manager_name: nullable(text), business_state: text, direct_sales_eligibility: text,

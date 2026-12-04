@@ -12,6 +12,29 @@ def test_pool_excludes_every_usd_share_before_pagination(accepted_pool,asset_bro
     assert all(row['currency']=='CNY'for row in body['data']['members'])
 
 
+def test_pool_includes_batch_fee_rates_and_reuses_versioned_response(accepted_pool, asset_browser, monkeypatch):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+    from pam.api import equity
+    from pam.market.fund_product_summary_store import read_product_summary
+    from django.utils import timezone as django_timezone
+
+    path = url('equity/fund-pool') + '?limit=100'
+    with CaptureQueriesContext(connection) as sql:
+        first = asset_browser.get(path)
+    assert first.status_code == 200
+    members = first.json()['data']['members']
+    assert all('comprehensive_rate' in row for row in members)
+    fee_queries = [row['sql'] for row in sql if 'ROW_NUMBER' in row['sql'] and 'fundproductsummaryresult' in row['sql']]
+    assert len(fee_queries) == 1
+    admitted = next(row for row in members if row['comprehensive_rate'] is not None)
+    summary = read_product_summary(admitted['share_code'], at=django_timezone.now())['summary']
+    assert admitted['comprehensive_rate'] == summary['comprehensive_rate']
+    monkeypatch.setattr(equity, 'pool_fee_rates', lambda *args: (_ for _ in ()).throw(AssertionError('cache missed')))
+    second = asset_browser.get(path)
+    assert second.json()['data'] == first.json()['data']
+
+
 def test_pool_current_metadata_name_comes_from_persisted_source_not_build_time(accepted_pool,asset_browser,asset_publication):
     row=metadata(asset_publication,detail(name='大成纳斯达克100指数联接基金新简称'))
     body=asset_browser.get(url('equity/fund-pool')+'?limit=100').json()

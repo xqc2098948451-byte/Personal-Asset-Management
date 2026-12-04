@@ -8,13 +8,27 @@ const mountPage = () => mount(EquityView, { props: { transport: fixtureTransport
   global: { stubs: { ManualConfirmationDrawer: true } } })
 
 describe('unified fund pool', () => {
+  it('uses inline rates including null and requests only missing legacy fields', async () => {
+    const pool = clone(wire.assets.pool)
+    pool.data.members = pool.data.members.filter(row => row.target_index === 'sp500' && row.currency === 'CNY').slice(0, 3)
+    Object.assign(pool.data.members[0]!, { comprehensive_rate: '0.45' })
+    Object.assign(pool.data.members[1]!, { comprehensive_rate: null })
+    pool.pagination.count = 3
+    const transport = fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool })
+    const view = mount(EquityView, { props: { transport } })
+    await flushPromises()
+    expect(view.findAll('.pool-table tbody td.pool-fee-column').slice(0, 2).map(cell => cell.text())).toEqual(['0.45 %', '—'])
+    expect(transport.calls.filter(call => call.path.startsWith('/api/v1/fund-product-summary/')).map(call => call.path))
+      .toEqual([`/api/v1/fund-product-summary/?code=${pool.data.members[2]!.share_code}`])
+    view.unmount()
+  })
   it('shows unknown when the current official metadata has no manager', async () => {
     const pool = clone(wire.assets.pool)
     pool.data.members = pool.data.members.filter(row => row.target_index === 'sp500' && row.currency === 'CNY').slice(0,1)
     ;(pool.data.members[0] as unknown as Record<string,unknown>).manager_name = null
     ;(pool.data.members[0] as unknown as Record<string,unknown>).share_name = '当前官方基金名称'
     pool.pagination.count = 1
-    const view = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) } })
+    const view = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool }) } })
     await flushPromises()
     expect(view.get('.pool-table tbody tr td').text()).toBe('未提供')
     expect(view.get('.pool-table tbody tr th').text()).toContain('当前官方基金名称')

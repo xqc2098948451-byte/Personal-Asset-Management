@@ -2,9 +2,10 @@ from django.utils import timezone
 from .common import owner_get,AssetReadError
 from pam.market.fund_return_store import read_comparisons
 from pam.market.fund_return_contracts import SCHEMA,INDEX_TICKERS,period_bounds
+from .equity_read_cache import fund_return_version
 
 
-@owner_get(selectors=('index','period','kind'))
+@owner_get(selectors=('index','period','kind'), cache_version=fund_return_version)
 def fund_returns(owner_id,query):
     index=query.get('index','SP500');period=query.get('period')
     try:

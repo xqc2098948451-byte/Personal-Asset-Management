@@ -55,6 +55,7 @@ def test_history_list_and_detail_are_self_contained_and_write_free(history_api, 
     assert values['opening_hash'] is None and all(asset['change'] is None for asset in values['assets'])
     assert 'gross' in values['totals'] and 'net' in values['totals']
     assert values['liabilities'] is None
+    assert values['daily_series'] == []
     assert review.json()['data']['original_hash'] == s.payload_hash
     generation = read_generation()
     with CaptureQueriesContext(connection) as queries:
@@ -79,6 +80,31 @@ def test_history_list_and_detail_are_self_contained_and_write_free(history_api, 
     writes = [q['sql'] for q in queries if q['sql'].lstrip().split(' ', 1)[0].upper() in ('INSERT', 'UPDATE', 'DELETE', 'REPLACE')]
     assert writes and all('django_session' in sql for sql in writes)
     assert corrected['Cache-Control'] == 'no-store'
+
+
+def test_report_review_reuses_frozen_computation_and_reads_current_period_series(history_api, history_browser, monkeypatch):
+    from datetime import date
+    import gzip
+    from pam.history.models import DailyAssetSnapshot
+    from pam.history import period_review
+
+    e, browser = history_api, history_browser
+    prepared(e)
+    r = report(e, report_start_period='2026-10', report_end_period='2027-03').report
+    path = route('REPORT', r.pk) + '?mode=ORIGINAL&review=1'
+    first = browser.get(path)
+    assert first.status_code == 200
+    assert first.json()['data']['period_review']['daily_series'] == []
+    monkeypatch.setattr(period_review, 'period_review', lambda *args, **kwargs: pytest.fail('review cache missed'))
+    for day in [date(2026, 9, 30), date(2026, 10, 1), date(2027, 3, 31), date(2027, 4, 1)]:
+        DailyAssetSnapshot.objects.create(owner=e['owner'], business_date=day, equity='123.456789123456789')
+    second = browser.get(path, HTTP_ACCEPT_ENCODING='gzip')
+    assert second.status_code == 200 and second['Content-Encoding'] == 'gzip'
+    data = json.loads(gzip.decompress(second.content))['data']
+    assert data['original']['payload_matches_effective'] is True
+    assert data['effective'] == first.json()['data']['effective']
+    assert [row['business_date'] for row in data['period_review']['daily_series']] == ['2026-10-01', '2027-03-31']
+    assert data['period_review']['daily_series'][0]['equity'] == '123.456789123456789'
 
 
 def test_list_projects_frozen_closing_metrics_for_snapshots_and_reports(history_api, history_browser):

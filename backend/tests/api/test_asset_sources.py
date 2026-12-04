@@ -82,8 +82,11 @@ def test_partial_pool_never_claims_complete(accepted_pool, asset_browser, monkey
 
 def test_pool_coverage_recognizes_scope_correction_of_legacy_pending_notice(accepted_pool, asset_browser, monkeypatch):
     from types import SimpleNamespace
+    from django.db.models import F
+    from pam.core.transactions import run_short_write
     from pam.market import fund_disclosure_store as store
     from pam.market.fund_announcements import CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION
+    from pam.market.models import MarketState
 
     payload = dict(parent_code='006479', instance_id='scope-fixture', source_date='2026-11-30', events=[])
     records = [SimpleNamespace(pk='older', observed_at=datetime(2026, 11, 30, tzinfo=timezone.utc), payload_hash='a'*64, clean=lambda: None,
@@ -94,6 +97,8 @@ def test_pool_coverage_recognizes_scope_correction_of_legacy_pending_notice(acce
     records.append(SimpleNamespace(pk='corrected', observed_at=datetime(2026, 12, 1, tzinfo=timezone.utc), payload_hash='b'*64, clean=lambda: None,
         payload={**payload, 'parser_version': CURRENT_PARSER_VERSION, 'parse_status': 'IRRELEVANT',
                  'reason': 'OUTSIDE_CNY_QUERY_SCOPE'}))
+    # The synthetic publication bypasses database triggers, so advance its generation explicitly.
+    run_short_write(lambda: MarketState.objects.filter(pk=1).update(data_generation=F('data_generation') + 1))
     assert asset_browser.get(url('equity/fund-pool')).json()['data']['constraint_source']['coverage'] == 'COMPLETE'
 
 

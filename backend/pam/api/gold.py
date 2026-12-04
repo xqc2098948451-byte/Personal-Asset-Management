@@ -4,7 +4,7 @@ from .holdings import account_facts, dca_facts
 from .metrics import metric
 
 
-@asset_get()
+@asset_get(daily_scope='gold')
 def gold(ctx, query):
     funds = account_facts(ctx, 'gold')
     return dict(funds=funds, units=metric(ctx, 'gold.units', 'fund_units'),

@@ -1,3 +1,4 @@
+import { assetDelta } from '../read/daily-assets'
 import { confirmation, dca, holding, nav } from '../read/assets'
 import { coverage, dataStatus, finding, metric, riskStatus, target } from '../read/contracts'
 import type { Finding } from '../read/contracts'
@@ -10,7 +11,7 @@ const fund = (value: unknown) => {
   if (row.module !== 'gold') return invalid()
   return row
 }
-export const goldData = shape({ funds: list(fund), units: metric, total_cost: metric, market_value: metric,
+export const goldData = shape({ previous_day_delta: assetDelta('gold'), funds: list(fund), units: metric, total_cost: metric, market_value: metric,
   unrealized_pl: metric, unrealized_return: metric, current_weight: metric, target_range: target,
   dca_plans: list(dca), nav: list(value => ({ ...shape({ holding_id: text })(value), ...nav(value) })),
   nav_date: list(nullable(day)), data_status: dataStatus, last_confirmation: list(confirmation), pending_fields: list(pending) })

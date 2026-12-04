@@ -23,13 +23,12 @@
 }
 .overview-net { min-width: 0; }
 .overview-net h2 { font-size: 14px; color: var(--muted); }
-.net-amount { margin: 6px 0 0; color: var(--pam-sage); font: 600 clamp(28px, 2.8vw, 38px)/1.2 var(--number); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.overview-balances .net-amount strong { display: inline; margin: 0; font: inherit; }
-.net-amount small { font: 14px/1.4 "Microsoft YaHei", sans-serif; color: var(--muted); letter-spacing: 0; }
+.net-amount { margin: 6px 0 0; color: var(--pam-sage); font: 650 23px/1.3 var(--number); font-variant-numeric: tabular-nums; }
+.overview-balances .net-amount strong { margin: 0; font: inherit; }
 .balance-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0; }
 .balance-facts > div { min-width: 0; padding-left: 17px; border-left: 1px solid var(--line); }
 .balance-facts dt { font-size: 12px; color: var(--muted); }
-.balance-facts dd { margin: 3px 0 0; font: 500 23px/1.55 var(--number); font-variant-numeric: tabular-nums; }
+.balance-facts dd { margin: 3px 0 0; font: 500 22px/1.3 var(--number); font-variant-numeric: tabular-nums; }
 .balance-facts .metric-note, .metric-note { margin: 4px 0 0; color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1.4; }
 .dashboard-grid {
   display: grid;
@@ -39,6 +38,7 @@
 }
 .dashboard-grid > section { min-width: 0; padding-block: 15px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.trend-panel .asset-trend-controls { margin-top: 8px; }
 .compact-trend { margin-top: 8px; background: transparent; box-shadow: none; border: 0; padding: 0; }
 .compact-trend :deep(> h2), .compact-trend :deep(> p) { display: none; }
 .compact-trend :deep(.chart-canvas) { height: 204px; }
@@ -80,7 +80,6 @@
 @media (max-width: 650px) {
   .overview-topline { margin-bottom: 12px; }
   .overview-page .overview-balances { padding-block: 10px 20px; }
-  .balance-facts dd { font-size: 19px; }
   .issue-list { grid-template-columns: 1fr; }
   .panel-head { flex-wrap: wrap; }
   .goal-panel { grid-template-columns: minmax(0, 1fr) auto; padding-block: 15px; }

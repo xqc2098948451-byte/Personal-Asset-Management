@@ -4,11 +4,16 @@ from hashlib import sha256
 from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
+from django.db.models import F, Window
+from django.db.models.functions import RowNumber
 from django.utils import timezone
 from pam.market.adapters.purchase_constraints import load_packaged as accepted_constraints
+from pam.market.eid_product_summaries import verified_summaries
+from pam.market.fund_product_summary_models import FundProductSummaryResult
 from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation, MarketSource, EvidenceParse
 from pam.market.universe_store import validate_persisted_snapshot
 from .common import asset_get, page
+from .equity_read_cache import pool_version
 from .holdings import account_facts, dca_facts
 from .metrics import metric, unavailable, decimal_string
 from .overview import BUCKETS, assessment_summary
@@ -50,7 +55,7 @@ def candidate_nav(ctx, code, share_class, currency):
         used_in_current_run=str(row.pk) in ctx.manifest['selected_observation_ids'])
 
 
-@asset_get()
+@asset_get(daily_scope='equity')
 def equity(ctx, query):
     holdings = account_facts(ctx, 'equity')
     summary = assessment_summary(ctx)
@@ -70,7 +75,27 @@ def equity(ctx, query):
         **summary), None
 
 
-@asset_get(selectors=('bucket',), paginated=True)
+def pool_fee_rates(codes, at):
+    """Apply the product-summary endpoint's stored/packaged publication order in bulk."""
+    if not codes:
+        return {}
+    packaged = {}
+    for row in verified_summaries():
+        code = row['code']
+        if code in codes and (code not in packaged or row['publication_date'] >= packaged[code]['publication_date']):
+            packaged[code] = row
+    latest = FundProductSummaryResult.objects.filter(attempt__code__in=codes,
+        status='SUCCEEDED', completed_at__lte=at).annotate(rank=Window(
+            expression=RowNumber(), partition_by=F('attempt__code'),
+            order_by=[F('snapshot__payload__publication_date').desc(), F('completed_at').desc(), F('id').desc()]
+        )).filter(rank=1).values_list('attempt__code', 'snapshot__payload')
+    for code, row in latest:
+        if code not in packaged or row['publication_date'] >= packaged[code]['publication_date']:
+            packaged[code] = row
+    return {code: row.get('comprehensive_rate') for code, row in packaged.items()}
+
+
+@asset_get(selectors=('bucket',), paginated=True, cache_version=pool_version)
 def fund_pool(ctx, query):
     pointer = FundUniverseCurrent.objects.select_related('publication__snapshot').filter(pk=1).first()
     snapshot = pointer.publication.snapshot if pointer else None
@@ -136,12 +161,14 @@ def fund_pool(ctx, query):
     data['display_scope'] = 'CNY_ONLY'
     from pam.market.fund_data_status import latest_catalog_checks
     catalogue_checks=latest_catalog_checks()
+    members = snapshot.members.filter(currency='CNY').order_by('share_code')
+    if 'bucket' in query:
+        members = members.filter(target_index=query['bucket'].upper())
+    members, pagination = page(list(members), query)
+    rates = pool_fee_rates({member.share_code for member in members}, at)
     rows = []
-    for member in snapshot.members.order_by('share_code'):
-        if member.currency != 'CNY': continue
+    for member in members:
         bucket = {'SP500': 'sp500', 'NASDAQ100': 'nasdaq100'}[member.target_index]
-        if query.get('bucket') and query['bucket'] != bucket:
-            continue
         groups = {f['group']: f for f in member.payload['fields']}
         direct = groups['DIRECT_SALES_ELIGIBILITY']
         direct_value = json.loads(direct['value_json'])
@@ -149,6 +176,7 @@ def fund_pool(ctx, query):
         used = bool(fact and ctx.used('purchase_constraint', fact.pk))
         row = dict(share_code=member.share_code, parent_code=member.parent_code,
             share_class=member.share_class, currency=member.currency, target_index=bucket,
+            comprehensive_rate=rates.get(member.share_code),
             manager_name=member.payload['manager_name'], business_state=member.business_state,
             direct_sales_eligibility=direct_value['direct_sales_eligibility'],
             direct_sales_evidence_basis=member.direct_sales_evidence_basis,
@@ -208,5 +236,5 @@ def fund_pool(ctx, query):
             row['valuation_input_binding'].update(purchase_constraint_used_in_current_run=False,purchase_constraint_identity=None)
             if row['business_state']!='INELIGIBLE':
                 row.update(business_state='UNRESOLVED',availability_evidence_basis='CURRENT_NOTICE_UNRESOLVED')
-    data['members'], pagination = page(rows, query)
+    data['members'] = rows
     return data, pagination

@@ -78,18 +78,34 @@ def liability_details(inputs):
             for debt in state['liabilities']]
 
 
-def period_review(row, payload, owner_id):
+def review_periods(payload):
     if 'period' in payload:
-        start = end = payload['period']
-        closing = payload
-        captured = row.captured_at
-    else:
-        start, end = payload['report_start_period'], payload['report_end_period']
-        closing = payload['periods'].get(end, {}).get('frozen_payload', {})
-        captured = row.created_at
-    previous = (date.fromisoformat(start + '-01') - timedelta(days=1)).strftime('%Y-%m')
-    prior = MonthlySnapshot.objects.filter(owner_id=owner_id, period=previous,
+        return payload['period'], payload['period']
+    return payload['report_start_period'], payload['report_end_period']
+
+
+def preceding_period(start):
+    return (date.fromisoformat(start + '-01') - timedelta(days=1)).strftime('%Y-%m')
+
+
+def opening_snapshot(row, start, owner_id):
+    captured = getattr(row, 'captured_at', None) or row.created_at
+    return MonthlySnapshot.objects.filter(owner_id=owner_id, period=preceding_period(start),
         snapshot_kind='INITIAL', captured_at__lte=captured).first()
+
+
+_LOOKUP_OPENING = object()
+
+
+def period_review(row, payload, owner_id, *, prior=_LOOKUP_OPENING):
+    start, end = review_periods(payload)
+    if 'period' in payload:
+        closing = payload
+    else:
+        closing = payload['periods'].get(end, {}).get('frozen_payload', {})
+    previous = preceding_period(start)
+    if prior is _LOOKUP_OPENING:
+        prior = opening_snapshot(row, start, owner_id)
     opening = None
     if prior:
         validate_snapshot_integrity(prior, owner_id=owner_id)

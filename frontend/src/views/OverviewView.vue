@@ -3,9 +3,11 @@ import { RouterLink } from 'vue-router'
 import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
-import { createOverviewTrend } from '../features/overview/trend'
+import { assetTrend, preLaunchMonths, trendEnd, trendPeriods, windowStart, type TrendPeriod } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
 import ChartPanel from '../components/ChartPanel.vue'
+import AssetTrendControls from '../components/AssetTrendControls.vue'
+import MetricDelta from '../components/MetricDelta.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, metric, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
@@ -14,7 +16,8 @@ import { bool, invalid, record, shape } from '../features/read/decode'
 import { repaymentCoverage, minorAmount } from '../features/finance/coverage'
 import { amount, explain, fixedDecimal, label, percent, reason } from '../features/read/format'
 import { intervalPosition } from '../features/read/interval'
-import { loadMonthly, monthlyChart } from '../features/read/monthly'
+import { loadMonthly } from '../features/read/monthly'
+import type { AssetCategory } from '../features/read/daily-assets'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>()
@@ -44,7 +47,7 @@ const page = useResource(async () => {
   return { snapshots, overview, goal, goalProblem, denominator, denominatorProblem, coverage }
 }, { key: 'overview:summary', transport: client })
 const history = useResource(() => loadMonthly(client, 'all'), { key: 'overview:full-monthly-trend', transport: client })
-const state = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
+const state = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false } } : null)
 const data = computed(() => state.value?.overview.data)
 const returnSources = [
   { path: 'bonds', field: 'cost_xirr', key: 'bond_portfolio.cost_xirr', name: '债券成本年化' },
@@ -94,8 +97,8 @@ const allocations = computed(() => data.value ? [
   { key: 'gold', name: '黄金', color: 'var(--pam-warning)', weight: data.value.top_level_weights.gold },
   { key: 'cash', name: '现金', color: 'var(--pam-border)', weight: data.value.top_level_weights.cash },
 ] : [])
-const windowMonths = ref(6)
-const periods = [{ months: 3, label: '近 3 月' }, { months: 6, label: '近 6 月' }, { months: 0, label: '使用以来' }]
+const trendPeriod = ref<TrendPeriod>('6m')
+const trendCategory = ref<AssetCategory>('total_assets')
 const completeWeights = computed(() => allocations.value.length === 4 && allocations.value.every(({ weight }) =>
   weight.state === 'EVALUATED' && weight.value !== null && Number(weight.value) >= 0 && Number(weight.value) <= 1))
 function shortPercent(value: string) {
@@ -153,7 +156,15 @@ const repayment = computed(() => {
   if (forecast?.state !== 'READY') return { status: '待核验', state: '', text: forecast?.payments.length ? '尚有期数缺少偿债预测依据' : '缺少同批偿债预测' }
   return { status: '无缺口', state: 'GREEN', text: '已知到期款项无缺口。' }
 })
-const trend = computed(() => monthlyChart((history.value.value?.points ?? []).slice(-windowMonths.value), [{ key: 'allocation.personal_total', name: '总资产' }], '资产走势'))
+const trendEndDate = computed(() => state.value ? trendEnd(state.value.overview.valuation_date,
+  data.value?.daily_series ?? [], state.value.monthly.points) : '')
+const trendStart = computed(() => trendEndDate.value ? windowStart(trendEndDate.value, trendPeriod.value) : '')
+const monthlyFallback = computed(() => state.value ? preLaunchMonths(state.value.monthly.points,
+  data.value?.daily_series ?? [], trendStart.value, trendEndDate.value) : [])
+const mayNeedMonthly = computed(() => !data.value?.daily_series.length || !trendStart.value
+  || trendStart.value < data.value.daily_series[0]!.business_date)
+const trend = computed(() => assetTrend('资产走势', trendCategory.value, data.value?.daily_series ?? [],
+  monthlyFallback.value, trendStart.value, true))
 const goalOpen = ref(false)
 function toggleGoal(event: Event) {
   goalOpen.value = (event.currentTarget as HTMLDetailsElement).open
@@ -176,13 +187,19 @@ const path = computed(() => {
       <section class="common-card overview-balances" aria-label="资产总量">
         <div class="overview-net">
           <h2>净资产</h2>
-          <p class="net-amount"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small>元</small></p>
+          <p class="net-amount metric-line"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small class="metric-secondary">元</small>
+            <MetricDelta :value="data.previous_day_delta?.net_worth" :date="data.previous_day_delta?.business_date" />
+          </p>
           <p v-if="data.net_assets?.value === null" class="metric-note">无法可靠评估：{{ reason(data.net_assets.not_evaluated_reason) }}</p>
         </div>
         <dl class="balance-facts">
-          <div aria-label="总资产"><dt>总资产</dt><dd data-metric-value>{{ money(data.personal_total.value) }}</dd>
+          <div aria-label="总资产"><dt>总资产</dt><dd class="metric-line"><span data-metric-value>{{ money(data.personal_total.value) }}</span> <small class="metric-secondary">元</small>
+            <MetricDelta :value="data.previous_day_delta?.total_assets" :date="data.previous_day_delta?.business_date" />
+          </dd>
             <dd v-if="data.personal_total.value === null" class="metric-note">无法可靠评估：{{ reason(data.personal_total.not_evaluated_reason) }}</dd></div>
-          <div><dt>未偿本金</dt><dd data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</dd></div>
+          <div><dt>未偿本金</dt><dd class="metric-line"><span data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</span> <small class="metric-secondary">元</small>
+            <MetricDelta :value="data.previous_day_delta?.debt_principal" :date="data.previous_day_delta?.business_date" />
+          </dd></div>
         </dl>
       </section>
       <div class="dashboard-grid">
@@ -190,13 +207,14 @@ const path = computed(() => {
           <div class="panel-head">
             <h2 id="trend-heading">资产走势</h2>
             <div class="trend-periods" role="group" aria-label="走势区间">
-              <button v-for="period in periods" :key="period.months" type="button" :aria-pressed="windowMonths === period.months" @click="windowMonths = period.months">{{ period.label }}</button>
+              <button v-for="period in trendPeriods" :key="period.value" type="button" :aria-pressed="trendPeriod === period.value" @click="trendPeriod = period.value">{{ period.label }}</button>
             </div>
           </div>
-          <ResourceFeedback :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
-          <ChartPanel v-if="state.monthly.points.length" class="compact-trend" :chart="trend" :show-data-table="false" :create-chart="createOverviewTrend" />
-          <p v-else-if="!history.busy.value && !history.error.value" class="read-note">尚无月度原始快照。</p>
-          <p v-if="state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
+          <AssetTrendControls v-model="trendCategory" />
+          <ResourceFeedback v-if="mayNeedMonthly" :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
+          <ChartPanel v-if="trend.dates.length" class="compact-trend" :chart="trend" :show-data-table="false" />
+          <p v-else-if="!history.busy.value && !history.error.value" class="read-note">所选区间暂无估值记录。</p>
+          <p v-if="monthlyFallback.length && state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
         </section>
         <section aria-labelledby="strategic-heading">
           <h2 id="strategic-heading">战略配置</h2>

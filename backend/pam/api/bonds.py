@@ -23,7 +23,7 @@ def _current_quote_rows(pointers):
         yield row
 
 
-@asset_get()
+@asset_get(daily_scope='bond')
 def bonds(ctx, query):
     holdings=account_facts(ctx, 'bond')
     maturities = holding_maturities({h['asset_code'] for h in holdings}, ctx.valuation_date, ctx.valuation_at)

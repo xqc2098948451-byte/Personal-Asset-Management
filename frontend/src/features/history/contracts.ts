@@ -1,3 +1,4 @@
+import { dailySeries } from '../read/daily-assets'
 import { ApiError } from '../../api/client'
 import { bool, day, decimal, dictionary, integer, json, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
 import type { Decoded, Decoder, Json } from '../read/decode'
@@ -61,6 +62,7 @@ export type Mode = 'ORIGINAL' | 'CURRENT_CORRECTED_VIEW'
 const reviewAmounts = shape({ opening: nullable(decimal), closing: nullable(decimal), change: nullable(decimal) })
 const optionalReviewAmounts = (value: unknown) => value == null ? null : reviewAmounts(value)
 const review = frozen(shape({
+  daily_series: dailySeries,
   opening_period: period, closing_period: period, opening_date: nullable(day), closing_date: nullable(day),
   movement_after: day, opening_hash: nullable(hash), assets: list(shape({
     scope: oneOf('equity','bond','gold','cash'), opening: nullable(decimal), closing: nullable(decimal),

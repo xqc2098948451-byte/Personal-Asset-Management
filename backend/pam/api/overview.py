@@ -18,7 +18,7 @@ def assessment_summary(ctx):
         rebalance_assessment=ctx.assessment['rebalance_assessment'])
 
 
-@asset_get()
+@asset_get(daily_scope='overview')
 def overview(ctx, query):
     data = {key: metric(ctx, 'allocation.' + name) for key, name in (
         ('personal_total', 'personal_total'), ('strategic_base', 'strategic_base'),

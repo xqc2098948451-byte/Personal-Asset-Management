@@ -3,9 +3,37 @@ import { afterEach, describe, expect, it } from 'vitest'
 import OverviewView from '../../views/OverviewView.vue'
 import { api, ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
+import { chartOptions } from '../../charts/options'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU031 overview frozen business contract', () => {
+  it('combines pre-launch monthly data with daily values and keeps the first visible daily comparison', async () => {
+    const overview = clone(wire.assets.overview)
+    overview.valuation_date = '2026-12-04'
+    const row = { total_assets: '1000', net_worth: '800', debt_principal: '200', equity: '100', bond: '600', gold: '100', cash: '200' }
+    Object.assign(overview.data, { daily_series: [
+      { ...row, business_date: '2026-11-04' }, { ...row, business_date: '2026-11-05', equity: '120' },
+      { ...row, business_date: '2026-12-04', equity: '110' },
+    ], previous_day_delta: { ...row, business_date: '2026-11-05', total_assets: '15', net_worth: '-12' } })
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) },
+      global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    const chart = () => w.getComponent({ name: 'ChartPanel' }).props('chart')
+    expect(w.get('[aria-label="总资产"] .metric-delta').text()).toContain('+15.00')
+    await w.get('[aria-label="走势区间"] button:first-child').trigger('click')
+    await w.get('[aria-label="资产类别"] button:nth-child(3)').trigger('click')
+    expect(chart().dates).toEqual(['2026-11-05', '2026-12-04'])
+    expect(chart().series).toEqual([{ name: '股票', values: ['120', '110'] }])
+    expect(chart().assetTrend.deltas).toEqual(['20', '-10'])
+    const options = chartOptions(chart())
+    expect(options.yAxis).toMatchObject({ scale: true })
+    expect(options.tooltip).toMatchObject({ formatter: expect.any(Function) })
+    expect('formatter' in options.tooltip && options.tooltip.formatter?.([{ dataIndex: 1 }])).toContain('较上一估值日 -10.00 元')
+    await w.get('[aria-label="走势区间"] button:last-child').trigger('click')
+    expect(chart().dates[0]).toMatch(/^\d{4}-\d{2}$/)
+    expect(chart().dates.slice(-3)).toEqual(['2026-11-04', '2026-11-05', '2026-12-04'])
+    w.unmount()
+  })
   it('shows current cash terms and leaves new cash metrics unset for older published runs', async () => {
     const transport = fixtureTransport()
     const w = mount(OverviewView, { props: { transport }, global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })

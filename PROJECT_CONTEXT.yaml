@@ -559,18 +559,18 @@
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
       "core": "0003_display_snapshots",
-      "history": "0006_history_guards",
+      "history": "0007_daily_asset_snapshot",
       "jobs": "0002_execution_guards",
       "managed_accounts": "0002_account_admin_enhancements",
       "market": "0036_gold_fund_data_revisions",
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "235fe19b8b0d9971a00ccfac5321396bd1f2ae698dc92adaff8b65814dd4d858",
-      "frontend": "1d0fb3706f7bb03c675aa4ba259158869690bce407d2380f0c71637c51a7988a",
+      "backend": "7bb633ee316fe255fa5937ab872c9f63569f9c7d0ddbdf619065e0d7a776697a",
+      "frontend": "83559556e9220cacf8cbf99313ef3d6e2b6d87aa6f74fca7e87ac6c134428ab3",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "c161a2e12568cb190dde29a1bc9326bcf97c8c330e611a4ab334fe1644c8c634"
+      "references": "99c59f7c73c653bf9e0d37567a0cdadbaac5c684862284460d487dda0e501368"
     }
   }
 }

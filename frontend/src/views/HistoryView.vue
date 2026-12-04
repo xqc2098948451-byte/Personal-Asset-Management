@@ -16,13 +16,15 @@ import { itemTitle, months, reportOf, reportPeriodTitle } from '../features/hist
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const category = ref('MONTHLY'), offset = ref(0), chainOffset = ref(0), selected = shallowRef<HistoryItem | null>(null), mode = ref<Mode>('ORIGINAL')
-const catalog = useResource(async () => readIndex(await client.request(`/api/v1/history/?limit=50&offset=${offset.value}`)))
+const catalog = useResource(async () => readIndex(await client.request(`/api/v1/history/?limit=50&offset=${offset.value}`)),
+  { key: () => `history:catalog:${offset.value}`, transport: client }, { refreshOnKeyChange: false })
 const route = (item: HistoryItem) => `/api/v1/history/${item.artifact_kind === 'SNAPSHOT' ? 'snapshots' : 'reports'}/${item.artifact_id}/`
 const detail = useResource(async () => {
   const item = selected.value, viewMode = mode.value, ownOffset = chainOffset.value
   if (!item) return null
   return readDetail(await client.request(`${route(item)}?mode=${viewMode}&review=1&amendment_limit=50&amendment_offset=${ownOffset}`), item, viewMode, ownOffset)
-})
+}, { key: () => selected.value ? `history:detail:${route(selected.value)}:${mode.value}:${chainOffset.value}` : '', transport: client },
+{ immediate: false, refreshOnKeyChange: false })
 const data = computed(() => { const value = detail.value.value; return value && selected.value?.artifact_id === value.artifact_id && selected.value.artifact_kind === value.artifact_kind && value.mode === mode.value && value.amendment_pagination.offset === chainOffset.value ? value : null })
 const items = computed(() => (catalog.value.value?.data.filter(item => category.value === 'MONTHLY' ? item.artifact_kind === 'SNAPSHOT' : item.report_kind === category.value) ?? [])
   .sort((a,b) => (b.period ?? b.report_end_period ?? '').localeCompare(a.period ?? a.report_end_period ?? '')))
@@ -133,7 +135,7 @@ function restoreEditDraft() {
   selected.value = draft.selected
   category.value = draft.selected.artifact_kind === 'SNAPSHOT' ? 'MONTHLY' : draft.selected.report_kind!
   applyEditDraft(draft)
-  void detail.refresh()
+  void detail.ensure()
 }
 watch([correctionRows, amendmentIds, correctionReason, requiresRecompute, includeNew], saveEditDraft, { deep: true, flush: 'sync' })
 const locked = computed(() => mutationBusy.value || pending.value !== null)
@@ -171,24 +173,24 @@ async function select(item: HistoryItem) {
     selected.value = draft.selected // Revalidate against the original draft binding.
     applyEditDraft(draft)
   }
-  await detail.refresh()
+  await detail.ensure()
 }
-async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; mode.value = next; chainOffset.value = 0; editPreview(); saveEditDraft(); await detail.refresh(); await refocus('[data-view-mode="' + next + '"]') }
+async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; mode.value = next; chainOffset.value = 0; editPreview(); saveEditDraft(); await detail.ensure(); await refocus('[data-view-mode="' + next + '"]') }
 watch(items, () => {
   if (category.value !== 'MONTHLY' && !selected.value && !locked.value && items.value[0]) void select(items.value[0])
 })
 async function page(next: number) {
   if (locked.value) return
   const session = api.state.sessionEpoch
-  offset.value = next; deselect()
-  await catalog.refresh()
+  deselect(); offset.value = next
+  await catalog.ensure()
   if (session === api.state.sessionEpoch && category.value !== 'MONTHLY' && items.value[0]) await select(items.value[0])
 }
 async function chainPage(next: number) {
   if (locked.value) return
   const forward = next > chainOffset.value
   chainOffset.value = next
-  await detail.refresh()
+  await detail.ensure()
   const more = next + 50 < (data.value?.amendment_pagination.count ?? 0)
   await refocus('[aria-label="' + (forward && more || !forward && !next ? '下一页更正链' : '上一页更正链') + '"]:not(:disabled)')
 }

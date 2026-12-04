@@ -1,5 +1,7 @@
 """History HTTP boundary; immutable domain services remain the sole history authority."""
+from collections import defaultdict
 from functools import wraps
+from hashlib import sha256
 import json
 import re
 
@@ -7,22 +9,29 @@ from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, Validat
 from django.db import DatabaseError
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.gzip import gzip_page
 
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.core.errors import PersistenceBusy, PersistenceError
 from pam.core.idempotency import IdempotencyConflict, IntegrityFailure
 from pam.core.transactions import read_transaction
-from pam.history.amendments import AmendmentConflict
-from pam.history.models import MonthlySnapshot, HistoricalReport
+from pam.history.amendments import AmendmentConflict, effective_artifact
+from pam.history.daily_assets import period_daily_series
+from pam.history.models import MonthlySnapshot, HistoricalReport, SnapshotAmendment, ReportAmendment
 from pam.history.views import HistoryView
 from .metrics import public_value
+from .read_cache import ReadCache
 
 HISTORY_READ_SCHEMA_VERSION = 'history-read-v1'
 TREND_METRICS = {
     'allocation.personal_total', 'allocation.equity', 'allocation.bond', 'allocation.gold',
     'allocation.cash_total', 'allocation.active_cash', 'cashflow.balance', 'finance.net_assets',
 }
+_verified_cache = ReadCache(max_entries=12)
+_summary_cache = ReadCache(max_entries=128)
+_review_cache = ReadCache(max_entries=32)
+_CHAIN_FIELDS = ('pk', 'previous_amendment_id', 'correction_run_id', 'manifest_hash', 'corrected_payload_hash')
 
 
 class HistoryAPIError(Exception):
@@ -127,10 +136,42 @@ def list_summary(payload, kind):
         investment_risk_status=closing.get('investment_risk_status'), missing_reasons=closing.get('missing_reasons', []))
 
 
-def read_view(kind, identity, owner_id, **kwargs):
+def immutable_key(row):
+    return (row.pk, row.payload_hash, row.manifest_hash,
+        sha256(row.payload.encode()).digest(), sha256(row.input_manifest.encode()).digest(), row.input_root)
+
+
+def artifact_key(row, kind, chain=None):
+    # Original mode also shows amendment counts and validates the full chain.
+    if chain is None:
+        chain = row.amendments.order_by('pk').values_list(*_CHAIN_FIELDS)
+    return (row.owner_id, kind, immutable_key(row), tuple(chain))
+
+
+def verified_artifact(key, kind, identity, owner_id):
+    return _verified_cache.get_or_build(key,
+        lambda: effective_artifact(kind, identity, owner_id, include_chain=True))
+
+
+def list_row(row, kind, key):
+    try:
+        _, _, _, chain = verified_artifact(key, kind, row.pk, row.owner_id)
+        integrity = 'VALID'
+    except (ValueError, KeyError, TypeError, ValidationError, ObjectDoesNotExist):
+        chain, integrity = [], 'INVALID'
+    original = json.loads(row.payload)
+    return original_metadata(row, kind, original) | list_summary(original if integrity == 'VALID' else None, kind) | dict(
+        artifact_kind=kind, artifact_id=str(row.pk), amendment_count=len(chain), has_corrections=bool(chain),
+        integrity_status=integrity)
+
+
+def read_view(kind, identity, owner_id, key, **kwargs):
     # No runtime supplies a proven controlled BodyStore here. The domain honestly
     # reports UNAVAILABLE when exact replay/evidence files cannot be proved present.
-    view = HistoryView(owner_id=owner_id)
+    def resolve(kind, identity, owner_id, *, include_chain):
+        return verified_artifact(key, kind, identity, owner_id)
+
+    view = HistoryView(owner_id=owner_id, resolve_artifact=resolve)
     return (view.snapshot if kind == 'SNAPSHOT' else view.report)(identity, **kwargs)
 
 
@@ -148,23 +189,32 @@ def history_list(request):
             kind: queryset.in_bulk([pk for row_kind, pk, _ in page if row_kind == kind])
             for kind, queryset in [('SNAPSHOT', snapshots), ('REPORT', reports)]
         }
+        chains = defaultdict(list)
+        for kind, model, field in [('SNAPSHOT', SnapshotAmendment, 'original_snapshot_id'),
+                                  ('REPORT', ReportAmendment, 'original_report_id')]:
+            for pk, *binding in model.objects.filter(**{field + '__in': artifacts[kind]}).order_by('pk').values_list(
+                    field, *_CHAIN_FIELDS):
+                chains[kind, pk].append(tuple(binding))
         result = []
         for kind, pk, _ in page:
             row = artifacts[kind][pk]
-            view = read_view(kind, pk, request.user.pk, mode='ORIGINAL')
-            payload = view.payload if view.integrity_status == 'VALID' else json.loads(row.payload)
-            summary = list_summary(view.payload, kind)
-            result.append(original_metadata(row, kind, payload) | summary | dict(artifact_kind=kind, artifact_id=str(pk),
-                amendment_count=len(view.amendment_chain), has_corrections=bool(view.amendment_chain),
-                integrity_status=view.integrity_status))
+            key = artifact_key(row, kind, chains[kind, pk])
+            result.append(_summary_cache.get_or_build(key, lambda: list_row(row, kind, key),
+                cacheable=lambda item: item['integrity_status'] == 'VALID'))
         return response(request, result, pagination=q | dict(count=len(rows)))
+
+
+@gzip_page
+def review_response(request, data):
+    return response(request, data)
 
 
 def detail(request, identity, kind):
     q = query(request, detail=True)
     with read_transaction():
         row = owned(kind, identity, request.user.pk)
-        view = read_view(kind, identity, request.user.pk, mode=q['mode'])
+        key = artifact_key(row, kind)
+        view = read_view(kind, identity, request.user.pk, key, mode=q['mode'])
         data = vars(view).copy()
         data['effective'] = data.pop('payload')
         same_payload = q['mode'] == 'ORIGINAL' and view.integrity_status == 'VALID'
@@ -173,15 +223,20 @@ def detail(request, identity, kind):
         data['original'] = meta | dict(artifact_kind=kind, artifact_id=str(row.pk), payload=payload)
         data.update(meta)
         if q['review'] and view.integrity_status == 'VALID':
-            from pam.history.period_review import period_review
-            data['period_review'] = period_review(row, data['effective'], request.user.pk)
+            from pam.history.period_review import opening_snapshot, period_review, review_periods
+            start, end = review_periods(data['effective'])
+            prior = opening_snapshot(row, start, row.owner_id)
+            review_key = (key, view.effective_hash, immutable_key(prior) if prior else None)
+            data['period_review'] = _review_cache.get_or_build(review_key,
+                lambda: period_review(row, data['effective'], row.owner_id, prior=prior))
+            data['period_review']['daily_series'] = public_value(period_daily_series(row.owner_id, start, end))
             if same_payload:
                 data['original'].update(payload=None, payload_matches_effective=True)
         data['integrity_reason'] = None if view.integrity_status == 'VALID' else 'HISTORY_ARTIFACT_INVALID'
         data['amendment_pagination'] = dict(limit=q['amendment_limit'], offset=q['amendment_offset'],
             count=len(data['amendment_chain']))
         data['amendment_chain'] = data['amendment_chain'][q['amendment_offset']:q['amendment_offset']+q['amendment_limit']]
-        return response(request, data)
+    return (review_response if q['review'] else response)(request, data)
 
 
 @endpoint('GET')

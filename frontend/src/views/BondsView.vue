@@ -129,43 +129,41 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
   <section class="common-card">
    <div class="metrics-four bond-metrics">
-     <div>
-       <MetricValue compact label="债券市值" :metric="data.market_value"/>
-       <small>面额 {{ amount(data.face_amount.value, data.face_amount.unit, 2) }}</small>
-     </div>
+     <MetricValue compact label="债券市值" :metric="data.market_value"
+       :delta="data.previous_day_delta?.bond" :delta-date="data.previous_day_delta?.business_date"/>
      <MetricValue compact label="总成本" :metric="data.total_cost"/>
-     <div v-if="floating">
-       <MetricValue compact signed label="浮动盈亏" :metric="floating.metric"/>
-       <small v-if="floating.rate !== null" class="floating-return" :class="deviationTone(floating.rate)">{{ floating.rate }} %</small>
-     </div>
-     <div>
-       <MetricValue compact label="修正久期" :metric="data.modified_duration"/>
-       <small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template><template v-if="durationGap"> · <span class="duration-gap" :class="{ 'at-target': durationGap.atTarget }">{{ durationGap.text }}</span></template></small>
-     </div>
+     <MetricValue v-if="floating" compact signed label="浮动盈亏" :metric="floating.metric">
+       <template #secondary><span v-if="floating.rate !== null" class="metric-secondary floating-return" :class="deviationTone(floating.rate)">{{ floating.rate }} %</span></template>
+     </MetricValue>
+     <MetricValue compact label="修正久期" :metric="data.modified_duration">
+       <template #secondary>
+         <span class="metric-secondary" data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template><template v-if="durationGap"> · <span class="duration-gap" :class="{ 'at-target': durationGap.atTarget }">{{ durationGap.text }}</span></template></span>
+       </template>
+     </MetricValue>
    </div>
    <div class="bond-market-summary">
      <MetricValue compact signed label="成本年化 XIRR" :metric="data.cost_xirr"/>
-     <div>
-       <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/>
-       <small v-if="costSpread">较成本 {{ costSpread }}</small>
-     </div>
-     <div data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
-       <MetricValue compact label="五类债券加权基准 YTM" :metric="data.weighted_benchmark"/>
-       <small v-if="data.weighted_benchmark.as_of_date || benchmarkSpread">
+     <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm">
+       <template #secondary><span v-if="costSpread" class="metric-secondary">较成本 {{ costSpread }}</span></template>
+     </MetricValue>
+     <MetricValue compact label="五类债券加权基准 YTM" :metric="data.weighted_benchmark"
+       data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
+       <template #secondary>
+       <span v-if="data.weighted_benchmark.as_of_date || benchmarkSpread" class="metric-secondary">
          <template v-if="data.weighted_benchmark.as_of_date">
            <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time>
            <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 收盘曲线</span>
          </template>
          <span v-if="benchmarkSpread">{{ data.weighted_benchmark.as_of_date ? ' · ' : '' }}较基准 {{ benchmarkSpread }}</span>
-       </small>
-       <small v-if="data.weighted_benchmark.value !== null && data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason">
+       </span>
+       <span v-if="data.weighted_benchmark.value !== null && data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason" class="metric-secondary">
          {{ reason(data.weighted_benchmark.data_status_reason) }}
-       </small>
-     </div>
-     <div>
-       <MetricValue compact label="组合 DV01" :metric="data.dv01"/>
-       <small v-if="rateShiftImpact !== null">利率 ±1% 约影响 ±{{ rateShiftImpact }} 元</small>
-     </div>
+       </span>
+       </template>
+     </MetricValue>
+     <MetricValue compact label="组合 DV01" :metric="data.dv01">
+       <template #secondary><span v-if="rateShiftImpact !== null" class="metric-secondary">利率 ±1% 约影响 ±{{ rateShiftImpact }} 元</span></template>
+     </MetricValue>
    </div>
   </section>
   <section class="common-card bond-composition analysis-box" aria-labelledby="bond-composition-title">
@@ -226,7 +224,6 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px 20px;
 }
-.bond-metrics small { display: block; margin-top: 5px; color: var(--pam-muted); font-size: 12px; line-height: 1.5; }
 .floating-return.positive { color: var(--pam-success); }
 .floating-return.negative { color: var(--pam-danger); }
 .read-page.investment-page .bond-composition { display: block; padding-block: 14px; }

@@ -5,7 +5,7 @@ from django.db.migrations.loader import MigrationLoader
 
 from pam.backup.schema_compat import (ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION,
     DCA_DEDUCTIONS_MIGRATION, CASH_DETAILS_MIGRATION, DCA_MIGRATION, METRIC_MIGRATION,
-    DISPLAY_SNAPSHOT_MIGRATION,
+    DAILY_ASSET_MIGRATION, DISPLAY_SNAPSHOT_MIGRATION,
     REFERENCE_MIGRATION, STRATEGY_V2_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, FUND_DISCLOSURE_MIGRATION, CASHFLOW_MIGRATION,
     YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, WORKDAY_MIGRATION,
     DAILY_REFERENCE_MIGRATION, FUND_CHECK_MIGRATION, FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION,
@@ -48,6 +48,13 @@ def test_display_snapshots_preserve_previous_backup_graphs():
     assert required in previous
     assert not trusted_migrations(manifest(previous - {required}))
     assert not trusted_migrations(manifest(previous | {('core', '0003_unknown')}))
+
+
+def test_daily_projection_preserves_previous_history_backup_graph():
+    current = set(MigrationLoader(None).disk_migrations)
+    assert DAILY_ASSET_MIGRATION in current
+    assert trusted_migrations(sorted(map(list, current - {DAILY_ASSET_MIGRATION})))
+    assert not trusted_migrations(sorted(map(list, current - {('history', '0006_history_guards')})))
 
 
 def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
@@ -109,7 +116,7 @@ def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgr
     old = json.loads((Path(__file__).parents[1] / 'fixtures' / 'backup-pre-cash-kind-migrations.json').read_text())
     current = set(MigrationLoader(None).disk_migrations)
     assert set(map(tuple, old)) == current - AFTER_FINANCIAL_DATE_MIGRATION - {
-        DISPLAY_SNAPSHOT_MIGRATION,
+        DAILY_ASSET_MIGRATION, DISPLAY_SNAPSHOT_MIGRATION,
         FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION,
         BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
         DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,

@@ -37,7 +37,7 @@ def bind_public(data, ctx, kind):
     return data
 
 
-def cached_response(request, query):
+def cached_response(request, query, *, daily_scope=None):
     if not enabled():
         return None
     spec = resolve_spec(request.path)
@@ -53,6 +53,8 @@ def cached_response(request, query):
     if found is None:
         return None
     body = deepcopy(found.payload)
+    if spec.mixed == 'fund_pool' and any('comprehensive_rate' not in row for row in body['data']['members']):
+        return None
     metadata = dict(found.metadata)
     if spec.mixed:
         from .common import CurrentAssetReadContext
@@ -102,6 +104,9 @@ def cached_response(request, query):
         metadata['valid_until'] = min(deadlines).isoformat()
         if min(deadlines) <= checked:
             metadata.update(state='STALE', reason='DISPLAY_SAFETY_EVIDENCE_EXPIRED')
+    if daily_scope is not None:
+        from .daily_assets import add_daily_assets
+        add_daily_assets(body, request.user.pk, daily_scope)
     body['display_snapshot'] = metadata
     # Scope, query, account bindings and stale/error state are all hashed. Never
     # hash request_id or emit 304 for an expired/failed projection.

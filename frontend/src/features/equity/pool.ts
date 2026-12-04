@@ -7,7 +7,7 @@ import { poolData, type poolMember } from './contracts'
 /** Read all source pages before applying a browser-only filter. */
 export async function readPool(client: ReadTransport, selectedBucket: string) {
   async function readPage(offset: number) {
-    const raw = await client.request(`/api/v1/equity/fund-pool/?bucket=${selectedBucket}&limit=50&offset=${offset}`)
+    const raw = await client.request(`/api/v1/equity/fund-pool/?bucket=${selectedBucket}&limit=100&offset=${offset}`)
     const page = { ...readEnvelope(raw, 'asset-read-v1', poolData), pagination: pagination(record(raw).pagination) }
     if (page.pagination.offset !== offset || page.pagination.limit < 1 || page.pagination.limit > 100
       || page.pagination.count < 0 || page.pagination.count > 1000

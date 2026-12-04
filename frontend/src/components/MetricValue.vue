@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import MetricDelta from './MetricDelta.vue'
 import type { MetricDTO } from '../api/types'
 import { fixedDecimal, label as unitLabel, percent, reason } from '../features/read/format'
-const props = defineProps<{ metric: MetricDTO; label?: string; compact?: boolean; decimals?: number; signed?: boolean }>()
+const props = defineProps<{ metric: MetricDTO; label?: string; compact?: boolean; decimals?: number; signed?: boolean;
+  delta?: string | null; deltaDate?: string }>()
 const displayValue = computed(() => {
   const { value, unit } = props.metric
   if (value === null) return '—'
@@ -20,7 +22,12 @@ const tone = computed(() => {
 <template>
   <div class="metric-value">
     <span v-if="label" class="metric-label">{{ label }}</span>
-    <p><strong data-metric-value :class="tone">{{ displayValue }}</strong> <span>{{ unitLabel(metric.unit) }}</span></p>
+    <p class="metric-line">
+      <strong data-metric-value :class="tone">{{ displayValue }}</strong>
+      <span class="metric-secondary">{{ unitLabel(metric.unit) }}</span>
+      <MetricDelta :value="delta" :date="deltaDate" />
+      <slot name="secondary" />
+    </p>
     <p v-if="metric.value === null" class="status-explanation">无法可靠评估：{{ reason(metric.not_evaluated_reason) }}</p>
   </div>
 </template>

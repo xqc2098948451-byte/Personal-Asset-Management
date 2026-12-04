@@ -10,7 +10,7 @@ describe('Owner CNY-only fund display', () => {
     pool.data.members.push({ ...clone(pool.data.members[0]!), share_code: '000055', currency: 'USD' })
     pool.pagination.count = 2
     const w = mount(EquityView, { props: { transport: fixtureTransport({
-      '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool,
+      '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool,
     }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     expect(w.text()).not.toContain('000055')

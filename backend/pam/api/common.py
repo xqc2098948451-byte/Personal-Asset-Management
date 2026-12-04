@@ -133,7 +133,7 @@ def validated_query(request, allowed, paginated):
     return query
 
 
-def owner_get(*, selectors=(), paginated=False):
+def owner_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=None):
     """Reuse the existing session/owner/error boundary, including direct calls."""
     def decorate(reader):
         @wraps(reader)
@@ -153,11 +153,21 @@ def owner_get(*, selectors=(), paginated=False):
                 allowed = set(selectors) | ({'limit', 'offset'} if paginated else set())
                 query = validated_query(request, allowed, paginated)
                 from .display_snapshot_response import cached_response
-                cached = cached_response(request, query)
+                cached = cached_response(request, query, daily_scope=daily_scope)
                 if cached is not None:
                     return cached
                 with read_transaction():
-                    body = reader(request.user.pk, query)
+                    owner_id = request.user.pk
+                    if cache_version is None:
+                        body = reader(owner_id, query)
+                    else:
+                        from .read_cache import response_cache
+                        key = (reader.__module__, reader.__name__, owner_id, tuple(sorted(query.items())),
+                            cache_version(owner_id, query))
+                        body = response_cache.get_or_build(key, lambda: reader(owner_id, query))
+                if daily_scope is not None:
+                    from .daily_assets import add_daily_assets
+                    add_daily_assets(body, owner_id, daily_scope)
                 body['request_id'] = request.request_id
                 response = JsonResponse(body)
                 response['Cache-Control'] = 'no-store'
@@ -171,7 +181,7 @@ def owner_get(*, selectors=(), paginated=False):
     return decorate
 
 
-def asset_get(*, selectors=(), paginated=False):
+def asset_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=None):
     """Retain WU024's mandatory single-current-context semantics unchanged."""
     def decorate(serializer):
         @wraps(serializer)
@@ -182,7 +192,8 @@ def asset_get(*, selectors=(), paginated=False):
             if pagination is not None:
                 body['pagination'] = pagination
             return body
-        view = owner_get(selectors=selectors, paginated=paginated)(reader)
+        view = owner_get(selectors=selectors, paginated=paginated, cache_version=cache_version,
+            daily_scope=daily_scope)(reader)
         view.__wrapped__ = serializer
         view._display_serializer = serializer
         return view

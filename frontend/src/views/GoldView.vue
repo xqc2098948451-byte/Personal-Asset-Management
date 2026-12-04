@@ -52,7 +52,8 @@ useAutoRefresh(refresh, () => page.busy.value)
     <template v-else>
     <section v-if="data.funds.length > 0" class="common-card" aria-label="黄金持仓摘要">
       <div class="metric-grid four">
-        <MetricValue compact label="黄金市值" :metric="data.market_value" />
+        <MetricValue compact label="黄金市值" :metric="data.market_value"
+          :delta="data.previous_day_delta?.gold" :delta-date="data.previous_day_delta?.business_date" />
         <MetricValue compact label="总成本" :metric="data.total_cost" />
         <MetricValue compact signed label="浮动盈亏" :metric="data.unrealized_pl" />
         <MetricValue compact signed label="浮动收益率" :metric="data.unrealized_return" :decimals="2" />

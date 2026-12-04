@@ -13,7 +13,7 @@ watch(() => [api.state.sessionEpoch, api.state.authenticated], () => { caches = 
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 /** Opt-in caches contain decoded display DTOs only, never command/preview contexts. */
 export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
-  options?: { immediate?: boolean; retainErrorWhileRefreshing?: boolean }) {
+  options?: { immediate?: boolean; retainErrorWhileRefreshing?: boolean; refreshOnKeyChange?: boolean }) {
   const value = shallowRef<T | null>(null), busy = ref(false), error = ref(''), receivedAt = ref<string | null>(null)
   let generation = 0, mounted = false
   const key = computed(() => typeof cache?.key === 'function' ? cache.key() : cache?.key ?? '')
@@ -38,9 +38,9 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
     receivedAt.value = saved?.receivedAt ?? null; error.value = saved?.error ?? ''
     return saved
   }
-  function readIfNeeded() {
+  function ensure() {
     const saved = snapshot()
-    if (!saved || saved.error || Date.now() - saved.storedAt >= (cache?.freshForMs ?? 30_000)) void refresh()
+    if (!saved || saved.error || Date.now() - saved.storedAt >= (cache?.freshForMs ?? 30_000)) return refresh()
   }
   async function refresh() {
     const own = ++generation, session = api.state.sessionEpoch, requestedKey = key.value, requestedVersion = version()
@@ -83,9 +83,9 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
   watch(() => api.state.sessionEpoch, clear, { flush: 'sync' })
   watch(() => api.state.authenticated, state => { if (state === false) clear() }, { flush: 'sync' })
   restore()
-  watch(key, () => { restore(); if (mounted) readIfNeeded() }, { flush: 'sync' })
+  watch(key, () => { restore(); if (mounted && options?.refreshOnKeyChange !== false) void ensure() }, { flush: 'sync' })
   if (cache?.transport instanceof ApiClient) watch(() => (cache.transport as ApiClient).state.sessionEpoch, clear, { flush: 'sync' })
-  onMounted(() => { mounted = true; if (options?.immediate !== false) readIfNeeded() })
+  onMounted(() => { mounted = true; if (options?.immediate !== false) void ensure() })
   onBeforeUnmount(() => { generation++; value.value = null })
-  return { value, busy, error, receivedAt, refresh }
+  return { value, busy, error, receivedAt, refresh, ensure }
 }

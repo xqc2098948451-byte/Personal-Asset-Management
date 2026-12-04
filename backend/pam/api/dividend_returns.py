@@ -4,9 +4,10 @@ from django.utils import timezone
 from .common import owner_get, AssetReadError
 from pam.market.dividend_return_store import build_comparisons
 from pam.market.dividend_live_nav import catalog
+from .equity_read_cache import dividend_return_version
 
 
-@owner_get(selectors=('index', 'period', 'kind', 'mode'))
+@owner_get(selectors=('index', 'period', 'kind', 'mode'), cache_version=dividend_return_version)
 def dividend_returns(owner_id, query):
     from pam.market.fund_return_collection import target_periods
     kind = query.get('kind', 'quarter')

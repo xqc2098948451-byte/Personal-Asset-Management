@@ -1,3 +1,4 @@
+import { assetDelta } from '../read/daily-assets'
 import { bool, day, decimal, dictionary, invalid, json, list, nullable, oneOf, shape, text } from '../read/decode'
 import { coverage, dataStatus, finding, metric, rebalance, riskStatus, unavailable } from '../read/contracts'
 import { holdings } from '../read/assets'
@@ -10,7 +11,7 @@ function referenceMetric(key: string, unit: string, missingReason: string) {
     return result
   }
 }
-export const bondsData = shape({ data_status: (value: unknown) => value === undefined ? null : nullable(dataStatus)(value), holdings, face_amount: metric, total_cost: metric, market_value: metric,
+export const bondsData = shape({ previous_day_delta: assetDelta('bond'), data_status: (value: unknown) => value === undefined ? null : nullable(dataStatus)(value), holdings, face_amount: metric, total_cost: metric, market_value: metric,
   presentation: (value: unknown) => value === undefined ? null : shape({
     bands: list(shape({ key: text, proportion: metric })),
     positions: list(shape({ holding_id: text, code: text, duration_contribution: metric, dv01: metric, risk_share: metric })) })(value),

@@ -20,13 +20,13 @@ function transportWithFees() {
   return { calls: base.calls, failed, peak: () => peak, async request<T = unknown>(path: string, options?: unknown): Promise<T> {
     if (path.startsWith('/api/v1/equity/fund-pool/')) {
       base.calls.push({ path, options })
-      const url = new URL(path, 'http://synthetic.invalid'), offset = Number(url.searchParams.get('offset'))
+      const url = new URL(path, 'http://synthetic.invalid'), offset = Number(url.searchParams.get('offset')), limit = Number(url.searchParams.get('limit'))
       const selected = url.searchParams.get('bucket') === 'sp500' ? members
         : [{ ...members[0]!, share_code: '600000', target_index: 'nasdaq100' },
           { ...members[1]!, share_code: '600001', target_index: 'nasdaq100' }]
       const pool = clone(wire.assets.pool)
-      pool.data.members = selected.slice(offset, offset + 50) as typeof pool.data.members
-      pool.pagination = { limit: 50, offset, count: selected.length }
+      pool.data.members = selected.slice(offset, offset + limit) as typeof pool.data.members
+      pool.pagination = { limit, offset, count: selected.length }
       return pool as T
     }
     if (path.startsWith('/api/v1/fund-product-summary/')) {
@@ -46,9 +46,10 @@ function transportWithFees() {
 const mountPool = (transport = transportWithFees()) => mount(EquityView, {
   props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } },
 })
-const codes = (w: ReturnType<typeof mountPool>) => w.findAll('.pool-table tbody tr').map(row => row.get('th[scope="row"] small').text())
+const activePool = (w: ReturnType<typeof mountPool>) => w.findAll('[data-fund-pool]').find(pool => (pool.element as HTMLElement).style.display !== 'none')!
+const codes = (w: ReturnType<typeof mountPool>) => activePool(w).findAll('.pool-table tbody tr').map(row => row.get('th[scope="row"] small').text())
 const feeReads = (transport: ReturnType<typeof transportWithFees>) => transport.calls.filter(call => call.path.startsWith('/api/v1/fund-product-summary/')).length
-const sortHeader = (w: ReturnType<typeof mountPool>) => w.get('.pool-table th.pool-fee-column')
+const sortHeader = (w: ReturnType<typeof mountPool>) => activePool(w).get('.pool-table th.pool-fee-column')
 const toggleSort = (w: ReturnType<typeof mountPool>) => sortHeader(w).get('button').trigger('click')
 
 describe('fund pool comprehensive annual fee sorting', () => {
@@ -149,7 +150,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
     w.unmount()
   })
 
-  it('keeps at most four fee requests in flight across rapid index changes and permanently stops superseded reads', async () => {
+  it('keeps at most four fee requests in flight across rapid index changes without repeating in-progress reads', async () => {
     const transport = transportWithFees(), request = transport.request.bind(transport), reads: string[] = []
     let release: (() => void) | undefined, active = 0, peak = 0
     const blocked = new Promise<void>(resolve => { release = resolve })
@@ -166,10 +167,8 @@ describe('fund pool comprehensive annual fee sorting', () => {
       await w.get('[aria-label="基金池指数范围"] button:nth-of-type(1)').trigger('click'); await flushPromises()
       release!(); await flushPromises()
       expect(peak).toBeLessThanOrEqual(4)
-      // The final 57 rows plus at most four already in flight from the old range.
       const indexReads = reads.filter(path => path.includes('code=500')).length
-      expect(indexReads).toBeGreaterThanOrEqual(57)
-      expect(indexReads).toBeLessThanOrEqual(61)
+      expect(indexReads).toBe(57)
       expect(codes(w)[0]).toBe('500005')
     } finally { release!(); w.unmount() }
   })

@@ -97,7 +97,19 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(w.find('.baseline-badge').exists()).toBe(false)
     w.unmount()
   })
-  it('opens the first incomplete November 2026 snapshot with an extensive frozen date vector', async () => {
+  it('reuses the catalog and artifact details across mounts', async () => {
+    const client = transport()
+    const first = mountPage(client)
+    await monthly(first)
+    first.unmount()
+    const requestCount = client.calls.length
+    const second = mountPage(client)
+    await monthly(second)
+    expect(second.get('dialog[open]').text()).toContain('月度报告')
+    expect(client.calls).toHaveLength(requestCount)
+    second.unmount()
+  })
+  it.each([true, false])('opens the first incomplete November 2026 snapshot with daily data present = %s', async hasDailyData => {
     const fixture = wire.history.snapshot_original
     const period = '2026-11', periodEnd = '2026-11-30', capturedAt = '2026-12-02T01:00:00+00:00'
     const original = fixture.data.original.payload, publication = original.publication!
@@ -128,6 +140,10 @@ describe('WU037 immutable history and explicit correction workflow', () => {
       period_review: {
         opening_period: '2026-10', opening_date: null, opening_hash: null,
         closing_period: period, closing_date: periodEnd, movement_after: '2026-10-31',
+        daily_series: hasDailyData ? [
+          { business_date: '2026-11-27', net_worth: '390', total_assets: '490', debt_principal: '100', equity: '100', bond: '100', gold: '100', cash: '190' },
+          { business_date: periodEnd, net_worth: '428', total_assets: '528', debt_principal: '100', equity: '100', bond: '100', gold: '100', cash: '228' },
+        ] : [],
         assets: ['equity', 'bond', 'gold', 'cash'].map(scope => ({
           scope, opening: null, closing: scope === 'cash' ? '200' : '100',
           change: null, strategy_weight: null, target: null, status: null,
@@ -166,6 +182,15 @@ describe('WU037 immutable history and explicit correction workflow', () => {
       const chart = dialog.getComponent({ name: 'ChartPanel' })
       expect(chart.props('kind')).toBe('donut')
       expect(chart.props('chart').dates).toEqual(['股票基金', '债券', '黄金基金', '现金'])
+      const daily = dialog.find('[aria-label="日度资产走势"]')
+      expect(daily.exists()).toBe(hasDailyData)
+      if (hasDailyData) {
+        expect(daily.element.previousElementSibling?.getAttribute('aria-label')).toBe('期末资产构成')
+        const dailyChart = w.findAllComponents(ChartPanel).find(item => item.props('chart').title === '日度资产走势')!
+        expect(dailyChart.props('chart').series).toEqual([{ name: '净资产', values: ['390', '428'] }])
+        await dialog.get('[aria-label="日度资产走势"] .asset-trend-controls button:last-child').trigger('click')
+        expect(dailyChart.props('chart').series).toEqual([{ name: '现金', values: ['190', '228'] }])
+      }
       for (const theme of ['light', 'dark'] as const) {
         const options = chartOptionsForKind(chart.props('chart'), theme, 'donut')
         expect(options.aria.decal.show).toBe(false)
