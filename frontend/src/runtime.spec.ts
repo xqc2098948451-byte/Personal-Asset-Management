@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { init } from 'echarts'
+import { init } from './charts/echarts'
 import { describe, expect, it } from 'vitest'
 import App from './App.vue'
 import { createRouter, createMemoryHistory } from 'vue-router'

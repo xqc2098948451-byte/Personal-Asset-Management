@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { init } from 'echarts'
+import { init } from '../charts/echarts'
 import type { ChartData } from '../api/types'
 import { chartOptionsForKind, type AssetTrendChartData, type ChartKind } from '../charts/options'
 import { fixedDecimal } from '../features/read/format'

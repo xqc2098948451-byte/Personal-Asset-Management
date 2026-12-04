@@ -126,7 +126,13 @@ async function logout() {
     </aside>
     <div class="workspace">
       <p v-if="error" role="alert" class="error-message">{{ error }}</p>
-      <main id="main-content" tabindex="-1"><RouterView v-if="api.state.authenticated" :key="api.state.accountId ?? 'trial'" /></main>
+      <main id="main-content" tabindex="-1">
+        <RouterView v-if="api.state.authenticated" :key="api.state.accountId ?? 'trial'" v-slot="{ Component }">
+          <KeepAlive :max="6" :include="['OverviewView', 'EquityView', 'BondsView', 'GoldView', 'CashView', 'HistoryView']">
+            <component :is="Component" />
+          </KeepAlive>
+        </RouterView>
+      </main>
     </div>
   </div>
 </template>

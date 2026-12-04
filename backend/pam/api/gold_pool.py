@@ -1,9 +1,22 @@
 """Owner-only current gold market metadata; never reads personal facts or fetches."""
-from .common import AssetReadError, owner_get
+from django.utils import timezone
 from pam.market.gold_store import pool
+from pam.market.models import FundDisclosure
+from .common import AssetReadError, owner_get
+from .read_cache import china_day, market_generation, publication_stamp
 
 
-@owner_get(selectors=('kind',))
+def gold_pool_version(owner_id, query):
+    at = timezone.now()
+    return (
+        china_day(at),
+        market_generation(),
+        query.get('kind', 'quarter'),
+        publication_stamp(FundDisclosure.objects.filter(kind='ANNOUNCEMENT'), 'observed_at', at=at),
+    )
+
+
+@owner_get(selectors=('kind',), cache_version=gold_pool_version)
 def gold_pool(owner_id, query):
     kind = query.get('kind', 'quarter')
     if kind not in ('quarter', 'annual'):

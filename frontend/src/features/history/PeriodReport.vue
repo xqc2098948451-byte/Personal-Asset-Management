@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { init } from 'echarts'
+import { init } from '../../charts/echarts'
 import ChartPanel from '../../components/ChartPanel.vue'
 import AssetTrendControls from '../../components/AssetTrendControls.vue'
 import { periodChartColors, type PeriodChartData } from '../../charts/options'
