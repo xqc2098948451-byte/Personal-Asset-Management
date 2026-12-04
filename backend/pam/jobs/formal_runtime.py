@@ -204,6 +204,11 @@ class ManagedAccountRefresh:
                     owners=self.owners, at=timezone.now(), job_context=context), {}, errors, 'reports')
                 if errors or any(status == 'CREATED' for status in statuses.values()):
                     commit_batch(context, batch_key, {'periods': statuses, 'errors': errors}, BatchResult)
+        try:
+            from pam.history.daily_assets import ensure_daily_snapshots_for_owners
+            ensure_daily_snapshots_for_owners(selected)
+        except Exception:
+            pass
         # A completed scan carries private per-account outcomes. It never
         # reports source success or substitutes its date for an account value.
         return JobOutcome(True)

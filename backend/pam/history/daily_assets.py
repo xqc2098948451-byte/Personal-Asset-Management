@@ -44,6 +44,18 @@ def record_published_daily_snapshot(run):
         return
 
 
+def ensure_daily_snapshots_for_owners(owner_ids):
+    """Best-effort daily snapshot sync for active formal owners during scheduled refresh."""
+    if not owner_ids:
+        return
+    try:
+        pointers = CurrentAssessment.objects.filter(owner_id__in=owner_ids).select_related('assessment__run')
+        for pointer in pointers:
+            record_published_daily_snapshot(pointer.assessment.run)
+    except (DatabaseError, PersistenceError, ValueError, TypeError):
+        return
+
+
 def debt_principal(owner_id, run_id, business_date):
     if not run_id:
         return None

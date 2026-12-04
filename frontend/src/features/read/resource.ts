@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, onMounted, shallowRef, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onMounted, shallowRef, ref, watch } from 'vue'
 import { api, ApiClient } from '../../api/client'
 import type { ManualTransport } from '../manual/types'
 import { formatError } from './error-messages'
@@ -86,6 +86,7 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
   watch(key, () => { restore(); if (mounted && options?.refreshOnKeyChange !== false) void ensure() }, { flush: 'sync' })
   if (cache?.transport instanceof ApiClient) watch(() => (cache.transport as ApiClient).state.sessionEpoch, clear, { flush: 'sync' })
   onMounted(() => { mounted = true; if (options?.immediate !== false) void ensure() })
+  onActivated(() => { if (mounted && options?.immediate !== false) void ensure() })
   onBeforeUnmount(() => { generation++; value.value = null })
   return { value, busy, error, receivedAt, refresh, ensure }
 }
