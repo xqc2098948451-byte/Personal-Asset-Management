@@ -72,7 +72,7 @@ def quotes(ctx, query):
     cache_key = (
         ctx.run_id,
         refresh.snapshot_id if refresh else None,
-        refresh.checked_at.isoformat() if refresh and refresh.checked_at else None,
+        refresh.attempted_at.isoformat() if refresh and refresh.attempted_at else None,
         tuple((p.instrument_code, p.side, p.quote_id) for p in pointers),
     )
     cached = _QUOTES_CACHE.get(cache_key)
