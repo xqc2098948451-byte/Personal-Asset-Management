@@ -37,10 +37,12 @@ const auditLabels = {
   pending_accounts: '待激活账号', disabled_accounts: '已停用账号', accounts_changed_24h: '近 24 小时有管理事件的账号',
   account_cooldowns: '账号维度登录冷却', ip_cooldowns: '来源 IP 维度登录冷却',
 } as const
+const audit = computed(() => props.health?.security_audit)
+const auditVisible = computed(() => Object.values(audit.value ?? {}).some(value => value != null))
 const cohortSuppressed = computed(() => {
   const value = business.value
   return value && ([value.bond_duration, value.bond_ytm, value.purchase_execution].includes(null) ||
-    value.snapshot_due && value.snapshot_missing == null)
+    value.snapshot_due && value.snapshot_missing == null || value.daily_snapshot?.reason === 'PRIVACY_THRESHOLD')
 })
 const compactTime = (value: string) => when(value).slice(0, 16)
 const remaining = computed(() => {
@@ -122,20 +124,19 @@ const resources = computed(() => [
     <section v-if="health" aria-labelledby="formal-system-evidence">
       <h3 id="formal-system-evidence">数据库、调度与接口</h3>
       <dl class="facts facts-four">
-        <div><dt>数据库写入耗时</dt><dd>{{ metric(health.database.write_elapsed_ms, ' ms') }}</dd></div>
         <div><dt>数据库结构</dt><dd>{{ operationalLabel(health.database.schema.status) }}
           <small>应用结构版本 {{ metric(health.database.schema.application_schema_version) }}</small>
           <small>行情迁移 {{ health.database.schema.market_migration_complete == null ? '待核验' : health.database.schema.market_migration_complete ? '已完成' : '未完成' }}</small>
-          <small v-if="health.database.schema.reason" :title="health.database.schema.reason">{{ operationalReason(health.database.schema.reason) }}</small></dd></div>
-        <div><dt>PostgreSQL 连接</dt><dd v-if="health.database.connections">
-          总数 {{ metric(health.database.connections.total) }} · 活跃 {{ metric(health.database.connections.active) }} · 等待 {{ metric(health.database.connections.waiting) }}</dd>
-          <dd v-else>未提供</dd></div>
+          <small v-if="health.database.schema.reason" :title="health.database.schema.reason">{{ operationalReason(health.database.schema.reason) }}</small>
+          <small v-if="health.database.connections">PostgreSQL 连接 · 总数 {{ metric(health.database.connections.total) }} · 活跃 {{ metric(health.database.connections.active) }} · 等待 {{ metric(health.database.connections.waiting) }}</small>
+          <small v-else>PostgreSQL 连接 · 未提供</small>
+          <small v-if="health.database.write_elapsed_ms != null">数据库写入耗时 {{ metric(health.database.write_elapsed_ms, ' ms') }}</small>
+        </dd></div>
         <div><dt>调度租约</dt><dd>代次 {{ metric(health.scheduler.generation) }}
           <small>最近心跳 {{ when(health.scheduler.heartbeat_at) }}</small>
           <small>租约到期 {{ when(health.scheduler.lease_expires_at) }}</small></dd></div>
-        <div><dt>数据代次</dt><dd>系统 {{ metric(settings?.data_versions.system_data_generation) }}
-          <small>行情 {{ metric(settings?.data_versions.market_data_generation) }}</small></dd></div>
-        <div><dt>行情刷新</dt><dd>{{ operationalLabel(health.market_refresh?.status) }}
+        <div><dt>数据代次与行情刷新</dt><dd>系统 {{ metric(settings?.data_versions.system_data_generation) }} · 行情 {{ metric(settings?.data_versions.market_data_generation) }}
+          <small>刷新状态 {{ operationalLabel(health.market_refresh?.status) }}</small>
           <small>最近接纳业务日期 {{ health.market_refresh?.last_success_data_date ?? '未提供' }}</small>
           <small v-if="health.market_refresh?.reason" :title="health.market_refresh.reason">{{ operationalReason(health.market_refresh.reason) }}</small></dd></div>
         <div><dt>健康接口读取耗时</dt><dd>{{ metric(health.api_health?.elapsed_ms, ' ms') }}
@@ -183,29 +184,32 @@ const resources = computed(() => [
     </section>
     <section aria-labelledby="formal-business">
       <h3 id="formal-business">业务检查汇总</h3>
-      <dl v-if="business" class="facts facts-five">
+      <dl v-if="business" class="facts facts-three">
         <div><dt>已取得估值评估</dt><dd>{{ business.assessed }} / {{ business.accounts }} 个启用账户</dd></div>
         <div><dt>债券久期待核对</dt><dd :class="{ 'business-gap': (business.bond_duration ?? 0) > 0 }">{{ cohortLabel(business.bond_duration) }}</dd></div>
         <div><dt>债券收益率待核对</dt><dd :class="{ 'business-gap': (business.bond_ytm ?? 0) > 0 }">{{ cohortLabel(business.bond_ytm) }}</dd></div>
         <div><dt>基金申购规则待核对</dt><dd :class="{ 'business-gap': (business.purchase_execution ?? 0) > 0 }">{{ cohortLabel(business.purchase_execution) }}</dd></div>
         <div><dt>{{ business.snapshot_period }} 月末快照缺项</dt>
           <dd :class="{ 'business-gap': business.snapshot_due && (business.snapshot_missing ?? 0) > 0 }">{{ business.snapshot_due ? cohortLabel(business.snapshot_missing) : '尚未到月末快照窗口，或本期作业尚无成功回执' }}</dd></div>
-        <div v-if="business.daily_snapshot"><dt>日资产快照</dt>
-          <dd :class="{ 'business-gap': (business.daily_snapshot.missing ?? 0) > 0 }">{{ operationalLabel(business.daily_snapshot.status) }}
+        <div><dt>日资产快照</dt>
+          <dd v-if="business.daily_snapshot?.reason === 'PRIVACY_THRESHOLD'">暂不汇总</dd>
+          <dd v-else-if="business.daily_snapshot" :class="{ 'business-gap': (business.daily_snapshot.missing ?? 0) > 0 }">{{ operationalLabel(business.daily_snapshot.status) }}
             <small v-if="business.daily_snapshot.reason === 'NO_CURRENT_ASSESSMENT'">尚无已发布估值</small>
             <small v-else-if="business.daily_snapshot.missing == null">缺项暂不汇总</small>
-            <small v-else>当前估值日期缺失 {{ cohortLabel(business.daily_snapshot.missing) }}</small></dd></div>
+            <small v-else>当前估值日期缺失 {{ cohortLabel(business.daily_snapshot.missing) }}</small></dd>
+          <dd v-else>未提供</dd></div>
       </dl>
       <p v-else class="read-note">业务汇总待核验。</p>
       <p v-if="cohortSuppressed" class="read-note">纳入汇总的启用账户数或分组人数低于阈值（隐私保护暂不汇总）。</p>
     </section>
-    <section v-if="health?.security_audit" aria-labelledby="formal-security-audit">
+    <section v-if="audit" aria-labelledby="formal-security-audit" :class="{ 'audit-compact': !auditVisible }">
       <h3 id="formal-security-audit">安全审计汇总</h3>
-      <dl class="facts facts-five">
+      <dl v-if="auditVisible" class="facts facts-five">
         <div v-for="(label, key) in auditLabels" :key="key">
-          <dt>{{ label }}</dt><dd>{{ health.security_audit[key] == null ? '暂不汇总' : metric(health.security_audit[key]) }}</dd>
+          <dt>{{ label }}</dt><dd>{{ audit[key] == null ? '暂不汇总' : metric(audit[key]) }}</dd>
         </div>
       </dl>
+      <small v-else>暂不汇总</small>
     </section>
   </div>
 </template>
@@ -223,10 +227,17 @@ h3 { margin: 0 0 8px; font-size: 14px; }
 h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--pam-muted); }
 dl { margin: 0; }
 .facts { display: grid; }
+.facts-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .facts-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .facts-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .facts > div { min-width: 0; padding: 6px 10px; border-inline-start: 1px solid var(--pam-border-soft); }
 .facts > div:first-child { padding-inline-start: 0; border-inline-start: 0; }
+@media (min-width: 651px) {
+  .facts-three > div:nth-child(3n+1) { padding-inline-start: 0; border-inline-start: 0; }
+  .facts-three > div:nth-child(n+4) { border-top: 1px solid var(--pam-border-soft); }
+}
+.audit-compact { display: flex; align-items: baseline; gap: 10px; }
+.audit-compact h3 { margin: 0; }
 .units { background: var(--pam-paper); }
 .units > div:first-child { padding-inline-start: 10px; }
 .runtime-facts { margin-top: 6px; }

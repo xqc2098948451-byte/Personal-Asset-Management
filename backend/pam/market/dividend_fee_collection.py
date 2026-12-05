@@ -22,7 +22,7 @@ from .dividend_live_nav import DividendEIDRequest, FEE_HISTORY_START, catalog
 from .dividend_fee_parser import (
     AMBIGUOUS_RATE, COMPREHENSIVE_V2, WRAPPED_SHARES_VERSION, parse_fee, summary_identities, title_share_code,
 )
-from .eid_fee_document import catalog_page
+from .eid_fee_document import advisory_fee_scope, catalog_page
 from .eid_product_summaries import document_url
 from .eid_transport import EIDHTTP
 from .disclosure_reuse import archive_shared_fee, archived_fee_pdf, cache_root, fee_document_lock, fee_text
@@ -533,12 +533,14 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
                 try:
                     check()
                     text = fee_text(cache_root(store), store.read(evidence.body_id), extract=extract_pdf, guard=check)
-                    identities = summary_identities(text)
+                    advisory = advisory_fee_scope(text, row=row, shares=scope['shares'])
+                    identities = summary_identities(text) if advisory is None else advisory[0]
                     codes = {code for code, currency in identities if currency == 'CNY'}
-                    if (not codes or any(code not in scope['shares'] or scope['shares'][code]['parent_code'] != parent for code in codes)
-                            or share_code and codes != {share_code}):
+                    disclosed_codes = codes if advisory is None else codes | advisory[1].keys()
+                    if ((not codes and advisory is None)
+                            or any(code not in scope['shares'] or scope['shares'][code]['parent_code'] != parent for code in codes)
+                            or share_code and disclosed_codes != {share_code}):
                         raise ValueError('DIVIDEND_FEE_DOCUMENT_IDENTITY')
-                    document_shares[evidence.body_id] = codes
                 except ERRORS:
                     if share_code:
                         failures.add(share_code)
@@ -548,6 +550,10 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
                     finish(attempt, evidence, status='FAILED', reason=(
                         'DIVIDEND_FEE_PARSE_FAILED' if share_code else 'DIVIDEND_FEE_IDENTITY_UNRESOLVED'))
                     continue
+                if not codes:
+                    finish(attempt, evidence, status='UNCHANGED', reason='DIVIDEND_FEE_ADVISORY_SHARE_OUT_OF_SCOPE')
+                    continue
+                document_shares[evidence.body_id] = disclosed_codes
                 for code in sorted(codes & remaining):
                     try:
                         fee = parse_fee(code, text, row=row, body_sha256=evidence.body_id)

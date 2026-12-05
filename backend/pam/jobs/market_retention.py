@@ -5,7 +5,7 @@ import time
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from django.db.models import DateField, Min, Q, Value
+from django.db.models import DateField, F, Min, Q, Value
 from django.db.models.functions import Coalesce, TruncDate
 
 from pam.core.transactions import run_short_write
@@ -108,8 +108,12 @@ class MarketDataRetentionJob:
         return commit_batch(context, key, checkpoint, checked_mutation)
 
     @staticmethod
-    def _observation_after(cursor):
-        query = Observation.objects.filter(retention_class='B')
+    def _observation_after(cursor, policy, now):
+        # Missing dates still reach candidate() for fail-closed integrity checks.
+        expired = Q(as_of_date__isnull=True)
+        for kind in KINDS:
+            expired |= Q(kind=kind, as_of_date__lt=policy.cutoff(now, 'observation', kind))
+        query = Observation.objects.filter(expired, retention_class='B')
         if cursor:
             kind, day, identity = cursor
             same_kind = Q(kind=kind)
@@ -119,7 +123,7 @@ class MarketDataRetentionJob:
             else:
                 later = Q(as_of_date__isnull=False) | Q(as_of_date__isnull=True, pk__gt=identity)
             query = query.filter(Q(kind__gt=kind) | (same_kind & later))
-        return query.order_by('kind', 'as_of_date', 'pk').first()
+        return query.order_by('kind', F('as_of_date').asc(nulls_first=True), 'pk').first()
 
     @staticmethod
     def _body_after(cursor, policy):
@@ -194,7 +198,7 @@ class MarketDataRetentionJob:
                 checkpoint = finished
                 continue
             if checkpoint['phase'] == 'observation':
-                row = self._observation_after(checkpoint['cursor'])
+                row = self._observation_after(checkpoint['cursor'], policy, now)
                 if row is None:
                     checkpoint = dict(checkpoint, phase='body', cursor=None)
                     self._publish(context, 'observations-complete', checkpoint, lambda: BatchResult())

@@ -11,7 +11,9 @@ from . import gold_scope
 from .gold_catalog import catalog, COMBINED_FEE_SHARES, COMBINED_FEE_VERSION
 from .gold_nav import GoldEIDRequest, exact_navs, resolve_contract, PARSER
 from .gold_store import profile_from_detail, publish_revision, latest_revision, fee_check_timestamp
-from .eid_fee_document import catalog_page as fee_catalog_page, fee_payload, publication_date, validate_fee_document
+from .eid_fee_document import (
+    advisory_fee_scope, catalog_page as fee_catalog_page, fee_payload, publication_date, validate_fee_document,
+)
 from .eid_product_summaries import comprehensive_fee
 from .eid_transport import EIDHTTP
 from .disclosure_reuse import (archive_shared_fee, archived_fee_pdf, cache_root, capture_slot_detail,
@@ -276,9 +278,10 @@ class _Run:
             if cached:
                 # PRESENT proves archival, not successful parsing. Failed HTTP
                 # 200 originals remain evidence, but cannot poison this URL.
+                valid_reasons = ('FUND_RETURN_GOLD_FEE_PARSED', 'FUND_RETURN_GOLD_FEE_ADVISORY_SHARE_OUT_OF_SCOPE'
+                                 ) if self.lane == 'fee' else ('FUND_RETURN_GOLD_REPORT_PARSED',)
                 validated = FundReturnResult.objects.filter(attempt__request_key=key,
-                    status__in=('SUCCEEDED', 'UNCHANGED'),
-                    reason='FUND_RETURN_GOLD_' + ('FEE_PARSED' if self.lane == 'fee' else 'REPORT_PARSED'))
+                    status__in=('SUCCEEDED', 'UNCHANGED'), reason__in=valid_reasons)
                 saved = saved.filter(pk__in=validated.values_list('evidence_id', flat=True))
             else:
                 saved = saved.filter(captured_at__gte=self.slot, captured_at__lte=utc_now()) if request.kind in ('detail', 'report') else saved.none()
@@ -534,7 +537,12 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                             continue
                     if run.initial:run.initial.pdf()
                     text = fee_text(cache_root(store), store.read(evidence.body_id), extract=extract_pdf, guard=run.check)
-                    matching = pending & {c for c, currency in summary_identities(text) if currency == 'CNY'}
+                    advisory = advisory_fee_scope(text, row=entry, shares=scope['shares'])
+                    identities = summary_identities(text) if advisory is None else advisory[0]
+                    if advisory is not None and not identities:
+                        run.finish(attempt, evidence, 'UNCHANGED', 'FEE_ADVISORY_SHARE_OUT_OF_SCOPE')
+                        continue
+                    matching = pending & {c for c, currency in identities if currency == 'CNY'}
                     if not matching:
                         # A same-family USD summary is successfully excluded, never published.
                         run.finish(attempt, evidence, 'UNCHANGED', 'FEE_OTHER_CURRENCY')

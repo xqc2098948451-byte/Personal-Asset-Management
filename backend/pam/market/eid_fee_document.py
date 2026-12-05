@@ -5,7 +5,7 @@ from decimal import Decimal
 import json
 import re
 
-from .eid_product_summaries import _document_publication, compact, document_url
+from .eid_product_summaries import _document_publication, compact, document_url, summary_identities
 
 
 def catalog_page(parent, body, *, checked_on, report_type='FA010080', full_history=False):
@@ -44,6 +44,39 @@ def publication_date(text):
         if header.count('送出日期') == 1 and len(send) == 1:
             return date.fromisoformat(send[0]).isoformat()
         raise
+
+
+def advisory_fee_scope(text, *, row, shares):
+    """Return admitted identities and printed T-share names for a recognized advisory PDF."""
+    header = compact(text).split('二、', 1)[0]
+    explicit = re.findall(
+        r'(下属基金|份额)简称'
+        r'((?:(?!(?:下属基金|份额)简称|(?:下属基金(?:交易)?|份额)代码).){1,150}?(?<![A-Za-z])T)'
+        r'\1(?:交易)?代码([0-9]{6})(?![0-9])', header)
+    suffixed = re.findall(r'基金简称T(.{1,150}?(?<![A-Za-z])T)基金代码T([0-9]{6})(?![0-9])', header)
+    advisory = [(code, name) for _, name, code in explicit] + [(code, name) for name, code in suffixed]
+    if not advisory:
+        return None
+
+    parent = row['fundCode']
+    code, name = advisory[0]
+    if (len(advisory) != 1 or code in shares or code == parent or '基金产品资料概要' not in header
+            or re.findall(r'(?<!下属)基金代码([0-9]{6})(?![0-9])', header) != [parent]
+            or re.findall(r'交易币种(人民币|美元|港币|欧元)', header) != ['人民币']
+            or publication_date(text) != row['reportSendDate']):
+        raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+    if suffixed:
+        if (re.search(r'下属基金(?:交易)?代码|份额代码', header)
+                or re.findall(r'基金代码[A-Z]([0-9]{6})(?![0-9])', header) != [code]):
+            raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+        return [], {code: name}
+
+    identities = summary_identities(text)
+    admitted = [(member, currency) for member, currency in identities if member != code]
+    if ((code, 'CNY') not in identities
+            or any(shares.get(member, {}).get('parent_code') != parent for member, _ in admitted)):
+        raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+    return admitted, {code: name}
 
 
 def validate_fee_document(code, row, body_sha256, *, shares, prefix):

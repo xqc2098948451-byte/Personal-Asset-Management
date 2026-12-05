@@ -30,6 +30,9 @@ it('renders optional monitor facts and preserves absent fields and zero values',
   now: Date.parse(occurredAt) } })
   try {
     const evidence = wrapper.get('[aria-labelledby="formal-system-evidence"]')
+    expect(evidence.findAll('.facts-four > div').map(cell => cell.get('dt').text())).toEqual([
+      '数据库结构', '调度租约', '数据代次与行情刷新', '健康接口读取耗时',
+    ])
     for (const fact of ['0 ms', '总数 5 · 活跃 2 · 等待 0', '代次 8', '最近心跳 2026-11-26 21:09:00',
       '租约到期 2026-11-26 21:09:00', '系统 11', '行情 12', '最近接纳业务日期 2026-11-26', '1.25 ms', '实时采样']) {
       expect(evidence.text()).toContain(fact)
@@ -39,7 +42,39 @@ it('renders optional monitor facts and preserves absent fields and zero values',
     expect(wrapper.get('[aria-labelledby="formal-business"]').text()).toContain('缺失 3 个账户')
     expect(wrapper.get('[aria-labelledby="formal-security-audit"]').text()).toContain('待激活账号0')
     expect(wrapper.get('[aria-labelledby="formal-security-audit"]').text()).toContain('账号维度登录冷却暂不汇总')
+    expect(wrapper.findAll('[aria-labelledby="formal-security-audit"] .facts-five > div')).toHaveLength(5)
   } finally { wrapper.unmount() }
+})
+
+it('omits unsampled database write latency', () => {
+  const baseline = wire.assets.health
+  const health = readAdminHealth({ ...baseline, data: {
+    ...baseline.data, database: { ...baseline.data.database, write_elapsed_ms: null },
+  } })
+  const wrapper = mount(FormalOperations, { props: { health, settings: null, now: Date.parse(occurredAt) } })
+  expect(wrapper.get('[aria-labelledby="formal-system-evidence"]').text()).not.toContain('数据库写入耗时')
+  wrapper.unmount()
+})
+
+it('renders six business cells and one audit summary when counts are suppressed', () => {
+  const baseline = wire.assets.health
+  const health = readAdminHealth({ ...baseline, data: {
+    ...baseline.data,
+    formal_business: { accounts: 2, assessed: 2, bond_duration: null, bond_ytm: null, purchase_execution: null,
+      snapshot_period: '2026-10', snapshot_due: false, snapshot_missing: null,
+      daily_snapshot: { status: 'UNKNOWN', reason: 'PRIVACY_THRESHOLD', missing: null } },
+    security_audit: { pending_accounts: null, disabled_accounts: null, accounts_changed_24h: null,
+      account_cooldowns: null, ip_cooldowns: null },
+  } })
+  const wrapper = mount(FormalOperations, { props: { health, settings: null, now: Date.parse(occurredAt) } })
+  const checks = wrapper.get('[aria-labelledby="formal-business"]').findAll('.facts-three > div')
+  expect(checks).toHaveLength(6)
+  expect(checks[5].text()).toBe('日资产快照暂不汇总')
+  const audit = wrapper.get('[aria-labelledby="formal-security-audit"]')
+  expect(audit.get('#formal-security-audit').text()).toBe('安全审计汇总')
+  expect(audit.text()).toBe('安全审计汇总暂不汇总')
+  expect(audit.find('dl').exists()).toBe(false)
+  wrapper.unmount()
 })
 
 it.each([false, true, false])('loads calendar evidence independently when its drawer opens (available: %s)', async available => {
@@ -66,7 +101,7 @@ it.each([false, true, false])('loads calendar evidence independently when its dr
       expect(summary).toMatch(/状态未获取|读取失败，保留旧视图/)
       expect(dialog.text()).toContain('当前日历更新状态无法判断')
     }
-    expect(wrapper.get('[aria-labelledby="formal-system-evidence"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-labelledby="formal-system-evidence"]').exists()).toBe(true)
   } finally { wrapper.unmount(); request.mockRestore() }
 })
 

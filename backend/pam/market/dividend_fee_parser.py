@@ -6,7 +6,7 @@ import re
 import unicodedata
 
 from .dividend_live_nav import catalog
-from .eid_fee_document import fee_payload, publication_date, validate_fee_document
+from .eid_fee_document import advisory_fee_scope, fee_payload, publication_date, validate_fee_document
 from .eid_product_summaries import compact, comprehensive_fee, summary_identities as read_summary_identities
 
 COMPREHENSIVE_V2 = 'DIVIDEND_COMPREHENSIVE_V2'
@@ -251,6 +251,13 @@ def parse_fee(code, text, *, row, body_sha256, legacy=False, parser_version=None
     elif len(identities) == 1:
         comprehensive = comprehensive_fee(text)
     else:
+        if any(member not in shares for member, _ in identities):
+            advisory = advisory_fee_scope(text, row=row, shares=shares)
+            if advisory is None:
+                raise ValueError('DIVIDEND_FEE_DOCUMENT_IDENTITY')
+            # The advisory name delimits its printed table. Its code remains
+            # outside the catalogue and can never be published as a fee.
+            shares = shares | {member: {'share_name': name} for member, name in advisory[1].items()}
         wrapped = version in (WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION)
         comprehensive = _combined_fee_v2(code, text, identities, shares, wrapped=wrapped)
         reason = comprehensive['comprehensive_rate_reason']

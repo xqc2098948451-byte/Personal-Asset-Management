@@ -120,6 +120,26 @@ def test_failed_pdf_parse_keeps_original_and_failure_result(env, setup_collector
     assert env['store'].read(failed.evidence.body_id) == b'%PDF-original'
 
 
+def test_advisory_only_pdf_does_not_block_an_older_dividend_share(env, setup_collector, monkeypatch):
+    from pam.market.fund_return_models import FundReturnResult
+    from tests.unit.test_advisory_fee_documents import document
+
+    collector, original, revisions = setup_collector
+    advisory = dict(original, uploadInfoId=original['uploadInfoId'] + 1,
+                    reportSendDate='2026-11-08', reportName='示例基金（T类份额）基金产品资料概要更新')
+    text = document('009051', '下属基金简称 示例基金T 下属基金代码 031629', date_line='送出日期：2026年11月8日')
+    ordinary_text = (FIXTURES / '009051.txt').read_text(encoding='utf-8')
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: text if body == b'%PDF-advisory' else ordinary_text)
+
+    result = run(collector, env, Reader({'009051': [advisory, original]}, {advisory['uploadInfoId']: b'%PDF-advisory'}))
+
+    assert result['failed'] == 0 and result['published'] == 1
+    assert set(revisions) == {'009051'}
+    receipt = FundReturnResult.objects.get(reason='FUND_RETURN_DIVIDEND_FEE_ADVISORY_SHARE_OUT_OF_SCOPE')
+    assert receipt.status == 'UNCHANGED'
+    assert env['store'].read(receipt.evidence.body_id) == b'%PDF-advisory'
+
+
 @pytest.mark.parametrize('newer_catalogue', [False, True])
 def test_monitor_recovers_first_wrapped_summary_from_failed_archive(env, setup_collector, monkeypatch, newer_catalogue):
     from pam.market import dividend_data_store

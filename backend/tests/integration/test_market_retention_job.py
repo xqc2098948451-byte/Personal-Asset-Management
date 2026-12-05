@@ -197,6 +197,27 @@ def test_retention_job_deletes_old_unprotected_and_records_actual_summary(env):
     assert run.checkpoint['last_prune_intent'] == str(env['m'].RawBody.objects.get(pk=row.evidence.body_id).prune_intent)
 
 
+def test_observation_selection_skips_cutoff_and_newer_rows_for_each_kind(env):
+    from datetime import timedelta
+    from decimal import Decimal
+    from pam.jobs.market_retention import MarketDataRetentionJob
+
+    policy = env['r'].Policy(version='fixture', observation_days=730, observation_overrides={'fx': 30})
+    nav_cutoff = policy.cutoff(NOW, 'observation', 'nav')
+    fx_cutoff = policy.cutoff(NOW, 'observation', 'fx')
+    at_cutoff = add(env, nav_cutoff)
+    add(env, NOW.date())
+    expired = fx_cutoff - timedelta(days=1)
+    evidence = add(env, expired, parsed=False)
+    fx = env['o'].accept(env['source'], evidence, env['c'].FX('USD', 'CNY', expired, Decimal('7'), Decimal(1), 'FIXTURE'),
+                         observed_on=NOW.date())
+
+    select = MarketDataRetentionJob._observation_after
+    assert select(None, policy, NOW).pk == fx.pk
+    assert select(['fx', expired.isoformat(), str(fx.pk)], policy, NOW) is None
+    assert env['service'].candidate(at_cutoff.pk, NOW).reason == 'CUTOFF_NOT_STRICTLY_EARLIER'
+
+
 def test_retention_job_resumes_own_pending_body_and_does_not_repeat_counts(env, monkeypatch):
     from pam.jobs.market_retention import MarketDataRetentionJob
     from pam.jobs.models import JobRun

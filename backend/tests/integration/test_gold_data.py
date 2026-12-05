@@ -191,6 +191,42 @@ def test_fee_collector_real_pdf_month_success_and_same_day_failure_cap(env, monk
     assert result['failed'] == 0 and result['cached'] == 2 and result['published'] == 0
 
 
+def test_advisory_only_pdf_does_not_block_an_older_gold_share(env, monkeypatch):
+    import json
+    from pam.market import fund_announcements, gold_collectors
+    from pam.market.fund_return_models import FundReturnResult
+    from pam.market.gold_data_models import GoldFundDataRevision
+    from pam.market.http import PublicResponse
+    from tests.unit.test_advisory_fee_documents import document
+
+    setup_collection(monkeypatch, '161116')
+    rows = [dict(fundCode='161116', uploadInfoId=instance, reportSendDate=published,
+                 reportName='易方达黄金主题基金产品资料概要', reportCode='FA010080', tableName='PDF')
+            for instance, published in ((1554169, '2026-11-07'), (1554168, '2026-08-21'), (1554162, '2026-08-21'))]
+    advisory = document('161116', '份额简称 易方达黄金主题T 份额代码 031629', date_line='送出日期：2026年11月7日')
+    extract = fund_announcements.extract_pdf
+    monkeypatch.setattr(fund_announcements, 'extract_pdf', lambda body: advisory if body == b'%PDF-advisory' else extract(body))
+
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            if request.kind == 'summary':
+                body = json.dumps(dict(iTotalRecords=len(rows), aaData=rows)).encode()
+            elif request.offset == 1554169:
+                body = b'%PDF-advisory'
+            else:
+                body = (FIXTURES / f'{request.offset}.pdf').read_bytes()
+            return PublicResponse(body, {}, request.url.replace('https:', 'http:'), SLOT)
+
+    result = gold_collectors.run_fees(slot=SLOT, store=env['store'], guard=lambda: None,
+                                      write_guard=lambda: None, transport=Reader())
+
+    assert result['failed'] == 0 and result['published'] == 2
+    receipt = FundReturnResult.objects.get(reason='FUND_RETURN_GOLD_FEE_ADVISORY_SHARE_OUT_OF_SCOPE')
+    assert receipt.status == 'UNCHANGED'
+    assert not GoldFundDataRevision.objects.filter(evidence=receipt.evidence).exists()
+
+
 def test_combined_gold_fee_reparses_archived_original_without_new_source_attempt(env, monkeypatch):
     from pam.market.gold_collectors import parse_fee, run_fees
     from pam.market.gold_data_models import GoldFundDataRevision
