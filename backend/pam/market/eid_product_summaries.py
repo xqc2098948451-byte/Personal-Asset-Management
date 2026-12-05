@@ -109,6 +109,17 @@ def summary_identity(text):
     return identities[0]
 
 
+def catalog_summary_identities(text, *, row, shares):
+    """Read candidate shares after validating any explicit advisory T-share scope."""
+    from .eid_fee_document import advisory_fee_scope
+
+    advisory = advisory_fee_scope(text, row=row, shares=shares)
+    if advisory is not None:
+        admitted, _ = advisory
+        return admitted
+    return summary_identities(text)
+
+
 def _document_publication(text):
     header = compact(text).split('本概要', 1)[0]
     day = r'([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日'

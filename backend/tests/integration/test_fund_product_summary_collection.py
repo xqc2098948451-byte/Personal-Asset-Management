@@ -146,6 +146,59 @@ def test_failure_keeps_last_success_and_spends_day(active):
     assert value['last_attempt_at'] == clock[0].isoformat()
 
 
+def test_t_pdf_round(active, monkeypatch):
+    """T-share PDFs must neither fail the round nor supply a monitored snapshot."""
+    runtime, _, _, Evidence, Snapshot, Result = parts()
+    env, clock = active
+    clock[0] = datetime(2026, 12, 5, 1, tzinfo=timezone.utc)
+    families = (
+        ('007721', '天弘标普500发起（QDII-FOF）', 1639000, '031530', ('007721', '007722', '022523')),
+        ('018043', '天弘纳斯达克100指数发起（QDII）', 1639007, '030178', ('018043', '018044', '022525')),
+    )
+    catalogs, documents, expected, advisory_bodies = {}, {}, {}, []
+    for parent, name, advisory_id, advisory_code, codes in families:
+        rows = []
+        for offset, (share_class, code) in enumerate(zip('TACD', (advisory_code, *codes), strict=True)):
+            instance = advisory_id - offset
+            sent = '2026-12-01' if share_class == 'T' else '2026-11-30'
+            title = f'{name}（{share_class}类份额）基金产品资料概要更新'
+            rows.append(dict(fundCode=parent, reportCode='FA010080', reportName=title,
+                             reportSendDate=sent, uploadInfoId=instance, tableName='PDF'))
+            body = f'%PDF-1.7 {instance}'.encode()
+            send_line = '2026年12月1日' if share_class == 'T' else '2026年11月30日'
+            share_fields = f'基金简称{share_class} {name}{share_class} 基金代码{share_class} {code}'
+            documents[instance] = (body, f'{title}\n送出日期：{send_line}\n本概要提供本基金的重要信息。\n'
+                                   f'基金简称 {name} 基金代码 {parent}\n{share_fields}\n交易币种 人民币\n'
+                                   '二、基金投资\n三、投资本基金涉及的费用\n基金销售相关费用\n'
+                                   '基金运作相关费用\n基金运作综合费率（年化）0.66%\n四、风险揭示')
+            if share_class == 'T':
+                advisory_bodies.append(sha256(body).hexdigest())
+            else:
+                expected[code] = sha256(body).hexdigest()
+        catalogs[parent] = json.dumps(dict(iTotalRecords=len(rows), aaData=rows)).encode()
+    texts = dict(documents.values())
+    monkeypatch.setattr(runtime, 'fee_text', lambda _root, body, *, guard: texts[body])
+
+    class Wire:
+        def get(self, request, *, guard):
+            guard()
+            if request.kind == 'document':
+                body, mime = documents[request.offset][0], 'application/pdf'
+            else:
+                body = catalogs[request.code] if request.kind == 'summary' else b'{"iTotalRecords":0,"aaData":[]}'
+                mime = 'application/json'
+            return SimpleNamespace(body=body, url=request.url, fetched_at=clock[0], headers={'content-type': mime})
+
+    outcome = runtime.run_product_summaries(at=clock[0], store=env['store'], owners=env['owners'],
+        guard=lambda: None, write_guard=lambda: None, client=Wire(), codes=tuple(expected))
+
+    assert (outcome['status'], outcome['attempted'], outcome['succeeded'], outcome['failed']) == (
+        'COMPLETED', 6, 6, 0), outcome['items']
+    assert not Result.objects.filter(status='FAILED').exists()
+    assert dict(Snapshot.objects.values_list('code', 'document__body_id')) == expected
+    assert set(Evidence.objects.filter(body_id__in=advisory_bodies).values_list('body_id', flat=True)) == set(advisory_bodies)
+
+
 def test_retained_pdf_after_parse_failure_is_reparsed_without_redownload(active):
     _,clock=active;wire=Wire(clock)
     def failed(code,*,client,guard,observed_on):

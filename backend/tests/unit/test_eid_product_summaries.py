@@ -60,6 +60,42 @@ def test_share_class_suffixed_code_requires_matching_document_title():
         summary_identity(text.replace('基金代码D022523', '基金代码D022523022524'))
 
 
+def test_catalog_identities_exclude_only_the_t_share_from_a_combined_summary():
+    from pam.market.eid_product_summaries import catalog_summary_identities
+
+    text = ('万家纳斯达克100指数基金产品资料概要更新\n送出日期2026年11月30日\n'
+            '本概要提供本基金的重要信息。\n基金代码019441\n'
+            '下属基金简称 万家纳指(QDII)A 下属基金代码019441\n'
+            '下属基金简称 万家纳指(QDII)C 下属基金代码019442\n'
+            '下属基金简称 万家纳指(QDII)T 下属基金代码031256\n交易币种人民币\n二、基金投资')
+    row = dict(fundCode='019441', reportSendDate='2026-11-30')
+    shares = {'019441': {'parent_code': '019441'}, '019442': {'parent_code': '019441'}}
+
+    assert catalog_summary_identities(text, row=row, shares=shares) == [('019441', 'CNY'), ('019442', 'CNY')]
+
+
+@pytest.mark.parametrize('issue', ['parent', 'date', 'currency', 'admitted_share', 'other_share'])
+def test_catalog_identities_do_not_skip_an_unverified_suffixed_t_document(issue):
+    from pam.market.eid_product_summaries import catalog_summary_identities
+
+    text = ('天弘标普500发起式基金（T类份额）基金产品资料概要更新\n送出日期2026年12月1日\n'
+            '本概要提供本基金的重要信息。\n基金代码007721\n'
+            '基金简称T 天弘标普500发起T 基金代码T 031530\n交易币种人民币\n二、基金投资')
+    row = dict(fundCode='018043' if issue == 'parent' else '007721',
+               reportSendDate='2026-12-02' if issue == 'date' else '2026-12-01')
+    shares = {'007721': {'parent_code': '007721'}}
+    if issue == 'currency':
+        text = text.replace('人民币', '美元')
+    if issue == 'admitted_share':
+        text = text.replace('031530', '007722')
+        shares['007722'] = {'parent_code': '007721'}
+    if issue == 'other_share':
+        text = text.replace('交易币种', '基金代码D022523\n交易币种')
+
+    with pytest.raises(ValueError, match='EID_FEE_ADVISORY_IDENTITY'):
+        catalog_summary_identities(text, row=row, shares=shares)
+
+
 def test_single_code_class_specific_summary_is_bound_to_the_class():
     text = ('南方纳斯达克100指数发起式证券投资基金（QDII）（I类份额）基金产品资料概要（更新）'
             '\n基金简称南方纳斯达克100指数发起（QDII）I 基金代码021000\n交易币种人民币\n二、基金投资')
@@ -205,7 +241,9 @@ def test_collector_selects_latest_exact_share_and_preserves_catalog_hash():
     def extract(body):
         code = '019305' if body == b'9003' else '017641'
         day = '2026年10月01日' if body == b'9003' else '2026年09月01日'
-        return f'基金产品资料概要更新\n送出日期{day}\n下属基金交易代码{code}\n交易币种人民币\n二、投资\n基金运作综合费率（年化）0.66%'
+        return (f'基金产品资料概要更新\n送出日期{day}\n下属基金交易代码{code}\n交易币种人民币\n二、投资\n'
+                '基金销售相关费用\nM<500万元 1.20%\nM≥500万元 1000元/笔\n'
+                '基金运作相关费用\n基金运作综合费率（年化）0.66%')
     parsed, evidence = collect_product_summary('017641', client=Client(), guard=lambda:None, observed_on=date(2026,11,6), extract=extract)
     assert parsed['publication_date'] == '2026-09-01'
     assert requested == [('summary',0), ('document',9003), ('document',9002)]

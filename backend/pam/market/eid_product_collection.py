@@ -7,7 +7,7 @@ from datetime import timedelta
 from hashlib import sha256
 
 from .eid_product_transport import ProductSummaryRequest
-from .eid_product_summaries import catalog_page, summary_identities, parse_summary
+from .eid_product_summaries import catalog_page, catalog_summary_identities, parse_summary
 from .fund_announcements import extract_pdf
 
 
@@ -18,7 +18,8 @@ def collect_product_summary(code, *, client, guard, observed_on, extract=None):
         raise ValueError('EID_SUMMARY_SCOPE')
     if extract is None:
         extract = getattr(client, 'extract_summary_text', extract_pdf)
-    parent = catalog()['shares'].get(code, {}).get('parent_code', code)
+    shares = catalog()['shares']
+    parent = shares.get(code, {}).get('parent_code', code)
     rows, evidence, total = [], [], None
     for offset in range(0,400,20):
         guard()
@@ -52,8 +53,9 @@ def collect_product_summary(code, *, client, guard, observed_on, extract=None):
             continue
         text = extract(response.body)
         # An unreadable newer document cannot be silently skipped in favour of
-        # an older fee. A readable different share/currency can be excluded.
-        if (code,'CNY') not in summary_identities(text): continue
+        # an older fee. Exclude verified advisory-only PDFs and other shares/currencies.
+        if (code, 'CNY') not in catalog_summary_identities(text, row=row, shares=shares):
+            continue
         selected_date = row['reportSendDate']
         parsed = parse_summary(code,text,row=row,body_sha256=sha256(response.body).hexdigest())
         parsed['verified_on'] = observed_on.isoformat()

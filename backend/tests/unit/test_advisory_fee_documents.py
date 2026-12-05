@@ -53,6 +53,15 @@ def test_gold_advisory_share_documents_never_supply_the_parent_share(parent, row
     assert set(advisory) == {rows.split()[-1]}
 
 
+def test_advisory_share_name_can_end_in_t_followed_by_cny():
+    from pam.market.eid_fee_document import advisory_fee_scope
+
+    row = dict(fundCode='539001', reportSendDate='2026-12-03')
+    text = document('539001', '下属基金简称 建 信 纳 斯 达 克100指数（QDII）T 人民币 '
+                               '下属基金交易代码 031065')
+    assert advisory_fee_scope(text, row=row, shares={}) == ([], {'031065': '建信纳斯达克100指数(QDII)T人民币'})
+
+
 @pytest.mark.parametrize(('parent', 'rows', 'expected'), [DIVIDEND[1], DIVIDEND[4]])
 def test_dividend_combined_tables_keep_the_a_and_c_rates(parent, rows, expected):
     from pam.market.dividend_fee_parser import parse_fee

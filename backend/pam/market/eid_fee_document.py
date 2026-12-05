@@ -51,7 +51,7 @@ def advisory_fee_scope(text, *, row, shares):
     header = compact(text).split('二、', 1)[0]
     explicit = re.findall(
         r'(下属基金|份额)简称'
-        r'((?:(?!(?:下属基金|份额)简称|(?:下属基金(?:交易)?|份额)代码).){1,150}?(?<![A-Za-z])T)'
+        r'((?:(?!(?:下属基金|份额)简称|(?:下属基金(?:交易)?|份额)代码).){1,150}?(?<![A-Za-z])T(?:人民币)?)'
         r'\1(?:交易)?代码([0-9]{6})(?![0-9])', header)
     suffixed = re.findall(r'基金简称T(.{1,150}?(?<![A-Za-z])T)基金代码T([0-9]{6})(?![0-9])', header)
     advisory = [(code, name) for _, name, code in explicit] + [(code, name) for name, code in suffixed]
