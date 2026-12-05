@@ -194,7 +194,7 @@
     {
       "id": "api-ui",
       "revision": 185,
-      "summary": "v1.7.21；DisplaySnapshot 物化读模型收口（含日线/试算/报价失效链）与采集器公共 Pipeline 瞬时重试/单只隔离。",
+      "summary": "v1.7.22；前后端契约 SSOT（导出 api-schema.json 与 generated.d.ts）及公告解析人工复核覆写闭环。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -562,15 +562,15 @@
       "history": "0007_daily_asset_snapshot",
       "jobs": "0002_execution_guards",
       "managed_accounts": "0002_account_admin_enhancements",
-      "market": "0036_gold_fund_data_revisions",
+      "market": "0037_purchase_notice_override",
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "12b94fce762939eb5fe90969b910146f99c462d35e2c26079d40bbe1c07674ed",
-      "frontend": "07179295edbdb0cc82e2572e1e26c451a0ab36cc66081f04f5cc4ca846d578c1",
+      "backend": "eb428bff29c41465adc305ef5dd50df247370eacf9b68530cc5cca5e5a5b09ae",
+      "frontend": "d794eae2e2ac9ad5c14b93512e19e3e17d0ad94b49c6021c77ae1d6c05d741a9",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "a1449b872ebd0d868ebae9df0db5dc5ee2efb33b20ac04662d02c4bfeb31917c"
+      "references": "9ae0afd95622779e5ea895a118147154c86d47fcdeb8cf791e98f5442eb235a3"
     }
   }
 }

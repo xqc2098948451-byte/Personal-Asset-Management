@@ -1,5 +1,5 @@
 """WU024 asset and WU025 risk/goal GET resources under the existing v1 prefix."""
-from django.urls import path
+from django.urls import path, re_path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
 from . import history_mutations
 from . import system, bond_market, calendars
@@ -13,6 +13,7 @@ from .dividend_research import dividend_research
 from .dividend_returns import dividend_returns
 from .gold_pool import gold_pool
 from .purchase_monitor import purchase_monitor
+from .purchase_overrides import purchase_overrides
 from .finance import financial_state, coverage, installment_preview, settle_expense, repay_liability
 from . import bond_trial
 from . import dca_deductions
@@ -34,6 +35,9 @@ urlpatterns = [
     path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),
     path('system/settings/', system.settings, name='system-settings'),
+    # Use the managed-account middleware's system-settings access policy. The
+    # capture keeps reversing the ordinary settings URL unambiguous.
+    re_path(r'^system/(?P<resource>purchase-overrides)/$', purchase_overrides, name='system-settings'),
     path('holdings/<uuid:holding_id>/fund-check/', fund_checks.holding_day, name='holding-fund-check'),
     path('system/fund-checks/', fund_checks.fund_checks, name='fund-checks'),
     path('calendars/', calendars.calendar_metadata, name='calendars'),

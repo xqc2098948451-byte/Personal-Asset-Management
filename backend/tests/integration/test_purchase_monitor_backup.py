@@ -112,8 +112,7 @@ def test_rolling_slot_reparses_same_day_archive_and_publishes_a_current_revision
     })
 
     monkeypatch.setattr(collection.settings, 'ENVIRONMENT', 'formal')
-    monkeypatch.setattr(collection.collection_context, 'current',
-                        lambda: ('dividend-announcements', at, at + timedelta(minutes=5)))
+    monkeypatch.setattr(collection.collection_context, 'utc_now', lambda: at)
     monkeypatch.setattr(collection, 'universe', lambda: {parent: universe()[parent]})
     monkeypatch.setattr(collection, '_check_context', lambda _: None)
     monkeypatch.setattr(collection, 'commit_batch', lambda *args: args[-1]())
@@ -130,8 +129,10 @@ def test_rolling_slot_reparses_same_day_archive_and_publishes_a_current_revision
     collector = SimpleNamespace(clock=lambda: at, store=env['store'], owners=env['owners'],
                                 client=SimpleNamespace(get=get), scope_checker=lambda *args: None,
                                 _batch=lambda *args: run_short_write(args[-1]))
-    collection.run_monitor(collector, object(), group='DIVIDEND', begin=lambda: at)
-    collection.run_monitor(collector, object(), group='DIVIDEND', begin=lambda: pytest.fail('Redundant request'))
+    with collection.collection_context.worker_context('dividend-announcements', at, at + timedelta(minutes=5),
+                                                       lambda: None):
+        collection.run_monitor(collector, object(), group='DIVIDEND', begin=lambda: at)
+        collection.run_monitor(collector, object(), group='DIVIDEND', begin=lambda: pytest.fail('Redundant request'))
 
     assert requests == [(parent, 123456)]
     assert SystemSetting.objects.get(pk=key).value['pending_documents'] == {}

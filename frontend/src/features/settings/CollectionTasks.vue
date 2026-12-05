@@ -6,6 +6,7 @@ import type { MonitorTaskRow } from './formal-task-catalog'
 import { formalGroups, formalTaskSchedule, type FormalGroup } from './formal-task-schedule'
 import { operationalReason, when } from './format'
 import CurveEvidence from './CurveEvidence.vue'
+import PurchaseNoticeReview from './PurchaseNoticeReview.vue'
 import { laneWindow } from './today'
 
 type Lane = MonitorTaskRow
@@ -18,7 +19,15 @@ const props = defineProps<{
   unconnected?: ReadonlySet<string>
   jobVersions?: ReadonlyMap<string, number>
   formalHistory?: Check[] | null
+  reviewPurchaseNotices?: boolean
 }>()
+const emit = defineEmits<{ purchaseReviewCommitted: [] }>()
+const reviewPools = { 'dividend-announcements': 'DIVIDEND', 'gold-announcements': 'GOLD' } as const
+function reviewPool(check: Check) {
+  if (!props.reviewPurchaseNotices || props.historical || props.unconnected?.has(check.lane)
+      || !['FAILED', 'PARTIAL', 'PENDING'].includes(check.status)) return undefined
+  return reviewPools[check.lane as keyof typeof reviewPools]
+}
 const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A股红利基金', GOLD: '黄金基金' }
 const cadences = {
   REFERENCE: ['交易时段 · 每 30 分钟', '按各市场交易时段'],
@@ -255,6 +264,8 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
               </li>
             </ul>
           </section>
+          <PurchaseNoticeReview v-if="reviewPool(check)" :pool="reviewPool(check)!"
+            @committed="emit('purchaseReviewCommitted')" />
           <details v-if="drawerReasons.get(check.lane)?.length" class="task-evidence">
             <summary>技术依据</summary>
             <ul><li v-for="code in drawerReasons.get(check.lane)" :key="code"><code>{{ code }}</code></li></ul>

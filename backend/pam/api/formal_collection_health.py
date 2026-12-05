@@ -99,11 +99,12 @@ def _rolling_notice_details(items, *, at):
     from pam.market.fund_disclosure_models import FundDisclosure
     from pam.market.purchase_monitor_collection import CHECK_PREFIX
     from pam.market.purchase_monitor_scope import universe
-    from pam.market.purchase_monitor_store import SOURCE_PREFIX
+    from pam.market.purchase_monitor_store import SOURCE_PREFIX, latest_overrides
 
     parents = {code: parent for parent, entry in universe().items() for code in entry['shares']}
     checks = dict(SystemSetting.objects.filter(pk__in={CHECK_PREFIX + parents[item['code']] for item in items
         if item['code'] in parents}).values_list('pk', 'value'))
+    overrides = latest_overrides((key.removeprefix(CHECK_PREFIX) for key in checks), at=at)
     pending = []
     for item in items:
         parent = parents.get(item['code'])
@@ -111,7 +112,7 @@ def _rolling_notice_details(items, *, at):
         if not check or check.get('attempt_at') != item.get('checked_at') or check.get('status') == 'CHECK_FAILED':
             continue
         for document, fact in check.get('pending_documents', {}).items():
-            if fact.get('reason') == item['reason']:
+            if document not in overrides.get(parent, {}) and fact.get('reason') == item['reason']:
                 pending.append((item, parent, document, fact))
                 break
     if not pending:
@@ -125,7 +126,7 @@ def _rolling_notice_details(items, *, at):
         titles.setdefault((parent, doc, str(evidence), str(catalogue)), title)
     for item, parent, document, fact in pending:
         title = titles.get((parent, document, fact.get('document'), fact.get('catalogue')))
-        if detail := _notice_detail(title, fact.get('published')):
+        if detail := _notice_detail(title or fact.get('title'), fact.get('published')):
             item['detail'] = detail
 
 

@@ -506,7 +506,7 @@ def test_rolling_announcement_monitor_attributes_zero_request_skip_to_its_group(
         '000307': {'pool': 'GOLD', 'shares': {'000307': 'A'}},
         '021707': {'pool': 'DIVIDEND', 'shares': {'021707': 'A'}},
     })
-    monkeypatch.setattr(purchase_monitor_collection, 'checks_state', lambda: {
+    monkeypatch.setattr(purchase_monitor_collection, 'checks_state', lambda **_: {
         '000307': dict(status='CHECKED', reviewed_on='2026-12-02', checked_at=start.isoformat()),
         '021707': dict(status='CHECK_FAILED', reason='CATALOGUE_CHANGED',
                        attempt_on='2026-12-02', attempt_at=start.isoformat()),

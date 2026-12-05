@@ -7,6 +7,46 @@ import { api, ApiError } from '../../api/client'
 import { monitorLaneFailure } from './problem-first'
 
 describe('approved problem-first page', () => {
+  it('commits a decimal purchase notice review from the collection drawer and refreshes health', async () => {
+    const health = clone(wire.assets.health)
+    const lane = { lane: 'gold-announcements', name: '黄金基金申购公告', status: 'FAILED',
+      reason: 'NOTICE_DOWNLOAD_FAILED', checked_at: '2026-12-02T11:00:00Z',
+      scheduled_slot: null, business_date: null, next_slot: null,
+      failed_items: [{ code: '160719', reason: 'NOTICE_DOWNLOAD_FAILED', checked_at: null }] }
+    Object.assign(health.data.collectors, { lanes: [lane] })
+    const reviewedHealth = clone(wire.assets.health)
+    Object.assign(reviewedHealth.data.collectors, { lanes: [{ ...lane, status: 'UNCHANGED', reason: null, failed_items: [] }] })
+    const path = '/api/v1/system/purchase-overrides/'
+    const transport = fixtureTransport({ '/api/v1/system/health/': health,
+      '/api/v1/system/health/?refresh=1': reviewedHealth, [path + '?pool=GOLD']: { data: { notices: [{
+        parent_code: '160719', document_id: '123456', title: '申购限额公告', published_on: '2026-12-02',
+        reason: 'NOTICE_DOWNLOAD_FAILED', source_url: 'https://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=123456',
+      }] } } })
+    const request = vi.spyOn(api, 'request').mockImplementation((url, options) => url === path
+      ? Promise.resolve({ data: { id: 'review' } }) : transport.request(url, options))
+    const wrapper = mount(AdminSystemView)
+    try {
+      await flushPromises()
+      const dialog = wrapper.get<HTMLDialogElement>('.collection-tasks dialog')
+      dialog.element.showModal = () => { dialog.element.open = true }
+      await wrapper.get('button[aria-label="查看黄金基金申购公告详情"]').trigger('click')
+      await flushPromises()
+      await dialog.get('button[aria-label="复核申购限额公告"]').trigger('click')
+      await dialog.get('select[aria-label="复核结论"]').setValue('LIMITED')
+      await dialog.get('input[aria-label="生效日期"]').setValue('2026-12-03')
+      await dialog.get('input[aria-label="每日限额（元）"]').setValue('100.1250')
+      await dialog.get('input[aria-label="复核说明"]').setValue('已核对公告原文')
+      await dialog.get('form').trigger('submit')
+      await flushPromises()
+      expect(request).toHaveBeenCalledWith(path, { method: 'POST', body: {
+        parent_code: '160719', document_id: '123456', disposition: 'APPLICABLE', operation: 'LIMITED',
+        limit_amount: '100.1250', effective_date: '2026-12-03', note: '已核对公告原文',
+      } })
+      expect(request.mock.calls.some(([url]) => url === '/api/v1/system/health/?refresh=1')).toBe(true)
+      expect(dialog.find('form').exists()).toBe(false)
+    } finally { wrapper.unmount(); request.mockRestore() }
+  })
+
   it.each(['FAILED', 'PARTIAL', 'CHANGED', 'WINDOW_FAILED'] as const)('shows job errors only when there is no matching collection failure (%s)', async outcome => {
     const health = clone(wire.assets.health)
     const slot = '2026-12-02T10:00:00Z'

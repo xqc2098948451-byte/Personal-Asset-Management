@@ -18,7 +18,7 @@ from .contracts import canonical
 from .evidence import archive
 from .purchase_monitor_parser import PARSER_VERSION, relevant_title
 from .purchase_monitor_scope import MonitorEIDRequest, PAGE_SIZE, catalogue_page, decode_catalogue, universe
-from .purchase_monitor_store import RAW_PARSER, monitor_spec, publish_notice
+from .purchase_monitor_store import RAW_PARSER, latest_overrides, monitor_spec, publish_notice
 from .registry import register_source
 
 
@@ -77,15 +77,27 @@ def review_window(day, previous):
     return start, day, 0
 
 
-def checks_state():
+def checks_state(*, overrides=None):
     from .models import RawMarketEvidence
 
     checks = {key.removeprefix(CHECK_PREFIX): value for key, value in SystemSetting.objects.filter(
         key__startswith=CHECK_PREFIX).values_list('key', 'value')}
+    if overrides is None:
+        overrides = latest_overrides(checks)
     ids = {pk for value in checks.values() for pk in value.get('pages', {}).values()}
     retained = {str(pk) for pk in RawMarketEvidence.objects.filter(pk__in=ids, body__availability='PRESENT')
                 .values_list('pk', flat=True)}
     for parent, check in checks.items():
+        pending = check.get('pending_documents', {})
+        resolved = pending.keys() & overrides.get(parent, {}).keys()
+        if resolved:
+            remaining = {identity: item for identity, item in pending.items() if identity not in resolved}
+            if check.get('status') in ('CHECKED', 'CHECKED_WITH_PENDING_DOCUMENTS'):
+                check = _catalogue_outcome(check, remaining)
+            else:
+                check = dict(check, pending_documents=remaining,
+                             pending_from=min((item['published'] for item in remaining.values()), default=None))
+            checks[parent] = check
         if not set(check.get('pages', {}).values()) <= retained:
             # A backup or retention boundary can leave a receipt without public originals.
             checks[parent] = dict(check, checked_on=None, checked_at=None, cursor=None,
@@ -136,6 +148,8 @@ def _pending_entry(catalogue, row, day, reason, evidence=None, *, parser_version
     result = dict(catalogue=str(catalogue.pk), document=str(evidence.pk) if evidence else None,
                 published=row['reportSendDate'], reason=reason, day=day.isoformat(),
                 catalog_row_sha256=sha256(canonical(row).encode()).hexdigest())
+    if 'reportName' in row:
+        result['title'] = row['reportName']
     if parser_version is not None:
         result['parser_version'] = parser_version
     return result
@@ -175,9 +189,9 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
     return None
 
 
-def _pending_documents(collector, parent, previous, day):
+def _pending_documents(collector, parent, previous, day, overrides=()):
     if 'pending_documents' in previous:
-        return dict(previous['pending_documents'])
+        return {identity: item for identity, item in previous['pending_documents'].items() if identity not in overrides}
     pending = {}
     earliest = previous.get('pending_from') or (previous.get('cursor') or {}).get('pending_from')
     if not earliest and previous.get('status') != 'CHECKED':
@@ -192,7 +206,7 @@ def _pending_documents(collector, parent, previous, day):
         for row in rows:
             identity = str(row['uploadInfoId'])
             record = saved.get(identity)
-            if not relevant_title(row['reportName']):
+            if identity in overrides or not relevant_title(row['reportName']):
                 continue
             if record and record.payload['disposition'] == 'PENDING':
                 pending[identity] = _pending_entry(record.catalog_evidence, row, day, record.payload['reason'],
@@ -202,8 +216,8 @@ def _pending_documents(collector, parent, previous, day):
     return pending
 
 
-def _retry_documents(collector, context, parent, previous, day, read, has_capacity):
-    pending = _pending_documents(collector, parent, previous, day)
+def _retry_documents(collector, context, parent, previous, day, read, has_capacity, overrides=()):
+    pending = _pending_documents(collector, parent, previous, day, overrides)
     attempted = 0
     for identity, item in sorted(pending.items(), key=lambda entry: (
             not _parser_upgrade(entry[1]), entry[1].get('last_retry_at', ''), entry[0])):
@@ -240,11 +254,11 @@ def _catalogue_outcome(check, pending):
                 reason='OFFICIAL_CATALOGUE_REVIEWED')
 
 
-def _collect_page(collector, context, parent, previous, day, read, has_capacity):
+def _collect_page(collector, context, parent, previous, day, read, has_capacity, overrides=()):
     start, end, offset = review_window(day, previous)
     cursor = previous.get('cursor')
     pages = dict(previous.get('pages', {})) if cursor else {}
-    pending = _pending_documents(collector, parent, previous, day)
+    pending = _pending_documents(collector, parent, previous, day, overrides)
     request = MonitorEIDRequest.fc(parent, start, end, offset)
     body, catalogue = _retained(collector, pages.get(str(offset)))
     if catalogue is None and cursor and cursor.get('previous_page'):
@@ -274,7 +288,7 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity)
         identity = str(row['uploadInfoId'])
         title = row['reportName']
         row_hash = sha256(canonical(row).encode()).hexdigest()
-        if not relevant_title(title):
+        if identity in overrides or not relevant_title(title):
             continue
         record = saved.get(identity)
         if record and record.payload['catalog_row_sha256'] == row_hash:
@@ -327,12 +341,16 @@ def run_monitor(collector, context, *, group=None, begin=None):
     if group is not None:
         parents = {parent: entry for parent, entry in parents.items() if entry['pool'] == group}
     dedicated = group in ROLLING_ANNOUNCEMENT_LANES
+    overrides = None
     if dedicated:
         for parent in parents:
             check = previous_checks.get(parent, {})
-            if check.get('reviewed_on') == day.isoformat() and 'pending_documents' not in check:
-                pending = _pending_documents(collector, parent, check, day)
-                if pending:
+            if (check.get('reviewed_on') == day.isoformat() and 'pending_documents' not in check
+                    and (check.get('pages') or check.get('pending_from'))):
+                if overrides is None:
+                    overrides = latest_overrides(parents)
+                pending = _pending_documents(collector, parent, check, day, overrides.get(parent, {}))
+                if pending or check.get('pending_from'):
                     previous_checks[parent] = _catalogue_outcome(check, pending)
     targets = due_parents(parents, previous_checks, preferred, day)
     if dedicated and worker[1].astimezone(SHANGHAI).time() == ROLLING_ANNOUNCEMENT_TIMES[worker[0]][-1]:
@@ -347,6 +365,8 @@ def run_monitor(collector, context, *, group=None, begin=None):
         if dedicated:
             commit_batch(context, ROUND_BATCH, {'reason': 'SOURCE_BUDGET_UNAVAILABLE', 'requests': 0}, BatchResult)
         return
+    if overrides is None:
+        overrides = latest_overrides(targets)
 
     def has_capacity():
         return (requests < REQUEST_LIMIT and not getattr(collector.client, 'blocked', False)
@@ -381,9 +401,11 @@ def run_monitor(collector, context, *, group=None, begin=None):
     def collect_parent(parent):
         previous = previous_checks.get(parent, {})
         if previous.get('reviewed_on') == day.isoformat():
-            pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity)
+            pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity,
+                                       overrides.get(parent, {}))
             return _catalogue_outcome(previous, pending)
-        return _collect_page(collector, context, parent, previous, day, read, has_capacity)
+        return _collect_page(collector, context, parent, previous, day, read, has_capacity,
+                             overrides.get(parent, {}))
 
     def save_parent(parent, current):
         collector.scope_checker(context, 'publication')

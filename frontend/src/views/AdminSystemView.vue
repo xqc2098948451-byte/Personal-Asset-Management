@@ -162,7 +162,8 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
     <FormalOperations :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
     <CollectionTasks formal :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
-      :formal-history="currentHealth?.collectors.formal_reference_history" />
+      :formal-history="currentHealth?.collectors.formal_reference_history" review-purchase-notices
+      @purchase-review-committed="refresh" />
     <BackupStatus formal :formal-evidence="currentHealth?.formal_backup" />
   </div>
 </template>

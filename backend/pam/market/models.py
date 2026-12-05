@@ -459,6 +459,31 @@ from .metric_models import BondMetricSnapshot
 from .fund_disclosure_models import FundDisclosure
 
 
+class PurchaseNoticeOverride(ImmutableModel):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    parent_code = models.CharField(max_length=6)
+    document_id = models.CharField(max_length=9)
+    disposition = models.CharField(max_length=10, choices=[(code, code) for code in ('SKIP', 'APPLICABLE')])
+    operation = models.CharField(max_length=9, choices=[(code, code) for code in ('OPEN', 'LIMITED', 'SUSPENDED', 'NONE')])
+    # Django's SQLite DecimalField converter retains 15 significant digits.
+    limit_amount = models.DecimalField(max_digits=15, decimal_places=4, null=True, blank=True)
+    effective_date = models.DateField(null=True, blank=True)
+    # A download failure may have only a catalogue receipt, which can later roll out of the queue.
+    published_on = models.DateField(editable=False)
+    note = models.CharField(max_length=500)
+    operator_id = models.PositiveBigIntegerField(editable=False)
+    created_at = UTCDateTimeField(default=utc_now, editable=False)
+
+    class Meta:
+        indexes = [models.Index(fields=['parent_code', 'document_id', '-created_at', '-id'],
+                                name='purchase_override_latest')]
+        constraints = [models.CheckConstraint(name='purchase_override_effect', condition=(
+            models.Q(disposition='SKIP', operation='NONE', limit_amount__isnull=True, effective_date__isnull=True)
+            | (models.Q(disposition='APPLICABLE', effective_date__isnull=False) & (
+                models.Q(operation__in=('OPEN', 'SUSPENDED'), limit_amount__isnull=True)
+                | models.Q(operation='LIMITED', limit_amount__isnull=False, limit_amount__gt=0)))))]
+
+
 class BondCollectionFailure(ImmutableModel):
     id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
     source = models.ForeignKey(MarketSource,on_delete=models.PROTECT)

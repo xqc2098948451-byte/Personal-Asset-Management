@@ -6,12 +6,10 @@ from zoneinfo import ZoneInfo
 from django.utils import timezone
 
 from pam.accounts.purchase_notices import active_events
-from pam.market.fund_disclosure_models import FundDisclosure
-from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX
 from pam.market.nav_collection_scope import collection_nav_codes
 from pam.market.purchase_monitor_collection import checks_state
-from pam.market.purchase_monitor_parser import SUPPORTED_PARSER_VERSIONS
 from pam.market.purchase_monitor_scope import universe
+from pam.market.purchase_monitor_store import latest_notices, latest_overrides, override_events
 from .common import AssetReadError, owner_get
 
 
@@ -25,24 +23,23 @@ def purchase_monitor(owner_id, query):
     parents = universe()
     included = {parent for parent, row in parents.items() if pool == 'all'
                 or (row['pool'] == 'GOLD') == (pool == 'gold')}
-    queued = checks_state()
-    by_share, pending_by_parent = defaultdict(list), {}
-    rows = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code__in=included, observed_at__lte=at,
-        source__identifier__startswith=MONITOR_SOURCE_PREFIX, payload__parser_version__in=SUPPORTED_PARSER_VERSIONS)
-    revisions = rows.order_by('parent_code', 'document_id', '-observed_at', '-id')
-    seen = set()
-    for parent, document, payload in revisions.values_list('parent_code', 'document_id', 'payload').iterator(chunk_size=500):
-        if (parent, document) in seen:
-            continue
-        seen.add((parent, document))
-        if payload['source_date'] > day:
+    overrides = latest_overrides(included, at=at)
+    queued = checks_state(overrides=overrides)
+    by_share, pending_by_parent = defaultdict(list), set()
+    for parent, document, payload, _ in latest_notices(included, at=at):
+        if document in overrides.get(parent, {}) or payload['source_date'] > day:
             continue
         if payload['disposition'] == 'PENDING':
-            pending_by_parent[parent] = max(pending_by_parent.get(parent, ''), payload['source_date'])
+            pending_by_parent.add(parent)
             continue
         for item in payload['events']:
             if item['customer'] != 'INSTITUTION':
                 by_share[item['share_code']].append(dict(item, document_id=document, published_on=payload['source_date']))
+    for parent, documents in overrides.items():
+        for override in documents.values():
+            if override.published_on.isoformat() <= day:
+                for item in override_events(override, parents[parent]['shares']):
+                    by_share[item['share_code']].append(item)
     known_codes = {code for row in parents.values() for code in row['shares']}
     output = []
     for parent in sorted(included):

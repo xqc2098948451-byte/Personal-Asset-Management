@@ -311,39 +311,37 @@ def independent_announcement_row(base, definition, run, scheduled, receipts, at,
 
 
 def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=None, groups=None, dedicated=False):
-    from pam.market.models import FundDisclosure
     from pam.market.purchase_monitor_collection import (
         ACTIVATION_KEY, ALREADY_COMPLETE, ROUND_BATCH, SHANGHAI, checks_state,
     )
     from pam.market.purchase_monitor_scope import universe
-    from pam.market.purchase_monitor_parser import SUPPORTED_PARSER_VERSIONS
-    from pam.market.purchase_monitor_store import SOURCE_PREFIX
+    from pam.market.purchase_monitor_store import latest_notices, latest_overrides
 
     if active_from is None and not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
         return []
-    checks = checks_state() if active_from is None or run is not None or dedicated else {}
     universe_by_parent = universe()
     groups = groups if groups is not None else ROLLING_ANNOUNCEMENT_LANES.keys()
     included = {parent for parent, entry in universe_by_parent.items() if entry['pool'] in groups}
+    has_receipts = active_from is None or run is not None or dedicated
+    overrides = latest_overrides(included, at=at) if has_receipts else {}
+    checks = checks_state(overrides=overrides) if has_receipts else {}
     local_day = at.astimezone(SHANGHAI).date().isoformat()
-    pending, source_dates, seen, changed = set(), {}, set(), set()
-    disclosures = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code__in=included, observed_at__lte=at,
-        source__identifier__startswith=SOURCE_PREFIX, payload__parser_version__in=SUPPORTED_PARSER_VERSIONS
-    )
-    if active_from is not None:
-        disclosures = disclosures.filter(observed_at__gte=active_from) if run or dedicated else disclosures.none()
-    disclosures = disclosures.order_by('parent_code', 'document_id', '-observed_at', '-id')
-    for parent, document, disposition, day, observed in disclosures.values_list(
-            'parent_code', 'document_id', 'payload__disposition', 'payload__source_date', 'observed_at').iterator(chunk_size=500):
-        if (parent, document) in seen or day > local_day:
+    pending, source_dates, changed = set(), {}, set()
+    for parent, document, payload, observed in latest_notices(included if has_receipts else (), at=at, since=active_from):
+        day = payload['source_date']
+        if document in overrides.get(parent, {}) or day > local_day:
             continue
-        seen.add((parent, document))
-        if disposition == 'PENDING':
+        if payload['disposition'] == 'PENDING':
             pending.add(parent)
-        elif disposition == 'PARSED':
+        elif payload['disposition'] == 'PARSED':
             source_dates[parent] = max(day, source_dates.get(parent, day))
             if run and run.started_at <= observed <= (run.finished_at or at):
                 changed.add(parent)
+    for parent, documents in overrides.items():
+        for override in documents.values():
+            day = override.published_on.isoformat()
+            if override.disposition == 'APPLICABLE' and day <= local_day:
+                source_dates[parent] = max(day, source_dates.get(parent, day))
     batches = JobBatch.objects.filter(run=run, batch_key__startswith='purchase-monitor-check:',
         committed_at__lte=at).values_list('batch_key', 'checkpoint') if run else ()
     completed = {key.removeprefix('purchase-monitor-check:') for key, fact in batches
@@ -398,7 +396,8 @@ def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=
                     continue
                 failed_items.extend(dict(code=code, reason=detail, checked_at=fact.get('attempt_at'))
                                     for code in sorted(parents[parent]))
-            if round_receipt.get('reason'):
+            if round_receipt.get('reason') and (round_receipt['reason'] != 'PURCHASE_MONITOR_DOCUMENTS_PENDING'
+                                                or len(succeeded) < len(parents)):
                 reason = round_receipt['reason']
             elif len(succeeded) == len(parents):
                 reason = None

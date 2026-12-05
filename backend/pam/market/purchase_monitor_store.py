@@ -28,6 +28,48 @@ _PAYLOAD = frozenset('schema_version kind parent_code instance_id source_date ti
 _EVENT = frozenset('share_code operation customer channel effect effective_date end_date limit inclusive aggregation previous_effective_date'.split())
 
 
+def latest_overrides(parents, *, at=None):
+    from .models import PurchaseNoticeOverride
+
+    rows = PurchaseNoticeOverride.objects.filter(parent_code__in=parents)
+    if at is not None:
+        rows = rows.filter(created_at__lte=at)
+    latest = {}
+    for row in rows.order_by('parent_code', 'document_id', '-created_at', '-id').iterator(chunk_size=500):
+        latest.setdefault(row.parent_code, {}).setdefault(row.document_id, row)
+    return latest
+
+
+def latest_notices(parents, *, at, since=None, document=None):
+    from .fund_disclosure_models import FundDisclosure
+
+    rows = FundDisclosure.objects.filter(kind=KIND, parent_code__in=parents, observed_at__lte=at,
+        source__identifier__startswith=SOURCE_PREFIX, payload__parser_version__in=SUPPORTED_PARSER_VERSIONS)
+    if since is not None:
+        rows = rows.filter(observed_at__gte=since)
+    if document is not None:
+        rows = rows.filter(document_id=document)
+    seen = set()
+    for parent, document, payload, observed in rows.order_by('parent_code', 'document_id', '-observed_at', '-id').values_list(
+            'parent_code', 'document_id', 'payload', 'observed_at').iterator(chunk_size=500):
+        key = parent, document
+        if key not in seen:
+            seen.add(key)
+            yield parent, document, payload, observed
+
+
+def override_events(override, shares):
+    if override.disposition == 'SKIP':
+        return
+    limited = override.operation == 'LIMITED'
+    for code in shares:
+        yield dict(share_code=code, operation='PURCHASE', customer='PERSONAL', channel='ALL',
+            effect=override.operation, effective_date=override.effective_date.isoformat(), end_date=None,
+            limit=format(override.limit_amount, 'f') if limited else None, inclusive=True if limited else None,
+            aggregation='DAILY_ACCOUNT_SHARE' if limited else None, previous_effective_date=None,
+            document_id=override.document_id, published_on=override.published_on.isoformat(), override_id=str(override.pk))
+
+
 def monitor_spec(kind, parent):
     if kind not in _PATHS or parent not in universe():
         raise ValueError('Exact purchase monitor EID route required.')

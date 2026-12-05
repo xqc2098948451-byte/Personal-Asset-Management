@@ -42,6 +42,7 @@ def test_purchase_monitor_without_legacy_flag_only_runs_in_formal_mode(monkeypat
         '000001': {'pool': 'DIVIDEND', 'shares': ['000001']}, '000002': {'pool': 'GOLD', 'shares': ['000002']},
     })
     monkeypatch.setattr(purchase_monitor_collection, 'checks_state', lambda: {})
+    monkeypatch.setattr(purchase_monitor_collection, 'latest_overrides', lambda _: {})
     collect = Mock(return_value={'status': 'CHECKED'})
     save = Mock()
     monkeypatch.setattr(purchase_monitor_collection, '_collect_page', collect)
@@ -74,7 +75,7 @@ def test_monitor_retry_respects_round_quota_and_host_backoff(monkeypatch, settin
             raise httpx.ReadTimeout('temporary')
         return SimpleNamespace(url=request.url, fetched_at=now, body=b'{}', headers={'content-type': 'application/json'})
 
-    def collect(_collector, _context, parent, _previous, _day, read, _has_capacity):
+    def collect(_collector, _context, parent, _previous, _day, read, _has_capacity, _overrides):
         read(SimpleNamespace(code=parent, url='https://example.test/', path='/'), 'CATALOG')
         return {'status': 'CHECKED'}
 
@@ -87,6 +88,7 @@ def test_monitor_retry_respects_round_quota_and_host_backoff(monkeypatch, settin
     monkeypatch.setattr(monitor, 'REQUEST_LIMIT', limit)
     monkeypatch.setattr(monitor, 'universe', lambda: {'000001': {'shares': []}, '000002': {'shares': []}})
     monkeypatch.setattr(monitor, 'checks_state', dict)
+    monkeypatch.setattr(monitor, 'latest_overrides', lambda _: {})
     monkeypatch.setattr(monitor, '_collect_page', collect)
     monkeypatch.setattr(monitor, '_save_check', lambda _context, _parent, _previous, result: saved.append(result['status']))
     monkeypatch.setattr(monitor, 'monitor_spec', Mock())

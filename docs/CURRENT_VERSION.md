@@ -1,10 +1,10 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v1.7.21** · [版本规则](VERSIONING.md)
+**仓库软件版本 v1.7.22** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v1.7.21`（第三期架构演进 3.1 + 3.2：完善 `DisplaySnapshot` 对日线资产快照、债券报价与基金综合费率的失效感知并接入债券试算上下文，开启持久化快照时自动退让冗余进程内缓存；抽出采集器公共引擎 `pam/market/pipeline.py` 实现受时间窗约束的瞬时错误退避重试与单只基金隔离）。红利和黄金公告独立采集于 2026 年 12 月 1 日 14:12（北京时间）启用；CFETS 美元/人民币中间价已于 11 月 30 日与 12 月 1 日连续成功采集。
+正式服务器运行 `v1.7.22`（第三期架构演进收官 3.3 + 3.4：新增前后端契约单一事实来源 `pam/api/schemas.py` 并导出 `docs/api-schema.json` 与 `frontend/src/api/generated.d.ts`；新增只增不减人工复核覆写表 `market.0037_purchase_notice_override`、审计事件 `purchase_notice_override_committed`、受 CSRF 保护的 `/api/v1/system/purchase-overrides/` 接口与管理员监控内联人工复核 UI）。红利和黄金公告独立采集于 2026 年 12 月 1 日 14:12（北京时间）启用；CFETS 美元/人民币中间价已于 11 月 30 日与 12 月 1 日连续成功采集。
 
 正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行；存储守卫持续运行（保留 10 GiB 最低余量，2026-12-03 清理历史演练目录后磁盘余量约 47 GiB，占用 18%）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
