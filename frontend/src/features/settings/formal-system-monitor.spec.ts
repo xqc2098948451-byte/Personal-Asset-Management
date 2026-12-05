@@ -7,14 +7,24 @@ import { adminSettingsData, readAdminHealth } from './contracts'
 import { fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const occurredAt = '2026-11-26T13:09:00Z'
-it('renders optional monitor facts and preserves absent fields and zero values', () => {
+const suppressedBusiness = {
+  accounts: 2, assessed: 2, bond_duration: null, bond_ytm: null, purchase_execution: null,
+  snapshot_period: '2026-10', snapshot_due: false, snapshot_missing: null,
+  daily_snapshot: { status: 'UNKNOWN', reason: 'PRIVACY_THRESHOLD', missing: null },
+}
+const suppressedAudit = {
+  pending_accounts: null, disabled_accounts: null, accounts_changed_24h: null,
+  account_cooldowns: null, ip_cooldowns: null,
+}
+
+it('puts optional monitor facts in four cells and opens retention details below the row', async () => {
   const baseline = wire.assets.health
   const old = readAdminHealth(baseline)
   expect([old.api_health, old.security_audit, old.database.connections]).toEqual([null, null, null])
   const health = readAdminHealth({ ...baseline, api_health: { elapsed_ms: 1.25, cache_hit: false }, data: {
     ...baseline.data,
     database: { ...baseline.data.database, write_elapsed_ms: 0, connections: { total: 5, active: 2, waiting: 0 } },
-    scheduler: { ...baseline.data.scheduler, generation: 8, heartbeat_at: occurredAt, lease_expires_at: occurredAt },
+    scheduler: { ...baseline.data.scheduler, generation: 8, heartbeat_at: occurredAt, lease_expires_at: '2026-11-26T13:10:00Z' },
     market_refresh: { status: 'HEALTHY', reason: null, last_success_data_date: '2026-11-26' },
     retention_maintenance: { ...baseline.data.retention_maintenance, reason: 'LEASE_LOST',
       counts: { ...baseline.data.retention_maintenance.counts, deleted_observations: 7 } },
@@ -29,16 +39,31 @@ it('renders optional monitor facts and preserves absent fields and zero values',
     data_versions: { ...settings.data_versions, system_data_generation: 11, market_data_generation: 12 } }),
   now: Date.parse(occurredAt) } })
   try {
-    const evidence = wrapper.get('[aria-labelledby="formal-system-evidence"]')
-    expect(evidence.findAll('.facts-four > div').map(cell => cell.get('dt').text())).toEqual([
-      '数据库结构', '调度租约', '数据代次与行情刷新', '健康接口读取耗时',
+    const evidence = wrapper.get('#formal-system-evidence')
+    expect(evidence.get('h3').text()).toBe('运行、存储与发布')
+    const [database, scheduler, storage] = evidence.findAll('.facts-four > div')
+    expect(evidence.findAll('.facts-four > div > dt').map(label => label.text())).toEqual([
+      '数据库', '调度与接口', '行情、原件与留存', '最近发布与维护',
     ])
-    for (const fact of ['0 ms', '总数 5 · 活跃 2 · 等待 0', '代次 8', '最近心跳 2026-11-26 21:09:00',
-      '租约到期 2026-11-26 21:09:00', '系统 11', '行情 12', '最近接纳业务日期 2026-11-26', '1.25 ms', '实时采样']) {
-      expect(evidence.text()).toContain(fact)
-    }
-    expect(wrapper.get('.retention-details').text()).toContain('已删除观测7')
-    expect(wrapper.get('.retention-details').text()).toContain('运行失去租约')
+    expect(database.text()).toContain('总数 5 · 活跃 2 · 等待 0 · 数据库写入耗时 0 ms')
+    expect(scheduler.text()).toContain('租约代次 8')
+    expect(scheduler.text()).toContain('最近心跳 2026-11-26 21:09:00 · 租约到期 21:10:00（北京时间）')
+    expect(scheduler.text()).toContain('健康接口读取耗时 1.25 ms · 实时采样')
+    expect(storage.text()).toContain('系统 11 · 行情 12')
+    expect(storage.text()).toContain('最近接纳业务日期 2026-11-26')
+    const toggle = storage.get('button')
+    expect(toggle.text()).toBe('留存明细')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(evidence.find('.retention-details').exists()).toBe(false)
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    const details = evidence.get('dl + .retention-details')
+    expect(toggle.attributes('aria-controls')).toBe(details.attributes('id'))
+    expect(details.text()).toContain('已删除观测7')
+    expect(details.text()).toContain('运行失去租约')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(evidence.find('.retention-details').exists()).toBe(false)
     expect(wrapper.get('[aria-labelledby="formal-business"]').text()).toContain('缺失 3 个账户')
     expect(wrapper.get('[aria-labelledby="formal-security-audit"]').text()).toContain('待激活账号0')
     expect(wrapper.get('[aria-labelledby="formal-security-audit"]').text()).toContain('账号维度登录冷却暂不汇总')
@@ -52,28 +77,71 @@ it('omits unsampled database write latency', () => {
     ...baseline.data, database: { ...baseline.data.database, write_elapsed_ms: null },
   } })
   const wrapper = mount(FormalOperations, { props: { health, settings: null, now: Date.parse(occurredAt) } })
-  expect(wrapper.get('[aria-labelledby="formal-system-evidence"]').text()).not.toContain('数据库写入耗时')
+  expect(wrapper.get('#formal-system-evidence').text()).not.toContain('数据库写入耗时')
   wrapper.unmount()
 })
 
-it('renders six business cells and one audit summary when counts are suppressed', () => {
+it.each([
+  ['2026-11-26T21:09:00+08:00', ' · 同为最近维护或恢复'],
+  ['2026-11-26T16:01:00Z', '最近维护或恢复 2026-11-27 00:01:00'],
+])('formats maintenance at %s and preserves both dates for a lease spanning midnight', (maintenanceAt, expected) => {
+  const baseline = wire.assets.health
+  const config = wire.assets.settings.data
+  const settings = adminSettingsData({ ...config,
+    software_release: { ...config.software_release, occurred_at: occurredAt },
+  })
+  const health = readAdminHealth({ ...baseline, data: {
+    ...baseline.data,
+    maintenance: { ...config.software_release, occurred_at: maintenanceAt },
+    scheduler: { ...baseline.data.scheduler, heartbeat_at: '2026-11-26T15:59:00Z', lease_expires_at: '2026-11-26T16:01:00Z' },
+  } })
+  const wrapper = mount(FormalOperations, { props: { health, settings, now: Date.parse(occurredAt) } })
+  const [, scheduler, , release] = wrapper.get('#formal-system-evidence').findAll('.facts-four > div')
+  expect(scheduler.text()).toContain('最近心跳 2026-11-26 23:59:00 · 租约到期 2026-11-27 00:01:00（北京时间）')
+  expect(release.text()).toContain(expected)
+  expect(release.text().match(/2026-11-26 21:09:00/g)).toHaveLength(1)
+  wrapper.unmount()
+})
+
+it('renders a single three-cell row when all gated counts are suppressed', () => {
+  const baseline = wire.assets.health
+  const health = readAdminHealth({ ...baseline, data: {
+    ...baseline.data, formal_business: suppressedBusiness, security_audit: suppressedAudit,
+  } })
+  const wrapper = mount(FormalOperations, { props: { health, settings: null, now: Date.parse(occurredAt) } })
+  const summary = wrapper.get('[aria-labelledby="formal-business"]')
+  expect(summary.get('h3').text()).toBe('业务与安全汇总')
+  const checks = summary.findAll('.facts-three > div')
+  expect(checks.map(cell => cell.get('dt').text())).toEqual(['已取得估值评估', '资产快照', '安全审计汇总'])
+  expect(checks[1].text()).toContain('日资产快照 · 暂不汇总')
+  expect(checks[2].text()).toBe('安全审计汇总暂不汇总')
+  expect(summary.find('.facts-five').exists()).toBe(false)
+  wrapper.unmount()
+})
+
+it.each([
+  ['债券久期待核对', { bond_duration: 0 }, {}],
+  ['债券收益率待核对', { bond_ytm: 0 }, {}],
+  ['基金申购规则待核对', { purchase_execution: 0 }, {}],
+  ['日资产快照', { daily_snapshot: { status: 'HEALTHY', missing: 0 } }, {}],
+  ['待激活账号', {}, { pending_accounts: 0 }],
+  ['已停用账号', {}, { disabled_accounts: 0 }],
+  ['近 24 小时有管理事件的账号', {}, { accounts_changed_24h: 0 }],
+  ['账号维度登录冷却', {}, { account_cooldowns: 0 }],
+  ['来源 IP 维度登录冷却', {}, { ip_cooldowns: 0 }],
+] as const)('expands both grids when only %s is available', (label, business, audit) => {
   const baseline = wire.assets.health
   const health = readAdminHealth({ ...baseline, data: {
     ...baseline.data,
-    formal_business: { accounts: 2, assessed: 2, bond_duration: null, bond_ytm: null, purchase_execution: null,
-      snapshot_period: '2026-10', snapshot_due: false, snapshot_missing: null,
-      daily_snapshot: { status: 'UNKNOWN', reason: 'PRIVACY_THRESHOLD', missing: null } },
-    security_audit: { pending_accounts: null, disabled_accounts: null, accounts_changed_24h: null,
-      account_cooldowns: null, ip_cooldowns: null },
+    formal_business: { ...suppressedBusiness, ...business },
+    security_audit: { ...suppressedAudit, ...audit },
   } })
   const wrapper = mount(FormalOperations, { props: { health, settings: null, now: Date.parse(occurredAt) } })
-  const checks = wrapper.get('[aria-labelledby="formal-business"]').findAll('.facts-three > div')
-  expect(checks).toHaveLength(6)
-  expect(checks[5].text()).toBe('日资产快照暂不汇总')
-  const audit = wrapper.get('[aria-labelledby="formal-security-audit"]')
-  expect(audit.get('#formal-security-audit').text()).toBe('安全审计汇总')
-  expect(audit.text()).toBe('安全审计汇总暂不汇总')
-  expect(audit.find('dl').exists()).toBe(false)
+  const summary = wrapper.get('[aria-labelledby="formal-business"]')
+  expect(summary.findAll('.facts-three > div')).toHaveLength(6)
+  expect(summary.findAll('.facts-five > div')).toHaveLength(5)
+  const cell = summary.findAll('dl > div').find(item => item.get('dt').text() === label)!
+  expect(cell.get('dd').text()).toContain('0')
   wrapper.unmount()
 })
 
@@ -101,7 +169,7 @@ it.each([false, true, false])('loads calendar evidence independently when its dr
       expect(summary).toMatch(/状态未获取|读取失败，保留旧视图/)
       expect(dialog.text()).toContain('当前日历更新状态无法判断')
     }
-    expect(wrapper.find('[aria-labelledby="formal-system-evidence"]').exists()).toBe(true)
+    expect(wrapper.find('#formal-system-evidence').exists()).toBe(true)
   } finally { wrapper.unmount(); request.mockRestore() }
 })
 

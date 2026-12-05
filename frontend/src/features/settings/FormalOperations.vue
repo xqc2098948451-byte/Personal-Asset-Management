@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { AdminHealth, AdminSettings } from './contracts'
 import { operationalLabel, operationalReason, when } from './format'
 
@@ -8,6 +8,7 @@ const runtime = computed(() => props.health?.formal_runtime)
 const business = computed(() => props.health?.formal_business)
 const storage = computed(() => props.health?.storage)
 const retention = computed(() => props.health?.retention_maintenance)
+const retentionOpen = ref(false)
 const retentionCode = computed(() => props.settings?.retention_policy?.config?.version)
 const retentionVersion = computed(() => retentionCode.value === 'FORMAL-PUBLIC-COLLECTION-V1'
   ? '正式公共采集留存策略 v1' : retentionCode.value?.replace(/^([0-9]+)$/, 'v$1'))
@@ -23,6 +24,18 @@ const retentionReasons = computed(() => {
 })
 const release = computed(() => props.settings?.software_release)
 const releaseTrace = computed(() => release.value?.release_ref?.replace(/^([0-9a-f]{8})(?:[0-9a-f]{32}|[0-9a-f]{56})$/i, '$1'))
+const maintenanceAt = computed(() => props.health?.maintenance?.occurred_at)
+const sameReleaseAndMaintenance = computed(() => {
+  const releasedAt = release.value?.occurred_at
+  return !!releasedAt && !!maintenanceAt.value && Date.parse(releasedAt) === Date.parse(maintenanceAt.value)
+})
+const schedulerTimes = computed(() => {
+  const scheduler = props.health?.scheduler
+  const heartbeat = when(scheduler?.heartbeat_at, false)
+  const lease = when(scheduler?.lease_expires_at, false)
+  const sameDay = scheduler?.heartbeat_at && scheduler.lease_expires_at && heartbeat.slice(0, 10) === lease.slice(0, 10)
+  return { heartbeat, lease: sameDay ? lease.slice(11) : lease }
+})
 const unitLabels = {
   'pam-formal-web.service': 'Web 服务', 'pam-formal-https.service': 'HTTPS 入口',
   'pam-formal-db.service': '数据库服务', 'pam-formal-scheduler.service': '调度服务',
@@ -32,17 +45,39 @@ const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const size = (bytes: number | null | undefined) => bytes == null ? '—' : number.format(bytes / 2 ** 30) + ' GiB'
 const metric = (value: number | null | undefined, unit = '') => value == null ? '未提供' : number.format(value) + unit
 const serviceLabel = (state: keyof typeof unitStates | null | undefined) => state ? unitStates[state] : '待核实'
-const cohortLabel = (count: number | null) => count == null ? '暂不汇总' : count + ' 个账户'
+const cohortLabel = (count: number | null | undefined) => count === undefined ? '未提供' : count === null ? '暂不汇总' : count + ' 个账户'
+const businessLabels = {
+  bond_duration: '债券久期待核对', bond_ytm: '债券收益率待核对', purchase_execution: '基金申购规则待核对',
+} as const
 const auditLabels = {
   pending_accounts: '待激活账号', disabled_accounts: '已停用账号', accounts_changed_24h: '近 24 小时有管理事件的账号',
   account_cooldowns: '账号维度登录冷却', ip_cooldowns: '来源 IP 维度登录冷却',
 } as const
 const audit = computed(() => props.health?.security_audit)
-const auditVisible = computed(() => Object.values(audit.value ?? {}).some(value => value != null))
+const summaryExpanded = computed(() => [
+  business.value?.bond_duration, business.value?.bond_ytm, business.value?.purchase_execution,
+  business.value?.daily_snapshot?.missing, ...Object.values(audit.value ?? {}),
+].some(value => value != null))
 const cohortSuppressed = computed(() => {
   const value = business.value
   return value && ([value.bond_duration, value.bond_ytm, value.purchase_execution].includes(null) ||
     value.snapshot_due && value.snapshot_missing == null || value.daily_snapshot?.reason === 'PRIVACY_THRESHOLD')
+})
+const monthlySnapshot = computed(() => {
+  const value = business.value
+  return {
+    label: value ? `${value.snapshot_period} 月末快照缺项` : '月末快照缺项',
+    text: value && !value.snapshot_due ? '尚未到月末快照窗口，或本期作业尚无成功回执' : cohortLabel(value?.snapshot_missing),
+    gap: !!value?.snapshot_due && (value.snapshot_missing ?? 0) > 0,
+  }
+})
+const dailySnapshot = computed(() => {
+  const value = business.value?.daily_snapshot
+  if (!value) return { text: '未提供' }
+  if (value.reason === 'PRIVACY_THRESHOLD') return { text: '暂不汇总' }
+  const detail = value.reason === 'NO_CURRENT_ASSESSMENT' ? '尚无已发布估值'
+    : value.missing == null ? '缺项暂不汇总' : `当前估值日期缺失 ${cohortLabel(value.missing)}`
+  return { text: operationalLabel(value.status), detail, gap: (value.missing ?? 0) > 0 }
 })
 const compactTime = (value: string) => when(value).slice(0, 16)
 const remaining = computed(() => {
@@ -121,54 +156,54 @@ const resources = computed(() => [
         </dl>
       </section>
     </section>
-    <section v-if="health" aria-labelledby="formal-system-evidence">
-      <h3 id="formal-system-evidence">数据库、调度与接口</h3>
+    <section id="formal-system-evidence" aria-labelledby="formal-maintenance">
+      <h3 id="formal-maintenance">运行、存储与发布</h3>
       <dl class="facts facts-four">
-        <div><dt>数据库结构</dt><dd>{{ operationalLabel(health.database.schema.status) }}
-          <small>应用结构版本 {{ metric(health.database.schema.application_schema_version) }}</small>
-          <small>行情迁移 {{ health.database.schema.market_migration_complete == null ? '待核验' : health.database.schema.market_migration_complete ? '已完成' : '未完成' }}</small>
-          <small v-if="health.database.schema.reason" :title="health.database.schema.reason">{{ operationalReason(health.database.schema.reason) }}</small>
-          <small v-if="health.database.connections">PostgreSQL 连接 · 总数 {{ metric(health.database.connections.total) }} · 活跃 {{ metric(health.database.connections.active) }} · 等待 {{ metric(health.database.connections.waiting) }}</small>
-          <small v-else>PostgreSQL 连接 · 未提供</small>
-          <small v-if="health.database.write_elapsed_ms != null">数据库写入耗时 {{ metric(health.database.write_elapsed_ms, ' ms') }}</small>
+        <div><dt>数据库</dt><dd>
+          <template v-if="health">
+            结构 {{ operationalLabel(health.database.schema.status) }} · 占用 {{ size(storage?.database_bytes ?? health.database.database_bytes) }}
+            <small>应用结构版本 {{ metric(health.database.schema.application_schema_version) }}
+              · 行情迁移 {{ health.database.schema.market_migration_complete == null ? '待核验' : health.database.schema.market_migration_complete ? '已完成' : '未完成' }}</small>
+            <small v-if="health.database.schema.reason" :title="health.database.schema.reason">{{ operationalReason(health.database.schema.reason) }}</small>
+            <small>PostgreSQL 连接 · <template v-if="health.database.connections">总数 {{ metric(health.database.connections.total) }} · 活跃 {{ metric(health.database.connections.active) }} · 等待 {{ metric(health.database.connections.waiting) }}</template><template v-else>未提供</template>
+              <span v-if="health.database.write_elapsed_ms != null"> · 数据库写入耗时 {{ metric(health.database.write_elapsed_ms, ' ms') }}</span>
+            </small>
+          </template>
+          <template v-else>待核实</template>
         </dd></div>
-        <div><dt>调度租约</dt><dd>代次 {{ metric(health.scheduler.generation) }}
-          <small>最近心跳 {{ when(health.scheduler.heartbeat_at) }}</small>
-          <small>租约到期 {{ when(health.scheduler.lease_expires_at) }}</small></dd></div>
-        <div><dt>数据代次与行情刷新</dt><dd>系统 {{ metric(settings?.data_versions.system_data_generation) }} · 行情 {{ metric(settings?.data_versions.market_data_generation) }}
-          <small>刷新状态 {{ operationalLabel(health.market_refresh?.status) }}</small>
-          <small>最近接纳业务日期 {{ health.market_refresh?.last_success_data_date ?? '未提供' }}</small>
-          <small v-if="health.market_refresh?.reason" :title="health.market_refresh.reason">{{ operationalReason(health.market_refresh.reason) }}</small></dd></div>
-        <div><dt>健康接口读取耗时</dt><dd>{{ metric(health.api_health?.elapsed_ms, ' ms') }}
-          <small v-if="health.api_health?.cache_hit != null">{{ health.api_health.cache_hit ? '命中缓存' : '实时采样' }}</small></dd></div>
-      </dl>
-    </section>
-    <section aria-labelledby="formal-maintenance">
-      <h3 id="formal-maintenance">存储、留存与发布</h3>
-      <dl class="facts facts-four">
+        <div><dt>调度与接口</dt><dd>
+          <template v-if="health">
+            租约代次 {{ metric(health.scheduler.generation) }}
+            <small>最近心跳 {{ schedulerTimes.heartbeat }} · 租约到期 {{ schedulerTimes.lease }}<span v-if="health.scheduler.heartbeat_at || health.scheduler.lease_expires_at" class="time-zone">（北京时间）</span></small>
+            <small>健康接口读取耗时 {{ metric(health.api_health?.elapsed_ms, ' ms') }}<span v-if="health.api_health?.cache_hit != null"> · {{ health.api_health.cache_hit ? '命中缓存' : '实时采样' }}</span></small>
+          </template>
+          <template v-else>待核实</template>
+        </dd></div>
         <div>
-          <dt>数据库占用</dt><dd>{{ size(storage?.database_bytes ?? health?.database.database_bytes) }}</dd>
-        </div>
-        <div>
-          <dt>已登记原件</dt><dd>{{ storage ? storage.managed_body_count + ' 份 · ' + size(storage.managed_body_bytes) : '待核实' }}</dd>
-        </div>
-        <div>
-          <dt>留存策略</dt><dd><span :title="retentionCode">{{ retentionVersion ?? '暂无正式记录' }}</span>
+          <dt>{{ health ? '行情、原件与留存' : '留存策略' }}</dt><dd>
+            <template v-if="health">
+              系统 {{ metric(settings?.data_versions.system_data_generation) }} · 行情 {{ metric(settings?.data_versions.market_data_generation) }}
+              <small>刷新状态 {{ operationalLabel(health.market_refresh?.status) }} · 最近接纳业务日期 {{ health.market_refresh?.last_success_data_date ?? '未提供' }}</small>
+              <small v-if="health.market_refresh?.reason" :title="health.market_refresh.reason">{{ operationalReason(health.market_refresh.reason) }}</small>
+              <small>已登记原件 {{ storage ? storage.managed_body_count + ' 份 · ' + size(storage.managed_body_bytes) : '待核实' }}</small>
+            </template>
+            <span :title="retentionCode">{{ retentionVersion ?? '暂无正式记录' }}</span>
+            <button v-if="retention" class="retention-toggle" type="button" :aria-expanded="retentionOpen"
+              :aria-controls="retentionOpen ? 'formal-retention-details' : undefined" @click="retentionOpen = !retentionOpen">留存明细</button>
             <small v-if="retentionFinishedAt">最近留存任务 · {{ operationalLabel(retention?.status) }} <time :datetime="retentionFinishedAt">{{ when(retentionFinishedAt, false) }}<span class="time-zone">（北京时间）</span></time></small>
             <small v-else-if="retention?.last_run?.status === 'RUNNING'">留存任务运行中</small>
             <small v-else-if="retention?.last_run?.status === 'QUEUED'">留存任务排队中</small>
             <small v-else>尚未触发清理</small></dd>
         </div>
         <div>
-          <dt>最近发布</dt><dd>
+          <dt>{{ health ? '最近发布与维护' : '最近发布' }}</dt><dd>
             <span class="release-version">{{ release?.app_version ?? release?.release_ref ?? '暂无正式记录' }}</span>
             <small v-if="release?.app_version && releaseTrace" class="release-trace" :title="release.release_ref ?? undefined">{{ releaseTrace }}</small>
-            <small v-if="release?.occurred_at"><time :datetime="release.occurred_at">{{ when(release.occurred_at, false) }}<span class="time-zone">（北京时间）</span></time></small>
-            <small>最近维护或恢复 {{ when(health?.maintenance?.occurred_at, false) }}<span v-if="health?.maintenance?.occurred_at" class="time-zone">（北京时间）</span></small></dd>
+            <small v-if="release?.occurred_at"><time :datetime="release.occurred_at">{{ when(release.occurred_at, false) }}<span class="time-zone">（北京时间）</span></time><span v-if="sameReleaseAndMaintenance"> · 同为最近维护或恢复</span></small>
+            <small v-if="!sameReleaseAndMaintenance">最近维护或恢复 {{ when(maintenanceAt, false) }}<span v-if="maintenanceAt" class="time-zone">（北京时间）</span></small></dd>
         </div>
       </dl>
-      <details v-if="retention" class="retention-details">
-        <summary>留存任务明细 · {{ operationalLabel(retention.status) }}</summary>
+      <div v-if="retention && retentionOpen" id="formal-retention-details" class="retention-details">
         <dl class="facts facts-four">
           <div v-for="(label, key) in retentionCounts" :key="key">
             <dt>{{ label }}</dt><dd>{{ metric(retention.counts[key], key === 'pruned_bytes' ? ' B' : '') }}</dd>
@@ -180,36 +215,38 @@ const resources = computed(() => [
             {{ operationalReason(reason) }} · {{ metric(count) }}
           </li>
         </ul>
-      </details>
+      </div>
     </section>
     <section aria-labelledby="formal-business">
-      <h3 id="formal-business">业务检查汇总</h3>
-      <dl v-if="business" class="facts facts-three">
-        <div><dt>已取得估值评估</dt><dd>{{ business.assessed }} / {{ business.accounts }} 个启用账户</dd></div>
-        <div><dt>债券久期待核对</dt><dd :class="{ 'business-gap': (business.bond_duration ?? 0) > 0 }">{{ cohortLabel(business.bond_duration) }}</dd></div>
-        <div><dt>债券收益率待核对</dt><dd :class="{ 'business-gap': (business.bond_ytm ?? 0) > 0 }">{{ cohortLabel(business.bond_ytm) }}</dd></div>
-        <div><dt>基金申购规则待核对</dt><dd :class="{ 'business-gap': (business.purchase_execution ?? 0) > 0 }">{{ cohortLabel(business.purchase_execution) }}</dd></div>
-        <div><dt>{{ business.snapshot_period }} 月末快照缺项</dt>
-          <dd :class="{ 'business-gap': business.snapshot_due && (business.snapshot_missing ?? 0) > 0 }">{{ business.snapshot_due ? cohortLabel(business.snapshot_missing) : '尚未到月末快照窗口，或本期作业尚无成功回执' }}</dd></div>
-        <div><dt>日资产快照</dt>
-          <dd v-if="business.daily_snapshot?.reason === 'PRIVACY_THRESHOLD'">暂不汇总</dd>
-          <dd v-else-if="business.daily_snapshot" :class="{ 'business-gap': (business.daily_snapshot.missing ?? 0) > 0 }">{{ operationalLabel(business.daily_snapshot.status) }}
-            <small v-if="business.daily_snapshot.reason === 'NO_CURRENT_ASSESSMENT'">尚无已发布估值</small>
-            <small v-else-if="business.daily_snapshot.missing == null">缺项暂不汇总</small>
-            <small v-else>当前估值日期缺失 {{ cohortLabel(business.daily_snapshot.missing) }}</small></dd>
-          <dd v-else>未提供</dd></div>
+      <h3 id="formal-business">业务与安全汇总</h3>
+      <dl class="facts facts-three">
+        <div><dt>已取得估值评估</dt><dd>
+          {{ business ? `${business.assessed} / ${business.accounts} 个启用账户` : '待核验' }}
+          <small v-if="cohortSuppressed">纳入汇总的启用账户数或分组人数低于阈值（隐私保护暂不汇总）。</small>
+        </dd></div>
+        <template v-if="summaryExpanded">
+          <div v-for="(label, key) in businessLabels" :key="key">
+            <dt>{{ label }}</dt><dd :class="{ 'business-gap': (business?.[key] ?? 0) > 0 }">{{ cohortLabel(business?.[key]) }}</dd>
+          </div>
+          <div><dt>{{ monthlySnapshot.label }}</dt><dd :class="{ 'business-gap': monthlySnapshot.gap }">{{ monthlySnapshot.text }}</dd></div>
+          <div><dt>日资产快照</dt><dd :class="{ 'business-gap': dailySnapshot.gap }">{{ dailySnapshot.text }}<small v-if="dailySnapshot.detail">{{ dailySnapshot.detail }}</small></dd></div>
+        </template>
+        <template v-else>
+          <div><dt>资产快照</dt><dd>
+            <small :class="{ 'business-gap': monthlySnapshot.gap }">{{ monthlySnapshot.label }} · {{ monthlySnapshot.text }}</small>
+            <small>日资产快照 · {{ dailySnapshot.text }}<template v-if="dailySnapshot.detail"> · {{ dailySnapshot.detail }}</template></small>
+          </dd></div>
+          <div><dt>安全审计汇总</dt><dd>{{ audit ? '暂不汇总' : '未提供' }}</dd></div>
+        </template>
       </dl>
-      <p v-else class="read-note">业务汇总待核验。</p>
-      <p v-if="cohortSuppressed" class="read-note">纳入汇总的启用账户数或分组人数低于阈值（隐私保护暂不汇总）。</p>
-    </section>
-    <section v-if="audit" aria-labelledby="formal-security-audit" :class="{ 'audit-compact': !auditVisible }">
-      <h3 id="formal-security-audit">安全审计汇总</h3>
-      <dl v-if="auditVisible" class="facts facts-five">
-        <div v-for="(label, key) in auditLabels" :key="key">
-          <dt>{{ label }}</dt><dd>{{ audit[key] == null ? '暂不汇总' : metric(audit[key]) }}</dd>
-        </div>
-      </dl>
-      <small v-else>暂不汇总</small>
+      <section v-if="summaryExpanded" class="security-audit" aria-labelledby="formal-security-audit">
+        <h4 id="formal-security-audit">安全审计汇总</h4>
+        <dl class="facts facts-five">
+          <div v-for="(label, key) in auditLabels" :key="key">
+            <dt>{{ label }}</dt><dd>{{ audit?.[key] === null ? '暂不汇总' : metric(audit?.[key]) }}</dd>
+          </div>
+        </dl>
+      </section>
     </section>
   </div>
 </template>
@@ -236,19 +273,29 @@ dl { margin: 0; }
   .facts-three > div:nth-child(3n+1) { padding-inline-start: 0; border-inline-start: 0; }
   .facts-three > div:nth-child(n+4) { border-top: 1px solid var(--pam-border-soft); }
 }
-.audit-compact { display: flex; align-items: baseline; gap: 10px; }
-.audit-compact h3 { margin: 0; }
+.security-audit { margin-top: 8px; }
 .units { background: var(--pam-paper); }
 .units > div:first-child { padding-inline-start: 10px; }
 .runtime-facts { margin-top: 6px; }
-.retention-details { margin-top: 8px; }
-.retention-details > summary { cursor: pointer; padding-block: 5px; }
+.retention-details { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--pam-border-soft); }
+.retention-toggle {
+  margin-inline-start: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pam-ink);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
 .retention-reasons { margin-block: 6px; padding-inline-start: 20px; font-size: 12px; overflow-wrap: anywhere; }
 dt, small { font-size: 12px; color: var(--pam-muted); }
 dd { margin: 3px 0 0; overflow-wrap: anywhere; font-weight: 550; font-variant-numeric: tabular-nums; }
 small { display: block; font-weight: 400; }
 .release-version { font-weight: 700; color: var(--pam-ink); }
-.release-trace { font-family: var(--pam-numeric-font); font-size: 11px; }
+.release-trace { display: inline; margin-inline-start: 6px; font-family: var(--pam-numeric-font); font-size: 11px; }
 .time-zone { white-space: nowrap; }
 .tls-expiry[data-level="danger"] { color: var(--pam-danger); }
 .tls-expiry[data-level="warn"], .business-gap { color: var(--pam-warning); }
