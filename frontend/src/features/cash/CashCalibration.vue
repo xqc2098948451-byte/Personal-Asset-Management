@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed,reactive,ref,toRef,watch,onMounted,onBeforeUnmount,nextTick,useId } from 'vue'
+import { computed,reactive,ref,toRef,watch,useId } from 'vue'
 import { editableRejection, sendCommand } from '../commands/intent'
 import { useCommandSession } from '../commands/session'
+import CommandDrawer from '../commands/CommandDrawer.vue'
+import TableHead from '../../components/TableHead.vue'
 import { api,ApiError,draftMemory,unresolvedMutations } from '../../api/client'
 import type { ReadTransport } from '../read/resource'
 import { useResource } from '../read/resource'
@@ -101,50 +103,15 @@ const expenseAmounts=computed(()=>Object.fromEntries(expenses.value.flatMap(item
   ...(updateReference?{update_reference:true}:{})}]]
 })))
 const busy=ref(false),message=ref(pending.value?'上次余额校对结果待核对，请重试原请求。':''),saved=ref(false)
-const { alive, capture } = useCommandSession()
+const { capture } = useCommandSession()
 const epoch=api.state.sessionEpoch, currentSession=capture(epoch)
-const dialog=ref<HTMLElement|null>(null),backdrop=ref<HTMLElement|null>(null),fieldId=useId()
-let returnFocus:HTMLElement|null=null
-const background=new Map<HTMLElement,string|null>()
-function focusable(){return Array.from(dialog.value?.querySelectorAll<HTMLElement>('button,input,select,textarea,a[href],summary,[tabindex]')??[])
- .filter(element=>(element.tabIndex>=0||element.matches('summary'))&&!element.matches(':disabled')&&
-  !element.closest('[inert],[hidden]')&&(!element.closest('details:not([open])')||element.matches('summary'))&&element.getAttribute('type')!=='hidden')}
-function focusInside(initial=false){
- const fields=focusable(),date=dialog.value?.querySelector<HTMLElement>('input[type=date]')
- const target=initial&&date&&fields.includes(date)?date:fields[0]??dialog.value
- target?.focus()
-}
+const fieldId = useId()
+const calibrationColumns = ['现有账户', '账面余额（元）', '实际余额（元）', '本次差额（元）'].map(label => ({ label }))
 function close(){if(!busy.value)emit('close')}
 function edit(){
  dirty.value=true
  if(!stored.needsRebase)message.value=''
 }
-let startedOnBackdrop = false
-function closeOnBackdrop(event: MouseEvent) {
- const startedHere = startedOnBackdrop || event.detail === 0
- startedOnBackdrop = false
- if(startedHere)close()
-}
-function trapFocus(event:FocusEvent){if(dialog.value?.isConnected&&!dialog.value.contains(event.target as Node))focusInside()}
-function handleKey(event:KeyboardEvent){
- if(!dialog.value?.isConnected)return
- if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return}
- if(event.key!=='Tab')return
- const fields=focusable(),first=fields[0],last=fields.at(-1),active=document.activeElement
- if(!first){event.preventDefault();dialog.value.focus()}
- else if(event.shiftKey&&(active===first||!fields.includes(active as HTMLElement))){event.preventDefault();last?.focus()}
- else if(!event.shiftKey&&(active===last||!fields.includes(active as HTMLElement))){event.preventDefault();first.focus()}
-}
-onMounted(()=>{
- returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
- // Inert siblings along the complete ancestor path, without hiding the dialog itself.
- for(let branch:HTMLElement|null=backdrop.value;branch?.parentElement;branch=branch.parentElement){
-  for(const sibling of branch.parentElement.children)if(sibling!==branch&&sibling instanceof HTMLElement){background.set(sibling,sibling.getAttribute('inert'));sibling.setAttribute('inert','')}
-  if(branch.parentElement===document.body)break
- }
- document.addEventListener('keydown',handleKey,true);document.addEventListener('focusin',trapFocus,true)
- void nextTick(()=>{if(alive())focusInside(true)})
-})
 watch(month,()=>{form.salary=null},{flush:'sync'})
 watch(()=>page.value.value,value=>{
  if(!value||pending.value||epoch!==api.state.sessionEpoch)return
@@ -263,20 +230,15 @@ async function rebase(){
  emit('rebased')
 }
 watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(const key of Object.keys(payments))delete payments[key];pending.value=null;message.value='登录状态已变化，请关闭后重新读取。'},{flush:'sync'})
-onBeforeUnmount(()=>{
- document.removeEventListener('keydown',handleKey,true);document.removeEventListener('focusin',trapFocus,true)
- for(const [element,value] of background)if(value===null)element.removeAttribute('inert');else element.setAttribute('inert',value)
- if(returnFocus?.isConnected)returnFocus.focus()
-})
 </script>
-<template><div ref="backdrop" class="calibration-backdrop" @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop"><section ref="dialog" role="dialog" aria-modal="true" aria-label="余额校对" tabindex="-1" class="asset-form-sheet calibration-dialog">
+<template><CommandDrawer mode="sheet" backdrop-class="calibration-backdrop" title="余额校对" :busy="busy" initial-focus="input[type=date]" class="asset-form-sheet calibration-dialog" @close="close">
  <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
  <form class="asset-form-panel" @submit.self.prevent="save"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="edit">
  <div class="calibration-field"><label>校对业务日<input v-model="form.date" type="date" :max="page.value.value?.data.today" :min="page.value.value?.data.last_calibration_date??undefined" :aria-invalid="!!dateError" :aria-describedby="dateError?`${fieldId}-date-error`:undefined" required></label>
  <p v-if="dateError" :id="`${fieldId}-date-error`" class="field-error">{{ dateError }}</p></div>
  <CashCutoffNotice />
  <p v-if="todayDca?.count" class="read-notice calibration-dca" role="status">今日已触发 {{ todayDca.count }} 笔定投扣款，合计 {{ showMinor(todayDca.total_minor) }} 元。请以校对时刻银行实际余额为准，系统不会重复扣减校对前已发生的定投。</p>
- <div v-if="form.accounts.length" class="account-check"><table role="table" aria-label="逐账户余额校对"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">现有账户</th><th scope="col" role="columnheader">账面余额（元）</th><th scope="col" role="columnheader">实际余额（元）</th><th scope="col" role="columnheader">本次差额（元）</th></tr></thead><tbody role="rowgroup">
+ <div v-if="form.accounts.length" class="account-check"><table role="table" aria-label="逐账户余额校对"><TableHead explicit-roles :columns="calibrationColumns" /><tbody role="rowgroup">
    <tr v-for="(row,index) in form.accounts" :key="row.position_id" role="row">
      <th scope="row" role="rowheader">{{ row.label }}</th>
      <td role="cell"><span class="account-mobile-label" aria-hidden="true">账面余额（元）</span>{{ recordedBalance(row.revision_id) }}</td>
@@ -337,12 +299,12 @@ onBeforeUnmount(()=>{
   <table class="account-check-history"><thead><tr><th>账户</th><th>校对前（元）</th><th>实际（元）</th><th>差额（元）</th></tr></thead><tbody>
    <tr v-for="row in page.value.value.data.last_account_check.rows" :key="row.position_id"><td>{{ row.name }}</td><td>{{ showMinor(row.before_minor) }}</td><td>{{ showMinor(row.actual_minor) }}</td><td>{{ signedAmount(BigInt(row.difference_minor)) }}</td></tr>
   </tbody></table></details>
-</section></div></template>
+</CommandDrawer></template>
 <style scoped>
 .calibration-backdrop{position:fixed;inset:0;z-index:100;background:var(--asset-form-overlay);display:flex;justify-content:flex-end}
-.calibration-dialog{width:min(620px,calc(100vw - 48px))}
-.calibration-dialog fieldset{grid-template-columns:minmax(0,1fr)}
-.calibration-dialog input[aria-invalid=true]{border-color:var(--pam-danger,#b42318)}
+.calibration-backdrop :deep(.calibration-dialog){width:min(620px,calc(100vw - 48px))}
+.calibration-backdrop :deep(.calibration-dialog) fieldset{grid-template-columns:minmax(0,1fr)}
+.calibration-backdrop :deep(.calibration-dialog) input[aria-invalid=true]{border-color:var(--pam-danger,#b42318)}
 .calibration-field label{max-width:190px}
 .field-error{color:var(--pam-danger,#b42318);margin:6px 0 0;font-size:13px}
 .calibration-caption,.net-change-label{color:var(--pam-muted);font-size:12px;margin:4px 0 0}
@@ -371,9 +333,9 @@ onBeforeUnmount(()=>{
 .calibration-expense-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px}
 .calibration-expense-title small{color:var(--pam-muted);font-variant-numeric:tabular-nums}
 .calibration-paid-amount{max-width:220px;margin-top:5px}
-.calibration-dialog .calibration-reference{display:flex;align-items:center;gap:6px;margin-top:4px}
+.calibration-backdrop :deep(.calibration-dialog) .calibration-reference{display:flex;align-items:center;gap:6px;margin-top:4px}
 @media(max-width:650px){
- .calibration-dialog{width:calc(100vw - 44px)}
+ .calibration-backdrop :deep(.calibration-dialog){width:calc(100vw - 44px)}
  .calibration-field label{max-width:none}
  .account-check :is(table,tbody,tfoot){display:block}
  .account-check thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

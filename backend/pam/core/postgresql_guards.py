@@ -58,8 +58,6 @@ def advisory_lock_holder(cursor, key):
 
 def lock_postgresql_guard_writes(connection, *, on_wait=None):
     """Serialize protected writes before an application transaction takes a snapshot."""
-    if connection.vendor == "sqlite":
-        return
     if connection.vendor != "postgresql" or connection.get_autocommit():
         raise ValueError("PostgreSQL guard writes require an explicit transaction")
     waiting = False

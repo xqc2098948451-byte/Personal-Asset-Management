@@ -32,12 +32,11 @@ def serialize(row):
 def state(request):
     if request.GET:
         raise ConfirmationError()
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
+    from pam.core.clock import business_date
     from pam.accounts.dca_schedule import capture_budget
     from pam.accounts.cashflow import snapshot_cashflow
     from pam.market.fx_rates import latest_fx_rate
-    day=datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    day=business_date()
     import json
     from pam.accounts.models import CashflowEvent,AccountConfirmation
     from pam.calculation.models import CurrentAssessment
@@ -77,10 +76,17 @@ def financial_state(request):
 
 @endpoint('POST')
 def installment_preview(request):
-    from pam.accounts.installments import preview_schedule
-    body=_body(request,{'rule','opening_principal_minor','annual_rate','first_due','count','rows'},max_bytes=131072)
+    from pam.accounts.financial_state import integer
+    from pam.accounts.installments import preview_schedule, rebase_schedule
+    body=read_money_fields(_body(request, {'rule','opening_principal_minor','annual_rate','first_due','count','rows'},
+        optional={'current_principal_minor', 'paid_count'}, max_bytes=131072))
     try:
-        schedule=preview_schedule(**read_money_fields(body))
+        current = body.pop('current_principal_minor', None)
+        paid = body.pop('paid_count', 0)
+        schedule=preview_schedule(**body)
+        if current is not None:
+            schedule = rebase_schedule(dict(schedule=schedule, first_due=body['first_due'], count=body['count'],
+                paid_count=integer(paid, body['count']), principal_minor=integer(current)))['schedule']
     except (ValueError,TypeError,OverflowError):
         raise ConfirmationError('INVALID_INSTALLMENT_SCHEDULE') from None
     return _response(request,wire_budget(schedule))

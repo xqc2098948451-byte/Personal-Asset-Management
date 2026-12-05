@@ -167,7 +167,7 @@ def register_history_owner(owners):
 
 
 def archive_response(attempt,request,response,*,store,write_guard,original=None,registered_at=None):
-    from .body_intents import storage_lock, _durable_write
+    from .collector_engine import archive_body
     from .models import RawBody, ProtectionOwner
     from .retention import _pin_body
     from .fund_product_summary_models import FundProductSummaryEvidence as Evidence
@@ -185,25 +185,23 @@ def archive_response(attempt,request,response,*,store,write_guard,original=None,
                 or not attempt.claimed_at <= registered_at or original.captured_at > registered_at):
             raise ValueError('EID_SUMMARY_PRIOR_DOCUMENT_BINDING')
         scope[ORIGINAL_PIN_KEY] = str(original.pk)
-    with storage_lock():
+    def before_staging(identity):
         current=RawBody.objects.filter(pk=identity).first()
         if current:
             if current.availability != 'PRESENT': raise ValueError('EID_SUMMARY_BODY_NOT_PRESENT')
             store.read(identity)
-        store.write(response.body)
-        if store._read_bytes(identity) != response.body: raise ValueError('EID_SUMMARY_BODY_READBACK')
-        def save():
-            write_guard()
-            body,_=RawBody.objects.get_or_create(content_hash=identity,defaults={'size':len(response.body),'availability':'PRESENT'})
-            if body.availability != 'PRESENT' or body.size != len(response.body): raise ValueError('EID_SUMMARY_BODY_BINDING')
-            evidence=Evidence.objects.create(attempt=attempt,kind='document' if request.kind=='document' else 'catalog',
-                request_url=response.url,body=body,captured_at=registered_at if original is not None else response.fetched_at,
-                mime_type=response.headers['content-type'].partition(';')[0].strip().lower())
-            ProtectionOwner.objects.get_or_create(name=OWNER,defaults={'version':'owner-protocol-v1'})
-            _pin_body(OWNER,'EID_SUMMARY:'+str(evidence.pk),identity,pin_class='SOURCE_VALIDATION',
-                reason='Official product summary immutable historical evidence',durable=True,group=uuid4(),scope=scope)
-            return evidence
-        return _durable_write(save)
+
+    def save(body):
+        evidence=Evidence.objects.create(attempt=attempt,kind='document' if request.kind=='document' else 'catalog',
+            request_url=response.url,body=body,captured_at=registered_at if original is not None else response.fetched_at,
+            mime_type=response.headers['content-type'].partition(';')[0].strip().lower())
+        ProtectionOwner.objects.get_or_create(name=OWNER,defaults={'version':'owner-protocol-v1'})
+        _pin_body(OWNER,'EID_SUMMARY:'+str(evidence.pk),body.pk,pin_class='SOURCE_VALIDATION',
+            reason='Official product summary immutable historical evidence',durable=True,group=uuid4(),scope=scope)
+        return evidence
+
+    return archive_body(store, response.body, save, write_guard=write_guard, before_staging=before_staging,
+                        readback_error='EID_SUMMARY_BODY_READBACK', state_error='EID_SUMMARY_BODY_BINDING')
 
 
 def _latest(code,at):

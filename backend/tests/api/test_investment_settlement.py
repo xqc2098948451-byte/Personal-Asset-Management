@@ -5,6 +5,7 @@ import pytest
 from django.core.exceptions import ValidationError
 
 from tests.account_fixtures import accept, candidate, commit_body, money, post, preview, quantity, revise
+from tests.accounts.test_dca_deduction import book as dca_book  # noqa: F401
 from tests.database.test_cashflow_book import command
 
 
@@ -94,8 +95,10 @@ def test_manual_bond_confirmation_warns_about_same_day_sell(strategy_owner, stra
     accept(strategy_browser, sale, sale_bases, key='reconciliation-sell')
 
     create = dict(bond_fixtures.candidate(), period='2026-11', as_of='2026-11-03')
+    create['funding_source'] = {'kind': 'HISTORICAL'}
     bond, first = accept(strategy_browser, create, key='reconciliation-bond')
     revise_bond, bases = bond_fixtures.revise(bond, period='2026-11', as_of='2026-11-03', cost='1100')
+    revise_bond['funding_source'] = {'kind': 'HISTORICAL'}
     _, second = accept(strategy_browser, revise_bond, bases, key='reconciliation-bond-revise')
     for binding in (first, second):
         assert binding['change_summary']['holdings'][0]['cashflow_reconciliation_required'] is True
@@ -139,6 +142,9 @@ def test_regular_manual_correction_does_not_silently_move_cash(strategy_owner, s
     baseline(strategy_owner)
     value = purchase()
     del value['cash_settlement']
+    rejected = preview(strategy_browser, value)
+    assert rejected.json()['code'] == 'HOLDING_FUNDING_SOURCE_REQUIRED'
+    value['funding_source'] = {'kind': 'HISTORICAL'}
     accept(strategy_browser, value)
     assert project_cashflow(snapshot_cashflow(strategy_owner.pk, date.max), date(2026, 11, 3))['balance'] == 10000
 
@@ -154,6 +160,11 @@ def test_raw_cash_command_cannot_forge_investment_receipt(strategy_owner, strate
 def trade(kind='BUY', **changes):
     return dict(module='equity', holding_id=None, instrument_code='SYNTH-SETTLE', bucket='sp500', kind=kind,
         quantity=quantity('100'), amount=money('1000'), as_of='2026-11-03', base_generation=1) | changes
+
+
+def purchase_account(browser, factory):
+    accepted, _ = accept(browser, factory(kind='PENDING_ALLOCATION', amount='2000'), key='purchase-source')
+    return accepted['cash_positions'][0]['position_id']
 
 
 @pytest.mark.parametrize('module', ['equity', 'gold', 'bond'])
@@ -198,8 +209,10 @@ def test_full_close_credits_selected_cash_and_archives_once(strategy_owner, stra
     baseline(strategy_owner)
     account, _ = accept(strategy_browser, cash_candidate(amount='100.25'), key='cash-location')
     cash = account['cash_positions'][0]
+    source = purchase_account(strategy_browser, cash_candidate)
     buy = trade(module=module, bucket='sp500' if module == 'equity' else None,
         instrument_code='250420' if module == 'bond' else 'SYNTH-SETTLE', base_generation=read_generation(),
+        cash_position_id=source,
         quantity={'value': '5', 'unit': 'bond_units', 'scale': 6} if module == 'bond' else quantity('12.345678'))
     bought = post(strategy_browser, '/api/v1/investments/preview/', buy).json()['data']
     original = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(bought), 'buy-close-test').json()['data']
@@ -279,11 +292,12 @@ def test_reduce_credits_selected_cash_and_preserves_remaining_holding(strategy_o
     baseline(strategy_owner)
     account, _ = accept(strategy_browser, cash_candidate(amount='100.25'), key='cash-destination')
     cash = account['cash_positions'][0]
+    source = purchase_account(strategy_browser, cash_candidate)
     unit = 'bond_units' if module == 'bond' else 'fund_units'
     size = lambda value: dict(value=value, unit=unit, scale=6)
     buy = trade(module=module, bucket='sp500' if module == 'equity' else None,
         instrument_code='250420' if module == 'bond' else 'SYNTH-SETTLE',
-        quantity=size('10'), base_generation=read_generation())
+        quantity=size('10'), base_generation=read_generation(), cash_position_id=source)
     started = post(strategy_browser, '/api/v1/investments/preview/', buy)
     assert started.status_code == 200, started.content
     bought = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(started.json()['data']), 'buy-reduce')
@@ -332,6 +346,7 @@ def test_full_close_requires_resolution_of_prior_simulated_debit(normal_dca_evid
     position = account['cash_positions'][0]
     value = candidate(code='017641')
     value.update(period='2026-11', as_of='2026-11-03')
+    value['funding_source'] = {'kind': 'HISTORICAL'}
     value['dca_changes'][0]['purchase_terms'] = {'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0'}
     original, _ = accept(strategy_browser, value, key='holding-and-plan')
     plan = original['dca_plans'][0]['plan_id']
@@ -435,3 +450,102 @@ def test_receipt_lookup_proves_unknown_commit_without_repeating_trade(strategy_o
     assert body['records'][0]['amount'] == '1000'
     assert body['records'][0]['realized_pl'] == '0'
     assert read_generation() == before
+
+
+def test_pending_dca_funds_a_holding_revision_once(normal_dca_evidence, strategy_owner, strategy_browser):
+    from pam.accounts.cashflow import project_cashflow, snapshot_cashflow
+    from pam.accounts.models import CashflowEvent
+    from pam.core.transactions import read_generation
+
+    baseline(strategy_owner)
+    initial = candidate(code='017641')
+    initial.update(period='2026-11', as_of='2026-11-03', funding_source={'kind': 'HISTORICAL'})
+    initial['dca_changes'][0]['purchase_terms'] = {'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0'}
+    accepted, _ = accept(strategy_browser, initial, key='reserve-holding')
+    plan = accepted['dca_plans'][0]['plan_id']
+    for kind in ('SIMULATION_PLAN', 'SIMULATED_INVESTMENT'):
+        result = post(strategy_browser, '/api/v1/cash/events/', command(kind, None, key=kind,
+            generation=read_generation(), plan_id=plan))
+        assert result.status_code == 201, result.content
+    simulation = result.json()['data']['id']
+    revised, bases = revise(accepted, cost='1050.50', units='20')
+    revised.update(period='2026-11', as_of='2026-11-03',
+        funding_source={'kind': 'PENDING_INVESTMENT', 'simulation_id': simulation})
+    prepared = preview(strategy_browser, revised, bases).json()['data']
+    result = post(strategy_browser, '/api/v1/cash/events/', command('INCOME', '1',
+        generation=read_generation(), key='changed-preview-basis'))
+    assert result.status_code == 201, result.content
+    stale = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(prepared), 'stale-reserve')
+    assert stale.status_code == 409 and stale.json()['code'] == 'STALE_GENERATION'
+    completed, binding = accept(strategy_browser, revised, bases, key='consume-reserve')
+    event = CashflowEvent.objects.get(kind='RECONCILE_INVESTMENT')
+    assert str(event.simulation_id) == simulation and str(event.actual_revision_id) == completed['holdings'][0]['revision_id']
+    projection = project_cashflow(snapshot_cashflow(strategy_owner.pk, date.max), date(2026, 11, 3))
+    from decimal import Decimal
+    assert projection['balance'] == Decimal('9950.75') and projection['pending_investment'] == 0
+    replay = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), 'consume-reserve')
+    assert replay.status_code == 200 and CashflowEvent.objects.filter(kind='RECONCILE_INVESTMENT').count() == 1
+    duplicate, latest = revise(completed, cost='1100.75', units='21')
+    latest[completed['holdings'][0]['holding_id']]['dca_revision'] = accepted['dca_plans'][0]['revision_id']
+    duplicate.update(period='2026-11', as_of='2026-11-03', funding_source=revised['funding_source'])
+    assert preview(strategy_browser, duplicate, latest).json()['code'] == 'INVALID_CASHFLOW_RECONCILIATION'
+
+
+def test_confirmed_dca_reserve_is_absorbed_once_and_cannot_be_reversed(dca_book, tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from pam.accounts.dca_deduction import refresh_deductions, reverse_deduction
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.models import DCADeductionRecord, DCAPlan, FundCalculationCheck
+    from tests.accounts.test_dca_deduction import AT, BIND, DAY, _capture_nav, bind
+
+    browser, owner, plan_id, _ = dca_book
+    bind(dca_book)
+    refresh_deductions(owner.pk, at=AT)
+    assert post(browser, BIND, {'plan_id': plan_id, 'cash_position_id': None}).status_code == 200
+    original = DCADeductionRecord.objects.get(plan_id=plan_id, deduction_date=DAY)
+    due = DAY + timedelta(days=7)
+    at = datetime.combine(due + timedelta(days=1), AT.time(), timezone.utc)
+    nav = _capture_nav(tmp_path, due, at)
+    refresh_deductions(owner.pk, at=max(at, nav.created_at))
+    original.refresh_from_db()
+    assert original.status == 'CONFIRMED'
+
+    plan = DCAPlan.objects.get(pk=plan_id)
+    prior = plan.holding.revisions.get()
+    previous = {'module': 'equity', 'holdings': [{'holding_id': str(plan.holding_id), 'revision_id': str(prior.pk)}],
+        'dca_plans': [{'revision_id': str(plan.revisions.get().pk)}]}
+    value, bases = revise(previous, cost='50.25', units='25')
+    value.update(as_of=due.isoformat(), period=due.isoformat()[:7],
+        funding_source={'kind': 'DCA_RESERVE', 'deduction_id': str(original.pk)})
+    result, _ = accept(browser, value, bases, key='absorb-confirmed-deduction')
+    proof = FundCalculationCheck.objects.get(holding_revision_id=result['holdings'][0]['revision_id'])
+    assert proof.payload['funding_source'] == value['funding_source']
+    with pytest.raises(ConfirmationError, match='DCA_RESERVE_ALREADY_CONSUMED'):
+        reverse_deduction(owner.pk, original.pk)
+
+
+def test_post_baseline_backfill_requires_an_exact_unused_account_calibration(strategy_owner, strategy_browser):
+    from pam.accounts.models import CashflowEvent, CashPositionRevision
+    from pam.core.transactions import read_generation
+    from tests.cash_fixtures import candidate as cash_candidate
+
+    baseline(strategy_owner)
+    account, _ = accept(strategy_browser, cash_candidate(amount='10000'), key='cash-for-backfill')
+    cash = account['cash_positions'][0]
+    day = '2026-11-04'
+    value = candidate(dca=False)
+    value.update(period='2026-11', as_of=day, funding_source={'kind': 'HISTORICAL'})
+    assert preview(strategy_browser, value).json()['code'] == 'HISTORICAL_FUNDING_REQUIRES_CASH_ANCHOR'
+    calibration = post(strategy_browser, '/api/v1/cash/calibration/', dict(as_of_date=day,
+        salary_in_balance=False, accounts=[dict(position_id=cash['position_id'], revision_id=cash['revision_id'],
+            amount=money('8999.75'))], base_generation=read_generation(), idempotency_key='calibrate-historical-funding'))
+    assert calibration.status_code == 201, calibration.content
+    anchor = CashflowEvent.objects.get(kind='BALANCE_CHECK')
+    value['funding_source']['anchor_id'] = str(anchor.pk)
+    result, binding = accept(strategy_browser, value, key='historical-anchor')
+    assert binding['funding_source']['cash_after_minor'] == 899975
+    assert result['holdings'][0]['total_cost'] == money()
+    assert CashPositionRevision.objects.filter(position_id=cash['position_id']).count() == 2
+    other = candidate(dca=False, code='SYNTH-OTHER')
+    other.update(period='2026-11', as_of=day, funding_source=value['funding_source'])
+    assert preview(strategy_browser, other).json()['code'] == 'STALE_CASHFLOW_ANCHOR'

@@ -27,7 +27,7 @@ from .eid_product_summaries import document_url
 from .eid_transport import EIDHTTP
 from .disclosure_reuse import archive_shared_fee, archived_fee_pdf, cache_root, fee_document_lock, fee_text
 from .fund_announcements import extract_pdf
-from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
+from .collector_engine import CapturePolicy, CollectorEngine
 from pam.jobs.calendar_collection_policy import effective_deadline
 from . import dividend_fee_scope, fee_monthly_policy as monthly
 
@@ -306,6 +306,9 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         if progress:
             monthly.calendar.require_live_setting()
 
+    engine = CollectorEngine(CapturePolicy('DIVIDEND_FEE_RESPONSE_BINDING'), store=store,
+                             slot=slot, clock=utc_now, claim_guard=business_writing, write_guard=writing)
+
     def finish(attempt, evidence, *, status, reason, code=None):
         from pam.jobs.collection_diagnostics import source_result
         business = progress is not None and status != 'FAILED'
@@ -351,7 +354,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         if shared is None and not saved and totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
             deferred.update(budget_deferred)
             return None
-        attempt = claim_slot_attempt(key, slot, guard=business_writing, clock=utc_now, aliases=(legacy_key,))
+        attempt = engine.claim(key, aliases=(legacy_key,))
         if attempt is None:
             return None
         totals['checked'] += 1
@@ -372,14 +375,9 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
                 return attempt, evidence, True
             totals['attempted'] += 1
             response = reader.get(request, guard=check)
-            require_utc(response.fetched_at)
-            if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
-                raise ValueError('DIVIDEND_FEE_RESPONSE_BINDING')
             # Capture before interpretation, including unreadable PDFs and
             # malformed catalogues. Failed parsing keeps the evidence FK.
-            _live_check()
-            evidence = archive_evidence(body=response.body, url=url,
-                captured_at=response.fetched_at, store=store, write_guard=writing)
+            evidence = engine.capture(response, url=url, earliest=attempt.claimed_at, before_archive=_live_check)
             return attempt, evidence, False
         except ERRORS:
             finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_FETCH_FAILED')
@@ -655,7 +653,9 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
             raise ValueError('DIVIDEND_FEE_WINDOW_EXPIRED')
 
-    attempt = claim_slot_attempt(PREFIX + 'round', slot, guard=claim_guard, clock=utc_now)
+    round_engine = CollectorEngine(CapturePolicy('DIVIDEND_FEE_RESPONSE_BINDING'), store=store,
+                                   slot=slot, clock=utc_now, claim_guard=claim_guard, write_guard=writing)
+    attempt = round_engine.claim(PREFIX + 'round')
     if attempt is None:
         return dict(attempted=0, published=0, pending=0, failed=0, cached=0, checked=0)
     totals = None
@@ -668,6 +668,6 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         # every scoped share now has an available numerical fee.
         failed = totals is None or totals['failed'] > 0
         _live_check()
-        finish_slot_attempt(attempt, None, guard=writing, clock=utc_now,
+        round_engine.finish(attempt, None,
             status='FAILED' if failed else 'UNCHANGED',
             reason='FUND_RETURN_DIVIDEND_FEE_ROUND_FAILED' if failed else 'FUND_RETURN_DIVIDEND_FEE_ROUND_CHECKED')

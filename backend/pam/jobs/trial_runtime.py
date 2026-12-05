@@ -14,6 +14,7 @@ from pam.config.trial_profile import assert_trial_operation_allowed
 from pam.core.transactions import read_generation, run_short_write
 from pam.core.values import require_utc
 from .collection_tasks import scoped_handler
+from .job_registry import JobRegistry, bound_job
 from .models import JobAttempt, JobDefinition, JobRun
 from .scheduler import (BatchResult, JobOutcome, SchedulerRuntime, _check_context,
                         _versions, commit_batch)
@@ -367,7 +368,7 @@ def accepted_input_config(profile, context, *, at):
         from pam.market.bond_metric_store import current_metrics
         codes = {a['entity']['bond_code'] for a in active_accounts
                  if a['reference']['entity_type'] == 'bond_holding_revision'}
-        quote_ids=tuple(BondQuoteCurrent.objects.filter(instrument_code__in=codes,source__identifier='SOURCE05',
+        quote_ids=tuple(BondQuoteCurrent.objects.as_of(at).filter(instrument_code__in=codes,source__identifier='SOURCE05',
             source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
         derived=current_metrics(quote_ids)
         for quote in BondQuoteSide.objects.filter(pk__in=quote_ids).select_related('snapshot'):
@@ -531,7 +532,8 @@ def build_trial_handlers(profile):
                 ('profile_sha256', 'contract_sha256', 'scope_sha256', 'rc_manifest_sha256')}
                 if getattr(profile, 'schema_version', 1) == 2 else None)
         return jobs.fund_nav(context)
-    return {'fund-nav-refresh':nav, 'valuation-risk-refresh':trial_valuation_handler(profile, owners)}
+    return JobRegistry((bound_job('fund-nav-refresh', nav),
+                        bound_job('valuation-risk-refresh', trial_valuation_handler(profile, owners)))).bind()
 
 
 class TrialSchedulerRuntime(SchedulerRuntime):
@@ -551,8 +553,8 @@ class TrialSchedulerRuntime(SchedulerRuntime):
 
     def prepare(self):
         self._guard('start')
-        if set(self.handlers) != _handler_keys(self.profile):
-            raise ValueError('Exact implemented trial handler set required.')
+        JobRegistry.require_exact(self.handlers, _handler_keys(self.profile),
+                                  'Exact implemented trial handler set required.')
         return super().prepare()
 
     def _tick(self, definition_id):
@@ -804,11 +806,15 @@ def _build_confirmed_handlers(profile,store,owners,*,reference_enrichment=False)
             binary=Path('/opt/pam-wu042/chromium-1248/chrome-headless-shell-linux64/chrome-headless-shell'),
             transport=quote_transport)
         return bonds.quotes(context)
-    handlers={'fund-nav-refresh':funds.nav,'fund-universe-refresh':funds.universe,
-        'purchase-constraint-refresh':funds.constraints,'bond-quote-refresh':quotes,
-        'bond-contract-refresh':bonds.contracts,'valuation-risk-refresh':trial_valuation_handler(profile,owners)}
+    specs = [
+        bound_job('fund-nav-refresh', funds.nav), bound_job('fund-universe-refresh', funds.universe),
+        bound_job('purchase-constraint-refresh', funds.constraints), bound_job('bond-quote-refresh', quotes),
+        bound_job('bond-contract-refresh', bonds.contracts),
+        bound_job('valuation-risk-refresh', trial_valuation_handler(profile, owners)),
+    ]
     from pam.market import fund_product_summary_scope as product_scope
     if product_scope.enabled(profile):
         from .fund_product_summary import product_summary_handler
-        handlers[product_scope.JOB_KEY]=source_batch_handler(profile,product_summary_handler(profile,store,owners))
-    return handlers
+        specs.append(bound_job(product_scope.JOB_KEY,
+            source_batch_handler(profile, product_summary_handler(profile, store, owners))))
+    return JobRegistry(specs).bind()

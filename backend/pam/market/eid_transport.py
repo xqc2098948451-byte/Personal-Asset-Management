@@ -23,19 +23,40 @@ PREFIX = '/fund/disclose/'
 NAV_PATH = PREFIX + 'getPublicFundJZInfoMore.do'
 DETAIL_PATH = PREFIX + 'fund_detail.do'
 FC_PATH = PREFIX + 'advanced_search_report.do'
+DOCUMENT_PATH = PREFIX + 'instance_show_pdf_id.do'
 MAX_BYTES = 16 * 1024 * 1024
 _GATE_LOCK = threading.Lock()
 _HOST_GATES = {}
 
 
+def disclosure_query(offset, columns, fields):
+    values = [('sEcho', 1), ('iColumns', len(columns)), ('sColumns', ''),
+              ('iDisplayStart', offset), ('iDisplayLength', 20)]
+    values.extend(('mDataProp_' + str(index), value) for index, value in enumerate(columns))
+    values.extend(fields)
+    return urlencode({'aoData': json.dumps([{'name': key, 'value': value} for key, value in values],
+                                           ensure_ascii=False, separators=(',', ':'))})
+
+
 @dataclass(frozen=True)
-class EIDRequest:
+class DisclosureRequest:
     kind: str
     code: str
     start: date | None = None
     end: date | None = None
     offset: int = 0
 
+    @property
+    def url(self):
+        return 'https://' + HOST + self.path + '?' + self.query
+
+    @property
+    def digest(self):
+        return sha256((self.path + '?' + self.query).encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class EIDRequest(DisclosureRequest):
     def __post_init__(self):
         from .confirmed_funds import catalog
         from .funds import NAV_CONTRACTS
@@ -71,22 +92,12 @@ class EIDRequest:
             return urlencode({'fundId': catalog()['parents'][self.code]['fund_id']})
         columns = ('fund', 'fund', 'fund', 'fund', 'valuationDate') if self.kind == 'nav' else (
             'fundCode', 'fundId', 'reportName', 'organName', 'reportDesp', 'reportSendDate')
-        vals = [('sEcho', 1), ('iColumns', len(columns)), ('sColumns', ''),
-                ('iDisplayStart', self.offset), ('iDisplayLength', 20)]
-        vals += [('mDataProp_' + str(i), value) for i, value in enumerate(columns)]
-        vals += ([('fundType', 'all'), ('fundCompanyShortName', ''), ('fundCode', self.code), ('fundName', ''),
+        fields = ([('fundType', 'all'), ('fundCompanyShortName', ''), ('fundCode', self.code), ('fundName', ''),
                   ('startDate', self.start.isoformat()), ('endDate', self.end.isoformat())] if self.kind == 'nav' else
                  [('fundType', ''), ('reportType', 'FC'), ('reportYear', ''), ('fundCompanyShortName', ''),
                   ('fundCode', self.code), ('fundShortName', ''), ('startUploadDate', self.start.isoformat()),
                   ('endUploadDate', self.end.isoformat())])
-        return urlencode({'aoData': json.dumps([{'name': k, 'value': v} for k, v in vals],
-                                              ensure_ascii=False, separators=(',', ':'))})
-
-    @property
-    def url(self): return 'https://' + HOST + self.path + '?' + self.query
-
-    @property
-    def digest(self): return sha256((self.path + '?' + self.query).encode()).hexdigest()
+        return disclosure_query(self.offset, columns, fields)
 
 
 @dataclass(frozen=True)

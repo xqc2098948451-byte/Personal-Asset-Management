@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
-from .calendar_contracts import BoundedCalendarHTML, CalendarHTMLNode
+from .calendar_contracts import BoundedCalendarHTML, CalendarHTMLNode, calendar_metadata
 
 
 MAX_BODY = 2_000_000
@@ -120,6 +120,27 @@ def _candidate_kind(source, title):
     return None
 
 
+def listing_links(source, body):
+    for node in _HTML(_body(body)).root.all(tag='a'):
+        labels = list(node.all(cls='txt')) if source == 'sge' else []
+        label = labels[0].text() if len(labels) == 1 else node.text()
+        yield node.attrs.get('href'), node.attrs.get('title') or label
+
+
+def has_listing_anchor(source, url, body):
+    # Verify an admitted notice link independently of its title or year.
+    # Unrelated navigation cannot attest that the response is a listing.
+    for href, title in listing_links(source, body):
+        if not isinstance(href, str) or not href.strip() or not title.strip():
+            continue
+        try:
+            _url(source, urljoin(url, href), detail=True)
+        except ValueError:
+            continue
+        return True
+    return False
+
+
 def discover_cn(source_key, url, body, at):
     """Return at most 100 official detail links, never follow links or paginate."""
     url = _url(source_key, url)
@@ -137,12 +158,7 @@ def discover_cn(source_key, url, body, at):
             raise ValueError('Official CFETS listing exceeds record bound.')
         links = [(row.get('url') or row.get('draftPath'), row.get('title', '')) for row in payload['records']]
     else:
-        root = _HTML(body).root
-        links = []
-        for node in root.all(tag='a'):
-            labels = list(node.all(cls='txt')) if source_key == 'sge' else []
-            label = labels[0].text() if len(labels) == 1 else node.text()
-            links.append((node.attrs.get('href'), node.attrs.get('title') or label))
+        links = listing_links(source_key, body)
     found = {}
     for href, raw_title in links:
         if not isinstance(href, str) or not isinstance(raw_title, str):
@@ -274,13 +290,9 @@ def _events(paragraphs, year, *, annual=False):
 
 
 def _metadata(identifier, year, kind, published, closed, opened):
-    complete = kind == 'ANNUAL'
-    return dict(calendar_id=identifier, year=year, timezone='Asia/Shanghai', kind=kind,
-                published_on=published.isoformat(), complete=complete,
-                coverage_start=f'{year}-01-01' if complete else None,
-                coverage_end=f'{year}-12-31' if complete else None,
-                closed_dates=sorted(day.isoformat() for day in closed if day.year == year),
-                open_dates=sorted(day.isoformat() for day in opened if day.year == year), early_closes={})
+    return calendar_metadata(identifier, year, annual=kind == 'ANNUAL', published=published.isoformat(),
+                             closed=(day for day in closed if day.year == year),
+                             opened=(day for day in opened if day.year == year))
 
 
 def _check_annual_sections(paragraphs, year):

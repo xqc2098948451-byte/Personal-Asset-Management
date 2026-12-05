@@ -4,12 +4,13 @@ from dataclasses import dataclass
 from datetime import date
 import hmac
 from uuid import UUID, uuid4
-from zoneinfo import ZoneInfo
+from pam.core.clock import business_date
 
 from pam.authentication.owner import is_owner
 from pam.core.audit import record_audit
 from pam.core.references import EntityRef
-from pam.core.transactions import bump_generation, read_generation, read_transaction, run_short_write
+from pam.core.transactions import (bump_generation, check_read_generation, compare_generation, read_generation,
+                                   read_transaction, run_short_write)
 from pam.core.values import utc_now, utc_text
 from . import challenge, bonds, cash
 from .errors import ConfirmationError
@@ -188,11 +189,13 @@ def context(*, module, period, actor):
                     (removed_plans if dca.removed else plans).append(serialize_dca(dca))
                     bases[str(plan.pk)] = {"holding_revision": None, "dca_revision": str(dca.pk)}
         last = AccountConfirmation.objects.filter(owner=actor, module=module).first()
+        from .holding_funding import funding_options
         return {"schema_version": 1, "module": module, "period": period, "holdings": holdings, "dca_plans": plans,
             **({"removed_dca_plans": removed_plans} if removed_plans else {}),
             "base_revisions": bases, "last_confirmation": serialize_confirmation(last, facts=False) if last else None,
             "previous_period": previous_period, "previous_period_facts": historical,
-            "carry_forward_candidates": candidates, "data_generation": read_generation()}
+            "carry_forward_candidates": candidates, "funding_options": funding_options(actor, module),
+            "data_generation": read_generation()}
 
 
 def _holding(identity, actor, module):
@@ -332,7 +335,7 @@ def resolve(candidate, bases, actor, *, check_current):
             raise ConfirmationError("DCA_PLAN_REMOVED" if old and old.removed else "STALE_REVISION", 409)
         if old and (operation == "REMOVE" or old.removed) and old.as_of_date.isoformat() > candidate["as_of"]:
             raise ConfirmationError("DCA_DATE_BEFORE_CURRENT", 409)
-        if operation == "REMOVE" and candidate["as_of"] > utc_now().astimezone(ZoneInfo("Asia/Shanghai")).date().isoformat():
+        if operation == "REMOVE" and candidate["as_of"] > business_date(utc_now()).isoformat():
             raise ConfirmationError("DCA_DATE_IN_FUTURE")
         if key == "plan_id":
             code = old.plan.fund.fund_code if old else change["fund_code"]
@@ -362,30 +365,48 @@ def _binding(candidate, bases, generation, preview_id, content_hash, high, actor
         **challenge.identity(actor, session_key)}
 
 
+def _funding_effects(candidate, summary, actor, previous, plans, dated):
+    from .holding_funding import as_cash_settlement, resolve_funding
+    from .investment_settlement import public_effect, validate_settlement
+
+    trade = as_cash_settlement(candidate, summary)
+    if trade is not None:
+        identity = trade['changes'][0]['holding_id']
+        settlement = validate_settlement(trade, summary, actor, check_cash=True,
+            holding_revision=previous[identity], plan_revision=plans[identity])
+        summary['cash_settlement'] = public_effect(settlement)
+        return settlement, None, None
+    funding, identity = resolve_funding(candidate, summary, actor, historical_check=bool(dated and dated['mode'] == 'HISTORICAL'))
+    if funding is not None:
+        summary['funding_source'] = funding
+    return None, funding, identity
+
+
+def _facts_hash(summary, dated):
+    # Dated checks bind their explicit basis separately. Other effects are
+    # compared under the write lock before any ledger rows are appended.
+    return digest(dict(summary=summary, fund_check=dated))
+
+
 def preview(*, candidate, base_revisions, base_generation, actor, session_key, purpose=MANUAL):
     normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
     bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
     with read_transaction():
+        check_read_generation(base_generation)
         summary, high, _, _, previous, plans = resolve(normalized, bases, actor, check_current=True)
         dated = None
         if 'fund_check_basis' in normalized:
             from .dated_fund_checks import check_candidate
             dated = check_candidate(normalized, previous[normalized['changes'][0]['holding_id']])
-        if 'cash_settlement' in normalized:
-            from .investment_settlement import validate_settlement, public_effect
-            identity = normalized['changes'][0]['holding_id']
-            summary['cash_settlement'] = public_effect(validate_settlement(normalized, summary, actor, check_cash=True,
-                holding_revision=previous[identity], plan_revision=plans[identity]))
-        current = read_generation()
-        if current != base_generation:
-            from pam.core.errors import StaleGeneration
-            raise StaleGeneration(base_generation, current)
+        _funding_effects(normalized, summary, actor, previous, plans, dated)
     preview_id, content_hash = str(uuid4()), digest(normalized)
     binding = _binding(normalized, bases, base_generation, preview_id, content_hash, high, actor, session_key, purpose)
+    binding['facts_hash'] = _facts_hash(summary, dated)
+    funding = summary.pop('funding_source', None)
     binding["expires_at"] = int(challenge.utc_now().timestamp()) + challenge.PREVIEW_SECONDS
     return {"candidate": normalized, "base_revisions": bases, "base_generation": base_generation,
         "preview_id": preview_id, "content_hash": content_hash, "change_summary": summary,
-        **({'fund_check': dated} if dated else {}),
+        **({'fund_check': dated} if dated else {}), **({'funding_source': funding} if funding else {}),
         "high_impact": high, "expires_at": binding["expires_at"],
         "preview_binding": challenge.token(binding, "account-preview-v1"),
         "challenge": challenge.token(binding, "account-high-impact-v1") if high else None}
@@ -447,7 +468,9 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
     summary, high, carry_from, _, _, _ = resolve(normalized, bases, actor, check_current=False)
     binding = _binding(normalized, bases, base_generation, preview_id, computed, high, actor, session_key, purpose)
     from . import challenge as security
-    verified = security.verify(preview_binding, binding, "account-preview-v1")
+    verified = security.verify(preview_binding, binding, "account-preview-v1", optional={'facts_hash'})
+    if 'facts_hash' in verified:
+        binding['facts_hash'] = verified['facts_hash']
     if high:
         if challenge is None:
             raise ConfirmationError("CHALLENGE_REQUIRED", 409)
@@ -471,20 +494,18 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
             raise ConfirmationError('PREVIEW_ABANDONED',409)
         if AccountConfirmation.objects.filter(preview_id=preview_id).exists() or DatedFundCheck.objects.filter(preview_id=preview_id).exists():
             raise ConfirmationError("PREVIEW_CONSUMED", 409)
-        # Recheck expiry after waiting for the SQLite writer lock; no silent refresh.
-        security.verify(preview_binding, binding, "account-preview-v1")
+        # Recheck after waiting for the writer lock, preserving idempotent replay above.
+        security.verify(preview_binding, binding, "account-preview-v1", optional={'facts_hash'})
+        compare_generation(base_generation)
         summary, _, carry_from, identities, old_holdings, old_plans = resolve(normalized, bases, actor, check_current=True)
-        settlement = None
-        if 'cash_settlement' in normalized:
-            from .investment_settlement import validate_settlement
-            identity = normalized['changes'][0]['holding_id']
-            settlement = validate_settlement(normalized, summary, actor, check_cash=True,
-                holding_revision=old_holdings[identity], plan_revision=old_plans[identity])
         dated = None
         if 'fund_check_basis' in normalized:
             from .dated_fund_checks import check_candidate
             selected = normalized['changes'][0]['holding_id']
             dated = check_candidate(normalized, old_holdings[selected])
+        settlement, funding, funded_holding = _funding_effects(normalized, summary, actor, old_holdings, old_plans, dated)
+        if 'facts_hash' in binding and _facts_hash(summary, dated) != binding['facts_hash']:
+            raise ConfirmationError('STALE_PREVIEW_FACTS', 409)
         generation = bump_generation(base_generation)
         if dated and dated['mode'] == 'HISTORICAL':
             holding = identities[selected]
@@ -530,12 +551,16 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                 if change["operation"] != "ARCHIVE" and not change.get("carry_forward", False):
                     from .fund_reconciliation import capture_check
                     source = next(item for item in normalized["changes"] if item["holding_id"] == identity)
-                    capture_check(revision, old_holdings[identity], source.get("reported"), dated=dated)
+                    capture_check(revision, old_holdings[identity], source.get("reported"), dated=dated,
+                        funding=funding if identity == funded_holding else None)
             new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
             if settlement is not None:
                 from .investment_settlement import write_settlement
                 write_settlement(confirmation, revision, settlement, plan_revision=old_plans[identity],
                     challenge=EntityRef("confirmation_challenge", UUID(preview_id)) if high else None)
+            if identity == funded_holding:
+                from .holding_funding import write_funding
+                write_funding(confirmation, revision, funding)
         for change in summary.get("dca_plans", []):
             identity = change.get("holding_id", change.get("plan_id"))
             old = old_plans[identity]

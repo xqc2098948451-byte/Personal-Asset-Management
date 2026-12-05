@@ -1,6 +1,6 @@
 """Exact investment settlement, separate from manual balance corrections."""
 from datetime import date
-from zoneinfo import ZoneInfo
+from pam.core.clock import business_date
 
 from pam.core.values import INT64_MAX, utc_now
 from .errors import ConfirmationError, date_conflict
@@ -12,7 +12,7 @@ TRADE_COMPANION_KEY_PREFIXES = ('close-cash:', 'close-archive:', 'reduce-cash:',
 
 def _actual_settlement_day(value):
     day = date.fromisoformat(value)
-    today = utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date()
+    today = business_date(utc_now())
     if day > today:
         raise date_conflict(today, day, code='SETTLEMENT_DATE_IN_FUTURE', status=400)
     return day
@@ -325,6 +325,8 @@ def validate_settlement(candidate, summary, actor, *, check_cash, holding_revisi
         return dict(quantity=scaled(value['quantity']['face_amount'], MONEY) if is_bond else scaled(value['units'], UNITS),
                     cost=scaled(value['total_cost'], MONEY))
     before, after = fact(old), fact(new)
+    if kind == 'BUY' and holding_revision is not None and holding_revision.as_of_date > day:
+        raise date_conflict(holding_revision.as_of_date, day)
     if close_to and (holding_revision is None or holding_revision.as_of_date > day
             or not before or not before['quantity'] or after['quantity'] or after['cost']):
         raise ConfirmationError('INVALID_FULL_CLOSE', 409)
@@ -345,6 +347,15 @@ def validate_settlement(candidate, summary, actor, *, check_cash, holding_revisi
         projection = project_cashflow(snapshot, day)
         if projection['state'] != 'READY':
             raise ConfirmationError('CASH_BASELINE_UNSET', 409)
+        if kind == 'BUY' and not buy_from:
+            from .models import CashPosition
+
+            # Preserve signed BUY records for opening backfills in a legacy
+            # cash-book-only ledger. The opening journal still posts a debit.
+            opening = next(row for row in snapshot['events'] if row['kind'] == 'BASELINE')
+            if (opening['as_of_date'] != day.isoformat() or day >= business_date(utc_now())
+                    or CashPosition.objects.filter(owner=actor).exists()):
+                raise ConfirmationError('HOLDING_FUNDING_SOURCE_REQUIRED', details={'field': 'cash_position_id'})
         if not is_bond and not close_to and projection['pending_simulation_ids']:
             from .models import DCAPlan
             plan_ids = [row['plan_id'] for row in snapshot['events'] if row['id'] in projection['pending_simulation_ids']]

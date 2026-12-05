@@ -2,6 +2,7 @@
 from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
+from functools import cached_property
 from hashlib import sha256
 from importlib.resources import files
 import json
@@ -11,14 +12,14 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
-from pam.jobs.scheduler import BatchResult, JobOutcome, commit_publication
+from pam.jobs.scheduler import JobOutcome
 from .adapters.fund_nav import FundNAVAdapter, ParsedNAV, parse_nav, publish_observed_nav
 from .adapters.fund_universe import load_packaged as universe_candidate
 from .adapters.purchase_constraints import load_packaged as constraint_candidate
 from .collection_reports import (BudgetUnavailable, assert_eid_host_available, claim_collection_batch,
                                  defer_collection_source, make_collection_report)
+from .collector_engine import CapturePolicy, CollectorEngine
 from .contracts import NAV, canonical
 from .eid_transport import (EIDHTTP, EIDRequest, HOST, NAV_PATH, DETAIL_PATH, FC_PATH, MAX_BYTES,
                             _HTML, detail_signature)
@@ -27,7 +28,7 @@ from .funds import NAVContract, NAV_CONTRACTS
 from .models import EvidenceParse, MarketSource
 from .observations import select_latest
 from .purchase_constraint_store import PurchaseConstraintStore
-from .registry import SourceSpec, register_source
+from .registry import SourceSpec
 from . import nav_disclosure_policy
 from .universe_store import UniverseStore
 
@@ -164,6 +165,12 @@ def _detail_nav(code, body, nav):
 
 
 class ConfirmedFundCollectors:
+    capture_policy = CapturePolicy('EID exact request/capture mismatch.')
+
+    @cached_property
+    def engine(self):
+        return CollectorEngine(self.capture_policy, store=self.store, clock=self.clock)
+
     def __init__(self, store, owners, *, scope_checker, clock, client=None, reporter=None):
         if not callable(scope_checker) or not callable(clock) or (reporter is not None and not callable(reporter)):
             raise ValueError('Guarded confirmed-source runtime required.')
@@ -198,41 +205,26 @@ class ConfirmedFundCollectors:
     def _fetch(self, context, request, identifier):
         self.scope_checker(context, 'wire')
         response = self.client.get(request, guard=lambda: self.scope_checker(context, 'wire'))
-        now = self.clock(); require_utc(response.fetched_at)
         allowed = (request.url, request.url.replace('https://', 'http://', 1))
-        if (response.url not in allowed or response.fetched_at > now
-            or response.fetched_at < self._batch_started):
-            raise ValueError('EID exact request/capture mismatch.')
-        source = run_short_write(lambda: register_source(_eid_spec(identifier, request.path)))
-        return source, response
+        self.engine.bind(response, urls=allowed, earliest=self._batch_started)
+        return self.engine.source(_eid_spec(identifier, request.path)), response
 
     def _archive(self, source, response, request, *, day=None):
-        evidence = archive(source, self.store, response.body, fetched_at=response.fetched_at,
-            mime_type=response.headers['content-type'], request_path=request.path,
-            parser_version=PARSER_VERSION if request.kind == 'nav' else CONTRACT_VERSION, as_of_date=day)
-        self._requests.append(dict(evidence_id=str(evidence.pk), request_sha256=request.digest,
-            kind=request.kind, code=request.code, start=request.start.isoformat() if request.start else None,
-            end=request.end.isoformat() if request.end else None, offset=request.offset,
-            scheme=response.url.partition(':')[0]))
+        parser = PARSER_VERSION if request.kind == 'nav' else CONTRACT_VERSION
+        evidence = self.engine.archive_source(source, response, request, parser_version=parser, day=day, archive=archive)
+        self._remember_request(evidence, request, response.url.partition(':')[0])
         return evidence
 
+    def _remember_request(self, evidence, request, scheme):
+        self._requests.append(dict(evidence_id=str(evidence.pk), request_sha256=request.digest,
+            kind=request.kind, code=request.code, start=request.start.isoformat() if request.start else None,
+            end=request.end.isoformat() if request.end else None, offset=request.offset, scheme=scheme))
+
     def _batch(self, context, key, source_id, operation, *, count=1, day=None, refs=(), status=None):
-        from pam.jobs.collection_diagnostics import record, request_item, stage
         self.scope_checker(context, 'publication')
-
-        def measure(value):
-            return BatchResult(candidates=count, accepted=count, skipped=int(count == 0))
-
         checkpoint = dict(source_id=source_id, data_date=day.isoformat() if day else None,
                           catalog_sha256=CATALOG_SHA256, publication_refs=list(refs), status=status)
-        if count:
-            with request_item(key.partition(':')[2]), stage('persist'):
-                published, value = commit_publication(context, key, checkpoint, operation, measure)
-                if published:
-                    record('persist', 'OK', count=count, business_date=day)
-        else:
-            _, value = commit_publication(context, key, checkpoint, operation, measure)
-        return value
+        return self.engine.checkpoint(context, key, checkpoint, operation, count=count, day=day)
 
     def _witness(self, context, source_id, refs):
         # Small bounded checkpoints fit the existing 4096-byte JobBatch contract.

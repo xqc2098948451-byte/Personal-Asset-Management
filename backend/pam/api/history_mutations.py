@@ -9,7 +9,6 @@ from django.core.exceptions import ObjectDoesNotExist, RequestDataTooBig, Valida
 from django.utils.crypto import salted_hmac
 
 from pam.calculation.context import digest
-from pam.core.audit import strict_json
 from pam.core.security_audit import audit_event
 from pam.core.idempotency import (REQUEST_SCHEMA, MutationResult, IntegrityFailure,
     canonical_request_hash, execute_idempotent_mutation, validate_idempotency_key)
@@ -17,6 +16,7 @@ from pam.core.models import API_SHA256
 from pam.core.transactions import read_transaction
 from pam.core.values import require_utc, utc_now
 from pam.history import amendments as domain
+from .common import query_values, strict_json_object
 from .history import HistoryAPIError, endpoint, owned, response
 
 CHALLENGE_PURPOSE = 'history-amendment-challenge-v1'
@@ -32,12 +32,7 @@ TRANSPORT_KEYS = {'domain_token', 'challenge', 'challenge_expires_at'}
 
 def body(request):
     try:
-        if request.content_type != 'application/json' or len(request.body) > MAX_BODY:
-            raise ValueError()
-        value = strict_json(request.body, forbid_floats=True)
-        if type(value) is not dict:
-            raise ValueError()
-        return value
+        return strict_json_object(request, max_bytes=MAX_BODY, forbid_floats=True)
     except (ValueError, TypeError, UnicodeError, RecursionError, RequestDataTooBig):
         raise HistoryAPIError() from None
 
@@ -148,7 +143,7 @@ def _challenge_claims(request, kind, identity, public, request_hash, expiry):
 
 
 def _preview(request, identity, kind):
-    if request.GET:
+    if query_values(request):
         raise HistoryAPIError()
     req = correction_request(body(request), kind)
     with read_transaction():
@@ -209,7 +204,7 @@ def amendment_dto(row, kind):
 
 
 def _commit(request, identity, kind):
-    if request.GET:
+    if query_values(request):
         raise HistoryAPIError()
     try:
         key = validate_idempotency_key(request.headers.get('Idempotency-Key'))

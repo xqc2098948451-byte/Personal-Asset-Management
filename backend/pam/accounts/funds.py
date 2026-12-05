@@ -120,6 +120,8 @@ def normalize_candidate(value, *, archive=False):
     keys = {"schema_version", "module", "period", "as_of", "changes", "carry_forward", "dca_changes"}
     if isinstance(value, dict) and 'cash_settlement' in value:
         keys.add('cash_settlement')
+    if isinstance(value, dict) and 'funding_source' in value:
+        keys.add('funding_source')
     if isinstance(value, dict) and 'fund_check_basis' in value:
         keys.add('fund_check_basis')
         if (archive or value.get('module') not in FUND_MODULES or 'cash_settlement' in value
@@ -135,14 +137,21 @@ def normalize_candidate(value, *, archive=False):
     module_period(value["module"], value["period"])
     business_date(value["as_of"])
     result = {**value, "changes": [], "carry_forward": [], "dca_changes": []}
+    for collection in ("changes", "carry_forward", "dca_changes"):
+        if not isinstance(value[collection], list) or len(value[collection]) > 100:
+            raise ConfirmationError()
+    if 'funding_source' in value:
+        from .holding_funding import normalize_source
+        if archive or value['module'] == 'cash' or 'cash_settlement' in value:
+            raise ConfirmationError('INVALID_FUNDING_SOURCE')
+        result['funding_source'] = normalize_source(value['funding_source'])
+        if 'fund_check_basis' in value and result['funding_source']['kind'] == 'CASH':
+            raise ConfirmationError('INVALID_DATED_FUND_CHECK')
     if 'cash_settlement' in value:
         from .investment_settlement import normalize_settlement
         if archive or value['module'] == 'cash' or len(value['changes']) != 1 or value['carry_forward'] or value['dca_changes']:
             raise ConfirmationError('SINGLE_INVESTMENT_SETTLEMENT_REQUIRED')
         result['cash_settlement'] = normalize_settlement(value['cash_settlement'])
-    for collection in ("changes", "carry_forward", "dca_changes"):
-        if not isinstance(value[collection], list) or len(value[collection]) > 100:
-            raise ConfirmationError()
     if value["module"] == "cash":
         from .cash import normalize_candidate as normalize_cash
         return normalize_cash(value, archive=archive)

@@ -4,7 +4,8 @@ import { record } from '../read/decode'
 import type { ReadTransport } from '../read/resource'
 import { installmentSchedule, parseMinor, showMinor, type Debt } from './contracts'
 
-const props = defineProps<{ debt: Pick<Debt, 'schedule' | 'count' | 'first_due'>; principal: string; transport: ReadTransport }>()
+const props = defineProps<{ debt: Pick<Debt, 'schedule' | 'count' | 'first_due'> & Partial<Pick<Debt, 'paid_count'>>;
+  principal: string; transport: ReadTransport }>()
 const emit = defineEmits<{ schedule: [value: Debt['schedule']]; pending: [value: boolean] }>()
 const saved = props.debt.schedule
 const rule = ref<string>(saved?.rule ?? 'FIXED'), rate = ref(saved?.annual_rate ?? '0')
@@ -35,6 +36,7 @@ watch(rule, () => {
   resize()
 })
 watch(() => [props.debt.first_due, props.debt.count], () => { invalidate(); resize() })
+watch(() => [props.principal, props.debt.paid_count], invalidate)
 onBeforeUnmount(() => { generation++ })
 async function preview() {
   if (busy.value) return
@@ -45,6 +47,7 @@ async function preview() {
     const contract = rule.value === 'CONTRACT'
     const body = { rule: rule.value, opening_principal_minor: parseMinor(opening.value.trim()), annual_rate: contract ? null : rate.value.trim(),
       first_due: props.debt.first_due, count: props.debt.count,
+      ...(props.principal.trim() ? { current_principal_minor: parseMinor(props.principal.trim()), paid_count: props.debt.paid_count ?? 0 } : {}),
       rows: contract ? rows.map(row => ({ date: row.date, principal_minor: parseMinor(row.principal.trim()), interest_minor: parseMinor(row.interest.trim()) })) : null }
     const response = record(await props.transport.request('/api/v1/finance/installments/preview/', { method: 'POST', body }))
     if (requestGeneration !== generation) return

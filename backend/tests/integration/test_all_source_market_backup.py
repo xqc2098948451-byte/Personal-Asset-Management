@@ -400,16 +400,33 @@ def test_cross_snapshot_enrichment_closes_every_quote_reference_and_restores_nat
 def test_latest_collection_reports_close_unpinned_eid_check_raw(all_sources,tmp_path):
     from types import SimpleNamespace
     from pam.backup.split_market import create_split_backup,restore_split_backup
-    from pam.market.confirmed_funds import ConfirmedFundCollectors
-    from pam.market.collection_reports import write_collection_report,collection_report_dependencies
+    from pam.market.collection_reports import make_collection_report, write_collection_report, collection_report_dependencies
+    from pam.market.confirmed_funds import CONTRACT_VERSION, _eid_spec, catalog
+    from pam.market.eid_transport import EIDRequest
+    from pam.market.evidence import archive
+    from pam.market.registry import register_source
     from tests.collector.test_confirmed_funds import DetailFixtureClient,collection_context,NOW as CHECK_TIME
     e=all_sources
     profile=SimpleNamespace(data_root=e['store'].root.parent)
     context=collection_context(e,'fund-universe-refresh',{})
-    collector=ConfirmedFundCollectors(e['store'],e['owners'],scope_checker=lambda ctx,op:None,
-        clock=lambda:CHECK_TIME,client=DetailFixtureClient(),
-        reporter=lambda ctx,report:write_collection_report(profile,ctx,report))
-    collector.universe(context)
+    # Replay the historical receipt shape without reviving the retired wire lane.
+    client = DetailFixtureClient()
+    evidence_ids, requests = [], []
+    for code in catalog()['parents']:
+        request = EIDRequest.detail(code)
+        response = client.get(request, guard=lambda: None)
+        source = register_source(_eid_spec('eid-detail-' + code, request.path))
+        evidence = archive(source, e['store'], response.body, fetched_at=response.fetched_at,
+            mime_type=response.headers['content-type'], request_path=request.path, parser_version=CONTRACT_VERSION)
+        identity = str(evidence.pk)
+        evidence_ids.append(identity)
+        requests.append(dict(evidence_id=identity, request_sha256=request.digest, kind=request.kind,
+            code=code, start=None, end=None, offset=request.offset, scheme=response.url.partition(':')[0]))
+    count = len(evidence_ids)
+    report = make_collection_report(context, 'SOURCE02', 'FAILED', attempted_at=CHECK_TIME,
+        checked_at=CHECK_TIME, captured_at=CHECK_TIME, counts=dict(requested=count, received=count, published=0,
+        failed=count), evidence_refs=evidence_ids, requests=requests, reason='LAST_GOOD_PRESERVED')
+    write_collection_report(profile, context, report)
     dependencies=collection_report_dependencies(profile)
     assert len(dependencies['evidence_ids'])==23
     packages,restores=roots(tmp_path)

@@ -6,6 +6,27 @@ from pam.accounts.financial_state import normalize_financial_state
 from pam.calculation.liabilities import forecast_liabilities, net_asset_amount
 
 
+def test_shanghai_business_date_rolls_at_1600_utc_and_rejects_naive_instants():
+    from datetime import datetime, timezone
+    from pam.core.clock import business_date
+
+    assert business_date(datetime(2026, 11, 30, 15, 59, 59, tzinfo=timezone.utc)) == date(2026, 11, 30)
+    assert business_date(datetime(2026, 11, 30, 16, tzinfo=timezone.utc)) == date(2026, 12, 1)
+    with pytest.raises(ValueError):
+        business_date(datetime(2026, 11, 30, 16))
+
+
+def test_rebased_rate_schedule_keeps_paid_rows_and_assigns_residual_to_last_installment():
+    from pam.accounts.installments import preview_schedule, rebase_schedule, verify_schedule
+
+    schedule = preview_schedule('LEVEL_PRINCIPAL', 10000, '3.25', '2026-11-30', 4)
+    revised = rebase_schedule(debt(principal_minor=4999, payment_minor=0, first_due='2026-11-30',
+        count=4, paid_count=2, schedule=schedule))
+    rows = revised['schedule']['rows']
+    assert rows[:2] == schedule['rows'][:2]
+    assert [row['principal_minor'] for row in rows[2:]] == [2500, 2499]
+    assert verify_schedule(revised) == date(2027, 2, 28)
+
 def state(**changes):
     value = dict(as_of='2026-11-08', liabilities_confirmed=True, liabilities=[],
         include_cash=True, include_bonds=True, salary_minor=100000, salary_day=15,

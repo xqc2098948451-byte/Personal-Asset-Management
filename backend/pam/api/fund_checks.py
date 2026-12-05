@@ -1,5 +1,5 @@
-from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date, timedelta
+from pam.core.clock import business_date
 
 from pam.accounts.models import DCAPlanRevision, FundCalculationCheck
 from pam.accounts.dca_confirmation import expected_confirmation
@@ -15,7 +15,7 @@ def read_checks(owner_id):
 
 
 def upcoming(owner_id, today=None):
-    today = today or datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    today = today or business_date()
     latest = {}
     for row in DCAPlanRevision.objects.filter(plan__owner_id=owner_id).select_related('plan__fund', 'plan__holding', 'confirmation').order_by('confirmation__published_generation'):
         if row.as_of_date <= today:

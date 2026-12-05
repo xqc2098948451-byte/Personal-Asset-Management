@@ -8,9 +8,11 @@ from xml.etree import ElementTree
 import httpx
 from .calendar_contracts import (validate_source_url, digest, MAX_DOCUMENT_BYTES,
     NASDAQ_HEADLINES_PAGE, NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST)
+from .calendar_engine import CalendarEngine
 from .http import public_addresses
 
 POST_URL='https://www.chinamoney.com.cn/ags/ms/cm-s-notice-query/contents'
+_engine = CalendarEngine()
 
 
 @dataclass(frozen=True)
@@ -84,21 +86,8 @@ def source_specs():
 
 def parse_document(source_key,url,body,*,at,request=None):
     request=request or {'method':'GET','data':{}}
-    CalendarRequest(source_key,url,method=request['method'],data=request['data'])
-    path=urlsplit(url).path
-    listing=(url==POST_URL or source_key=='sse'and path.endswith('/')
-        or source_key=='sge'and path=='/jjsnotice'
-        or source_key=='nyse'and path.endswith('/summaries/filter')
-        or source_key=='nasdaq'and (path.lower()=='/rss.aspx' or url==NASDAQ_HEADLINES_RPC)
-        or source_key=='cifm'and path.endswith('.xml'))
-    if listing:
-        validate_listing(source_key,body,url=url,at=at)
-        return []
-    if source_key in('chinamoney','sse','sge'):
-        from .calendar_cn import parse_cn
-        return parse_cn(source_key,url,body,at)
-    from .calendar_us import parse_us
-    return parse_us(source_key,url,body,at)
+    typed = CalendarRequest(source_key,url,method=request['method'],data=request['data'])
+    return _engine.parse(typed, body, at, validate_listing)
 
 
 def validate_listing(source_key,body,*,url=None,at=None):
@@ -121,20 +110,13 @@ def validate_listing(source_key,body,*,url=None,at=None):
         if root.tag!=('rss'if source_key=='nasdaq'else'comment')or root.find('channel'if source_key=='nasdaq'else'items')is None:
             raise ValueError('CALENDAR_LIST_SHAPE')
     else:
-        from .calendar_cn import _HTML
-        root=_HTML(body.decode('utf-8-sig')).root
-        # A challenge/login body cannot silently become a clean empty listing.
-        if not any(node.attrs.get('href')for node in root.all(tag='a')):
+        from .calendar_cn import has_listing_anchor
+        if not has_listing_anchor(source_key, url, body):
             raise ValueError('CALENDAR_LIST_SHAPE')
 
 
 def discover_documents(request,body,at):
-    if request.source_key in('chinamoney','sse','sge'):
-        from .calendar_cn import discover_cn
-        rows=discover_cn(request.source_key,request.url,body,at)
-    else:
-        from .calendar_us import discover_us
-        rows=discover_us(request.source_key,request.url,body,at)
+    rows = _engine.discover(request, body, at)
     result=[]
     for row in rows[:64]:
         try:result.append(CalendarRequest(request.source_key,row['url'],row.get('kind','NOTICE')))

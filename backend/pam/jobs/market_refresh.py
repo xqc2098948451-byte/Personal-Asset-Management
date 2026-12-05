@@ -1,4 +1,5 @@
 """Admitted-source job capabilities; registration and imports never execute jobs."""
+from operator import attrgetter
 from pathlib import Path
 import re
 
@@ -22,14 +23,22 @@ from pam.market.universe_store import UniverseStore
 from pam.market.retention import RetentionService
 from .market_retention import MarketDataRetentionJob, _checked
 from .health import JobFailure
-from .models import JobDefinition
-from .scheduler import (BatchResult, JobOutcome, _json, _versions, batch_committed, checkpoint_outcome,
+from .job_registry import JobRegistry, JobSpec, register_disabled
+from .scheduler import (BatchResult, JobOutcome, _json, batch_committed, checkpoint_outcome,
                         commit_batch, commit_publication)
 
 
-JOB_KEYS = ('market-reference-refresh', 'fund-nav-refresh', 'fund-universe-refresh',
-    'purchase-constraint-refresh', 'bond-quote-refresh', 'bond-contract-refresh',
-    'freshness-evaluation', 'market-data-retention')
+MARKET_JOBS = JobRegistry((
+    JobSpec('market-reference-refresh', attrgetter('references'), 3600),
+    JobSpec('fund-nav-refresh', attrgetter('fund_nav'), 3600),
+    JobSpec('fund-universe-refresh', attrgetter('fund_universe'), 604800),
+    JobSpec('purchase-constraint-refresh', attrgetter('purchase_constraints'), 3600),
+    JobSpec('bond-quote-refresh', attrgetter('bond_quotes'), 3600),
+    JobSpec('bond-contract-refresh', attrgetter('bond_contracts'), 3600),
+    JobSpec('freshness-evaluation', attrgetter('freshness'), 60),
+    JobSpec('market-data-retention', attrgetter('retention'), 604800),
+))
+JOB_KEYS = tuple(spec.key for spec in MARKET_JOBS.specs)
 DEFAULT_CONFIG = {'fund-nav-refresh': {'codes': sorted(NAV_CONTRACTS)},
     'market-data-retention': {'cleanup_enabled': False, 'batch_size': 100, 'runtime_budget_seconds': 30}}
 
@@ -66,29 +75,19 @@ def register_market_jobs(*, start_at, version_bindings, configs=None, config_ver
     configs = configs or {}
     if set(configs) - set(JOB_KEYS):
         raise ValueError('Unknown market job configuration.')
-    def register():
-        _versions(version_bindings)
-        result = {}
-        for key in JOB_KEYS:
+    def configured():
+        for spec in MARKET_JOBS.specs:
+            key = spec.key
             config = _json(configs.get(key, DEFAULT_CONFIG.get(key, {})))
             # Registration can never activate destructive cleanup, even if a
             # caller supplies a configuration intended for a later activation.
             if key == 'market-data-retention' and config.get('cleanup_enabled', False) is not False:
                 raise ValueError('Cleanup activation is outside registration authority.')
-            fields = dict(handler_key=key, enabled=False, config_version=config_version,
-                config=config, version_bindings=dict(version_bindings), start_at=start_at,
-                interval_seconds=604800 if key in ('fund-universe-refresh', 'market-data-retention') else
-                    60 if key == 'freshness-evaluation' else 3600,
-                missed_policy='LATEST', misfire_grace_seconds=120, max_attempts=3)
-            existing = JobDefinition.objects.filter(job_key=key).first()
-            if existing:
-                if any(getattr(existing, field) != value for field, value in fields.items()):
-                    raise ValueError('Existing market definition/configuration differs from registration.')
-                result[key] = existing
-            else:
-                result[key] = JobDefinition.objects.create(job_key=key, **fields)
-        return result
-    return run_short_write(register)
+            yield key, spec.interval_seconds, config
+
+    return register_disabled(configured, start_at=start_at, version_bindings=version_bindings,
+                             config_version=config_version,
+                             mismatch='Existing market definition/configuration differs from registration.')
 
 
 class MarketRefreshJobs:
@@ -120,9 +119,7 @@ class MarketRefreshJobs:
         self.retention = MarketDataRetentionJob(RetentionService(store, owners), clock=clock)
 
     def handlers(self):
-        return dict(zip(JOB_KEYS, (self.references, self.fund_nav, self.fund_universe,
-            self.purchase_constraints, self.bond_quotes, self.bond_contracts,
-            self.freshness, self.retention), strict=True))
+        return MARKET_JOBS.bind(self)
 
     def _scope(self, context, operation):
         if self.scope_checker is not None:

@@ -1,8 +1,7 @@
 """Read committed authorities into disposable UI projections, off the GET path."""
 from collections import Counter
-from contextlib import contextmanager
 
-from django.db import OperationalError, connections
+from django.db import OperationalError
 from django.urls import resolve
 
 from pam.authentication import managed_accounts
@@ -11,35 +10,6 @@ from pam.jobs.collection_diagnostics import error_code
 from .display_snapshot_registry import queries, specs
 from .display_snapshots import enabled, refresh_one, source_token
 from .metrics import public_value
-
-
-@contextmanager
-def postgres_display_connection(lock_path, *, blocking=False):
-    """Let the three cache workers share one PostgreSQL connection at a time."""
-    from django.db import connection
-
-    if connection.vendor != 'postgresql':
-        yield True
-        return
-    import fcntl
-    import os
-    import stat
-
-    flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
-    with os.fdopen(os.open(lock_path, flags, 0o600), 'r+b') as lock:
-        info = os.fstat(lock.fileno())
-        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
-                or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600):
-            raise ValueError("Invalid PostgreSQL display coordination file.")
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
-        except BlockingIOError:
-            yield False
-            return
-        try:
-            yield True
-        finally:
-            connections.close_all()
 
 
 class PublicContext:
@@ -61,7 +31,8 @@ def build(spec, owner_id, query):
         with operational_read():
             data = read_system_health(None, include_account=False)
         return dict(data=public_value(data), schema_version=SYSTEM_READ_SCHEMA_VERSION)
-    view = resolve(spec.path).func
+    callback = resolve(spec.path).func
+    view = getattr(callback, 'endpoint_handler', callback)
     query = {**query, **({'limit': 10000, 'offset': 0} if spec.page_field else {})}
     if spec.mixed:
         with operational_read():

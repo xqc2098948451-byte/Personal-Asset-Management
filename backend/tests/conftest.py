@@ -1,4 +1,4 @@
-"""All authentication integration tests run migrations against a file database."""
+"""Isolate ORM tests from application data and preserve immutable seed rows."""
 
 import os
 from pathlib import Path
@@ -140,8 +140,19 @@ def synthetic_auth_key(settings):
 def django_db_modify_db_settings(django_db_modify_db_settings_parallel_suffix, tmp_path_factory):
     from django.conf import settings
 
+    default = settings.DATABASES["default"]
+    if default["ENGINE"] == "django.db.backends.postgresql":
+        from uuid import uuid4
+
+        if settings.SETTINGS_MODULE != "pam.config.postgresql_settings":
+            raise pytest.UsageError("Select pam.config.postgresql_settings for PostgreSQL ORM tests.")
+        # The dedicated rehearsal already contains the native guard graph and
+        # migration history. pytest-django owns only this disposable clone.
+        default["TEST"].update(NAME=f"pam_test_{uuid4().hex}", TEMPLATE=default["NAME"], MIGRATE=False)
+        return
+
     database = tmp_path_factory.mktemp("auth-db") / "auth-test.scratch.sqlite3"
-    settings.DATABASES["default"]["TEST"]["NAME"] = str(database)
+    default["TEST"]["NAME"] = str(database)
 
 
 @pytest.fixture

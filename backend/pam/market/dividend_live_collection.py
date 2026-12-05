@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from .adapters.fund_nav import FundNAVAdapter, publish_detail_nav
+from .collector_engine import CapturePolicy, CollectorEngine
 from .disclosure_reuse import capture_slot_detail
 from .dividend_live_nav import (DividendEIDRequest, exact_navs,
                                 catalog, new_codes, resolve_contract, PARSER)
@@ -33,7 +34,6 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
     from pam.jobs.weekly_fund_policy import staggered_active_at
     from .dividend_live_scope import slot_parents
     from .fund_return_models import FundReturnAttempt
-    from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
     from .dividend_data_store import publish_revision, profile_from_detail
 
     require_utc(slot)
@@ -59,6 +59,9 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
         check_window()
         write_guard()
 
+    engine = CollectorEngine(CapturePolicy('DIVIDEND_NAV_RESPONSE_TIME'), store=store, slot=slot,
+                             clock=utc_now, claim_guard=business_writing, write_guard=write_guard,
+                             commit=_save_with_lock_retry)
     if work not in ('legacy','nav','metadata') or work == 'nav' and selected_codes is None:
         raise ValueError('DIVIDEND_COLLECTION_WORK')
     prefix = 'dividend-metadata/' if work == 'metadata' else 'dividend-nav/'
@@ -88,7 +91,7 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
         check()
         request = DividendEIDRequest('detail', parent)
         key = prefix + parent
-        attempt = claim_slot_attempt(key, slot, guard=business_writing, clock=utc_now, commit=_save_with_lock_retry)
+        attempt = engine.claim(key)
         if attempt is None:
             continue
         evidence, failure = None, None
@@ -104,14 +107,11 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
             require_utc(response.fetched_at)
             if response.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date() != today:
                 raise ValueError('DIVIDEND_NAV_RESPONSE_DAY')
-            if not (attempt.claimed_at if wire else slot) <= response.fetched_at <= utc_now():
-                raise ValueError('DIVIDEND_NAV_RESPONSE_TIME')
+            engine.bind(response, urls=(response.url,), earliest=attempt.claimed_at if wire else slot)
             if not wire:
                 from pam.jobs.collection_diagnostics import source_result
                 source_result(parent, 'request_binding', 'UNCHANGED', 'FUND_RETURN_DIVIDEND_SHARED_DETAIL')
-            evidence = archive_evidence(body=response.body, url=response.url,
-                captured_at=response.fetched_at, store=store, write_guard=write_guard,
-                _commit=_save_with_lock_retry)
+            evidence = engine.archive_capture(response)
             if work != 'nav':
                 payload = profile_from_detail(parent, response.body, observed_on=today)
                 check()
@@ -157,8 +157,7 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
                       else 'FUND_RETURN_DIVIDEND_FETCH_FAILED' if failure
                       else 'FUND_RETURN_DIVIDEND_METADATA_CHECKED' if work == 'metadata'
                       else 'FUND_RETURN_DIVIDEND_NAV_ACCEPTED')
-        finish_slot_attempt(attempt, evidence, status='FAILED' if failure else 'SUCCEEDED',
-                            reason=reason, guard=write_guard, clock=utc_now, commit=_save_with_lock_retry)
+        engine.finish(attempt, evidence, status='FAILED' if failure else 'SUCCEEDED', reason=reason)
         from pam.jobs.collection_diagnostics import source_result
         source_result(parent, 'update', 'FAILED' if failure else 'OK', reason)
         if getattr(reader, 'blocked', False):

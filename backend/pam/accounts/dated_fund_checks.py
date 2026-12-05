@@ -1,7 +1,7 @@
 """Owner-scoped reconciliation of one holding on one business date."""
 from datetime import date
 from types import SimpleNamespace
-from zoneinfo import ZoneInfo
+from pam.core.clock import business_date
 
 from pam.core.transactions import read_generation
 from pam.core.values import utc_now, utc_text
@@ -25,7 +25,7 @@ def records_for(holding, day):
 
 def basis_for(holding, latest, day, nav_date):
     now = utc_now()
-    if day > now.astimezone(ZoneInfo('Asia/Shanghai')).date() or nav_date and nav_date > day:
+    if day > business_date(now) or nav_date and nav_date > day:
         raise ConfirmationError('INVALID_FUND_CHECK_DATE')
     records = records_for(holding, day)
     existing = next((row for row in records if (row.get('reported') or {}).get('nav_date')

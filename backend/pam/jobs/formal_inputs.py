@@ -111,7 +111,7 @@ def managed_input_config(owner_id, *, at):
         freshness.append(_configured_freshness(account_day, at, parameters, scope))
         if entity_type == 'bond_holding_revision' and account['data']['face_amount_minor'] > 0:
             bond_codes.add(account['entity']['bond_code'])
-    quotes = dict(BondQuoteCurrent.objects.filter(instrument_code__in=bond_codes, source__identifier='SOURCE05',
+    quotes = dict(BondQuoteCurrent.objects.as_of(at).filter(instrument_code__in=bond_codes, source__identifier='SOURCE05',
         source__version='2', side='CLIENT_SELL', price_basis='DIRTY', currency='CNY', face_unit=100,
         quote__snapshot__created_at__lte=at, quote__snapshot__quote_date__lte=day).order_by('instrument_code')
         .values_list('quote_id', 'quote__snapshot__quote_date'))

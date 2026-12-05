@@ -1,7 +1,9 @@
-"""A/B/E/G/H primitives on migrated disk SQLite and controlled body files."""
+"""A/B/E/G/H primitives on isolated databases and controlled body files."""
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import importlib.util
+import os
 import shutil
 import sqlite3
 from uuid import uuid4
@@ -30,16 +32,46 @@ def market_template(tmp_path_factory, django_db_blocker):
     return template
 
 
-@pytest.fixture
-def env(market_template, tmp_path, django_db_blocker, request):
-    from pam.market import contracts, models, registry, evidence, observations, retention
+@contextmanager
+def isolated_market_database(tmp_path, request):
     original = connection.settings_dict["NAME"]
     connection.close()
-    db = tmp_path / "market.scratch.sqlite3"
-    shutil.copyfile(market_template, db)
-    connection.settings_dict["NAME"] = str(db)
-    with django_db_blocker.unblock():
+    if connection.vendor == 'sqlite':
+        template = request.getfixturevalue('market_template')
+        db = tmp_path / 'market.scratch.sqlite3'
+        shutil.copyfile(template, db)
+        connection.settings_dict['NAME'] = str(db)
         try:
+            yield db
+        finally:
+            connections.close_all()
+            connection.settings_dict['NAME'] = original
+        return
+
+    from psycopg import sql
+
+    if os.environ.get('DJANGO_SETTINGS_MODULE') != 'pam.config.postgresql_settings':
+        raise pytest.UsageError('Select pam.config.postgresql_settings for PostgreSQL market fixtures.')
+    template = connection.settings_dict['TEST'].get('TEMPLATE') or original
+    db = f'pam_test_market_{uuid4().hex}'
+    with connection._nodb_cursor() as cursor:
+        cursor.execute(sql.SQL('CREATE DATABASE {} TEMPLATE {}').format(sql.Identifier(db), sql.Identifier(template)))
+    connection.settings_dict['NAME'] = db
+    try:
+        yield db
+    finally:
+        connections.close_all()
+        connection.settings_dict['NAME'] = original
+        with connection._nodb_cursor() as cursor:
+            cursor.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(db)))
+
+
+@pytest.fixture
+def env(tmp_path, django_db_blocker, request):
+    from pam.market import contracts, models, registry, evidence, observations, retention
+
+    with django_db_blocker.unblock():
+        with isolated_market_database(tmp_path, request) as db:
             spec = registry.SourceSpec("fixture", "v1", "www.ecb.europa.eu", ("/fixture",),
                 ("text/xml",), 4096, "FIXTURE_ONLY", 1, "calendar-v1", "Asia/Shanghai")
             source = registry.register_source(spec)
@@ -54,9 +86,6 @@ def env(market_template, tmp_path, django_db_blocker, request):
                 models.MarketState.objects.filter(pk=1).update(protection_complete=True)
             yield dict(c=contracts, m=models, r=retention, e=evidence, o=observations,
                        source=source, store=store, owners=owners, service=service, policy=policy, db=db)
-        finally:
-            connections.close_all()
-            connection.settings_dict["NAME"] = original
 
 
 def add(env, when=date(2020, 1, 2), value="1", body=b"official-fixture", body_required=False, parsed=True):

@@ -92,6 +92,16 @@ def require_year(year):
         raise ValueError('CALENDAR_YEAR')
 
 
+def calendar_metadata(identifier, year, *, closed=(), opened=(), early=None, published=None, annual=False):
+    return dict(calendar_id=identifier, year=year, timezone=CALENDAR_SPECS[identifier][1],
+                kind='ANNUAL' if annual else 'NOTICE', published_on=published,
+                complete=annual, coverage_start=f'{year}-01-01' if annual else None,
+                coverage_end=f'{year}-12-31' if annual else None,
+                closed_dates=sorted({day.isoformat() for day in closed}),
+                open_dates=sorted({day.isoformat() for day in opened}),
+                early_closes=dict(sorted((day.isoformat(), clock) for day, clock in (early or {}).items())))
+
+
 def iso_date(value):
     if type(value) is not str or re.fullmatch(r'\d{4}-\d{2}-\d{2}', value) is None:
         raise ValueError('CALENDAR_DATE')

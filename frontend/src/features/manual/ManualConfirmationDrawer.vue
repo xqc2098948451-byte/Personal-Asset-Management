@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useId, watch } from 'vue'
-import { ElDrawer } from 'element-plus/es/components/drawer/index.mjs'
+import CommandDrawer from '../commands/CommandDrawer.vue'
 import { api, draftMemory, unresolvedMutations } from '../../api/client'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
 import { useCashAccounts } from '../cash/accounts'
@@ -12,7 +12,7 @@ import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
 import CashCutoffNotice from './CashCutoffNotice.vue'
 import DcaPurchaseFields from './DcaPurchaseFields.vue'
-import { cents } from './bond-lots'
+import { cents, centsText } from './bond-lots'
 import { quotePurchase } from './purchase'
 import { ManualSession } from './state'
 import type { PendingManualOperation } from './state'
@@ -107,6 +107,39 @@ const drawerSize = computed(() => {
 const cashConfirmationDates = computed(() => props.module === 'cash' && !cashEntry.value && !props.archiveHoldingId)
 const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value || cashConfirmationDates.value)
 const basis = ref<string | null>(null)
+const fundingOptions = computed(() => {
+  const draft = state.value?.draft, context = state.value?.context, options = context?.funding_options
+  if (!draft || !context || draft.module === 'cash' || !draft.changes.length || !options) return []
+  const choices: { label: string; source: NonNullable<typeof draft.funding_source> }[] = []
+  if (options.baseline_date && draft.as_of <= options.baseline_date) {
+    choices.push({ label: `补录期初持仓（现金基线 ${options.baseline_date}）`, source: { kind: 'HISTORICAL' } })
+  }
+  if (options.anchor?.as_of === draft.as_of) {
+    choices.push({ label: `与 ${options.anchor.as_of} 余额校对对账`, source: { kind: 'HISTORICAL', anchor_id: options.anchor.id } })
+  }
+  const change = draft.changes[0]
+  if (draft.changes.length === 1 && change && 'holding_id' in change) {
+    const code = 'fund_code' in change ? change.fund_code : context.holdings?.find(row => row.holding_id === change.holding_id)?.fund_code
+    for (const row of options.pending) if (row.code === code && row.date <= draft.as_of) {
+      choices.push({ label: `待结算定投资金 · ${row.date} · ${centsText(BigInt(row.amount_minor))} 元`,
+        source: { kind: 'PENDING_INVESTMENT', simulation_id: row.id } })
+    }
+    for (const row of options.reserves) if (row.code === code && row.date <= draft.as_of) {
+      choices.push({ label: `已扣款定投 · ${row.date} · ${centsText(BigInt(row.amount_minor))} 元`,
+        source: { kind: 'DCA_RESERVE', deduction_id: row.id } })
+    }
+  }
+  return choices
+})
+function fundingKey(source: unknown) { return source ? JSON.stringify(source) : '' }
+function selectFunding(event: Event) {
+  const key = (event.target as HTMLSelectElement).value
+  const selected = fundingOptions.value.find(item => fundingKey(item.source) === key)
+  session.value?.edit(draft => {
+    if (selected) draft.funding_source = selected.source
+    else delete draft.funding_source
+  }, true)
+}
 const dateReload = ref(0)
 function useLatest() { session.value?.useLatestBaseline(); dateReload.value++ }
 const datedEntry = computed(() => {
@@ -127,6 +160,7 @@ function changeDate(event: Event) {
   if (!target || day === target.state.draft.as_of) return
   target.edit(draft => {
     draft.as_of = day
+    delete draft.funding_source
     if (!datedId.value) return
     basis.value = null
     const change = draft.changes[0]
@@ -426,7 +460,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
 
 <template>
   <div @mousedown="startBackdrop" @click="saveOnBackdrop">
-  <ElDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
+  <CommandDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
     :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashModal, 'bond-edit-drawer': bondEditDates }" :close-on-click-modal="false" :close-on-press-escape="!busy"
     :before-close="done => { if (!busy) done() }"
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
@@ -516,6 +550,12 @@ function editDcaCode(plan: DcaChange, event: Event) {
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button v-if="!initialAction" type="button" @click="session.remove(identity(change))">移出本次草稿</button>
             </section>
+            <label v-if="fundingOptions.length && !purchase" class="manual-date">持仓成本资金来源
+              <select aria-label="持仓成本资金来源" :value="fundingKey(state.draft.funding_source)" @change="selectFunding">
+                <option value="">请选择资金来源</option>
+                <option v-for="option in fundingOptions" :key="fundingKey(option.source)" :value="fundingKey(option.source)">{{ option.label }}</option>
+              </select>
+            </label>
             <section v-for="plan in state.draft.dca_changes.filter(plan => plan.operation !== 'REMOVE')" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields"
               :aria-label="initialAction ? labels[dcaIdentity(plan)] : undefined">
               <h3 v-if="!initialAction && (plan.operation === 'REVISE' || plan.holding_id)">{{ labels[dcaIdentity(plan)] }} · 当前定投计划 · 未保存</h3>
@@ -564,7 +604,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
         @cancel="cancelReview" @confirm="session.confirmHighImpact()" />
       </template>
     </div>
-  </ElDrawer>
+  </CommandDrawer>
   </div>
 </template>
 

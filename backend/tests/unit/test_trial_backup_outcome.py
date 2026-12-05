@@ -36,7 +36,7 @@ def test_resume_identifies_incompatible_postgresql_guard_graph(monkeypatch):
 
 @pytest.mark.parametrize(('mode', 'application', 'worker', 'supervisor', 'service', 'template'), [
     ('daily', 3600, 3630, 3840, 3960, 'pam-trial-backup-check.v2.service.in'),
-    ('weekly', 1770, 1800, 1815, 1900, 'pam-trial-restore-check.service.in'),
+    ('weekly', 3600, 3630, 3840, 3960, 'pam-trial-restore-check.service.in'),
 ])
 def test_backup_time_envelope_covers_each_layer(monkeypatch, mode, application, worker, supervisor, service, template):
     from pathlib import Path

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CommandDrawer from '../commands/CommandDrawer.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { clientRejection, confirmationBody, matchesPreview, sendCommand } from '../commands/intent'
 import { useCommandSession } from '../commands/session'
@@ -292,7 +293,7 @@ async function resolve() {
 }
 </script>
 
-<template><component :is="accountTrade ? 'section' : 'details'" :class="saleHolding ? 'asset-form-panel' : purchase ? undefined : 'common-card'">
+<template><CommandDrawer mode="inline" :as="accountTrade ? 'section' : 'details'" :class="saleHolding ? 'asset-form-panel' : purchase ? undefined : 'common-card'">
   <template v-if="saleHolding">
     <p v-if="selected"><strong>{{ selected.code }}</strong> · {{ module === 'bond' ? display(selected.quantity, 'CNY', 2) + ' 面额' : display(selected.quantity, 'fund_units') }}</p>
     <p class="read-note">请按实际成交填写扣除费用后的到账金额。确认后，系统将该笔款项计入所选现金账户{{ closeHolding ? '并归档持仓' : '，并更新剩余持仓' }}。</p>
@@ -343,7 +344,7 @@ async function resolve() {
   <p v-if="form.pending" class="read-note">安全撤回会先检查是否已成交；已成交保持不动，尚未成交时才阻止迟到请求继续执行。</p>
   <button v-if="form.pending" data-investment-abandon type="button" :disabled="busy" @click="abandon">安全撤回尚未确认的请求</button>
   <p v-if="error" role="alert">{{ error }}</p><p v-if="saved" role="status">{{ saved }}</p>
-</component></template>
+</CommandDrawer></template>
 <style scoped>
 .realized-pl { color: var(--pam-ink); }
 .realized-pl.positive { color: var(--pam-success); }

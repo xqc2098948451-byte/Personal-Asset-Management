@@ -10,7 +10,7 @@ from pam.core.audit import strict_json
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.core.errors import PersistenceError, StaleGeneration
-from pam.core.transactions import read_generation, read_transaction
+from pam.core.transactions import check_read_generation, read_generation, read_transaction
 from pam.strategy.service import current_activation
 from .confirmation import ARCHIVE, commit, context, preview, serialize_confirmation
 from .errors import ConfirmationError
@@ -91,6 +91,9 @@ def investment_preview(request):
     body = _body(request, {'module', 'holding_id', 'instrument_code', 'bucket', 'kind', 'quantity', 'amount', 'as_of', 'base_generation'},
                  optional=('cash_position_id',))
     with read_transaction():
+        from .funds import normalize_bases
+        normalize_bases({}, body['base_generation'])
+        check_read_generation(body['base_generation'])
         candidate, bases = build_candidate(body, request.user)
         result = preview(candidate=candidate, base_revisions=bases, base_generation=body['base_generation'],
                          actor=request.user, session_key=request.session.session_key)
@@ -135,7 +138,8 @@ def _commit_response(request, body, purpose=None):
         actor=request.user, session_key=request.session.session_key)
     data = serialize_confirmation(result.confirmation)
     settlement = body['candidate'].get('cash_settlement', {})
-    if any(settlement.get(key) for key in ('close_to', 'reduce_to', 'buy_from')):
+    if (any(settlement.get(key) for key in ('close_to', 'reduce_to', 'buy_from'))
+            or body['candidate'].get('funding_source', {}).get('kind') == 'CASH'):
         from .investment_settlement import cash_account_receipt
         data.update(cash_account_receipt(result.confirmation.investmentsettlement))
     return _response(request, data, status=200 if result.replayed else 201,

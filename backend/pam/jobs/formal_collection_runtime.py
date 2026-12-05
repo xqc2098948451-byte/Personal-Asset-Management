@@ -17,8 +17,9 @@ from pam.market.formal_collection_window import PAUSED_REASON, SHANGHAI, slot_al
 from .collection_dispatch import ProcessSupervisor
 from .collection_resources import maintenance_clear
 from .collection_schedule import FX_JOB, JOB_LANES, deadline, dispatch_eligible
-from .collection_worker import IndependentSchedulerRuntime
+from .collection_worker import IndependentSchedulerRuntime, advance_collection_slot
 from .formal_collection_scope import definition_fields, definition_matches, require_collection
+from .job_registry import JobRegistry
 from .lease import assert_fence
 from .models import JobDefinition, JobRun
 
@@ -43,8 +44,7 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
         from .formal_market_handlers import build_formal_market_handlers
 
         super().__init__(profile, handlers=build_formal_market_handlers(profile))
-        if set(self.handlers) != profile.job_keys:
-            raise ValueError('FORMAL_COLLECTION_HANDLER_SET')
+        JobRegistry.require_exact(self.handlers, profile.job_keys, 'FORMAL_COLLECTION_HANDLER_SET')
         self.supervisor = ProcessSupervisor(systemd=os.name == 'posix', formal=True)
         self._deferred = None
         self.retention = None
@@ -85,13 +85,8 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
             if cursor is not None and cursor < slot:
                 return
             if job.next_slot != slot:
-                def advance():
-                    assert_fence(self.token)
-                    return JobDefinition.objects.filter(pk=job.pk, config_version=job.config_version,
-                        enabled=True, next_slot=job.next_slot).update(next_slot=slot)
-
-                if run_short_write(advance, idempotent=True, max_attempts=3) != 1:
-                    raise ValueError('COLLECTION_DEFINITION_MOVED')
+                run_short_write(lambda: advance_collection_slot(job, self.token, slot, fence=assert_fence),
+                                idempotent=True, max_attempts=3)
             self.due[job.job_key] = slot
             return
 

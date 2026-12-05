@@ -1,9 +1,9 @@
 """Bounded independent official calendar checks and atomic revision activation."""
 from datetime import timedelta
 from zoneinfo import ZoneInfo
-import httpx
 from django.core.exceptions import ValidationError
 from pam.core.values import utc_now,require_utc
+from .collector_engine import CapturePolicy, CollectorEngine, SOURCE_ERRORS
 from .calendar_sources import source_specs,discover_documents,parse_document,CalendarTransport,CalendarRequest
 from .calendar_store import archive_document,make_payload,publish_revision,record_check
 from .calendar_contracts import CALENDAR_SPECS, NASDAQ_HEADLINES_RPC, NASDAQ_RSS_URL
@@ -76,6 +76,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
     from .calendar_models import CalendarDocument,CalendarCheck,CalendarRevision
     require_utc(slot)
     reader=transport or CalendarTransport()
+    engine = CollectorEngine(CapturePolicy('CALENDAR_RESPONSE_IDENTITY'), store=store, clock=utc_now)
     totals=dict(attempted=0,published=0,unchanged=0,failed=0,cached=0,pending=0)
     now=utc_now()
     if not slot<=now<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
@@ -155,9 +156,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
                 if previous.headers.get('last-modified'):headers['If-Modified-Since']=previous.headers['last-modified']
             totals['attempted']+=1
             response=reader.fetch(request,headers=headers,guard=business)
-            require_utc(response.fetched_at)
-            if response.url!=request.url or not slot<=response.fetched_at<=utc_now():
-                raise ValueError('CALENDAR_RESPONSE_IDENTITY')
+            engine.bind(response, urls=(request.url,), earliest=slot)
             if response.status==304:
                 if previous is None:raise ValueError('CALENDAR_304_WITHOUT_ORIGINAL')
                 document=previous;body=store.read(previous.body_id);totals['cached']+=1
@@ -188,7 +187,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
                 if meta['year']in(year,year+1):touched.add((meta['calendar_id'],meta['year']))
             if request.kind=='LIST':pending.extend(discover_documents(request,body,response.fetched_at))
             finished_checks.append((request,document,metadata,'NOT_MODIFIED'if response.status==304 else'SUCCESS'))
-        except (ValueError,TypeError,KeyError,UnicodeError,ArithmeticError,ValidationError,httpx.HTTPError):
+        except SOURCE_ERRORS:
             reason='CALENDAR_NOTICE_UNRESOLVED'if request.kind=='NOTICE'else'CALENDAR_SOURCE_CHECK_FAILED'
             if request.kind=='NOTICE':unresolved.add(request.source_key)
             record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,

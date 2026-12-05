@@ -2,12 +2,12 @@
 from copy import deepcopy
 from datetime import datetime, timedelta
 
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse
 from django.utils import timezone
 
 from pam.core.transactions import read_transaction
 
-from .common import page
+from .common import json_response, page
 from .display_snapshot_registry import get_spec, resolve_spec
 from .display_snapshots import digest, enabled, read_snapshot
 
@@ -119,12 +119,7 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
     # Scope, query, account bindings and stale/error state are all hashed. Never
     # hash request_id or emit 304 for an expired/failed projection.
     etag = '"' + digest([request.user.pk, request.path, query, body]) + '"'
+    headers = {'ETag': etag, 'Cache-Control': 'private, no-cache, must-revalidate', 'Vary': 'Cookie'}
     if metadata['state'] == 'CURRENT' and request.headers.get('If-None-Match') == etag:
-        response = HttpResponse(status=304)
-    else:
-        body['request_id'] = request.request_id
-        response = JsonResponse(body)
-    response['ETag'] = etag
-    response['Cache-Control'] = 'private, no-cache, must-revalidate'
-    response['Vary'] = 'Cookie'
-    return response
+        return HttpResponse(status=304, headers=headers)
+    return json_response(request, body, headers=headers)

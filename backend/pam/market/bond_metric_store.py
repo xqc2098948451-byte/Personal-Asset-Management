@@ -93,7 +93,7 @@ def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None,pr
     from .models import BondQuoteCurrent,BondReferenceSnapshot,BondMetricSnapshot
     from .bond_quote_store import accepted_quote,accepted_quote_group
     at=at or timezone.now();require_utc(at);guard()
-    ids=list(BondQuoteCurrent.objects.filter(source__identifier='SOURCE05',source__version='2',
+    ids=list(BondQuoteCurrent.objects.as_of(at).filter(source__identifier='SOURCE05',source__version='2',
         currency='CNY',face_unit=100,price_basis='DIRTY').values_list('quote_id',flat=True)[:2049])
     if len(ids)>2048:raise ValueError('BOND_METRIC_BATCH_BOUND')
     if not ids:return []

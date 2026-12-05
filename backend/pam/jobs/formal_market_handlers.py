@@ -1,6 +1,7 @@
 """Compose the original public collectors under a formal run capability."""
 
 from datetime import date
+from functools import partial
 from pathlib import Path
 
 from django.utils import timezone
@@ -11,23 +12,18 @@ from pam.market.collection_reports import write_collection_report
 from pam.market.confirmed_bonds import ConfirmedBondCollectors
 from pam.market.evidence import BodyStore
 from pam.market.fund_live_collectors import LiveFundCollectors
-from pam.market.gold_scope import JOB_KEYS as GOLD_JOB_KEYS
 from pam.market.official_transport import GenericOfficialSourceTransport
 from pam.market.quote_navigation import make_navigation_capture
 from pam.market.retention import OwnerRegistry
 from pam.market.source_policy import SourceCoordinator
 
-from .calendars import calendar_handler
 from .collection_context import check as check_worker
 from .collection_entry import fx_handler, serial_bond, yield_handler
 from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB, ROLLING_ANNOUNCEMENT_JOBS
+from .collection_scope import optional_handlers
 from .collection_tasks import scoped_handler
-from .dividend_fees import dividend_fee_handler
-from .dividend_nav import dividend_nav_handler
-from .dividend_returns import dividend_return_handler
 from .fund_product_summary import product_summary_handler
-from .fund_returns import return_handler
-from .gold import gold_handler
+from .job_registry import JobRegistry, JobSpec
 from .market_refresh import MarketJobFailure
 from .models import JobRun
 from .scheduler import _check_context
@@ -109,33 +105,28 @@ def build_formal_market_handlers(profile):
 
         return run
 
-    guard = {'scope_checker': scope_checker}
-    book_scope = {'owner_ids': owner_ids, **guard}
-    handlers = {
-        'fund-nav-refresh': fund_handler('nav'),
-        'fund-universe-refresh': fund_handler('universe'),
-        ANNOUNCEMENT_JOB: fund_handler('constraints'),
-        'fund-product-summary-refresh': product_summary_handler(None, store, OwnerRegistry(), **guard),
-        'fund-return-refresh': return_handler(profile, **guard),
-        'dividend-nav-refresh': dividend_nav_handler(profile, **book_scope),
-        'dividend-metadata-refresh': dividend_nav_handler(profile, metadata=True, **guard),
-        'dividend-return-refresh': dividend_return_handler(profile, **guard),
-        'dividend-fee-refresh': dividend_fee_handler(profile, **guard),
-        'bond-quote-refresh': _bond_handler(store, scope_checker, reporter, owner_ids),
-        'yield-curve-refresh': yield_handler(profile, **guard),
-        'calendar-refresh': calendar_handler(profile, **guard),
-        **{key: gold_handler(profile, key, **book_scope) for key in (*GOLD_JOB_KEYS, 'gold-metadata-refresh')},
-    }
+    announcement = partial(fund_handler, 'constraints')
+    specs = []
     if profile.announcement_split_from is not None:
-        handlers[ANNOUNCEMENT_JOB] = fund_handler('monitor_constraints')
-        handlers.update({key: fund_handler('constraints', group=group)
-                         for key, group in ANNOUNCEMENT_GROUP_JOBS.items()})
+        announcement = partial(fund_handler, 'monitor_constraints')
+        specs.extend(JobSpec(key, partial(fund_handler, 'constraints', group=group))
+                     for key, group in ANNOUNCEMENT_GROUP_JOBS.items())
     if getattr(profile, 'rolling_announcement_from', None) is not None:
-        handlers[ANNOUNCEMENT_JOB] = fund_handler('monitor_constraints', group='US_EQUITY')
-        handlers.update({key: fund_handler('monitor_constraints', group=group)
-                         for key, group in ROLLING_ANNOUNCEMENT_JOBS.items()})
+        announcement = partial(fund_handler, 'monitor_constraints', group='US_EQUITY')
+        specs.extend(JobSpec(key, partial(fund_handler, 'monitor_constraints', group=group))
+                     for key, group in ROLLING_ANNOUNCEMENT_JOBS.items())
     if profile.fx_enabled:
-        handlers[FX_JOB] = fx_handler(scope_checker, store)
-    if handlers.keys() != profile.job_keys:
-        raise ValueError('FORMAL_MARKET_HANDLER_SET')
+        specs.append(JobSpec(FX_JOB, partial(fx_handler, scope_checker, store)))
+    specs.extend((
+        JobSpec('fund-nav-refresh', partial(fund_handler, 'nav')),
+        JobSpec('fund-universe-refresh', partial(fund_handler, 'universe')),
+        JobSpec(ANNOUNCEMENT_JOB, announcement),
+        JobSpec('fund-product-summary-refresh',
+                partial(product_summary_handler, None, store, OwnerRegistry(), scope_checker=scope_checker)),
+        JobSpec('bond-quote-refresh', partial(_bond_handler, store, scope_checker, reporter, owner_ids)),
+        JobSpec('yield-curve-refresh', partial(yield_handler, profile, scope_checker=scope_checker)),
+    ))
+    handlers = JobRegistry(specs).bind()
+    handlers.update(optional_handlers(profile, formal=True, scope_checker=scope_checker, owner_ids=owner_ids))
+    JobRegistry.require_exact(handlers, profile.job_keys, 'FORMAL_MARKET_HANDLER_SET')
     return {key: scoped_handler(handler, scope_checker) for key, handler in handlers.items()}

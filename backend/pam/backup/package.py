@@ -20,6 +20,7 @@ from pam.core.transactions import run_short_write
 from pam.market.body_intents import storage_lock
 from pam.market.evidence import BodyStore
 
+from .bundle import file_hash as _hash
 from .models import BackupLease, BackupRecord
 
 
@@ -92,11 +93,6 @@ def _reconcile_abandoned_lease(root):
                 else "INTERRUPTED"), finished_at=timezone.now())
         BackupLease.objects.filter(pk=1, record_id=lease.record_id, active=True).update(active=False)
     return run_short_write(reconcile)
-
-
-def _hash(path):
-    with open(path, "rb") as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def _package_root(store, path, message):

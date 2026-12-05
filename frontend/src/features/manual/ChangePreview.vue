@@ -19,6 +19,7 @@ const words: Record<string, string> = { equity: '股票', gold: '黄金', bond: 
   HOLDING: '持仓', CASH: '现金', DIRECT_FACE_AMOUNT: '直接面额', UNITS_CONVERSION: '手工份数换算',
   USER_MANUAL: '用户手工确认', DAILY: '每日（自然日）', WORKDAY: '每个申购开放日', WEEKLY: '每周', MONTHLY: '每月', CLEAR: '已明确',
   EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
+const fundingLabels = { HISTORICAL: '历史补录或余额对账', PENDING_INVESTMENT: '待结算定投资金', DCA_RESERVE: '已扣款定投' }
 function flatten(value: unknown, prefix = '', result: Record<string, string> = {}): Record<string, string> {
   if (value === null || value === undefined) { if (prefix) result[prefix] = '未提供'; return result }
   if (Array.isArray(value) && prefix === 'purchase_lots') {
@@ -69,6 +70,7 @@ const groups = computed(() => Object.entries(props.preview?.change_summary ?? pr
   <section class="manual-preview" aria-label="原值与新值">
     <h3>{{ title ?? '变更摘要：原值与新值' }}</h3>
     <p v-if="preview">本次事实截至 {{ preview.candidate.as_of }}，确认月份 {{ preview.candidate.period }}。</p>
+    <p v-if="preview?.candidate.funding_source">资金来源：{{ fundingLabels[preview.candidate.funding_source.kind] }}</p>
     <p v-if="groups.some(group => group.reconciliationRequired)" role="status">同日已有投资卖出入账。请核对本次债券持仓变更与该笔回款。</p>
     <div v-for="(group, index) in groups" :key="`${group.id}-${index}`" class="table-scroll">
       <table><caption>{{ group.kind }}<span v-if="group.id && labels?.[group.id]"> · {{ labels[group.id] }}</span><span v-if="group.carried"> · 沿用草稿，仍需明确确认</span><span v-if="group.archived"> · 归档，保留历史事实</span><span v-if="group.removed"> · 删除计划</span></caption>

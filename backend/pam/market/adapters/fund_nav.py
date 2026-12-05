@@ -14,12 +14,13 @@ from django.db import connection
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
+from pam.market.collector_engine import publish_observed_nav, upsert_nav_observation
 from pam.market.contracts import NAV, canonical, from_payload
 from pam.market.evidence import archive
 from pam.market.funds import (MORGAN_IDENTITIES, NAV_CONTRACTS, NAV_SOURCES, PARSER_VERSION, SOURCE_REVIEW_SHA256,
                               require_contract)
 from pam.market.http import PublicHTTP
-from pam.market.models import (ActiveScope, EvidenceParse, FundMetadataRevision, MarketSource,
+from pam.market.models import (ActiveScope, FundMetadataRevision, MarketSource,
     Observation, PinRelease, RawMarketEvidence, RetentionPin, SourceAdmission, SourceValidationRecord)
 from pam.market.observations import correction_predecessors, record_attempt, select_latest
 from pam.market.registry import SourceRegistry, register_source
@@ -196,45 +197,6 @@ def parse_nav(contract, body, *, observed_on):
     nav.validate(observed_on)
     return ParsedNAV(nav,locator)
 
-def publish_observed_nav(source, evidence, contract, nav, manager, *, previous=None,
-                         created_at=None, scoped_retirement=False):
-    """Append a source observation within the caller's fenced write transaction."""
-    if previous is None:
-        previous = select_latest(source.pk, contract.key)
-    payload = nav.payload()
-    digest = sha256(canonical(payload).encode()).hexdigest()
-    siblings = list(Observation.objects.filter(source=source, semantic_key=contract.key,
-                                               as_of_date=nav.as_of_date))
-    row = next((item for item in siblings if item.payload_hash == digest), None)
-    inserted = row is None
-    if inserted:
-        timestamps = {} if created_at is None else {'created_at': created_at}
-        row = Observation.objects.create(
-            source=source, evidence=evidence, kind='nav', retention_class='B',
-            semantic_key=contract.key, as_of_date=nav.as_of_date,
-            calendar_id=contract.spec.calendar_id, source_timezone=contract.spec.timezone,
-            payload=payload, payload_hash=digest,
-            nav_revision=max((item.nav_revision for item in siblings), default=-1) + 1,
-            **timestamps,
-        )
-    EvidenceParse.objects.create(evidence=evidence, observation_identity=row.pk)
-    ActiveScope.objects.get_or_create(owner_id=OWNER, source=source, semantic_key=contract.key,
-        defaults={'reference': f'NAV_SCOPE:{source.pk}:{contract.key}'})
-    selection = select_latest(source.pk, contract.key)
-    manager._protect_current(selection.rows, conflict=selection.status == 'CONFLICT')
-    if scoped_retirement:
-        manager._retire_superseded(affected_rows=(*previous.rows, *siblings))
-    else:
-        manager._retire_superseded()
-    previous_day = max((item.as_of_date for item in previous.rows), default=date.min)
-    SourceValidationRecord.objects.create(
-        source=source, evidence=evidence, access_success=True, parse_success=True,
-        new_data_date=row.as_of_date if row.as_of_date > previous_day and selection.status == 'ACCEPTED' else None,
-        validation_status='NOT_VALIDATED',
-    )
-    return row, selection.status, previous_day, inserted
-
-
 def publish_detail_nav(code, nav, body, response, *, contract, parser_version, store,
                        manager, write_guard, identity_error, commit=run_short_write,
                        archive_guard=None, before_publish=None, archive_response=archive):
@@ -379,7 +341,6 @@ class FundNAVAdapter:
         ev = archive(source,self.store,response.body,fetched_at=response.fetched_at,
             mime_type=response.headers['content-type'],request_path=contract.spec.paths[0],
             parser_version=PARSER_VERSION,as_of_date=parsed.nav.as_of_date)
-        digest = sha256(canonical(parsed.nav.payload()).encode()).hexdigest()
         def publish():
             if not connection.in_atomic_block:
                 raise ValueError('NAV publication requires the publishing transaction.')
@@ -393,17 +354,8 @@ class FundNAVAdapter:
                 if (previous.source_id,previous.semantic_key,previous.as_of_date) != (source.pk,contract.key,parsed.nav.as_of_date):
                     raise ValueError('NAV correction cannot cross source/identity/date.')
             before = select_latest(source.pk,contract.key)
-            siblings = list(Observation.objects.filter(source=source,semantic_key=contract.key,as_of_date=parsed.nav.as_of_date))
-            superseded = correction_predecessors(siblings)
-            matches = [r for r in siblings if r.payload_hash == digest and r.pk not in superseded
-                       and (correction_of is None or r.previous_identity == correction_of)]
-            row = max(matches,key=lambda r:r.nav_revision) if matches else None
-            revision = max((r.nav_revision for r in siblings),default=-1)+1
-            row = row or Observation.objects.create(source=source,evidence=ev,kind='nav',retention_class='B',
-                semantic_key=contract.key,as_of_date=parsed.nav.as_of_date,calendar_id=contract.spec.calendar_id,
-                source_timezone=contract.spec.timezone,payload=parsed.nav.payload(),payload_hash=digest,
-                previous_identity=correction_of,nav_revision=revision)
-            EvidenceParse.objects.create(evidence=ev,observation_identity=row.pk)
+            row, siblings, _ = upsert_nav_observation(source, ev, contract, parsed.nav,
+                correction_of=correction_of, respect_corrections=True)
             mh = sha256(canonical(contract.metadata).encode()).hexdigest()
             FundMetadataRevision.objects.get_or_create(source=source,code=code,share_class=contract.share_class,
                 currency=contract.currency,payload_hash=mh,defaults=dict(admission=SourceAdmission.objects.get(source=source),
@@ -428,7 +380,8 @@ class FundNAVAdapter:
             newest = row.as_of_date > previous_day
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
                 new_data_date=row.as_of_date if newest and not conflict else None,validation_status='NOT_VALIDATED')
-            changed = not before.rows or any(r.payload_hash != digest or r.as_of_date != row.as_of_date for r in before.rows)
+            changed = not before.rows or any(r.payload_hash != row.payload_hash or r.as_of_date != row.as_of_date
+                                             for r in before.rows)
             publication = ('NAV_LATEST_ADVANCED' if newest else
                            'NAV_HISTORICAL_BACKFILL' if row.as_of_date < previous_day and not siblings else
                            'NAV_OLDER_DATE_RETURNED' if row.as_of_date < previous_day else 'NAV_UNCHANGED_RECHECK')

@@ -1,7 +1,7 @@
 """Bounded personal assumptions. Never a source of actual cash entries."""
 from calendar import monthrange
-from datetime import date, datetime, timezone
-from zoneinfo import ZoneInfo
+from datetime import date, timezone
+from pam.core.clock import SHANGHAI, business_date
 from hashlib import sha256
 import json
 import re
@@ -141,11 +141,15 @@ def recorded_beijing_day(instant):
     # Historical SQLite timestamp cells are naive UTC; Django's model timestamps are aware.
     if instant.tzinfo is None:
         instant = instant.replace(tzinfo=timezone.utc)
-    return instant.astimezone(ZoneInfo('Asia/Shanghai')).date()
+    return instant.astimezone(SHANGHAI).date()
 
 
 def valid_revision_date(previous, current, recorded_day, floor):
     return previous <= current or (current <= recorded_day < previous and (floor is None or floor <= current))
+
+
+def _schedule_basis(debt):
+    return tuple(debt.get(key) for key in ('schedule', 'principal_minor', 'paid_count', 'first_due', 'count'))
 
 
 def snapshot_financial_state(owner_id, valuation_date, valuation_at):
@@ -173,6 +177,10 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
         # Older clients do not know about the monthly budget. Preserve the
         # value on the exact submitted base, including for idempotent replay.
         payload=dict(requested)
+        from .installments import rebase_schedule
+        prior_debts = {debt['id']: debt for debt in latest.payload['liabilities']} if latest else {}
+        payload['liabilities'] = [rebase_schedule(debt) if _schedule_basis(prior_debts.get(debt['id'], {})) != _schedule_basis(debt) else debt
+                                  for debt in requested['liabilities']]
         restored_budget = False
         if latest and 'expense_budget' in latest.payload:
             inherited = latest.payload['expense_budget']
@@ -197,7 +205,7 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
             return old
         if str(latest.pk if latest else '')!=str(base_revision or ''):
             raise ConfirmationError('STALE_FINANCIAL_REVISION', 409, details={'field': 'base_revision'})
-        today = datetime.now(ZoneInfo('Asia/Shanghai')).date()
+        today = business_date()
         as_of = date.fromisoformat(payload['as_of'])
         if as_of > today:
             raise date_conflict(today, as_of, code='FINANCIAL_DATE_IN_FUTURE', status=400)

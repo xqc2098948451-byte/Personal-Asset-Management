@@ -34,7 +34,7 @@ def token(binding, purpose):
     return body + "." + signature
 
 
-def verify(value, expected, purpose):
+def verify(value, expected, purpose, *, optional=()):
     try:
         if not isinstance(value, str) or not 1 <= len(value) <= 2048:
             raise ValueError()
@@ -45,7 +45,8 @@ def verify(value, expected, purpose):
         if not hmac.compare_digest(signature, actual):
             raise ValueError()
         binding = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
-        if not isinstance(binding, dict) or set(binding) != set(expected) | {"expires_at"}:
+        required = set(expected) | {"expires_at"}
+        if not isinstance(binding, dict) or not required <= set(binding) <= required | set(optional):
             raise ValueError()
         if any(binding[key] != value for key, value in expected.items()) or token(binding, purpose) != value:
             raise ValueError()

@@ -50,8 +50,15 @@ def accept(browser, value, bases=None, key="synthetic-create"):
     return response.json()["data"], binding
 
 
-def revise(accepted, *, cost="1000.25", units="12.345678", dca=False):
+def revise(accepted, *, cost=None, units=None, dca=False):
     old = accepted["holdings"][0]
+    if (cost is None and "total_cost" not in old) or (units is None and "units" not in old):
+        from pam.accounts.confirmation import holding_fact
+        from pam.accounts.models import HoldingRevision
+
+        old = {**old, **holding_fact(HoldingRevision.objects.get(pk=old["revision_id"]))}
+    cost = old["total_cost"]["value"] if cost is None else cost
+    units = old["units"]["value"] if units is None else units
     value = {"schema_version": 1, "module": accepted["module"], "period": "2026-10", "as_of": "2026-10-01",
         "changes": [{"operation": "REVISE", "holding_id": old["holding_id"], "units": quantity(units),
                      "total_cost": money(cost), "in_transit": {"kind": "NONE"}}],

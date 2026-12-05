@@ -1,10 +1,9 @@
 """Cash balances and separately recorded monthly fixed expenses."""
-from .common import asset_get
+from .common import asset_get, envelope_response, query_values
 from .holdings import account_facts, dca_facts
 from .metrics import metric
 from pam.accounts.api import _body, endpoint
 from pam.accounts.cashflow import record_cashflow
-from django.http import JsonResponse
 from pam.core.transactions import read_transaction
 
 
@@ -41,10 +40,7 @@ def record_event(request):
     keys = {'kind', 'as_of_date', 'amount', 'label', 'simulation_id',
             'actual_revision_id', 'plan_id', 'base_generation', 'idempotency_key'}
     result = record_cashflow(owner=request.user, value=_body(request, keys))
-    response = JsonResponse({'schema_version': 'cashflow-command-v1', 'data': result,
-        'data_generation': result['generation'], 'request_id': request.request_id}, status=201)
-    response['Cache-Control'] = 'no-store'
-    return response
+    return envelope_response(request, result, 'cashflow-command-v1', data_generation=result['generation'], status=201)
 
 
 @endpoint('POST')
@@ -54,10 +50,8 @@ def credit_salary(request):
 
     body = _body(request, {'as_of_date', 'amount', 'base_generation', 'base_revision', 'cash_revision_id'})
     result = record_payment(request.user, 'salary', body, request.headers.get('Idempotency-Key'))
-    response = JsonResponse(dict(schema_version='cashflow-command-v1', data=wire_budget(result),
-        data_generation=result['generation'], request_id=request.request_id), status=201)
-    response['Cache-Control'] = 'no-store'
-    return response
+    return envelope_response(request, wire_budget(result), 'cashflow-command-v1',
+        data_generation=result['generation'], status=201)
 
 
 @endpoint('GET')
@@ -69,7 +63,7 @@ def command_context(request):
     from pam.accounts.models import CashflowEvent, DCAPlan, DCAPlanRevision
     from pam.core.transactions import read_generation
     from .metrics import scaled_fact
-    if request.GET:
+    if query_values(request):
         raise ConfirmationError()
     with read_transaction():
         events = list(CashflowEvent.objects.filter(owner=request.user).order_by('published_generation')
@@ -104,29 +98,23 @@ def command_context(request):
             if revision.active and enabled.get(plan.pk) == revision.pk:
                 enabled_ids.append(str(plan.pk))
         generation = read_generation()
-    response = JsonResponse(dict(schema_version='cashflow-command-context-v1', data_generation=generation,
-        request_id=request.request_id, data=dict(configured=configured, available_plans=plans,
-            enabled_plan_ids=enabled_ids, pending_simulation_ids=sorted(map(str, pending)))))
-    response['Cache-Control'] = 'no-store'
-    return response
+    data = dict(configured=configured, available_plans=plans, enabled_plan_ids=enabled_ids,
+        pending_simulation_ids=sorted(map(str, pending)))
+    return envelope_response(request, data, 'cashflow-command-context-v1', data_generation=generation)
 
 
 @endpoint('POST')
 def calibrate(request):
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
+    from pam.core.clock import business_date
     from pam.accounts.cash_calibration import calibrate as save_calibration
     keys={'as_of_date','salary_in_balance','accounts','base_generation','idempotency_key'}
-    result=save_calibration(request.user,_body(request,keys,optional={'fixed_expense_paid'}),today=datetime.now(ZoneInfo('Asia/Shanghai')).date())
-    response=JsonResponse(dict(schema_version='cash-calibration-v1',data=result,data_generation=result['generation'],request_id=request.request_id),status=201)
-    response['Cache-Control']='no-store'
-    return response
+    result=save_calibration(request.user,_body(request,keys,optional={'fixed_expense_paid'}),today=business_date())
+    return envelope_response(request, result, 'cash-calibration-v1', data_generation=result['generation'], status=201)
 
 
 @endpoint('GET')
 def calibration_context(request):
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
+    from pam.core.clock import business_date
     from pam.accounts.cash import context
     from pam.accounts.cashflow import serialize_event
     from pam.accounts.models import FinancialStateRevision,CashflowEvent,AccountConfirmation,DCADeductionRecord
@@ -134,8 +122,8 @@ def calibration_context(request):
     from pam.accounts.cash_calibration import account_differences
     from pam.accounts.errors import ConfirmationError
     from pam.market.fx_rates import latest_fx_rate
-    if request.GET:raise ConfirmationError()
-    today=datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    if query_values(request):raise ConfirmationError()
+    today=business_date()
     with read_transaction():
         data=context(period=today.strftime('%Y-%m'),actor=request.user)
         financial=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
@@ -162,6 +150,4 @@ def calibration_context(request):
         data.update(today=today.isoformat(),last_calibration_date=last if last!='0001-01-01' else None,salary_day=payload.get('salary_day'),
             salary_in_balance=payload.get('salary_in_balance') if payload.get('salary_balance_month')==today.strftime('%Y-%m') else None,
             salary_balance_month=payload.get('salary_balance_month'))
-    response=JsonResponse(dict(schema_version='cash-calibration-context-v1',data=data,data_generation=data['data_generation'],request_id=request.request_id))
-    response['Cache-Control']='no-store'
-    return response
+    return envelope_response(request, data, 'cash-calibration-context-v1', data_generation=data['data_generation'])

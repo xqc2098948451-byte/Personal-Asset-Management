@@ -5,9 +5,6 @@ from hashlib import sha256
 import re
 from zoneinfo import ZoneInfo
 
-import httpx
-from django.core.exceptions import ValidationError
-
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from . import gold_scope
@@ -20,10 +17,11 @@ from .eid_transport import EIDHTTP
 from .disclosure_reuse import (archive_shared_fee, archived_fee_pdf, cache_root, capture_slot_detail,
                                fee_document_lock, fee_text)
 from .fund_return_parsers import compact
-from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
+from .collector_engine import CapturePolicy, CollectorEngine, SOURCE_ERRORS as ERRORS
 
 SHANGHAI = ZoneInfo('Asia/Shanghai')
-ERRORS = (ValueError, TypeError, KeyError, UnicodeError, ArithmeticError, ValidationError, httpx.HTTPError)
+CAPTURE = CapturePolicy('GOLD_RESPONSE_BINDING')
+BENCHMARK_CAPTURE = CapturePolicy('GOLD_BENCHMARK_BINDING')
 
 
 def _combined_fee(code, text, *, shares, pair):
@@ -155,6 +153,8 @@ class _Run:
         elif staggered:
             self.until = deadline(schedule_lane, slot, slot + timedelta(days=1))
         self.totals = dict(attempted=0, accepted=0, published=0, failed=0, cached=0, unchanged=0, identity_pending=0)
+        self.engine = CollectorEngine(CAPTURE, store=store, slot=slot, clock=utc_now,
+                                      claim_guard=self.business_writing, write_guard=self.writing)
         self.check()
 
     def check(self):
@@ -201,14 +201,14 @@ class _Run:
             day_start = self.slot.astimezone(SHANGHAI).replace(
                 hour=0, minute=0, second=0, microsecond=0).astimezone(self.slot.tzinfo)
             window = (day_start, day_start + timedelta(days=1))
-        return claim_slot_attempt(key, self.slot, guard=self.business_writing, clock=utc_now, window=window)
+        return self.engine.claim(key, window=window)
 
     def finish(self, attempt, evidence, status, reason, *, retry_at=None):
         from pam.jobs.collection_diagnostics import source_result
         if status == 'FAILED' and reason in ('FEE_PARSE_FAILED', 'REPORT_PARSE_FAILED', 'REPORT_INCOMPLETE'):
             retry_at = retry_at or utc_now() + timedelta(hours=1)
-        finish_slot_attempt(attempt, evidence, status=status, reason='FUND_RETURN_GOLD_' + reason,
-                            guard=self.writing, clock=utc_now, retry_at=retry_at)
+        self.engine.finish(attempt, evidence, status=status, reason='FUND_RETURN_GOLD_' + reason,
+                           retry_at=retry_at)
         parts = attempt.request_key.split('/')
         source_result(parts[2] if len(parts) > 2 else None, 'update',
                       'OK' if status == 'SUCCEEDED' else status, 'FUND_RETURN_GOLD_' + reason)
@@ -264,8 +264,7 @@ class _Run:
                 response, sent = capture_slot_detail(self.store, self.slot, url, fetch=fetch,
                                                      guard=self.check, clock=utc_now)
                 reused = not sent
-                evidence = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
-                                            store=self.store, write_guard=self.writing)
+                evidence = self.engine.archive_capture(response, url=url)
                 if self.lane == 'nav':
                     self.detail_responses[request.code] = response
                 if reused:
@@ -298,11 +297,7 @@ class _Run:
             before_bytes=self.initial.bytes if self.initial else None
             response = self.reader.get(request, guard=self.check)
             if self.initial:self.initial.response(response.body,before_bytes)
-            require_utc(response.fetched_at)
-            if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
-                raise ValueError('GOLD_RESPONSE_BINDING')
-            evidence = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
-                store=self.store, write_guard=self.writing)
+            evidence = self.engine.capture(response, url=url, earliest=attempt.claimed_at)
             self.check()
             return attempt, evidence, False
         except ERRORS:
@@ -691,6 +686,7 @@ def _run_benchmarks(run):
     from .fund_return_contracts import period_bounds
     from .fund_return_collection import public_fetch
     from .fund_return_models import FundReturnEvidence, FundReturnResult
+    engine = CollectorEngine(BENCHMARK_CAPTURE, store=run.store, clock=utc_now, write_guard=run.writing)
     periods = {}
     for p in GoldFundDataRevision.objects.filter(kind='RETURN', payload__status='AVAILABLE',
             observed_at__lte=utc_now()).values_list('payload__period', flat=True):
@@ -736,10 +732,7 @@ def _run_benchmarks(run):
                     before_bytes=run.initial.bytes if run.initial else None
                     response = public_fetch(url, check)
                     if run.initial:run.initial.response(response.body,before_bytes)
-                    if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
-                        raise ValueError('GOLD_BENCHMARK_BINDING')
-                    ev = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
-                                          store=run.store, write_guard=run.writing)
+                    ev = engine.capture(response, url=url, earliest=attempt.claimed_at)
                 body=run.store.read(ev.body_id)
                 if cached and run.initial:run.initial.cached(body)
                 endpoint = parse_history_endpoint(body, target=target, before=before, captured_at=ev.captured_at)

@@ -2,14 +2,13 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
-from hashlib import sha256
-import json
 import re
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from .contracts import NAV
 from .eid_transport import (_HTML, detail_nav_rows, detail_share_links, detail_signature,
-                            HOST, DETAIL_PATH, NAV_PATH, FC_PATH, MAX_BYTES)
+                            HOST, DETAIL_PATH, DOCUMENT_PATH, NAV_PATH, FC_PATH, MAX_BYTES,
+                            DisclosureRequest, disclosure_query)
 from .funds import NAVContract, NAV_CONTRACTS
 from .gold_catalog import catalog
 from .registry import SourceSpec
@@ -47,13 +46,7 @@ def resolve_contract(code):
 
 
 @dataclass(frozen=True)
-class GoldEIDRequest:
-    kind: str
-    code: str
-    start: date | None = None
-    end: date | None = None
-    offset: int = 0
-
+class GoldEIDRequest(DisclosureRequest):
     def __post_init__(self):
         scope = catalog()
         if self.kind not in ('detail', 'nav', 'summary', 'report', 'document') or self.code not in (
@@ -71,7 +64,7 @@ class GoldEIDRequest:
 
     @property
     def path(self):
-        return {'detail': DETAIL_PATH, 'document': '/fund/disclose/instance_show_pdf_id.do',
+        return {'detail': DETAIL_PATH, 'document': DOCUMENT_PATH,
                 'nav': NAV_PATH, 'summary': FC_PATH, 'report': DETAIL_PATH}[self.kind]
 
     @property
@@ -84,22 +77,12 @@ class GoldEIDRequest:
             from .eid_product_transport import ProductSummaryRequest
             return ProductSummaryRequest.query.fget(self)
         columns = ('fund', 'fund', 'fund', 'fund', 'valuationDate')
-        values = [('sEcho', 1), ('iColumns', 5), ('sColumns', ''), ('iDisplayStart', self.offset), ('iDisplayLength', 20)]
-        values += [('mDataProp_' + str(i), v) for i, v in enumerate(columns)]
         row = catalog()['shares'][self.code]
-        values += [('fundType', 'all'), ('fundCompanyShortName', ''), ('fundCode', self.code), ('fundName', ''),
+        fields = [('fundType', 'all'), ('fundCompanyShortName', ''), ('fundCode', self.code), ('fundName', ''),
                    ('startDate', self.start.isoformat()), ('endDate', self.end.isoformat())]
         if row['classification'] is not None:
-            values.append(('classification', row['classification']))
-        return urlencode({'aoData': json.dumps([{'name': k, 'value': v} for k, v in values], ensure_ascii=False, separators=(',', ':'))})
-
-    @property
-    def url(self):
-        return 'https://' + HOST + self.path + '?' + self.query
-
-    @property
-    def digest(self):
-        return sha256((self.path + '?' + self.query).encode()).hexdigest()
+            fields.append(('classification', row['classification']))
+        return disclosure_query(self.offset, columns, fields)
 
 
 def _section_nav(section, code, identity, observed_on):

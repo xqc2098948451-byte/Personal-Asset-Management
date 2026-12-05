@@ -18,7 +18,8 @@ from pam.history.amendments import AmendmentConflict, effective_artifact
 from pam.history.daily_assets import period_daily_series
 from pam.history.models import MonthlySnapshot, HistoricalReport, SnapshotAmendment, ReportAmendment
 from pam.history.views import HistoryView
-from .common import AssetReadError, PAGINATION_PARAMETERS, no_store_response, page, pagination_query
+from .common import (AssetReadError, PAGINATION_PARAMETERS, envelope_response, method_not_allowed,
+    page, pagination_query, single_query)
 from .metrics import public_value
 from .read_cache import ReadCache
 
@@ -49,9 +50,7 @@ def endpoint(method):
                 if not is_owner(request.user):
                     raise HistoryAPIError('OWNER_REQUIRED', 403)
                 if request.method != method:
-                    response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
-                    response['Allow'] = method
-                    return response
+                    return method_not_allowed(request, method)
                 return view(request, *args, **kwargs)
             except HistoryAPIError as exc:
                 return error(request, exc.code, 'History request rejected.', exc.status)
@@ -74,8 +73,7 @@ def endpoint(method):
 
 
 def response(request, data, *, status=200, **extra):
-    return no_store_response(request, dict(data=data, schema_version=HISTORY_READ_SCHEMA_VERSION,
-        request_id=request.request_id, **extra), status=status)
+    return envelope_response(request, data, HISTORY_READ_SCHEMA_VERSION, status=status, **extra)
 
 
 def query(request, *, detail=False):
@@ -84,20 +82,18 @@ def query(request, *, detail=False):
     allowed = set(pagination_keys)
     if detail:
         allowed.update(('mode', 'review'))
-    if any(k not in allowed or len(request.GET.getlist(k)) != 1 for k in request.GET):
-        raise HistoryAPIError()
     try:
-        result = pagination_query({key: request.GET[key] for key in pagination_keys if key in request.GET},
-            prefix=prefix)
+        values = single_query(request, allowed)
+        result = pagination_query(values, prefix=prefix)
     except AssetReadError:
         raise HistoryAPIError() from None
     if detail:
-        mode = request.GET.get('mode', 'CURRENT_CORRECTED_VIEW')
+        mode = values.get('mode', 'CURRENT_CORRECTED_VIEW')
         if mode not in ('ORIGINAL', 'CURRENT_CORRECTED_VIEW'):
             raise HistoryAPIError()
-        if request.GET.get('review', '0') not in ('0', '1'):
+        if values.get('review', '0') not in ('0', '1'):
             raise HistoryAPIError()
-        result['review'] = request.GET.get('review') == '1'
+        result['review'] = values.get('review') == '1'
         result['mode'] = mode
     return result
 

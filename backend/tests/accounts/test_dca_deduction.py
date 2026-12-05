@@ -516,12 +516,26 @@ def test_valuation_conserves_assets_then_confirms_only_with_exact_nav(book, tmp_
     assert confirmed['allocation.personal_total'] == Decimal('9.75')
 
     if manual_override:
+        from pam.accounts.models import CashflowEvent
+        run_short_write(lambda: CashflowEvent.objects.get_or_create(
+            owner=owner,
+            kind='BASELINE',
+            defaults=dict(
+                as_of_date=DAY,
+                created_at=AT - timedelta(hours=1),
+                amount_minor=1000,
+                idempotency_key=f'baseline-{owner.pk}',
+                request_hash='3' * 64,
+                published_generation=bump_generation(),
+            ),
+        ))
         plan_row = DCAPlan.objects.get(pk=plan)
         holding = plan_row.holding
         previous = {'module': 'equity', 'holdings': [
             {'holding_id': str(holding.pk), 'revision_id': str(holding.revisions.get().pk)}],
             'dca_plans': [{'revision_id': str(plan_row.revisions.get().pk)}]}
         value, bases = revise(previous, cost='50.25', units='25')
+        value['funding_source'] = {'kind': 'HISTORICAL'}
         accept(browser, value, bases, key='manual-dca-holding')
         observed_at = utc_now()
         manual = _valuation(owner, observed_at, observation_ids=(exact_nav.pk,))
@@ -610,9 +624,16 @@ def test_managed_investor_cannot_read_link_or_reverse_another_book(managed_users
         user.save(update_fields=['password'])
         browsers.append(client_for(user.username, password))
     own, other = browsers
+    from pam.accounts.models import CashflowEvent
+    from pam.core.transactions import bump_generation, run_short_write
+    run_short_write(lambda: CashflowEvent.objects.create(
+        owner=first, kind='BASELINE', as_of_date=date(2026, 9, 30),
+        amount_minor=1000, idempotency_key=f'baseline-{first.pk}',
+        request_hash='4' * 64, published_generation=bump_generation()))
     value = candidate(code='021707', bucket='china_low_vol_dividend')
     value['dca_changes'][0]['frequency']['kind'] = 'DAILY'
     value['dca_changes'][0]['purchase_terms'] = TERMS
+    value['funding_source'] = {'kind': 'HISTORICAL'}
     fund, _ = accept(own, value)
     cash, _ = accept(own, cash_candidate(), key='private-dca-cash')
     plan = fund['dca_plans'][0]['plan_id']

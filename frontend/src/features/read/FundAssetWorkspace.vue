@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import type { MetricDTO } from '../../api/types'
 import AssetTabs from '../../components/AssetTabs.vue'
 import InvestmentDate from '../../components/InvestmentDate.vue'
 import MarketReferenceCards from '../../components/MarketReferenceCards.vue'
-import MetricValue from '../../components/MetricValue.vue'
+import MetricGrid from '../../components/MetricGrid.vue'
 import FundChecks from '../settings/FundChecks.vue'
 import DcaTable from './DcaTable.vue'
 import HoldingsTable from './HoldingsTable.vue'
@@ -20,6 +20,17 @@ const props = defineProps<{ module: 'equity' | 'gold'; client: ReadTransport; wo
 const { tab, page, value, data, checkView, riskError, riskBusy, purchaseGaps, refreshChecks, refresh, refreshAfterSave } = props.workspace
 const ManualControls = defineAsyncComponent(() => import('./ManualControls.vue'))
 const manual = ref<InstanceType<typeof ManualControls>>()
+const metrics = computed(() => {
+  const current = data.value
+  if (!current) return []
+  return [
+    { label: props.name + '\u5e02\u503c', metric: current.market_value, delta: current.previous_day_delta?.[props.module],
+      deltaDate: current.previous_day_delta?.business_date },
+    { label: '\u603b\u6210\u672c', metric: current.total_cost },
+    { label: '\u6d6e\u52a8\u76c8\u4e8f', metric: current.unrealized_pl, signed: true },
+    { label: '\u6d6e\u52a8\u6536\u76ca\u7387', metric: current.unrealized_return, signed: true, decimals: 2 },
+  ]
+})
 </script>
 
 <template>
@@ -33,12 +44,7 @@ const manual = ref<InstanceType<typeof ManualControls>>()
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
       <section v-if="data && !hideSummary" class="common-card" :aria-label="name + '持仓摘要'">
-        <div class="metric-grid four">
-          <MetricValue compact :label="name + '市值'" :metric="data.market_value" :delta="data.previous_day_delta?.[module]" :delta-date="data.previous_day_delta?.business_date" />
-          <MetricValue compact label="总成本" :metric="data.total_cost" />
-          <MetricValue compact signed label="浮动盈亏" :metric="data.unrealized_pl" />
-          <MetricValue compact signed label="浮动收益率" :metric="data.unrealized_return" :decimals="2" />
-        </div>
+        <MetricGrid :items="metrics" />
       </section>
       <section class="common-card">
         <div class="entry-toolbar"><slot v-if="data" name="holding-filters" /><button type="button" class="add-entry" :aria-label="!data || module === 'gold' ? '添加持仓' : undefined" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>

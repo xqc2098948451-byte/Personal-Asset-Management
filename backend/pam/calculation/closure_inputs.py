@@ -1,9 +1,9 @@
 """UDR-015 captured cash facts and explicit missing configuration, without I/O."""
 from datetime import date, time, timedelta
-from zoneinfo import ZoneInfo
 from uuid import UUID
 
 from pam.accounts.cashflow import project_cashflow
+from pam.core.clock import SHANGHAI
 from pam.core.references import RevisionRef
 from .allocation import ValuedPosition
 from .context import InputDate, Reason, make_metric
@@ -30,7 +30,7 @@ def closing_reference_current(business_date, valuation_at):
     from pam.market.trading_calendars import evaluate_calendar,get_calendar
     from pam.core.values import require_utc
     require_utc(valuation_at)
-    local = valuation_at.astimezone(ZoneInfo('Asia/Shanghai'))
+    local = valuation_at.astimezone(SHANGHAI)
     calendar = get_calendar('cn_interbank_bond')
     if business_date is None or calendar is None or not calendar.coverage_start <= business_date <= local.date() <= calendar.coverage_end:
         return False

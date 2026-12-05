@@ -17,7 +17,7 @@ from .fund_return_collection import target_periods
 from .fund_return_contracts import period_bounds
 from .fund_return_parsers import (parse_report_catalogue, parse_domestic_report,
                                   extract_report_pdf)
-from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
+from .collector_engine import CapturePolicy, CollectorEngine
 from .dividend_return_store import publish, report_version
 
 
@@ -104,6 +104,9 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         writing()
         check_window()
 
+    engine = CollectorEngine(CapturePolicy('DIVIDEND_RETURN_RESPONSE_BINDING'), store=store,
+                             slot=slot, clock=utc_now, claim_guard=business_writing, write_guard=writing)
+
     def latest_detail(url, now):
         # A repeated body retains its original capture date. Accepted detail
         # receipts identify the most recent slot even when the HTML is A→B→A.
@@ -143,7 +146,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         if archive_only or request_budget is not None and totals['attempted'] >= request_budget:
             return None
         key = 'dividend-report/' + request.code + '/' + request.kind + '/' + sha256(url.encode()).hexdigest()
-        attempt = claim_slot_attempt(key, slot, guard=business_writing, clock=utc_now)
+        attempt = engine.claim(key)
         if attempt is None:
             return None
         evidence = None
@@ -158,10 +161,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         try:
             response = slot_detail(store, slot, url, fetch=fetch, guard=check, clock=utc_now) if detail else fetch()
             check()
-            if response.url != url or not (attempt.claimed_at if sent else slot) <= response.fetched_at <= utc_now():
-                raise ValueError('DIVIDEND_RETURN_RESPONSE_BINDING')
-            evidence = archive_evidence(body=response.body, url=url,
-                captured_at=response.fetched_at, store=store, write_guard=writing)
+            evidence = engine.capture(response, url=url, earliest=attempt.claimed_at if sent else slot)
             if detail:
                 detail_days[url] = response.fetched_at.astimezone(SHANGHAI).date()
         except (ValueError, TypeError, KeyError, httpx.HTTPError, ValidationError):
@@ -170,8 +170,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         if evidence is not None:
             reason = ('FUND_RETURN_DIVIDEND_DETAIL_CAPTURED' if sent else 'FUND_RETURN_DIVIDEND_DETAIL_REUSED'
                       ) if detail else 'FUND_RETURN_RAW_CAPTURED'
-        finish_slot_attempt(attempt, evidence, status='SUCCEEDED' if evidence else 'FAILED',
-                            reason=reason, guard=writing, clock=utc_now)
+        engine.finish(attempt, evidence, status='SUCCEEDED' if evidence else 'FAILED', reason=reason)
         from pam.jobs.collection_diagnostics import source_result
         source_result(request.code, 'request_binding' if detail and evidence else 'receive',
                       ('OK' if sent else 'UNCHANGED') if evidence else 'FAILED', reason)
@@ -235,12 +234,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
                     continue
                 parse_key = 'dividend-parse/' + parent + '/' + period + '/' + report.body_id
                 check()
-                def claim_parse():
-                    business_writing()
-                    if FundReturnAttempt.objects.filter(request_key=parse_key, slot_at=slot).exists():
-                        return None
-                    return FundReturnAttempt.objects.create(request_key=parse_key, slot_at=slot, claimed_at=utc_now())
-                parsing = run_short_write(claim_parse)
+                parsing = engine.claim(parse_key)
                 if parsing is None:
                     continue
                 ok = False
@@ -265,12 +259,8 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
                         totals['failed'] += 1
                 except (ValueError, TypeError, KeyError, ValidationError, UnicodeError):
                     totals['failed'] += 1
-                def parse_finish():
-                    writing()
-                    FundReturnResult.objects.create(attempt=parsing, status='SUCCEEDED' if ok else 'FAILED',
-                        reason='FUND_RETURN_DIVIDEND_REPORT_PARSED' if ok else 'FUND_RETURN_DIVIDEND_PARSE_FAILED',
-                        evidence=report, completed_at=utc_now())
-                run_short_write(parse_finish)
+                engine.finish(parsing, report, status='SUCCEEDED' if ok else 'FAILED',
+                              reason='FUND_RETURN_DIVIDEND_REPORT_PARSED' if ok else 'FUND_RETURN_DIVIDEND_PARSE_FAILED')
         except (OSError, ValueError, TypeError, KeyError, ValidationError, UnicodeError):
             totals['failed'] += 1
 

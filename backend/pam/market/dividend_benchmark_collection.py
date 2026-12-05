@@ -13,9 +13,17 @@ from pam.jobs.calendar_collection_policy import effective_deadline
 from .dividend_benchmarks import (MAX_BYTES, approved_codes, history_url, mappings,
                                   ENDPOINT, HUAZHENG_ARCHIVE, HUAZHENG_CODE, parse_history)
 from .fund_return_contracts import period_bounds
-from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
+from .collector_engine import CapturePolicy, CollectorEngine, SOURCE_ERRORS
 from .http import PublicHTTP, public_addresses
 from .registry import SourceRegistry, SourceSpec
+
+
+def _history_response(response):
+    return (response.headers.get('content-type', '').partition(';')[0].strip().lower() == 'application/json'
+            and type(response.body) is bytes and 0 < len(response.body) <= MAX_BYTES)
+
+
+CAPTURE = CapturePolicy('DIVIDEND_BENCHMARK_RESPONSE_BINDING', validate_response=_history_response)
 
 
 @dataclass(frozen=True)
@@ -167,10 +175,10 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
         write_guard()
         check_window()
 
-    def audit_writing():
-        # An expired business window cannot publish values; the spent attempt
-        # can still record its bounded failure while the caller's fence is live.
-        write_guard()
+    # The business window guards publication, while the fence still permits a
+    # failure receipt for a spent attempt after that window expires.
+    engine = CollectorEngine(CAPTURE, store=store, slot=slot, clock=utc_now,
+                             claim_guard=writing, write_guard=write_guard)
 
     # Stable per-slot rotation keeps the beginning of a truncated window fair.
     codes = approved_codes()
@@ -195,7 +203,7 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
             continue
         key = 'dividend-benchmark/' + sha256(request.url.encode()).hexdigest()
 
-        attempt = claim_slot_attempt(key, slot, guard=writing, clock=utc_now)
+        attempt = engine.claim(key)
         if attempt is None:
             continue
         totals['attempted'] += 1
@@ -204,13 +212,7 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
         unchanged = False
         try:
             response = reader.get(request, guard=check)
-            require_utc(response.fetched_at)
-            if (response.url != request.url or not attempt.claimed_at <= response.fetched_at <= utc_now()
-                    or response.headers.get('content-type', '').partition(';')[0].strip().lower() != 'application/json'
-                    or type(response.body) is not bytes or not 0 < len(response.body) <= MAX_BYTES):
-                raise ValueError('DIVIDEND_BENCHMARK_RESPONSE_BINDING')
-            evidence = archive_evidence(body=response.body, url=request.url,
-                captured_at=response.fetched_at, store=store, write_guard=audit_writing)
+            evidence = engine.capture(response, url=request.url, earliest=attempt.claimed_at)
             check()
             saved = DividendDataRevision.objects.filter(kind='BENCHMARK',
                 key=request.code + ':' + request.period, evidence=evidence,
@@ -231,11 +233,10 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
                         evidence, observed_at=utc_now(), write_guard=writing)
                     totals['published'] += 1
             succeeded = True
-        except (ValueError, TypeError, KeyError, ArithmeticError, UnicodeError,
-                ValidationError, httpx.HTTPError):
+        except SOURCE_ERRORS:
             totals['failed'] += 1
 
-        finish_slot_attempt(attempt, evidence, guard=audit_writing, clock=utc_now,
+        engine.finish(attempt, evidence,
             status='UNCHANGED' if unchanged else 'SUCCEEDED' if succeeded else 'FAILED',
             reason=('FUND_RETURN_BENCHMARK_UNCHANGED' if unchanged else
                     'FUND_RETURN_BENCHMARK_PUBLISHED' if succeeded else 'FUND_RETURN_BENCHMARK_FAILED'))

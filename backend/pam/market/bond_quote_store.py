@@ -388,7 +388,7 @@ class BondQuoteStore:
                 # publication lock. Joining the full historical snapshot for
                 # each side repeatedly decoded the same large JSON manifest.
                 keys = {(p['instrument_code'], p['side']) for p in publication_payloads}
-                prior_rows = BondQuoteCurrent.objects.filter(source=fresh.source,
+                prior_rows = BondQuoteCurrent._base_manager.filter(source=fresh.source,
                     instrument_code__in={code for code, _ in keys}, price_basis='DIRTY', currency='CNY', face_unit=100
                 ).only('id', 'instrument_code', 'side', 'quote').annotate(
                     prior_snapshot=F('quote__snapshot_id'), prior_date=F('quote__snapshot__quote_date'),
@@ -411,7 +411,7 @@ class BondQuoteStore:
                 old = BondQuoteSnapshot.objects.filter(snapshot_hash=publication_hash).first()
                 if old:
                     validate_complete(old)
-                    if BondQuoteCurrent.objects.filter(quote__snapshot=old).count() != old.sides.count():
+                    if BondQuoteCurrent._base_manager.filter(quote__snapshot=old).count() != old.sides.count():
                         raise ValueError('SNAPSHOT_CANNOT_REWIND_CURRENT')
                     result = PublicationResult(old,'PUBLISHED',normalized.exclusions)
                     self._record_refresh(fresh.source,result,created_at,evidence=fresh,request_day=normalized.quote_date)
@@ -452,8 +452,8 @@ class BondQuoteStore:
                         else:
                             previous.save(update_fields=('quote', 'previous_quote'))
                     if connection.vendor == 'postgresql':
-                        BondQuoteCurrent.objects.bulk_create(new_pointers, batch_size=64)
-                        updated = BondQuoteCurrent.objects.bulk_update(updated_pointers,
+                        BondQuoteCurrent._base_manager.bulk_create(new_pointers, batch_size=64)
+                        updated = BondQuoteCurrent._base_manager.bulk_update(updated_pointers,
                             fields=('quote', 'previous_quote'), batch_size=64)
                         if updated != len(updated_pointers):
                             raise ValueError('QUOTE_CURRENT_UPDATE_INCOMPLETE')
@@ -474,7 +474,7 @@ class BondQuoteStore:
                 refresh = PublicationResult(state.snapshot,state.outcome)
         result = {}
         for side in ('CLIENT_BUY','CLIENT_SELL'):
-            pointer = BondQuoteCurrent.objects.filter(instrument_code=instrument_code,side=side,
+            pointer = BondQuoteCurrent.objects.as_of(now).filter(instrument_code=instrument_code,side=side,
                 source__identifier='SOURCE05',source__version='2',price_basis='DIRTY',currency='CNY',face_unit=100).first()
             if pointer is None:
                 result[side] = dict(availability='MISSING',price=None,quote_date=None,source=None,side=side,

@@ -83,34 +83,9 @@ def install(delegate,outer_command):
         # Remove the superseded platform-fee extension; official fee summaries
         # already have their own handler. Each child builds its own collectors.
         handlers['fund-universe-refresh']=trial_runtime.source_batch_handler(profile,unwrap(handlers['fund-universe-refresh']))
-        from pam.market import fund_return_scope
-        if fund_return_scope.enabled(profile):
-            from .fund_returns import return_handler
-            handlers[fund_return_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,return_handler(profile))
         from . import weekly_fund_policy as weekly
-        from pam.market import dividend_live_scope
-        if dividend_live_scope.enabled(profile):
-            from .dividend_nav import dividend_nav_handler
-            handlers[dividend_live_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,dividend_nav_handler(profile))
-            if weekly.enabled():
-                handlers['dividend-metadata-refresh']=trial_runtime.source_batch_handler(profile,dividend_nav_handler(profile,metadata=True))
-        from pam.market import dividend_return_scope
-        if dividend_return_scope.enabled(profile):
-            from .dividend_returns import dividend_return_handler
-            handlers[dividend_return_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,dividend_return_handler(profile))
-        from pam.market import dividend_fee_scope
-        if dividend_fee_scope.enabled(profile):
-            from .dividend_fees import dividend_fee_handler
-            handlers[dividend_fee_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,dividend_fee_handler(profile))
-        from pam.market import calendar_scope
-        if calendar_scope.enabled(profile):
-            from .calendars import calendar_handler
-            handlers[calendar_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,calendar_handler(profile))
-        from pam.market import gold_scope
-        if gold_scope.enabled(profile):
-            from .gold import gold_handler
-            for key in (*gold_scope.JOB_KEYS, *(('gold-metadata-refresh',) if weekly.enabled() else ())):
-                handlers[key]=trial_runtime.source_batch_handler(profile,gold_handler(profile,key))
+        handlers.update({key: trial_runtime.source_batch_handler(profile, handler)
+                         for key, handler in scope.optional_handlers(profile).items()})
         if weekly.suspended():
             for key in weekly.BOUND | weekly.EXTRA.keys():
                 handlers.pop(key,None)

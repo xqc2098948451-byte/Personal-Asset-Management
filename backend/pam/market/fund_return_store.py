@@ -223,27 +223,23 @@ def validate_comparison(row):
 
 
 def archive_evidence(*,body,url,captured_at,store,write_guard,_commit=None):
-    from .body_intents import storage_lock,_durable_write
-    from .models import RawBody,ProtectionOwner
+    from .collector_engine import archive_body
+    from .models import ProtectionOwner
     from .retention import _pin_body
     from .fund_return_models import FundReturnEvidence
     source_kind(url);require_utc(captured_at)
     if type(body) is not bytes or not 0<len(body)<=16*1024*1024:raise ValueError('FUND_RETURN_BODY_LIMIT')
-    identity=sha256(body).hexdigest()
-    with storage_lock():
-        store.write(body)
-        if store._read_bytes(identity)!=body:raise ValueError('FUND_RETURN_BODY_READBACK')
-        def save():
-            write_guard()
-            raw,_=RawBody.objects.get_or_create(content_hash=identity,defaults={'size':len(body),'availability':'PRESENT'})
-            if raw.size!=len(body) or raw.availability!='PRESENT':raise ValueError('FUND_RETURN_BODY_STATE')
-            evidence,created=FundReturnEvidence.objects.get_or_create(request_url=url,body=raw,defaults={'captured_at':captured_at})
-            if created:
-                ProtectionOwner.objects.get_or_create(name=OWNER,defaults={'version':'owner-protocol-v1'})
-                _pin_body(OWNER,'FUND_RETURN:'+str(evidence.pk),identity,pin_class='SOURCE_VALIDATION',
-                    reason='Fund return historical source evidence',durable=True,group=uuid4())
-            return evidence
-        return _durable_write(save, _commit=_commit)
+
+    def save(raw):
+        evidence,created=FundReturnEvidence.objects.get_or_create(request_url=url,body=raw,defaults={'captured_at':captured_at})
+        if created:
+            ProtectionOwner.objects.get_or_create(name=OWNER,defaults={'version':'owner-protocol-v1'})
+            _pin_body(OWNER,'FUND_RETURN:'+str(evidence.pk),raw.pk,pin_class='SOURCE_VALIDATION',
+                reason='Fund return historical source evidence',durable=True,group=uuid4())
+        return evidence
+
+    return archive_body(store, body, save, write_guard=write_guard, commit=_commit,
+                        readback_error='FUND_RETURN_BODY_READBACK', state_error='FUND_RETURN_BODY_STATE')
 
 
 def accept_input(kind,identity,period,payload,evidence,*,observed_at,write_guard=lambda:None):

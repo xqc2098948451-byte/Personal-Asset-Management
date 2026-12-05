@@ -96,7 +96,16 @@ function normalize(value: unknown): unknown {
 function equal(a: unknown, b: unknown) { return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b)) }
 function candidate(value: ManualCandidate) {
   const v = row(value); keys(v, ['schema_version', 'module', 'period', 'as_of', 'changes', 'carry_forward', 'dca_changes',
-    ...(value.fund_check_basis === undefined ? [] : ['fund_check_basis'])])
+    ...(value.fund_check_basis === undefined ? [] : ['fund_check_basis']),
+    ...(value.funding_source === undefined ? [] : ['funding_source'])])
+  if (value.funding_source) {
+    const source = value.funding_source
+    const field = source.kind === 'PENDING_INVESTMENT' ? 'simulation_id' : source.kind === 'DCA_RESERVE' ? 'deduction_id'
+      : source.kind === 'HISTORICAL' && source.anchor_id ? 'anchor_id' : null
+    check(value.module !== 'cash' && ['HISTORICAL', 'PENDING_INVESTMENT', 'DCA_RESERVE'].includes(source.kind))
+    keys(row(source), field ? ['kind', field] : ['kind'])
+    if (field) check(uuid.test(String(row(source)[field])))
+  }
   if (value.fund_check_basis !== undefined) check(/^[0-9a-f]{64}$/.test(value.fund_check_basis) && value.period === value.as_of.slice(0, 7))
   check(v.schema_version === 1 && ['equity', 'gold', 'bond', 'cash'].includes(value.module)); date(v.as_of)
   check(isBusinessPeriod(value.period))

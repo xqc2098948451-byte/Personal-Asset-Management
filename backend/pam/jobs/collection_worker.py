@@ -14,13 +14,21 @@ from .collection_diagnostics import collection_trace, error_code, record, stage
 from .collection_schedule import (FX_LANE, FX_RETRY_LOCAL_TIME, JOB_LANES, SHANGHAI, STAGGERED_LANES, YIELD_RETRY_LOCAL_TIME,
                                   dispatch_eligible, eligible, next_slot, deadline, slots)
 from .collection_dispatch import ProcessSupervisor
-from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
+from .job_registry import JobRegistry
+from .lease import FencingToken,assert_fence
 from .models import JobDefinition,JobRun
-from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,JobOutcome,begin_run,
-    finish_outcome,finish_run,recover_interrupted,reconcile_pending,_check_context,check_context_readonly,
+from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,LeaseFenceExecutor,begin_run,
+    finish_run,reconcile_pending,_check_context,check_context_readonly,
     RunUnavailable,verify_scheduler_database)
 
 _entry=None
+
+
+def advance_collection_slot(job, token, slot, *, error='COLLECTION_DEFINITION_MOVED', fence=None):
+    (assert_fence if fence is None else fence)(token)
+    if JobDefinition.objects.filter(pk=job.pk, config_version=job.config_version, enabled=True,
+                                    next_slot=job.next_slot).update(next_slot=slot) != 1:
+        raise ValueError(error)
 
 
 def configure_entry(command):
@@ -122,12 +130,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 last+timedelta(microseconds=1)if last else job.start_at)
             following=self._next_calendar_slot(lane,after)
             if previous!=following:
-                def update():
-                    assert_fence(self.token)
-                    return JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,
-                        enabled=True,next_slot=previous).update(next_slot=following)
-                if run_short_write(update,idempotent=True,max_attempts=3)!=1:
-                    raise ValueError('CALENDAR_FUTURE_SLOT_CAS')
+                run_short_write(lambda: advance_collection_slot(job, self.token, following,
+                    error='CALENDAR_FUTURE_SLOT_CAS'), idempotent=True, max_attempts=3)
             if following is None:self.due.pop(job.job_key,None)
             else:self.due[job.job_key]=following
         self._calendar_epoch=epoch
@@ -163,12 +167,13 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         verify_scheduler_database()
         self.guard()
         expected={r['job_key']for r in scope.expected_rows()if r['enabled']}
-        if set(self.handlers)!=expected:raise ValueError('COLLECTION_HANDLER_SET')
-        self._lock=ProcessLock.for_connection(connection);self._lock.__enter__()
+        JobRegistry.require_exact(self.handlers, expected, 'COLLECTION_HANDLER_SET')
+        def direct_write(operation):
+            return operation()
+
         try:
-            self.token=acquire(__import__('uuid').uuid4().hex,ttl_seconds=self.ttl_seconds)
-            heartbeat(self.token,ttl_seconds=self.ttl_seconds)
-            while recover_interrupted(self.token):pass
+            self._acquire_lease(connection, direct_write)
+            self._recover_attempts(direct_write)
             now=timezone.now()
             # Close only persisted pending identities under the new fence. The
             # legacy interval-slot generator must never run in this dispatcher.
@@ -184,6 +189,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         self.guard();self._refresh_calendar_due(now);started=[]
         from .collection_resources import ordered_due
         from . import weekly_fund_policy as weekly
+        executor = LeaseFenceExecutor()
         pending=ordered_due(self.due.items())
         for key,slot in pending:
             if slot>now:continue
@@ -215,10 +221,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             following = self._next_calendar_slot(lane, max(self._dispatch_floor(lane, now),
                                                            slot + timedelta(microseconds=1)))
             def advance():
-                assert_fence(self.token)
-                if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True,
-                                                next_slot=job.next_slot).update(next_slot=following)!=1:
-                    raise ValueError('COLLECTION_DEFINITION_MOVED')
+                advance_collection_slot(job, self.token, following)
             retry_unneeded = fx_already_collected
             if lane == 'yield-curve' and slot.astimezone(SHANGHAI).time() == YIELD_RETRY_LOCAL_TIME:
                 from pam.market.yield_runtime import retry_is_due
@@ -246,7 +249,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
                     with stage('schedule'):
                         try:
-                            context=begin_run(job.pk,slot,self.token,check_schedule=False,advance_slot=advance)
+                            context = executor.claim(job.pk, slot, self.token, begin=begin_run,
+                                                     check_schedule=False, advance_slot=advance)
                         except RunUnavailable:
                             run_short_write(advance,idempotent=True,max_attempts=3)
             if following is None:self.due.pop(key,None)
@@ -318,25 +322,23 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def _run_collection_worker(self,context,run,lane,until):
         def guard():
             self._worker_guard(context)
+        def finish_stage():
+            return stage('finish')
+        executor = LeaseFenceExecutor()
         try:
             record('worker','START')
             with worker_context(lane,run.scheduled_slot,until,guard):
                 self.guard();guard()
                 if not eligible(lane,run.scheduled_slot,timezone.now()):raise ValueError('COLLECTION_WORKER_EXPIRED')
-                with stage('handler'):
-                    outcome=self.handlers[run.definition.handler_key](context)
-                guard()
-                if not isinstance(outcome,JobOutcome):raise ValueError('COLLECTION_OUTCOME')
-                with stage('finish'):
-                    finish_outcome(context, outcome)
+                outcome = executor.execute(context, lambda ctx: self.handlers[run.definition.handler_key](ctx),
+                    after=guard, handler_stage=lambda: stage('handler'), finish_stage=finish_stage,
+                    invalid=ValueError('COLLECTION_OUTCOME'))
                 record('worker','OK' if outcome.complete else 'FAILED',
                        code=None if outcome.complete else 'SOURCE_FAILED')
         except Exception as exc:
             category=self.storage.classify(exc)
             record('worker','FAILED',code=error_code(exc,default=category))
-            if JobRun.objects.filter(pk=run.pk,status='RUNNING').exists():
-                with stage('finish'):
-                    finish_run(context,succeeded=False,error_category=category,error=exc)
+            executor.fail(context, exc, category, only_running=True, finish_stage=finish_stage)
             raise
         finally:connections.close_all()
 

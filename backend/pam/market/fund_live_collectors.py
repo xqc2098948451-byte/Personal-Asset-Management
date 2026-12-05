@@ -7,13 +7,11 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from pam.core.transactions import run_short_write
-from pam.core.values import require_utc
 from pam.jobs import collection_context
 from pam.jobs.health import JobFailure
 from pam.jobs.scheduler import JobOutcome
 from . import pipeline
-from .adapters.fund_nav import publish_observed_nav
+from .collector_engine import CapturePolicy
 from .confirmed_funds import (ConfirmedFundCollectors, catalog, confirmed_nav_codes,
     parse_eid_nav, _detail_nav)
 from .contracts import canonical
@@ -29,7 +27,6 @@ from .fund_announcements import (
 )
 from .funds import NAV_CONTRACTS
 from .models import FundDisclosure, PurchaseConstraintObservation, RawMarketEvidence
-from .registry import register_source
 
 ITEM_ERRORS = (*pipeline.ITEM_ERRORS, PermissionError, InvalidOperation)
 DOCUMENT_REQUEST_LIMIT = 20
@@ -93,6 +90,8 @@ def validate_live_request_binding(evidence, request, source_id):
 
 
 class LiveFundCollectors(ConfirmedFundCollectors):
+    capture_policy = CapturePolicy('Exact live request/capture differs.', retry_attempts=2)
+
     def _fetch(self, context, request, identifier=None):
         document = request.kind == 'document'
 
@@ -112,18 +111,16 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             return (not getattr(self.client, 'blocked', False)
                     and (not document or self.document_requested < DOCUMENT_REQUEST_LIMIT))
 
-        response = pipeline.retry_transient(fetch, can_retry=can_retry)
-        now=self.clock();require_utc(response.fetched_at)
-        if (response.url not in (request.url,request.url.replace('https://','http://',1))
-            or not self._batch_started<=response.fetched_at<=now):
-            raise ValueError('Exact live request/capture differs.')
+        response = self.engine.fetch(fetch, can_retry=can_retry)
+        self.engine.bind(response, urls=(request.url, request.url.replace('https://', 'http://', 1)),
+                         earliest=self._batch_started)
         self.wire_received += 1
         if request.kind=='nav':
             spec=resolve_live_nav_contract(request.code).spec
         else:
             kind={'detail':'METADATA','fc':'CATALOG','document':'ANNOUNCEMENT'}[request.kind]
             spec=live_spec(kind,request.code)
-        return run_short_write(lambda:register_source(spec)),response
+        return self.engine.source(spec), response
 
     def _begin(self, context, source_id, **kwargs):
         self.wire_requested = self.wire_received = self.document_requested = 0
@@ -137,15 +134,9 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         elif source.identifier.startswith('official-live-nav-'):
             parser=NAV_PARSER
         else:parser=VERSION
-        ev=archive(source,self.store,response.body,fetched_at=response.fetched_at,
-            mime_type=response.headers['content-type'],request_path=request.path,parser_version=parser,as_of_date=day)
+        ev = self.engine.archive_source(source, response, request, parser_version=parser, day=day, archive=archive)
         self._remember_request(ev, request, response.url.partition(':')[0])
         return ev
-
-    def _remember_request(self, ev, request, scheme):
-        self._requests.append(dict(evidence_id=str(ev.pk),request_sha256=request.digest,kind=request.kind,
-            code=request.code,start=request.start.isoformat()if request.start else None,
-            end=request.end.isoformat()if request.end else None,offset=request.offset,scheme=scheme))
 
     def _slot_detail(self, context, request):
         worker = collection_context.current()
@@ -166,7 +157,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         if source is None:
             from pam.jobs.collection_diagnostics import source_result
             source_result(request.code, 'request_binding', 'UNCHANGED', 'SOURCE02_SHARED_PARENT_DETAIL')
-            source = run_short_write(lambda: register_source(spec))
+            source = self.engine.source(spec)
             ev = RawMarketEvidence.objects.filter(source=source, fetched_at=response.fetched_at,
                 body_id=sha256(response.body).hexdigest(), request_path=request.path,
                 parser_version=VERSION, as_of_date__isnull=True).first()
@@ -185,7 +176,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
 
     def _publish_nav(self, context, contract, nav, source, ev):
         def save():
-            row, selection, previous_day, inserted = publish_observed_nav(
+            row, selection, previous_day, inserted = self.engine.publish_nav(
                 source, ev, contract, nav, self.manager, scoped_retirement=True)
             status = ('NAV_CONFLICT' if selection == 'CONFLICT' else
                       'NAV_LATEST_ADVANCED' if row.as_of_date > previous_day else
@@ -246,7 +237,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             contract = resolve_live_nav_contract(code)
             if code in NAV_CONTRACTS:
                 with request_item(code):
-                    result = pipeline.retry_transient(lambda: refresh_manager(code))
+                    result = self.engine.fetch(lambda: refresh_manager(code))
                 if result.reason == 'REFRESH_FAILED' or result.status == 'CONFLICT':
                     raise ValueError('MANAGER_NAV_FAILED')
                 manager_received += 1
@@ -268,7 +259,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 detail_request, detail, detail_ev = self._detail(context, parent, evidence)
             if use_detail:
                 request, response = detail_request, detail
-                source = run_short_write(lambda: register_source(contract.spec))
+                source = self.engine.source(contract.spec)
                 with request_item(code), stage('parse', default_error='VALIDATION'):
                     nav = parse_live_nav(contract, response.body, observed_on=day).nav
             else:
@@ -291,11 +282,12 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 day=nav.as_of_date, evidence=(ev, detail_ev) if detail_required else (ev,), refs=current_refs,
                 reason=status))
 
-        def fail_nav(code, _error):
+        def fail_nav(failure):
+            code = failure.item
             source_result(code, 'update', 'FAILED', 'EXACT_CNY_NAV_VALIDATION_FAILED')
             items.append(self._item(code, 'FAILED', reason='EXACT_CNY_NAV_VALIDATION_FAILED'))
 
-        pipeline.run_items_isolated(codes, collect_nav, on_error=fail_nav, errors=ITEM_ERRORS)
+        self.engine.isolate(codes, collect_nav, on_failure=fail_nav, errors=ITEM_ERRORS)
         return self._finish(context,'SOURCE01',started,items,evidence,refs,
             requested=self.wire_requested+manager_requested,received=self.wire_received+manager_received)
 
@@ -314,10 +306,11 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             status='UNCHANGED_RECONFIRMED'if before and before.pk==row.pk else'PUBLISHED'
             items.extend(self._item(c,status,evidence=(ev,),refs=current_refs)for c in cny_codes(parent))
 
-        def fail_metadata(parent, _error):
-            items.extend(self._item(c,'FAILED',reason='CURRENT_METADATA_VALIDATION_FAILED')for c in cny_codes(parent))
+        def fail_metadata(failure):
+            items.extend(self._item(c, 'FAILED', reason='CURRENT_METADATA_VALIDATION_FAILED')
+                         for c in cny_codes(failure.item))
 
-        pipeline.run_items_isolated(catalog()['parents'], collect_metadata, on_error=fail_metadata, errors=ITEM_ERRORS)
+        self.engine.isolate(catalog()['parents'], collect_metadata, on_failure=fail_metadata, errors=ITEM_ERRORS)
         return self._finish(context,'SOURCE02',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)
 
     def monitor_constraints(self, context, *, group=None):
@@ -438,10 +431,11 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             if weekly_checks:
                 record_parent(context, parent, parent_items, baseline, disclosures, today, self.clock())
 
-        def fail_parent(work, error):
+        def fail_parent(failure):
+            work = failure.item
             parent, _, parent_refs, _ = work
             save_parent(work, [
-                self._item(code, 'FAILED', refs=parent_refs, reason=notice_failure(error))
+                self._item(code, 'FAILED', refs=parent_refs, reason=notice_failure(failure.error))
                 for code in cny_codes(parent)
             ])
 
@@ -450,8 +444,8 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                               for code in cny_codes(parent)], [])
             for parent, target in roots.items()
         )
-        pipeline.run_items_isolated(
-            work, collect_parent, on_error=fail_parent, on_success=save_parent, errors=ITEM_ERRORS,
+        self.engine.isolate(
+            work, collect_parent, on_failure=fail_parent, on_success=save_parent, errors=ITEM_ERRORS,
         )
         if group is not None:
             return self._finish(context, 'SOURCE04', started, items, evidence, refs,

@@ -9,7 +9,7 @@ from hashlib import sha256
 import json
 import re
 from uuid import UUID, uuid4
-from zoneinfo import ZoneInfo
+from pam.core.clock import business_date as shanghai_date
 
 from pam.core.values import INT64_MAX, utc_now
 from pam.calculation.context import arithmetic
@@ -292,9 +292,9 @@ def record_cashflow(*, owner, value, write_guard=None):
             if old.request_hash != request_hash:
                 raise ConfirmationError('IDEMPOTENCY_CONFLICT', 409)
             return serialize_event(old)
-        if re.fullmatch(r'payment:[0-9a-f]{64}', key):
+        if key.startswith('holding-funding:') or re.fullmatch(r'payment:[0-9a-f]{64}', key):
             raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
-        today = utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date()
+        today = shanghai_date(utc_now())
         if business_date > today:
             raise date_conflict(today, business_date, code='CASHFLOW_DATE_IN_FUTURE', status=400)
         compare_generation(value['base_generation'])

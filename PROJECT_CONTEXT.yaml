@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 170,
-      "summary": "公告单轮配额沿用 45；工作区已有采集重构，本轮仅复用前端展示证据。",
+      "revision": 171,
+      "summary": "v3.0.0：声明式采集引擎与任务注册表，补全静默空抓锚点与到期报价失效校验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -82,8 +82,8 @@
     },
     {
       "id": "holdings",
-      "revision": 54,
-      "summary": "人工确认沿用按需加载及定投舍入口径；本地复用预览绑定、原请求提交和回执核对。",
+      "revision": 55,
+      "summary": "v3.0.0：持仓建仓与增本升级为强制复式记账，统一上海业务日与预览代次并发校验。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -123,8 +123,8 @@
     },
     {
       "id": "finance",
-      "revision": 51,
-      "summary": "分红暂停沿用有效区间；工作区已有估值及策略重构，本轮前端复用未改公式。",
+      "revision": 52,
+      "summary": "v3.0.0：统一估值现金桥接、提前还款末期尾差归集与复式投资结算闭环。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -161,8 +161,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 47,
-      "summary": "现金校对、支出预算及负债/收入设置复用提交和重试保护；本地复核未改金融口径。",
+      "revision": 48,
+      "summary": "v3.0.0：统一现金台账、定投扣款边界与历史锚点校验。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 186,
-      "summary": "v1.7.22；本地 Blueprint 2 复用管理确认、资产工作区、监控采集证据和快照读取。",
+      "revision": 187,
+      "summary": "v3.0.0：DRF 强类型端点收敛、前端接入 Vue Query 5.95.0 与共享 CommandDrawer。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -254,8 +254,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 158,
-      "summary": "沿用 0023 兼容链及 30 天日志；周检 3,630 秒与旧断言 1,800 秒在任务起点即不一致。",
+      "revision": 159,
+      "summary": "v3.0.0：统一 PostgreSQL 16 运行/测试配置、DAG 备份引擎与周恢复 3600s/3630s 契约。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -557,6 +557,7 @@
     ],
     "node": ">=22.16.0 <25.0.0",
     "frontend_dependencies": {
+      "@tanstack/vue-query": "5.95.0",
       "echarts": "6.1.0",
       "element-plus": "2.14.7",
       "vue": "3.5.43",
@@ -575,11 +576,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "d4170edcebf57806c0d236db7b63b0b89f02b70dd62a0f46503063e67c8f79b3",
-      "frontend": "b56cb2b424b9fff34b74742321978a42e84c05258c9ed01e94403224bc261b3d",
+      "backend": "18a866f7ea7627babfe5d8a0bfef18ac8f527574b1e8beb6ab240d41a2458b18",
+      "frontend": "0ef24bb154c55ab63e9b524f48461e2810b349e6ab462601855bd72452fb79d5",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "8e13cc4e1df6ad4bd99718924cf24bd37ce05807691ff7c50588b70aea165cc3"
+      "references": "082ab4f4d49ae7315df81ee7cc71a321b099e30927917bdddf86df8833e79c48"
     }
   }
 }

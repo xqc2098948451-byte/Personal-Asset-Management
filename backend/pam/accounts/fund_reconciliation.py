@@ -198,7 +198,7 @@ def predict_check(holding, baseline, end, report_date, captured_at, generation):
     return prediction
 
 
-def capture_check(revision, baseline, report, *, dated=None):
+def capture_check(revision, baseline, report, *, dated=None, funding=None):
     """Only accepted holding revisions can establish a new valuation baseline."""
     from .models import FundCalculationCheck
     holding = revision.holding
@@ -220,6 +220,8 @@ def capture_check(revision, baseline, report, *, dated=None):
     if dated:
         payload['date_basis'] = dated['date_basis']
         payload['date_basis_hash'] = digest(dict(**dated['date_basis'], prediction=prediction))
+    if funding:
+        payload['funding_source'] = funding
     return FundCalculationCheck.objects.create(holding_revision=revision, payload=payload, payload_hash=digest(payload),
         created_at=revision.created_at)
 

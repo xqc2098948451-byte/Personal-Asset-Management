@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
+from .postgresql_connection import loopback_database
 from .settings import *  # noqa: F403
 
 
@@ -57,14 +58,7 @@ PAM_PG_SCHEDULER_ENABLED = (required('PAM_FORMAL_SCHEDULER_ENABLED', r'[01]', de
 connection_age = int(required('PAM_FORMAL_CONN_MAX_AGE', r'0*[0-9]{1,4}', default='0').lstrip('0') or '0')
 if connection_age > 3600:
     raise ImproperlyConfigured('Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.')
-DATABASES = {'default': {
-    'ENGINE': 'django.db.backends.postgresql',
-    'NAME': database,
-    'USER': database_user,
-    'PASSWORD': required('PAM_FORMAL_PG_PASSWORD', r'[^\x00\r\n]{16,256}'),
-    'HOST': '127.0.0.1',
-    'PORT': str(port),
-    'CONN_MAX_AGE': connection_age,
-    'OPTIONS': {'connect_timeout': 5,
-                'options': '-c search_path=public -c lock_timeout=5000 -c statement_timeout=30000'},
-}}
+DATABASES = {'default': loopback_database(
+    database, database_user, required('PAM_FORMAL_PG_PASSWORD', r'[^\x00\r\n]{16,256}'), port,
+)}
+DATABASES['default']['CONN_MAX_AGE'] = connection_age

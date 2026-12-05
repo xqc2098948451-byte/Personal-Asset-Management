@@ -1,11 +1,12 @@
 """Read-only V2 backup observation from a closed report and its native receipts."""
 from contextlib import closing, contextmanager
 from datetime import datetime, timedelta
-from hashlib import file_digest
 from pathlib import Path
 import sqlite3
 from urllib.parse import quote
 from uuid import UUID
+
+from pam.backup.bundle import file_hash, same_fields
 
 from .trial_profile import closed, digest, private_bytes, strict_json
 from .trial_v2 import backup_paths, hash_json
@@ -15,15 +16,15 @@ def _file_hash(path):
     path = Path(path)
     if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
         raise ValueError('V2 backup file unavailable.')
-    with path.open('rb') as stream:
-        return file_digest(stream, 'sha256').hexdigest()
+    return file_hash(path)
 
 
 def encrypted_proof_error(check, kind, proof, *, valid_time=True):
     if (hash_json(proof) != check[kind + '_integrity_sha256'] or not valid_time
             or proof.get('encrypted_restore', {}).get('kind') != kind.upper()):
         return 'PROOF'
-    if any(proof.get(key) != check[key] for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash')):
+    fields = ('snapshot_id', 'source_snapshot_sha256', 'personal_hash')
+    if not same_fields({key: proof.get(key) for key in fields}, check, fields):
         return 'BINDING'
     transport = proof['encrypted_restore']
     if transport.get('personal_cipher_sha256') != check['personal_cipher_sha256'] or (

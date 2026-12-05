@@ -1,6 +1,7 @@
 """DB execution/recovery protocol with an independent APScheduler trigger loop."""
 
 from dataclasses import asdict, dataclass
+from contextlib import nullcontext
 from datetime import date, timedelta
 import json
 import threading
@@ -310,6 +311,38 @@ def finish_outcome(context, outcome):
                       last_success_data_date=outcome.last_success_data_date)
 
 
+class LeaseFenceExecutor:
+    """Execute a claimed attempt using the existing lease and version checks."""
+
+    def __init__(self, *, write=None):
+        self.write = write
+
+    def claim(self, definition_id, slot, token, *, begin=None, **options):
+        claim = begin if begin is not None else begin_run
+        return self._persist(lambda: claim(definition_id, slot, token, **options))
+
+    def execute(self, context, handler, *, after=None, handler_stage=nullcontext,
+                finish_stage=nullcontext, invalid=None):
+        with handler_stage():
+            outcome = handler(context)
+        if after is not None:
+            after()
+        if not isinstance(outcome, JobOutcome) or invalid is None and type(outcome.complete) is not bool:
+            raise invalid or IncompleteRun('Handler did not explicitly attest completeness.')
+        with finish_stage():
+            self._persist(lambda: finish_outcome(context, outcome))
+        return outcome
+
+    def fail(self, context, error, category, *, only_running=False, finish_stage=nullcontext):
+        if only_running and not JobRun.objects.filter(pk=context.ref.run_id, status='RUNNING').exists():
+            return
+        with finish_stage():
+            self._persist(lambda: finish_run(context, succeeded=False, error_category=category, error=error))
+
+    def _persist(self, callback):
+        return callback() if self.write is None else self.write(callback)
+
+
 def recover_interrupted(token):
     """Only a fresh live owner can close old attempts; committed batches survive."""
     def recover():
@@ -438,14 +471,10 @@ class SchedulerRuntime:
             raise LeaseUnavailable("An isolated restore cannot run scheduled jobs.")
         # DB must exist and migrations must have been explicitly applied by the
         # operator; startup never creates/migrates a database.
-        self._lock = ProcessLock.for_connection(db)
-        self._lock.__enter__()
         try:
-            self.token = self.storage.write(lambda: acquire(uuid.uuid4().hex, ttl_seconds=self.ttl_seconds))
-            self.storage.write(lambda: heartbeat(self.token, ttl_seconds=self.ttl_seconds))
+            self._acquire_lease(db, self.storage.write)
             self._prepare_definitions()
-            while self.storage.write(lambda: recover_interrupted(self.token)):
-                pass
+            self._recover_attempts(self.storage.write)
             self.storage.write(lambda: reconcile_slots(self.token, job_keys=self.interval_job_keys))
             for job in self._interval_definitions():
                 identifier(job.job_key)
@@ -458,6 +487,17 @@ class SchedulerRuntime:
         except BaseException:
             self.close()
             raise
+
+    def _acquire_lease(self, db, write):
+        lock = ProcessLock.for_connection(db)
+        lock.__enter__()
+        self._lock = lock
+        self.token = write(lambda: acquire(uuid.uuid4().hex, ttl_seconds=self.ttl_seconds))
+        write(lambda: heartbeat(self.token, ttl_seconds=self.ttl_seconds))
+
+    def _recover_attempts(self, write):
+        while write(lambda: recover_interrupted(self.token)):
+            pass
 
     def _prepare_definitions(self):
         """An explicitly selected runtime can prepare its own definitions under the lease."""
@@ -533,9 +573,10 @@ class SchedulerRuntime:
         if run is None:
             return
         started = monotonic()
+        executor = LeaseFenceExecutor(write=self.storage.write)
         try:
-            context = self.storage.write(lambda: begin_run(job.id, run.scheduled_slot, self.token,
-                versions=run.version_bindings, check_schedule=True, startup=startup))
+            context = executor.claim(job.id, run.scheduled_slot, self.token, versions=run.version_bindings,
+                                     check_schedule=True, startup=startup)
         except (VersionChanged, RunUnavailable) as exc:
             # An operator may advance versions before the writer lock is acquired.
             # Recheck this exact still-pending run under the fence;
@@ -548,10 +589,7 @@ class SchedulerRuntime:
             return
         log_event(self.logger, "job_started", job_key=job.job_key, run_id=str(run.id), attempt=context.ref.attempt)
         try:
-            outcome = handler(context)  # network/parse/work outside write transaction
-            if not isinstance(outcome, JobOutcome) or type(outcome.complete) is not bool:
-                raise IncompleteRun("Handler did not explicitly attest completeness.")
-            self.storage.write(lambda: finish_outcome(context, outcome))
+            outcome = executor.execute(context, handler)
             log_event(self.logger, "job_finished", job_key=job.job_key, run_id=str(run.id),
                 status="SUCCEEDED" if outcome.complete else "FAILED", elapsed_ms=int((monotonic() - started) * 1000))
         except Exception as exc:
@@ -559,8 +597,7 @@ class SchedulerRuntime:
             log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id),
                 error_category=category, elapsed_ms=int((monotonic() - started) * 1000))
             try:
-                self.storage.write(lambda error=exc: finish_run(
-                    context, succeeded=False, error_category=category, error=error))
+                executor.fail(context, exc, category)
             except Exception as finish_error:
                 log_event(self.logger, "job_finish_failed", run_id=str(run.id), error_category=self.storage.classify(finish_error))
 

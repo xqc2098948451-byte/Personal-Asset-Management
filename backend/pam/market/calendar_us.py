@@ -18,7 +18,8 @@ from urllib.parse import parse_qs, urlencode, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
-from .calendar_contracts import BoundedCalendarHTML, CalendarHTMLNode, NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST
+from .calendar_contracts import (BoundedCalendarHTML, CalendarHTMLNode, calendar_metadata as _metadata,
+                                 NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST)
 
 
 MAX_BODY = 2 * 1024 * 1024
@@ -155,16 +156,6 @@ def _time(text):
     if not 9 * 60 + 30 < hour * 60 + minute < 16 * 60:
         raise ValueError('Early close must be within the regular equity session.')
     return f'{hour:02}:{minute:02}'
-
-
-def _metadata(identifier, year, *, closed=(), opened=(), early=None, published=None, annual=False):
-    return dict(calendar_id=identifier, year=year, timezone='America/New_York',
-        kind='ANNUAL' if annual else 'NOTICE', published_on=published,
-        complete=annual, coverage_start=f'{year}-01-01' if annual else None,
-        coverage_end=f'{year}-12-31' if annual else None,
-        closed_dates=sorted({day.isoformat() for day in closed}),
-        open_dates=sorted({day.isoformat() for day in opened}),
-        early_closes=dict(sorted((day.isoformat(), clock) for day, clock in (early or {}).items())))
 
 
 def _cells(row):

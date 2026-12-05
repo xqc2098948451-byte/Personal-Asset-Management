@@ -1,4 +1,5 @@
 import os
+import re
 from threading import Event, Thread
 from uuid import uuid4
 
@@ -135,23 +136,43 @@ def test_financial_date_migration_loads_its_predecessor_from_the_role_package(se
 
 @pytest.fixture
 def postgresql_lab():
-    name = os.environ.get("PAM_TEST_POSTGRESQL_GUARD_DB")
+    """Connect to a dedicated, initialized PostgreSQL 16 guard rehearsal."""
+    from django.conf import settings
+
+    runtime = settings.DATABASES["default"]
+    if runtime["ENGINE"] == "django.db.backends.postgresql":
+        from django.db import connections
+
+        # Use Django's PostgreSQL connection parameters when the rehearsal is selected.
+        parameters = connections["default"].get_connection_params()
+        # pytest-django may already have switched the ORM to its test clone.
+        parameters["dbname"] = runtime["TEST"].get("TEMPLATE") or parameters["dbname"]
+        name, user, port = parameters["dbname"], parameters["user"], parameters["port"]
+    else:
+        from pam.config.postgresql_connection import loopback_database
+
+        name = os.environ.get("PAM_TEST_PG_DATABASE") or os.environ.get("PAM_TEST_POSTGRESQL_GUARD_DB")
+        user = os.environ.get("PAM_TEST_PG_USER", "pam_lab")
+        port = os.environ.get("PAM_TEST_PG_PORT") or os.environ.get("PAM_TEST_POSTGRESQL_GUARD_PORT", "55432")
+        local = loopback_database(name, user, os.environ.get("PAM_TEST_PG_PASSWORD", ""), port)
+        parameters = dict(dbname=name, user=user, password=local["PASSWORD"], host=local["HOST"],
+                          port=port, **local["OPTIONS"])
     if not name:
-        pytest.skip("Set PAM_TEST_POSTGRESQL_GUARD_DB to a prepared loopback guard rehearsal database")
-    if not name.startswith("pam_rehearsal_guard_"):
+        pytest.skip("Set PAM_TEST_PG_DATABASE to a prepared loopback guard rehearsal database")
+    if (not re.fullmatch(r"pam_rehearsal_guard_[a-z0-9_]{1,26}", name)
+            or parameters["host"] != "127.0.0.1"
+            or not re.fullmatch(r"[0-9]{1,5}", str(port)) or not 1 <= int(port) <= 65535):
         pytest.fail("Use a dedicated PostgreSQL guard rehearsal database")
     import psycopg
 
     def open_lab():
-        connection = psycopg.connect(
-            host="127.0.0.1", port=int(os.environ.get("PAM_TEST_POSTGRESQL_GUARD_PORT", "55432")),
-            dbname=name, user="pam_lab", connect_timeout=5,
-            autocommit=True,
-        )
-        identity = connection.execute("SELECT host(inet_server_addr()), current_database(), current_user").fetchone()
-        if identity != ("127.0.0.1", name, "pam_lab"):
+        connection = psycopg.connect(**parameters, autocommit=True)
+        identity = connection.execute("""
+            SELECT host(inet_server_addr()), inet_server_port(), current_database(), current_user
+        """).fetchone()
+        if identity != ("127.0.0.1", int(port), name, user) or connection.info.server_version // 10000 != 16:
             connection.close()
-            pytest.fail("Unexpected PostgreSQL guard rehearsal database identity")
+            pytest.fail("Unexpected PostgreSQL 16 guard rehearsal database identity")
         return connection
 
     return open_lab

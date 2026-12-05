@@ -24,7 +24,7 @@ from django.db.models import JSONField, DateField, DateTimeField
 from pam.market.contracts import canonical
 from pam.market.models import PIN_CLASSES
 from . import split_contract as personal, split_market_contract as legacy
-from .bundle import iter_records
+from .bundle import iter_records, DependencyGraph, insert_row, market_import_rows
 from .restore import RestoreInvalid
 
 SCHEMA_VERSION = 2
@@ -122,29 +122,34 @@ def read_tables(database, allowlist=TABLES):
     return legacy.read_tables(database, allowlist)
 
 
+_SCHEMA_PREFIXES = (
+    (tuple(GOLD_DATA_TABLES), tuple(CALENDAR_TABLES), 'gold'),
+    (tuple(CALENDAR_TABLES), tuple(DIVIDEND_DATA_TABLES), 'calendar'),
+    (tuple(DIVIDEND_DATA_TABLES), tuple(DIVIDEND_RETURN_TABLES), 'dividend-data'),
+    (tuple(DIVIDEND_RETURN_TABLES), tuple(FUND_RETURN_TABLES), 'dividend-return'),
+    (tuple(FUND_RETURN_TABLES), tuple(PRODUCT_SUMMARY_TABLES), 'fund-return'),
+    (tuple(PRODUCT_SUMMARY_TABLES), ('market_intradayreferencesnapshot',), 'product-summary'),
+    (('market_intradayreferencesnapshot',), ('market_fundfeesnapshot',), 'intraday'),
+    (('market_fundfeesnapshot',), ('market_dailyreferencesnapshot',), 'fund fee'),
+    (('market_dailyreferencesnapshot',), ('market_yieldbenchmarksnapshot',), 'daily reference'),
+    (('market_yieldbenchmarksnapshot',), ('market_funddisclosure',), 'yield bundle'),
+    (('market_funddisclosure',), ('market_bondmetricsnapshot',), 'fund disclosure'),
+    (('market_bondmetricsnapshot',), ('market_bondreferencesnapshot',), 'derived'),
+)
+_SCHEMA_GRAPH = DependencyGraph({
+    group: (prerequisite,) for group, prerequisite, _ in _SCHEMA_PREFIXES
+} | {('market_bondreferencesnapshot',): ()})
+_SCHEMA_ERRORS = {
+    group: f'MARKET_LATEST impossible {label} schema prefix.' for group, _, label in _SCHEMA_PREFIXES
+}
+
+
 def validate_tables(tables):
     allowlist={k:v for k,v in TABLES.items()if k in tables or k not in OPTIONAL_TABLES}
     attempt='market_fundproductsummaryattempt'
     if attempt in tables and tables[attempt]['columns']==list(TABLES[attempt][:-1]):
         allowlist={**allowlist,attempt:TABLES[attempt][:-1]}
-    for group, prerequisite, label in (
-        (GOLD_DATA_TABLES, CALENDAR_TABLES, 'gold'),
-        (CALENDAR_TABLES, DIVIDEND_DATA_TABLES, 'calendar'),
-        (DIVIDEND_DATA_TABLES, DIVIDEND_RETURN_TABLES, 'dividend-data'),
-        (DIVIDEND_RETURN_TABLES, FUND_RETURN_TABLES, 'dividend-return'),
-        (FUND_RETURN_TABLES, PRODUCT_SUMMARY_TABLES, 'fund-return'),
-        (PRODUCT_SUMMARY_TABLES, ('market_intradayreferencesnapshot',), 'product-summary'),
-        (('market_intradayreferencesnapshot',), ('market_fundfeesnapshot',), 'intraday'),
-        (('market_fundfeesnapshot',), ('market_dailyreferencesnapshot',), 'fund fee'),
-        (('market_dailyreferencesnapshot',), ('market_yieldbenchmarksnapshot',), 'daily reference'),
-        (('market_yieldbenchmarksnapshot',), ('market_funddisclosure',), 'yield bundle'),
-        (('market_funddisclosure',), ('market_bondmetricsnapshot',), 'fund disclosure'),
-        (('market_bondmetricsnapshot',), ('market_bondreferencesnapshot',), 'derived'),
-    ):
-        group, prerequisite = set(group), set(prerequisite)
-        if group.intersection(tables) and (not prerequisite.issubset(tables)
-                                         or (label != 'gold' and not group.issubset(tables))):
-            raise RestoreInvalid(f'MARKET_LATEST impossible {label} schema prefix.')
+    _SCHEMA_GRAPH.require_closed(tables, partial=(tuple(GOLD_DATA_TABLES),), errors=_SCHEMA_ERRORS)
     legacy.validate_tables(tables, allowlist=allowlist)
 
 
@@ -882,9 +887,7 @@ def import_projection(database, tables):
     def insert(table,row,permit=None):
         allowed.clear()
         if permit: allowed.add(permit)
-        columns=tuple(tables[table]['columns'])
-        database.execute(f'INSERT INTO "{table}" ('+','.join('"'+c+'"' for c in columns)+
-            ') VALUES ('+','.join('?' for _ in columns)+')',[row[c] for c in columns])
+        insert_row(database, table, row)
         allowed.clear()
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
         'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,*CALENDAR_TABLES,*GOLD_DATA_TABLES,'market_rawmarketevidence','market_observation',
@@ -895,15 +898,27 @@ def import_projection(database, tables):
         'market_purchaseconstraintobservation','market_purchaseconstraintartifact',
         'market_purchaseconstraintvalidationwindow','market_purchaseconstraintvalidationclosure','market_retentionpin')
     try:
-        for table in order:
-            for row in records(tables,table):
-                permit=None
-                if table=='market_funduniversesnapshot': permit=('universe-stage',row['manifest_hash'])
-                elif table in ('market_funduniversemember','market_funduniverseartifact'): permit=('universe-members',row['snapshot_id'])
-                elif table=='market_funduniversevalidationclosure': permit=('universe-validation-close',row['window_id'])
-                elif table in ('market_purchaseconstraintobservation','market_purchaseconstraintartifact','market_purchaseconstraintvalidationwindow'): permit=('purchase-stage',row['manifest_hash'])
-                elif table=='market_purchaseconstraintvalidationclosure': permit=('purchase-close',row['window_id'])
-                insert(table,row,permit)
+        dependencies = {
+            'market_bondrevisionevidence': ('market_bondinstrumentrevision', 'market_rawmarketevidence'),
+            'market_funddisclosure': ('market_rawmarketevidence',),
+            'market_funduniversemember': ('market_funduniversesnapshot',),
+            'market_funduniverseartifact': ('market_funduniversesnapshot',),
+            'market_funduniversevalidationclosure': ('market_funduniversevalidationwindow',),
+            'market_purchaseconstraintvalidationclosure': ('market_purchaseconstraintvalidationwindow',),
+        }
+        permits = {
+            'market_funduniversesnapshot': ('universe-stage', 'manifest_hash'),
+            'market_funduniversemember': ('universe-members', 'snapshot_id'),
+            'market_funduniverseartifact': ('universe-members', 'snapshot_id'),
+            'market_funduniversevalidationclosure': ('universe-validation-close', 'window_id'),
+            'market_purchaseconstraintobservation': ('purchase-stage', 'manifest_hash'),
+            'market_purchaseconstraintartifact': ('purchase-stage', 'manifest_hash'),
+            'market_purchaseconstraintvalidationwindow': ('purchase-stage', 'manifest_hash'),
+            'market_purchaseconstraintvalidationclosure': ('purchase-close', 'window_id'),
+        }
+        for table, row in market_import_rows(tables, records, order=order, parents=dependencies):
+            operation = permits.get(table)
+            insert(table, row, (operation[0], row[operation[1]]) if operation else None)
         for row in records(tables,'market_rawbodywriteintent'):
             if row['state']!='PUBLISHED': raise RestoreInvalid('Only completed evidence intents may restore.')
             staged={**row,'state':'PREPARED','published_evidence_id':None,'reconciliation_reason':''}

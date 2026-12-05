@@ -3,14 +3,13 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
-from hashlib import sha256
 from urllib.parse import parse_qs, urlencode, urlsplit
 import re
 
 from .contracts import NAV
 from .dividend_catalog import identity_scope
 from .eid_transport import (_HTML, detail_nav_rows, detail_share_links, detail_signature,
-                            HOST, DETAIL_PATH, MAX_BYTES, FC_PATH)
+                            HOST, DETAIL_PATH, DOCUMENT_PATH, MAX_BYTES, FC_PATH, DisclosureRequest)
 from .funds import NAVContract
 from .registry import SourceSpec
 
@@ -46,12 +45,7 @@ def resolve_contract(code):
 
 
 @dataclass(frozen=True)
-class DividendEIDRequest:
-    kind: str
-    code: str
-    start: date | None = None
-    end: date | None = None
-    offset: int = 0
+class DividendEIDRequest(DisclosureRequest):
     report_type: str = 'FA010080'
 
     def __post_init__(self):
@@ -71,7 +65,7 @@ class DividendEIDRequest:
 
     @property
     def path(self):
-        return FC_PATH if self.kind == 'summary' else ('/fund/disclose/instance_show_pdf_id.do' if self.kind == 'document' else DETAIL_PATH)
+        return FC_PATH if self.kind == 'summary' else DOCUMENT_PATH if self.kind == 'document' else DETAIL_PATH
 
     @property
     def query(self):
@@ -80,13 +74,6 @@ class DividendEIDRequest:
             return ProductSummaryRequest.query.fget(self)
         return (urlencode({'instanceid': self.offset}) if self.kind == 'document' else
                 urlencode({'fundId': catalog()['parents'][self.code]['eid_fund_id']}))
-
-    @property
-    def url(self): return 'https://' + HOST + self.path + '?' + self.query
-
-    @property
-    def digest(self): return sha256((self.path + '?' + self.query).encode()).hexdigest()
-
 
 def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date, nav_codes=None) -> dict:
     if type(body) is not bytes or not 0 < len(body) <= MAX_BYTES or type(observed_on) is not date:

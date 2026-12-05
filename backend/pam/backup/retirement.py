@@ -28,7 +28,8 @@ from pam.config.trial_resource_policy import postgresql_backup_uses_disk
 from pam.market.body_intents import storage_lock, _durable_write
 from pam.market.evidence import BodyStore
 from . import split_contract as personal, split_market_contract as market
-from .bundle import digest as _digest, read_json as _read_json, split_restore_marker
+from .bundle import (digest as _digest, fingerprint, read_json as _read_json,
+    split_restore_marker, tree_inventory)
 from .models import BackupLease, BackupRecord, RestoreTestRecord
 from .package import BackupInvalid, _hash, _safe_root, _write, _require_backup_publication_allowed, publication_database_path
 from .restore import RestoreInvalid, _regular, _TARGET
@@ -127,8 +128,7 @@ def _mutation(fn):
 
 
 def _fingerprint(path):
-    _regular(path)
-    return dict(size=path.stat().st_size, sha256=_hash(path))
+    return fingerprint(path, hash_file=_hash)
 
 
 def _flush_files(root, files):
@@ -439,19 +439,8 @@ def _target_files(target, mm, *, personal_only=False):
         for identity in mm['bodies']:
             expected.add('bodies/' + identity[:2] + '/' + identity)
             directories.add('bodies/' + identity[:2])
-    actual, actual_dirs, pending = set(), set(), [target]
-    while pending:
-        for child in pending.pop().iterdir():
-            BodyStore._check_components(child)
-            relative = child.relative_to(target).as_posix()
-            if child.is_dir():
-                actual_dirs.add(relative)
-                pending.append(child)
-            else:
-                _regular(child)
-                actual.add(relative)
-            if len(actual) + len(actual_dirs) > personal.MAX_TOTAL_ROWS + 1024:
-                raise MarketLifecycleError('Restore target entry bound exceeded.')
+    actual, actual_dirs = tree_inventory(target, max_entries=personal.MAX_TOTAL_ROWS + 1024,
+        bound_error='Restore target entry bound exceeded.')
     if actual != expected or actual_dirs != directories:
         raise MarketLifecycleError('Restore target file/directory closure differs.')
     return {name: _fingerprint(target / name) for name in sorted(expected)}

@@ -13,7 +13,7 @@ from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.authentication import managed_accounts as managed
 from pam.core.errors import PersistenceError
-from .common import AssetReadError, no_store_response, validated_query
+from .common import AssetReadError, envelope_response, method_not_allowed, validated_query
 from .metrics import public_value
 from .system_health import read_system_health as read_health
 from .system_settings import read_settings
@@ -75,9 +75,7 @@ def system_get(reader, component, *, account_scoped=False):
             if not allowed:
                 return error(request, 'OWNER_REQUIRED', 'Owner access required.', 403)
             if request.method != 'GET':
-                response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
-                response['Allow'] = 'GET'
-                return response
+                return method_not_allowed(request, 'GET')
             formal_health = reader is _health and formal and getattr(app_settings, 'ENVIRONMENT', None) == 'formal'
             query = validated_query(request, {'refresh'} if formal_health else set(), False)
             if 'refresh' in query and query['refresh'] != '1':
@@ -91,7 +89,7 @@ def system_get(reader, component, *, account_scoped=False):
             else:
                 with operational_read():
                     body = public_value(reader(request.user.pk))
-            return no_store_response(request, dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION))
+            return envelope_response(request, body, SYSTEM_READ_SCHEMA_VERSION)
         except AssetReadError:
             return error(request, 'INVALID_REQUEST', 'System request rejected.', 400)
         except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError,

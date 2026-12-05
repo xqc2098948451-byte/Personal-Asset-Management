@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CommandDrawer from '../commands/CommandDrawer.vue'
+import TableHead from '../../components/TableHead.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useCommandSession } from '../commands/session'
 import { api, ApiError } from '../../api/client'
@@ -155,10 +157,11 @@ function reverse(id: string) {
     }
   })
 }
+const deductionColumns = [{ label: '扣款日期' }, { label: '基金' }, { label: '扣款账户' }, { label: '金额（元）', class: 'numeric' }, { label: '状态' }, { label: '操作' }]
 </script>
 
 <template>
-  <div class="deduction-manager">
+  <CommandDrawer mode="inline" class="deduction-manager">
     <p v-if="loading && !data" class="read-note" role="status">正在读取定投扣款…</p>
     <p v-if="readError" class="read-note" role="alert">定投扣款读取失败。{{ readError }}
       <button type="button" :disabled="loading || pending" @click="ledger.refresh">重试读取</button>
@@ -227,8 +230,7 @@ function reverse(id: string) {
     </nav>
     <div v-if="data?.records.length" class="table-scroll deduction-records" tabindex="0" aria-label="定投扣款流水表">
       <table aria-labelledby="dca-records-title" aria-describedby="dca-records-scope">
-        <thead><tr><th scope="col">扣款日期</th><th scope="col">基金</th><th scope="col">扣款账户</th>
-          <th scope="col" class="numeric">金额（元）</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+        <TableHead :columns="deductionColumns" />
         <tbody>
           <tr v-for="row in selectedRows" :key="row.id">
             <td><time :datetime="row.deduction_date">{{ row.deduction_date }}</time></td>
@@ -258,7 +260,7 @@ function reverse(id: string) {
         </tbody>
       </table>
     </div>
-  </div>
+  </CommandDrawer>
 </template>
 
 <style scoped>

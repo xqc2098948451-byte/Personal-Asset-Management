@@ -216,6 +216,12 @@ def compare_generation(expected, *, using="default"):
     if not _connection(using).in_atomic_block:
         raise ValueError("Generation comparison requires the saving transaction.")
     lock_transaction_writes(using=using)
+    check_read_generation(expected, using=using)
+
+
+def check_read_generation(expected, *, using="default"):
+    """Compare against the caller's read snapshot without taking a write lock."""
+    _validate_generation(expected)
     current = read_generation(using=using)
     if current != expected:
         raise StaleGeneration(expected, current)

@@ -852,6 +852,20 @@ class BondQuotePublication(ImmutableModel):
             raise ValidationError('Incomplete WU017 publication.') from exc
 
 
+class CurrentBondQuotes(models.Manager):
+    """Public current pointers expire at maturity. The base manager retains lineage."""
+
+    def as_of(self, at):
+        from .bond_quotes import BEIJING
+
+        day = at.astimezone(BEIJING).date()
+        return super().get_queryset().filter(
+            models.Q(quote__maturity_date__isnull=True) | models.Q(quote__maturity_date__gt=day))
+
+    def get_queryset(self):
+        return self.as_of(utc_now())
+
+
 class BondQuoteCurrent(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     source = models.ForeignKey(MarketSource, on_delete=models.PROTECT)
@@ -862,6 +876,7 @@ class BondQuoteCurrent(models.Model):
     face_unit = models.PositiveSmallIntegerField(default=100)
     quote = models.ForeignKey(BondQuoteSide, on_delete=models.PROTECT)
     previous_quote = models.ForeignKey(BondQuoteSide, null=True, blank=True, on_delete=models.PROTECT, related_name='+')
+    objects = CurrentBondQuotes()
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=('source','instrument_code','side','price_basis','currency','face_unit'),

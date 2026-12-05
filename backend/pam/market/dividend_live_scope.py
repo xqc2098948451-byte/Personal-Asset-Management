@@ -1,27 +1,20 @@
 """Optional forward activation for the dated, exact OTC dividend NAV scope."""
-from copy import deepcopy
 from datetime import datetime
-from hashlib import sha256
-from pathlib import Path
-from uuid import NAMESPACE_URL, uuid5
 
-from pam.jobs.collection_scope import encoded
-from .fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH, _config_bytes
+from .fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH
 from .dividend_live_nav import catalog, new_codes
+
+from .source_seal import SourceSeal, installed, profile_enabled, recheck_seal, collector_job
 
 KEY = 'dividend-otc-nav-v1'
 JOB_KEY = 'dividend-nav-refresh'
+_seal = SourceSeal(KEY, 'DIVIDEND_NAV')
 _value = None
 _binding = None
 
 
 def job_row():
-    return dict(id=str(uuid5(NAMESPACE_URL, KEY + BASE_PROFILE)), job_key=JOB_KEY,
-                handler_key=JOB_KEY, enabled=True, config_version=1,
-                config={'parents': sorted(catalog()['parents'])},
-                version_bindings={KEY: 1, 'trial-runtime': 1},
-                start_at='2026-11-08T10:00:00+00:00', interval_seconds=3600,
-                missed_policy='LATEST', misfire_grace_seconds=900, max_attempts=1)
+    return collector_job(KEY, JOB_KEY, '2026-11-08T10:00:00+00:00', {'parents': sorted(catalog()['parents'])})
 
 
 def expected_manifest():
@@ -37,49 +30,28 @@ def expected_manifest():
 
 def install_scope(value):
     global _value
-    if encoded(value) != encoded(expected_manifest()) or _value is not None and encoded(_value) != encoded(value):
-        raise ValueError('DIVIDEND_NAV_UNREVIEWED_SCOPE')
-    _value = deepcopy(value)
+    _value = installed(value, _value, expected_manifest(), 'DIVIDEND_NAV_UNREVIEWED_SCOPE')
 
 
 def enabled(profile=None):
-    return _value is not None and (profile is None or
-        (profile.profile_sha256, profile.rc_manifest_sha256) == (BASE_PROFILE, BASE_RC))
+    return profile_enabled(_value, profile)
 
 
 def require_live_setting():
-    from pam.jobs.models import SystemSetting
-    row = SystemSetting.objects.filter(pk=KEY).values('version', 'value').first()
-    if not enabled() or row is None or row['version'] != 1 or encoded(row['value']) != encoded(_value):
-        raise ValueError('DIVIDEND_NAV_SETTING_MISMATCH')
+    _seal.require_live(_value, enabled())
 
 
 def load_from_config(config_root):
     global _binding
-    path = Path(config_root) / (KEY + '.json')
-    if not path.exists() and not path.is_symlink():
-        if _value is not None or _binding is not None:
-            raise ValueError('DIVIDEND_NAV_CONFIG_REMOVED')
-        return
-    raw = _config_bytes(path)
-    binding = (str(path.absolute()), sha256(raw).hexdigest())
-    if _binding is not None and binding != _binding:
-        raise ValueError('DIVIDEND_NAV_CONFIG_CHANGED')
-    from pam.config.trial_profile import strict_json
-    install_scope(strict_json(raw))
-    _binding = binding
+    _binding = _seal.load(config_root, _value, _binding, install_scope)
 
 
 def recheck_config():
-    if _binding is not None:
-        load_from_config(Path(_binding[0]).parent)
+    recheck_seal(_binding, load_from_config)
 
 
 def require_setting(database):
-    import json
-    row = database.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?', (KEY,)).fetchone()
-    if not enabled() or row is None or row[0] != 1 or encoded(json.loads(row[1])) != encoded(_value):
-        raise ValueError('DIVIDEND_NAV_SETTING_MISMATCH')
+    _seal.require_sql(database, _value, enabled())
 
 
 def slot_parents(slot, *, lane='dividend-nav'):

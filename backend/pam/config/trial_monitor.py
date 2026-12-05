@@ -3,7 +3,6 @@ import argparse
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -15,6 +14,8 @@ import subprocess
 import time
 from urllib.parse import quote, urlsplit
 from uuid import UUID, uuid4
+
+from pam.backup.bundle import file_hash
 
 from .trial_lifecycle import SHANGHAI, atomic_private_json
 from .trial_profile import load_trial_profile, private_bytes, strict_json
@@ -643,7 +644,7 @@ def write_daily_report(profile, status_samples, *, local_day, _prior_slots=None)
         backup_scope='LOCAL_ONLY',notification='NOT_CONFIGURED',formal_gate5='BLOCKED_INDEPENDENT_COPY')
     path = _report_root(profile)/(local_day+'.json')
     atomic_private_json(path,report)
-    return ReportReceipt(path,sha256(path.read_bytes()).hexdigest())
+    return ReportReceipt(path,file_hash(path))
 
 
 def _read_daily(profile, day, window):
@@ -679,7 +680,7 @@ def write_incident(profile, status):
     atomic_private_json(path, dict(schema_version=1, kind='TrialIncidentV1',
         scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
         observation=_public_status(status), notification='NOT_CONFIGURED'))
-    return ReportReceipt(path, sha256(path.read_bytes()).hexdigest())
+    return ReportReceipt(path, file_hash(path))
 
 
 def write_final_report(profile, *, stopped_at):
@@ -726,7 +727,7 @@ def write_final_report(profile, *, stopped_at):
         formal_gate5='BLOCKED_INDEPENDENT_COPY',production_authorized=False,notification='NOT_CONFIGURED')
     target = root/'final.json'
     atomic_private_json(target,report)
-    return ReportReceipt(target,sha256(target.read_bytes()).hexdigest())
+    return ReportReceipt(target,file_hash(target))
 
 
 def main(argv=None, *, clock=utc_now):

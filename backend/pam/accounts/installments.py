@@ -64,3 +64,32 @@ def verify_schedule(debt):
     if replay != schedule or debt['payment_minor'] != 0:
         raise ValueError('Repayment contract differs from preview')
     return date.fromisoformat(schedule['rows'][-1]['date'])
+
+
+def rebase_schedule(debt):
+    """Freeze a revised unpaid schedule against current principal."""
+    outstanding = debt['principal_minor']
+    schedule = debt.get('schedule')
+    if schedule is None or outstanding is None:
+        return debt
+    paid = debt['paid_count']
+    rows = schedule['rows'][paid:]
+    if not rows:
+        if outstanding:
+            raise ValueError('A completed schedule must have zero outstanding principal')
+        return debt
+    if outstanding == sum(row['principal_minor'] for row in rows):
+        return debt
+    revised = []
+    with localcontext() as ctx:
+        ctx.prec = 64
+        rate = Decimal(schedule['annual_rate']) / 1200 if schedule['annual_rate'] is not None else None
+        for index, row in enumerate(rows):
+            principal = outstanding if index == len(rows) - 1 else min(outstanding, row['principal_minor'])
+            interest = row['interest_minor'] if rate is None else int(
+                (outstanding * rate).to_integral_value(rounding=ROUND_HALF_UP))
+            revised.append({**row, 'principal_minor': principal, 'interest_minor': interest})
+            outstanding -= principal
+    frozen = [*schedule['rows'][:paid], *revised]
+    return {**debt, 'schedule': preview_schedule('CONTRACT', sum(row['principal_minor'] for row in frozen),
+        None, debt['first_due'], debt['count'], frozen)}

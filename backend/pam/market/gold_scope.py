@@ -1,8 +1,6 @@
 """Optional sealed gold extension; legacy runtime stays disabled."""
 from copy import deepcopy
 from datetime import datetime
-from hashlib import sha256
-from pathlib import Path
 from zoneinfo import ZoneInfo
 from uuid import NAMESPACE_URL, uuid5
 from contextlib import contextmanager
@@ -10,12 +8,15 @@ from contextvars import ContextVar
 from pam.core.values import require_utc
 
 from pam.jobs.collection_scope import encoded
-from .fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH, _config_bytes
+from .fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH
 from .gold_catalog import catalog
 from .gold_nav import new_codes
 
+from .source_seal import SourceSeal, installed, profile_enabled, recheck_seal
+
 KEY = 'gold-otc-v1'
 JOB_KEYS = ('gold-nav-refresh', 'gold-fee-refresh', 'gold-return-refresh')
+_seal = SourceSeal(KEY, 'GOLD')
 _value = None
 _binding = None
 _LIVE=object()
@@ -76,49 +77,28 @@ def expected_manifest(effective_from_utc='2026-11-07T00:00:00+00:00'):
 
 def install_scope(value):
     global _value
-    if encoded(value) != encoded(expected_manifest(value.get('effective_from_utc'))) or _value is not None and encoded(value) != encoded(_value):
-        raise ValueError('GOLD_UNREVIEWED_SCOPE')
-    _value = deepcopy(value)
+    _value = installed(value, _value, expected_manifest(value.get('effective_from_utc')), 'GOLD_UNREVIEWED_SCOPE')
 
 
 def enabled(profile=None):
-    return _current() is not None and (profile is None or
-        (profile.profile_sha256, profile.rc_manifest_sha256) == (BASE_PROFILE, BASE_RC))
+    return profile_enabled(_current(), profile)
 
 
 def load_from_config(config_root):
     global _binding
-    path = Path(config_root) / (KEY + '.json')
-    if not path.exists() and not path.is_symlink():
-        if _value is not None or _binding is not None:
-            raise ValueError('GOLD_CONFIG_REMOVED')
-        return
-    raw = _config_bytes(path)
-    binding = (str(path.absolute()), sha256(raw).hexdigest())
-    if _binding is not None and binding != _binding:
-        raise ValueError('GOLD_CONFIG_CHANGED')
-    from pam.config.trial_profile import strict_json
-    install_scope(strict_json(raw))
-    _binding = binding
+    _binding = _seal.load(config_root, _value, _binding, install_scope)
 
 
 def recheck_config():
-    if _binding is not None:
-        load_from_config(Path(_binding[0]).parent)
+    recheck_seal(_binding, load_from_config)
 
 
 def require_live_setting():
-    from pam.jobs.models import SystemSetting
-    row = SystemSetting.objects.filter(pk=KEY).values('version', 'value').first()
-    if not enabled() or row is None or row['version'] != 1 or encoded(row['value']) != encoded(_value):
-        raise ValueError('GOLD_SETTING_MISMATCH')
+    _seal.require_live(_value, enabled())
 
 
 def require_setting(database):
-    import json
-    row = database.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?', (KEY,)).fetchone()
-    if not enabled() or row is None or row[0] != 1 or encoded(json.loads(row[1])) != encoded(_value):
-        raise ValueError('GOLD_SETTING_MISMATCH')
+    _seal.require_sql(database, _value, enabled())
 
 
 def slot_parents(slot, *, lane='gold-nav'):

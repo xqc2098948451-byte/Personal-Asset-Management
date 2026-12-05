@@ -7,6 +7,7 @@ from functools import wraps
 import json
 import re
 from threading import Lock
+from typing import Protocol, TypedDict
 
 _MANIFEST_CACHE = OrderedDict()
 _MANIFEST_LOCK = Lock()
@@ -28,17 +29,103 @@ def _parse_manifest(run_id, input_hash, raw):
     return parsed
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import DatabaseError
-from django.http import JsonResponse
+from django.http import HttpRequest, HttpResponse
+from django.urls import path, re_path
+from django.views.decorators.csrf import csrf_protect
+from rest_framework.renderers import JSONRenderer
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from pam.accounts.models import AccountConfirmation
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.calculation.models import ValuationRun
 from pam.calculation.publication import CurrentAssessmentView
+from pam.core.audit import strict_json
 from pam.core.errors import PersistenceError
 from pam.core.transactions import read_transaction
 from .metrics import ASSET_READ_SCHEMA_VERSION, public_value
+from .schemas import DEFINITIONS
+
+_LIMIT_SCHEMA = DEFINITIONS['Pagination']['properties']['limit']
+PAGINATION_PARAMETERS = (
+    ('limit', 50, _LIMIT_SCHEMA['minimum'], _LIMIT_SCHEMA['maximum']),
+    ('offset', 0, 0, 2**63 - 1),
+)
+
+
+class EndpointHandler(Protocol):
+    def __call__(self, request: Request, *args, **kwargs) -> HttpResponse: ...
+
+
+class WireJSONRenderer(JSONRenderer):
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        # Keep the Django JSON encoding used by the existing wire contracts.
+        return json.dumps(data, cls=DjangoJSONEncoder).encode('utf-8')
+
+
+class TypedEndpoint(APIView):
+    renderer_classes = (WireJSONRenderer,)
+    parser_classes = ()
+    authentication_classes = ()
+    permission_classes = ()
+    throttle_classes = ()
+    handler: EndpointHandler | None = None
+
+    def perform_authentication(self, request):
+        # Django's owner-session middleware supplies the session identity.
+        # Endpoint handlers retain their distinct owner and administrator rules.
+        request.user = request._request.user
+
+    def perform_content_negotiation(self, request, force=False):
+        # v1 always emits JSON for all Accept headers.
+        renderer, = self.get_renderers()
+        return renderer, renderer.media_type
+
+    @property
+    def default_response_headers(self):
+        return {}
+
+    def get(self, request, *args, **kwargs):
+        return self.handler(request, *args, **kwargs)
+
+    post = get
+    # Existing guards determine method rejection order and the exact Allow header.
+    http_method_not_allowed = get
+
+
+def endpoint_path(route, handler: EndpointHandler, *, name, methods=('get',), regex=False):
+    route_factory = re_path if regex else path
+    view = TypedEndpoint.as_view(handler=handler, http_method_names=methods)
+    view.csrf_exempt = False
+    view.endpoint_handler = handler
+    return route_factory(route, csrf_protect(view), name=name)
+
+
+class PaginationDTO(TypedDict):
+    limit: int
+    offset: int
+    count: int
+
+
+@dataclass(frozen=True)
+class AssetEnvelope:
+    schema_version: str
+    run_id: str
+    strategy_version_id: str
+    data_generation: int
+    calculated_at: str
+    valuation_date: str
+    input_dates: list
+
+    def payload(self, data, pagination: PaginationDTO | None):
+        body = {'data': public_value(data), **self.__dict__}
+        if pagination is not None:
+            body['pagination'] = pagination
+        return body
 
 
 class AssetReadError(Exception):
@@ -100,12 +187,9 @@ class CurrentAssetReadContext:
             public_value(view['valuation_date_vector']), manifest,
             {r['metric_key']: r for r in rows}, view, confirmations)
 
-    def envelope(self, data, pagination=None):
-        return dict(data=public_value(data), schema_version=ASSET_READ_SCHEMA_VERSION,
-            run_id=self.run_id, strategy_version_id=self.strategy_version_id,
-            data_generation=self.data_generation, calculated_at=self.calculated_at,
-            valuation_date=self.valuation_date, input_dates=self.input_dates,
-            **({'pagination': pagination} if pagination is not None else {}))
+    def envelope(self, data, pagination: PaginationDTO | None = None):
+        return AssetEnvelope(ASSET_READ_SCHEMA_VERSION, self.run_id, self.strategy_version_id,
+            self.data_generation, self.calculated_at, self.valuation_date, self.input_dates).payload(data, pagination)
 
     def used(self, model, identity):
         return any(l['model'] == model and l['identity'] == str(identity) for l in self.manifest['market'])
@@ -119,12 +203,9 @@ class CurrentAssetReadContext:
         return [self.confirmations[c['id']] for c in self.manifest['confirmations'] if c['module'] == module]
 
 
-def page(items, query, *, prefix=''):
+def page[T](items: list[T], query, *, prefix='') -> tuple[list[T], PaginationDTO]:
     limit, offset = (query[prefix + key] for key in ('limit', 'offset'))
-    return items[offset:offset + limit], dict(limit=limit, offset=offset, count=len(items))
-
-
-PAGINATION_PARAMETERS = (('limit', 50, 1, 100), ('offset', 0, 0, 2**63 - 1))
+    return items[offset:offset + limit], PaginationDTO(limit=limit, offset=offset, count=len(items))
 
 
 def pagination_query(query, *, prefix=''):
@@ -138,20 +219,58 @@ def pagination_query(query, *, prefix=''):
     return query
 
 
+def json_response(request: HttpRequest | Request, body: dict, *, status=200, headers=None):
+    renderer = WireJSONRenderer()
+    response = Response({**body, 'request_id': request.request_id}, status=status,
+                        headers=headers if headers is not None else {'Cache-Control': 'no-store'})
+    response.accepted_renderer = renderer
+    response.accepted_media_type = renderer.media_type
+    response.renderer_context = {}
+    # Some callers gzip or inspect the response before returning to APIView.
+    return response.render()
+
+
 def no_store_response(request, body, *, status=200):
-    body['request_id'] = request.request_id
-    response = JsonResponse(body, status=status)
-    response['Cache-Control'] = 'no-store'
+    return json_response(request, body, status=status)
+
+
+def envelope_response(request, data, schema_version, *, status=200, **metadata):
+    return no_store_response(request, dict(data=data, schema_version=schema_version, **metadata), status=status)
+
+
+def strict_json_object(request: HttpRequest | Request, *, max_bytes: int, forbid_floats=False) -> dict:
+    if request.content_type != 'application/json':
+        raise ValueError()
+    raw = request.body
+    if len(raw) > max_bytes:
+        raise ValueError()
+    data = strict_json(raw, forbid_floats=forbid_floats)
+    if type(data) is not dict:
+        raise ValueError()
+    return data
+
+
+def query_values(request: HttpRequest | Request):
+    return request.query_params if isinstance(request, Request) else request.GET
+
+
+def single_query(request: HttpRequest | Request, allowed) -> dict[str, str]:
+    query = {}
+    for key, values in query_values(request).lists():
+        if key not in allowed or len(values) != 1:
+            raise AssetReadError('INVALID_REQUEST')
+        query[key] = values[0]
+    return query
+
+
+def method_not_allowed(request, allow):
+    response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
+    response['Allow'] = allow
     return response
 
 
 def validated_query(request, allowed, paginated):
-    query = {}
-    for key in request.GET:
-        values = request.GET.getlist(key)
-        if key not in allowed or len(values) != 1:
-            raise AssetReadError('INVALID_REQUEST')
-        query[key] = values[0]
+    query = single_query(request, allowed)
     if paginated:
         query = pagination_query(query)
     if 'archived' in query and query['archived'] not in ('true', 'false'):
@@ -179,9 +298,7 @@ def owner_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=
             except DatabaseError:
                 return error(request, 'CURRENT_ASSESSMENT_UNAVAILABLE', 'Current assessment unavailable.', 503)
             if request.method != 'GET':
-                response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
-                response['Allow'] = 'GET'
-                return response
+                return method_not_allowed(request, 'GET')
             try:
                 allowed = set(selectors) | ({'limit', 'offset'} if paginated else set())
                 query = validated_query(request, allowed, paginated)

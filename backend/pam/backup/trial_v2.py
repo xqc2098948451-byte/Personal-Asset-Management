@@ -32,6 +32,7 @@ from pam.market.body_intents import storage_lock
 from pam.market.evidence import BodyStore
 from pam.market.models import RawBody
 
+from .bundle import file_receipt, same_fields
 from .models import BackupRecord, RestoreTestRecord
 from .package import _hash, _safe_root, _reconcile_abandoned_lease
 from .restore import _regular
@@ -199,14 +200,13 @@ def _recoverable_local_day_pair(packages, owner, *, day, backend=None, recipient
         if (primary_path.name != primary_id.hex or market_path.name != market_id.hex
             or mm['personal_backup_id'] != pm['backup_id']
             or pm.get('source_backend') != backend or mm.get('source_backend') != backend
-            or mm['personal_manifest_sha256'] != sha256(private_bytes(primary_path / 'manifest.json', max_bytes=4*1024*1024)).hexdigest()
-            or any(pm[key] != mm[key] for key in ('snapshot_id', 'snapshot_at',
-                'source_snapshot_sha256', 'personal_hash'))):
+            or mm['personal_manifest_sha256'] != file_receipt(private_bytes(primary_path / 'manifest.json', max_bytes=4*1024*1024))['sha256']
+            or not same_fields(pm, mm, ('snapshot_id', 'snapshot_at', 'source_snapshot_sha256', 'personal_hash'))):
             raise ValueError('Pending pair binding differs.')
         primary_record = BackupRecord.objects.get(pk=primary_id, owner=owner, status='READY')
         market_record = BackupRecord.objects.get(pk=market_id, owner=owner, status='READY')
         if (primary_record.manifest_sha256 != mm['personal_manifest_sha256']
-            or market_record.manifest_sha256 != sha256(private_bytes(market_path / 'manifest.json', max_bytes=4*1024*1024)).hexdigest()
+            or market_record.manifest_sha256 != file_receipt(private_bytes(market_path / 'manifest.json', max_bytes=4*1024*1024))['sha256']
             or primary_record.snapshot_at != market_record.snapshot_at
             or primary_record.snapshot_at != datetime.fromisoformat(pm['snapshot_at'])
             or pm['snapshot_id'] != str(primary_id)

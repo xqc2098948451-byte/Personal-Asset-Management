@@ -69,23 +69,25 @@ LOGGING = {
         "django.server": {"handlers": ["discard"], "propagate": False},
     },
 }
-# Single auth/core database. Keep the WU-002 default filename; no implicit move/copy/migration.
-# PAM_DB_PATH is canonical; PAM_AUTH_DB_PATH is a legacy environment compatibility name.
+# The legacy local and trial settings still open the original SQLite artifacts.
+# Formal and rehearsal settings each supply their PostgreSQL connection directly.
 _canonical_db_path = os.environ.get("PAM_DB_PATH")
 _legacy_db_path = os.environ.get("PAM_AUTH_DB_PATH")
 if _canonical_db_path and _legacy_db_path and Path(_canonical_db_path).resolve() != Path(_legacy_db_path).resolve():
     raise ImproperlyConfigured("PAM_DB_PATH and PAM_AUTH_DB_PATH conflict.")
+# Trial PostgreSQL backup still binds to the frozen SQLite path for its restore marker.
 PAM_DB_PATH = _canonical_db_path or _legacy_db_path or str(BASE_DIR.parent / "ops/local/.artifacts/auth.sqlite3")
-DATABASES = {"default": {
-    "ENGINE": "django.db.backends.sqlite3",
-    "NAME": PAM_DB_PATH,
-    "OPTIONS": {
-        "timeout": 5,
-        "transaction_mode": "IMMEDIATE",
-        "init_command": "PRAGMA journal_mode=DELETE; PRAGMA recursive_triggers=ON;",
-    },
-    "TEST": {"NAME": str(BASE_DIR.parent / "ops/local/.artifacts/auth-test.scratch.sqlite3")},
-}}
+if os.environ.get("DJANGO_SETTINGS_MODULE") not in {"pam.config.formal", "pam.config.postgresql_settings"}:
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": PAM_DB_PATH,
+        "OPTIONS": {
+            "timeout": 5,
+            "transaction_mode": "IMMEDIATE",
+            "init_command": "PRAGMA journal_mode=DELETE; PRAGMA recursive_triggers=ON;",
+        },
+        "TEST": {"NAME": str(BASE_DIR.parent / "ops/local/.artifacts/auth-test.scratch.sqlite3")},
+    }}
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

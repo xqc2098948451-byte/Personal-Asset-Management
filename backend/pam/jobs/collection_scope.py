@@ -74,6 +74,38 @@ def _optional_sources():
     )
 
 
+def optional_handlers(profile, *, scope_checker=None, owner_ids=None, formal=False):
+    from functools import partial
+    from . import weekly_fund_policy as weekly
+    from .calendars import calendar_handler
+    from .dividend_fees import dividend_fee_handler
+    from .dividend_nav import dividend_nav_handler
+    from .dividend_returns import dividend_return_handler
+    from .fund_returns import return_handler
+    from .gold import gold_handler
+    from .job_registry import JobRegistry, JobSpec
+
+    specs = []
+    for (source, keys), factory in zip(_optional_sources(),
+            (return_handler, dividend_nav_handler, dividend_return_handler, dividend_fee_handler,
+             calendar_handler, gold_handler), strict=True):
+        if not formal and not source.enabled(profile):
+            continue
+        if factory is gold_handler:
+            if formal or weekly.enabled():
+                keys = (*keys, 'gold-metadata-refresh')
+            specs.extend(JobSpec(key, partial(factory, profile, key, scope_checker=scope_checker,
+                                              owner_ids=owner_ids)) for key in keys)
+        elif factory is dividend_nav_handler:
+            specs.append(JobSpec(keys[0], partial(factory, profile, scope_checker=scope_checker, owner_ids=owner_ids)))
+            if formal or weekly.enabled():
+                specs.append(JobSpec('dividend-metadata-refresh',
+                                     partial(factory, profile, scope_checker=scope_checker, metadata=True)))
+        else:
+            specs.append(JobSpec(keys[0], partial(factory, profile, scope_checker=scope_checker)))
+    return JobRegistry(specs).bind()
+
+
 def optional_source_keys(profile):
     return {key for source, keys in _optional_sources() if source.enabled(profile) for key in keys}
 

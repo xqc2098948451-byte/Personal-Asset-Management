@@ -1,10 +1,7 @@
 """Bounded EID legal-document requests; shares are verified inside each PDF."""
 from dataclasses import dataclass
 from datetime import date
-import json
-from urllib.parse import urlencode
-
-from .eid_transport import EIDRequest, FC_PATH, PREFIX
+from .eid_transport import EIDRequest, FC_PATH, DOCUMENT_PATH, disclosure_query
 from .eid_product_summaries import document_url, REPORT_TYPE
 from .fund_fee_contracts import fee_codes
 
@@ -26,7 +23,7 @@ class ProductSummaryRequest(EIDRequest):
 
     @property
     def path(self):
-        return FC_PATH if self.kind in ('summary','prospectus') else PREFIX+'instance_show_pdf_id.do'
+        return FC_PATH if self.kind in ('summary','prospectus') else DOCUMENT_PATH
 
     @property
     def query(self):
@@ -34,9 +31,7 @@ class ProductSummaryRequest(EIDRequest):
         # Reuse the observed public UI query shape, with the product-summary
         # subtype instead of transaction notices. No speculative endpoint.
         columns=('fundCode','fundId','reportName','organName','reportDesp','reportSendDate')
-        values=[('sEcho',1),('iColumns',6),('sColumns',''),('iDisplayStart',self.offset),('iDisplayLength',20)]
-        values += [('mDataProp_'+str(i),value) for i,value in enumerate(columns)]
-        values += [('fundType',''),('reportType',getattr(self, 'report_type', REPORT_TYPE) if self.kind=='summary' else 'FA010'),('reportYear',''),('fundCompanyShortName',''),
+        fields = [('fundType',''),('reportType',getattr(self, 'report_type', REPORT_TYPE) if self.kind=='summary' else 'FA010'),('reportYear',''),('fundCompanyShortName',''),
                    ('fundCode',self.code),('fundShortName',''),('startUploadDate',self.start.isoformat()),
                    ('endUploadDate',self.end.isoformat())]
-        return urlencode({'aoData':json.dumps([{'name':k,'value':v} for k,v in values],ensure_ascii=False,separators=(',',':'))})
+        return disclosure_query(self.offset, columns, fields)

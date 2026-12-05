@@ -32,9 +32,13 @@ export type DcaChange = DcaEdit | ({ operation: 'REMOVE'; plan_id: string; holdi
 export function dcaIdentity(value: DcaChange): string { return value.plan_id ?? value.holding_id }
 export type CarrySelection = { holding_id: string; confirmation_id: string; include_dca: boolean } |
   { position_id: string; confirmation_id: string }
+export type FundingSource = { kind: 'HISTORICAL'; anchor_id?: string } |
+  { kind: 'PENDING_INVESTMENT'; simulation_id: string } | { kind: 'DCA_RESERVE'; deduction_id: string }
+type FundingRecord = { id: string; date: string; code: string; amount_minor: string }
 export interface ManualCandidate {
   schema_version: 1; module: ManualModule; period: string; as_of: string;
-  fund_check_basis?: string; changes: ManualChange[]; carry_forward: CarrySelection[]; dca_changes: DcaChange[]
+  fund_check_basis?: string; funding_source?: FundingSource;
+  changes: ManualChange[]; carry_forward: CarrySelection[]; dca_changes: DcaChange[]
 }
 export type Fact = Record<string, unknown> & { revision_id: string; confirmation_id: string; as_of_date: string;
   holding_id?: string; position_id?: string; archived?: boolean }
@@ -48,6 +52,8 @@ export interface ManualContext {
   schema_version: 1; module: ManualModule; period: string; data_generation: number;
   holdings?: Fact[]; cash_positions?: Fact[]; dca_plans?: PlanFact[]; removed_dca_plans?: PlanFact[];
   base_revisions: BaseRevisions; last_confirmation: ConfirmationRecord | null; previous_period: string;
+  funding_options?: { baseline_date: string | null; anchor: { id: string; as_of: string } | null;
+    pending: FundingRecord[]; reserves: FundingRecord[] };
   previous_period_facts: Fact[]; carry_forward_candidates: Array<Record<string, unknown> & {
     confirmation_id: string; holding_id?: string; position_id?: string; include_dca_available?: boolean }>
 }

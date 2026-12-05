@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 import unicodedata
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from .fund_return_contracts import decimal, number_text, period_bounds, share_scope, INDEX_TICKERS
 
@@ -15,6 +15,9 @@ MAX_BYTES = 16 * 1024 * 1024
 MAX_TEXT = 600_000
 EID_PREFIX = 'http://eid.csrc.gov.cn/fund/disclose/'
 MONTHS = ('January','February','March','April','May','June','July','August','September','October','November','December')
+REPORT_TITLE = re.compile(r'(20[0-9]{2})年?(?:第?([一二三四1-4])季度|年度)报告(?:[（(](?:修订|更正)版[）)])?$')
+REPORT_DATE = re.compile(r'(?<![0-9])20[0-9]{2}-[0-9]{2}-[0-9]{2}(?![0-9])')
+EMPTY_REPORTS = ('暂无相关数据', '暂无数据', '暂无相关记录')
 
 
 def compact(text):
@@ -30,6 +33,60 @@ def normalize_report_title_years(text):
                   lambda match: compact(match[1]).translate(digits), text)
 
 
+def report_document_id(href):
+    url = urlsplit(urljoin(EID_PREFIX, href))
+    match = re.fullmatch(r'instanceid=([1-9][0-9]{0,8})', url.query)
+    if (url.scheme in ('http', 'https') and url.netloc == 'eid.csrc.gov.cn' and not url.fragment
+            and url.path == '/fund/disclose/instance_show_pdf_id.do' and match):
+        return match[1]
+    return None
+
+
+def report_catalogue_row(parent, identity, title, published, observed_on):
+    normalized = compact(title)
+    match = REPORT_TITLE.search(normalized)
+    if not match or any(token in normalized for token in ('提示性', '摘要')):
+        return None
+    quarter = match[2]
+    if quarter is not None:
+        quarter = str({'一': 1, '二': 2, '三': 3, '四': 4}.get(quarter, quarter))
+    period = match[1] + ('Q' + quarter if quarter else 'Y')
+    if not date.fromisoformat(period_bounds(period)['end']) <= date.fromisoformat(published) <= observed_on:
+        return None
+    return dict(parent_code=parent, period=period, publication_date=published, instance_id=identity,
+                title=title, source_url=EID_PREFIX + 'instance_show_pdf_id.do?instanceid=' + identity)
+
+
+def report_sections(parent, body, *, error_prefix):
+    from .eid_transport import _HTML
+
+    sections = {}
+    for node in _HTML(body).root.walk():
+        if node.tag != 'a':
+            continue
+        url = urlsplit(urljoin(EID_PREFIX, node.attrs.get('href', '')))
+        if url.path != '/fund/disclose/advanced_search.html':
+            continue
+        query = parse_qs(url.query)
+        kind = query.get('reportType', [None])[0]
+        if kind not in ('FB030', 'FB010'):
+            continue
+        if (url.scheme not in ('http', 'https') or url.netloc != 'eid.csrc.gov.cn' or url.fragment
+                or query != dict(queryType=['1'], reportType=[kind], fundCode=[parent]) or kind in sections):
+            raise ValueError(error_prefix + '_SECTION_IDENTITY')
+        ancestor = node.parent
+        while ancestor and not (ancestor.tag == 'table' and 'table_width' in ancestor.attrs.get('class', '').split()):
+            ancestor = ancestor.parent
+        label = '季度报告' if kind == 'FB030' else '中期/年度报告'
+        if ancestor is None or label not in ancestor.text():
+            raise ValueError(error_prefix + '_SECTION')
+        tables = [n for n in ancestor.walk() if n.tag == 'table' and 'm-table3' in n.attrs.get('class', '').split()]
+        if len(tables) != 1:
+            raise ValueError(error_prefix + '_TABLE')
+        sections[kind] = tables[0]
+    return sections
+
+
 def parse_report_catalogue(parent, body, observed_on, *, allowed_parents=None):
     permitted = ({r['parent_code'] for r in share_scope().values()} if allowed_parents is None
                  else set(allowed_parents))
@@ -37,29 +94,29 @@ def parse_report_catalogue(parent, body, observed_on, *, allowed_parents=None):
         raise ValueError('FUND_RETURN_PARENT')
     if type(body) is not bytes or len(body) > 2*1024*1024:
         raise ValueError('FUND_RETURN_CATALOG_LIMIT')
-    text = body.decode('utf-8'); lower = text.lower(); found = {}
+    text = body.decode('utf-8')
+    lower = text.lower()
+    found = {}
+    anchored = False
     for m in re.finditer(r'<a\b[^>]*href=[\'"]([^\'"]+)[\'"][^>]*>(.*?)</a>', text, re.S | re.I):
-        url = urljoin(EID_PREFIX, unescape(m[1]))
-        u = urlsplit(url)
-        identity = re.fullmatch(r'instanceid=([1-9][0-9]{0,8})',u.query)
-        if u.hostname != 'eid.csrc.gov.cn' or u.netloc != u.hostname or u.scheme not in ('http','https') or u.fragment or u.path != '/fund/disclose/instance_show_pdf_id.do' or identity is None:
+        identity = report_document_id(unescape(m[1]))
+        if identity is None:
             continue
-        title = unescape(re.sub('<[^>]+>','',m[2])).strip(); normalized = compact(title)
-        period_match = re.search(r'(20[0-9]{2})年?(?:第?([一二三四1-4])季度|年度)报告(?:[（(](?:修订|更正)版[）)])?$', normalized)
-        if not period_match or any(token in normalized for token in ('提示性','摘要')):
+        title = unescape(re.sub('<[^>]+>', '', m[2])).strip()
+        begin, end = lower.rfind('<tr', 0, m.start()), lower.find('</tr>', m.end())
+        dates = set(REPORT_DATE.findall(text[begin:end])) if begin >= 0 and end >= 0 else set()
+        if not title or len(dates) != 1:
             continue
-        q = period_match[2]
-        if q is not None: q = str({'一':1,'二':2,'三':3,'四':4}.get(q,q))
-        period = period_match[1] + ('Q'+q if q else 'Y')
-        begin = lower.rfind('<tr',0,m.start()); end = lower.find('</tr>',m.end())
-        if begin < 0 or end < 0: continue
-        dates = set(re.findall(r'(?<![0-9])(20[0-9]{2}-[0-9]{2}-[0-9]{2})(?![0-9])',text[begin:end]))
-        if len(dates) != 1: continue
         published = dates.pop()
-        if not date.fromisoformat(period_bounds(period)['end']) <= date.fromisoformat(published) <= observed_on:
-            continue
-        found[identity[1]] = dict(parent_code=parent,period=period,publication_date=published,
-            instance_id=identity[1],title=title,source_url=EID_PREFIX+'instance_show_pdf_id.do?instanceid='+identity[1])
+        row = report_catalogue_row(parent, identity, title, published, observed_on)
+        if row is not None:
+            found[identity] = row
+        anchored |= date.fromisoformat(published) <= observed_on
+    if not anchored:
+        sections = report_sections(parent, body, error_prefix='FUND_RETURN_CATALOG')
+        if set(sections) != {'FB030', 'FB010'} or any(compact(section.text()) not in EMPTY_REPORTS
+                                                    for section in sections.values()):
+            raise ValueError('FUND_RETURN_CATALOG_STRUCTURE')
     return sorted(found.values(),key=lambda r:(r['period'],r['publication_date'],r['instance_id']))
 
 

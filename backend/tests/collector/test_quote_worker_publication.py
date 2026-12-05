@@ -57,15 +57,17 @@ def test_worker_publication_compares_fixed_units_without_source_payload_fields(m
             assert kw['source'] is evidence.source
             assert kw['instrument_code__in'] == {c.rows[0].bond_code}
             return self
-        def values_list(self, *fields):
-            assert fields == ('instrument_code', 'side', 'price_basis', 'currency',
-                              'face_unit', 'quote__snapshot_id')
-            return [(c.rows[0].bond_code, s.side, 'DIRTY', 'CNY', 100, previous.pk)
+        def only(self, *fields):
+            assert fields == ('id', 'instrument_code', 'side', 'quote')
+            return self
+        def annotate(self, **fields):
+            assert set(fields) == {'prior_snapshot', 'prior_date', 'prior_fetched_at'}
+            return [SimpleNamespace(instrument_code=s.instrument_code, side=s.side, prior_snapshot=previous.pk)
                     for s in normalized.sides] if unchanged else []
 
     monkeypatch.setattr(mod, 'RawMarketEvidence', SimpleNamespace(objects=EvidenceQuery()))
     monkeypatch.setattr(mod, 'BondQuoteSnapshot', SimpleNamespace(objects=SnapshotQuery()))
-    monkeypatch.setattr(mod, 'BondQuoteCurrent', SimpleNamespace(objects=CurrentQuery()))
+    monkeypatch.setattr(mod, 'BondQuoteCurrent', SimpleNamespace(_base_manager=CurrentQuery()))
     store = mod.BondQuoteStore(object(), SimpleNamespace(register=lambda *a: None))
     refresh = []
     monkeypatch.setattr(store, '_record_refresh', lambda *a, **kw: refresh.append((a, kw)))

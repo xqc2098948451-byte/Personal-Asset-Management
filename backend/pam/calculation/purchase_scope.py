@@ -19,11 +19,11 @@ def purchase_accounts(accounts, day, *, include_plans):
 
 
 def purchase_input_ids(accounts, at):
-    from zoneinfo import ZoneInfo
+    from pam.core.clock import business_date
     from pam.market.fund_disclosure_store import current_events, is_scope_correction, notice_identity
     from pam.market.models import PurchaseConstraintObservation
 
-    day = at.astimezone(ZoneInfo("Asia/Shanghai")).date()
+    day = business_date(at)
     codes = {row["entity"]["fund_code"] for _, row in purchase_accounts(accounts, day, include_plans=True)}
     latest = {}
     for row in PurchaseConstraintObservation.objects.filter(share_code__in=codes, currency="CNY",

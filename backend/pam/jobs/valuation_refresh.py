@@ -6,8 +6,8 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from pam.calculation.inputs import HistoryWindow, capture_inputs, release_capture
 from pam.calculation.publication import calculate, publish
-from .models import JobDefinition
-from .scheduler import JobOutcome, _check_context, _json, _versions
+from .job_registry import register_disabled
+from .scheduler import JobOutcome, _check_context, _json
 
 JOB_KEY = 'valuation-risk-refresh'
 TRIGGERS = ('MARKET_GENERATION_CHANGED', 'STRATEGY_GENERATION_CHANGED',
@@ -19,18 +19,9 @@ def register_valuation_job(*, start_at, version_bindings, config, config_version
     if type(config_version) is not int or config_version < 1 or not version_bindings:
         raise ValueError('Explicit version bindings/configuration required.')
     config = _json(config)
-    def save():
-        _versions(version_bindings)
-        values = dict(handler_key=JOB_KEY, enabled=False, config_version=config_version, config=config,
-            version_bindings=version_bindings, start_at=start_at, interval_seconds=60,
-            missed_policy='LATEST', misfire_grace_seconds=120, max_attempts=3)
-        existing = JobDefinition.objects.filter(job_key=JOB_KEY).first()
-        if existing:
-            if any(getattr(existing, k) != v for k, v in values.items()):
-                raise ValueError('Existing valuation registration differs.')
-            return existing
-        return JobDefinition.objects.create(job_key=JOB_KEY, **values)
-    return run_short_write(save)
+    return register_disabled(lambda: ((JOB_KEY, 60, config),), start_at=start_at,
+                             version_bindings=version_bindings, config_version=config_version,
+                             mismatch='Existing valuation registration differs.')[JOB_KEY]
 
 
 class ValuationRefreshJob:

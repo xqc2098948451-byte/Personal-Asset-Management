@@ -1,7 +1,7 @@
 """Manually confirmed physical cash; intended use never creates investment facts."""
 
 from datetime import date
-from zoneinfo import ZoneInfo
+from pam.core.clock import business_date
 
 from django.db.models import Exists, OuterRef
 
@@ -168,7 +168,7 @@ def resolve(candidate, bases, actor, *, check_current):
                 raise date_conflict(old.as_of_date, day)
             if check_current:
                 # Receipt replay uses the signed facts. Previews and new commits check the current ledger.
-                if day > utc_now().astimezone(ZoneInfo("Asia/Shanghai")).date():
+                if day > business_date(utc_now()):
                     raise ConfirmationError("CASHFLOW_DATE_IN_FUTURE")
                 terminal = CashflowEvent.objects.filter(owner=actor, simulation_id=OuterRef("pk"),
                     kind__in=("RECONCILE_INVESTMENT", "CANCEL_SIMULATION"))

@@ -22,13 +22,14 @@ from pam.market.evidence import BodyStore
 
 from . import split_contract as personal, split_export
 from . import split_market_contract as contract
-from .bundle import (file_receipt, payload as bundle_payload, read_json as _read_json, row_counts,
-    split_restore_marker, verify_payload, verify_table_bindings)
+from .bundle import (SPLIT_SNAPSHOT_FIELDS, file_receipt, insert_row, market_import_rows, payload as bundle_payload,
+    read_json as _read_json, row_counts, same_fields, split_restore_marker, tree_inventory, verified_bytes,
+    verify_file, verify_payload, verify_table_bindings)
 from .models import BackupLease, BackupRecord, RestoreTestRecord
 from .package import (BackupInvalid, _finish_package, _hash, _package_root, _write, acquire_lease, publication_database_path,
     _reconcile_abandoned_lease, _require_backup_publication_allowed)
 from .restore import RestoreInvalid, _TARGET, _finish_restore, _regular, _restore_roots
-from .split_restore import (_load as load_personal, _import_authorizer, _insert,
+from .split_restore import (_load as load_personal, _import_authorizer,
     _verify_history, limit_restore_database)
 
 
@@ -135,18 +136,11 @@ class MarketAttachReceipt:
 
 def _tree_files(root):
     """No unaccounted empty dirs, links or special entries in closed packages."""
-    found = set()
-    for child in root.iterdir():
-        BodyStore._check_components(child)
-        if child.is_dir():
-            nested = _tree_files(child)
-            if not nested:
-                raise RestoreInvalid('MARKET_LATEST package contains an empty extra directory.')
-            found.update(child.name + '/' + name for name in nested)
-        else:
-            _regular(child)
-            found.add(child.name)
-    return found
+    files, directories = tree_inventory(root)
+    occupied = {parent.as_posix() for file in files for parent in Path(file).parents}
+    if directories - occupied:
+        raise RestoreInvalid('MARKET_LATEST package contains an empty extra directory.')
+    return files
 
 
 def _root_size(root):
@@ -432,8 +426,7 @@ def _load_market(record, package, personal_record, pm, personal_tables):
         raise RestoreInvalid('MARKET_LATEST durable manifest binding differs.')
     if (record.snapshot_at is None or record.snapshot_at.isoformat() != manifest['snapshot_at'] or
             manifest.get('source_backend') != pm.get('source_backend') or
-            any(manifest[key] != pm[key] for key in ('snapshot_id', 'snapshot_at', 'schema_hash', 'migrations',
-                'source_snapshot_sha256', 'personal_hash')) or
+            not same_fields(manifest, pm, SPLIT_SNAPSHOT_FIELDS) or
             not trusted_migrations(manifest['migrations'])):
         raise RestoreInvalid('MARKET_LATEST and PERSONAL are not the same source snapshot/schema.')
     for key in ('personal_manifest_sha256', 'source_snapshot_sha256', 'personal_hash', 'schema_hash', 'market_hash'):
@@ -483,18 +476,14 @@ def _load_market(record, package, personal_record, pm, personal_tables):
         raise RestoreInvalid('MARKET_LATEST closed body/file inventory differs.')
     total = 0
     for name, info in expected_files.items():
-        path = package / name
-        _regular(path)
         total += info['size']
-        if path.stat().st_size != info['size'] or _hash(path) != info['sha256']:
-            raise RestoreInvalid('MARKET_LATEST required file hash/size differs.')
+        verify_file(package / name, info['sha256'], 'MARKET_LATEST required file hash/size differs.',
+            size=info['size'])
     if total > contract.MAX_PACKAGE_BYTES or sum(b['size'] for b in expected_bodies.values()) > contract.MAX_BODIES_BYTES:
         raise RestoreInvalid('MARKET_LATEST package size bound exceeded.')
     def read_verified_body(identity):
-        data = (package / f'bodies/{identity[:2]}/{identity}').read_bytes()
-        if len(data) != expected_bodies[identity]['size'] or hashlib.sha256(data).hexdigest() != identity:
-            raise RestoreInvalid('MARKET_LATEST body changed during source validation.')
-        return data
+        return verified_bytes(package / f'bodies/{identity[:2]}/{identity}', identity,
+            expected_bodies[identity]['size'], 'MARKET_LATEST body changed during source validation.')
     if contract.SCHEMA_VERSION == 2:
         from .fund_returns import archive_policy_context
 
@@ -685,9 +674,8 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
             for identity in mm['bodies']:
                 relative = f'bodies/{identity[:2]}/{identity}'
                 destination = bodies_root / identity[:2] / identity
-                data = (packages / market.package_name / relative).read_bytes()
-                if len(data) != mm['bodies'][identity]['size'] or hashlib.sha256(data).hexdigest() != identity:
-                    raise RestoreInvalid('MARKET_LATEST body changed during attachment.')
+                data = verified_bytes(packages / market.package_name / relative, identity,
+                    mm['bodies'][identity]['size'], 'MARKET_LATEST body changed during attachment.')
                 _write(destination, data)
                 if _hash(destination) != identity:
                     raise RestoreInvalid('MARKET_LATEST restored body readback differs.')
@@ -700,13 +688,8 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
                     contract.import_projection(restored, tables)
                 else:
                     # Parse, reference and pin guards enforce the validated native links.
-                    for table in ('market_marketsource', 'market_retentionpolicy', 'market_protectionowner',
-                            'market_sourceadmission', 'market_rawbody', 'market_rawmarketevidence',
-                            'market_observation', 'market_evidenceparse', 'market_bodyreference',
-                            'market_fundmetadatarevision', 'market_sourcevalidationrecord', 'market_activescope',
-                            'market_retentionpin'):
-                        for row in contract.records(tables, table):
-                            _insert(restored, table, row)
+                    for table, row in market_import_rows(tables, contract.records):
+                        insert_row(restored, table, row)
                 # Restored projection is read-only and does not establish live
                 # owner coverage. Preserve source generations as provenance.
                 source_state = mm['projection']['source_state']

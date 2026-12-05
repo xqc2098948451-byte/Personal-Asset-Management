@@ -18,7 +18,7 @@ from django.utils import timezone
 
 from pam.market.evidence import BodyStore
 
-from .bundle import RestoreInvalid, bounded_bytes, regular as _regular
+from .bundle import RestoreInvalid, read_json, regular as _regular, tree_inventory, verify_file
 from .models import RestoreTestRecord
 from .package import BackupInvalid, _hash, _safe_root, _write
 
@@ -48,13 +48,8 @@ def _finish_restore(attempt, *, integrity=None, error=None):
 
 
 def _manifest(record, package):
-    raw = bounded_bytes(package / "manifest.json", 8 * 1024 * 1024, "Package manifest is too large.")
-    if hashlib.sha256(raw).hexdigest() != record.manifest_sha256:
-        raise RestoreInvalid("Package manifest hash differs from durable record.")
-    try:
-        payload = json.loads(raw)
-    except (UnicodeError, ValueError) as exc:
-        raise RestoreInvalid("Package manifest is invalid.") from exc
+    _, payload = read_json(package / "manifest.json", 8 * 1024 * 1024,
+        label="Package manifest", canonical_only=False, expected_sha256=record.manifest_sha256)
     if (type(payload) is not dict or payload.get("format") != "pam-local-backup-v1"
             or payload.get("copy_scope") != "LOCAL_ONLY"
             or payload.get("independent_copy") != "NOT_DELIVERED"
@@ -69,26 +64,15 @@ def _manifest(record, package):
             raise RestoreInvalid("Package file path is invalid.")
         if re.fullmatch(r"[0-9a-f]{64}", digest or "") is None:
             raise RestoreInvalid("Package file hash is invalid.")
-        path = package / relative
-        _regular(path)
-        if _hash(path) != digest:
-            raise RestoreInvalid("Package file hash mismatch.")
+        verify_file(package / relative, digest, "Package file hash mismatch.")
         expected_paths.add(relative)
     if "database.sqlite3" not in expected_paths:
         raise RestoreInvalid("Package database is missing.")
-    actual_paths = set()
-    expected_directories = {"bodies"} | {str(Path(name).parent).replace("\\", "/")
+    expected_directories = {"bodies"} | {Path(name).parent.as_posix()
         for name in expected_paths if name.startswith("bodies/")}
-    for path in package.rglob("*"):
-        BodyStore._check_components(path)
-        relative = str(path.relative_to(package)).replace("\\", "/")
-        if path.is_dir():
-            if relative not in expected_directories:
-                raise RestoreInvalid("Package has an unexpected directory.")
-        elif path.is_file():
-            actual_paths.add(relative)
-        else:
-            raise RestoreInvalid("Package has an unsafe entry.")
+    actual_paths, directories = tree_inventory(package)
+    if directories - expected_directories:
+        raise RestoreInvalid("Package has an unexpected directory.")
     if actual_paths != expected_paths:
         raise RestoreInvalid("Package files differ from manifest.")
     return payload

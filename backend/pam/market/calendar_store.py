@@ -84,10 +84,10 @@ def validate_document(row):
 
 def archive_document(source_key, url, body, captured_at, store, write_guard, headers):
     """Archive exact response bytes, including unparsed failures, outside DB I/O."""
-    from .body_intents import _durable_write, storage_lock
     from .calendar_models import CalendarDocument
+    from .collector_engine import archive_body
     from .evidence import BodyStore
-    from .models import ProtectionOwner, RawBody
+    from .models import ProtectionOwner
     from .retention import _pin_body
     require_utc(captured_at)
     validate_source_url(source_key, url)
@@ -99,30 +99,21 @@ def archive_document(source_key, url, body, captured_at, store, write_guard, hea
     _validate_request(source_key, url, retained_headers)
     metadata = normalize_metadata(headers.get('calendar', []), source_key=source_key,
         captured_on=captured_at)
-    from hashlib import sha256
-    identity = sha256(body).hexdigest()
-    metadata_hash = _metadata_hash(source_key, url, identity, metadata, retained_headers.get('request'))
-    with storage_lock():
-        store.write(body)
-        if store._read_bytes(identity) != body:
-            raise ValueError('CALENDAR_BODY_READBACK')
-        def save():
-            write_guard()
-            raw, _ = RawBody.objects.get_or_create(content_hash=identity,
-                defaults={'size': len(body), 'availability': 'PRESENT'})
-            if raw.size != len(body) or raw.availability != 'PRESENT':
-                raise ValueError('CALENDAR_BODY_STATE')
-            document, created = CalendarDocument.objects.get_or_create(source_key=source_key,
-                request_url=url, body=raw, metadata_hash=metadata_hash,
-                defaults={'captured_at': captured_at, 'published_on': _published_on(metadata),
-                    'headers': retained_headers, 'metadata': metadata})
-            if created:
-                ProtectionOwner.objects.get_or_create(name=OWNER, defaults={'version': 'owner-protocol-v1'})
-                _pin_body(OWNER, 'CALENDAR_DOCUMENT:' + str(document.pk), identity,
-                    pin_class='EXPLICIT_HISTORICAL_EVIDENCE', reason='Official calendar source history',
-                    durable=True, group=uuid4())
-            return document
-        return _durable_write(save)
+    def save(raw):
+        metadata_hash = _metadata_hash(source_key, url, raw.pk, metadata, retained_headers.get('request'))
+        document, created = CalendarDocument.objects.get_or_create(source_key=source_key,
+            request_url=url, body=raw, metadata_hash=metadata_hash,
+            defaults={'captured_at': captured_at, 'published_on': _published_on(metadata),
+                'headers': retained_headers, 'metadata': metadata})
+        if created:
+            ProtectionOwner.objects.get_or_create(name=OWNER, defaults={'version': 'owner-protocol-v1'})
+            _pin_body(OWNER, 'CALENDAR_DOCUMENT:' + str(document.pk), raw.pk,
+                pin_class='EXPLICIT_HISTORICAL_EVIDENCE', reason='Official calendar source history',
+                durable=True, group=uuid4())
+        return document
+
+    return archive_body(store, body, save, write_guard=write_guard,
+                        readback_error='CALENDAR_BODY_READBACK', state_error='CALENDAR_BODY_STATE')
 
 
 def _entry(document, calendar_id, year):

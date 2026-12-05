@@ -7,8 +7,8 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from pam.history.snapshots import CaptureNotEligible, capture_snapshot, period_bounds
 
-from .models import JobDefinition
-from .scheduler import JobOutcome, _check_context, _json, _versions
+from .job_registry import register_disabled
+from .scheduler import JobOutcome, _check_context, _json
 
 JOB_KEY = 'monthly-snapshot'
 SHANGHAI = ZoneInfo('Asia/Shanghai')
@@ -70,20 +70,10 @@ def register_snapshot_job(*, start_at, version_bindings, config, config_version=
     config = _config(config)
     if type(config_version) is not int or config_version < 1 or not version_bindings:
         raise ValueError('Explicit versioned operational configuration required.')
-    def write():
-        _versions(version_bindings)
-        # Daily opportunities use the persisted slot's previous month. INITIAL is
-        # monthly and idempotent; days 1-5 remain ineligible. No timer is started.
-        values = dict(handler_key=JOB_KEY, enabled=False, config_version=config_version,
-            config=config, version_bindings=version_bindings, start_at=start_at,
-            interval_seconds=86400, missed_policy='LATEST', misfire_grace_seconds=120, max_attempts=3)
-        existing = JobDefinition.objects.filter(job_key=JOB_KEY).first()
-        if existing:
-            if any(getattr(existing, k) != v for k, v in values.items()):
-                raise ValueError('Existing monthly snapshot registration differs.')
-            return existing
-        return JobDefinition.objects.create(job_key=JOB_KEY, **values)
-    return run_short_write(write)
+    # Daily opportunities still use the persisted slot's previous month.
+    return register_disabled(lambda: ((JOB_KEY, 86400, config),), start_at=start_at,
+                             version_bindings=version_bindings, config_version=config_version,
+                             mismatch='Existing monthly snapshot registration differs.')[JOB_KEY]
 
 
 @dataclass(frozen=True)

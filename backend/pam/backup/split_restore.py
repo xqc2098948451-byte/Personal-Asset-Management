@@ -27,7 +27,8 @@ from pam.market.evidence import BodyStore
 
 from . import split_contract as contract
 from .split_contract import records as _records
-from .bundle import file_receipt, read_json as _read_json, split_restore_marker, verify_payload, verify_table_bindings
+from .bundle import (file_receipt, import_rows, insert_row as _insert, read_json as _read_json,
+    split_restore_marker, sqlite_dependencies, verify_payload, verify_table_bindings)
 from .models import BackupRecord, RestoreTestRecord
 from .package import BackupInvalid, _write
 from .restore import (RestoreInvalid, _TARGET, _finish_restore, _restore_roots, _verify_history_links,
@@ -133,14 +134,6 @@ def _load(record, package):
     contract.validate_tables(tables)
     verify_table_bindings(manifest, tables, 'PERSONAL table hash/count binding differs.')
     return manifest, tables
-
-
-def _insert(database, table, row):
-    # Rows have already passed the closed table/column validation in _load().
-    columns = tuple(row)
-    quoted = ','.join('"'+c+'"' for c in columns)
-    database.execute(f'INSERT INTO "{table}" ({quoted}) VALUES ({",".join("?" for _ in columns)})',
-        [row[c] for c in columns])
 
 
 def _initial_seed(tables):
@@ -307,26 +300,17 @@ def _bootstrap(database, tables, manifest, *, derive_schema_hash=False):
     return actual_schema if derive_schema_hash else seed_rows
 
 
-def _ready(database, table, row):
-    # Native FK order plus the correction run's deliberately non-FK artifact IDs.
-    for fk in database.execute(f'PRAGMA foreign_key_list("{table}")'):
-        parent, column, target = fk[2:5]
-        value = row[column]
-        if value is not None and database.execute(f'SELECT 1 FROM "{parent}" WHERE "{target}"=?',
-                (value,)).fetchone() is None:
-            return False
+def _correction_dependencies(table, row):
+    # The polymorphic artifact and its predecessor are deliberately non-FKs.
     if table == 'history_historycorrectionrun':
         kind = row['artifact_kind']
         if kind not in ('SNAPSHOT', 'REPORT'):
             raise RestoreInvalid('PERSONAL correction artifact kind is invalid.')
         artifact, amendment = (('history_monthlysnapshot', 'history_snapshotamendment')
             if kind == 'SNAPSHOT' else ('history_historicalreport', 'history_reportamendment'))
-        if database.execute(f'SELECT 1 FROM "{artifact}" WHERE id=?', (row['artifact_id'],)).fetchone() is None:
-            return False
-        if row['base_amendment_id'] and database.execute(f'SELECT 1 FROM "{amendment}" WHERE id=?',
-                (row['base_amendment_id'],)).fetchone() is None:
-            return False
-    return True
+        yield artifact, 'id', row['artifact_id']
+        if row['base_amendment_id']:
+            yield amendment, 'id', row['base_amendment_id']
 
 
 def _import_rows(database, tables, seed_rows):
@@ -341,7 +325,7 @@ def _import_rows(database, tables, seed_rows):
     pending = []
     archives = []
     for table in contract.TABLES:
-        if table in ('core_systemstate', 'accounts_accountconfirmation'):
+        if table in ('core_systemstate', 'accounts_accountconfirmation', 'auth_user'):
             continue
         for row in _records(tables, table):
             if row in seed_rows.get(table, ()):
@@ -352,10 +336,8 @@ def _import_rows(database, tables, seed_rows):
             pending.append((table, row))
     # Confirmation generation is an insertion event, not a final-state import.
     # Users must exist before these events, all other rows use the FK scheduler.
-    for table in ('auth_user',):
-        for entry in [p for p in pending if p[0] == table]:
-            _insert(database, *entry)
-            pending.remove(entry)
+    for row in _records(tables, 'auth_user'):
+        _insert(database, 'auth_user', row)
     confirmations = sorted(_records(tables, 'accounts_accountconfirmation'), key=lambda r: r['published_generation'])
     last_generation = 0
     for row in confirmations:
@@ -365,15 +347,8 @@ def _import_rows(database, tables, seed_rows):
         database.execute('UPDATE core_systemstate SET data_generation=?', (generation,))
         _insert(database, 'accounts_accountconfirmation', row)
         last_generation = generation
-    while pending:
-        progress = False
-        for entry in pending[:]:
-            if _ready(database, *entry):
-                _insert(database, *entry)
-                pending.remove(entry)
-                progress = True
-        if not progress:
-            raise RestoreInvalid('PERSONAL event dependencies cannot be resolved.')
+    import_rows(database, pending, sqlite_dependencies(database, dict.fromkeys(table for table, _ in pending)),
+        'PERSONAL event dependencies cannot be resolved.', extra_dependencies=_correction_dependencies)
     for table, identity, archived_at in archives:
         database.execute(f'UPDATE "{table}" SET archived_at=? WHERE id=?', (archived_at, identity))
     database.execute('UPDATE core_systemstate SET data_generation=?', (state['data_generation'],))
