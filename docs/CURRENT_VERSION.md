@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器运行 `v3.0.0`（最新已部署 `7f30c1c5`，全栈架构重塑与账务闭环版：正式与本地演练统一 PostgreSQL 16 连接与 691 项原生守卫校验；引入声明式 `CollectorEngine`、`JobRegistry`、`BundleDAG` 与 DRF 强类型端点；债券/基金建仓与增本升级为强制复式记账，统一 `Asia/Shanghai` 业务日、`preview → commit` 代次并发复验及负债提前还款末期尾差归集；前端接入 `@tanstack/vue-query 5.95.0` 与共享 `CommandDrawer`；已在备份后清理建账初期失真的 `2026-11` 月报，以 `2026-12` 作为干净起点；已补齐正式库 `pam_formal_application` 对新增表及 `ALTER DEFAULT PRIVILEGES` 授权，并在管理员系统监控补全 PostgreSQL 连接水位、日资产快照、安全审计汇总、留存清理明细、数据代次、接口耗时与交易日历详情）。红利和黄金公告独立采集于 2026 年 12 月 1 日 14:12（北京时间）启用；CFETS 美元/人民币中间价已于 11 月 30 日与 12 月 1 日连续成功采集。
+正式服务器运行 `v3.0.0`（最新已部署 `10c56bbd`，全栈架构重塑与账务闭环版：正式与本地演练统一 PostgreSQL 16 连接与 691 项原生守卫校验；引入声明式 `CollectorEngine`、`JobRegistry`、`BundleDAG` 与 DRF 强类型端点；债券/基金建仓与增本升级为强制复式记账，统一 `Asia/Shanghai` 业务日、`preview → commit` 代次并发复验及负债提前还款末期尾差归集；前端接入 `@tanstack/vue-query 5.95.0` 与共享 `CommandDrawer`；已在备份后清理建账初期失真的 `2026-11` 月报，以 `2026-12` 作为干净起点；已补齐正式库 `pam_formal_application` 对新增表及 `ALTER DEFAULT PRIVILEGES` 授权，完成系统监控补全与紧凑排版优化、行情留存 SQL 截止日预过滤，以及红利/黄金/标普500/纳指100 费率对范围外投顾 T 类份额与合并披露的兼容）。红利和黄金公告独立采集于 2026 年 12 月 1 日 14:12（北京时间）启用；CFETS 美元/人民币中间价已于 11 月 30 日与 12 月 1 日连续成功采集。
 
 正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘余量约 47 GiB，占用 19%）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
