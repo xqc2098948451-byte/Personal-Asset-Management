@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { AdminHealth, AdminSettings } from './contracts'
-import { operationalLabel, when } from './format'
+import { operationalLabel, operationalReason, when } from './format'
 
 const props = defineProps<{ health: AdminHealth | null; settings: AdminSettings | null; now: number }>()
 const runtime = computed(() => props.health?.formal_runtime)
@@ -12,6 +12,15 @@ const retentionCode = computed(() => props.settings?.retention_policy?.config?.v
 const retentionVersion = computed(() => retentionCode.value === 'FORMAL-PUBLIC-COLLECTION-V1'
   ? '正式公共采集留存策略 v1' : retentionCode.value?.replace(/^([0-9]+)$/, 'v$1'))
 const retentionFinishedAt = computed(() => retention.value?.last_run?.finished_at)
+const retentionCounts = {
+  candidates: '候选记录', deleted_observations: '已删除观测', pruned_bodies: '已清理原件',
+  pruned_bytes: '已清理空间', protected: '受保护记录', skipped: '已跳过记录',
+} as const
+const retentionReasons = computed(() => {
+  const run = retention.value?.last_run
+  return [...new Set([retention.value?.reason, retention.value?.current_policy.reason,
+    run?.reason, run?.failure_reason, run?.error_category].filter((value): value is string => !!value))]
+})
 const release = computed(() => props.settings?.software_release)
 const releaseTrace = computed(() => release.value?.release_ref?.replace(/^([0-9a-f]{8})(?:[0-9a-f]{32}|[0-9a-f]{56})$/i, '$1'))
 const unitLabels = {
@@ -21,8 +30,13 @@ const unitLabels = {
 const unitStates = { active: '运行中', inactive: '未运行', failed: '故障', activating: '启动中', deactivating: '停止中' }
 const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const size = (bytes: number | null | undefined) => bytes == null ? '—' : number.format(bytes / 2 ** 30) + ' GiB'
+const metric = (value: number | null | undefined, unit = '') => value == null ? '未提供' : number.format(value) + unit
 const serviceLabel = (state: keyof typeof unitStates | null | undefined) => state ? unitStates[state] : '待核实'
 const cohortLabel = (count: number | null) => count == null ? '暂不汇总' : count + ' 个账户'
+const auditLabels = {
+  pending_accounts: '待激活账号', disabled_accounts: '已停用账号', accounts_changed_24h: '近 24 小时有管理事件的账号',
+  account_cooldowns: '账号维度登录冷却', ip_cooldowns: '来源 IP 维度登录冷却',
+} as const
 const cohortSuppressed = computed(() => {
   const value = business.value
   return value && ([value.bond_duration, value.bond_ytm, value.purchase_execution].includes(null) ||
@@ -105,6 +119,29 @@ const resources = computed(() => [
         </dl>
       </section>
     </section>
+    <section v-if="health" aria-labelledby="formal-system-evidence">
+      <h3 id="formal-system-evidence">数据库、调度与接口</h3>
+      <dl class="facts facts-four">
+        <div><dt>数据库写入耗时</dt><dd>{{ metric(health.database.write_elapsed_ms, ' ms') }}</dd></div>
+        <div><dt>数据库结构</dt><dd>{{ operationalLabel(health.database.schema.status) }}
+          <small>应用结构版本 {{ metric(health.database.schema.application_schema_version) }}</small>
+          <small>行情迁移 {{ health.database.schema.market_migration_complete == null ? '待核验' : health.database.schema.market_migration_complete ? '已完成' : '未完成' }}</small>
+          <small v-if="health.database.schema.reason" :title="health.database.schema.reason">{{ operationalReason(health.database.schema.reason) }}</small></dd></div>
+        <div><dt>PostgreSQL 连接</dt><dd v-if="health.database.connections">
+          总数 {{ metric(health.database.connections.total) }} · 活跃 {{ metric(health.database.connections.active) }} · 等待 {{ metric(health.database.connections.waiting) }}</dd>
+          <dd v-else>未提供</dd></div>
+        <div><dt>调度租约</dt><dd>代次 {{ metric(health.scheduler.generation) }}
+          <small>最近心跳 {{ when(health.scheduler.heartbeat_at) }}</small>
+          <small>租约到期 {{ when(health.scheduler.lease_expires_at) }}</small></dd></div>
+        <div><dt>数据代次</dt><dd>系统 {{ metric(settings?.data_versions.system_data_generation) }}
+          <small>行情 {{ metric(settings?.data_versions.market_data_generation) }}</small></dd></div>
+        <div><dt>行情刷新</dt><dd>{{ operationalLabel(health.market_refresh?.status) }}
+          <small>最近接纳业务日期 {{ health.market_refresh?.last_success_data_date ?? '未提供' }}</small>
+          <small v-if="health.market_refresh?.reason" :title="health.market_refresh.reason">{{ operationalReason(health.market_refresh.reason) }}</small></dd></div>
+        <div><dt>健康接口读取耗时</dt><dd>{{ metric(health.api_health?.elapsed_ms, ' ms') }}
+          <small v-if="health.api_health?.cache_hit != null">{{ health.api_health.cache_hit ? '命中缓存' : '实时采样' }}</small></dd></div>
+      </dl>
+    </section>
     <section aria-labelledby="formal-maintenance">
       <h3 id="formal-maintenance">存储、留存与发布</h3>
       <dl class="facts facts-four">
@@ -129,6 +166,20 @@ const resources = computed(() => [
             <small>最近维护或恢复 {{ when(health?.maintenance?.occurred_at, false) }}<span v-if="health?.maintenance?.occurred_at" class="time-zone">（北京时间）</span></small></dd>
         </div>
       </dl>
+      <details v-if="retention" class="retention-details">
+        <summary>留存任务明细 · {{ operationalLabel(retention.status) }}</summary>
+        <dl class="facts facts-four">
+          <div v-for="(label, key) in retentionCounts" :key="key">
+            <dt>{{ label }}</dt><dd>{{ metric(retention.counts[key], key === 'pruned_bytes' ? ' B' : '') }}</dd>
+          </div>
+        </dl>
+        <ul v-if="retentionReasons.length || retention.last_run?.protected_skipped_reasons" class="retention-reasons">
+          <li v-for="reason in retentionReasons" :key="reason" :title="reason">{{ operationalReason(reason) }}</li>
+          <li v-for="(count, reason) in retention.last_run?.protected_skipped_reasons" :key="reason" :title="reason">
+            {{ operationalReason(reason) }} · {{ metric(count) }}
+          </li>
+        </ul>
+      </details>
     </section>
     <section aria-labelledby="formal-business">
       <h3 id="formal-business">业务检查汇总</h3>
@@ -139,9 +190,22 @@ const resources = computed(() => [
         <div><dt>基金申购规则待核对</dt><dd :class="{ 'business-gap': (business.purchase_execution ?? 0) > 0 }">{{ cohortLabel(business.purchase_execution) }}</dd></div>
         <div><dt>{{ business.snapshot_period }} 月末快照缺项</dt>
           <dd :class="{ 'business-gap': business.snapshot_due && (business.snapshot_missing ?? 0) > 0 }">{{ business.snapshot_due ? cohortLabel(business.snapshot_missing) : '尚未到月末快照窗口，或本期作业尚无成功回执' }}</dd></div>
+        <div v-if="business.daily_snapshot"><dt>日资产快照</dt>
+          <dd :class="{ 'business-gap': (business.daily_snapshot.missing ?? 0) > 0 }">{{ operationalLabel(business.daily_snapshot.status) }}
+            <small v-if="business.daily_snapshot.reason === 'NO_CURRENT_ASSESSMENT'">尚无已发布估值</small>
+            <small v-else-if="business.daily_snapshot.missing == null">缺项暂不汇总</small>
+            <small v-else>当前估值日期缺失 {{ cohortLabel(business.daily_snapshot.missing) }}</small></dd></div>
       </dl>
       <p v-else class="read-note">业务汇总待核验。</p>
       <p v-if="cohortSuppressed" class="read-note">纳入汇总的启用账户数或分组人数低于阈值（隐私保护暂不汇总）。</p>
+    </section>
+    <section v-if="health?.security_audit" aria-labelledby="formal-security-audit">
+      <h3 id="formal-security-audit">安全审计汇总</h3>
+      <dl class="facts facts-five">
+        <div v-for="(label, key) in auditLabels" :key="key">
+          <dt>{{ label }}</dt><dd>{{ health.security_audit[key] == null ? '暂不汇总' : metric(health.security_audit[key]) }}</dd>
+        </div>
+      </dl>
     </section>
   </div>
 </template>
@@ -166,6 +230,9 @@ dl { margin: 0; }
 .units { background: var(--pam-paper); }
 .units > div:first-child { padding-inline-start: 10px; }
 .runtime-facts { margin-top: 6px; }
+.retention-details { margin-top: 8px; }
+.retention-details > summary { cursor: pointer; padding-block: 5px; }
+.retention-reasons { margin-block: 6px; padding-inline-start: 20px; font-size: 12px; overflow-wrap: anywhere; }
 dt, small { font-size: 12px; color: var(--pam-muted); }
 dd { margin: 3px 0 0; overflow-wrap: anywhere; font-weight: 550; font-variant-numeric: tabular-nums; }
 small { display: block; font-weight: 400; }

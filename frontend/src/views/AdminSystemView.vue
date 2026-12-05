@@ -5,10 +5,11 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { useDisplaySnapshotReader } from '../features/read/display-snapshot'
 import BackupStatus from '../features/settings/BackupStatus.vue'
+import CalendarStatus from '../features/settings/CalendarStatus.vue'
 import CollectionTasks from '../features/settings/CollectionTasks.vue'
 import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
-import { adminHealthData, adminSettingsData, readSystem } from '../features/settings/contracts'
+import { adminSettingsData, readAdminHealth, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
 import { collectionImpact, collectionJobLane, collectionProblemEvidence, monitorEvidence, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
@@ -27,7 +28,7 @@ const display = useDisplaySnapshotReader({
   },
 })
 const readOptions = { retainErrorWhileRefreshing: true }
-const health = display.resource(healthPath, raw => readSystem(raw, adminHealthData), undefined, readOptions)
+const health = display.resource(healthPath, readAdminHealth, undefined, readOptions)
 const settings = display.resource(settingsPath, raw => readSystem(raw, adminSettingsData), undefined, readOptions)
 const healthData = health.value
 const settingsData = settings.value
@@ -157,7 +158,11 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
     <CollectionTasks formal :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
       :formal-history="currentHealth?.collectors.formal_reference_history" review-purchase-notices
-      @purchase-review-committed="refresh" />
+      @purchase-review-committed="refresh">
+      <template #calendar-details="{ active }">
+        <CalendarStatus v-if="active" :path="settingsPath + '?calendar=1'" />
+      </template>
+    </CollectionTasks>
     <BackupStatus formal :formal-evidence="currentHealth?.formal_backup" />
   </div>
 </template>

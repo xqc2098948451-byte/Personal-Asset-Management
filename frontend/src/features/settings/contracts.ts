@@ -9,6 +9,7 @@ const category: Decoder<string> = value => typeof value === 'string' && /^[A-Z][
 const timestamp: Decoder<string> = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value)) ? value : invalid()
 const timezone: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z_+-]+(?:\/[A-Za-z_+-]+){0,2}$/.test(value) ? value : invalid()
 const time: Decoder<string> = value => typeof value === 'string' && /^\d{2}:\d{2}:\d{2}$/.test(value) ? value : invalid()
+const milliseconds: Decoder<number> = value => typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : invalid()
 const optional = <T>(decode: Decoder<T>): Decoder<T | null> => value => value === undefined || value === null ? null : decode(value)
 function withSummary<T extends object, K extends 'error_summary' | 'detail'>(decode: Decoder<T>, key: K, maximum: number):
   Decoder<T & Partial<Record<K, string>>> {
@@ -94,7 +95,8 @@ const collectionCheck = {
   scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
   checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today),
 }
-const databaseHealth = shape({ ...stateFields, database_bytes: nullable(integer), write_elapsed_ms: nullable(value => typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : invalid()),
+const databaseHealth = shape({ ...stateFields, database_bytes: nullable(integer), write_elapsed_ms: nullable(milliseconds),
+  connections: optional(shape({ total: optional(integer), active: optional(integer), waiting: optional(integer) })),
   schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) })
 const schedulerHealth = shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
   observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer })
@@ -125,13 +127,18 @@ const formalBackup = shape({ initial: shape({ status: oneOf('PENDING', 'UNKNOWN'
   daily: routineBackup, restore: routineBackup, independent: routineBackup })
 const formalBusiness = shape({ accounts: integer, assessed: integer, bond_duration: nullable(integer),
   bond_ytm: nullable(integer), purchase_execution: nullable(integer), snapshot_period: period,
-  snapshot_due: bool, snapshot_missing: nullable(integer) })
+  snapshot_due: bool, snapshot_missing: nullable(integer),
+  daily_snapshot: optional(shape({ status: optional(statuses), reason: optional(category), missing: optional(integer) })) })
+const apiHealth = optional(shape({ elapsed_ms: optional(milliseconds), cache_hit: optional(bool) }))
+const securityAudit = shape({ pending_accounts: optional(integer), disabled_accounts: optional(integer),
+  accounts_changed_24h: optional(integer), account_cooldowns: optional(integer), ip_cooldowns: optional(integer) })
 const storageCounts = { database_bytes: nullable(integer), database_status: statuses, managed_body_count: integer, managed_body_bytes: integer }
 export const adminHealthData = shape({
   database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
     formal_reference_history: optional(list(shape(collectionCheck))) }),
   market_refresh: optional(marketRefresh), formal_runtime: optional(formalRuntime), formal_backup: optional(formalBackup),
   formal_business: optional(formalBusiness), storage: optional(shape(storageCounts)),
+  api_health: apiHealth, security_audit: optional(securityAudit),
   maintenance: optional(maintenance), retention_maintenance: optional(retention),
 })
 
@@ -197,4 +204,10 @@ export function readSystem<T>(value: unknown, decode: Decoder<T>): T {
   const body = shape({ schema_version: text, data: decode })(value)
   if (body.schema_version !== 'system-read-v1') throw new ApiError(0, 'INVALID_RESPONSE')
   return body.data
+}
+
+export function readAdminHealth(value: unknown): AdminHealth {
+  const health = readSystem(value, adminHealthData)
+  // Timing belongs to the HTTP read, independent of the shared health sample.
+  return { ...health, api_health: apiHealth(record(value).api_health) ?? health.api_health }
 }

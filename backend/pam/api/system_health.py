@@ -4,12 +4,13 @@ import os
 from pathlib import Path
 import re
 import sqlite3
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 from contextvars import ContextVar
 
 from django.db.models import F, Max, Window
 from django.db.models.functions import RowNumber
 from django.conf import settings
+from django.db import DatabaseError, connection
 from django.utils import timezone
 
 from pam.accounts.models import AccountConfirmation
@@ -40,6 +41,28 @@ class SystemHealthDTO(TypedDict):
     maintenance: dict
     retention_maintenance: dict
     storage: dict
+    formal_runtime: NotRequired[dict]
+    formal_backup: NotRequired[dict]
+    formal_business: NotRequired[dict]
+    security_audit: NotRequired[dict]
+
+
+def database_connections():
+    if connection.vendor != 'postgresql':
+        return None
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT count(*), count(*) FILTER (WHERE state = 'active'),
+                       count(*) FILTER (WHERE state = 'active' AND wait_event IS NOT NULL)
+                FROM pg_catalog.pg_stat_activity
+                WHERE datname = current_database() AND backend_type = 'client backend'
+                  AND pid <> pg_backend_pid()
+            """)
+            total, active, waiting = cursor.fetchone()
+    except DatabaseError:
+        return None
+    return dict(total=total, active=active, waiting=waiting)
 
 
 def identity(value, maximum=128):

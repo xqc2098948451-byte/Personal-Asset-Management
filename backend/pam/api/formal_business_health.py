@@ -3,13 +3,14 @@
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from django.db.models import Count, F, Subquery
+from django.db.models import Count, Exists, F, OuterRef, Q, Subquery
 from django.utils import timezone
 
+from pam.authentication.models import LoginAttempt
 from pam.calculation.models import CurrentAssessment, Finding
-from pam.history.models import MonthlySnapshot
+from pam.history.models import DailyAssetSnapshot, MonthlySnapshot
 from pam.jobs.models import JobDefinition
-from pam.managed_accounts.models import ManagedAccount
+from pam.managed_accounts.models import ManagedAccount, ManagedAccountEvent
 
 
 RULES = ('bond_duration', 'bond_ytm', 'purchase_execution')
@@ -22,6 +23,41 @@ def _shareable_count(count, total):
     if count == 0 or (count >= MIN_GROUP and total - count >= MIN_GROUP):
         return count
     return None
+
+
+def _daily_snapshot(latest):
+    # Publication and formal-account-refresh both write the valuation's date.
+    # An unchanged valuation does not create an obligation for a new date.
+    covered = DailyAssetSnapshot.objects.filter(owner_id=OuterRef('owner_id'),
+        business_date=OuterRef('assessment__run__valuation_date'))
+    counts = latest.aggregate(total=Count('pk'), missing=Count('pk', filter=~Exists(covered)))
+    missing = _shareable_count(counts['missing'], counts['total'])
+    if missing is None:
+        status = 'UNKNOWN'
+        reason = 'NO_CURRENT_ASSESSMENT' if counts['total'] == 0 else 'PRIVACY_THRESHOLD'
+    else:
+        status, reason = ('HEALTHY', None) if missing == 0 else ('PARTIAL', 'DAILY_SNAPSHOT_MISSING')
+    return counts['total'], dict(status=status, reason=reason, missing=missing)
+
+
+def read_security_audit(*, at):
+    recent = ManagedAccountEvent.objects.filter(account_id=OuterRef('pk'),
+        created_at__gte=at - timedelta(hours=24), created_at__lte=at)
+    accounts = ManagedAccount.objects.aggregate(total=Count('pk'),
+        pending=Count('pk', filter=Q(state=ManagedAccount.PENDING)),
+        disabled=Count('pk', filter=Q(state=ManagedAccount.DISABLED)),
+        changed=Count('pk', filter=Exists(recent)))
+    buckets = {row['dimension']: row for row in LoginAttempt.objects.filter(dimension__in=('account', 'ip'))
+        .values('dimension').annotate(total=Count('pk'), cooling_down=Count('pk', filter=Q(cooldown_until__gt=at)))}
+
+    def cooldowns(dimension):
+        row = buckets.get(dimension)
+        return _shareable_count(row['cooling_down'], row['total']) if row else None
+
+    return dict(pending_accounts=_shareable_count(accounts['pending'], accounts['total']),
+        disabled_accounts=_shareable_count(accounts['disabled'], accounts['total']),
+        accounts_changed_24h=_shareable_count(accounts['changed'], accounts['total']),
+        account_cooldowns=cooldowns('account'), ip_cooldowns=cooldowns('ip'))
 
 
 def read_formal_business(*, at=None):
@@ -49,8 +85,8 @@ def read_formal_business(*, at=None):
         cohort = accounts.filter(activated_at__lt=before)
         eligible = cohort.count()
         missing = cohort.exclude(user_id__in=Subquery(covered.values('owner_id'))).count()
-    assessed = latest.count()
+    assessed, daily_snapshot = _daily_snapshot(latest)
     return dict(accounts=accounts.count(), assessed=assessed,
                 **{rule: _shareable_count(risk.get(rule, 0), assessed) for rule in RULES},
                 snapshot_period=month_end.isoformat()[:7], snapshot_due=due,
-                snapshot_missing=_shareable_count(missing, eligible))
+                snapshot_missing=_shareable_count(missing, eligible), daily_snapshot=daily_snapshot)

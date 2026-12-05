@@ -9,11 +9,13 @@ import { calendarName, calendarReason, readCalendars } from './calendar'
 import type { CalendarMonitorState } from './calendar'
 import { when } from './format'
 
-const props = withDefaults(defineProps<{ transport?: ReadTransport; visible?: boolean }>(), { visible: true })
+const props = withDefaults(defineProps<{ transport?: ReadTransport; visible?: boolean; path?: string }>(), {
+  visible: true, path: '/api/v1/calendars/',
+})
 const emit = defineEmits<{ statusChange: [state: CalendarMonitorState] }>()
 const display = useDisplaySnapshotReader(props.transport ?? api)
-const stale = computed(() => !display.current('/api/v1/calendars/'))
-const resource = display.resource('/api/v1/calendars/', readCalendars, { key: 'monitor:calendars', transport: props.transport ?? api, freshForMs: 0 })
+const stale = computed(() => !display.current(props.path))
+const resource = display.resource(props.path, readCalendars, { key: `monitor:${props.path}`, transport: props.transport ?? api, freshForMs: 0 })
 useAutoRefresh(resource.refresh, () => resource.busy.value)
 defineExpose({ refresh: resource.refresh })
 const current = computed(() => resource.value.value)

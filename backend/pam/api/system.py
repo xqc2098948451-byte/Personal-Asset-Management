@@ -13,9 +13,9 @@ from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.authentication import managed_accounts as managed
 from pam.core.errors import PersistenceError
-from .common import AssetReadError, envelope_response, method_not_allowed, validated_query
+from .common import AssetReadError, envelope_response, method_not_allowed, no_store_response, validated_query
 from .metrics import public_value
-from .system_health import read_system_health as read_health
+from .system_health import database_connections, read_system_health as read_health
 from .system_settings import read_settings
 
 SYSTEM_READ_SCHEMA_VERSION = 'system-read-v1'
@@ -76,19 +76,30 @@ def system_get(reader, component, *, account_scoped=False):
                 return error(request, 'OWNER_REQUIRED', 'Owner access required.', 403)
             if request.method != 'GET':
                 return method_not_allowed(request, 'GET')
-            formal_health = reader is _health and formal and getattr(app_settings, 'ENVIRONMENT', None) == 'formal'
-            query = validated_query(request, {'refresh'} if formal_health else set(), False)
-            if 'refresh' in query and query['refresh'] != '1':
+            formal_environment = formal and getattr(app_settings, 'ENVIRONMENT', None) == 'formal'
+            formal_health = reader is _health and formal_environment
+            selectors = {'refresh'} if formal_health else {'calendar'} if reader is _settings and formal_environment else set()
+            query = validated_query(request, selectors, False)
+            if any(value != '1' for value in query.values()):
                 raise AssetReadError('INVALID_REQUEST')
+            if 'calendar' in query:
+                # Formal account administrators are admitted to system settings.
+                # Reuse the account-independent reader behind the personal calendar endpoint.
+                from .calendars import calendar_metadata
+                with operational_read():
+                    return no_store_response(request, calendar_metadata._display_reader(None, {}))
             from .display_snapshot_response import cached_response
             cached = cached_response(request, {}) if account_scoped or not formal else None
             if cached is not None:
                 return cached
             if formal_health:
-                body = _read_cached_formal_health(refresh=query.get('refresh') == '1')
-            else:
-                with operational_read():
-                    body = public_value(reader(request.user.pk))
+                started = monotonic()
+                body, cache_hit = _read_cached_formal_health(refresh='refresh' in query)
+                # Request metadata stays outside the shared observation and its TTL.
+                return envelope_response(request, body, SYSTEM_READ_SCHEMA_VERSION, api_health={
+                    'elapsed_ms': round((monotonic() - started) * 1000, 2), 'cache_hit': cache_hit})
+            with operational_read():
+                body = public_value(reader(request.user.pk))
             return envelope_response(request, body, SYSTEM_READ_SCHEMA_VERSION)
         except AssetReadError:
             return error(request, 'INVALID_REQUEST', 'System request rejected.', 400)
@@ -112,12 +123,12 @@ def _read_cached_formal_health(*, refresh):
         if not refresh and _formal_health_cache is not None:
             expires, body = _formal_health_cache
             if monotonic() < expires:
-                return body
+                return body, True
         _formal_health_cache = None
         with operational_read():
             body = public_value(_health(None))
         _formal_health_cache = (monotonic() + FORMAL_HEALTH_TTL, body)
-        return body
+        return body, False
 
 
 def _health(owner_id):
@@ -132,16 +143,18 @@ def _health(owner_id):
             from pam.market.formal_references import read_formal_reference_lanes, scheduled_reference_lanes
             from .collection_lane_health import LABELS
             from .formal_backup_health import read_formal_backup
-            from .formal_business_health import read_formal_business
+            from .formal_business_health import read_formal_business, read_security_audit
             from .formal_collection_health import read_formal_collection_lanes
             from .formal_runtime_observation import read_formal_runtime
 
             at = timezone.now()
+            result['database']['connections'] = database_connections()
             root = app_settings.PAM_FORMAL_OPERATIONS_ROOT
             result['formal_runtime'] = read_formal_runtime(root, app_settings.ORIGIN, now=at)
             result['formal_backup'] = read_formal_backup(Path(root) if root else None, origin=app_settings.ORIGIN,
                 database=app_settings.DATABASES['default']['NAME'], now=at)
             result['formal_business'] = read_formal_business(at=at)
+            result['security_audit'] = read_security_audit(at=at)
             collectors = result['collectors']
             try:
                 profile = require_collection(at)

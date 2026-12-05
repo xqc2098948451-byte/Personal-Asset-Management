@@ -9,10 +9,13 @@ export type MonitorTaskRow = Lane & { job?: Job }
 export const accountRefresh = 'formal-account-refresh'
 export const marketDataRetention = 'market-data-retention'
 const fxJob = 'fx-rate-refresh'
+const taskJobs: Readonly<Record<string, string>> = { 'fx-rate': fxJob, calendar: 'calendar-refresh' }
 const jobNames: Record<string, string> = {
   [accountRefresh]: '账号估值与展示更新',
   [marketDataRetention]: '行情数据保留清理',
   [fxJob]: '美元/人民币中间价',
+  'monthly-snapshot': '月末资产快照',
+  'market-reference-refresh': '行情参考数据刷新',
 }
 export const formalJobName = (key: string) => jobNames[key] ?? key
 
@@ -53,7 +56,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
     const evidence = byId.get(identity.lane)
     if (evidence) return { ...evidence, name: identity.lane === 'fx-rate' || identity.lane === marketDataRetention ? identity.name : evidence.name,
       frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
-    const job = byJob.get(identity.lane === 'fx-rate' ? fxJob : identity.lane)
+    const job = byJob.get(taskJobs[identity.lane] ?? identity.lane)
     if (!job) unconnected.add(identity.lane)
     return { ...identity, job, source_label: null, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
       succeeded_count: null, failed_count: null, failed_items: null,
@@ -69,7 +72,8 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
   }
   const representedLanes = new Set(lanes.flatMap(lane => [lane.lane, ...(lane.source_checks ?? []).map(check => check.lane)])
     .flatMap(lane => [lane, scheduleRoot(lane)]))
-  for (const job of jobs) if (job.job_key !== fxJob && !known.has(job.job_key) && !representedLanes.has(collectionJobLane(job.job_key))) {
+  const namedJobs = new Set(Object.values(taskJobs))
+  for (const job of jobs) if (!namedJobs.has(job.job_key) && !known.has(job.job_key) && !representedLanes.has(collectionJobLane(job.job_key))) {
     rows.push(row({ lane: job.job_key, name: formalJobName(job.job_key), frequency: null, groups: [] }))
   }
   return { rows, unconnected }
