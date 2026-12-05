@@ -1,7 +1,6 @@
 """Compose the original public collectors under a formal run capability."""
 
 from datetime import date
-from functools import wraps
 from pathlib import Path
 
 from django.utils import timezone
@@ -22,6 +21,7 @@ from .calendars import calendar_handler
 from .collection_context import check as check_worker
 from .collection_entry import fx_handler, serial_bond, yield_handler
 from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB, ROLLING_ANNOUNCEMENT_JOBS
+from .collection_tasks import scoped_handler
 from .dividend_fees import dividend_fee_handler
 from .dividend_nav import dividend_nav_handler
 from .dividend_returns import dividend_return_handler
@@ -109,16 +109,6 @@ def build_formal_market_handlers(profile):
 
         return run
 
-    def authorized(handler):
-        @wraps(handler)
-        def run(context):
-            scope_checker(context, 'callback')
-            result = handler(context)
-            scope_checker(context, 'publication')
-            return result
-
-        return run
-
     guard = {'scope_checker': scope_checker}
     book_scope = {'owner_ids': owner_ids, **guard}
     handlers = {
@@ -148,4 +138,4 @@ def build_formal_market_handlers(profile):
         handlers[FX_JOB] = fx_handler(scope_checker, store)
     if handlers.keys() != profile.job_keys:
         raise ValueError('FORMAL_MARKET_HANDLER_SET')
-    return {key: authorized(handler) for key, handler in handlers.items()}
+    return {key: scoped_handler(handler, scope_checker) for key, handler in handlers.items()}

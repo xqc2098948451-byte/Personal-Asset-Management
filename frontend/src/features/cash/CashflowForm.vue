@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { useCommandSession } from '../commands/session'
 import { api, ApiError } from '../../api/client'
 import { holdingFundName } from '../equity/fund-names'
 import { showMinor } from '../finance/contracts'
@@ -52,8 +53,7 @@ function jumpToPendingDate() {
   const page = pages.slice(index + 1).find(hasPending) ?? pages.slice(0, index).find(hasPending)
   if (page) selectedDate.value = page.date
 }
-let alive = true
-onBeforeUnmount(() => { alive = false })
+const { capture } = useCommandSession()
 watch(() => api.state.sessionEpoch, () => {
   edits.clear()
   allAccount.value = null
@@ -90,8 +90,7 @@ function writeProblem(error: unknown) {
 
 async function change(action: (current: () => boolean) => Promise<() => string>) {
   if (disabled.value) return
-  const epoch = api.state.sessionEpoch
-  const current = () => alive && epoch === api.state.sessionEpoch
+  const current = capture()
   pending.value = true
   status.value = ''
   writeError.value = ''

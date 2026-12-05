@@ -5,7 +5,7 @@ from decimal import DecimalException
 from django.db import DatabaseError
 
 from pam.history.daily_assets import (
-    daily_series, debt_principal, previous_delta, upsert_daily_snapshot,
+    daily_series, debt_principal, previous_delta,
 )
 
 from .metrics import public_value
@@ -34,7 +34,6 @@ def add_daily_assets(body, owner_id, scope):
     if scope == 'overview':
         run_id = body.get('run_id')
         amounts['debt_principal'] = debt_principal(owner_id, run_id, valuation_date)
-        upsert_daily_snapshot(owner_id, run_id, valuation_date, amounts)
         data['daily_series'] = public_value(daily_series(owner_id, valuation_date))
     try:
         data['previous_day_delta'] = public_value(previous_delta(owner_id, valuation_date, amounts))

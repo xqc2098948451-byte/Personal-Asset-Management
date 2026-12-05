@@ -162,7 +162,8 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
     from pam.authentication import managed_accounts
     from pam.authentication.owner import is_owner
     requested=normalize_financial_state(value)
-    if type(idempotency_key) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',idempotency_key):
+    if (type(idempotency_key) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', idempotency_key)
+            or re.fullmatch(r'zero_[A-Za-z0-9_-]{43}_[A-Za-z0-9_-]{43}', idempotency_key)):
         raise ConfirmationError('INVALID_IDEMPOTENCY_KEY', details={'field': 'idempotency_key'})
     def mutate():
         if managed_accounts.enabled() and not is_owner(owner):
@@ -221,8 +222,7 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
 
 
 def write_financial_state(owner, previous, payload, generation, key):
-    from pam.core.audit import AuditChange
-    from pam.core.models import CoreAudit
+    from pam.core.audit import AuditChange, append_audit
     from pam.core.references import EntityRef, RevisionRef
     from .financial_models import FinancialStateRevision
 
@@ -232,6 +232,5 @@ def write_financial_state(owner, previous, payload, generation, key):
     change = AuditChange(EntityRef('financial_state', row.pk),
         None if previous is None else RevisionRef('financial_state_revision', previous.pk, 1),
         RevisionRef('financial_state_revision', row.pk, 1), row.created_at, 'CREATE' if previous is None else 'REVISE')
-    CoreAudit.objects.create(actor=owner, created_at=row.created_at, schema_version=1,
-        payload=change.canonical_json(), content_hash=change.content_hash)
+    append_audit(owner, change)
     return row

@@ -130,11 +130,39 @@ def _purchase_restriction(revision, day, at):
     notices = dca_notices(code, channel, day, at)
     if any(notice['effect'] == 'SUSPENDED' for notice in notices):
         return 'DCA_PURCHASE_SUSPENDED'
-    if fact['status'] == 'LIMITED' and Decimal(fact['limit']) * 100 < revision.amount_minor:
+    from pam.market.execution_constraints import within_purchase_limit
+
+    limits = [(notice['limit'], notice.get('inclusive'), (code,), notice['channel']) for notice in notices
+              if notice['effect'] == 'LIMITED']
+    if fact['status'] == 'LIMITED':
+        limits.append((fact['limit'], fact.get('threshold_inclusive'),
+            tuple(fact.get('aggregation_codes') or (code,)), fact.get('channel')))
+    boundaries = []
+    for limit, inclusive, codes, scope in limits:
+        total = revision.amount_minor + _prior_purchase_minor(revision.plan.owner_id, day, codes, scope)
+        boundaries.append(within_purchase_limit(Decimal(total) / 100, Decimal(limit), inclusive))
+    if False in boundaries:
         return 'DCA_PURCHASE_LIMIT_EXCEEDED'
-    if any(notice['effect'] == 'LIMITED' and Decimal(notice['limit']) * 100 < revision.amount_minor for notice in notices):
-        return 'DCA_PURCHASE_LIMIT_EXCEEDED'
+    if (None in boundaries or fact.get('reason') == 'CONFLICTING_DISCLOSURES'
+            or any(notice['effect'] == 'CONFLICT' for notice in notices)):
+        return 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'
     return ''
+
+
+def _prior_purchase_minor(owner_id, day, codes, scope):
+    from .models import CashflowEvent
+
+    bound = DCADeductionRecord.objects.filter(plan__owner_id=owner_id, plan__fund__fund_code__in=codes,
+        deduction_date=day, status__in=(STATUS.PENDING_NAV, STATUS.CONFIRMED))
+    old = CashflowEvent.objects.filter(owner_id=owner_id, plan__fund__fund_code__in=codes,
+        as_of_date=day, kind='SIMULATED_INVESTMENT').exclude(cashflowevent__kind='CANCEL_SIMULATION')
+    if scope == 'MANAGER_OWN_DIRECT':
+        bound = bound.filter(plan_revision__purchase_terms__channel=scope)
+        old = old.filter(plan_revision__purchase_terms__channel=scope)
+    elif scope == 'OTHER':
+        bound = bound.exclude(plan_revision__purchase_terms__channel='MANAGER_OWN_DIRECT')
+        old = old.exclude(plan_revision__purchase_terms__channel='MANAGER_OWN_DIRECT')
+    return sum(bound.values_list('amount_minor', flat=True)) + sum(old.values_list('amount_minor', flat=True))
 
 
 def _holding(plan):
@@ -236,15 +264,18 @@ def _post_due(binding, last_day, at):
         return False
     revisions = iter(DCAPlanRevision.objects.filter(plan=plan, as_of_date__lte=last_day)
                      .select_related('plan__fund').order_by('as_of_date', 'confirmation__published_generation'))
-    posted = set(DCADeductionRecord.objects.filter(plan=plan, deduction_date__gte=first, deduction_date__lte=last_day)
-                 .values_list('deduction_date', flat=True))
+    from .dca_schedule import consumed_accrual_days
+    consumed = consumed_accrual_days(plan.owner_id, plan_id=plan.pk).get(str(plan.pk), set())
+    posted = set(DCADeductionRecord.objects.filter(plan=plan, deduction_date__gte=first, deduction_date__lte=last_day,
+        status=STATUS.SKIPPED).values_list('deduction_date', flat=True))
     bucket = fund_bucket(plan, _holding(plan))
     changed = False
     day, revision, following = first, None, next(revisions, None)
     while day <= last_day:
         while following is not None and following.as_of_date <= day:
             revision, following = following, next(revisions, None)
-        if day not in posted and revision and revision.active and not revision.removed and revision.amount_minor:
+        if (day not in posted and day.isoformat() not in consumed and revision
+                and revision.active and not revision.removed and revision.amount_minor):
             calendar = _subscription(plan, bucket, day) if revision.frequency_kind == 'WORKDAY' else None
             if due_on(revision.frequency_kind, revision.effective_date, day, subscription_status=calendar):
                 evidence_at = min(at, datetime.combine(day, time.max, SHANGHAI).astimezone(timezone.utc))
@@ -316,7 +347,7 @@ def cash_available_minor(revision, day):
     return revision.amount_minor + cash_delta(_cash_anchor(revision), rows)
 
 
-def capture_effects(owner_id, accounts, day, at):
+def capture_effects(owner_id, accounts, day, at, *, cashflow=None):
     """Freeze automatic transfers alongside the unmodified manual account inputs."""
     records = list(DCADeductionRecord.objects.filter(plan__owner_id=owner_id, cash_position__owner_id=owner_id,
         deduction_date__lte=day, created_at__lte=at).exclude(status=STATUS.SKIPPED)
@@ -358,4 +389,15 @@ def capture_effects(owner_id, accounts, day, at):
             fund['units_micro'] += row.confirmed_units_micro
             fund['cost_minor'] += row.amount_minor
             fund['confirmed_ref'] = reference
-    return dict(cash=cash, funds=funds)
+    effects = dict(cash=cash, funds=funds)
+    if cashflow is not None:
+        from .models import CashflowEvent
+
+        anchor_id = next((event['id'] for event in reversed(cashflow['events'])
+            if event['kind'] in ('BASELINE', 'BALANCE_CHECK')), None)
+        anchor = CashflowEvent.objects.get(pk=anchor_id, owner_id=owner_id) if anchor_id else None
+        active = (STATUS.PENDING_NAV, STATUS.CONFIRMED)
+        effects['cash_book_net_minor'] = sum(r.amount_minor for r in records if _status_at(r, at) in active)
+        effects['cash_book_absorbed_minor'] = sum(r.amount_minor for r in records
+            if anchor and not _after_anchor(anchor, r.deduction_date) and _status_at(r, anchor.created_at) in active)
+    return effects

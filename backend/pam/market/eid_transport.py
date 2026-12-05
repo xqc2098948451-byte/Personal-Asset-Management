@@ -296,6 +296,33 @@ class _HTML(HTMLParser):
     def handle_data(self, data): self.current.children.append(data)
 
 
+def detail_share_links(root, *, section_pattern=r'isShowClassification[0-9]+',
+                       paths=('list_net_classification.do',)):
+    for section in root.walk():
+        if re.fullmatch(section_pattern, section.attrs.get('id', '')) is not None:
+            links = [node for node in section.walk() if node.tag == 'a'
+                     and any(path in node.attrs.get('href', '') for path in paths)]
+            yield section, links
+
+
+def detail_nav_rows(section, *, labels_error, columns_error):
+    """Read labelled official NAV columns, leaving value admission to each source."""
+    headers = None
+    for node in section.walk():
+        if node.tag != 'tr':
+            continue
+        cells = [child.text() for child in node.children
+                 if not isinstance(child, str) and child.tag in ('td', 'th')]
+        if cells and cells[0] == '估值日期':
+            if cells.count('单位净值') != 1 or cells.count('累计净值') != 1:
+                raise ValueError(labels_error)
+            headers = cells
+        elif cells and re.fullmatch(r'\d{4}-\d{2}-\d{2}', cells[0]):
+            if headers is None or len(headers) != len(cells):
+                raise ValueError(columns_error)
+            yield cells[0], cells[headers.index('单位净值')], cells[headers.index('累计净值')]
+
+
 def detail_signature(body):
     root = _HTML(body).root
     fields, titles, documents = {}, [], []

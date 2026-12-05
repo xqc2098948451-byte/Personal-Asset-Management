@@ -11,21 +11,17 @@ from .restore import RestoreInvalid
 
 def validate_fund_checks(tables):
     from pam.accounts.reconciliation_models import FundCalculationCheck
-    from .split_contract import table_columns
-
-    def records(table):
-        return [dict(zip(table_columns(tables, table), row, strict=True))
-            for row in tables.get(table, {}).get('rows', [])]
+    from .split_contract import records
 
     try:
-        rows = records('accounts_fundcalculationcheck')
-        historical = records('accounts_datedfundcheck')
+        rows = records(tables, 'accounts_fundcalculationcheck')
+        historical = records(tables, 'accounts_datedfundcheck')
         if not rows and not historical:
             return
-        holdings = {r['id']: r for r in records('accounts_holding')}
-        funds = {r['id']: r for r in records('accounts_fundinstrument')}
-        revisions = {r['revision_id']: r for r in records('accounts_holdingrevision')}
-        confirmations = {r['id']: r for r in records('accounts_accountconfirmation')}
+        holdings = {r['id']: r for r in records(tables, 'accounts_holding')}
+        funds = {r['id']: r for r in records(tables, 'accounts_fundinstrument')}
+        revisions = {r['revision_id']: r for r in records(tables, 'accounts_holdingrevision')}
+        confirmations = {r['id']: r for r in records(tables, 'accounts_accountconfirmation')}
         for row in historical:
             _validate_historical(row, holdings, funds, revisions, confirmations)
         seen = set()

@@ -1,12 +1,12 @@
 """Only the five frozen routes; reuse owner sessions, real CSRF and error envelope."""
 
 from functools import wraps
-import json
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.db import IntegrityError, OperationalError
 from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.csrf import csrf_protect
+from pam.core.audit import strict_json
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.core.errors import PersistenceError, StaleGeneration
@@ -44,26 +44,13 @@ def endpoint(method):
     return decorate
 
 
-def _unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError()
-        result[key] = value
-    return result
-
-
-def _nonfinite(value):
-    raise ValueError()
-
-
 def _body(request, keys, *, max_bytes=32768, optional=()):
     if request.content_type != "application/json":
         raise ConfirmationError("INVALID_CONTENT_TYPE", 415)
     try:
         if len(request.body) > max_bytes:
             raise ValueError()
-        body = json.loads(request.body, object_pairs_hook=_unique_object, parse_constant=_nonfinite)
+        body = strict_json(request.body)
         if not isinstance(body, dict):
             raise ValueError()
         missing = sorted(keys - body.keys())

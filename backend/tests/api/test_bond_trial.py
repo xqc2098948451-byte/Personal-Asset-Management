@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -61,6 +61,36 @@ def test_materialization_reads_accepted_sides_and_persisted_terms(all_sources):
     item=next(iter(result['instruments'].values()))
     assert item['buy']>0 and item['sell']>0 and item['terms'].code==item['code']
     assert item['category'] == 'TREASURY'
+
+
+def test_one_new_quote_side_preserves_latest_complete_pair(monkeypatch):
+    from unittest.mock import Mock
+    from pam.api import bond_trial
+
+    older, newer = date(2026, 11, 5), date(2026, 11, 6)
+    rows = [
+        ('new', 'CLIENT_BUY', newer, '105'),
+        ('old-sell', 'CLIENT_SELL', older, '99'),
+        ('old-buy', 'CLIENT_BUY', older, '101'),
+    ]
+    quotes = [SimpleNamespace(pk=key, instrument_code='A', side=side, snapshot=SimpleNamespace(quote_date=day),
+        price=price, bond_name='A', category='TREASURY') for key, side, day, price in rows]
+    metrics = {q.pk: SimpleNamespace(pk=q.pk, payload={'status': 'READY', 'terms': 'contract'},
+        payload_hash='hash', input_key=q.pk, reference=None) for q in quotes}
+    query = Mock()
+    query.filter.return_value.select_related.return_value.order_by.return_value = []
+    monkeypatch.setattr(bond_trial, 'BondQuoteCurrent', SimpleNamespace(objects=query))
+    monkeypatch.setattr(bond_trial, '_current_quote_rows', lambda *args, **kwargs: iter(quotes))
+    monkeypatch.setattr(bond_trial, 'current_metrics', lambda identities: metrics)
+    monkeypatch.setattr(bond_trial, 'metric_digest', lambda payload: 'hash')
+    monkeypatch.setattr(bond_trial, 'input_key', lambda quote, reference: quote.pk)
+    monkeypatch.setattr(bond_trial, 'from_payload', lambda payload: payload)
+    monkeypatch.setattr(bond_trial, 'term_payload', lambda terms: terms)
+
+    result = bond_trial._materialize(SimpleNamespace(manifest=dict(market=[], accounts=[])))
+    assert result['as_of'] == older
+    assert result['instruments']['A']['buy'] == Decimal('101')
+    assert result['instruments']['A']['sell'] == Decimal('99')
 
 
 def test_materialization_uses_real_weighted_bundle_provenance(all_sources):

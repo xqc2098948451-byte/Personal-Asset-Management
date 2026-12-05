@@ -28,6 +28,7 @@ from pam.strategy.models import StrategyActivation, StrategyVersion
 from pam.strategy.service import configuration
 
 from . import split_contract as contract
+from .bundle import iter_records as _table_rows
 from .encryption import _RECIPIENT
 from .package import BackupInvalid, _hash, _safe_root
 from .postgresql_split import postgresql_snapshot, sqlite_scalar
@@ -110,10 +111,6 @@ def _model_inventory():
 
 def empty_tables():
     return {name: {'columns': list(columns), 'rows': []} for name, columns in _COLUMNS.items()}
-
-
-def _table_rows(entry):
-    return (dict(zip(entry['columns'], row, strict=True)) for row in entry['rows'])
 
 
 def _generation(rows):
@@ -202,13 +199,9 @@ def _validate_tables(tables, user_id):
         entry = tables[table]
         if table == 'accounts_cashflowevent' and isinstance(entry, dict):
             columns = contract.table_columns(tables, table)
-        if (type(entry) is not dict or entry.keys() != {'columns', 'rows'}
-                or entry['columns'] != list(columns) or type(entry['rows']) is not list):
-            raise RestoreInvalid('Managed private archive column allowlist differs.')
-        total += len(entry['rows'])
-        if len(entry['rows']) > contract.MAX_TABLE_ROWS or total > contract.MAX_TOTAL_ROWS:
-            raise RestoreInvalid('Managed private archive row bound exceeded.')
-        for row in entry['rows']:
+        rows = contract.table_rows_for_validation(entry, columns, total, 'Managed private archive')
+        total += len(rows)
+        for row in rows:
             if type(row) is not list or len(row) != len(columns):
                 raise RestoreInvalid('Managed private archive row shape differs.')
             for owner_column in ('owner_id', 'actor_id', 'created_by_id'):

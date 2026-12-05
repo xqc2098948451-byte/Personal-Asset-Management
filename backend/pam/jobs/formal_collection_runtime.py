@@ -105,20 +105,17 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
         if set(rows) != set(fields) or any(not definition_matches(rows[key], values) for key, values in fields.items()):
             raise ValueError('FORMAL_COLLECTION_DEFINITION_CHANGED')
 
+    def _initial_floor(self, job, now):
+        floor = self._dispatch_floor(JOB_LANES[job.job_key], now) if job.job_key == FX_JOB else now + timedelta(microseconds=1)
+        return max(floor, job.start_at)
+
     def prepare_bound(self, token):
         self.token = token
         with self.profile.policy_context():
             self.guard()
             now = timezone.now()
             jobs = JobDefinition.objects.filter(enabled=True, job_key__in=self.profile.job_keys)
-            for job in jobs.iterator():
-                lane = JOB_LANES[job.job_key]
-                floor = self._dispatch_floor(lane, now) if job.job_key == FX_JOB else now + timedelta(microseconds=1)
-                start = max(floor, job.start_at)
-                slot = job.next_slot or self._next_calendar_slot(lane, start)
-                if slot is not None:
-                    self.due[job.job_key] = slot
-            self._refresh_calendar_due(now)
+            self._prime_due(jobs.iterator(), now)
             for job in jobs.iterator():
                 self._arm_supplement(job, now)
 

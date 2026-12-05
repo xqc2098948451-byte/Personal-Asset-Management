@@ -7,6 +7,7 @@ from importlib.resources import files
 import json,re
 from urllib.parse import urlsplit,parse_qs
 from uuid import UUID,uuid4
+from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from .fund_return_contracts import VERSION,INDEX_TICKERS,share_scope,period_bounds,decimal,calculate_comparison
 
@@ -21,6 +22,37 @@ SAFE_PATH='/AppStructured/hlw/RMBQuery.do'
 
 
 def digest(value):return sha256(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+
+def claim_slot_attempt(key, slot, *, guard, clock, commit=run_short_write, aliases=(), window=None):
+    """Spend a source opportunity atomically before a collector makes a request."""
+    from .fund_return_models import FundReturnAttempt
+
+    def claim():
+        guard()
+        attempts = FundReturnAttempt.objects.filter(request_key__in=(key, *aliases))
+        if window is None:
+            spent = attempts.filter(slot_at=slot)
+        else:
+            start, end = window
+            spent = attempts.filter(slot_at__gte=start, slot_at__lt=end)
+        if not spent.exists():
+            return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=clock())
+        return None
+
+    return commit(claim)
+
+
+def finish_slot_attempt(attempt, evidence, *, status, reason, guard, clock,
+                        commit=run_short_write, retry_at=None):
+    from .fund_return_models import FundReturnResult
+
+    def save():
+        guard()
+        return FundReturnResult.objects.create(attempt=attempt, evidence=evidence, status=status,
+            reason=reason, completed_at=clock(), retry_at=retry_at)
+
+    return commit(save)
 
 
 def source_kind(url):

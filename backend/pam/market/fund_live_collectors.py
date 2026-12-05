@@ -13,6 +13,7 @@ from pam.jobs import collection_context
 from pam.jobs.health import JobFailure
 from pam.jobs.scheduler import JobOutcome
 from . import pipeline
+from .adapters.fund_nav import publish_observed_nav
 from .confirmed_funds import (ConfirmedFundCollectors, catalog, confirmed_nav_codes,
     parse_eid_nav, _detail_nav)
 from .contracts import canonical
@@ -27,9 +28,7 @@ from .fund_announcements import (
     SUPPORTED_PARSER_VERSIONS, related_title, t_share_title,
 )
 from .funds import NAV_CONTRACTS
-from .models import (FundDisclosure, RawMarketEvidence, Observation, EvidenceParse, ActiveScope, SourceValidationRecord,
-    PurchaseConstraintObservation)
-from .observations import select_latest
+from .models import FundDisclosure, PurchaseConstraintObservation, RawMarketEvidence
 from .registry import register_source
 
 ITEM_ERRORS = (*pipeline.ITEM_ERRORS, PermissionError, InvalidOperation)
@@ -185,32 +184,13 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         return self.detail_cache[parent]
 
     def _publish_nav(self, context, contract, nav, source, ev):
-        payload = nav.payload()
-        digest = sha256(canonical(payload).encode()).hexdigest()
         def save():
-            previous = select_latest(source.pk, contract.key)
-            siblings=list(Observation.objects.filter(source=source,semantic_key=contract.key,as_of_date=nav.as_of_date))
-            row=next((r for r in siblings if r.payload_hash==digest),None)
-            inserted = row is None
-            if row is None:
-                row=Observation.objects.create(source=source,evidence=ev,kind='nav',retention_class='B',
-                    semantic_key=contract.key,as_of_date=nav.as_of_date,calendar_id=contract.spec.calendar_id,
-                    source_timezone='Asia/Shanghai',payload=payload,payload_hash=digest,
-                    nav_revision=max((r.nav_revision for r in siblings),default=-1)+1)
-            EvidenceParse.objects.create(evidence=ev,observation_identity=row.pk)
-            ActiveScope.objects.get_or_create(owner_id='wu013-fund-nav',source=source,semantic_key=contract.key,
-                defaults={'reference':f'NAV_SCOPE:{source.pk}:{contract.key}'})
-            selection=select_latest(source.pk,contract.key)
-            self.manager._protect_current(selection.rows,conflict=selection.status=='CONFLICT')
-            self.manager._retire_superseded(affected_rows=(*previous.rows, *siblings))
-            previous_day = max((r.as_of_date for r in previous.rows), default=date.min)
-            newest = row.as_of_date > previous_day
-            status = ('NAV_CONFLICT' if selection.status == 'CONFLICT' else
-                      'NAV_LATEST_ADVANCED' if newest else
+            row, selection, previous_day, inserted = publish_observed_nav(
+                source, ev, contract, nav, self.manager, scoped_retirement=True)
+            status = ('NAV_CONFLICT' if selection == 'CONFLICT' else
+                      'NAV_LATEST_ADVANCED' if row.as_of_date > previous_day else
                       'NAV_HISTORICAL_BACKFILL' if row.as_of_date < previous_day and inserted else
                       'NAV_OLDER_DATE_RETURNED' if row.as_of_date < previous_day else 'NAV_UNCHANGED_RECHECK')
-            SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
-                new_data_date=row.as_of_date if newest and selection.status!='CONFLICT'else None,validation_status='NOT_VALIDATED')
             return row, status
         row, status = self._batch(context,'nav:'+contract.code,'SOURCE01',save,day=nav.as_of_date)
         if status == 'NAV_CONFLICT':

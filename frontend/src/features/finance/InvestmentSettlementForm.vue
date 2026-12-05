@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch, onBeforeUnmount } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { clientRejection, confirmationBody, matchesPreview, sendCommand } from '../commands/intent'
+import { useCommandSession } from '../commands/session'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { useResource } from '../read/resource'
 import { formatError } from '../read/error-messages'
@@ -68,8 +70,7 @@ draftMemory.set(draftKey, form)
 const selected = computed(() => holdings.value.find(row => row.id === form.holding))
 const busy = ref(false), error = ref(''), saved = ref('')
 watch(busy, value => emit('busyChange', value), { flush: 'sync' })
-let alive=true
-onBeforeUnmount(()=>{alive=false})
+const { capture } = useCommandSession()
 watch(()=>api.state.sessionEpoch,()=>{form.binding=null;form.amount='';form.units='';form.code='';form.holding='';form.destination='';form.day='';saved.value='';error.value='登录状态已变化，请重新读取。'},{flush:'sync'})
 const summary = computed(() => form.binding?.change_summary.cash_settlement)
 const receiptDestination = computed(() => summary.value?.[destinationKey])
@@ -103,7 +104,7 @@ async function preview() {
     error.value = '请选择持仓，并填写实际结算日期、份额和实付/实收总额。'; return
   }
   busy.value = true
-  const epoch=api.state.sessionEpoch
+  const current = capture()
   try {
     if (!context.value.value) { await context.refresh(); if (!context.value.value) throw new ApiError(0, 'INVALID_RESPONSE') }
     const close = !!props.closeHolding
@@ -129,7 +130,7 @@ async function preview() {
       amount: { value: form.amount, unit: 'CNY', scale: 2 }, base_generation: context.value.value!.generation,
       ...(destination ? { cash_position_id: destination.id } : {}),
     } }))
-    if(!alive||epoch!==api.state.sessionEpoch)return
+    if(!current())return
     const result = previewDecoder(response.data), candidate = record(result.candidate), settlement = record(candidate.cash_settlement)
     const paid = record(settlement.amount)
     const changes = list(record)(candidate.changes)
@@ -164,7 +165,7 @@ async function preview() {
       || result.change_summary.cash_settlement.amount !== canonical(form.amount)) return invalid()
     form.binding = result
   } catch (cause) {
-    if (alive && epoch === api.state.sessionEpoch) {
+    if (current()) {
       error.value = cause instanceof ApiError && cause.code === 'INVALID_RESPONSE'
         ? formatError(cause, '请核对预览内容并重新生成预览') : explanation(cause)
       await context.refresh()
@@ -197,33 +198,42 @@ function complete(id: string) {
 }
 async function commit() {
   if (busy.value || !form.binding || form.pending) return
-  const epoch=api.state.sessionEpoch
   const binding = form.binding
-  const body = Object.fromEntries(['candidate', 'base_revisions', 'base_generation', 'preview_id', 'content_hash', 'preview_binding', 'challenge']
-    .map(key => [key, binding[key as keyof Preview]]))
+  const body = confirmationBody(binding)
   const pending = { key: `investment:${crypto.randomUUID()}`, body, preview: binding.preview_id,
     hash: binding.content_hash, proof: binding.abandonment_proof }
   form.pending = pending
   // Keep the pending transaction discoverable from the holdings page after dismissal.
   if (saleHolding) draftMemory.set(memoryKey, form)
   if (props.purchase) draftMemory.set(memoryKey, { holding: form.holding || undefined, account: props.purchase.account })
-  unresolvedMutations.add(pending.key); busy.value = true; error.value = ''
+  unresolvedMutations.add(pending.key)
+  error.value = ''
+  await submit(pending)
+}
+async function submit(pending: Pending, retrying = false) {
+  const current = capture()
+  busy.value = true
   try {
-    const response = record(await props.transport.request('/api/v1/manual-confirmations/commit/', {
-      method: 'POST', body: pending.body, idempotencyKey: pending.key,
-    }))
-    if(!alive||epoch!==api.state.sessionEpoch)return
-    const receipt=record(response.data)
-    if (!text(receipt.id)||receipt.preview_id!==pending.preview||receipt.content_hash!==pending.hash) return invalid()
+    const response = record(await sendCommand(props.transport, '/api/v1/manual-confirmations/commit/', pending))
+    if (!current()) return
+    const receipt = record(response.data), id = text(receipt.id)
+    if (!id || !boundReceipt(receipt, pending)) return invalid()
     checkReceipt(receipt, pending)
-    complete(text(receipt.id))
+    complete(id)
   } catch (cause) {
-    if(!alive||epoch!==api.state.sessionEpoch)return
-    if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500) {
+    if (!current()) return
+    if (retrying) {
+      error.value = '原请求结果仍需核对；原幂等键和请求保持，请查询回执或安全撤回。'
+      return
+    }
+    if (clientRejection(cause)) {
       unresolvedMutations.delete(pending.key); clearPurchasePending(); form.pending = null; form.binding = null; await context.refresh()
     }
     error.value = form.pending ? formatError(cause, '结算结果尚未确认，请查询原操作结果') : explanation(cause)
   } finally { busy.value = false }
+}
+function boundReceipt(receipt: Record<string, unknown>, pending: Pending) {
+  return matchesPreview(receipt, { preview_id: pending.preview, content_hash: pending.hash })
 }
 function abandoned(){
  if(form.pending)unresolvedMutations.delete(form.pending.key)
@@ -232,40 +242,30 @@ function abandoned(){
 }
 async function abandon(){
  if(busy.value||!form.pending)return
- const pending=form.pending,epoch=api.state.sessionEpoch;busy.value=true
+ const pending=form.pending,current = capture();busy.value=true
  try{
   const body = { preview_id: pending.preview, content_hash: pending.hash, base_generation: pending.body.base_generation,
     ...(pending.proof ? { proof_token: pending.proof } : {}) }
   const receipt=record(record(await props.transport.request('/api/v1/investments/abandon/',{method:'POST',body,idempotencyKey:`abandon:${pending.preview}`})).data)
-  if(!alive||epoch!==api.state.sessionEpoch)return
-  if(!text(receipt.id)||receipt.preview_id!==pending.preview||receipt.content_hash!==pending.hash)return invalid()
+  if(!current())return
+  if(!text(receipt.id)||!boundReceipt(receipt, pending))return invalid()
   if(receipt.lookup==='FOUND'){
     if (accountTrade) {
       const found = await lookupReceipt(pending)
-      if(!alive||epoch!==api.state.sessionEpoch)return
+      if(!current())return
       const rows = list(record)(found.records)
-      if (found.lookup !== 'FOUND' || rows.length !== 1 || rows[0]!.preview_id !== pending.preview
-        || rows[0]!.content_hash !== pending.hash) return invalid()
+      if (found.lookup !== 'FOUND' || rows.length !== 1 || !boundReceipt(rows[0]!, pending)) return invalid()
       checkReceipt(rows[0]!, pending)
     }
     complete(text(receipt.id))
   }
   else if(receipt.lookup==='ABANDONED')abandoned()
   else return invalid()
- }catch{if(alive&&epoch===api.state.sessionEpoch)error.value='尚未取得成功或撤回凭据；保留原请求，请核对服务器状态。'}
+ }catch{if(current())error.value='尚未取得成功或撤回凭据；保留原请求，请核对服务器状态。'}
  finally{busy.value=false}
 }
-async function retry(){
- if(busy.value||!form.pending)return
- const pending=form.pending,epoch=api.state.sessionEpoch;busy.value=true
- try{
-  const receipt=record(record(await props.transport.request('/api/v1/manual-confirmations/commit/',{method:'POST',body:pending.body,idempotencyKey:pending.key})).data)
-  if(!alive||epoch!==api.state.sessionEpoch)return
-  if(!text(receipt.id)||receipt.preview_id!==pending.preview||receipt.content_hash!==pending.hash)return invalid()
-  checkReceipt(receipt, pending)
-  complete(text(receipt.id))
- }catch{if(alive&&epoch===api.state.sessionEpoch)error.value='原请求结果仍需核对；原幂等键和请求保持，请查询回执或安全撤回。'}
- finally{busy.value=false}
+function retry() {
+  if (!busy.value && form.pending) return submit(form.pending, true)
 }
 async function lookupReceipt(pending: Pending) {
   return record(record(await props.transport.request(`/api/v1/investments/settlements/?preview_id=${encodeURIComponent(pending.preview)}`)).data)
@@ -274,20 +274,20 @@ async function resolve() {
   if (busy.value || !form.pending) return
   const pending = form.pending
   busy.value = true
-  const epoch=api.state.sessionEpoch
+  const current = capture()
   try {
     const data = await lookupReceipt(pending)
-    if(!alive||epoch!==api.state.sessionEpoch)return
+    if(!current())return
     const records = list(record)(data.records)
-    if (data.lookup === 'FOUND' && records.length === 1 && records[0]!.preview_id === pending.preview && records[0]!.content_hash === pending.hash) {
+    if (data.lookup === 'FOUND' && records.length === 1 && boundReceipt(records[0]!, pending)) {
       checkReceipt(records[0]!, pending)
       error.value = ''; complete(typeof records[0]!.id === 'string' ? records[0]!.id : pending.preview)
     } else if(data.lookup==='ABANDONED'){
       const proof=record(data.resolution)
-      if(text(proof.id)&&proof.preview_id===pending.preview&&proof.content_hash===pending.hash)abandoned()
+      if(text(proof.id)&&boundReceipt(proof, pending))abandoned()
       else return invalid()
     } else error.value = '尚未取得原操作回执；可按原请求重试，或使用安全撤回取得终结凭据。'
-  } catch (cause) { if(alive&&epoch===api.state.sessionEpoch)error.value = explanation(cause) }
+  } catch (cause) { if(current())error.value = explanation(cause) }
   finally { busy.value = false }
 }
 </script>

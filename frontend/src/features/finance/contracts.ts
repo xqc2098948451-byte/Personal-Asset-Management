@@ -1,4 +1,6 @@
 import { bool, day, integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+import type { CommandIntent } from '../commands/intent'
+import type { ReadTransport } from '../read/resource'
 import type { Decoder } from '../read/decode'
 
 export const readMinor=(value:unknown):number|string=>typeof value==='number'&&Number.isSafeInteger(value)?value:
@@ -85,6 +87,13 @@ const state=shape({as_of:day,liabilities_confirmed:bool,liabilities:list(debtDec
 export const payloadDecoder=(v:unknown)=>({...state(v),...optionalAccount(record(v),'salary_cash_position_id'),
   ...(record(v).expense_budget===undefined?{}:{expense_budget:storedExpenseBudget(record(v).expense_budget)})})
 type FinancialPayload = ReturnType<typeof payloadDecoder>
+export const financialRevision = shape({ id: text, payload: payloadDecoder, content_hash: text })
+export type FinancialIntent = CommandIntent<{ payload: FinancialPayload; base_revision: string | null; base_generation: number }>
+
+export const financialStatePath = '/api/v1/finance/state/'
+export async function readFinancialState(transport: ReadTransport) {
+  return record(await transport.request(financialStatePath))
+}
 export function normalizedFinancialPayload(value: FinancialPayload) {
   const result = payloadDecoder(value)
   result.liabilities.sort((a, b) => a.id.localeCompare(b.id))

@@ -64,14 +64,11 @@ def calibrate(owner, value, *, today):
     from pam.authentication.owner import is_owner
     from .models import AccountConfirmation,CashPosition,CashPositionRevision,CashflowEvent,FinancialStateRevision
     from .confirmation import current_revision,MANUAL
-    from .cash import write_revision,cash_fact
-    from .cashflow import project_cashflow,snapshot_cashflow,serialize_event
+    from .cash import write_settled_balance
+    from .cashflow import audit_cashflow,project_cashflow,snapshot_cashflow,serialize_event
     from .cashflow_settlement import SALARY_INCLUDED_LABEL
-    from .financial_state import normalize_financial_state
+    from .financial_state import normalize_financial_state, write_financial_state
     from pam.core.transactions import run_short_write,bump_generation
-    from pam.core.audit import record_audit,AuditChange
-    from pam.core.references import EntityRef,RevisionRef
-    from pam.core.models import CoreAudit
     required={'as_of_date','salary_in_balance','accounts','base_generation','idempotency_key'}
     if type(value) is not dict or set(value) not in (required,required|{'fixed_expense_paid'}):
         raise ConfirmationError('INVALID_CASH_CALIBRATION')
@@ -129,17 +126,14 @@ def calibrate(owner, value, *, today):
             source_kind='USER_MANUAL',content_hash=digest(dict(accounts=value['accounts'],as_of=day.isoformat())),
             preview_id=uuid4(),idempotency_key='cal:'+key,request_hash=request_hash,published_generation=generation,purpose=MANUAL)
         for identity,row in revisions.items():
-            fact={**cash_fact(row),'amount':amounts[identity][1]}
-            new=write_revision(row.position,row,fact,confirmation,'REVISE')
-            record_audit(row.position.reference,owner,row,new,'REVISE',confirmation=confirmation.reference,timestamp=confirmation.confirmed_at)
+            write_settled_balance(row, amounts[identity][1], confirmation)
         event=CashflowEvent(owner=owner,kind='BASELINE' if projected['state']=='UNSET' else 'BALANCE_CHECK',as_of_date=day,
             amount_minor=total,label=SALARY_INCLUDED_LABEL if value['salary_in_balance'] else '逐账户实际余额校对；本月工资未到账',
             idempotency_key='cal:'+key,request_hash=request_hash,published_generation=generation)
         try:project_cashflow(dict(snapshot,events=[*snapshot['events'],serialize_event(event)]),day)
         except ValueError:raise ConfirmationError('INVALID_CASHFLOW_TRANSITION',409) from None
         event.save()
-        change=AuditChange(EntityRef('cashflow_event',event.pk),None,RevisionRef('cashflow_event_revision',event.pk,1),event.created_at,'CREATE')
-        CoreAudit.objects.create(actor=owner,created_at=event.created_at,schema_version=1,payload=change.canonical_json(),content_hash=change.content_hash)
+        audit_cashflow(event)
         previous=FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
         payload=previous.payload.copy() if previous else dict(as_of=day.isoformat(),liabilities_confirmed=False,liabilities=[],
             include_cash=True,include_bonds=True,salary_minor=None,salary_day=None,salary_in_balance=None,
@@ -154,10 +148,6 @@ def calibrate(owner, value, *, today):
             payload=normalize_financial_state(payload)
         except (TypeError, ValueError):
             raise ConfirmationError('INVALID_MONTHLY_EXPENSE_CALIBRATION') from None
-        state=FinancialStateRevision.objects.create(owner=owner,previous_revision=previous,payload=payload,content_hash=digest(payload),
-            as_of_date=date.fromisoformat(payload['as_of']),published_generation=generation,idempotency_key='cal_'+digest(key))
-        change=AuditChange(EntityRef('financial_state',state.pk),None if previous is None else RevisionRef('financial_state_revision',previous.pk,1),
-            RevisionRef('financial_state_revision',state.pk,1),state.created_at,'CREATE' if previous is None else 'REVISE')
-        CoreAudit.objects.create(actor=owner,created_at=state.created_at,schema_version=1,payload=change.canonical_json(),content_hash=change.content_hash)
+        write_financial_state(owner, previous, payload, generation, 'cal_' + digest(key))
         return result(confirmation)
     return run_short_write(mutate,idempotent=True,max_attempts=3)

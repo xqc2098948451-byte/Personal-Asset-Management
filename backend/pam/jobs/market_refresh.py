@@ -22,8 +22,9 @@ from pam.market.universe_store import UniverseStore
 from pam.market.retention import RetentionService
 from .market_retention import MarketDataRetentionJob, _checked
 from .health import JobFailure
-from .models import JobBatch, JobDefinition
-from .scheduler import BatchResult, JobOutcome, _json, _versions, commit_batch
+from .models import JobDefinition
+from .scheduler import (BatchResult, JobOutcome, _json, _versions, batch_committed, checkpoint_outcome,
+                        commit_batch, commit_publication)
 
 
 JOB_KEYS = ('market-reference-refresh', 'fund-nav-refresh', 'fund-universe-refresh',
@@ -131,19 +132,8 @@ class MarketRefreshJobs:
         self._scope(context, 'callback')
         run_short_write(lambda: _checked(context))
 
-    @staticmethod
-    def _done(context, key):
-        return JobBatch.objects.filter(run_id=context.ref.run_id, batch_key=key).exists()
-
-    @staticmethod
-    def _outcome(context):
-        # Only dates from actually committed publications may advance success.
-        from datetime import date
-        dates = [date.fromisoformat(b['data_date']) for b in JobBatch.objects.filter(
-            run_id=context.ref.run_id).values_list('checkpoint', flat=True) if b.get('data_date')]
-        day = max(dates) if dates else None
-        # Accepted business dates do not establish an observed source timestamp.
-        return JobOutcome(True, last_success_data_date=day)
+    _done = staticmethod(batch_committed)
+    _outcome = staticmethod(checkpoint_outcome)
 
     def _writer(self, context, key, kind):
         def write(operation, *, data_date=None):
@@ -152,11 +142,11 @@ class MarketRefreshJobs:
             checkpoint = {'batch': key, 'kind': kind, 'data_date': data_date.isoformat() if data_date else None}
             if self.trial_profile_identity is not None:
                 checkpoint.update(trial_profile_identity=self.trial_profile_identity, nav_validation_mode='NORMAL_V2')
-            published = []
             def mutation():
                 _checked(context)
-                value = operation()
-                published.append(value)
+                return operation()
+
+            def measure(value):
                 if kind == 'quote-failure':
                     # The failed adapter produced no typed business candidate.
                     # Its attempt/refresh state records failure; these are actual
@@ -171,8 +161,9 @@ class MarketRefreshJobs:
                 else:
                     count = 1
                 return BatchResult(candidates=count, accepted=count, skipped=int(count == 0))
-            commit_batch(context, key, checkpoint, mutation)
-            return published[0] if published else None
+
+            _, result = commit_publication(context, key, checkpoint, mutation, measure)
+            return result
         return write
 
     def _skip(self, context, reason):

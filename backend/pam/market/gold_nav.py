@@ -8,7 +8,8 @@ import re
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from .contracts import NAV
-from .eid_transport import _HTML, detail_signature, HOST, DETAIL_PATH, NAV_PATH, FC_PATH, MAX_BYTES
+from .eid_transport import (_HTML, detail_nav_rows, detail_share_links, detail_signature,
+                            HOST, DETAIL_PATH, NAV_PATH, FC_PATH, MAX_BYTES)
 from .funds import NAVContract, NAV_CONTRACTS
 from .gold_catalog import catalog
 from .registry import SourceSpec
@@ -102,35 +103,25 @@ class GoldEIDRequest:
 
 
 def _section_nav(section, code, identity, observed_on):
-    rows, headers = {}, None
-    for node in section.walk():
-        if node.tag != 'tr':
+    rows = {}
+    for raw_day, unit, cumulative in detail_nav_rows(
+            section, labels_error='GOLD_NAV_LABELS', columns_error='GOLD_NAV_COLUMNS'):
+        day = date.fromisoformat(raw_day)
+        if not unit:
             continue
-        cells = [c.text() for c in node.children if not isinstance(c, str) and c.tag in ('td', 'th')]
-        if cells and cells[0] == '估值日期':
-            if cells.count('单位净值') != 1 or cells.count('累计净值') != 1:
-                raise ValueError('GOLD_NAV_LABELS')
-            headers = cells
-        elif cells and re.fullmatch(r'\d{4}-\d{2}-\d{2}', cells[0]):
-            if headers is None or len(cells) != len(headers):
-                raise ValueError('GOLD_NAV_COLUMNS')
-            try:
-                day = date.fromisoformat(cells[0])
-                raw = cells[headers.index('单位净值')]
-                cumulative = cells[headers.index('累计净值')]
-                if not raw:
-                    continue
-                if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', raw):
-                    raise ValueError('GOLD_NAV_NUMBER')
-                nav = NAV(code, identity['share_class'], 'CNY', day, Decimal(raw), Decimal(cumulative) if cumulative else None)
-                nav.validate(observed_on)
-                if day < observed_on - timedelta(days=366):
-                    raise ValueError('GOLD_NAV_STALE')
-            except (InvalidOperation, ArithmeticError):
-                raise ValueError('GOLD_NAV_NUMBER') from None
-            if day in rows and rows[day] != nav:
-                raise ValueError('GOLD_NAV_SAME_DAY_CONFLICT')
-            rows[day] = nav
+        if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', unit):
+            raise ValueError('GOLD_NAV_NUMBER')
+        try:
+            nav = NAV(code, identity['share_class'], 'CNY', day, Decimal(unit),
+                      Decimal(cumulative) if cumulative else None)
+            nav.validate(observed_on)
+        except (InvalidOperation, ArithmeticError):
+            raise ValueError('GOLD_NAV_NUMBER') from None
+        if day < observed_on - timedelta(days=366):
+            raise ValueError('GOLD_NAV_STALE')
+        if day in rows and rows[day] != nav:
+            raise ValueError('GOLD_NAV_SAME_DAY_CONFLICT')
+        rows[day] = nav
     return rows[max(rows)] if rows else None
 
 
@@ -143,11 +134,9 @@ def parse_detail(parent, body, *, observed_on, legacy_manager=False, nav_codes=N
         raise ValueError('GOLD_DETAIL_IDENTITY')
     expected = {code: row for code, row in scope['shares'].items() if row['parent_code'] == parent}
     found = {}
-    for section in _HTML(body).root.walk():
-        sid = section.attrs.get('id', '')
-        if not re.fullmatch(r'isShowClassification[0-9]*', sid):
-            continue
-        links = [n for n in section.walk() if n.tag == 'a' and ('list_net_classification.do' in n.attrs.get('href', '') or 'list_net_daily.do' in n.attrs.get('href', ''))]
+    for section, links in detail_share_links(_HTML(body).root,
+            section_pattern=r'isShowClassification[0-9]*', paths=('list_net_classification.do', 'list_net_daily.do')):
+        sid = section.attrs['id']
         if len(links) != 1:
             continue
         link = links[0]

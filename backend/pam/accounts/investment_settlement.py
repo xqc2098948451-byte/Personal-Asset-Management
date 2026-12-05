@@ -392,9 +392,8 @@ def _trade_companion(trade, *, module, purpose, key, generation, facts):
 
 
 def _write_trade_cash(confirmation, target, challenge, *, key):
-    from pam.core.audit import record_audit
     from pam.core.transactions import bump_generation
-    from . import cash
+    from .cash import write_settled_balance
     from .confirmation import MANUAL
     from .funds import MONEY, encoded
     from .models import CashPositionRevision
@@ -404,11 +403,7 @@ def _write_trade_cash(confirmation, target, challenge, *, key):
     cash_confirmation = _trade_companion(confirmation, module='cash', purpose=MANUAL, key=key,
         generation=bump_generation(confirmation.published_generation), facts=dict(position_id=str(previous.position_id),
             previous_revision=str(previous.pk), balance_minor=amount))
-    fact = {**cash.cash_fact(previous), 'amount': encoded(amount, MONEY)}
-    revision = cash.write_revision(previous.position, previous, fact, cash_confirmation, 'REVISE')
-    record_audit(previous.position.reference, confirmation.owner, previous, revision, 'REVISE',
-        confirmation=cash_confirmation.reference, challenge=challenge, timestamp=confirmation.confirmed_at)
-    return revision
+    return write_settled_balance(previous, encoded(amount, MONEY), cash_confirmation, challenge=challenge)
 
 
 def _write_close_archive(confirmation, sold, plan_revision, challenge):
@@ -458,9 +453,7 @@ def cash_account_receipt(row):
 def write_settlement(confirmation, revision, effect, *, plan_revision=None, challenge=None):
     from .models import CashflowEvent, InvestmentSettlement
     from .funds import digest
-    from pam.core.audit import AuditChange
-    from pam.core.models import CoreAudit
-    from pam.core.references import EntityRef, RevisionRef
+    from .cashflow import audit_cashflow
     from pam.core.transactions import require_short_write_transaction
     require_short_write_transaction()
     close_to = effect.get('close_to')
@@ -480,8 +473,5 @@ def write_settlement(confirmation, revision, effect, *, plan_revision=None, chal
         cash_position_revision=cash_revision,
         **{key: effect[key] for key in ('kind', 'amount_minor', 'quantity_delta', 'removed_cost_minor', 'realized_pl_minor', 'interest_minor')},
         created_at=confirmation.confirmed_at)
-    change = AuditChange(EntityRef('cashflow_event', event.pk), None,
-        RevisionRef('cashflow_event_revision', event.pk, 1), event.created_at, 'CREATE')
-    CoreAudit.objects.create(actor=confirmation.owner, created_at=event.created_at, schema_version=1,
-        payload=change.canonical_json(), content_hash=change.content_hash)
+    audit_cashflow(event)
     return row

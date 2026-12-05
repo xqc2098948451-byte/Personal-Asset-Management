@@ -35,7 +35,8 @@ describe('temporary bond portfolio trial',()=>{
   expect(panel.get('tbody th').text()).toContain(ridingCandidate.name)
   expect(panel.findAll('tbody td').map(node => node.text())).toEqual(['4.00 年2030-11-08', '2.40 %', '+0.36% / +36.0 bp', '2.76 %', '3.60 年', '填入试算'])
   await panel.get('tbody button').trigger('click')
-  expect(wrapper.findAll<HTMLInputElement>('.buy-order input').map(node => node.element.value)).toEqual(['T', '900', '', 'R', '893', ''])
+  expect(wrapper.findAll<HTMLInputElement>('.buy-order input').map(node => node.element.value)).toEqual(['T', '900', ''])
+  expect(wrapper.get('.trial-budget [role=status]').text()).toContain('不足一份')
 
   await wrapper.get('.trial-budget button').trigger('click')
   expect(wrapper.emitted('clearRollover')).toHaveLength(1)

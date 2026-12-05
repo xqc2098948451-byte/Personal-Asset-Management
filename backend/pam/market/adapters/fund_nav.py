@@ -21,7 +21,7 @@ from pam.market.funds import (MORGAN_IDENTITIES, NAV_CONTRACTS, NAV_SOURCES, PAR
 from pam.market.http import PublicHTTP
 from pam.market.models import (ActiveScope, EvidenceParse, FundMetadataRevision, MarketSource,
     Observation, PinRelease, RawMarketEvidence, RetentionPin, SourceAdmission, SourceValidationRecord)
-from pam.market.observations import record_attempt, select_latest
+from pam.market.observations import correction_predecessors, record_attempt, select_latest
 from pam.market.registry import SourceRegistry, register_source
 from pam.market.retention import _pin_rows
 from pam.market.guards import _permit
@@ -196,6 +196,72 @@ def parse_nav(contract, body, *, observed_on):
     nav.validate(observed_on)
     return ParsedNAV(nav,locator)
 
+def publish_observed_nav(source, evidence, contract, nav, manager, *, previous=None,
+                         created_at=None, scoped_retirement=False):
+    """Append a source observation within the caller's fenced write transaction."""
+    if previous is None:
+        previous = select_latest(source.pk, contract.key)
+    payload = nav.payload()
+    digest = sha256(canonical(payload).encode()).hexdigest()
+    siblings = list(Observation.objects.filter(source=source, semantic_key=contract.key,
+                                               as_of_date=nav.as_of_date))
+    row = next((item for item in siblings if item.payload_hash == digest), None)
+    inserted = row is None
+    if inserted:
+        timestamps = {} if created_at is None else {'created_at': created_at}
+        row = Observation.objects.create(
+            source=source, evidence=evidence, kind='nav', retention_class='B',
+            semantic_key=contract.key, as_of_date=nav.as_of_date,
+            calendar_id=contract.spec.calendar_id, source_timezone=contract.spec.timezone,
+            payload=payload, payload_hash=digest,
+            nav_revision=max((item.nav_revision for item in siblings), default=-1) + 1,
+            **timestamps,
+        )
+    EvidenceParse.objects.create(evidence=evidence, observation_identity=row.pk)
+    ActiveScope.objects.get_or_create(owner_id=OWNER, source=source, semantic_key=contract.key,
+        defaults={'reference': f'NAV_SCOPE:{source.pk}:{contract.key}'})
+    selection = select_latest(source.pk, contract.key)
+    manager._protect_current(selection.rows, conflict=selection.status == 'CONFLICT')
+    if scoped_retirement:
+        manager._retire_superseded(affected_rows=(*previous.rows, *siblings))
+    else:
+        manager._retire_superseded()
+    previous_day = max((item.as_of_date for item in previous.rows), default=date.min)
+    SourceValidationRecord.objects.create(
+        source=source, evidence=evidence, access_success=True, parse_success=True,
+        new_data_date=row.as_of_date if row.as_of_date > previous_day and selection.status == 'ACCEPTED' else None,
+        validation_status='NOT_VALIDATED',
+    )
+    return row, selection.status, previous_day, inserted
+
+
+def publish_detail_nav(code, nav, body, response, *, contract, parser_version, store,
+                       manager, write_guard, identity_error, commit=run_short_write,
+                       archive_guard=None, before_publish=None, archive_response=archive):
+    """Stage the exact response before publishing its typed share NAV."""
+    if (nav.instrument, nav.share_class, nav.currency) != (code, contract.share_class, 'CNY'):
+        raise ValueError(identity_error)
+
+    def register():
+        write_guard()
+        return register_source(contract.spec)
+
+    source = commit(register)
+    evidence = archive_response(source, store, body, fetched_at=response.fetched_at,
+        mime_type=response.headers['content-type'], request_path=contract.spec.paths[0],
+        parser_version=parser_version, as_of_date=nav.as_of_date,
+        write_guard=archive_guard, _commit=commit)
+
+    def save():
+        write_guard()
+        created_at = before_publish() if before_publish is not None else None
+        row, status, _, _ = publish_observed_nav(
+            source, evidence, contract, nav, manager, created_at=created_at)
+        return row, status
+
+    return commit(save)
+
+
 class FundNAVAdapter:
     def __init__(self, store, owners, *, client=None, validation_mode='LEGACY_VALIDATION_V1'):
         if type(validation_mode) is not str or validation_mode not in ('LEGACY_VALIDATION_V1', 'NORMAL_V2'):
@@ -218,7 +284,7 @@ class FundNAVAdapter:
             latest = select_latest(row.source_id,row.semantic_key)
             # An old-date unresolved conflict remains protected until its own correction.
             siblings = list(Observation.objects.filter(source_id=row.source_id,semantic_key=row.semantic_key,as_of_date=row.as_of_date))
-            superseded = {r.previous_identity for r in siblings if r.previous_identity}
+            superseded = correction_predecessors(siblings)
             active = [r for r in siblings if r.pk not in superseded]
             # A surviving middle edge keeps an older retained predecessor
             # inactive. Removing it while both endpoints exist would revive
@@ -328,7 +394,7 @@ class FundNAVAdapter:
                     raise ValueError('NAV correction cannot cross source/identity/date.')
             before = select_latest(source.pk,contract.key)
             siblings = list(Observation.objects.filter(source=source,semantic_key=contract.key,as_of_date=parsed.nav.as_of_date))
-            superseded = {r.previous_identity for r in siblings if r.previous_identity}
+            superseded = correction_predecessors(siblings)
             matches = [r for r in siblings if r.payload_hash == digest and r.pk not in superseded
                        and (correction_of is None or r.previous_identity == correction_of)]
             row = max(matches,key=lambda r:r.nav_revision) if matches else None

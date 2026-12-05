@@ -104,6 +104,26 @@ def bind(book):
     assert response.status_code == 200, response.content
 
 
+def test_bound_deduction_does_not_reconsume_legacy_natural_day(book):
+    from pam.accounts.dca_deduction import refresh_deductions
+    from pam.accounts.dca_schedule import source_label
+    from pam.accounts.models import CashflowEvent, DCADeductionRecord, DCAPlanRevision
+    from pam.core.transactions import bump_generation, run_short_write
+
+    _, owner, plan, _ = book
+    revision = DCAPlanRevision.objects.get(plan_id=plan)
+    label = source_label({'origins': [
+        dict(revision_id=str(revision.pk), date=DAY.isoformat(), amount_minor=5025),
+        dict(revision_id=str(revision.pk), date=(DAY + timedelta(days=1)).isoformat(), amount_minor=5025),
+    ]})
+    run_short_write(lambda: CashflowEvent.objects.create(owner=owner, kind='SIMULATED_INVESTMENT',
+        as_of_date=DAY + timedelta(days=1), amount_minor=10050, label=label, plan_id=plan, plan_revision=revision,
+        idempotency_key='legacy-source-range', request_hash='a' * 64, published_generation=bump_generation()))
+    bind(book)
+    assert refresh_deductions(owner.pk, at=AT + timedelta(days=2))
+    assert list(DCADeductionRecord.objects.values_list('deduction_date', flat=True)) == [DAY + timedelta(days=2)]
+
+
 def test_binding_requires_auth_and_csrf_and_lists_owner_accounts(book):
     browser, _, plan, position = book
     assert Client().get(RECORDS).status_code == 403
@@ -306,18 +326,20 @@ def test_cash_reconciliation_anchor(balance_day, created_at, expected):
     assert cash_delta(revision, [row]) == expected
 
 
-@pytest.mark.parametrize(('status', 'limit', 'reason'), [
-    ('SUSPENDED', None, 'DCA_PURCHASE_SUSPENDED'),
-    ('LIMITED', '50.24', 'DCA_PURCHASE_LIMIT_EXCEEDED'),
-    ('LIMITED', '50.25', ''),
+@pytest.mark.parametrize(('status', 'limit', 'inclusive', 'reason'), [
+    ('SUSPENDED', None, None, 'DCA_PURCHASE_SUSPENDED'),
+    ('LIMITED', '50.24', True, 'DCA_PURCHASE_LIMIT_EXCEEDED'),
+    ('LIMITED', '50.25', True, ''),
+    ('LIMITED', '50.25', False, 'DCA_PURCHASE_LIMIT_EXCEEDED'),
+    ('LIMITED', '50.25', None, 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'),
 ])
-def test_confirmed_fund_restrictions_skip_only_when_applicable(book, monkeypatch, status, limit, reason):
+def test_confirmed_fund_restrictions_skip_only_when_applicable(book, monkeypatch, status, limit, inclusive, reason):
     from pam.accounts.dca_deduction import refresh_deductions
     from pam.accounts.models import DCADeductionRecord
 
     _, owner, _, _ = book
     event = dict(share_code='021707', currency='CNY', channel='ALL_CHANNELS', source_date=DAY.isoformat(),
-                 effective_date=DAY.isoformat(), revision='synthetic', status=status, limit=limit)
+                 effective_date=DAY.isoformat(), revision='synthetic', status=status, limit=limit, threshold_inclusive=inclusive)
     monkeypatch.setattr('pam.market.fund_disclosure_store.current_events',
                         lambda **_: [SimpleNamespace(payload={'events': [event]})])
     bind(book)
@@ -510,6 +532,49 @@ def test_valuation_conserves_assets_then_confirms_only_with_exact_nav(book, tmp_
     restored = _valuation(owner, observed_at, observation_ids=(exact_nav.pk,))
     assert restored['allocation.personal_total'] == (60 if manual_override else 10)
     assert restored['equity.total_cost'] == (Decimal('50.25') if manual_override else 0)
+
+
+@pytest.mark.parametrize('book', ['MONTHLY'], indirect=True)
+def test_cash_bridge_aligns_valuation_budget_and_forecast_after_monthly_deduction(book, monkeypatch):
+    import json
+    from pam.accounts.dca_deduction import refresh_deductions
+    from pam.accounts.models import CashflowEvent, DCADeductionRecord
+    from pam.calculation.publication import calculate, capture_inputs
+    from pam.core.transactions import bump_generation, read_generation, run_short_write
+    from pam.core.values import utc_now
+    from pam.market.retention import OwnerRegistry
+    from pam.strategy.service import current_activation
+    from tests.unit.test_liabilities import debt, state
+
+    browser, owner, plan, _ = book
+    bind(book)
+    refresh_deductions(owner.pk, at=AT)
+    assert DCADeductionRecord.objects.filter(plan_id=plan, status='PENDING_NAV').exists()
+    run_short_write(lambda: CashflowEvent.objects.create(owner=owner, kind='BASELINE',
+        as_of_date=DAY, created_at=AT - timedelta(hours=4), amount_minor=61000,
+        idempotency_key='cash-bridge-baseline', request_hash='a' * 64, published_generation=bump_generation()))
+    valuation_day = DAY + timedelta(days=1)
+    day = valuation_day.isoformat()
+    payload = state(as_of=day, salary_minor=0, include_bonds=False, liabilities=[
+        debt(first_due=day, count=1, payment_minor=60000, principal_minor=60000)],
+        expense_budget=dict(month=day[:7], items=[]))
+    saved = post(browser, '/api/v1/finance/state/', dict(payload=payload,
+        base_revision=None, base_generation=read_generation()), 'cash-bridge-state')
+    assert saved.status_code == 200, saved.content
+    monkeypatch.setattr('pam.market.trading_calendars.evaluate_dca_subscription',
+        lambda *args: SimpleNamespace(status='OPEN'))
+    capture = capture_inputs(owner_id=owner.pk, strategy_version_id=current_activation(owner.pk).strategy_version_id,
+        valuation_date=valuation_day, valuation_at=utc_now(), owners=OwnerRegistry(),
+        calculation_closure_enabled=True, financial_state_enabled=True, data_status='MISSING')
+    bridge = json.loads(capture.manifest)['cash_bridge']
+    assert bridge == dict(ledger_balance_minor=61000, bound_deduction_net_minor=5025,
+        balance_check_absorbed_minor=0, available_minor=55975, in_transit_minor=5025, future_reserve_minor=0)
+    result = calculate(capture)
+    metrics, finance = dict(result.metrics), json.loads(result.financial_manifest)
+    assert metrics['allocation.cash_total'].value == Decimal('559.75')
+    assert metrics['cashflow.balance'].value == Decimal('610')
+    assert finance['cash_budget']['balance_minor'] == 55975
+    assert finance['payments'][0]['shortfall_minor'] == 4025
 
 
 def test_bound_cash_archive_is_blocked_until_unbound(book):

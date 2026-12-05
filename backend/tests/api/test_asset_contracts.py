@@ -226,14 +226,14 @@ def test_stable_bounded_holdings_pages(asset_publication, asset_browser):
     assert asset_browser.get(url('holdings') + '?archived=true').json()['data'] == []
 
 
-def test_get_only_writes_session_and_daily_projection(asset_publication, asset_browser):
+def test_asset_get_only_writes_session(asset_publication, asset_browser):
     from pam.history.models import DailyAssetSnapshot
 
     with CaptureQueriesContext(connection) as queries:
         for route in ROUTES:
             assert asset_browser.get(url(route)).status_code == 200
     writes = [q['sql'] for q in queries if q['sql'].lstrip().upper().startswith(('INSERT ', 'UPDATE ', 'DELETE ', 'REPLACE '))]
-    assert all('django_session' in sql or 'history_dailyassetsnapshot' in sql for sql in writes)
+    assert all('django_session' in sql for sql in writes)
     assert DailyAssetSnapshot.objects.filter(owner=asset_publication['owner']).count() == 1
 
 
@@ -258,16 +258,14 @@ def test_daily_assets_use_latest_strictly_earlier_owner_snapshot(asset_publicati
             'business_date': prior.isoformat(), scope: None}
 
 
-def test_overview_survives_read_only_daily_write(asset_publication, asset_browser, monkeypatch):
-    from django.db import OperationalError
+def test_overview_leaves_missing_daily_projection_unwritten(asset_publication, asset_browser, monkeypatch):
     from pam.history import daily_assets
     from pam.history.models import DailyAssetSnapshot
 
     DailyAssetSnapshot.objects.all().delete()
 
     def read_only(*args, **kwargs):
-        assert not connection.in_atomic_block
-        raise OperationalError('synthetic read-only transaction')
+        pytest.fail('overview GET attempted to write the daily projection')
 
     monkeypatch.setattr(daily_assets, 'run_short_write', read_only)
     response = asset_browser.get(url('overview'))

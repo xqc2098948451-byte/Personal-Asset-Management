@@ -74,4 +74,5 @@ class HistoryView:
                 correction_run_id=str(a.correction_run_id), corrected_at=a.corrected_at.isoformat(), reason=a.reason,
                 manifest_hash=a.manifest_hash, original_value_hash=a.original_value_hash,
                 corrected_payload_hash=a.corrected_payload_hash) for a in chain],
-            'VALID', replay, evidence, 'EXPLICIT_VERIFIABLE_CORRECTION_INPUT' if corrected else None, False)
+            'VALID', replay, evidence, 'EXPLICIT_VERIFIABLE_CORRECTION_INPUT' if corrected else None,
+            corrected and json.loads(latest.correction_manifest)['calculation_reproduced'])

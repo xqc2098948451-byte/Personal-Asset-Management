@@ -28,10 +28,11 @@ from pam.config.trial_resource_policy import postgresql_backup_uses_disk
 from pam.market.body_intents import storage_lock, _durable_write
 from pam.market.evidence import BodyStore
 from . import split_contract as personal, split_market_contract as market
+from .bundle import digest as _digest, read_json as _read_json, split_restore_marker
 from .models import BackupLease, BackupRecord, RestoreTestRecord
 from .package import BackupInvalid, _hash, _safe_root, _write, _require_backup_publication_allowed, publication_database_path
 from .restore import RestoreInvalid, _regular, _TARGET
-from .split_restore import _load as load_personal, _read_json
+from .split_restore import _load as load_personal
 from .split_market import (_load_market, _root_size, _PrivateCapacity, _contract_for_version, check_private_write_peak,
     _restore_split_backup_locked)
 from .split_encryption import (EncryptionError, _cipher_receipt, _PG_PERSONAL_RECEIPT, encryption_write_peak,
@@ -123,10 +124,6 @@ def _mutation(fn):
         _require_mutation_allowed()
         return locked(*args, **kwargs)
     return run
-
-
-def _digest(value):
-    return hashlib.sha256(personal.canonical(value)).hexdigest()
 
 
 def _fingerprint(path):
@@ -502,8 +499,7 @@ def _proof(identity, target, primary, record, mm):
         raise MarketLifecycleError('Combined restore is not a guarded native attachment.')
     files = _target_files(target, mm)
     _, marker = _read_json(target / 'RESTORE_DISABLED.json', personal.MAX_MANIFEST_BYTES)
-    if marker != dict(scheduler=False, collectors=False, external_requests=False,
-            backup_publication=False, market_state='ATTACHED'):
+    if marker != split_restore_marker('ATTACHED'):
         raise MarketLifecycleError('Restore target execution fence differs.')
     _, attachment = _read_json(target / 'MARKET_ATTACHMENT.json', _MAX_JOURNAL_BYTES)
     if attachment != {k: v for k, v in integrity.items() if k != 'encrypted_restore'}:

@@ -33,6 +33,7 @@ const cacheKey = computed(() => 'cash-payment:' + ('id' in props.payment ? props
 const pending = ref<Intent | null>(null)
 const open = ref(false), busy = ref(false), message = ref(''), failed = ref(false)
 const amount = ref(''), actualDate = ref(''), principal = ref(''), selectedAccount = ref<string | null>(null), settled = ref(true)
+const zeroInstallment = computed(() => debt.value?.scheduledPrincipal !== undefined && /^0(?:\.0+)?$/.test(props.suggested))
 const completedBase = ref('')
 const accounts = useCashAccounts(props.transport, false)
 const debt = computed(() => props.payment.kind === 'debt' ? props.payment : null)
@@ -112,7 +113,7 @@ async function submit() {
       }
       try {
         paid = parseMinor(amount.value.trim())
-        if (BigInt(paid) <= 0n) throw new Error()
+        if (BigInt(paid) < 0n || (BigInt(paid) === 0n && debt.value?.scheduledPrincipal === undefined)) throw new Error()
         if (debt.value) {
           principalMinor = debt.value.scheduledPrincipal ?? (debt.value.requiresPrincipal ? parseMinor(principal.value.trim()) : undefined)
           if (principalMinor !== undefined && BigInt(principalMinor) > BigInt(paid)) throw new Error()
@@ -122,7 +123,7 @@ async function submit() {
         message.value = debt.value ? '请核对实际金额。本期本金须介于零与实付金额之间。' : '请填写大于零、精确到分的实际金额。'
         return
       }
-      const position = selectedAccount.value ?? account
+      const position = BigInt(paid) === 0n ? null : selectedAccount.value ?? account
       if (salary.value && !position) throw new ApiError(409, 'SALARY_CASH_ACCOUNT_REQUIRED')
       const [finance, cash] = await Promise.all([
         props.transport.request('/api/v1/finance/state/').then(record),
@@ -181,7 +182,7 @@ async function submit() {
 
 <template>
   <div class="payment-confirmation">
-    <button v-if="!open" data-open-payment type="button" :disabled="disabled || completedBase === base" @click="start">{{ config.label }}</button>
+    <button v-if="!open" data-open-payment type="button" :disabled="disabled || completedBase === base" @click="start">{{ zeroInstallment ? '确认零金额期次' : config.label }}</button>
     <form v-else @submit.prevent="submit">
       <fieldset v-if="!pending" class="asset-form-fields" :aria-label="config.label" :disabled="busy || disabled">
         <label>{{ salary ? '入账日期' : '付款日期' }}
@@ -193,15 +194,15 @@ async function submit() {
         <label v-if="debt?.requiresPrincipal && debt.scheduledPrincipal === undefined">本期归还本金（元）
           <input v-model="principal" inputmode="decimal" required>
         </label>
-        <CashAccountSelect v-if="!salary" v-model="selectedAccount" label="本次扣款现金账户"
+        <CashAccountSelect v-if="!salary && !zeroInstallment" v-model="selectedAccount" label="本次扣款现金账户"
           :empty="account ? '使用绑定账户' : '不从现金账户扣款'" :accounts="accounts.value.value?.accounts ?? []" />
         <label v-if="payment.kind === 'fixed'" class="payment-settled"><input v-model="settled" type="checkbox">结清本期</label>
         <p v-if="!salary && accounts.error.value" role="status">现金账户读取失败。<button type="button" @click="accounts.refresh()">重试读取</button></p>
       </fieldset>
-      <small v-if="!pending && (subject || debt)">{{ subject }}<template v-if="debt">第 {{ debt.index }} 期<template v-if="!selectedAccount && !account"> · 登记支出流水</template></template></small>
+      <small v-if="!pending && (subject || debt)">{{ subject }}<template v-if="debt">第 {{ debt.index }} 期<template v-if="zeroInstallment"> · 本期应付 0.00 元</template><template v-else-if="!selectedAccount && !account"> · 登记支出流水</template></template></small>
       <p v-if="!pending && debt" class="read-note">若本期还款已通过固定支出记账，请直接更新已支付期数和未偿本金。</p>
       <div class="asset-form-actions">
-        <button type="submit" class="manual-primary" :disabled="busy || (!pending && disabled)">{{ pending ? '按原请求重试' : config.label === '登记本期付款' ? '确认本期付款' : config.label }}</button>
+        <button type="submit" class="manual-primary" :disabled="busy || (!pending && disabled)">{{ pending ? '按原请求重试' : zeroInstallment ? '确认零金额期次' : config.label === '登记本期付款' ? '确认本期付款' : config.label }}</button>
         <button v-if="!pending" type="button" :disabled="busy" @click="open = false">取消</button>
       </div>
     </form>

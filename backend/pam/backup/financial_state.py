@@ -6,13 +6,13 @@ from uuid import UUID
 from pam.accounts.financial_state import (
     configured_cash_positions, normalize_financial_state, digest, POLICY, recorded_beijing_day, valid_revision_date,
 )
+from .bundle import iter_records
 from .restore import RestoreInvalid
 
 
 def validate_financial_state(tables):
     def records(table):
-        data=tables.get(table,dict(columns=[],rows=[]))
-        return [dict(zip(data['columns'],r,strict=True)) for r in data['rows']]
+        return list(iter_records(tables[table])) if table in tables else []
     try:
         import re
         confirmations=records('accounts_accountconfirmation')

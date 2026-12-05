@@ -499,6 +499,8 @@ def _result_values(definition, strategy, lifecycle, dependencies, target, status
                         limit=MAX_PROVENANCE_REFERENCES)
     manifest = canonical_json({"evaluator_version": RULE_EVALUATOR_VERSION, "definition": definition, "strategy_version_ref": strategy,
         "dependencies": tuple(_dependency_manifest(d) for d in dependencies), "inputs": inputs, "lifecycle": lifecycle})
+    if missing:
+        status = InvestmentRiskStatus.NOT_EVALUATED
     return dict(definition=definition, strategy_version_ref=strategy, lifecycle=lifecycle,
         applicable=applicable, status=status, current=current, target=target,
         reason="; ".join(sorted(set(reasons))), missing_dependency_ids=tuple(sorted(set(missing))),
@@ -507,17 +509,21 @@ def _result_values(definition, strategy, lifecycle, dependencies, target, status
         ytm_mode=inputs["ytm_mode"] if isinstance(inputs, dict) else None)
 
 
+def _rule_dependencies(strategy, lifecycle, dependencies, *, ytm_mode=None):
+    _strategy(strategy)
+    _enum(lifecycle, FindingLifecycle)
+    if ytm_mode is not None:
+        _enum(ytm_mode, YTMMode)
+    return _dependencies(dependencies, strategy)
+
+
 def _interval_values(rule: IntervalRule, *, strategy_version_ref: EntityRef,
                       dependencies: tuple[DependencyInput, ...],
                       lifecycle: FindingLifecycle = FindingLifecycle.CURRENT,
                       ytm_mode: YTMMode | None = None):
     if not isinstance(rule, IntervalRule):
         raise TypeError("Typed interval rule required.")
-    _strategy(strategy_version_ref)
-    _enum(lifecycle, FindingLifecycle)
-    if ytm_mode is not None:
-        _enum(ytm_mode, YTMMode)
-    dependencies = _dependencies(dependencies, strategy_version_ref)
+    dependencies = _rule_dependencies(strategy_version_ref, lifecycle, dependencies, ytm_mode=ytm_mode)
     if any(not isinstance(d, DependencyInput) for d in dependencies):
         raise TypeError("Interval dependencies must be typed metric inputs.")
     definition, target = rule.definition, rule.target
@@ -540,9 +546,8 @@ def _interval_values(rule: IntervalRule, *, strategy_version_ref: EntityRef,
         missing.append(rule.configuration_dependency_id)
         reasons.append("TARGET_OR_TOLERANCE_MISSING")
     value = metric.value if metric is not None else None
-    if missing:
-        status = InvestmentRiskStatus.NOT_EVALUATED
-    else:
+    status = None
+    if not missing:
         with arithmetic():
             if target.lower <= value <= target.upper:
                 status = InvestmentRiskStatus.GREEN
@@ -560,9 +565,7 @@ def _execution_values(rule: ExecutionRule, *, strategy_version_ref: EntityRef,
                        lifecycle: FindingLifecycle = FindingLifecycle.CURRENT):
     if not isinstance(rule, ExecutionRule):
         raise TypeError("Typed execution rule required.")
-    _strategy(strategy_version_ref)
-    _enum(lifecycle, FindingLifecycle)
-    dependencies = _dependencies(dependencies, strategy_version_ref)
+    dependencies = _rule_dependencies(strategy_version_ref, lifecycle, dependencies)
     definition, policy = rule.definition, rule.policy
     if definition.applicability != Applicability.APPLICABLE:
         return _result_values(definition, strategy_version_ref, lifecycle, dependencies, policy, None, None,
@@ -576,9 +579,8 @@ def _execution_values(rule: ExecutionRule, *, strategy_version_ref: EntityRef,
     if not levels or (state is not None and state not in levels):
         missing.append(rule.configuration_dependency_id)
         reasons.append("EXECUTION_POLICY_MISSING")
-    if missing:
-        status = InvestmentRiskStatus.NOT_EVALUATED
-    else:
+    status = None
+    if not missing:
         status = InvestmentRiskStatus(levels[state].value)
         reasons = ["EXECUTION_STATE_" + state.value if status == InvestmentRiskStatus.GREEN
             else "MANUAL_REVIEW_EXECUTION_CONSTRAINT:" + state.value]

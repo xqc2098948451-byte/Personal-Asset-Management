@@ -17,9 +17,10 @@ from .gold_store import profile_from_detail, publish_revision, latest_revision, 
 from .eid_fee_document import catalog_page as fee_catalog_page, fee_payload, publication_date, validate_fee_document
 from .eid_product_summaries import comprehensive_fee
 from .eid_transport import EIDHTTP
-from .disclosure_reuse import archived_fee_pdf, cache_root, fee_document_lock, fee_text, slot_detail
+from .disclosure_reuse import (archive_shared_fee, archived_fee_pdf, cache_root, capture_slot_detail,
+                               fee_document_lock, fee_text)
 from .fund_return_parsers import compact
-from .fund_return_store import archive_evidence
+from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
 
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 ERRORS = (ValueError, TypeError, KeyError, UnicodeError, ArithmeticError, ValidationError, httpx.HTTPError)
@@ -193,34 +194,21 @@ class _Run:
         return sorted(self.parents, key=lambda p: (last.get(p, self.slot - timedelta(days=36500)), p))
 
     def claim(self, key):
-        from .fund_return_models import FundReturnAttempt
         self.check()
-        def save():
-            self.business_writing()
-            attempts = FundReturnAttempt.objects.filter(request_key=key)
-            if key.startswith('gold-fee/opportunity/'):
-                # Initial real-UTC and scheduled slots compete for the same local
-                # parent/day while the common BEGIN IMMEDIATE write lock is held.
-                day_start = self.slot.astimezone(SHANGHAI).replace(
-                    hour=0, minute=0, second=0, microsecond=0).astimezone(self.slot.tzinfo)
-                spent = attempts.filter(slot_at__gte=day_start, slot_at__lt=day_start + timedelta(days=1))
-            else:
-                spent = attempts.filter(slot_at=self.slot)
-            if spent.exists():
-                return None
-            return FundReturnAttempt.objects.create(request_key=key, slot_at=self.slot, claimed_at=utc_now())
-        return run_short_write(save)
+        window = None
+        if key.startswith('gold-fee/opportunity/'):
+            # Initial and scheduled slots compete for the same local parent/day.
+            day_start = self.slot.astimezone(SHANGHAI).replace(
+                hour=0, minute=0, second=0, microsecond=0).astimezone(self.slot.tzinfo)
+            window = (day_start, day_start + timedelta(days=1))
+        return claim_slot_attempt(key, self.slot, guard=self.business_writing, clock=utc_now, window=window)
 
     def finish(self, attempt, evidence, status, reason, *, retry_at=None):
-        from .fund_return_models import FundReturnResult
         from pam.jobs.collection_diagnostics import source_result
         if status == 'FAILED' and reason in ('FEE_PARSE_FAILED', 'REPORT_PARSE_FAILED', 'REPORT_INCOMPLETE'):
             retry_at = retry_at or utc_now() + timedelta(hours=1)
-        def save():
-            self.writing()
-            FundReturnResult.objects.create(attempt=attempt, evidence=evidence, status=status,
-                reason='FUND_RETURN_GOLD_' + reason, completed_at=utc_now(), retry_at=retry_at)
-        run_short_write(save)
+        finish_slot_attempt(attempt, evidence, status=status, reason='FUND_RETURN_GOLD_' + reason,
+                            guard=self.writing, clock=utc_now, retry_at=retry_at)
         parts = attempt.request_key.split('/')
         source_result(parts[2] if len(parts) > 2 else None, 'update',
                       'OK' if status == 'SUCCEEDED' else status, 'FUND_RETURN_GOLD_' + reason)
@@ -261,10 +249,7 @@ class _Run:
         evidence = None
         try:
             if shared is not None:
-                original, body = shared
-                original.clean()
-                evidence = archive_evidence(body=body, url=url, captured_at=original.captured_at,
-                                            store=self.store, write_guard=self.writing)
+                evidence, body = archive_shared_fee(self.store, url, shared, write_guard=self.writing)
                 if self.initial:
                     self.initial.cached(body)
                 self.totals['cached'] += 1
@@ -272,14 +257,13 @@ class _Run:
                 source_result(request.code, 'request_binding', 'UNCHANGED', 'FUND_RETURN_GOLD_SHARED_PDF')
                 return attempt, evidence, True
             if request.kind in ('detail', 'report') and not self.initial and isinstance(self.reader, EIDHTTP):
-                before = self.totals['attempted']
-
                 def fetch():
                     self.totals['attempted'] += 1
                     return self.reader.get(request, guard=self.check)
 
-                response = slot_detail(self.store, self.slot, url, fetch=fetch, guard=self.check, clock=utc_now)
-                reused = self.totals['attempted'] == before
+                response, sent = capture_slot_detail(self.store, self.slot, url, fetch=fetch,
+                                                     guard=self.check, clock=utc_now)
+                reused = not sent
                 evidence = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
                                             store=self.store, write_guard=self.writing)
                 if self.lane == 'nav':
@@ -329,50 +313,22 @@ class _Run:
 
 def publish_nav(code, nav, body, response, *, store, manager, write_guard):
     """Reuse original NAV archival/conflict semantics; 000307 never enters this writer."""
-    from .contracts import canonical
-    from .evidence import archive
-    from .models import ActiveScope, EvidenceParse, Observation, SourceValidationRecord
-    from .observations import select_latest
-    from .registry import register_source
+    from .adapters.fund_nav import publish_detail_nav
+    from .gold_store import currency_verified
+
     if code == '000307':
         raise ValueError('GOLD_EXISTING_NAV_REUSED')
-    from .gold_store import currency_verified
-    if not currency_verified(code, at=utc_now()):
-        raise ValueError('GOLD_CURRENCY_EVIDENCE_REQUIRED')
-    contract = resolve_contract(code)
-    if (nav.instrument, nav.share_class, nav.currency) != (code, contract.share_class, 'CNY'):
-        raise ValueError('GOLD_NAV_IDENTITY')
-    source = run_short_write(lambda: (write_guard(), register_source(contract.spec))[1])
-    evidence = archive(source, store, body, fetched_at=response.fetched_at,
-        mime_type=response.headers['content-type'], request_path=contract.spec.paths[0],
-        parser_version=PARSER, as_of_date=nav.as_of_date)
-    payload_hash = sha256(canonical(nav.payload()).encode()).hexdigest()
-    def save():
-        write_guard()
+
+    def require_currency():
         published_at = utc_now()
         if not currency_verified(code, at=published_at):
             raise ValueError('GOLD_CURRENCY_EVIDENCE_REQUIRED')
-        before = select_latest(source.pk, contract.key)
-        siblings = list(Observation.objects.filter(source=source, semantic_key=contract.key, as_of_date=nav.as_of_date))
-        row = next((r for r in siblings if r.payload_hash == payload_hash), None)
-        if row is None:
-            row = Observation.objects.create(source=source, evidence=evidence, kind='nav', retention_class='B',
-                semantic_key=contract.key, as_of_date=nav.as_of_date, calendar_id=contract.spec.calendar_id,
-                source_timezone=contract.spec.timezone, payload=nav.payload(), payload_hash=payload_hash,
-                created_at=published_at,
-                nav_revision=max((r.nav_revision for r in siblings), default=-1) + 1)
-        EvidenceParse.objects.create(evidence=evidence, observation_identity=row.pk)
-        ActiveScope.objects.get_or_create(owner_id='wu013-fund-nav', source=source, semantic_key=contract.key,
-            defaults={'reference': f'NAV_SCOPE:{source.pk}:{contract.key}'})
-        selection = select_latest(source.pk, contract.key)
-        manager._protect_current(selection.rows, conflict=selection.status == 'CONFLICT')
-        manager._retire_superseded()
-        newest = row.as_of_date > max((r.as_of_date for r in before.rows), default=date.min)
-        SourceValidationRecord.objects.create(source=source, evidence=evidence, access_success=True,
-            parse_success=True, new_data_date=row.as_of_date if newest and selection.status == 'ACCEPTED' else None,
-            validation_status='NOT_VALIDATED')
-        return row, selection.status
-    return run_short_write(save)
+        return published_at
+
+    require_currency()
+    return publish_detail_nav(code, nav, body, response, contract=resolve_contract(code),
+        parser_version=PARSER, store=store, manager=manager, write_guard=write_guard,
+        identity_error='GOLD_NAV_IDENTITY', commit=run_short_write, before_publish=require_currency)
 
 
 def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected_codes=None, work='legacy'):

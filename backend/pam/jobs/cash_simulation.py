@@ -92,15 +92,12 @@ def process_due_simulations(owner, context, *, at, guard, write_scope=None):
             plans.append({**row['data'], 'plan_id':row['entity']['id'], 'revision_id':row['reference']['id'],
                 'code':row['entity']['fund_code'], 'module':row['entity']['module'],
                 'bucket':buckets.get(row['entity'].get('holding_id'))})
-    spent = {(r['plan_id'],r['as_of_date']) for r in snapshot['events'] if r['kind']=='SIMULATED_INVESTMENT'}
     recorded, skipped = 0, []
     def write_guard():
         _check_context(context)
         require_write_scope()
-        if write_scope is not None and DCACashBinding.objects.filter(
-                plan_id=plan['plan_id'], plan__owner=owner, cash_position__owner=owner).exists():
-            raise ConfirmationError('DCA_BOUND_CASH_AUTOMATIC_DEDUCTION', 409)
-    from pam.accounts.dca_schedule import plan_histories, simulation_schedule
+    from pam.accounts.dca_schedule import consumed_accrual_days, plan_histories, simulation_schedule
+    spent = consumed_accrual_days(owner.pk, events=snapshot['events'], captured_at=at, through=day)
     histories=plan_histories(owner.pk,captured_at=at)
     enabled={p['plan_id']:p for p in projected['simulation_plans'] if p['enabled']}
     bound = set()
@@ -112,14 +109,13 @@ def process_due_simulations(owner, context, *, at, guard, write_scope=None):
         selected=enabled.get(plan['plan_id'])
         if not plan['active'] or plan['plan_id'] in bound or selected is None or selected['plan_revision_id']!=plan['revision_id']:
             continue
-        if (plan['plan_id'],day.isoformat()) in spent:
-            continue
         history=histories.get(plan['plan_id'])
-        schedule=simulation_schedule(history,snapshot['events'],day) if history else None
+        consumed = spent.get(plan['plan_id'], set())
+        schedule = simulation_schedule(history, snapshot['events'], day, consumed=consumed) if history else None
         if schedule is None or schedule['state']!='READY':
             skipped.append({'plan_id':plan['plan_id'],'reason':'DCA_CALENDAR_UNKNOWN'})
             continue
-        if not any(row['date']==day.isoformat() for row in schedule['applications']):
+        if not any(row['date'] == day.isoformat() for row in schedule['applications']):
             continue
         guard()
         try:

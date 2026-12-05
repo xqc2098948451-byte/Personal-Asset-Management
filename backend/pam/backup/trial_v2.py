@@ -336,19 +336,14 @@ def _capacity(profile, packages, restores, *, reserve, new_point=False):
 
 def _validate_carried_report(raw, report, carry):
     """Exact reviewed provenance carry, never rewrite old success evidence."""
-    fields={'report_sha256','scope_sha256','contract_sha256','rc_manifest_sha256','profile_sha256',
-        'current_revision_sha256','personal_backup_id','market_backup_id','snapshot_id',
-        'source_snapshot_sha256','personal_hash','market_hash'}
+    from pam.config.trial_profile import closed
+    from pam.config.trial_sources import BACKUP_CARRY_KEYS, verify_carried_backup_binding
+
     try:
-        if type(carry) is not dict or set(carry)!=fields or sha256(raw).hexdigest()!=carry['report_sha256']:
+        closed(carry, BACKUP_CARRY_KEYS)
+        if sha256(raw).hexdigest() != carry['report_sha256']:
             raise ValueError('Carry original report differs')
-        if any(report[k]!=carry[k] for k in ('scope_sha256','contract_sha256','rc_manifest_sha256','profile_sha256')):
-            raise ValueError('Carry original release binding differs')
-        current=report['current']
-        mappings={'current_revision_sha256':'revision_sha256','market_backup_id':'backup_id',
-            **{k:k for k in ('personal_backup_id','snapshot_id','source_snapshot_sha256','personal_hash','market_hash')}}
-        if any(carry[k]!=current[v] for k,v in mappings.items()):
-            raise ValueError('Carry original pair differs')
+        verify_carried_backup_binding(report, carry)
     except (ValueError,KeyError,TypeError) as exc:
         raise TrialBackupError('TRIAL_BACKUP_REPORT_CARRY_REJECTED') from exc
     return report
@@ -439,6 +434,8 @@ def _integrity_hash(value):
 
 def verified_encrypted_history(profile, check):
     """Historical receipt survives normal retirement; no old cipher retention."""
+    from pam.config.trial_backup_status import encrypted_proof_error
+
     if check is None:
         return None
     if check['rc_manifest_sha256'] != profile.rc_manifest_sha256:
@@ -446,17 +443,12 @@ def verified_encrypted_history(profile, check):
     for kind, backup_key in (('personal', 'personal_backup_id'), ('combined', 'market_backup_id')):
         record = RestoreTestRecord.objects.get(pk=check[kind + '_restore_id'], backup_id=check[backup_key],
             owner_id=profile.synthetic_owner_id, status='PASS')
-        if (_integrity_hash(record.integrity) != check[kind + '_integrity_sha256']
-            or record.finished_at is None or record.finished_at > timezone.now()
-            or record.integrity.get('encrypted_restore', {}).get('kind') != ('PERSONAL' if kind == 'personal' else 'COMBINED')):
-            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_REJECTED')
-        for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash'):
-            if record.integrity.get(key) != check[key]:
-                raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_BINDING_REJECTED')
-        transport = record.integrity['encrypted_restore']
-        if transport.get('personal_cipher_sha256') != check['personal_cipher_sha256'] or (
-            kind == 'combined' and transport.get('market_cipher_sha256') != check['market_cipher_sha256']):
-            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_CIPHER_REJECTED')
+        failure = encrypted_proof_error(check, kind, record.integrity,
+            valid_time=record.finished_at is not None and record.finished_at <= timezone.now())
+        if failure:
+            raise TrialBackupError({'PROOF': 'TRIAL_ENCRYPTED_HISTORY_REJECTED',
+                'BINDING': 'TRIAL_ENCRYPTED_HISTORY_BINDING_REJECTED',
+                'CIPHER': 'TRIAL_ENCRYPTED_HISTORY_CIPHER_REJECTED'}[failure])
         if kind == 'combined' and record.finished_at.isoformat() != check['checked_at']:
             raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_TIME_REJECTED')
     return check

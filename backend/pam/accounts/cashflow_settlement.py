@@ -1,4 +1,5 @@
 """Actual salary and obligation payments in the owner cash book."""
+from base64 import urlsafe_b64encode
 from copy import deepcopy
 from datetime import date
 import re
@@ -52,6 +53,17 @@ def require_uncredited_salary(owner, day):
         raise ConfirmationError('SALARY_ALREADY_INCLUDED', 409, details={'period': month})
 
 
+def _receipt_digest(hex_digest):
+    return urlsafe_b64encode(bytes.fromhex(hex_digest)).decode().rstrip('=')
+
+
+def _zero_installment_receipt(row, day):
+    return dict(id=str(row.pk), kind='EXPENSE', as_of_date=day.isoformat(), amount_minor=0,
+        label='\u8d1f\u503a\u8fd8\u6b3e', simulation_id=None, actual_revision_id=None, plan_id=None,
+        plan_revision_id=None, generation=row.published_generation, financial_revision_id=str(row.pk),
+        cash_position_revision_id=None)
+
+
 def _repay(debt, index, amount, principal):
     expected = debt['paid_count'] + 1
     if index != expected or index > debt['count']:
@@ -59,6 +71,8 @@ def _repay(debt, index, amount, principal):
             'expected_installment': expected if expected <= debt['count'] else None,
             'submitted_installment': index,
         })
+    if amount == 0 and 'schedule' not in debt:
+        raise ConfirmationError('INVALID_PAYMENT_FACTS', details={'field': 'amount'})
     if 'schedule' in debt:
         installment = debt['schedule']['rows'][index - 1]
         due_principal = installment['principal_minor']
@@ -114,7 +128,7 @@ def record_payment(owner, payment, value, client_key):
         raise ConfirmationError('INVALID_PAYMENT_FACTS', details={'field': 'base_generation'}) from None
     try:
         amount = scaled(number(value['amount'], MONEY, field='amount'), MONEY)
-        if not amount:
+        if not amount and payment != 'debt':
             raise ValueError()
     except (TypeError, ValueError, OverflowError):
         raise ConfirmationError('INVALID_PAYMENT_FACTS', details={'field': 'amount'}) from None
@@ -124,6 +138,8 @@ def record_payment(owner, payment, value, client_key):
     month = day.isoformat()[:7]
     key = 'payment:' + digest(client_key)
     request_hash = digest(dict(payment=payment, **value))
+    zero_prefix = 'zero_' + _receipt_digest(digest(client_key)) + '_'
+    zero_key = zero_prefix + _receipt_digest(request_hash)
     if payment != 'salary':
         obligation_field = 'expense_id' if payment == 'fixed' else 'debt_id'
         obligation_id = value[obligation_field]
@@ -154,6 +170,12 @@ def record_payment(owner, payment, value, client_key):
             financial = FinancialStateRevision.objects.get(owner=owner,
                 published_generation=previous_event.published_generation)
             return result(previous_event, financial)
+        zero_receipt = FinancialStateRevision.objects.filter(owner=owner,
+            idempotency_key__regex=rf'^{zero_prefix}[A-Za-z0-9_-]{{43}}$').first()
+        if zero_receipt:
+            if zero_receipt.idempotency_key != zero_key:
+                raise ConfirmationError('IDEMPOTENCY_CONFLICT', 409, details={'field': 'idempotency_key'})
+            return _zero_installment_receipt(zero_receipt, day)
         financial = FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
         if financial is None or str(financial.pk) != base_revision:
             raise ConfirmationError('STALE_FINANCIAL_REVISION', 409, details={'field': 'base_revision'})
@@ -196,6 +218,12 @@ def record_payment(owner, payment, value, client_key):
             event.deduplication_key, event.label = f'debt:{obligation_id}:{index}', '负债还款'
             payment_details = {'installment_index': index}
             _repay(debt, index, amount, principal)
+            if amount == 0:
+                # The immutable financial revision is the receipt for a
+                # contractual no-op. Cashflow payment guards require a debit.
+                receipt = write_financial_state(owner, financial, normalize_financial_state(payload),
+                    bump_generation(generation), zero_key)
+                return _zero_installment_receipt(receipt, day)
         keys = [event.deduplication_key, final_expense_key] if final_expense_key else [event.deduplication_key]
         if CashflowEvent.objects.filter(owner=owner, deduplication_key__in=keys).exists():
             raise ConfirmationError('PAYMENT_ALREADY_RECORDED', 409, details=payment_details)

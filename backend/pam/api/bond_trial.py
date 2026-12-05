@@ -48,25 +48,30 @@ def _materialize(ctx):
     pointers=list(BondQuoteCurrent.objects.filter(source__identifier='SOURCE05',source__version='2',
         price_basis='DIRTY',currency='CNY',face_unit=100).select_related('quote').order_by('instrument_code','side')[:2049])
     if len(pointers)>2048:raise ValueError('TRIAL_QUOTE_BOUND')
-    cache=current_metrics(tuple(p.quote_id for p in pointers))
+    quotes = tuple(_current_quote_rows(pointers, include_companions=True))
+    if len(quotes) > 4096:
+        raise ValueError('TRIAL_QUOTE_BOUND')
+    cache=current_metrics(tuple(quote.pk for quote in quotes))
     grouped={};bindings=[]
-    for quote in _current_quote_rows(pointers):
+    for quote in quotes:
         check_budget()
         metric=cache.get(quote.pk)
         if not metric or metric.payload['status']!='READY':continue
         if metric.payload_hash!=metric_digest(metric.payload) or metric.input_key!=input_key(quote,metric.reference):
             raise ValueError('TRIAL_METRIC_BINDING')
         terms=from_payload(metric.payload['terms'])
-        grouped.setdefault(quote.instrument_code,{})[quote.side]=(quote,terms)
+        key = (quote.instrument_code, quote.snapshot.quote_date, terms)
+        grouped.setdefault(key, {}).setdefault(quote.side, quote)
         bindings.append((str(quote.pk),str(metric.pk),metric.payload_hash))
     instruments={}
-    latest=max((q.snapshot.quote_date for sides in grouped.values() for q,t in sides.values()),default=None)
-    for code,sides in grouped.items():
-        if set(sides)!={'CLIENT_BUY','CLIENT_SELL'}:continue
-        buy,terms=sides['CLIENT_BUY'];sell,other=sides['CLIENT_SELL']
-        if terms!=other or buy.snapshot.quote_date!=latest or sell.snapshot.quote_date!=latest:continue
+    for (code, day, terms), sides in grouped.items():
+        if set(sides) != {'CLIENT_BUY', 'CLIENT_SELL'} or code in instruments and instruments[code]['date'] >= day:
+            continue
+        buy, sell = sides['CLIENT_BUY'], sides['CLIENT_SELL']
         instruments[code]=dict(code=code,name=buy.bond_name,terms=terms,buy=Decimal(buy.price),sell=Decimal(sell.price),
-            date=latest,category=buy.category,curve_id=CURVES[buy.category])
+            date=day,category=buy.category,curve_id=CURVES[buy.category])
+    latest = max((instrument['date'] for instrument in instruments.values()), default=None)
+    instruments = {code: instrument for code, instrument in instruments.items() if instrument['date'] == latest}
     holdings=[];missing=[];identities=[]
     for account in ctx.manifest['accounts']:
         if account['reference']['entity_type']!='bond_holding_revision' or account['data']['operation']=='ARCHIVE':continue

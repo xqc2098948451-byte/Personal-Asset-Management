@@ -174,6 +174,29 @@ def archived_fee_pdf(store, url, *, at, readable=None):
     return result
 
 
+def archive_shared_fee(store, url, shared, *, write_guard):
+    from .fund_return_store import archive_evidence
+
+    original, body = shared
+    original.clean()
+    evidence = archive_evidence(body=body, url=url, captured_at=original.captured_at,
+                                store=store, write_guard=write_guard)
+    return evidence, body
+
+
+def capture_slot_detail(store, slot, url, *, fetch, guard, clock):
+    """Return the shared response and whether this caller executed the fetch."""
+    sent = False
+
+    def tracked_fetch():
+        nonlocal sent
+        sent = True
+        return fetch()
+
+    response = slot_detail(store, slot, url, fetch=tracked_fetch, guard=guard, clock=clock)
+    return response, sent
+
+
 def slot_detail(store, slot, url, *, fetch, guard, clock=utc_now):
     """Share one capture per exact EID parent URL and canonical schedule slot."""
     from .fund_return_store import source_kind

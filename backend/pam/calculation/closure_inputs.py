@@ -9,6 +9,21 @@ from .allocation import ValuedPosition
 from .context import InputDate, Reason, make_metric
 
 POLICY = 'UDR015_CALCULATION_CLOSURE_V1'
+CASH_BRIDGE_POLICY = 'VALUATION_CASH_BRIDGE_V1'
+
+
+def cash_bridge(snapshot, valuation_date, deductions, budget):
+    projection = project_cashflow(snapshot, valuation_date)
+    ledger = projection['balance']
+    net = deductions.get('cash_book_net_minor', 0)
+    absorbed = deductions.get('cash_book_absorbed_minor', 0)
+    ledger_minor = None if ledger is None else int(ledger * 100)
+    return dict(ledger_balance_minor=ledger_minor, bound_deduction_net_minor=net,
+        balance_check_absorbed_minor=absorbed,
+        available_minor=None if ledger_minor is None else ledger_minor - net + absorbed,
+        in_transit_minor=int((projection['pending_investment'] or 0) * 100)
+            + sum(fund['pending_minor'] for fund in deductions.get('funds', {}).values()),
+        future_reserve_minor=(budget or {}).get('months', {}).get(valuation_date.isoformat()[:7], {}).get('remaining_minor'))
 
 
 def closing_reference_current(business_date, valuation_at):

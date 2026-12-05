@@ -1,7 +1,7 @@
 """One lease owner supervises isolated, fenced job attempts; no global work queue."""
 from contextlib import nullcontext
 from datetime import datetime,timedelta
-import json,os,sys,threading,time
+import json,os,sys,time
 from uuid import UUID
 from django.db import connection,connections,OperationalError
 from django.utils import timezone
@@ -17,7 +17,7 @@ from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
 from .models import JobDefinition,JobRun
 from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,JobOutcome,begin_run,
-    finish_run,recover_interrupted,reconcile_pending,_check_context,check_context_readonly,
+    finish_outcome,finish_run,recover_interrupted,reconcile_pending,_check_context,check_context_readonly,
     RunUnavailable,verify_scheduler_database)
 
 _entry=None
@@ -148,6 +148,17 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 connection.close()
                 time.sleep(.05)
 
+    def _prime_due(self, jobs, now):
+        for job in jobs:
+            floor = self._initial_floor(job, now)
+            slot = job.next_slot or self._next_calendar_slot(JOB_LANES[job.job_key], floor)
+            if slot is not None:
+                self.due[job.job_key] = slot
+        self._refresh_calendar_due(now)
+
+    def _initial_floor(self, job, now):
+        return now + timedelta(microseconds=1)
+
     def prepare(self):
         verify_scheduler_database()
         self.guard()
@@ -163,10 +174,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             # legacy interval-slot generator must never run in this dispatcher.
             for run_id,definition_id in JobRun.objects.filter(status='QUEUED',scheduled_slot__lte=now).values_list('pk','definition_id'):
                 reconcile_pending(definition_id,self.token,startup=True,run_id=run_id)
-            for job in JobDefinition.objects.filter(enabled=True):
-                following=job.next_slot or self._next_calendar_slot(JOB_LANES[job.job_key],now+timedelta(microseconds=1))
-                if following is not None:self.due[job.job_key]=following
-            self._refresh_calendar_due(now)
+            self._prime_due(JobDefinition.objects.filter(enabled=True), now)
         except BaseException:self.close();raise
 
     def _slot_pause_reason(self, slot, lane):
@@ -320,8 +328,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 guard()
                 if not isinstance(outcome,JobOutcome):raise ValueError('COLLECTION_OUTCOME')
                 with stage('finish'):
-                    finish_run(context,succeeded=outcome.complete,latest_source_as_of=outcome.latest_source_as_of,
-                        last_success_data_date=outcome.last_success_data_date)
+                    finish_outcome(context, outcome)
                 record('worker','OK' if outcome.complete else 'FAILED',
                        code=None if outcome.complete else 'SOURCE_FAILED')
         except Exception as exc:
@@ -336,8 +343,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def run(self):
         if self.packet:return self.run_worker()
         self.prepare()
-        self._heartbeat_thread=threading.Thread(target=self._heartbeat,name='scheduler-heartbeat',daemon=True)
-        self._heartbeat_thread.start()
+        self._start_heartbeat()
         try:
             while not self._stop.is_set():
                 self._poll()

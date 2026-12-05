@@ -3,11 +3,9 @@ from collections import defaultdict
 from functools import wraps
 from hashlib import sha256
 import json
-import re
 
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
 from django.db import DatabaseError
-from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.gzip import gzip_page
 
@@ -20,6 +18,7 @@ from pam.history.amendments import AmendmentConflict, effective_artifact
 from pam.history.daily_assets import period_daily_series
 from pam.history.models import MonthlySnapshot, HistoricalReport, SnapshotAmendment, ReportAmendment
 from pam.history.views import HistoryView
+from .common import AssetReadError, PAGINATION_PARAMETERS, no_store_response, page, pagination_query
 from .metrics import public_value
 from .read_cache import ReadCache
 
@@ -75,24 +74,23 @@ def endpoint(method):
 
 
 def response(request, data, *, status=200, **extra):
-    result = JsonResponse(dict(data=data, schema_version=HISTORY_READ_SCHEMA_VERSION,
+    return no_store_response(request, dict(data=data, schema_version=HISTORY_READ_SCHEMA_VERSION,
         request_id=request.request_id, **extra), status=status)
-    result['Cache-Control'] = 'no-store'
-    return result
 
 
 def query(request, *, detail=False):
-    limits = (('amendment_limit', 50, 1, 100), ('amendment_offset', 0, 0, 2**63-1)) if detail else (
-        ('limit', 50, 1, 100), ('offset', 0, 0, 2**63-1))
-    allowed = {k for k, *_ in limits} | ({'mode', 'review'} if detail else set())
+    prefix = 'amendment_' if detail else ''
+    pagination_keys = tuple(prefix + key for key, *_ in PAGINATION_PARAMETERS)
+    allowed = set(pagination_keys)
+    if detail:
+        allowed.update(('mode', 'review'))
     if any(k not in allowed or len(request.GET.getlist(k)) != 1 for k in request.GET):
         raise HistoryAPIError()
-    result = {}
-    for key, default, minimum, maximum in limits:
-        v = request.GET.get(key, str(default))
-        if not re.fullmatch('[0-9]{1,19}', v) or not minimum <= int(v) <= maximum:
-            raise HistoryAPIError()
-        result[key] = int(v)
+    try:
+        result = pagination_query({key: request.GET[key] for key in pagination_keys if key in request.GET},
+            prefix=prefix)
+    except AssetReadError:
+        raise HistoryAPIError() from None
     if detail:
         mode = request.GET.get('mode', 'CURRENT_CORRECTED_VIEW')
         if mode not in ('ORIGINAL', 'CURRENT_CORRECTED_VIEW'):
@@ -184,9 +182,9 @@ def history_list(request):
         rows = [('SNAPSHOT', pk, period) for pk, period in snapshots.values_list('pk', 'period')]
         rows += [('REPORT', pk, period) for pk, period in reports.values_list('pk', 'report_end_period')]
         rows.sort(key=lambda v: (-int(v[2].replace('-', '')), v[0], str(v[1])))
-        page = rows[q['offset']:q['offset']+q['limit']]
+        selected, pagination = page(rows, q)
         artifacts = {
-            kind: queryset.in_bulk([pk for row_kind, pk, _ in page if row_kind == kind])
+            kind: queryset.in_bulk([pk for row_kind, pk, _ in selected if row_kind == kind])
             for kind, queryset in [('SNAPSHOT', snapshots), ('REPORT', reports)]
         }
         chains = defaultdict(list)
@@ -196,12 +194,12 @@ def history_list(request):
                     field, *_CHAIN_FIELDS):
                 chains[kind, pk].append(tuple(binding))
         result = []
-        for kind, pk, _ in page:
+        for kind, pk, _ in selected:
             row = artifacts[kind][pk]
             key = artifact_key(row, kind, chains[kind, pk])
             result.append(_summary_cache.get_or_build(key, lambda: list_row(row, kind, key),
                 cacheable=lambda item: item['integrity_status'] == 'VALID'))
-        return response(request, result, pagination=q | dict(count=len(rows)))
+        return response(request, result, pagination=pagination)
 
 
 @gzip_page
@@ -233,9 +231,7 @@ def detail(request, identity, kind):
             if same_payload:
                 data['original'].update(payload=None, payload_matches_effective=True)
         data['integrity_reason'] = None if view.integrity_status == 'VALID' else 'HISTORY_ARTIFACT_INVALID'
-        data['amendment_pagination'] = dict(limit=q['amendment_limit'], offset=q['amendment_offset'],
-            count=len(data['amendment_chain']))
-        data['amendment_chain'] = data['amendment_chain'][q['amendment_offset']:q['amendment_offset']+q['amendment_limit']]
+        data['amendment_chain'], data['amendment_pagination'] = page(data['amendment_chain'], q, prefix='amendment_')
     return (review_response if q['review'] else response)(request, data)
 
 

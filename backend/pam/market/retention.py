@@ -20,6 +20,7 @@ from .contracts import SemanticKey
 from .guards import _permit
 from .models import (ActiveScope, BodyReference, EvidenceParse, MarketSource, MarketState, Observation, PIN_CLASSES,
                      PinRelease, ProtectionOwner, RawBody, RawMarketEvidence, RetentionPin, RetentionPolicy)
+from .observations import correction_predecessors, select_latest
 
 
 @dataclass(frozen=True)
@@ -367,14 +368,13 @@ class RetentionService:
                     and date.fromisoformat(pin.scope["start"]) <= row.as_of_date <= date.fromisoformat(pin.scope["end"])):
                 return self._deny(result, "REQUIRED_HISTORY_WINDOW")
         siblings = list(Observation.objects.filter(source=row.source, semantic_key=row.semantic_key, as_of_date=row.as_of_date))
-        superseded = {other.previous_identity for other in siblings if other.previous_identity}
+        superseded = correction_predecessors(siblings)
         current = [other for other in siblings if other.pk not in superseded]
         if len({other.payload_hash for other in current}) > 1:
             return self._deny(result, "UNRESOLVED_CONFLICT")
         if row.previous_identity in {other.pk for other in siblings} and row.pk in superseded:
             return self._deny(result, "REQUIRED_CORRECTION_LINEAGE")
         if ActiveScope.objects.filter(source=row.source, semantic_key=row.semantic_key).exists():
-            from .observations import select_latest
             selected = select_latest(row.source_id, row.semantic_key)
             if row.pk in {other.pk for other in selected.rows}:
                 return self._deny(result, "LATEST_ACCEPTED_FALLBACK")

@@ -8,7 +8,7 @@ import re
 from urllib.parse import parse_qs, urlsplit
 
 from .contracts import NAV, canonical
-from .eid_transport import _HTML, HOST, DETAIL_PATH, NAV_PATH, MAX_BYTES
+from .eid_transport import _HTML, detail_nav_rows, detail_share_links, HOST, DETAIL_PATH, NAV_PATH, MAX_BYTES
 from .funds import NAVContract
 from .registry import SourceSpec
 
@@ -73,11 +73,7 @@ def parse_detail_bindings(parent, body):
     if fields != [parent]:
         raise ValueError('Live detail parent identity differs.')
     output = {}
-    for section in tree.walk():
-        if re.fullmatch(r'isShowClassification[0-9]+', section.attrs.get('id', '')) is None:
-            continue
-        links = [n for n in section.walk() if n.tag == 'a'
-                 and 'list_net_classification.do' in n.attrs.get('href', '')]
+    for section, links in detail_share_links(tree):
         if not links:
             continue
         if len(links) != 1:
@@ -112,19 +108,8 @@ def _detail_values(contract, body, observed_on):
     if binding is None:
         raise ValueError('Exact-share labelled NAV section missing.')
     section = next(n for n in _HTML(body).root.walk() if n.attrs.get('id') == binding['section'])
-    headers, result = None, []
-    for node in section.walk():
-        if node.tag != 'tr': continue
-        cells = [c.text() for c in node.children if not isinstance(c, str) and c.tag in ('td', 'th')]
-        if cells and cells[0] == '估值日期':
-            if cells.count('单位净值') != 1 or cells.count('累计净值') != 1:
-                raise ValueError('Official NAV table labels differ.')
-            headers = cells
-        elif cells and re.fullmatch(r'\d{4}-\d{2}-\d{2}', cells[0]):
-            if headers is None or len(cells) != len(headers):
-                raise ValueError('NAV date row lacks exact column labels.')
-            result.append((cells[0], cells[headers.index('单位净值')], cells[headers.index('累计净值')]))
-    return result
+    return list(detail_nav_rows(section, labels_error='Official NAV table labels differ.',
+                                columns_error='NAV date row lacks exact column labels.'))
 
 
 def parse_live_nav(contract, body, *, observed_on):

@@ -1,24 +1,16 @@
 .read-page { display: grid; gap: 18px; min-width: 0; overflow-wrap: anywhere; }
 .read-page > * { min-width: 0; }
-.read-page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.read-page-header p { margin: 0; color: var(--pam-muted); font-size: 13px; }
-.read-page-header h1 { margin-bottom: 9px; }
-.page-actions { display: flex; justify-content: flex-end; }
 .collapsible-section { margin: 0; font-size: inherit; }
 .collapsible-section > summary { color: var(--pam-ink); font-weight: 650; list-style-position: inside; }
 .collapsible-section > summary h2 { display: inline; margin: 0; font-size: 16px; }
 .collapsible-section > summary::marker { color: var(--pam-muted); }
 .collapsible-section[open] > summary { margin-bottom: 16px; }
-.section-error { margin-left: 12px; color: var(--pam-danger); font-size: 12px; font-weight: 500; }
 .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 .read-page h2 { margin: 0 0 16px; font-size: 16px; letter-spacing: -.01em; }
 .read-page h3 { font-size: 14px; margin: 20px 0 10px; }
 .read-page .common-card .common-card { padding: 16px 0 0; border-top-color: var(--pam-border-soft); }
 .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.metric-grid.summary-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.metric-grid.summary-metrics > .common-card { border-top: 1px solid var(--pam-border); }
 .metric-grid.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 20px; }
-.allocation-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .metric-value { min-width: 0; }
 .metric-value p { margin: 10px 0; overflow-wrap: anywhere; }
 .metric-value strong { font-size: clamp(20px, 1.75vw, 28px); font-weight: 750; letter-spacing: -.035em; color: var(--pam-ink); }
@@ -44,18 +36,13 @@
 .dca-table .dca-amount-column { min-width: 150px; }
 .dca-table .dca-frequency-column { min-width: 160px; padding-left: 36px; }
 .read-page .pool-table { min-width: 1280px; }
-.pool-table th:first-child { width: 210px; min-width: 180px; }
-.pool-table .fund-name { font-size: 12px; color: var(--pam-text); font-weight: 500; }
+.pool-table th:first-child { width: 210px; min-width: 120px; }
 .index-choices button[aria-pressed="true"] { background: var(--pam-accent); border-color: var(--pam-accent); color: white; }
 .read-page .quotes-table { min-width: 1750px; }
-.pool-table th:first-child { min-width: 120px; }
 .findings-table th:nth-child(2) { min-width: 180px; }
 .findings-table td:nth-child(5) { min-width: 260px; }
 .read-page td { vertical-align: top; max-width: 330px; overflow-wrap: anywhere; }
 .read-page th.numeric, .read-page td.numeric { text-align: right; white-space: nowrap; }
-.read-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.read-card-heading h2 { margin: 0; }
-.table-row-actions { display: flex; gap: 8px; }
 .read-page td small, .read-page th small { display: block; font-size: 11px; color: var(--pam-muted); margin-top: 5px; }
 .read-page .status-badge { white-space: nowrap; }
 .read-page [data-state="RED"], .read-page [data-state="FAILED"], .read-page [data-state="DEGRADED"] { background: var(--pam-danger-soft); color: var(--pam-danger); border-color: var(--pam-danger-border); }
@@ -73,6 +60,29 @@
 .read-page summary { overflow-wrap: anywhere; }
 .read-page .error-message { margin: 0; overflow-wrap: anywhere; }
 .run-context > summary { padding: 9px 12px; border: 1px solid var(--pam-border); background: var(--pam-paper); border-radius: var(--pam-control-radius); }
-@media (max-width: 1100px) { .allocation-grid, .metric-grid.compact, .metric-grid.summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metric-grid { gap: 12px; } }
-@media (max-width: 760px) { .metric-grid, .metric-grid.summary-metrics { grid-template-columns: 1fr; } .dual-status { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .read-page-header { flex-wrap: wrap; } .allocation-grid, .metric-grid.compact { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .metric-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metric-grid { gap: 12px; } }
+@media (max-width: 760px) { .metric-grid { grid-template-columns: 1fr; } .dual-status { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .metric-grid.compact { grid-template-columns: 1fr; } }
+
+.formal-operations, .admin-monitor .collection-tasks.collection-card, .admin-monitor .backup-section.backup-card,
+.account-admin :is(.list-tools, .account-empty, .account-table) {
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius);
+  background: var(--pam-surface);
+  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
+  backdrop-filter: blur(6px);
+}
+@media (max-width: 650px) {
+  .account-admin tbody tr {
+    border: 1px solid var(--pam-border-soft);
+    border-radius: var(--pam-radius);
+    background: var(--pam-surface);
+    background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
+    backdrop-filter: blur(6px);
+  }
+}
+
+.formal-operations .status-badge, .routine-reading .status-badge { padding: 2px 6px; }
+.formal-operations .status-badge[data-state="active"], .admin-monitor .backup-card [data-state="VERIFIED"], .account-admin .status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); border-color: var(--pam-success-border); color: var(--pam-success); }
+.formal-operations .status-badge:is([data-state="activating"], [data-state="deactivating"]), .admin-monitor .backup-card [data-state="OVERDUE"], .account-admin .status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); border-color: var(--pam-warning-border); color: var(--pam-warning); }
+.formal-operations .status-badge:is([data-state="inactive"], [data-state="failed"]), .admin-monitor .backup-card [data-state="FAILED"] { background: var(--pam-danger-soft); border-color: var(--pam-danger-border); color: var(--pam-danger); }

@@ -72,8 +72,12 @@ def calculate(capture):
     if connection.in_atomic_block:
         raise ValueError('Calculation must run outside a database transaction.')
     capture = InputCapture.objects.get(pk=capture.pk)
+    return calculate_manifest(capture, json.loads(capture.manifest))
+
+
+def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
+    """Evaluate normalized captured facts without making a publication."""
     ctx = context_from(capture)
-    p = json.loads(capture.manifest)
     metrics, positions, transit = {}, [], []
     fund_results = {'equity': [], 'gold': []}
     bond_results=[]
@@ -251,19 +255,27 @@ def calculate(capture):
         for module, holdings in fund_results.items():
             metrics.update((module + '.' + key, value) for key, value in
                 summarize_funds(ctx, module, tuple(holdings), confirmations.get(module)).items())
-    from .closure_inputs import POLICY, cashflow_inputs, closing_reference_current, salary_received_in_cash_book
+    from .closure_inputs import CASH_BRIDGE_POLICY, POLICY, cashflow_inputs, closing_reference_current, salary_received_in_cash_book
     from .liabilities import POLICY as LIABILITY_POLICY
     closure = p.get('calculation_closure_policy') == POLICY
     reconciled_cash_policy = p.get('liability_forecast_policy') == LIABILITY_POLICY
     cashflow = {}
+    bridge = p['cash_bridge'] if p.get('cash_bridge_policy') == CASH_BRIDGE_POLICY else None
+    available_cash = None
     if closure:
         physical_cash = tuple(pos for pos in positions if pos.asset_class == 'cash' and pos.cash_kind != 'FIXED_EXPENSE')
         positions, cashflow, cash_metrics = cashflow_inputs(ctx, p['cashflow'], positions,
             checkpoint=p.get('cashflow_checkpoint'), captured_actual_revisions=p.get('cashflow_actual_revisions', ()),
             unresolved_actual_simulations=p.get('cashflow_pending_actual_changes', ()))
         metrics.update(cash_metrics)
+        if cashflow['state'] == 'READY':
+            available_cash = (cashflow['balance'] if bridge is None else decimal_scaled(bridge['available_minor'], 2))
         complete = {'equity', 'gold', 'bond'} <= {c['module'] for c in p['confirmations']}
-        if deductions:
+        if bridge is not None and cashflow['state'] == 'READY':
+            positions = tuple(replace(pos, value=available_cash)
+                if pos.revision_ref.entity_type == 'cashflow_event_revision' and pos.cash_kind == 'EMERGENCY'
+                else pos for pos in positions)
+        elif deductions:
             if cashflow['state'] == 'READY':
                 cash_adjustment = decimal_scaled(sum(cash_deltas.values()), 2)
                 positions = tuple(replace(pos, value=pos.value + cash_adjustment)
@@ -289,11 +301,11 @@ def calculate(capture):
                      amount_minor=a['data']['amount_minor']) for a in p['accounts']
             if a['reference']['entity_type']=='cash_position_revision' and a['data']['cash_kind']=='FIXED_EXPENSE'
             and a['data']['as_of_date']<=ctx.valuation_date.isoformat()]
-        balance=cashflow['balance'] if cashflow['state']=='READY' else None
         month=ctx.valuation_date.isoformat()[:7]
         dca=p['dca_budget']['months'].get(month,{})
         budget_inputs = (configured, ctx.valuation_date, legacy, p['cashflow']['events'],
-            None if balance is None else int(balance * 100), dca.get('remaining_minor'))
+            None if available_cash is None else int(available_cash * 100),
+            bridge['future_reserve_minor'] if bridge is not None else dca.get('remaining_minor'))
         monthly_budget = (cash_budget(*budget_inputs, fx_rate=p['fx_rate'], carry_legacy=True)
             if expense_policy == RECURRING_POLICY else legacy_cash_budget(*budget_inputs))
         assumptions=(snapshot or {}).get('payload',{})
@@ -347,7 +359,7 @@ def calculate(capture):
                 if bond['face']:
                     for day,amount in from_payload(bond['payload']['terms']).cashflows:
                         flows.append(dict(code=bond['payload']['terms']['code'],date=day.isoformat(),amount_minor=int((amount*bond['face']).quantize(Decimal('1'),rounding='ROUND_HALF_UP'))))
-        balance=cashflow.get('balance')
+        balance = available_cash if bridge is not None else cashflow.get('balance')
         unavailable = None
         received_salary = False
         if reconciled_cash_policy and closure:
@@ -407,8 +419,9 @@ def calculate(capture):
         dependencies = (DependencyInput('current', metric, dep_status,
             metric.value is not None, status_reason if metric.value is not None else None, (), ()),)
         if weighted:
-            reference_fresh = (reference is not None and closing_reference_current(
-                benchmark.as_of_date, ctx.valuation_at))
+            reference_fresh = reference is not None and (
+                frozen_benchmark_freshness if frozen_benchmark_freshness is not None
+                else closing_reference_current(benchmark.as_of_date, ctx.valuation_at))
             dependencies += (DependencyInput('configuration', benchmark,
                 DataStatus.MISSING if reference is None else DataStatus.FRESH if reference_fresh else DataStatus.STALE,
                 reference_fresh, None if reference_fresh else 'YIELD_NO_COMPLETE_BUNDLE' if reference is None

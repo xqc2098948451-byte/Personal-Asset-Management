@@ -1,29 +1,20 @@
 """Authenticated adapters, public/account composition and conditional reads."""
 from copy import deepcopy
 from datetime import datetime, timedelta
-from functools import wraps
 
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 
 from pam.core.transactions import read_transaction
 
+from .common import page
 from .display_snapshot_registry import get_spec, resolve_spec
 from .display_snapshots import digest, enabled, read_snapshot
 
 
 def display_get(decorator, *, cache_version, **kwargs):
     """Apply the process-local cache only in legacy mode."""
-    def decorate(reader):
-        snapshot_view = decorator(**kwargs)(reader)
-        legacy_view = decorator(cache_version=cache_version, **kwargs)(reader)
-
-        @wraps(snapshot_view)
-        def view(request):
-            return (snapshot_view if enabled() else legacy_view)(request)
-
-        return view
-    return decorate
+    return decorator(cache_version=cache_version, legacy_cache_only=True, **kwargs)
 
 
 def bind_public(data, ctx, kind):
@@ -86,10 +77,7 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
         for key in spec.page_field[:-1]:
             parent = parent[key]
         key = spec.page_field[-1]
-        rows = parent[key]
-        limit, offset = query['limit'], query['offset']
-        parent[key] = rows[offset:offset + limit]
-        body['pagination'] = dict(count=len(rows), limit=limit, offset=offset)
+        parent[key], body['pagination'] = page(parent[key], query)
     if spec.path == '/api/v1/system/health/':
         from .system import operational_read
         from .system_health import live_health_overlay, account_health
@@ -125,7 +113,8 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
             metadata.update(state='STALE', reason='DISPLAY_SAFETY_EVIDENCE_EXPIRED')
     if daily_scope is not None:
         from .daily_assets import add_daily_assets
-        add_daily_assets(body, request.user.pk, daily_scope)
+        with read_transaction():
+            add_daily_assets(body, request.user.pk, daily_scope)
     body['display_snapshot'] = metadata
     # Scope, query, account bindings and stale/error state are all hashed. Never
     # hash request_id or emit 304 for an expired/failed projection.

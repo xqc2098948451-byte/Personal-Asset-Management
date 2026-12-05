@@ -144,34 +144,10 @@ def context(*, period, actor):
 
 
 def resolve(candidate, bases, actor, *, check_current):
-    from .confirmation import current_revision
+    from .confirmation import carry_source, latest_carry_id, resolve_single_revision_bases
     from .models import CashPosition, CashPositionRevision, CashflowEvent
-    creates = {change["position_id"]: change for change in candidate["changes"] if change["operation"] == "CREATE"}
-    ids = {item["position_id"] for field in ("changes", "carry_forward") for item in candidate[field]}
-    if set(bases) != ids - set(creates):
-        raise ConfirmationError("INVALID_BASE_REVISIONS")
-    identities, old_revisions = {}, {}
-    for identity in sorted(ids):
-        if identity in creates:
-            if check_current and CashPosition.objects.filter(pk=identity).exists():
-                raise ConfirmationError("STALE_REVISION", 409, details={"field": "position_id"})
-            identities[identity] = old_revisions[identity] = None
-            continue
-        try:
-            position = CashPosition.objects.get(pk=identity, owner=actor)
-        except CashPosition.DoesNotExist:
-            raise ConfirmationError("NOT_FOUND", 404) from None
-        try:
-            old = position.revisions.select_related("confirmation").get(pk=bases[identity]["cash_revision"])
-        except CashPositionRevision.DoesNotExist:
-            raise ConfirmationError("STALE_REVISION", 409, details={"field": "cash_revision"}) from None
-        if check_current:
-            current = current_revision(position, CashPositionRevision, "position")
-            if current is None or current.pk != old.pk:
-                raise ConfirmationError("STALE_REVISION", 409, details={"field": "cash_revision"})
-        if old.operation == "ARCHIVE":
-            raise ConfirmationError("CASH_ACCOUNT_ARCHIVED", 409)
-        identities[identity], old_revisions[identity] = position, old
+    identities, old_revisions = resolve_single_revision_bases(candidate, bases, actor, CashPosition, CashPositionRevision,
+        relation="position", identity_key="position_id", revision_key="cash_revision", check_current=check_current)
     changes, high, sources = [], [], {}
     for change in candidate["changes"]:
         identity, operation = change["position_id"], change["operation"]
@@ -218,14 +194,11 @@ def resolve(candidate, bases, actor, *, check_current):
     for selection in candidate["carry_forward"]:
         identity = selection["position_id"]
         old = old_revisions[identity]
-        source = old.confirmation
-        if str(source.pk) != selection["confirmation_id"] or source.period >= candidate["period"]:
-            raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
-        sources[source.pk] = source
+        carry_source(candidate, selection, old, sources)
         fact = {**cash_fact(old), "module": "cash"}
         changes.append({"position_id": identity, "operation": "REVISE", "old_revision": str(old.pk),
             "old": fact, "new": fact, "carry_forward": True})
-    parent = max(sources.values(), key=lambda source: (source.published_generation, source.pk.int)).pk if sources else None
+    parent = latest_carry_id(sources)
     return {"cash_positions": sorted(changes, key=lambda item: item["position_id"])}, high, parent, identities, old_revisions, {}
 
 
@@ -245,11 +218,22 @@ def settlement_cash_revision(owner, position_id, day, revision_id=None):
 
 
 def write_revision(position, old, fact, confirmation, operation):
+    from .confirmation import confirmed_revision_values
     from .models import CashPositionRevision
     intended = fact["intended_asset"]
-    return CashPositionRevision.objects.create(position=position, logical_entity_type="cash_position", logical_entity_id=position.pk,
-        previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
-        source_timezone="Asia/Shanghai", amount_minor=scaled(fact["amount"], MONEY), currency=fact["currency"],
+    return CashPositionRevision.objects.create(position=position,
+        **confirmed_revision_values('cash_position', position, old, confirmation),
+        amount_minor=scaled(fact["amount"], MONEY), currency=fact["currency"],
         cash_kind=fact["cash_kind"], storage_label=fact["storage_label"], planned_use=fact["planned_use"],
         intended_asset_class=intended["asset_class"] if intended else None,
         intended_equity_bucket=intended["equity_bucket"] if intended else None, operation=operation)
+
+
+def write_settled_balance(previous, amount, confirmation, *, challenge=None):
+    from pam.core.audit import record_audit
+
+    revision = write_revision(previous.position, previous, {**cash_fact(previous), 'amount': amount},
+        confirmation, 'REVISE')
+    record_audit(previous.position.reference, confirmation.owner, previous, revision, 'REVISE',
+        confirmation=confirmation.reference, challenge=challenge, timestamp=confirmation.confirmed_at)
+    return revision

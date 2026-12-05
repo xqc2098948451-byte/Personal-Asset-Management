@@ -60,18 +60,30 @@ def enabled(profile=None):
         (getattr(profile,'profile_sha256',None),getattr(profile,'rc_manifest_sha256',None))==(BASE_PROFILE,BASE_RC))
 
 
+def _optional_sources():
+    from pam.market import (calendar_scope, dividend_fee_scope, dividend_live_scope,
+                            dividend_return_scope, fund_return_scope, gold_scope)
+
+    return (
+        (fund_return_scope, (fund_return_scope.JOB_KEY,)),
+        (dividend_live_scope, (dividend_live_scope.JOB_KEY,)),
+        (dividend_return_scope, (dividend_return_scope.JOB_KEY,)),
+        (dividend_fee_scope, (dividend_fee_scope.JOB_KEY,)),
+        (calendar_scope, (calendar_scope.JOB_KEY,)),
+        (gold_scope, gold_scope.JOB_KEYS),
+    )
+
+
+def optional_source_keys(profile):
+    return {key for source, keys in _optional_sources() if source.enabled(profile) for key in keys}
+
+
 def predecessor_rows():
     if not enabled():raise ValueError('COLLECTION_SCOPE_DISABLED')
-    from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope
     rows=deepcopy(_value['definitions_after'])
-    if fund_return_scope.enabled():rows.append(fund_return_scope.job_row())
-    if dividend_live_scope.enabled():rows.append(dividend_live_scope.job_row())
-    if dividend_return_scope.enabled():rows.append(dividend_return_scope.job_row())
-    if dividend_fee_scope.enabled():rows.append(dividend_fee_scope.job_row())
-    from pam.market import calendar_scope
-    if calendar_scope.enabled():rows.append(calendar_scope.job_row())
-    from pam.market import gold_scope
-    if gold_scope.enabled():rows.extend(gold_scope.job_rows())
+    for source, keys in _optional_sources():
+        if source.enabled():
+            rows.extend((source.job_row(),) if len(keys) == 1 else source.job_rows())
     return sorted(rows,key=lambda r:r['job_key'])
 
 
@@ -94,15 +106,10 @@ def require_live_setting(*, predecessor_only=False):
     row=SystemSetting.objects.filter(pk=KEY).values('value','version').first()
     if not enabled()or row is None or row['version']!=1 or encoded(row['value'])!=encoded(_value):
         raise ValueError('COLLECTION_SETTING_MISMATCH')
-    from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope
-    if fund_return_scope.enabled():fund_return_scope.recheck_config();fund_return_scope.require_live_setting()
-    if dividend_live_scope.enabled():dividend_live_scope.recheck_config();dividend_live_scope.require_live_setting()
-    if dividend_return_scope.enabled():dividend_return_scope.recheck_config();dividend_return_scope.require_live_setting()
-    if dividend_fee_scope.enabled():dividend_fee_scope.recheck_config();dividend_fee_scope.require_live_setting()
-    from pam.market import calendar_scope
-    if calendar_scope.enabled():calendar_scope.recheck_config();calendar_scope.require_live_setting()
-    from pam.market import gold_scope
-    if gold_scope.enabled():gold_scope.recheck_config();gold_scope.require_live_setting()
+    for source, _ in _optional_sources():
+        if source.enabled():
+            source.recheck_config()
+            source.require_live_setting()
     from . import calendar_collection_policy
     if calendar_collection_policy.enabled():
         calendar_collection_policy.recheck_config();calendar_collection_policy.require_live_setting()
@@ -141,15 +148,9 @@ def require_setting(database):
     row=database.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',(KEY,)).fetchone()
     if not enabled()or row is None or row[0]!=1 or encoded(json.loads(row[1]))!=encoded(_value):
         raise ValueError('COLLECTION_SETTING_MISMATCH')
-    from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope
-    if fund_return_scope.enabled():fund_return_scope.require_setting(database)
-    if dividend_live_scope.enabled():dividend_live_scope.require_setting(database)
-    if dividend_return_scope.enabled():dividend_return_scope.require_setting(database)
-    if dividend_fee_scope.enabled():dividend_fee_scope.require_setting(database)
-    from pam.market import calendar_scope
-    if calendar_scope.enabled():calendar_scope.require_setting(database)
-    from pam.market import gold_scope
-    if gold_scope.enabled():gold_scope.require_setting(database)
+    for source, _ in _optional_sources():
+        if source.enabled():
+            source.require_setting(database)
     from . import calendar_collection_policy
     if calendar_collection_policy.enabled():calendar_collection_policy.require_setting(database)
 
@@ -161,15 +162,9 @@ def validate_original(original):
 
 
 def active_lanes():
-    from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope,calendar_scope
-    from pam.market import gold_scope
     from . import weekly_fund_policy as weekly
-    return {k:v for k,v in JOB_LANES.items()
-            if k != FX_JOB and k not in FORMAL_ANNOUNCEMENT_JOBS and (k not in weekly.EXTRA or weekly.enabled())
-            and (k!='dividend-metadata-refresh' or dividend_live_scope.enabled())
-            and (not k.startswith('gold-') or gold_scope.enabled())
-            and (k!='fund-return-refresh' or fund_return_scope.enabled())
-            and (k!='dividend-nav-refresh' or dividend_live_scope.enabled())
-            and (k!='dividend-return-refresh' or dividend_return_scope.enabled())
-            and (k!='dividend-fee-refresh' or dividend_fee_scope.enabled())
-            and (k!='calendar-refresh' or calendar_scope.enabled())}
+
+    disabled = FORMAL_ANNOUNCEMENT_JOBS | {FX_JOB}
+    disabled |= {key for source, keys in _optional_sources() if not source.enabled() for key in keys}
+    disabled |= {key for key, parent in weekly.EXTRA.items() if not weekly.enabled() or parent in disabled}
+    return {key: lane for key, lane in JOB_LANES.items() if key not in disabled}

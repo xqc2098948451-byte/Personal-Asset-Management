@@ -55,6 +55,7 @@ function planValues(value: Record<string, unknown> | null) {
 const groups = computed(() => Object.entries(props.preview?.change_summary ?? props.summary ?? {}).flatMap(([kind, entries]) => entries.map(entry => {
   const old = kind === 'dca_plans' ? planValues(entry.old) : flatten(entry.old), next = kind === 'dca_plans' ? planValues(entry.new) : flatten(entry.new)
   return { id: entry.holding_id ?? entry.plan_id ?? entry.position_id, kind: kind === 'dca_plans' ? '当前定投计划' : kind === 'cash_positions' ? '现金事实' : '持仓事实',
+    reconciliationRequired: entry.cashflow_reconciliation_required,
     carried: entry.carry_forward, archived: entry.operation === 'ARCHIVE', removed: entry.operation === 'REMOVE',
     rows: [...new Set([...Object.keys(old), ...Object.keys(next)])]
       .filter(key => (Object.hasOwn(names, key) || /^purchase_lots\.\d+\.(settlement_date|face_amount|total_cost)$/.test(key))
@@ -68,6 +69,7 @@ const groups = computed(() => Object.entries(props.preview?.change_summary ?? pr
   <section class="manual-preview" aria-label="原值与新值">
     <h3>{{ title ?? '变更摘要：原值与新值' }}</h3>
     <p v-if="preview">本次事实截至 {{ preview.candidate.as_of }}，确认月份 {{ preview.candidate.period }}。</p>
+    <p v-if="groups.some(group => group.reconciliationRequired)" role="status">同日已有投资卖出入账。请核对本次债券持仓变更与该笔回款。</p>
     <div v-for="(group, index) in groups" :key="`${group.id}-${index}`" class="table-scroll">
       <table><caption>{{ group.kind }}<span v-if="group.id && labels?.[group.id]"> · {{ labels[group.id] }}</span><span v-if="group.carried"> · 沿用草稿，仍需明确确认</span><span v-if="group.archived"> · 归档，保留历史事实</span><span v-if="group.removed"> · 删除计划</span></caption>
         <thead><tr><th>项目</th><th>原值</th><th>新值</th></tr></thead>

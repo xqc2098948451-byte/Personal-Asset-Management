@@ -84,6 +84,23 @@ def test_partial_sale_proceeds_and_realized_profit_are_separate(strategy_owner, 
     assert accepted['holdings'][0]['total_cost']['value'] == '500'
 
 
+def test_manual_bond_confirmation_warns_about_same_day_sell(strategy_owner, strategy_browser):
+    from tests import bond_fixtures
+
+    baseline(strategy_owner)
+    holding, _ = accept(strategy_browser, purchase(), key='reconciliation-buy')
+    sale, sale_bases = revise(holding, units='50', cost='500')
+    sale.update(period='2026-11', as_of='2026-11-03', cash_settlement={'kind': 'SELL', 'amount': money('600')})
+    accept(strategy_browser, sale, sale_bases, key='reconciliation-sell')
+
+    create = dict(bond_fixtures.candidate(), period='2026-11', as_of='2026-11-03')
+    bond, first = accept(strategy_browser, create, key='reconciliation-bond')
+    revise_bond, bases = bond_fixtures.revise(bond, period='2026-11', as_of='2026-11-03', cost='1100')
+    _, second = accept(strategy_browser, revise_bond, bases, key='reconciliation-bond-revise')
+    for binding in (first, second):
+        assert binding['change_summary']['holdings'][0]['cashflow_reconciliation_required'] is True
+
+
 def test_cash_write_failure_rolls_back_holding_generation_and_audit(strategy_owner, strategy_browser, monkeypatch):
     from pam.accounts.models import InvestmentSettlement, HoldingRevision, AccountConfirmation, CashflowEvent
     from pam.core.models import CoreAudit

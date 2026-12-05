@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { api } from '../api/client'
-import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { useDisplaySnapshotReader } from '../features/read/display-snapshot'
@@ -22,9 +21,9 @@ import BackupStatus from '../features/settings/BackupStatus.vue'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
 const display = useDisplaySnapshotReader(client)
-const health = useResource(() => display.read('/api/v1/system/health/', raw => readSystem(raw, healthData)), { key: 'monitor:health', transport: client, freshForMs: 0 })
-const settings = useResource(() => display.read('/api/v1/system/settings/', raw => readSystem(raw, settingsData)), { key: 'monitor:settings', transport: client, freshForMs: 0 })
-const risk = useResource(() => display.read('/api/v1/risk/', raw => readEnvelope(raw, 'risk-goal-read-v1', currentData)), { key: 'monitor:risk', transport: client, freshForMs: 0 })
+const health = display.resource('/api/v1/system/health/', raw => readSystem(raw, healthData), { key: 'monitor:health', transport: client, freshForMs: 0 })
+const settings = display.resource('/api/v1/system/settings/', raw => readSystem(raw, settingsData), { key: 'monitor:settings', transport: client, freshForMs: 0 })
+const risk = display.resource('/api/v1/risk/', raw => readEnvelope(raw, 'risk-goal-read-v1', currentData), { key: 'monitor:risk', transport: client, freshForMs: 0 })
 const stale = computed(() => ['/api/v1/system/health/', '/api/v1/system/settings/', '/api/v1/risk/'].some(path => display.metadata.has(path) && !display.current(path)))
 const h = computed(() => health.value.value), s = computed(() => settings.value.value)
 const healthCurrent = computed(() => !health.error.value && display.current('/api/v1/system/health/'))

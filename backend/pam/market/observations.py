@@ -15,6 +15,10 @@ class Selection:
     rows: tuple
 
 
+def correction_predecessors(rows):
+    return {row.previous_identity for row in rows if row.previous_identity}
+
+
 def select_latest(source_id, semantic_key, *, through_date=None, captured_by=None):
     observations = Observation.objects.filter(source_id=source_id, semantic_key=semantic_key)
     if through_date is not None:
@@ -25,7 +29,7 @@ def select_latest(source_id, semantic_key, *, through_date=None, captured_by=Non
     rows = list(observations.filter(as_of_date=Subquery(latest_day)).order_by("id"))
     if not rows:
         return Selection("MISSING", ())
-    superseded = {row.previous_identity for row in rows if row.previous_identity}
+    superseded = correction_predecessors(rows)
     current = tuple(row for row in rows if row.pk not in superseded)
     # NAV correction events may have distinct lineage but the same value.
     # Preserve every surviving event; contradiction concerns distinct values.

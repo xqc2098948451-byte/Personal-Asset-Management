@@ -7,7 +7,8 @@ import { fixedDecimal } from '../features/read/format'
 import { theme } from '../features/theme/seasonal-theme'
 type ChartInstance = { setOption(options: ReturnType<typeof chartOptionsForKind>, notMerge?: boolean): void;
   resize: () => void; dispose: () => void }
-const props = withDefaults(defineProps<{ chart: ChartData & Partial<Pick<AssetTrendChartData, 'assetTrend'>>; kind?: ChartKind; showDataTable?: boolean; createChart?: (element: HTMLElement) => ChartInstance }>(),
+const props = withDefaults(defineProps<{ chart: ChartData & Partial<Pick<AssetTrendChartData, 'assetTrend'>>; kind?: ChartKind; showDataTable?: boolean;
+  height?: number | 'auto'; createChart?: (element: HTMLElement) => ChartInstance }>(),
   { kind: 'line', showDataTable: true })
 const canvas = ref<HTMLElement>()
 let instance: ChartInstance | undefined
@@ -16,7 +17,7 @@ const resize = () => instance?.resize()
 const applyOptions = () => instance?.setOption(chartOptionsForKind(props.chart, theme.value, props.kind), true)
 onMounted(() => {
   instance = props.createChart ? props.createChart(canvas.value!) : init(canvas.value!, undefined,
-    { renderer: 'svg', height: props.chart.assetTrend ? 'auto' : 280 })
+    { renderer: 'svg', height: props.height ?? (props.chart.assetTrend ? 'auto' : 280) })
   applyOptions()
   if (typeof ResizeObserver !== 'undefined') { observer = new ResizeObserver(resize); observer.observe(canvas.value!) }
   else window.addEventListener('resize', resize)

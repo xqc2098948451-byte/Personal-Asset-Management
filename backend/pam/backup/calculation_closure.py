@@ -16,8 +16,7 @@ def _records(tables, table):
     from . import split_contract as personal
     if tables is None or table not in tables:
         return []
-    return [dict(zip(personal.table_columns(tables, table), row, strict=True))
-            for row in tables[table]['rows']]
+    return personal.records(tables, table)
 
 
 def _utc(value):

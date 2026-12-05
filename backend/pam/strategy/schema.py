@@ -37,6 +37,10 @@ class ParameterSpec:
     choices: tuple = ()
 
 
+_WEIGHT = ParameterSpec("decimal", "fraction", nullable=False, scale=FRACTION_SCALE, minimum=0, maximum=10**6)
+_BENCHMARK_GROUPS = (('curve', BENCHMARK_CURVES), ('tenor', BENCHMARK_TENORS))
+
+
 def _registry():
     result = {}
     fraction = ParameterSpec("decimal", "fraction", scale=FRACTION_SCALE, minimum=0, maximum=10**6)
@@ -44,8 +48,7 @@ def _registry():
     for group, buckets in (("allocation", TOP_LEVEL), ("equity", EQUITY_BUCKETS)):
         for bucket in buckets:
             for side in ("lower", "upper"):
-                result[f"{group}.{bucket}.{side}"] = ParameterSpec(
-                    "decimal", "fraction", nullable=False, scale=FRACTION_SCALE, minimum=0, maximum=10**6)
+                result[f"{group}.{bucket}.{side}"] = _WEIGHT
                 result[f"{group}.{bucket}.{side}_tolerance"] = fraction
     for part in ("target", "lower", "upper", "lower_tolerance", "upper_tolerance"):
         result[f"bond.duration.{part}"] = years
@@ -77,9 +80,7 @@ PARAMETER_REGISTRY_V1 = _registry()
 PARAMETER_REGISTRY_V2 = MappingProxyType({**PARAMETER_REGISTRY_V1,
     **{key: ParameterSpec('boolean', 'boolean', nullable=False) for key in GROUP_SWITCHES}})
 PARAMETER_REGISTRY = MappingProxyType({**PARAMETER_REGISTRY_V2,
-    **{f'bond.benchmark.{group}.{key}': ParameterSpec('decimal', 'fraction', nullable=False,
-        scale=FRACTION_SCALE, minimum=0, maximum=10**6)
-       for group, keys in (('curve', BENCHMARK_CURVES), ('tenor', BENCHMARK_TENORS)) for key in keys}})
+    **{f'bond.benchmark.{group}.{key}': _WEIGHT for group, keys in _BENCHMARK_GROUPS for key in keys}})
 GOAL_REGISTRY = MappingProxyType({
     "enabled": ParameterSpec("boolean", "boolean", nullable=False),
     "target_age": ParameterSpec("integer", "years", minimum=1, maximum=150),
@@ -205,7 +206,7 @@ def _validate_controls(values, version):
         if not _scaled(lower, 'years') <= _scaled(target, 'years') <= _scaled(upper, 'years'):
             raise ValueError('Duration target must be inside limits.')
     if version >= 3:
-        for group, keys in (('curve', BENCHMARK_CURVES), ('tenor', BENCHMARK_TENORS)):
+        for group, keys in _BENCHMARK_GROUPS:
             if sum(_scaled(values[f'bond.benchmark.{group}.{key}'], 'fraction') for key in keys) != 10**6:
                 raise ValueError('Benchmark weights must total 100%.')
     mode = values["bond.ytm.mode"]
@@ -213,16 +214,17 @@ def _validate_controls(values, version):
     _interval(values, "bond.ytm.reference.maturity", "years", separator="_")
     fixed_keys = ("bond.ytm.lower", "bond.ytm.upper")
     reference_keys = tuple(key for key in values if key.startswith("bond.ytm.reference."))
-    if mode in {None, "DISABLED"}:
-        if any(values[key] is not None for key in (*fixed_keys, *reference_keys,
-            "bond.ytm.lower_tolerance", "bond.ytm.upper_tolerance")):
-            raise ValueError("YTM unconfigured/disabled has no active control values.")
-    elif mode == "MARKET_MEDIAN" and any(values[key] is not None for key in fixed_keys):
-        raise ValueError("Market median cannot carry fixed target interval.")
-    elif mode == "FIXED_RANGE" and any(values[key] is not None for key in reference_keys):
-        raise ValueError("Fixed interval cannot carry median sample configuration.")
-    elif mode == "WEIGHTED_BENCHMARK" and any(values[key] is not None for key in (*fixed_keys, *reference_keys)):
-        raise ValueError("Weighted benchmark cannot carry fixed limits or legacy median sample configuration.")
+    inactive = ((*fixed_keys, *reference_keys, 'bond.ytm.lower_tolerance', 'bond.ytm.upper_tolerance'),
+                'YTM unconfigured/disabled has no active control values.')
+    excluded, message = {
+        None: inactive, 'DISABLED': inactive,
+        'MARKET_MEDIAN': (fixed_keys, 'Market median cannot carry fixed target interval.'),
+        'FIXED_RANGE': (reference_keys, 'Fixed interval cannot carry median sample configuration.'),
+        'WEIGHTED_BENCHMARK': ((*fixed_keys, *reference_keys),
+                              'Weighted benchmark cannot carry fixed limits or legacy median sample configuration.'),
+    }.get(mode, ((), ''))
+    if any(values[key] is not None for key in excluded):
+        raise ValueError(message)
     for scope in FRESHNESS_SCOPES:
         basis = values[f"freshness.{scope}.basis"]
         if basis == "DISCLOSURE_CADENCE":

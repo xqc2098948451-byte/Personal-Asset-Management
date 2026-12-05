@@ -1,8 +1,8 @@
 """Evidence-bound domain preview/commit. No HTTP and no current-data fallback.
 
-The v1 narrow snapshot correction copies named monetary account facts from exact
-accepted historical revisions. It does not rerun valuation/risk or rewrite their
-frozen results. Report corrections explicitly select frozen monthly views.
+Corrections copy named account facts from accepted historical revisions.
+Optional recomputation evaluates the captured normalized inputs and the
+accepted corrections. Original publications stay immutable.
 """
 from copy import deepcopy
 from dataclasses import asdict, dataclass
@@ -26,6 +26,11 @@ from .snapshots import _owned, validate_snapshot_integrity, period_bounds
 VERSIONS = dict(schema_version='wu023-correction-v1', canonicalization_version='sorted-ascii-json-v1',
     hash_algorithm_version='sha256-v1')
 CORRECTION_VERSION = 'wu023-verified-facts-v1'
+RECOMPUTE_POLICY = 'FROZEN_VALUATION_METRICS_V1'
+
+
+class RecomputeUnavailable(ValueError):
+    pass
 
 
 class AmendmentConflict(ValueError):
@@ -72,13 +77,19 @@ def _artifact(kind, identity, owner_id):
 
 
 def _strategies(row, kind):
-    p = json.loads(row.payload)
-    return {row.period: p['strategy']} if kind == 'SNAPSHOT' else p['strategy_bindings_by_period']
+    return strategy_bindings(json.loads(row.payload), row.period if kind == 'SNAPSHOT' else None)
+
+
+def strategy_bindings(payload, period):
+    return {period: payload['strategy']} if period is not None else payload['strategy_bindings_by_period']
 
 
 def _versions(row, kind):
-    m = json.loads(row.input_manifest)
-    publications = {row.period: m['publication']} if kind == 'SNAPSHOT' else m['versions_by_period']
+    return publication_versions(json.loads(row.input_manifest), row.period if kind == 'SNAPSHOT' else None)
+
+
+def publication_versions(manifest, period):
+    publications = {period: manifest['publication']} if period is not None else manifest['versions_by_period']
     return ({p: v['calculator'] if v else None for p, v in publications.items()},
         {p: v['rule_versions'] if v else [] for p, v in publications.items()})
 
@@ -93,24 +104,32 @@ def _binding(row):
     return kind, original
 
 
+def correction_binding(owner_id, kind, artifact_id, artifact_hash, base_amendment_id, strategies,
+                       input_hash, calculators, rules, reproduced):
+    return dict(owner_id=owner_id, artifact_kind=kind, original_artifact_id=artifact_id,
+        original_artifact_hash=artifact_hash, base_latest_amendment_id=base_amendment_id,
+        original_strategy_bindings=strategies, correction_input_hash=input_hash,
+        calculator_versions=calculators, rule_versions=rules, correction_version=CORRECTION_VERSION,
+        replay_mode='VERIFIED_CORRECTION', calculation_reproduced=reproduced,
+        scope='EXPLICIT_VERIFIABLE_CORRECTION_INPUT', **VERSIONS)
+
+
 def validate_correction_run(run):
     checked_manifest(run.input_manifest, run.input_hash)
     checked_manifest(run.output_manifest, run.output_hash)
     m = json.loads(run.output_manifest)
     original = _artifact(run.artifact_kind, run.artifact_id, run.owner_id)
     calculators, rules = _versions(original, run.artifact_kind)
-    expected = dict(owner_id=run.owner_id, artifact_kind=run.artifact_kind, original_artifact_id=str(run.artifact_id),
-        original_artifact_hash=run.original_artifact_hash, base_latest_amendment_id=(
-            str(run.base_amendment_id) if run.base_amendment_id else None),
-        original_strategy_bindings=run.original_strategy_bindings, correction_input_hash=run.input_hash,
-        calculator_versions=calculators, rule_versions=rules, correction_version=CORRECTION_VERSION,
-        replay_mode='VERIFIED_CORRECTION', calculation_reproduced=False,
-        scope='EXPLICIT_VERIFIABLE_CORRECTION_INPUT', **VERSIONS)
+    evidence = json.loads(run.input_manifest)
+    reproduced = evidence.get('recompute_policy') == RECOMPUTE_POLICY
+    expected = correction_binding(run.owner_id, run.artifact_kind, str(run.artifact_id),
+        run.original_artifact_hash, str(run.base_amendment_id) if run.base_amendment_id else None,
+        run.original_strategy_bindings, run.input_hash, calculators, rules, reproduced)
     if (any(m.get(k) != v for k, v in expected.items()) or run.original_artifact_hash != original.payload_hash or
             run.original_strategy_bindings != _strategies(original, run.artifact_kind) or
             run.calculator_versions != calculators or run.rule_versions != rules or
             run.replay_mode != 'VERIFIED_CORRECTION' or any(getattr(run, k) != v for k, v in VERSIONS.items()) or
-            json.loads(run.input_manifest) != m['evidence']):
+            evidence != m['evidence']):
         raise ValueError('CORRECTION_RUN_BINDING_MISMATCH')
     # Acceptance and independent reads must prove the actual correction facts,
     # not merely hashes of caller-supplied, mutually consistent JSON. Account
@@ -122,21 +141,20 @@ def validate_correction_run(run):
         previous = model.objects.get(**{field: original}, pk=run.base_amendment_id, owner_id=run.owner_id)
         checked_manifest(previous.corrected_payload, previous.corrected_payload_hash)
         base_payload, base_hash = json.loads(previous.corrected_payload), previous.corrected_payload_hash
-    evidence = json.loads(run.input_manifest)
     if run.artifact_kind == 'SNAPSHOT':
         expected_evidence = _fact_evidence(original, base_payload,
             tuple(AccountFact(**spec) for spec in evidence['specs']), run.owner_id)
-        corrected = _apply_patches(base_payload, expected_evidence['patches'])
     else:
         expected_evidence = _frozen_report_evidence(original, base_payload, evidence, run.owner_id)
-        corrected = _report_from_evidence(original, expected_evidence, run.owner_id)
+    if reproduced:
+        _bind_recomputation(expected_evidence)
     if expected_evidence != evidence:
         raise ValueError('CORRECTION_EVIDENCE_MISMATCH')
+    corrected = _corrected_payload(original, run.artifact_kind, base_payload, evidence, run.owner_id)
     if (m['original_effective_view_hash'] != base_hash or corrected == base_payload or
             digest(json_text(corrected)) != m['corrected_payload_hash']):
         raise ValueError('CORRECTION_OUTPUT_MISMATCH')
-    corrected_strategies = ({original.period: corrected['strategy']} if run.artifact_kind == 'SNAPSHOT'
-        else corrected['strategy_bindings_by_period'])
+    corrected_strategies = strategy_bindings(corrected, original.period if run.artifact_kind == 'SNAPSHOT' else None)
     if m['corrected_strategy_bindings'] != corrected_strategies:
         raise ValueError('CORRECTION_STRATEGY_MISMATCH')
     return True
@@ -181,11 +199,10 @@ def validate_amendment_chain(artifact, *, owner_id, artifact_kind):
             raise ValueError('AMENDMENT_CHAIN_CYCLE')
         validate_amendment_record(a)
         m = json.loads(a.correction_manifest)
-        if artifact_kind == 'SNAPSHOT':
-            corrected = _apply_patches(payload, m['evidence']['patches'])
-        else:
-            corrected = _report_from_evidence(original, m['evidence'], owner_id)
-        if json_text(corrected) != a.corrected_payload:
+        if m['original_effective_view_hash'] != digest(json_text(payload)):
+            raise ValueError('AMENDMENT_EFFECTIVE_PAYLOAD_MISMATCH')
+        corrected = json.loads(a.corrected_payload)
+        if digest(json_text(corrected)) != m['corrected_payload_hash']:
             raise ValueError('AMENDMENT_EFFECTIVE_PAYLOAD_MISMATCH')
         payload, previous = corrected, a.pk
         chain.append(a)
@@ -271,10 +288,74 @@ def _fact_evidence(original, payload, facts, owner_id):
         affected_calculations='FROZEN_ORIGINAL_RESULTS_NOT_RECOMPUTED')
 
 
-def _report_from_evidence(original, evidence, owner_id):
+def _recompute_snapshot(original, payload):
+    from pam.calculation.assessment import calculate_manifest, packed
+    from pam.calculation.inputs import CALCULATOR, VERSION
+    from pam.calculation.publication import assessment_outputs
+
+    run = original.valuation_run
+    if run is None or run.calculator_name != CALCULATOR or not run.calculator_version.startswith(VERSION + '.'):
+        raise RecomputeUnavailable('RECOMPUTE_UNAVAILABLE')
+    run.clean()
+    frozen = json.loads(original.payload)
+    publication = frozen['publication']
+    inputs = json.loads(run.input_manifest)
+    accounts = {a['reference']['id']: a['data'] for a in inputs['accounts']}
+    for before, after in zip(frozen['accounts'], payload['accounts'], strict=True):
+        changes = {key: after['data'][key] for key in _FACT_FIELDS & before['data'].keys()
+            if before['data'][key] != after['data'][key]}
+        if not changes:
+            continue
+        target = accounts.get(before['reference']['id'])
+        if target is None:
+            raise RecomputeUnavailable('RECOMPUTE_UNAVAILABLE')
+        if before['reference']['entity_type'] == 'dca_plan_revision' and 'dca_budget' in inputs:
+            # The older captures only carry a budget projection, without the
+            # full calendar and plan history needed to reproject amounts.
+            raise RecomputeUnavailable('RECOMPUTE_UNAVAILABLE')
+        target.update(changes)
+
+    basis = next((dep['reliable_for_rule'] for finding in publication['risk_assessment']['findings']
+        if finding['rule_id'] == 'bond_ytm'
+        for dep in finding['payload']['input_manifest']['dependencies']
+        if dep['dependency_id'] == 'configuration'), False)
+    calculation = calculate_manifest(run.capture, inputs, frozen_benchmark_freshness=basis)
+    metrics, assessment = assessment_outputs(calculation, run.strategy_version_id)
+    for metric in metrics:
+        metric.pop('input_manifest')
+        day = metric['as_of_date']
+        metric['as_of_date'] = day.isoformat() if day else None
+    rebalance = assessment.pop('rebalance')
+    assessment.pop('strategy_version_id')
+    assessment['id'] = publication['risk_assessment_id']
+    assessment['findings'] = [dict(rule_id=r.rule_id, rule_version=r.rule_version, module=r.module, scope=r.scope,
+        lifecycle=r.lifecycle, status=r.status, payload=packed(r), input_hash=r.input_hash)
+        for r in sorted(calculation.rules, key=lambda r: (r.rule_id, r.rule_version, r.module, r.scope))]
+    corrected = publication | dict(metrics=metrics, risk_assessment=assessment,
+        input_hash=digest(json_text(inputs)), data_evaluation=assessment['data_evaluation'],
+        coverage=assessment['coverage'], rebalance_assessment=rebalance)
+    return payload | dict(publication=corrected, data_status=assessment['data_status'],
+        investment_risk_status=assessment['investment_risk_status'])
+
+
+def _bind_recomputation(evidence):
+    evidence['recompute_policy'] = RECOMPUTE_POLICY
+    if evidence['kind'] == 'ACCOUNT_FACTS':
+        evidence['affected_calculations'] = 'RECOMPUTED_FROM_FROZEN_VALUATION_INPUTS'
+
+
+def _corrected_payload(original, kind, payload, evidence, owner_id):
+    if kind == 'REPORT':
+        return _report_from_evidence(original, payload, evidence, owner_id)
+    corrected = _apply_patches(payload, evidence['patches'])
+    return _recompute_snapshot(original, corrected) if 'recompute_policy' in evidence else corrected
+
+
+def _report_from_evidence(original, base_payload, evidence, owner_id):
     if evidence['kind'] != 'FROZEN_MONTHLY_VIEWS':
         raise ValueError('REPORT_EVIDENCE_KIND_MISMATCH')
     content = {}
+    reproduced = False
     for source in evidence['sources']:
         s = _artifact('SNAPSHOT', source['snapshot_id'], owner_id)
         payload, amendment_hash = json.loads(s.payload), None
@@ -288,7 +369,17 @@ def _report_from_evidence(original, evidence, owner_id):
             amendment_id=source['amendment_id'], amendment_hash=amendment_hash)
         if source != _report_source(summary) or s.period in content:
             raise ValueError('REPORT_SOURCE_VIEW_MISMATCH')
+        if 'recompute_policy' in evidence and s.valuation_run_id:
+            summary['frozen_payload'] = _recompute_snapshot(s, payload)
+            reproduced = True
+        else:
+            previous = base_payload['periods'].get(s.period)
+            if previous is not None and all(previous[field] == summary[field] for field in (
+                    'snapshot_id', 'snapshot_amendment_id', 'snapshot_amendment_hash')):
+                summary = previous
         content[s.period] = summary
+    if 'recompute_policy' in evidence and not reproduced:
+        raise RecomputeUnavailable('RECOMPUTE_UNAVAILABLE')
     p, _ = compose_report(original.report_kind, original.report_start_period, original.report_end_period, content)
     original_p = json.loads(original.payload)
     # Original identities remain original; only explicitly selected monthly views
@@ -307,7 +398,17 @@ def _report_source(summary):
 def _report_evidence(original, payload, amendment_ids, include_new, owner_id):
     if type(include_new) is not bool or not isinstance(amendment_ids, tuple) or len(amendment_ids) > 12:
         raise ValueError('EXPLICIT_REPORT_EVIDENCE_REQUIRED')
-    sources = {period: _report_source(v) for period, v in payload['periods'].items()}
+    sources = {}
+    for period, summary in payload['periods'].items():
+        if evidence_source := summary.get('snapshot_amendment_id'):
+            amendment = SnapshotAmendment.objects.get(pk=evidence_source, owner_id=owner_id,
+                original_snapshot_id=summary['snapshot_id'])
+            monthly = monthly_content(amendment.original_snapshot, owner_id=owner_id,
+                payload=json.loads(amendment.corrected_payload), amendment_id=evidence_source,
+                amendment_hash=amendment.manifest_hash)
+        else:
+            monthly = monthly_content(_artifact('SNAPSHOT', summary['snapshot_id'], owner_id), owner_id=owner_id)
+        sources[period] = _report_source(monthly)
     if include_new:
         for s in MonthlySnapshot.objects.filter(owner_id=owner_id, period__in=payload['missing_periods']).order_by('period'):
             summary = monthly_content(s, owner_id=owner_id)
@@ -357,33 +458,32 @@ def _preview(kind, identity, owner_id, *, reason, corrected_at, facts=(), amendm
         raise ValueError('CORRECTION_TIME_PRECEDES_BASE')
     calculators, rules = _versions(row, kind)
     evidence, corrected = {}, payload
-    status = 'RECOMPUTE_UNAVAILABLE' if requires_recompute else 'READY'
-    if not requires_recompute:
-        if kind == 'SNAPSHOT':
-            evidence = _fact_evidence(row, payload, facts, owner_id)
-            corrected = _apply_patches(payload, evidence['patches'])
-        else:
-            evidence = _report_evidence(row, payload, amendment_ids, include_new, owner_id)
-            corrected = _report_from_evidence(row, evidence, owner_id)
+    status = 'READY'
+    try:
+        if requires_recompute and kind == 'SNAPSHOT' and row.valuation_run_id is None:
+            raise RecomputeUnavailable('RECOMPUTE_UNAVAILABLE')
+        evidence = (_fact_evidence(row, payload, facts, owner_id) if kind == 'SNAPSHOT'
+            else _report_evidence(row, payload, amendment_ids, include_new, owner_id))
+        if requires_recompute:
+            _bind_recomputation(evidence)
+        corrected = _corrected_payload(row, kind, payload, evidence, owner_id)
         if corrected == payload:
             raise ValueError('NO_VERIFIED_CORRECTION_CHANGE')
+    except RecomputeUnavailable:
+        evidence, corrected, status = {}, payload, 'RECOMPUTE_UNAVAILABLE'
     base = latest.corrected_payload_hash if latest else row.payload_hash
     inputs, output = json_text(evidence), json_text(corrected)
-    m = dict(owner_id=owner_id, artifact_kind=kind, original_artifact_id=str(row.pk),
-        original_artifact_hash=row.payload_hash, base_latest_amendment_id=str(latest.pk) if latest else None,
-        original_effective_view_hash=base, original_strategy_bindings=_strategies(row, kind),
-        corrected_payload_hash=digest(output), evidence=evidence, correction_input_hash=digest(inputs),
-        calculator_versions=calculators, rule_versions=rules, correction_version=CORRECTION_VERSION,
-        replay_mode='VERIFIED_CORRECTION', scope='EXPLICIT_VERIFIABLE_CORRECTION_INPUT',
-        calculation_reproduced=False, corrected_at=corrected_at.isoformat(), reason=reason, **VERSIONS)
-    m['corrected_strategy_bindings'] = ({row.period: corrected['strategy']} if kind == 'SNAPSHOT'
-        else corrected['strategy_bindings_by_period'])
+    m = correction_binding(owner_id, kind, str(row.pk), row.payload_hash, str(latest.pk) if latest else None,
+        _strategies(row, kind), digest(inputs), calculators, rules, requires_recompute and status == 'READY')
+    m.update(original_effective_view_hash=base, corrected_payload_hash=digest(output), evidence=evidence,
+        corrected_at=corrected_at.isoformat(), reason=reason,
+        corrected_strategy_bindings=strategy_bindings(corrected, row.period if kind == 'SNAPSHOT' else None))
     manifest = json_text(m)
     values = dict(owner_id=owner_id, artifact_kind=kind, original_artifact_id=str(row.pk),
         base_latest_amendment_id=m['base_latest_amendment_id'], original_effective_view_hash=base,
         original_strategy_bindings=m['original_strategy_bindings'], proposed_corrected_payload=output,
         proposed_correction_manifest=manifest, correction_input_manifest=inputs,
-        correction_input_hash=digest(inputs), manifest_hash=digest(manifest), reason=reason,
+        correction_input_hash=m['correction_input_hash'], manifest_hash=digest(manifest), reason=reason,
         corrected_at=corrected_at.isoformat(), status=status)
     h = _preview_hash(values)
     return AmendmentPreview(**values, preview_hash=h, token=signing.Signer(salt='wu023-amendment').sign(h))
@@ -425,7 +525,8 @@ def _commit_in_transaction(preview, owner_id, token, kind):
     rebuilt = _preview(kind, row.pk, owner_id, reason=preview.reason,
         corrected_at=datetime.fromisoformat(preview.corrected_at),
         facts=tuple(AccountFact(**f) for f in evidence.get('specs', ())),
-        amendment_ids=tuple(evidence.get('requested_amendments', ())), include_new=evidence.get('include_new_snapshots', False))
+        amendment_ids=tuple(evidence.get('requested_amendments', ())), include_new=evidence.get('include_new_snapshots', False),
+        requires_recompute=evidence.get('recompute_policy') == RECOMPUTE_POLICY)
     if rebuilt.preview_hash != preview.preview_hash:
         raise ValueError('CORRECTION_EVIDENCE_CHANGED')
     m = json.loads(preview.proposed_correction_manifest)

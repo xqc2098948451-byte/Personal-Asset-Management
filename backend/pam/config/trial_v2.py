@@ -9,7 +9,7 @@ from uuid import UUID
 
 from . import trial_profile as old
 from .trial_profile import (closed, digest, integer, private_bytes, strict_json, valid_age_recipient,
-    literal_targets_sha256, validate_code_seal, NAV_CODES, CONTRACT_CODES, JOB_KEYS, REQUIRED_JOBS)
+    NAV_CODES, REQUIRED_JOBS)
 
 GOVERNANCE_COMMIT = '4ee35272a35b59dae35cc70b92142b3bf3c98ea8'
 ADMISSION_POLICY = 'NON_PRODUCTION_STAGED_TRIAL_V2'
@@ -83,10 +83,6 @@ def _reference(root, ref, *, maximum=1048576):
     return raw
 
 
-def _codes(value, approved):
-    return old._codes(value, approved)
-
-
 def load_profile(raw, p, config, root, *, now=None, require_observation=False, allow_expired=False):
     closed(p, 'schema_version kind environment phase profile_id authority binding data jobs sources providers backup monitor limits admission carry')
     if p['kind'] != 'PAMTrialProfileV2' or p['environment'] != 'isolated_linux_test':
@@ -114,96 +110,13 @@ def load_profile(raw, p, config, root, *, now=None, require_observation=False, a
         blob = sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
         if len(data) != entry['size'] or sha256(data).hexdigest() != entry['sha256'] or blob != entry['blob_sha']:
             raise ValueError('V2 fixed published governance hash differs.')
-    b = p['binding']
-    closed(b, 'test_root release_root config_root data_root db_path rc_manifest_sha256 https_origin exercise_root')
-    expected = dict(test_root=str(root), config_root=str(config), data_root=str(root / 'data'),
-        db_path=str(root / 'data/sqlite/pam-test.sqlite3'), exercise_root=str(root / 'data/trial-exercise'), https_origin=old.APPROVED_ORIGIN)
-    if any(b[k] != v for k, v in expected.items()) or Path(b['release_root']) != old.RUNNING_RELEASE or not old.RUNNING_RELEASE.is_relative_to(root / 'releases'):
-        raise ValueError('Trial release/root binding rejected.')
-    digest(b['rc_manifest_sha256'])
-    rc_raw = private_bytes(old.RUNNING_RELEASE / 'rc-manifest.json', max_bytes=512 * 1024)
-    if sha256(rc_raw).hexdigest() != b['rc_manifest_sha256']:
-        raise ValueError('Exact RC hash mismatch.')
-    validate_code_seal(old.RUNNING_RELEASE, rc_raw, version=2)
-    d = p['data']
-    closed(d, 'classification synthetic_owner_id dataset_manifest_sha256')
-    integer(d['synthetic_owner_id'], 1, 2**63 - 1)
-    if d['classification'] != 'SYNTHETIC_ONLY':
-        raise ValueError('Synthetic-only trial required.')
-    dataset_raw = private_bytes(config / 'trial-dataset.json')
-    dataset = strict_json(dataset_raw)
-    closed(dataset, 'schema_version kind classification synthetic_owner_id dataset_id asset_ids test_root db_path seed_receipt_sha256')
-    if (sha256(dataset_raw).hexdigest() != d['dataset_manifest_sha256'] or dataset['schema_version'] != 1
-        or dataset['kind'] != 'PAMTrialSyntheticDataset' or dataset['classification'] != 'SYNTHETIC_ONLY'
-        or dataset['synthetic_owner_id'] != d['synthetic_owner_id'] or type(dataset['dataset_id']) is not str
-        or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', dataset['dataset_id']) or type(dataset['asset_ids']) is not list
-        or dataset['test_root'] != str(root) or dataset['db_path'] != b['db_path']):
-        raise ValueError('Synthetic dataset seal mismatch.')
-    digest(dataset['seed_receipt_sha256'])
-    if sha256(private_bytes(config / 'trial-seed-receipt.json')).hexdigest() != dataset['seed_receipt_sha256']:
-        raise ValueError('Synthetic seed receipt mismatch.')
-    for asset_id in dataset['asset_ids']:
-        if type(asset_id) is not str or str(UUID(asset_id)) != asset_id:
-            raise ValueError('Canonical synthetic asset UUID required.')
-    if len(dataset['asset_ids']) != len(set(dataset['asset_ids'])):
-        raise ValueError('Duplicate synthetic asset.')
+    rc_raw = old._validate_input_seal(p, config, root, version=2)
     if all_confirmed:
         from .trial_sources import validate_source_scope
         validate_source_scope(p)
     else:
-        s = p['sources']
-        closed(s, 'source01_codes source06_codes source05_profile literal_targets_sha256 nav_max_runs_per_local_day contract_max_runs_per_local_day quote_max_opportunities_per_local_day')
-        _codes(s['source01_codes'], NAV_CODES)
-        _codes(s['source06_codes'], CONTRACT_CODES)
-        if not s['source01_codes'] or s['source05_profile'] not in (None, 'CHINABOND_ABC_0002/v1/strict-v2') or s['literal_targets_sha256'] != literal_targets_sha256():
-            raise ValueError('Source target seal rejected.')
-        integer(s['nav_max_runs_per_local_day'], 1, 2)
-        integer(s['contract_max_runs_per_local_day'], 1, 1)
-        integer(s['quote_max_opportunities_per_local_day'], 1, 2)
-        v = p['providers']
-        closed(v, 'valuation quote_date quote_receipt_root timezone source_calendar')
-        if v['valuation'] != 'TRIAL_ACCEPTED_INPUTS_V1' or v['timezone'] != 'Asia/Shanghai' or v['source_calendar'] != 'NONE':
-            raise ValueError('Trial provider rejected.')
-        if (v['quote_date'], v['quote_receipt_root']) not in ((None, None), ('MATCHED_TYPED_RECEIPT_V1', str(config / 'quote-date-receipts'))):
-            raise ValueError('Quote receipt provider rejected.')
-        jobs = p['jobs']
-        if type(jobs) is not list or not 2 <= len(jobs) <= 12:
-            raise ValueError('Bounded trial jobs required.')
-        keys = set()
-        for job in jobs:
-            closed(job, 'key handler interval_seconds max_attempts config_version required_for_trial version_bindings config')
-            key = job['key']
-            if key not in JOB_KEYS or key in keys or job['handler'] != key or type(job['required_for_trial']) is not bool:
-                raise ValueError('Exact trial handler rejected.')
-            keys.add(key)
-            integer(job['interval_seconds'], 60, 604800)
-            integer(job['max_attempts'], 1, 3)
-            integer(job['config_version'], 1, 2**31 - 1)
-            versions = job['version_bindings']
-            if type(versions) is not dict or not 1 <= len(versions) <= 16:
-                raise ValueError('Trial version bindings required.')
-            for setting, version in versions.items():
-                if not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', setting):
-                    raise ValueError('Setting identity rejected.')
-                integer(version, 1, 2**31 - 1)
-            c = job['config']
-            if key in ('fund-nav-refresh', 'bond-contract-refresh'):
-                closed(c, 'codes')
-                if c['codes'] != s['source01_codes' if key == 'fund-nav-refresh' else 'source06_codes'] or not c['codes']:
-                    raise ValueError('Job source scope differs.')
-            elif key == 'bond-quote-refresh':
-                closed(c, 'request_day_mode receipt_mode')
-                if c != dict(request_day_mode='ACTUAL_LOCAL_SLOT_DAY', receipt_mode='MATCHED_TYPED_RECEIPT_V1') or v['quote_date'] is None or s['source05_profile'] is None:
-                    raise ValueError('Quote job lacks admitted receipt provider.')
-            else:
-                field, expected_mode = ('trigger_mode', 'ON_INPUT_GENERATION_CHANGE') if key == 'valuation-risk-refresh' else ('period_mode', 'PREVIOUS_MONTH_DAY6')
-                closed(c, 'synthetic_owner_id ' + field)
-                if c['synthetic_owner_id'] != d['synthetic_owner_id'] or c[field] != expected_mode:
-                    raise ValueError('Job owner/trigger differs.')
-            if (key in REQUIRED_JOBS) != job['required_for_trial']:
-                raise ValueError('Required trial capabilities cannot be changed.')
-        if not REQUIRED_JOBS <= keys:
-            raise ValueError('Required trial jobs missing.')
+        keys = old._validate_legacy_scope(p, config)
+        s, v, jobs = p['sources'], p['providers'], p['jobs']
         if (set(s['source01_codes']) != set(NAV_CODES) or s['source06_codes'] != []
             or s['source05_profile'] is not None or keys != REQUIRED_JOBS
             or v['quote_date'] is not None or any(j['config_version'] != 2 or j['version_bindings'] != {'trial-runtime': 1} for j in jobs)):

@@ -12,7 +12,6 @@ import hashlib
 import importlib
 import json
 import os
-from pathlib import Path
 import shutil
 import sqlite3
 from uuid import uuid4, uuid5
@@ -23,15 +22,15 @@ from django.db.backends.base.schema import BaseDatabaseSchemaEditor
 from django.db.backends.sqlite3.base import DatabaseWrapper
 from django.db.backends.sqlite3.schema import DatabaseSchemaEditor
 from django.db.migrations.executor import MigrationExecutor
-from django.db.migrations.loader import MigrationLoader
-from django.utils import timezone
 
 from pam.market.evidence import BodyStore
 
 from . import split_contract as contract
+from .split_contract import records as _records
+from .bundle import file_receipt, read_json as _read_json, split_restore_marker, verify_payload, verify_table_bindings
 from .models import BackupRecord, RestoreTestRecord
-from .package import BackupInvalid, _safe_root, _write
-from .restore import (RestoreInvalid, _TARGET, _regular, _verify_history_links,
+from .package import BackupInvalid, _write
+from .restore import (RestoreInvalid, _TARGET, _finish_restore, _restore_roots, _verify_history_links,
     _verify_strategy_configurations)
 
 
@@ -76,20 +75,6 @@ def limit_restore_database(database):
         raise RestoreInvalid('Restore database exceeds its verified target bound.')
 
 
-def _read_json(path, bound):
-    _regular(path)
-    if path.stat().st_size > bound:
-        raise RestoreInvalid('PERSONAL file byte bound exceeded.')
-    raw = path.read_bytes()
-    try:
-        value = json.loads(raw)
-        if contract.canonical(value) != raw:
-            raise RestoreInvalid('PERSONAL JSON is not canonical.')
-    except (ValueError, RecursionError) as exc:
-        raise RestoreInvalid('PERSONAL JSON is invalid or exceeds nesting bounds.') from exc
-    return raw, value
-
-
 def _load(record, package):
     from .schema_compat import trusted_migrations
     if {p.name for p in package.iterdir()} != {'manifest.json', 'personal.json'}:
@@ -118,54 +103,36 @@ def _load(record, package):
     raw, payload = _read_json(package / 'personal.json', contract.personal_byte_limit(manifest.get('source_backend')))
     file_info = manifest['files']['personal.json']
     if (type(file_info) is not dict or set(file_info) != {'sha256', 'size'} or
-            type(file_info['size']) is not int or file_info['size'] != len(raw) or
-            file_info['sha256'] != manifest['personal_hash'] or
-            hashlib.sha256(raw).hexdigest() != manifest['personal_hash']):
+            type(file_info['size']) is not int or file_info != file_receipt(raw) or
+            file_info['sha256'] != manifest['personal_hash']):
         raise RestoreInvalid('PERSONAL hash/size binding differs.')
-    if (type(payload) is not dict or set(payload) != {'format', 'component', 'snapshot_id', 'tables'} or
-            payload['format'] != contract.FORMAT or payload['component'] != 'PERSONAL' or
-            payload['snapshot_id'] != str(record.pk)):
+    if not verify_payload(payload, format=contract.FORMAT, component='PERSONAL', snapshot_id=str(record.pk)):
         raise RestoreInvalid('Unsupported PERSONAL payload.')
     tables = payload['tables']
-    from .schema_compat import CASHFLOW_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION
-    from .schema_compat import FINANCIAL_STATE_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION
-    from .schema_compat import ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION, DATED_FUND_CHECK_MIGRATION
-    if ('accounts_datedfundcheck' in tables) != (list(DATED_FUND_CHECK_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL dated fund check table/schema differs.')
-    if ('accounts_investmentresolution' in tables) != (list(INVESTMENT_RESOLUTION_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL investment resolution table/schema differs.')
-    if ('accounts_financialstaterevision' in tables) != (list(FINANCIAL_STATE_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL financial state table/schema differs.')
-    if ('accounts_investmentsettlement' in tables) != (list(INVESTMENT_SETTLEMENT_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL investment settlement table/schema differs.')
-    if ('cash_position_revision_id' in tables.get('accounts_investmentsettlement', {}).get('columns', [])) != (list(ASSET_REMOVAL_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL settlement destination column/schema differs.')
-    if ('purchase_lots' in tables.get('accounts_bondholdingrevision',{}).get('columns',[])) != (list(BOND_LOTS_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL Bond purchase lots column/schema differs.')
-    if ('purchase_terms' in tables.get('accounts_dcaplanrevision',{}).get('columns',[])) != (list(PURCHASE_TERMS_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL DCA fee column/schema differs.')
-    if ('removed' in tables.get('accounts_dcaplanrevision', {}).get('columns', [])) != (list(ASSET_REMOVAL_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL DCA removal column/schema differs.')
-    if ('accounts_cashflowevent' in tables) != (list(CASHFLOW_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL cashflow table/schema differs.')
-    cashflow_columns = tables.get('accounts_cashflowevent', {}).get('columns', [])
-    has_payment_columns = list(CASH_ACCOUNT_SETTLEMENT_MIGRATION) in manifest['migrations']
-    if any((column in cashflow_columns) != has_payment_columns for column in contract.CASH_ACCOUNT_PAYMENT_COLUMNS):
-        raise RestoreInvalid('PERSONAL cash account settlement columns/schema differ.')
-    if ('accounts_fundcalculationcheck' in tables) != (list(FUND_CHECK_MIGRATION) in manifest['migrations']):
-        raise RestoreInvalid('PERSONAL fund check table/schema differs.')
+    from . import schema_compat as versions
+
+    applied = {tuple(migration) for migration in manifest['migrations']}
+    for table, columns, migration, label in (
+        ('datedfundcheck', (), versions.DATED_FUND_CHECK_MIGRATION, 'dated fund check table'),
+        ('investmentresolution', (), versions.INVESTMENT_RESOLUTION_MIGRATION, 'investment resolution table'),
+        ('financialstaterevision', (), versions.FINANCIAL_STATE_MIGRATION, 'financial state table'),
+        ('investmentsettlement', (), versions.INVESTMENT_SETTLEMENT_MIGRATION, 'investment settlement table'),
+        ('investmentsettlement', ('cash_position_revision_id',), versions.ASSET_REMOVAL_MIGRATION, 'settlement destination column'),
+        ('bondholdingrevision', ('purchase_lots',), versions.BOND_LOTS_MIGRATION, 'Bond purchase lots column'),
+        ('dcaplanrevision', ('purchase_terms',), versions.PURCHASE_TERMS_MIGRATION, 'DCA fee column'),
+        ('dcaplanrevision', ('removed',), versions.ASSET_REMOVAL_MIGRATION, 'DCA removal column'),
+        ('cashflowevent', (), versions.CASHFLOW_MIGRATION, 'cashflow table'),
+        ('cashflowevent', contract.CASH_ACCOUNT_PAYMENT_COLUMNS, versions.CASH_ACCOUNT_SETTLEMENT_MIGRATION,
+         'cash account settlement columns'),
+        ('fundcalculationcheck', (), versions.FUND_CHECK_MIGRATION, 'fund check table'),
+    ):
+        table = 'accounts_' + table
+        presence = [column in tables.get(table, {}).get('columns', []) for column in columns]
+        if any(present != (migration in applied) for present in (presence or [table in tables])):
+            raise RestoreInvalid(f'PERSONAL {label}/schema differs.')
     contract.validate_tables(tables)
-    if (manifest['row_counts'] != {t: len(v['rows']) for t, v in tables.items()} or
-            any(type(v) is not int for v in manifest['row_counts'].values()) or
-            manifest['table_hashes'] != contract.table_hashes(tables)):
-        raise RestoreInvalid('PERSONAL table hash/count binding differs.')
+    verify_table_bindings(manifest, tables, 'PERSONAL table hash/count binding differs.')
     return manifest, tables
-
-
-def _records(tables, table):
-    if table in ('accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and table not in tables:
-        return []
-    return [dict(zip(contract.table_columns(tables, table), row, strict=True)) for row in tables[table]['rows']]
 
 
 def _insert(database, table, row):
@@ -507,9 +474,7 @@ def restore_personal(personal, package_root, restore_root, target_name, *, owner
     try:
         if type(target_name) is not str or not _TARGET.fullmatch(target_name):
             raise RestoreInvalid('PERSONAL target name is invalid.')
-        packages, root = _safe_root(package_root), _safe_root(restore_root)
-        if root == packages or root.is_relative_to(packages) or packages.is_relative_to(root):
-            raise RestoreInvalid('PERSONAL restore root must be isolated.')
+        packages, root = _restore_roots(package_root, restore_root, 'PERSONAL restore root must be isolated.')
         target = root / target_name
         BodyStore._check_components(target)
         if target.exists():
@@ -523,8 +488,7 @@ def restore_personal(personal, package_root, restore_root, target_name, *, owner
             raise RestoreInvalid('Insufficient PERSONAL restore capacity.')
         staging = root / f'.restore-staging-{target_name}-{attempt.pk.hex}'
         staging.mkdir(mode=0o700)
-        _write(staging / 'RESTORE_DISABLED.json', contract.canonical(dict(scheduler=False,
-            collectors=False, external_requests=False, backup_publication=False, market_state='MISSING')))
+        _write(staging / 'RESTORE_DISABLED.json', contract.canonical(split_restore_marker('MISSING')))
         database = staging / '.database.sqlite3.unverified'
         seed_rows = _bootstrap(database, tables, manifest)
         with closing(sqlite3.connect(database)) as restored:
@@ -546,22 +510,17 @@ def restore_personal(personal, package_root, restore_root, target_name, *, owner
         if target.exists():
             raise RestoreInvalid('PERSONAL restore target appeared during verification.')
         os.rename(staging, target)
-        attempt.status = 'PASS'
-        attempt.integrity = dict(personal_hash=manifest['personal_hash'], snapshot_id=manifest['snapshot_id'],
+        integrity = dict(personal_hash=manifest['personal_hash'], snapshot_id=manifest['snapshot_id'],
             source_snapshot_sha256=manifest['source_snapshot_sha256'], schema_hash=manifest['schema_hash'],
             source_table_hashes=manifest['table_hashes'], restored_table_hashes=contract.table_hashes(actual),
             sanitized_tables=sorted(changed), sanitize_changes=changed, market_state='MISSING',
             history_verified=True, foreign_keys=True, immutable_guards=True,
             scheduler_disabled=True, collectors_disabled=True, backup_publication_disabled=True,
             initial_seed_bootstrap='FIXED_INITIAL_BEFORE_TRUSTED_SEED_MIGRATION')
-        attempt.finished_at = timezone.now()
-        attempt.save(update_fields=['status', 'integrity', 'finished_at'])
-        return attempt
+        return _finish_restore(attempt, integrity=integrity)
     except Exception as exc:
-        attempt.status = 'FAILED'
-        attempt.error_category = 'PERSONAL_RESTORE_FAILED' + ('_STAGING_RETAINED' if staging and staging.exists() else '')
-        attempt.finished_at = timezone.now()
-        attempt.save(update_fields=['status', 'error_category', 'finished_at'])
+        _finish_restore(attempt, error='PERSONAL_RESTORE_FAILED' + (
+            '_STAGING_RETAINED' if staging and staging.exists() else ''))
         if isinstance(exc, (sqlite3.DatabaseError, OSError, BackupInvalid, ValueError, TypeError, KeyError, IndexError)):
             raise RestoreInvalid('PERSONAL isolated restore could not verify package data.') from exc
         raise

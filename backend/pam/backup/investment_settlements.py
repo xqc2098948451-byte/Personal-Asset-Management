@@ -3,12 +3,13 @@ from uuid import UUID
 
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.investment_settlement import CASH_KINDS, KINDS, TRADE_COMPANION_KEY_PREFIXES, settlement_effect
+from .bundle import iter_records
 from .restore import RestoreInvalid
 
 
 def _rows(tables, table):
     value = tables.get(table)
-    return [dict(zip(value['columns'], row, strict=True)) for row in value['rows']] if value else []
+    return list(iter_records(value)) if value else []
 
 
 def validate_investment_settlements(tables):

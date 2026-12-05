@@ -35,6 +35,59 @@ def current_revision(identity, model, field):
     return chain.exclude(pk__in=chain.exclude(previous_revision__isnull=True).values("previous_revision_id")).first()
 
 
+def resolve_single_revision_bases(candidate, bases, actor, model, revision_model, *, relation,
+                                  identity_key, revision_key, check_current, select_related=()):
+    """Resolve the CASH or BOND shape, each of which binds a single revision."""
+    ids = {change[identity_key] for field in ('changes', 'carry_forward') for change in candidate[field]}
+    creates = {change[identity_key] for change in candidate['changes'] if change['operation'] == 'CREATE'}
+    if set(bases) != ids - creates or (
+            relation == 'holding' and any(base['dca_revision'] is not None for base in bases.values())):
+        raise ConfirmationError('INVALID_BASE_REVISIONS')
+    identities, revisions = {}, {}
+    entities = model.objects.select_related(*select_related) if select_related else model.objects
+    for identity in sorted(ids):
+        if identity in creates:
+            if check_current and model.objects.filter(pk=identity).exists():
+                raise ConfirmationError('STALE_REVISION', 409, details={'field': identity_key})
+            identities[identity] = revisions[identity] = None
+            continue
+        try:
+            entity = entities.get(pk=identity, owner=actor)
+        except model.DoesNotExist:
+            raise ConfirmationError('NOT_FOUND', 404) from None
+        try:
+            revision = entity.revisions.select_related('confirmation').get(pk=bases[identity][revision_key])
+        except revision_model.DoesNotExist:
+            raise ConfirmationError('STALE_REVISION', 409, details={'field': revision_key}) from None
+        if check_current:
+            if relation == 'holding' and entity.archived_at is not None:
+                raise ConfirmationError('HOLDING_ARCHIVED', 409)
+            current = current_revision(entity, revision_model, relation)
+            if current is None or current.pk != revision.pk:
+                raise ConfirmationError('STALE_REVISION', 409, details={'field': revision_key})
+        if relation == 'position' and revision.operation == 'ARCHIVE':
+            raise ConfirmationError('CASH_ACCOUNT_ARCHIVED', 409)
+        identities[identity], revisions[identity] = entity, revision
+    return identities, revisions
+
+
+def confirmed_revision_values(entity_type, entity, previous, confirmation):
+    return dict(logical_entity_type=entity_type, logical_entity_id=entity.pk,
+        previous_revision=previous, confirmation=confirmation, created_at=confirmation.confirmed_at,
+        as_of_date=confirmation.as_of_date, source_timezone='Asia/Shanghai')
+
+
+def carry_source(candidate, selection, revision, sources):
+    source = revision.confirmation
+    if str(source.pk) != selection['confirmation_id'] or source.period >= candidate['period']:
+        raise ConfirmationError('INVALID_CARRY_SOURCE', 409)
+    sources[source.pk] = source
+
+
+def latest_carry_id(sources):
+    return max(sources.values(), key=lambda source: (source.published_generation, source.pk.int)).pk if sources else None
+
+
 def holding_fact(revision):
     pending = {"kind": revision.pending_kind}
     if revision.pending_kind != "NONE":
@@ -244,10 +297,7 @@ def resolve(candidate, bases, actor, *, check_current):
     for selection in candidate["carry_forward"]:
         identity = selection["holding_id"]
         old = old_holdings[identity]
-        source = old.confirmation
-        if str(source.pk) != selection["confirmation_id"] or source.period >= candidate["period"]:
-            raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
-        carry_sources[source.pk] = source
+        carry_source(candidate, selection, old, carry_sources)
         fact = holding_fact(old)
         classification = {"fund_code": identities[identity].fund.fund_code, "module": candidate["module"],
             "bucket": identities[identity].bucket, "archived": False}
@@ -301,7 +351,7 @@ def resolve(candidate, bases, actor, *, check_current):
     summary = {"holdings": sorted(changes, key=lambda c: c["holding_id"]),
         "dca_plans": sorted(dca_changes, key=lambda c: c.get("holding_id", c.get("plan_id", "")))}
     # Only actual carried facts participate; exact per-fact provenance stays in each revision chain.
-    carry_parent = max(carry_sources.values(), key=lambda source: (source.published_generation, source.pk.int)).pk if carry_sources else None
+    carry_parent = latest_carry_id(carry_sources)
     return summary, high, carry_parent, identities, old_holdings, old_plans
 
 
@@ -349,9 +399,8 @@ def _write_holding(identity, old, fact, confirmation, operation):
         values.update({key: pending[key] for key in ("included_in_total_cost", "included_in_cash", "attribution")})
         field = "pending_amount_minor" if pending["kind"] == "AMOUNT" else "pending_units_scaled"
         values[field] = scaled(pending["value"], MONEY if pending["kind"] == "AMOUNT" else UNITS)
-    return HoldingRevision.objects.create(holding=identity, logical_entity_type="holding", logical_entity_id=identity.pk,
-        previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
-        source_timezone="Asia/Shanghai", units_scaled=scaled(fact["units"], UNITS), total_cost_minor=scaled(fact["total_cost"], MONEY),
+    return HoldingRevision.objects.create(holding=identity, **confirmed_revision_values('holding', identity, old, confirmation),
+        units_scaled=scaled(fact["units"], UNITS), total_cost_minor=scaled(fact["total_cost"], MONEY),
         conflict_status=fact["conflict_status"], operation=operation, **values)
 
 
@@ -375,9 +424,8 @@ def _project_purchase_terms(fact, change, old, code):
 
 
 def _write_dca(plan, old, fact, confirmation):
-    return DCAPlanRevision.objects.create(plan=plan, logical_entity_type="dca_plan", logical_entity_id=plan.pk,
-        previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
-        source_timezone="Asia/Shanghai", amount_minor=scaled(fact["amount"], MONEY), frequency_kind=fact["frequency"]["kind"],
+    return DCAPlanRevision.objects.create(plan=plan, **confirmed_revision_values('dca_plan', plan, old, confirmation),
+        amount_minor=scaled(fact["amount"], MONEY), frequency_kind=fact["frequency"]["kind"],
         frequency_schema_version=1, active=fact["active"], effective_date=date.fromisoformat(fact["effective_date"]),
         purchase_terms=fact.get('purchase_terms'), removed=fact.get('removed'))
 

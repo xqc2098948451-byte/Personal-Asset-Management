@@ -112,6 +112,14 @@ export function monitorEvidence(collectors?: Pick<Health['collectors'], 'lanes' 
     : [{ root: lane.lane, evidence: lane }])
 }
 
+export function collectionProblemEvidence(root: string, lane: Lane, detail: string[] = []) {
+  return { id: `lane:${lane.lane}`, root, source: lane.name, impact: collectionImpact(root),
+    reason: lane.reason, checkedAt: lane.checked_at, businessDate: lane.business_date, nextCheck: lane.today?.next_start ?? lane.next_slot,
+    today: lane.today ?? undefined, component: lane.source_checks ? lane.lane : undefined,
+    failure: monitorLaneFailure(lane), errorSummary: lane.error_summary,
+    technical: [lane.lane, ...detail, ...(lane.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))] }
+}
+
 export function monitorWindowErrorSummary(problem: MonitorProblem, lane?: Lane) {
   if (problem.kind === '采集异常' && lane?.today?.status === 'FAILED' &&
     lane.scheduled_slot === lane.today.window_start && problem.reason === lane.today.reason) {
@@ -268,13 +276,9 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
     if (!missing && !failed && lane.status !== 'UNKNOWN') continue
     const job = h?.collectors.jobs.find(row => sourceRoots[row.job_key] === lane.lane)
     const title = lane.status === 'PARTIAL' ? '部分成功' : failed ? '检查失败' : missing ? '资料尚未齐全' : '结果待核实'
-    add({ id: `lane:${lane.lane}`, root, kind: failed ? '采集异常' : missing ? '资料待补' : '无法判断',
-      title: `${lane.name}${title}`, source: lane.name,
-      impact: collectionImpact(root), reason: lane.reason, checkedAt: lane.checked_at, businessDate: lane.business_date, today: lane.today ?? undefined,
-      lastSuccess: job?.last_success_at ?? null, nextCheck: lane.today?.next_start ?? lane.next_slot,
-      technical: [lane.lane, lane.reason ?? lane.status, ...(lane.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
-      failure: monitorLaneFailure(lane), errorSummary: lane.error_summary,
-      scheduledSlot: lane.scheduled_slot, component: lane.source_checks ? lane.lane : undefined })
+    add({ ...collectionProblemEvidence(root, lane, [lane.reason ?? lane.status]),
+      kind: failed ? '采集异常' : missing ? '资料待补' : '无法判断', title: `${lane.name}${title}`,
+      lastSuccess: job?.last_success_at ?? null, scheduledSlot: lane.scheduled_slot })
   }
   const observation = h?.runtime_observation
   const verified = !!observation && !observation.reason

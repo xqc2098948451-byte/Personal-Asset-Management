@@ -12,12 +12,10 @@ from django.core.exceptions import ValidationError, ObjectDoesNotExist
 from pam.accounts.models import (AccountConfirmation, HoldingRevision, BondHoldingRevision,
     CashPositionRevision, DCAPlanRevision)
 from pam.calculation.context import digest
-from pam.calculation.inputs import row_data, market_leaf_business_date, legacy_market_leaf_business_date
+from pam.calculation.inputs import (ACCOUNT_MODULES as MODULES, confirmation_binding, row_data,
+    market_leaf_business_date, legacy_market_leaf_business_date)
 from pam.calculation.models import ValuationRun, json_text
 from pam.strategy.service import configuration, find_activation
-
-MODULES = ('bond', 'cash', 'equity', 'gold')
-
 
 def strategy_at(owner_id, end, captured_at):
     # End is inclusive in Asia/Shanghai, represented as an exclusive UTC instant.
@@ -39,9 +37,7 @@ def account_at(owner_id, end, captured_at):
         c = AccountConfirmation.objects.filter(owner_id=owner_id, module=module,
             as_of_date__lte=end, confirmed_at__lte=captured_at).first()
         if c:
-            confirmations.append(dict(id=str(c.pk), module=module, as_of_date=c.as_of_date.isoformat(),
-                confirmed_at=c.confirmed_at.isoformat(), content_hash=c.content_hash,
-                generation=c.published_generation, source_kind=c.source_kind))
+            confirmations.append(confirmation_binding(c, historical=True))
     accounts, archived_holdings = [], set()
     for model, field in ((HoldingRevision, 'holding'), (BondHoldingRevision, 'holding'),
             (CashPositionRevision, 'position'), (DCAPlanRevision, 'plan')):

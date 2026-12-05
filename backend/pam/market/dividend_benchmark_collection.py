@@ -13,7 +13,7 @@ from pam.jobs.calendar_collection_policy import effective_deadline
 from .dividend_benchmarks import (MAX_BYTES, approved_codes, history_url, mappings,
                                   ENDPOINT, HUAZHENG_ARCHIVE, HUAZHENG_CODE, parse_history)
 from .fund_return_contracts import period_bounds
-from .fund_return_store import archive_evidence
+from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
 from .http import PublicHTTP, public_addresses
 from .registry import SourceRegistry, SourceSpec
 
@@ -140,7 +140,6 @@ def _replay_archived(request, store, check, write_guard):
 def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
     from .dividend_data_store import latest_revision, publish_revision
     from .dividend_data_models import DividendDataRevision
-    from .fund_return_models import FundReturnAttempt, FundReturnResult
 
     _slot(slot)
     if (type(periods) not in (tuple, list) or not 1 <= len(periods) <= 2
@@ -196,13 +195,7 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
             continue
         key = 'dividend-benchmark/' + sha256(request.url.encode()).hexdigest()
 
-        def claim():
-            writing()
-            if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
-                return None
-            return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
-
-        attempt = run_short_write(claim)
+        attempt = claim_slot_attempt(key, slot, guard=writing, clock=utc_now)
         if attempt is None:
             continue
         totals['attempted'] += 1
@@ -242,12 +235,8 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
                 ValidationError, httpx.HTTPError):
             totals['failed'] += 1
 
-        def finish():
-            audit_writing()
-            FundReturnResult.objects.create(attempt=attempt,
-                status='UNCHANGED' if unchanged else 'SUCCEEDED' if succeeded else 'FAILED',
-                reason='FUND_RETURN_BENCHMARK_UNCHANGED' if unchanged else 'FUND_RETURN_BENCHMARK_PUBLISHED' if succeeded else 'FUND_RETURN_BENCHMARK_FAILED',
-                evidence=evidence, completed_at=utc_now())
-
-        run_short_write(finish)
+        finish_slot_attempt(attempt, evidence, guard=audit_writing, clock=utc_now,
+            status='UNCHANGED' if unchanged else 'SUCCEEDED' if succeeded else 'FAILED',
+            reason=('FUND_RETURN_BENCHMARK_UNCHANGED' if unchanged else
+                    'FUND_RETURN_BENCHMARK_PUBLISHED' if succeeded else 'FUND_RETURN_BENCHMARK_FAILED'))
     return totals

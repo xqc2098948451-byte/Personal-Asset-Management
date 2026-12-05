@@ -1,3 +1,5 @@
+import { KeepAlive, defineComponent, h, ref } from 'vue'
+import { useAutoRefresh } from './auto-refresh'
 import { mount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CashView from '../../views/CashView.vue'
@@ -89,6 +91,35 @@ describe('automatic page reads', () => {
     api.state.authenticated = true
     await vi.advanceTimersByTimeAsync(120_000); window.dispatchEvent(new Event('focus')); await flushPromises()
     expect(reads()).toBe(2)
+  })
+  it('does not resume polling a cached page when its pending read finishes', async () => {
+    const visible = ref(true)
+    let release!: () => void
+    const refresh = vi.fn()
+      .mockImplementationOnce(() => new Promise<void>(resolve => { release = resolve }))
+      .mockResolvedValue(undefined)
+    const page = defineComponent({ setup() {
+      useAutoRefresh(refresh, () => false)
+      return () => h('div', 'page')
+    } })
+    const other = defineComponent({ render: () => h('div', 'other') })
+    const wrapper = mount(defineComponent({ render: () =>
+      h(KeepAlive, null, { default: () => h(visible.value ? page : other) }),
+    }))
+    mounted.push(wrapper)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(refresh).toHaveBeenCalledTimes(1)
+    visible.value = false
+    await flushPromises()
+    release()
+    window.dispatchEvent(new Event('focus'))
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(refresh).toHaveBeenCalledTimes(1)
+    visible.value = true
+    await flushPromises()
+    expect(refresh).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(refresh).toHaveBeenCalledTimes(3)
   })
   it('retains successful data during a failure and recovers automatically on a later read', async () => {
     let fail = false

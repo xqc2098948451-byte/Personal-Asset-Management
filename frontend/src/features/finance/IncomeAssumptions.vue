@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { routerKey } from 'vue-router'
 import { computed, inject, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
-import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
+import { copyDraft as copy, editableRejection, sendCommand } from '../commands/intent'
+import { useCommandSession } from '../commands/session'
+import { api, draftMemory, unresolvedMutations } from '../../api/client'
 import { useResource, problem } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
-import { normalizedFinancialPayload, verifySavedFinancialPayload, payloadDecoder, parseMinor, readMinor, showMinor } from './contracts'
-import { record, text, integer, nullable, day } from '../read/decode'
+import { financialRevision as decode, financialStatePath, newState, normalizedFinancialPayload, readFinancialState, verifySavedFinancialPayload, payloadDecoder, type FinancialIntent as Intent, parseMinor, readMinor, showMinor } from './contracts'
+import { record, integer, nullable, day } from '../read/decode'
+import { chinaToday } from '../read/format'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
 import { useCashAccounts } from '../cash/accounts'
 import PaymentConfirmation from './PaymentConfirmation.vue'
@@ -19,31 +22,27 @@ function openExpense(event: MouseEvent) {
 }
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[generation?:number];assumptionStatus:[status:string]}>()
-const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
+const today=chinaToday()
 type Payload=ReturnType<typeof payloadDecoder>
 type Input={asOf:string;salary:string;salaryDay:string;salaryAccount:string|null}
-type Intent={key:string;body:{payload:Payload;base_revision:string|null;base_generation:number}}
 type Cache={input:Input;baseline:Payload;base:string|null;generation:number;original:Intent|null;conflict:boolean;review:boolean;message:string}
-const copy=<T,>(value:T):T=>JSON.parse(JSON.stringify(value))
 const minor=(value:number|string|null)=>value===null?'':showMinor(value)
-const blank=():Payload=>({as_of:today,liabilities_confirmed:false,liabilities:[],include_cash:true,include_bonds:true,
-  salary_minor:null,salary_day:null,salary_in_balance:null,salary_balance_month:null,monthly_dca_minor:null,remaining_dca_minor:null,remaining_dca_month:today.slice(0,7)})
 const inputFor=(value:Payload):Input=>({asOf:value.as_of,salary:minor(value.salary_minor),
   salaryDay:value.salary_day===null?'':String(value.salary_day),salaryAccount:value.salary_cash_position_id??null})
-const decode=(value:unknown)=>{const row=record(value);return {id:text(row.id),payload:payloadDecoder(row.payload),content_hash:text(row.content_hash)}}
 const memoryKey='finance-income-draft'
 const mountedEpoch=api.state.sessionEpoch
 const restored=copy(draftMemory.get(memoryKey)??null) as Cache|null
-const baseline=shallowRef(restored?.baseline??blank()),base=ref(restored?.base??null)
+const baseline=shallowRef(restored?.baseline??newState(today)),base=ref(restored?.base??null)
 let generation=restored?.generation??0
-let original=restored?.original??null,alive=true,timer:ReturnType<typeof setTimeout>|undefined
+const { alive, capture } = useCommandSession()
+let original=restored?.original??null,timer:ReturnType<typeof setTimeout>|undefined
 const input=reactive({...inputFor(baseline.value),...restored?.input})
 const baselineDate=computed(()=>baseline.value.as_of)
 const accounts=useCashAccounts(props.transport,false),paymentActive=ref(false)
 const ready=ref(false),dirty=ref(restored!==null),busy=ref(false),uncertain=ref(original!==null),conflict=ref(restored?.conflict??false),review=ref(restored?.review??false),saved=ref(false),message=ref(restored?.message??'')
 if(original)unresolvedMutations.add(`finance-income:${original.key}`)
 const page=useResource(async()=>{
-  const result=record(await props.transport.request('/api/v1/finance/state/'))
+  const result=await readFinancialState(props.transport)
   return {row:result.data===null?null:decode(result.data),generation:integer(result.data_generation),businessDate:result.business_date == null ? today : day(result.business_date),
     published:result.published_budget?record(result.published_budget):null,fixedExpense:result.monthly_fixed_expense_minor}
 })
@@ -61,7 +60,7 @@ const validation=computed(()=>{
   return ''
 })
 const status=computed(()=>busy.value?'收入假设保存中…':uncertain.value?'收入假设保存结果待确认':!ready.value?'收入假设尚未读取':conflict.value?'收入假设版本已变化，草稿已保留':validation.value&&dirty.value?'收入假设需检查输入':review.value?'收入假设草稿待核对后重试':dirty.value?'收入假设尚未保存':saved.value?'收入假设已自动保存':'收入假设已读取')
-watch(status,value=>{if(alive)emit('assumptionStatus',value)},{immediate:true})
+watch(status,value=>{if(alive())emit('assumptionStatus',value)},{immediate:true})
 const published=computed(()=>{
   const result=page.value.value
   return result && result.published?.month === result.businessDate.slice(0,7) ? result.published : null
@@ -93,16 +92,16 @@ function persist(){
 }
 function schedule(){
   clearTimeout(timer)
-  if(alive&&ready.value&&dirty.value&&!busy.value&&!uncertain.value&&!conflict.value&&!review.value&&!validation.value&&!page.error.value)timer=setTimeout(save,900)
+  if(alive()&&ready.value&&dirty.value&&!busy.value&&!uncertain.value&&!conflict.value&&!review.value&&!validation.value&&!page.error.value)timer=setTimeout(save,900)
 }
 function changed(){dirty.value=true;saved.value=false;message.value='';persist();schedule()}
 watch(()=>page.value.value,value=>{
   if(!value)return
   ready.value=true
-  if(!dirty.value){baseline.value=copy(value.row?.payload??blank());base.value=value.row?.id??null;generation=value.generation;Object.assign(input,inputFor(baseline.value))}
+  if(!dirty.value){baseline.value=copy(value.row?.payload??newState(today));base.value=value.row?.id??null;generation=value.generation;Object.assign(input,inputFor(baseline.value))}
   else if(!original){
     if(base.value!==(value.row?.id??null))conflict.value=true
-    else{baseline.value=copy(value.row?.payload??blank());generation=value.generation}
+    else{baseline.value=copy(value.row?.payload??newState(today));generation=value.generation}
     persist();schedule()
   }
 })
@@ -110,32 +109,32 @@ watch(()=>api.state.sessionEpoch,()=>{
   clearTimeout(timer)
   if(original&&!draftMemory.has(memoryKey))unresolvedMutations.delete(`finance-income:${original.key}`)
   original=null;ready.value=false;dirty.value=false;uncertain.value=false;conflict.value=false;review.value=false;saved.value=false
-  baseline.value=blank();base.value=null
-  Object.assign(input,inputFor(blank()));message.value='登录状态已变化，请离开本页后重新读取。'
+  baseline.value=newState(today);base.value=null
+  Object.assign(input,inputFor(newState(today)));message.value='登录状态已变化，请离开本页后重新读取。'
 },{flush:'sync'})
-onBeforeUnmount(()=>{alive=false;clearTimeout(timer);persist()})
+onBeforeUnmount(()=>{clearTimeout(timer);persist()})
 function candidate():Payload{
   return normalizedFinancialPayload({...copy(baseline.value),as_of:input.asOf,salary_minor:input.salary.trim()===''?null:parseMinor(input.salary.trim()),salary_day:input.salaryDay===''?null:Number(input.salaryDay),
     ...(input.salaryAccount!==null||baseline.value.salary_cash_position_id!==undefined?{salary_cash_position_id:input.salaryAccount}:{})})
 }
 async function send(intent:Intent){
-  if(busy.value||!alive)return
+  if(busy.value||!alive())return
   busy.value=true;message.value='';original=intent;uncertain.value=true
-  const epoch=api.state.sessionEpoch
+  const current = capture()
   unresolvedMutations.add(`finance-income:${intent.key}`);persist()
   try{
-    const result=record(await props.transport.request('/api/v1/finance/state/',{method:'POST',body:copy(intent.body),idempotencyKey:intent.key}))
-    if(!alive||epoch!==api.state.sessionEpoch)return
+    const result=record(await sendCommand(props.transport, financialStatePath, { key: intent.key, body: copy(intent.body) }))
+    if(!current())return
     const resultRow=decode(result.data),nextGeneration=integer(result.data_generation)
-    await verifySavedFinancialPayload(intent.body.payload, resultRow, () => props.transport.request('/api/v1/finance/state/'))
-    if(!alive||epoch!==api.state.sessionEpoch)return
+    await verifySavedFinancialPayload(intent.body.payload, resultRow, () => props.transport.request(financialStatePath))
+    if(!current())return
     baseline.value=copy(resultRow.payload);base.value=resultRow.id;generation=nextGeneration;Object.assign(input,inputFor(baseline.value))
     original=null;dirty.value=false;uncertain.value=false;conflict.value=false;review.value=false;saved.value=true
     unresolvedMutations.delete(`finance-income:${intent.key}`);persist()
     message.value='收入假设已自动保存；实际余额和持仓未改动。';emit('saved')
   }catch(cause){
-    if(!alive||epoch!==api.state.sessionEpoch)return
-    if(cause instanceof ApiError&&cause.status>=400&&cause.status<500&&cause.code!=='INVALID_RESPONSE'&&cause.code!=='IDEMPOTENCY_CONFLICT'){
+    if(!current())return
+    if(editableRejection(cause)){
       original=null;uncertain.value=false;unresolvedMutations.delete(`finance-income:${intent.key}`)
       conflict.value=cause.status===409;review.value=!conflict.value
       message.value=conflict.value?'资料版本已变化，草稿已保留；请刷新基线并核对后重试。':'输入未通过服务端校验，草稿已保留；请检查后重试。'
@@ -156,7 +155,7 @@ async function rebase(){
   clearTimeout(timer);await page.refresh()
   const current=page.value.value
   if(!current||page.error.value){message.value='未能刷新版本，草稿已保留；请稍后重试。';return}
-  baseline.value=copy(current.row?.payload??blank());base.value=current.row?.id??null;generation=current.generation
+  baseline.value=copy(current.row?.payload??newState(today));base.value=current.row?.id??null;generation=current.generation
   conflict.value=false;review.value=true;message.value='已更新版本基线，收入草稿已保留；请核对收入和资料日期后重试。';persist()
 }
 function paymentSaved(generation?:number){

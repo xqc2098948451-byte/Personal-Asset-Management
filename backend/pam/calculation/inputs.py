@@ -27,6 +27,7 @@ OWNER = 'WU021_VALUATION_CURRENT'
 REPLAY_OWNER = 'WU021_EXACT_REPLAY'
 CALCULATOR = 'valuation-risk-publication'
 VERSION = 'wu021.v1'
+ACCOUNT_MODULES = ('bond', 'cash', 'equity', 'gold')
 
 
 def row_data(row):
@@ -73,17 +74,24 @@ def account_inputs(owner_id):
     return sorted(rows, key=lambda x: json_text(x['reference']))
 
 
+def confirmation_binding(row, *, historical=False):
+    result = dict(id=str(row.pk), module=row.module, as_of_date=row.as_of_date.isoformat(),
+                  content_hash=row.content_hash, generation=row.published_generation)
+    if historical:
+        result.update(confirmed_at=row.confirmed_at.isoformat(), source_kind=row.source_kind)
+    return result
+
+
 def confirmation_inputs(owner_id, *, bond_cutoff=None):
     result = []
-    for module in ('bond', 'cash', 'equity', 'gold'):
+    for module in ACCOUNT_MODULES:
         query = AccountConfirmation.objects.filter(owner_id=owner_id, module=module)
         if module == 'bond' and bond_cutoff is not None:
             day, at, generation = bond_cutoff
             query = query.filter(as_of_date__lte=day, confirmed_at__lte=at, published_generation__lte=generation)
         row = query.order_by('-published_generation').first()
         if row:
-            result.append(dict(id=str(row.pk), module=module, as_of_date=row.as_of_date.isoformat(),
-                content_hash=row.content_hash, generation=row.published_generation))
+            result.append(confirmation_binding(row))
     return result
 
 
@@ -287,8 +295,12 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
+        from pam.accounts.cashflow import snapshot_cashflow
         from pam.accounts.dca_deduction import capture_effects
-        deductions = capture_effects(owner_id, accounts, valuation_date, valuation_at)
+        cashflow = (snapshot_cashflow(owner_id, valuation_date, valuation_at=valuation_at)
+            if calculation_closure_enabled or financial_state_enabled else None)
+        deductions = capture_effects(owner_id, accounts, valuation_date, valuation_at,
+            cashflow=cashflow if calculation_closure_enabled else None)
         if deductions is not None:
             policy_manifest['dca_deduction_effects'] = deductions
         confirmations = confirmation_inputs(owner_id,
@@ -300,22 +312,24 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 liability_forecast_policy=LIABILITY_FORECAST_POLICY,
                 coverage_evidence_policy=COVERAGE_POLICY,
                 financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
-            from pam.accounts.cashflow import snapshot_cashflow
-            from pam.accounts.dca_schedule import capture_budget
+            from pam.accounts.dca_schedule import capture_budget, consumed_accrual_days
             from pam.accounts.financial_state import add_months
             captured_state=policy_manifest['financial_state']
             debts=[] if captured_state is None else captured_state['payload']['liabilities']
             horizon=max([valuation_date]+[date.fromisoformat(d['schedule']['rows'][-1]['date']) if 'schedule' in d
                 else add_months(date.fromisoformat(d['first_due']),d['count']-1) for d in debts])
+            consumed = consumed_accrual_days(owner_id, events=cashflow['events'], captured_at=valuation_at,
+                through=valuation_date) if calculation_closure_enabled else None
             policy_manifest['dca_budget']=capture_budget(owner_id,valuation_date,captured_at=valuation_at,
-                events=snapshot_cashflow(owner_id,valuation_date,valuation_at=valuation_at)['events'],end=horizon)
+                events=cashflow['events'],end=horizon,consumed=consumed)
             policy_manifest['bond_presentation_policy']='BOND_PRESENTATION_V1'
         if calculation_closure_enabled:
-            from pam.accounts.cashflow import snapshot_cashflow, pending_actual_changes
+            from pam.accounts.cashflow import pending_actual_changes
             from .cashflow_archive import ARCHIVED_CASH_POLICY
-            from .closure_inputs import POLICY
-            policy_manifest.update(calculation_closure_policy=POLICY,
-                cashflow=snapshot_cashflow(owner_id, valuation_date, valuation_at=valuation_at))
+            from .closure_inputs import CASH_BRIDGE_POLICY, POLICY, cash_bridge
+            policy_manifest.update(calculation_closure_policy=POLICY, cashflow=cashflow,
+                cash_bridge_policy=CASH_BRIDGE_POLICY, cash_bridge=cash_bridge(
+                    cashflow, valuation_date, deductions or {}, policy_manifest.get('dca_budget')))
             selected_revisions = {a['reference']['id'] for a in accounts}
             wanted = {r['actual_revision_id'] for r in policy_manifest['cashflow']['events']
                 if r['actual_revision_id']}

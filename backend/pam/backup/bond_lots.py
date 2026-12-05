@@ -5,14 +5,13 @@ from .restore import RestoreInvalid
 
 
 def validate_bond_lots(tables):
-    from .split_contract import table_columns
+    from .split_contract import records
     from pam.accounts.bonds import purchase_lots
     from pam.accounts.errors import ConfirmationError
-    table = 'accounts_bondholdingrevision'
-    records = [dict(zip(table_columns(tables, table), row, strict=True)) for row in tables[table]['rows']]
-    by_id = {row['revision_id']: row for row in records}
+    rows = records(tables, 'accounts_bondholdingrevision')
+    by_id = {row['revision_id']: row for row in rows}
     try:
-        for row in records:
+        for row in rows:
             value = row.get('purchase_lots')
             if value is None:
                 previous = by_id.get(row['previous_revision_id'])

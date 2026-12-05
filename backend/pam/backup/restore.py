@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import shutil
 import sqlite3
-import stat
 from types import SimpleNamespace
 from uuid import UUID
 
@@ -19,34 +18,37 @@ from django.utils import timezone
 
 from pam.market.evidence import BodyStore
 
+from .bundle import RestoreInvalid, bounded_bytes, regular as _regular
 from .models import RestoreTestRecord
 from .package import BackupInvalid, _hash, _safe_root, _write
-
-
-class RestoreInvalid(RuntimeError):
-    pass
 
 
 _BODY_FILE = re.compile(r"bodies/([0-9a-f]{2})/([0-9a-f]{64})\Z")
 _TARGET = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 
 
-def _regular(path):
-    BodyStore._check_components(path)
-    try:
-        info = path.lstat()
-    except (FileNotFoundError, PermissionError) as exc:
-        raise RestoreInvalid("Package file is missing or inaccessible.") from exc
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-        raise RestoreInvalid("Package contains an unsafe file identity.")
+def _restore_roots(package_root, restore_root, message, *, decrypted_staging=False):
+    packages, root = _safe_root(package_root), _safe_root(restore_root)
+    private_staging = decrypted_staging and packages.parent == root and packages.name.startswith('.decrypt-work-')
+    if root.is_relative_to(packages) or (packages.is_relative_to(root) and not private_staging):
+        raise RestoreInvalid(message)
+    return packages, root
+
+
+def _finish_restore(attempt, *, integrity=None, error=None):
+    attempt.finished_at = timezone.now()
+    if error is None:
+        attempt.status, attempt.integrity = 'PASS', integrity
+        fields = ('integrity',)
+    else:
+        attempt.status, attempt.error_category = 'FAILED', error
+        fields = ('error_category',)
+    attempt.save(update_fields=['status', *fields, 'finished_at'])
+    return attempt
 
 
 def _manifest(record, package):
-    manifest_path = package / "manifest.json"
-    _regular(manifest_path)
-    if manifest_path.stat().st_size > 8 * 1024 * 1024:
-        raise RestoreInvalid("Package manifest is too large.")
-    raw = manifest_path.read_bytes()
+    raw = bounded_bytes(package / "manifest.json", 8 * 1024 * 1024, "Package manifest is too large.")
     if hashlib.sha256(raw).hexdigest() != record.manifest_sha256:
         raise RestoreInvalid("Package manifest hash differs from durable record.")
     try:
@@ -691,7 +693,10 @@ def _verify_history_links(snapshot):
                         row["coverage_status"] != expected_payload["coverage_status"] or
                         any(row[key] != value for key, value in REPORT_VERSIONS.items())):
                     raise RestoreInvalid("Historical report payload binding differs.")
-    from pam.history.amendments import _apply_patches, CORRECTION_VERSION, VERSIONS as CORRECTION_VERSIONS
+    from pam.history.amendments import (
+        _apply_patches, correction_binding, publication_versions, strategy_bindings,
+        VERSIONS as CORRECTION_VERSIONS,
+    )
 
     snapshot_amendments = {}
     for table, original_table, original_column, kind in (
@@ -739,33 +744,18 @@ def _verify_history_links(snapshot):
             if kind == 'SNAPSHOT':
                 _verify_account_fact_evidence(snapshot, original, base_payload, evidence, digest)
                 corrected = _apply_patches(base_payload, evidence['patches'])
-                strategies = {original['period']: json.loads(original['payload'])['strategy']}
-                corrected_strategies = {original['period']: corrected['strategy']}
-                publication = json.loads(original['input_manifest'])['publication']
-                calculators = {original['period']: publication['calculator'] if publication else None}
-                rules = {original['period']: publication['rule_versions'] if publication else []}
             else:
                 corrected = _verify_frozen_report_evidence(snapshot, original, base_payload,
                     evidence, snapshot_contents, snapshot_amendments)
-                strategies = json.loads(original['payload'])['strategy_bindings_by_period']
-                corrected_strategies = corrected['strategy_bindings_by_period']
-                publications = json.loads(original['input_manifest'])['versions_by_period']
-                calculators = {period: value['calculator'] if value else None
-                    for period, value in publications.items()}
-                rules = {period: value['rule_versions'] if value else []
-                    for period, value in publications.items()}
-            expected = dict(owner_id=row['owner_id'], artifact_kind=kind,
-                original_artifact_id=str(UUID(row[original_column])),
-                original_artifact_hash=original['payload_hash'],
-                base_latest_amendment_id=str(UUID(row['previous_amendment_id'])) if previous else None,
-                original_effective_view_hash=base, original_strategy_bindings=strategies,
-                corrected_payload_hash=digest(corrected), evidence=evidence,
-                correction_input_hash=run['input_hash'], calculator_versions=calculators,
-                rule_versions=rules, correction_version=CORRECTION_VERSION,
-                replay_mode='VERIFIED_CORRECTION', scope='EXPLICIT_VERIFIABLE_CORRECTION_INPUT',
-                calculation_reproduced=False, corrected_at=canonical_time(row['corrected_at']),
-                reason=row['reason'], corrected_strategy_bindings=corrected_strategies,
-                **CORRECTION_VERSIONS)
+            period = original['period'] if kind == 'SNAPSHOT' else None
+            strategies = strategy_bindings(json.loads(original['payload']), period)
+            calculators, rules = publication_versions(json.loads(original['input_manifest']), period)
+            expected = correction_binding(row['owner_id'], kind, str(UUID(row[original_column])),
+                original['payload_hash'], str(UUID(row['previous_amendment_id'])) if previous else None,
+                strategies, run['input_hash'], calculators, rules, False)
+            expected.update(original_effective_view_hash=base, corrected_payload_hash=digest(corrected),
+                evidence=evidence, corrected_at=canonical_time(row['corrected_at']), reason=row['reason'],
+                corrected_strategy_bindings=strategy_bindings(corrected, period))
             if (corrected == base_payload or json_text(corrected) != row['corrected_payload'] or
                     manifest != expected or json.loads(row['original_strategy_bindings']) != strategies or
                     json.loads(run['original_strategy_bindings']) != strategies or
@@ -799,11 +789,8 @@ def restore_local_backup(record, package_root, restore_root, target_name, *, own
     try:
         if _TARGET.fullmatch(target_name or "") is None:
             raise RestoreInvalid("Restore target name is invalid.")
-        packages, root = _safe_root(package_root), _safe_root(restore_root)
-        if (root == packages or root.is_relative_to(packages) or
-                (packages.is_relative_to(root) and not (_decrypted_staging and
-                    packages.parent == root and packages.name.startswith(".decrypt-work-")))):
-            raise RestoreInvalid("Restore root must be isolated from package storage.")
+        packages, root = _restore_roots(package_root, restore_root,
+            "Restore root must be isolated from package storage.", decrypted_staging=_decrypted_staging)
         target = root / target_name
         BodyStore._check_components(target)
         if target.exists():
@@ -855,17 +842,10 @@ def restore_local_backup(record, package_root, restore_root, target_name, *, own
             raise RestoreInvalid("Restore target appeared during verification.")
         phase = "PUBLISH"
         os.rename(staging, target)
-        attempt.status = "PASS"
-        attempt.integrity = integrity
-        attempt.finished_at = timezone.now()
-        attempt.save(update_fields=["status", "integrity", "finished_at"])
-        return attempt
+        return _finish_restore(attempt, integrity=integrity)
     except Exception as exc:
-        attempt.status = "FAILED"
-        attempt.error_category = "RESTORE_" + phase + (
-            "_STAGING_RETAINED" if "staging" in locals() and staging.exists() else "")
-        attempt.finished_at = timezone.now()
-        attempt.save(update_fields=["status", "error_category", "finished_at"])
+        _finish_restore(attempt, error="RESTORE_" + phase + (
+            "_STAGING_RETAINED" if "staging" in locals() and staging.exists() else ""))
         if isinstance(exc, (sqlite3.DatabaseError, OSError, BackupInvalid, ValueError)):
             raise RestoreInvalid("Isolated restore could not verify package data.") from exc
         raise

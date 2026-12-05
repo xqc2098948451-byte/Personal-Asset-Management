@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 import json
+from functools import partial
 
 from .references import EntityRef, RevisionRef
 from .values import require_utc, utc_text
@@ -12,13 +13,21 @@ MAX_AUDIT_BYTES = 4096
 OPERATIONS = {"CREATE", "REVISE", "ARCHIVE", "AMEND"}
 
 
-def unique_object(pairs):
+def unique_object(pairs, *, duplicate='Duplicate audit key.'):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("Duplicate audit key.")
+            raise ValueError(duplicate) if duplicate else ValueError()
         result[key] = value
     return result
+
+
+def strict_json(raw, *, duplicate=None, nonfinite=None, forbid_floats=False):
+    def reject(_):
+        raise ValueError(nonfinite) if nonfinite else ValueError()
+
+    return json.loads(raw, object_pairs_hook=partial(unique_object, duplicate=duplicate),
+                      parse_constant=reject, parse_float=reject if forbid_floats else float)
 
 
 @dataclass(frozen=True)
@@ -100,7 +109,7 @@ def record_audit(entity, actor, old_revision, new_revision, operation, *, confir
     """
     from django.db import connection
     from .errors import InvalidReference
-    from .models import AcceptedRevision, CoreAudit
+    from .models import AcceptedRevision
     from .values import utc_now
 
     if not connection.in_atomic_block:
@@ -128,5 +137,11 @@ def record_audit(entity, actor, old_revision, new_revision, operation, *, confir
     created_at = timestamp if timestamp is not None else utc_now()
     change = AuditChange(entity, old_record.reference if old_record else None,
                          new_record.reference if new_record else None, created_at, operation, confirmation, challenge)
-    return CoreAudit.objects.create(actor=actor, created_at=created_at, schema_version=1,
+    return append_audit(actor, change)
+
+
+def append_audit(actor, change):
+    from .models import CoreAudit
+
+    return CoreAudit.objects.create(actor=actor, created_at=change.timestamp, schema_version=1,
                                     payload=change.canonical_json(), content_hash=change.content_hash)

@@ -1,4 +1,6 @@
 """Account identity and exact face balances only; no public bond metadata."""
+from datetime import date
+
 from pam.core.values import ValueUnit, utc_text
 from .errors import ConfirmationError
 from .funds import CODE, MONEY, business_date, encoded, exact_keys, number, scaled
@@ -89,35 +91,18 @@ def serialize_holding(revision):
 
 def resolve(candidate, bases, actor, *, check_current):
     """Bond content adapter; shared confirmation owns tokens, replay and transaction."""
-    from .confirmation import current_revision
-    from .models import BondHolding, BondHoldingRevision
-    creates = {c["holding_id"]: c for c in candidate["changes"] if c["operation"] == "CREATE"}
-    ids = {c["holding_id"] for collection in ("changes", "carry_forward") for c in candidate[collection]}
-    if set(bases) != ids - set(creates) or any(b["dca_revision"] is not None for b in bases.values()):
-        raise ConfirmationError("INVALID_BASE_REVISIONS")
-    identities, old_holdings = {}, {}
-    for identity in sorted(ids):
-        if identity in creates:
-            if check_current and BondHolding.objects.filter(pk=identity).exists():
-                raise ConfirmationError("STALE_REVISION", 409, details={"field": "holding_id"})
-            identities[identity] = old_holdings[identity] = None
-            continue
-        try:
-            holding = BondHolding.objects.select_related("instrument").get(pk=identity, owner=actor)
-        except BondHolding.DoesNotExist:
-            raise ConfirmationError("NOT_FOUND", 404) from None
-        try:
-            old = holding.revisions.select_related("confirmation").get(pk=bases[identity]["holding_revision"])
-        except BondHoldingRevision.DoesNotExist:
-            raise ConfirmationError("STALE_REVISION", 409, details={"field": "holding_revision"}) from None
-        if check_current:
-            if holding.archived_at is not None:
-                raise ConfirmationError("HOLDING_ARCHIVED", 409)
-            leaf = current_revision(holding, BondHoldingRevision, "holding")
-            if leaf is None or leaf.pk != old.pk:
-                raise ConfirmationError("STALE_REVISION", 409, details={"field": "holding_revision"})
-        identities[identity], old_holdings[identity] = holding, old
+    from .confirmation import carry_source, latest_carry_id, resolve_single_revision_bases
+    from .models import BondHolding, BondHoldingRevision, CashflowEvent
+    identities, old_holdings = resolve_single_revision_bases(candidate, bases, actor, BondHolding, BondHoldingRevision,
+        relation="holding", identity_key="holding_id", revision_key="holding_revision", check_current=check_current, select_related=("instrument",))
     changes, high, sources = [], [], {}
+    reconciliation = False
+    if check_current and 'cash_settlement' not in candidate and any(
+            change['operation'] in ('CREATE', 'REVISE') for change in candidate['changes']):
+        day = date.fromisoformat(candidate['as_of'])
+        events = CashflowEvent.objects.filter(owner=actor)
+        reconciliation = (events.filter(kind='BASELINE', as_of_date__lte=day).exists()
+            and events.filter(kind='INVESTMENT_SELL', as_of_date=day).exists())
     for change in candidate["changes"]:
         identity, operation = change["holding_id"], change["operation"]
         old = old_holdings[identity]
@@ -131,7 +116,8 @@ def resolve(candidate, bases, actor, *, check_current):
         classification = {"module": "bond", "bond_code": change["bond_code"] if operation == "CREATE" else identities[identity].instrument.bond_code}
         changes.append({"holding_id": identity, "operation": operation, "old_revision": str(old.pk) if old else None,
             "old": {**holding_fact(old), **classification, "archived": False} if old else None,
-            "new": {**fact, **classification, "archived": operation == "ARCHIVE"}})
+            "new": {**fact, **classification, "archived": operation == "ARCHIVE"},
+            **({"cashflow_reconciliation_required": True} if reconciliation and operation != "ARCHIVE" else {})})
         if operation == "ARCHIVE":
             if check_current and (old.face_amount_minor or old.total_cost_minor):
                 raise ConfirmationError("HOLDING_NOT_CLEARED", 409)
@@ -143,27 +129,25 @@ def resolve(candidate, bases, actor, *, check_current):
     for selection in candidate["carry_forward"]:
         identity = selection["holding_id"]
         old = old_holdings[identity]
-        source = old.confirmation
-        if str(source.pk) != selection["confirmation_id"] or source.period >= candidate["period"]:
-            raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
-        sources[source.pk] = source
+        carry_source(candidate, selection, old, sources)
         fact = {**holding_fact(old), "bond_code": identities[identity].instrument.bond_code, "module": "bond", "archived": False}
         changes.append({"holding_id": identity, "operation": "REVISE", "old_revision": str(old.pk),
             "old": fact, "new": fact, "carry_forward": True})
         if old.face_amount_minor == 0:
             high.append({"holding_id": identity, "reason": "FACE_AMOUNT_ZERO"})
-    parent = max(sources.values(), key=lambda c: (c.published_generation, c.pk.int)).pk if sources else None
-    return {"holdings": sorted(changes, key=lambda c: c["holding_id"]), "dca_plans": []}, high, parent, identities, old_holdings, {i: None for i in ids}
+    parent = latest_carry_id(sources)
+    return {"holdings": sorted(changes, key=lambda c: c["holding_id"]), "dca_plans": []}, high, parent, identities, old_holdings, dict.fromkeys(identities)
 
 
 def write_revision(identity, old, fact, confirmation, operation, *, carry=False):
+    from .confirmation import confirmed_revision_values
     from .models import BondHoldingRevision
     value = fact["quantity"]
     converted = value["basis"] == "UNITS_CONVERSION"
     source = (old.unit_source_confirmation if carry or operation == "ARCHIVE" else confirmation) if converted else None
-    return BondHoldingRevision.objects.create(holding=identity, logical_entity_type="bond_holding", logical_entity_id=identity.pk,
-        previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
-        source_timezone="Asia/Shanghai", quantity_basis=value["basis"], face_amount_minor=scaled(value["face_amount"], MONEY),
+    return BondHoldingRevision.objects.create(holding=identity,
+        **confirmed_revision_values('bond_holding', identity, old, confirmation),
+        quantity_basis=value["basis"], face_amount_minor=scaled(value["face_amount"], MONEY),
         original_units_scaled=scaled(value["original_units"], ORIGINAL_UNITS) if converted else None,
         face_value_per_unit_minor=scaled(value["face_value_per_unit"], MONEY) if converted else None,
         unit_source_kind="USER_MANUAL" if converted else None, unit_source_confirmation=source,

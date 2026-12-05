@@ -175,18 +175,22 @@ def expected_authority(scope):
     return value
 
 
+def verify_carried_backup_binding(report, carry):
+    if any(report[k] != carry[k] for k in ('scope_sha256', 'contract_sha256', 'rc_manifest_sha256', 'profile_sha256')):
+        raise ValueError('Carried daily report predecessor differs.')
+    current = report['current']
+    names = {'revision_sha256': 'current_revision_sha256', 'backup_id': 'market_backup_id',
+        **{key: key for key in ('personal_backup_id', 'snapshot_id', 'source_snapshot_sha256', 'personal_hash', 'market_hash')}}
+    if any(current[key] != carry[name] for key, name in names.items()):
+        raise ValueError('Carried daily report package identity differs.')
+
+
 def carried_backup_report(profile, raw, report):
     """Permit one byte-exact previous daily report, retaining its old RC identity."""
-    carry=validated_backup_carry(profile)
-    if carry is None or sha256(raw).hexdigest()!=carry['report_sha256']:return False
-    if any(report.get(k)!=carry[k] for k in ('scope_sha256','contract_sha256','rc_manifest_sha256','profile_sha256')):
-        raise ValueError('Carried daily report predecessor differs.')
-    current=report.get('current',{})
-    names={'revision_sha256':'current_revision_sha256','personal_backup_id':'personal_backup_id',
-        'backup_id':'market_backup_id','snapshot_id':'snapshot_id','source_snapshot_sha256':'source_snapshot_sha256',
-        'personal_hash':'personal_hash','market_hash':'market_hash'}
-    if any(current.get(k)!=carry[v] for k,v in names.items()):
-        raise ValueError('Carried daily report package identity differs.')
+    carry = validated_backup_carry(profile)
+    if carry is None or sha256(raw).hexdigest() != carry['report_sha256']:
+        return False
+    verify_carried_backup_binding(report, carry)
     return True
 
 

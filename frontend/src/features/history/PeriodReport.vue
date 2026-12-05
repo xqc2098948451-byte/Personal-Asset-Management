@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { init } from '../../charts/echarts'
 import ChartPanel from '../../components/ChartPanel.vue'
 import AssetTrendControls from '../../components/AssetTrendControls.vue'
 import { periodChartColors, type PeriodChartData } from '../../charts/options'
@@ -108,7 +107,6 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
   }
   return null
 })
-const createReportChart = (element: HTMLElement) => init(element, undefined, { renderer: 'svg', height: 220 })
 </script>
 
 <template>
@@ -132,7 +130,7 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
     <section class="report-section report-composition" aria-label="期末资产构成">
       <h3>期末资产构成</h3>
       <div class="composition-layout">
-        <ChartPanel v-if="composition" class="report-chart composition-chart" :chart="composition" kind="donut" :show-data-table="false" :create-chart="createReportChart" />
+        <ChartPanel v-if="composition" class="report-chart composition-chart" :chart="composition" kind="donut" :show-data-table="false" :height="220" />
         <p v-else class="composition-empty">四类资产余额不足以绘制构成图。</p>
         <div class="asset-breakdown" :class="{ 'has-asset-deltas': hasAssetDeltas }">
           <div class="asset-breakdown-head" aria-hidden="true"><span>类别</span><span>占总资产</span><span>期末金额（元）</span><span v-if="hasAssetDeltas">较期初（元）</span></div>
@@ -149,9 +147,9 @@ const createReportChart = (element: HTMLElement) => init(element, undefined, { r
     </section>
     <section v-if="dailyTrend.dates.length" class="report-section" aria-label="日度资产走势">
       <AssetTrendControls v-model="dailyCategory" />
-      <ChartPanel class="report-chart report-trend" :chart="dailyTrend" :show-data-table="false" :create-chart="createReportChart" />
+      <ChartPanel class="report-chart report-trend" :chart="dailyTrend" :show-data-table="false" :height="220" />
     </section>
-    <ChartPanel v-if="visual" class="report-chart report-trend" :chart="visual.chart" :kind="visual.kind" :show-data-table="false" :create-chart="createReportChart" />
+    <ChartPanel v-if="visual" class="report-chart report-trend" :chart="visual.chart" :kind="visual.kind" :show-data-table="false" :height="220" />
     <section v-if="hasCashComparison" class="report-section">
       <h3>资金变化</h3>
       <div class="table-scroll"><table aria-label="报告期资金变化"><thead><tr><th>项目</th><th>金额（元）</th></tr></thead><tbody>

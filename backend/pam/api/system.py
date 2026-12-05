@@ -8,13 +8,12 @@ from time import monotonic
 from django.conf import settings as app_settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import DatabaseError, connection
-from django.http import JsonResponse
 
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.authentication import managed_accounts as managed
 from pam.core.errors import PersistenceError
-from .common import AssetReadError, validated_query
+from .common import AssetReadError, no_store_response, validated_query
 from .metrics import public_value
 from .system_health import read_system_health as read_health
 from .system_settings import read_settings
@@ -92,10 +91,7 @@ def system_get(reader, component, *, account_scoped=False):
             else:
                 with operational_read():
                     body = public_value(reader(request.user.pk))
-            response = JsonResponse(dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION,
-                request_id=request.request_id))
-            response['Cache-Control'] = 'no-store'
-            return response
+            return no_store_response(request, dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION))
         except AssetReadError:
             return error(request, 'INVALID_REQUEST', 'System request rejected.', 400)
         except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError,

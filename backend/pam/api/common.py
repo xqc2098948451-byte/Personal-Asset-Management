@@ -100,11 +100,12 @@ class CurrentAssetReadContext:
             public_value(view['valuation_date_vector']), manifest,
             {r['metric_key']: r for r in rows}, view, confirmations)
 
-    def envelope(self, data):
+    def envelope(self, data, pagination=None):
         return dict(data=public_value(data), schema_version=ASSET_READ_SCHEMA_VERSION,
             run_id=self.run_id, strategy_version_id=self.strategy_version_id,
             data_generation=self.data_generation, calculated_at=self.calculated_at,
-            valuation_date=self.valuation_date, input_dates=self.input_dates)
+            valuation_date=self.valuation_date, input_dates=self.input_dates,
+            **({'pagination': pagination} if pagination is not None else {}))
 
     def used(self, model, identity):
         return any(l['model'] == model and l['identity'] == str(identity) for l in self.manifest['market'])
@@ -118,19 +119,30 @@ class CurrentAssetReadContext:
         return [self.confirmations[c['id']] for c in self.manifest['confirmations'] if c['module'] == module]
 
 
-def page(items, query):
-    limit, offset = query['limit'], query['offset']
+def page(items, query, *, prefix=''):
+    limit, offset = (query[prefix + key] for key in ('limit', 'offset'))
     return items[offset:offset + limit], dict(limit=limit, offset=offset, count=len(items))
 
 
-def pagination_query(query):
+PAGINATION_PARAMETERS = (('limit', 50, 1, 100), ('offset', 0, 0, 2**63 - 1))
+
+
+def pagination_query(query, *, prefix=''):
     query = dict(query)
-    for key, default, minimum, maximum in (('limit', 50, 1, 100), ('offset', 0, 0, 2**63 - 1)):
+    for name, default, minimum, maximum in PAGINATION_PARAMETERS:
+        key = prefix + name
         value = query.get(key, str(default))
         if not re.fullmatch(r'[0-9]{1,19}', value) or not minimum <= int(value) <= maximum:
             raise AssetReadError('INVALID_REQUEST')
         query[key] = int(value)
     return query
+
+
+def no_store_response(request, body, *, status=200):
+    body['request_id'] = request.request_id
+    response = JsonResponse(body, status=status)
+    response['Cache-Control'] = 'no-store'
+    return response
 
 
 def validated_query(request, allowed, paginated):
@@ -154,7 +166,7 @@ def validated_query(request, allowed, paginated):
     return query
 
 
-def owner_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=None):
+def owner_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=None, legacy_cache_only=False):
     """Reuse the existing session/owner/error boundary, including direct calls."""
     def decorate(reader):
         @wraps(reader)
@@ -173,26 +185,23 @@ def owner_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=
             try:
                 allowed = set(selectors) | ({'limit', 'offset'} if paginated else set())
                 query = validated_query(request, allowed, paginated)
-                from .display_snapshot_response import cached_response
+                from .display_snapshot_response import cached_response, enabled
                 cached = cached_response(request, query, daily_scope=daily_scope)
                 if cached is not None:
                     return cached
                 with read_transaction():
                     owner_id = request.user.pk
-                    if cache_version is None:
+                    if cache_version is None or (legacy_cache_only and enabled()):
                         body = reader(owner_id, query)
                     else:
                         from .read_cache import response_cache
                         key = (reader.__module__, reader.__name__, owner_id, tuple(sorted(query.items())),
                             cache_version(owner_id, query))
                         body = response_cache.get_or_build(key, lambda: reader(owner_id, query))
-                if daily_scope is not None:
-                    from .daily_assets import add_daily_assets
-                    add_daily_assets(body, owner_id, daily_scope)
-                body['request_id'] = request.request_id
-                response = JsonResponse(body)
-                response['Cache-Control'] = 'no-store'
-                return response
+                    if daily_scope is not None:
+                        from .daily_assets import add_daily_assets
+                        add_daily_assets(body, owner_id, daily_scope)
+                return no_store_response(request, body)
             except AssetReadError as exc:
                 return error(request, exc.code, 'Asset request rejected.', exc.status)
             except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError, KeyError, DecimalException, PersistenceError):
@@ -202,19 +211,16 @@ def owner_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=
     return decorate
 
 
-def asset_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=None):
+def asset_get(*, selectors=(), paginated=False, cache_version=None, daily_scope=None, legacy_cache_only=False):
     """Retain WU024's mandatory single-current-context semantics unchanged."""
     def decorate(serializer):
         @wraps(serializer)
         def reader(owner_id, query):
             ctx = CurrentAssetReadContext.load(owner_id)
             data, pagination = serializer(ctx, query)
-            body = ctx.envelope(data)
-            if pagination is not None:
-                body['pagination'] = pagination
-            return body
+            return ctx.envelope(data, pagination)
         view = owner_get(selectors=selectors, paginated=paginated, cache_version=cache_version,
-            daily_scope=daily_scope)(reader)
+            daily_scope=daily_scope, legacy_cache_only=legacy_cache_only)(reader)
         view.__wrapped__ = serializer
         view._display_serializer = serializer
         return view

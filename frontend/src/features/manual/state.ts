@@ -1,5 +1,7 @@
 import { reactive } from 'vue'
+import { record as object } from '../read/decode'
 import { ApiError, draftMemory } from '../../api/client'
+import { clientRejection, confirmationBody, matchesPreview, sendCommand } from '../commands/intent'
 import { formatError } from '../read/error-messages'
 import { admitContext, admitPreview } from './admission'
 import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
@@ -19,10 +21,6 @@ type SessionOptions = { module: ManualModule; period: string; asOf: string; arch
 export type PendingManualOperation = (ManualAction | { kind: 'archive'; holdingId: string } | { kind: 'confirmation' })
   & { period: string; asOf: string }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(0, 'INVALID_RESPONSE')
-  return value as Record<string, unknown>
-}
 function sameJson(left: unknown, right: unknown): boolean {
   if (left === right) return true
   if (!left || !right || typeof left !== 'object' || typeof right !== 'object' || Array.isArray(left) !== Array.isArray(right)) return false
@@ -408,14 +406,12 @@ export class ManualSession {
   private async performCommit(challenge: string | null): Promise<void> {
     const p = this.state.preview!
     if (!this.operationKey) throw new Error('Confirmed operation key required')
-    this.pending = { body: copy({ candidate: p.candidate, base_revisions: p.base_revisions, base_generation: p.base_generation,
-      preview_id: p.preview_id, content_hash: p.content_hash, preview_binding: p.preview_binding, challenge }),
+    this.pending = { body: copy(confirmationBody(p, challenge)),
       key: this.operationKey, preview: copy(p) }
     this.remember(); await this.sendPending()
   }
   private accepted(result: ConfirmationRecord): void {
-    if (!this.pending || result.module !== this.options.module || result.preview_id !== this.pending.body.preview_id ||
-      result.content_hash !== this.pending.body.content_hash || typeof result.id !== 'string' || !uuid.test(result.id) ||
+    if (!this.pending || result.module !== this.options.module || !matchesPreview(result, this.pending.body) || typeof result.id !== 'string' || !uuid.test(result.id) ||
       !isBusinessPeriod(result.period) || !isBusinessDate(result.as_of_date) ||
       result.period !== this.pending.body.candidate.period || result.as_of_date !== this.pending.body.candidate.as_of ||
       !isUtcText(result.confirmed_at) ||
@@ -426,8 +422,7 @@ export class ManualSession {
   private async sendPending(): Promise<void> {
     if (!this.pending) return
     this.state.busy = true; this.state.phase = 'saving'
-    try { const value = object(await this.transport.request(this.endpoint('commit'), { method: 'POST',
-      body: copy(this.pending.body), idempotencyKey: this.pending.key })); this.accepted(object(value.data) as unknown as ConfirmationRecord) }
+    try { const value = object(await sendCommand(this.transport, this.endpoint('commit'), { key: this.pending.key, body: copy(this.pending.body) })); this.accepted(object(value.data) as unknown as ConfirmationRecord) }
     catch (error) { await this.rejected(error, true) }
     finally { this.state.busy = false; if (this.pending || !this.state.saved) this.remember() }
   }
@@ -444,7 +439,7 @@ export class ManualSession {
       this.state.message = formatError(error, ['STALE_GENERATION', 'STALE_REVISION'].includes(error.code)
         ? '草稿保留，请比较最新资料后重新预览' : undefined)
       try { this.state.latestContext = await this.context() } catch { /* keep the original draft and baseline */ }
-    } else if (write && !(error instanceof ApiError && error.status >= 400 && error.status < 500)) {
+    } else if (write && !clientRejection(error)) {
       this.state.phase = 'uncertain'
       this.state.message = formatError(error, '保存结果尚未确认，请先查询保存结果，再使用相同操作重试')
     } else {

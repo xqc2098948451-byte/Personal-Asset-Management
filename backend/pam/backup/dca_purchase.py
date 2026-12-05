@@ -6,14 +6,12 @@ from .restore import RestoreInvalid
 
 
 def validate_purchase_terms(tables):
-    from .split_contract import table_columns
+    from .split_contract import records
     from pam.accounts.dca_purchase import normalize_terms, purchase_quote
-    def records(table):
-        return [dict(zip(table_columns(tables,table),row,strict=True)) for row in tables[table]['rows']]
     try:
-        plans={row['id']:row for row in records('accounts_dcaplan')}
-        funds={row['id']:row for row in records('accounts_fundinstrument')}
-        for row in records('accounts_dcaplanrevision'):
+        plans={row['id']:row for row in records(tables, 'accounts_dcaplan')}
+        funds={row['id']:row for row in records(tables, 'accounts_fundinstrument')}
+        for row in records(tables, 'accounts_dcaplanrevision'):
             if row.get('purchase_terms') is None: continue
             terms=json.loads(row['purchase_terms'])
             if normalize_terms(terms)!=terms: raise ValueError('Noncanonical fee terms.')

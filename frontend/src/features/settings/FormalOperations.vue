@@ -150,11 +150,6 @@ const resources = computed(() => [
 .formal-operations {
   margin: 0;
   padding: 16px clamp(12px, 2vw, 20px) 4px;
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-radius);
-  background: var(--pam-surface);
-  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-  backdrop-filter: blur(6px);
 }
 h2 { margin: 0 0 10px; font-size: 16px; font-weight: 650; }
 h2 a { color: var(--pam-ink); text-decoration: underline; text-decoration-color: var(--pam-border); text-underline-offset: 3px; }
@@ -177,10 +172,6 @@ small { display: block; font-weight: 400; }
 .release-version { font-weight: 700; color: var(--pam-ink); }
 .release-trace { font-family: var(--pam-numeric-font); font-size: 11px; }
 .time-zone { white-space: nowrap; }
-.status-badge { padding: 2px 6px; }
-.status-badge[data-state="active"] { background: var(--pam-success-soft); border-color: var(--pam-success-border); color: var(--pam-success); }
-.status-badge:is([data-state="activating"], [data-state="deactivating"]) { background: var(--pam-warning-soft); border-color: var(--pam-warning-border); color: var(--pam-warning); }
-.status-badge:is([data-state="inactive"], [data-state="failed"]) { background: var(--pam-danger-soft); border-color: var(--pam-danger-border); color: var(--pam-danger); }
 .tls-expiry[data-level="danger"] { color: var(--pam-danger); }
 .tls-expiry[data-level="warn"], .business-gap { color: var(--pam-warning); }
 .business-gap { font-weight: 650; }

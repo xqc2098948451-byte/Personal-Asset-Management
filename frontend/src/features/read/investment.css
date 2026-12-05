@@ -93,9 +93,6 @@
   align-items: end; gap: 10px 14px; margin: 12px 0;
 }
 .investment-page .unified-fund-pool .index-choices { margin: 0 0 9px; }
-.investment-page .gold-fund-pool .gold-benchmark {
-  background: none; color: var(--pam-muted); margin: 7px 0 12px; padding: 0; font-size: 12px;
-}
 .investment-page .unified-fund-pool .fund-pool-filters label { gap: 4px; font-size: 12px; }
 .investment-page .unified-fund-pool .fund-pool-filters select { min-width: 0; }
 .investment-page .gold-filters > label:first-of-type { width: min(100%, 155px); }
@@ -178,7 +175,6 @@
   gap: 14px 20px;
   font-variant-numeric: tabular-nums;
 }
-.bond-market-summary .benchmark-source { display: block; }
 .read-page.investment-page .bond-composition {
   grid-template-columns: minmax(0, 1fr);
   row-gap: 20px;

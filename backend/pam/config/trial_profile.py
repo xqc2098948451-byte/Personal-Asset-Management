@@ -1,6 +1,6 @@
 """Closed, read-only trial authorization contract. Standard library only."""
 from dataclasses import dataclass
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -8,6 +8,8 @@ import re
 import stat
 from types import MappingProxyType
 from uuid import UUID
+
+from pam.core.audit import strict_json as _strict_json
 
 APPROVED_ROOT = '/home/pamtest/pam-wu040'
 APPROVED_UID = 1006
@@ -61,16 +63,7 @@ def private_bytes(path, *, max_bytes=65536):
 
 
 def strict_json(raw):
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise ValueError('Duplicate trial key.')
-            result[key] = value
-        return result
-    def invalid(value):
-        raise ValueError('Non-finite trial number.')
-    return json.loads(raw.decode('utf-8'), object_pairs_hook=pairs, parse_constant=invalid)
+    return _strict_json(raw.decode('utf-8'), duplicate='Duplicate trial key.', nonfinite='Non-finite trial number.')
 
 
 def literal_targets_sha256():
@@ -106,10 +99,8 @@ def validate_code_seal(release, raw, *, version=1):
         path = release / name
         if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
             raise ValueError('Code seal regular file required.')
-        hasher = sha256()
         with path.open('rb') as stream:
-            for block in iter(lambda: stream.read(65536), b''):
-                hasher.update(block)
+            hasher = file_digest(stream, 'sha256')
         if hasher.hexdigest() != item['sha256']:
             raise ValueError('Running code differs from immutable RC seal.')
     required = {'backend/manage.py', 'backend/requirements.lock', 'backend/requirements-test.lock', 'backend/pyproject.toml', 'frontend/dist/index.html'}
@@ -178,50 +169,7 @@ def valid_age_recipient(value):
     return checksum == 1
 
 
-def load_trial_profile(config_root, test_root, *, now=None, require_observation=False, allow_expired=False):
-    if allow_expired and require_observation:
-        raise ValueError('Expired inspection cannot authorize observation.')
-    root, config = Path(test_root), Path(config_root)
-    if str(root) != APPROVED_ROOT or config != root / 'config' or any(p.is_symlink() for p in (root, config, *root.parents)):
-        raise ValueError('Trial root binding rejected.')
-    raw = private_bytes(config / 'trial-profile.json')
-    p = strict_json(raw)
-    from pam.jobs.collection_scope import load_from_config as load_collection_scope
-    load_collection_scope(config)
-    from pam.market.fund_return_scope import load_from_config as load_return_scope
-    load_return_scope(config)
-    from pam.market.dividend_live_scope import load_from_config as load_dividend_scope
-    load_dividend_scope(config)
-    from pam.market.calendar_scope import load_from_config as load_calendar_scope
-    load_calendar_scope(config)
-    from pam.market.dividend_return_scope import load_from_config as load_dividend_returns
-    load_dividend_returns(config)
-    from pam.market.dividend_fee_scope import load_from_config as load_dividend_fees
-    load_dividend_fees(config)
-    if type(p) is dict and type(p.get('schema_version')) is int and p['schema_version'] == 2:
-        from .trial_v2 import load_profile
-        result=load_profile(raw, p, config, root, now=now, require_observation=require_observation, allow_expired=allow_expired)
-        from pam.market.fund_product_summary_scope import load_from_config
-        load_from_config(config,profile=result)
-        return result
-    closed(p, 'schema_version kind environment phase profile_id authority binding data jobs sources providers backup monitor limits')
-    if p['schema_version'] != 1 or type(p['schema_version']) is not int or p['kind'] != 'PAMTrialProfile' or p['environment'] != 'isolated_linux_test':
-        raise ValueError('Trial identity rejected.')
-    if p['phase'] not in ('validation', 'observation') or (require_observation and p['phase'] != 'observation'):
-        raise ValueError('Trial observation phase required.')
-    if type(p['profile_id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', p['profile_id']):
-        raise ValueError('Trial profile id rejected.')
-    scope = sha256(json.dumps({k: p[k] for k in ('binding', 'data', 'jobs', 'sources', 'providers', 'backup', 'monitor', 'limits')}, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
-    authority_raw = private_bytes(config / 'trial-authority.json')
-    expected_file = dict(APPROVED_AUTHORITY, scope_sha256=scope)
-    expected_authority = {k: v for k, v in expected_file.items() if k not in ('schema_version', 'kind')}
-    expected_authority['authority_file_sha256'] = sha256(authority_raw).hexdigest()
-    if (json.dumps(p['authority'], sort_keys=True) != json.dumps(expected_authority, sort_keys=True)
-        or json.dumps(strict_json(authority_raw), sort_keys=True) != json.dumps(expected_file, sort_keys=True)):
-        raise ValueError('Published trial authority seal mismatch.')
-    for key, name in (('governance_manifest_sha256', 'governance-manifest.md'), ('owner_decision_sha256', 'owner-decision.md')):
-        if sha256(private_bytes(config / name, max_bytes=1048576)).hexdigest() != p['authority'][key]:
-            raise ValueError('Published authority material hash mismatch.')
+def _validate_input_seal(p, config, root, *, version=1):
     b = p['binding']
     closed(b, 'test_root release_root config_root data_root db_path rc_manifest_sha256 https_origin exercise_root')
     expected = dict(test_root=str(root), config_root=str(config), data_root=str(root / 'data'),
@@ -232,7 +180,7 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
     rc_raw = private_bytes(RUNNING_RELEASE / 'rc-manifest.json', max_bytes=512 * 1024)
     if sha256(rc_raw).hexdigest() != b['rc_manifest_sha256']:
         raise ValueError('Exact RC hash mismatch.')
-    validate_code_seal(RUNNING_RELEASE, rc_raw)
+    validate_code_seal(RUNNING_RELEASE, rc_raw, version=version)
     d = p['data']
     closed(d, 'classification synthetic_owner_id dataset_manifest_sha256')
     integer(d['synthetic_owner_id'], 1, 2**63 - 1)
@@ -255,6 +203,11 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
             raise ValueError('Canonical synthetic asset UUID required.')
     if len(dataset['asset_ids']) != len(set(dataset['asset_ids'])):
         raise ValueError('Duplicate synthetic asset.')
+    return rc_raw
+
+
+def _validate_legacy_scope(p, config):
+    d = p['data']
     s = p['sources']
     closed(s, 'source01_codes source06_codes source05_profile literal_targets_sha256 nav_max_runs_per_local_day contract_max_runs_per_local_day quote_max_opportunities_per_local_day')
     _codes(s['source01_codes'], NAV_CODES)
@@ -308,6 +261,55 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
             raise ValueError('Required trial capabilities cannot be changed.')
     if not REQUIRED_JOBS <= keys:
         raise ValueError('Required trial jobs missing.')
+    return keys
+
+
+def load_trial_profile(config_root, test_root, *, now=None, require_observation=False, allow_expired=False):
+    if allow_expired and require_observation:
+        raise ValueError('Expired inspection cannot authorize observation.')
+    root, config = Path(test_root), Path(config_root)
+    if str(root) != APPROVED_ROOT or config != root / 'config' or any(p.is_symlink() for p in (root, config, *root.parents)):
+        raise ValueError('Trial root binding rejected.')
+    raw = private_bytes(config / 'trial-profile.json')
+    p = strict_json(raw)
+    from pam.jobs.collection_scope import load_from_config as load_collection_scope
+    load_collection_scope(config)
+    from pam.market.fund_return_scope import load_from_config as load_return_scope
+    load_return_scope(config)
+    from pam.market.dividend_live_scope import load_from_config as load_dividend_scope
+    load_dividend_scope(config)
+    from pam.market.calendar_scope import load_from_config as load_calendar_scope
+    load_calendar_scope(config)
+    from pam.market.dividend_return_scope import load_from_config as load_dividend_returns
+    load_dividend_returns(config)
+    from pam.market.dividend_fee_scope import load_from_config as load_dividend_fees
+    load_dividend_fees(config)
+    if type(p) is dict and type(p.get('schema_version')) is int and p['schema_version'] == 2:
+        from .trial_v2 import load_profile
+        result=load_profile(raw, p, config, root, now=now, require_observation=require_observation, allow_expired=allow_expired)
+        from pam.market.fund_product_summary_scope import load_from_config
+        load_from_config(config,profile=result)
+        return result
+    closed(p, 'schema_version kind environment phase profile_id authority binding data jobs sources providers backup monitor limits')
+    if p['schema_version'] != 1 or type(p['schema_version']) is not int or p['kind'] != 'PAMTrialProfile' or p['environment'] != 'isolated_linux_test':
+        raise ValueError('Trial identity rejected.')
+    if p['phase'] not in ('validation', 'observation') or (require_observation and p['phase'] != 'observation'):
+        raise ValueError('Trial observation phase required.')
+    if type(p['profile_id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', p['profile_id']):
+        raise ValueError('Trial profile id rejected.')
+    scope = sha256(json.dumps({k: p[k] for k in ('binding', 'data', 'jobs', 'sources', 'providers', 'backup', 'monitor', 'limits')}, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
+    authority_raw = private_bytes(config / 'trial-authority.json')
+    expected_file = dict(APPROVED_AUTHORITY, scope_sha256=scope)
+    expected_authority = {k: v for k, v in expected_file.items() if k not in ('schema_version', 'kind')}
+    expected_authority['authority_file_sha256'] = sha256(authority_raw).hexdigest()
+    if (json.dumps(p['authority'], sort_keys=True) != json.dumps(expected_authority, sort_keys=True)
+        or json.dumps(strict_json(authority_raw), sort_keys=True) != json.dumps(expected_file, sort_keys=True)):
+        raise ValueError('Published trial authority seal mismatch.')
+    for key, name in (('governance_manifest_sha256', 'governance-manifest.md'), ('owner_decision_sha256', 'owner-decision.md')):
+        if sha256(private_bytes(config / name, max_bytes=1048576)).hexdigest() != p['authority'][key]:
+            raise ValueError('Published authority material hash mismatch.')
+    _validate_input_seal(p, config, root)
+    _validate_legacy_scope(p, config)
     backup = p['backup']
     closed(backup, 'mode test_key_only recipient recipient_fingerprint package_root restore_root max_ready_packages max_backup_bytes auto_delete')
     if (backup['mode'] != 'LOCAL_ONLY' or backup['test_key_only'] is not True or backup['auto_delete'] is not False

@@ -6,16 +6,15 @@ Existing frozen input-capture JSON is preserved verbatim; no market table/body
 is part of PERSONAL. A future schema needs an explicit contract revision.
 """
 
-import hashlib
-import json
 import re
 from sqlite3 import Connection as SQLiteConnection
+from uuid import UUID
 
 from django.apps import apps
 from django.db import connection
-from django.db.models import BooleanField
+from django.db.models import BooleanField, UUIDField
 
-from .restore import RestoreInvalid
+from .bundle import RestoreInvalid, canonical, digest, iter_records, table_hashes as table_hashes
 
 FORMAT = 'pam-split-backup-v2'
 MAX_PERSONAL_BYTES = 128 * 1024 * 1024
@@ -103,38 +102,36 @@ LEGACY_CASH_REVISION_COLUMNS = tuple('revision_id logical_entity_type logical_en
 CASH_DETAILS_REVISION_COLUMNS = tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency cash_kind storage_label intended_asset_class intended_equity_bucket operation'.split())
 
 
+_LEGACY_COLUMNS = {
+    'accounts_investmentsettlement': (LEGACY_SETTLEMENT_COLUMNS,),
+    'accounts_cashflowevent': (LEGACY_CASHFLOW_COLUMNS,),
+    'accounts_bondholdingrevision': (LEGACY_BOND_REVISION_COLUMNS,),
+    'accounts_dcaplanrevision': (LEGACY_DCA_REVISION_COLUMNS, DCA_TERMS_REVISION_COLUMNS),
+    'accounts_dcaplan': (LEGACY_DCA_COLUMNS,),
+    'accounts_cashpositionrevision': (LEGACY_CASH_REVISION_COLUMNS, CASH_DETAILS_REVISION_COLUMNS),
+}
+OPTIONAL_TABLES = frozenset({
+    'accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck',
+    'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution',
+})
+
+
 def table_columns(tables, table):
     """Select a trusted historical schema; archives never choose SQL names."""
-    if table == 'accounts_investmentsettlement' and tables[table]['columns'] == list(LEGACY_SETTLEMENT_COLUMNS):
-        return LEGACY_SETTLEMENT_COLUMNS
-    if table == 'accounts_cashflowevent' and tables[table]['columns'] == list(LEGACY_CASHFLOW_COLUMNS):
-        return LEGACY_CASHFLOW_COLUMNS
-    if table == 'accounts_bondholdingrevision' and tables[table]['columns'] == list(LEGACY_BOND_REVISION_COLUMNS):
-        return LEGACY_BOND_REVISION_COLUMNS
-    if table == 'accounts_dcaplanrevision':
-        for columns in (LEGACY_DCA_REVISION_COLUMNS, DCA_TERMS_REVISION_COLUMNS):
-            if tables[table]['columns'] == list(columns):
-                return columns
-    if table == 'accounts_dcaplan' and tables[table]['columns'] == list(LEGACY_DCA_COLUMNS):
-        return LEGACY_DCA_COLUMNS
-    if table == 'accounts_cashpositionrevision':
-        for columns in (LEGACY_CASH_REVISION_COLUMNS, CASH_DETAILS_REVISION_COLUMNS):
-            if tables[table]['columns'] == list(columns):
-                return columns
+    for columns in _LEGACY_COLUMNS.get(table, ()):
+        if tables[table]['columns'] == list(columns):
+            return columns
     return TABLES[table]
+
+
+def records(tables, table):
+    if table in OPTIONAL_TABLES and table not in tables:
+        return []
+    return list(iter_records(tables[table], table_columns(tables, table)))
 
 
 def personal_byte_limit(source_backend):
     return MAX_POSTGRESQL_PERSONAL_BYTES if source_backend == 'postgresql' else MAX_PERSONAL_BYTES
-
-
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True,
-        allow_nan=False).encode('utf-8')
-
-
-def digest(value):
-    return hashlib.sha256(canonical(value)).hexdigest()
 
 
 def schema_hash(database):
@@ -165,77 +162,92 @@ def table_has_rows(database, table):
     return database.table_has_rows(table)
 
 
-def projection(database, *, omit_sessions=False):
+def project_tables(database, allowlist, component, *, max_bytes=None, omit_sessions=False):
     tables = {}
-    for table, columns in TABLES.items():
+    size = 0
+    for table, columns in allowlist.items():
         actual = table_columns_in(database, table)
-        if table in ('accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and not actual:
-            continue  # Exact historical schema; never manufacture a baseline.
-        if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
-            columns = LEGACY_DCA_COLUMNS
-        if table == 'accounts_dcaplanrevision':
-            for older_columns in (LEGACY_DCA_REVISION_COLUMNS, DCA_TERMS_REVISION_COLUMNS):
-                if actual == set(older_columns):
-                    columns = older_columns
-        if table == 'accounts_investmentsettlement' and actual == set(LEGACY_SETTLEMENT_COLUMNS):
-            columns = LEGACY_SETTLEMENT_COLUMNS
-        if table == 'accounts_cashflowevent' and actual == set(LEGACY_CASHFLOW_COLUMNS):
-            columns = LEGACY_CASHFLOW_COLUMNS
-        if table == 'accounts_bondholdingrevision' and actual == set(LEGACY_BOND_REVISION_COLUMNS):
-            columns = LEGACY_BOND_REVISION_COLUMNS
-        if table == 'accounts_cashpositionrevision':
-            for older_columns in (LEGACY_CASH_REVISION_COLUMNS, CASH_DETAILS_REVISION_COLUMNS):
-                if actual == set(older_columns):
-                    columns = older_columns
+        if component == 'PERSONAL':
+            columns = next((older for older in _LEGACY_COLUMNS.get(table, ())
+                            if actual == set(older)), columns)
         if actual != set(columns):
-            raise RestoreInvalid('PERSONAL schema columns are incompatible.')
-        # Keep the table shape in new exports without reading live session credentials.
-        # Historical restore verification still checks every row before sanitizing its isolated database.
-        rows = [] if omit_sessions and table == 'django_session' else [
-            list(row) for row in table_rows(database, table, columns, MAX_TABLE_ROWS + 1)]
-        rows.sort(key=canonical)
-        tables[table] = dict(columns=list(columns), rows=rows)
+            message = ('PERSONAL schema columns are incompatible.' if component == 'PERSONAL'
+                       else f'{component} source columns differ.')
+            raise RestoreInvalid(message)
+        rows = []
+        if not (omit_sessions and table == 'django_session'):
+            for row in table_rows(database, table, columns, MAX_TABLE_ROWS + 1):
+                values = list(row)
+                if max_bytes is not None:
+                    size += len(canonical(values))
+                    if size > max_bytes:
+                        raise RestoreInvalid(f'{component} source projection byte bound exceeded.')
+                rows.append(values)
+        tables[table] = dict(columns=list(columns), rows=sorted(rows, key=canonical))
+    return tables
+
+
+def projection(database, *, omit_sessions=False):
+    # New exports keep the shape of django_session without reading live credentials.
+    tables = project_tables(database, TABLES, 'PERSONAL', omit_sessions=omit_sessions)
     validate_tables(tables)
     return tables
 
 
-def validate_tables(tables):
-    optional = {'accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution'}
-    if (type(tables) is not dict or not set(TABLES) - optional <= set(tables) <= set(TABLES)
-            or 'accounts_cashflowevent' not in tables and (optional-{'accounts_financialstaterevision','accounts_investmentresolution'}).intersection(tables)):
-        raise RestoreInvalid('PERSONAL table allowlist differs.')
-    models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
+def table_rows_for_validation(entry, columns, total, component):
+    if (type(entry) is not dict or set(entry) != {'columns', 'rows'}
+            or entry['columns'] != list(columns) or type(entry['rows']) is not list):
+        raise RestoreInvalid(f'{component} column allowlist differs.')
+    rows = entry['rows']
+    if len(rows) > MAX_TABLE_ROWS or total + len(rows) > MAX_TOTAL_ROWS:
+        raise RestoreInvalid(f'{component} row bound exceeded.')
+    return rows
+
+
+def validate_scalars(tables, allowlist, models, component, *, strict_market=False):
     total = 0
-    for table in TABLES:
-        if table not in tables:
-            continue
-        columns = table_columns(tables, table)
-        value = tables[table]
-        if (type(value) is not dict or set(value) != {'columns', 'rows'} or
-                value['columns'] != list(columns) or type(value['rows']) is not list):
-            raise RestoreInvalid('PERSONAL column allowlist differs.')
-        rows = value['rows']
+    for table, columns in allowlist.items():
+        rows = table_rows_for_validation(tables[table], columns, total, component)
         total += len(rows)
-        if len(rows) > MAX_TABLE_ROWS or total > MAX_TOTAL_ROWS:
-            raise RestoreInvalid('PERSONAL row bound exceeded.')
         fields = {f.column: f for f in models[table]._meta.local_fields}
+        seen = set()
         for row in rows:
             if type(row) is not list or len(row) != len(columns):
-                raise RestoreInvalid('PERSONAL row shape differs.')
+                raise RestoreInvalid(f'{component} row shape differs.')
+            if strict_market:
+                if row[0] in seen:
+                    raise RestoreInvalid(f'{component} duplicate primary identity.')
+                seen.add(row[0])
             for column, cell in zip(columns, row, strict=True):
                 field = fields[column]
                 kind = 'bool' if isinstance(field, BooleanField) else field.db_type(connection).lower()
                 if cell is None:
                     if not field.null:
-                        raise RestoreInvalid('PERSONAL required scalar is missing.')
+                        raise RestoreInvalid(f'{component} required scalar is missing.')
                 elif 'int' in kind or kind == 'bool':
-                    if (type(cell) is not int or not -(2**63) <= cell < 2**63 or
-                            (kind == 'bool' and cell not in (0, 1))):
-                        raise RestoreInvalid('PERSONAL integer scalar is invalid.')
+                    if (type(cell) is not int or not -(2**63) <= cell < 2**63
+                            or (kind == 'bool' and cell not in (0, 1))):
+                        raise RestoreInvalid(f'{component} integer scalar is invalid.')
                 elif type(cell) is not str or len(cell.encode('utf-8')) > MAX_CELL_BYTES:
-                    raise RestoreInvalid('PERSONAL text scalar is invalid.')
+                    raise RestoreInvalid(f'{component} text scalar is invalid.')
+                elif strict_market:
+                    if isinstance(field, UUIDField) and (len(cell) != 32 or UUID(cell).hex != cell):
+                        raise RestoreInvalid(f'{component} UUID scalar is invalid.')
+                    if field.max_length is not None and len(cell) > field.max_length:
+                        raise RestoreInvalid(f'{component} text field bound exceeded.')
         if rows != sorted(rows, key=canonical):
-            raise RestoreInvalid('PERSONAL row order is not canonical.')
+            raise RestoreInvalid(f'{component} row order is not canonical.')
+
+
+def validate_tables(tables):
+    optional = OPTIONAL_TABLES
+    if (type(tables) is not dict or not set(TABLES) - optional <= set(tables) <= set(TABLES)
+            or ('accounts_cashflowevent' not in tables
+                and (optional - {'accounts_financialstaterevision', 'accounts_investmentresolution'}).intersection(tables))):
+        raise RestoreInvalid('PERSONAL table allowlist differs.')
+    models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
+    allowlist = {table: table_columns(tables, table) for table in TABLES if table in tables}
+    validate_scalars(tables, allowlist, models, 'PERSONAL')
     from .calculation_closure import validate_personal_closure
     validate_personal_closure(tables)
     from .fund_checks import validate_fund_checks
@@ -248,7 +260,3 @@ def validate_tables(tables):
     validate_investment_settlements(tables)
     from .financial_state import validate_financial_state
     validate_financial_state(tables)
-
-
-def table_hashes(tables):
-    return {table: digest(value) for table, value in tables.items()}

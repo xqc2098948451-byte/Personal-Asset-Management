@@ -107,6 +107,12 @@ def _prepare(calculation, capture):
             context_hash=capture.context_hash, input_hash=capture.input_hash,
             market_generation=manifest['market_generation'], windows=manifest['windows'],
             cashflow=json.loads(calculation.cashflow_manifest), financial=json.loads(calculation.financial_manifest)))
+    metric_rows, assessment_row = assessment_outputs(calculation, capture.strategy_version_id)
+    return identity, manifest, compact, digest(compact), metric_rows, assessment_row, tuple(packed(r) for r in calculation.rules)
+
+
+def assessment_outputs(calculation, strategy_version_id):
+    risk = calculation.risk
     metric_rows = [dict(metric_key=name, value=None if metric.value is None else
         json.loads(canonical_json(metric.value))['$decimal'], unit=metric.unit, state=metric.state,
         not_evaluated_reason=metric.not_evaluated_reason, as_of_date=metric.as_of_date,
@@ -114,7 +120,7 @@ def _prepare(calculation, capture):
         input_manifest=metric.input_manifest, input_hash=metric.input_hash,
         context_hash=metric.context.input_hash, calculator_version=metric.context.calculator_version)
         for name, metric in calculation.metrics]
-    assessment_row = dict(strategy_version_id=capture.strategy_version_id,
+    assessment_row = dict(strategy_version_id=strategy_version_id,
         investment_risk_status=risk.investment_risk_status, data_status=risk.data_evaluation.data_status,
         worst_known_risk=risk.worst_known_risk, coverage=packed(risk.evaluation_coverage) | {
             'complete': risk.evaluation_coverage.complete,
@@ -126,7 +132,7 @@ def _prepare(calculation, capture):
         unknown_rules=packed(risk.unknown_rules), not_applicable_rules=packed(risk.not_applicable_rules),
         info_items=packed(risk.info_items), rebalance=json.loads(calculation.rebalance_manifest),
         aggregate_manifest=risk.canonical_manifest, aggregate_hash=risk.input_hash)
-    return identity, manifest, compact, digest(compact), metric_rows, assessment_row, tuple(packed(r) for r in calculation.rules)
+    return metric_rows, assessment_row
 
 
 def publish(calculation, *, owners, job_context=None):

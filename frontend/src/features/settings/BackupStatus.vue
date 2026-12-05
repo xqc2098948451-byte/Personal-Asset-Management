@@ -73,11 +73,6 @@ const restoreLabel = computed(() => {
 .backup-section.backup-card {
   margin: 0;
   padding: 16px clamp(12px, 2vw, 20px);
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-radius);
-  background: var(--pam-surface);
-  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-  backdrop-filter: blur(6px);
 }
 h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
 .backup-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
@@ -87,11 +82,7 @@ dt, .note { font-size:12px; color:var(--pam-muted); }
 dd { margin:4px 0 0; font-weight:600; }.note { font-weight:400; }
 .backup-card .backup-facts div { min-width: 0; }
 .routine-reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
-.routine-reading .status-badge { padding: 2px 6px; }
 .routine-reading .note { white-space: nowrap; font-size: 11px; }
-.backup-card [data-state="VERIFIED"] { background: var(--pam-success-soft); border-color: var(--pam-success-border); color: var(--pam-success); }
-.backup-card [data-state="OVERDUE"] { background: var(--pam-warning-soft); border-color: var(--pam-warning-border); color: var(--pam-warning); }
-.backup-card [data-state="FAILED"] { background: var(--pam-danger-soft); border-color: var(--pam-danger-border); color: var(--pam-danger); }
 .backup-card .note { font-variant-numeric: tabular-nums; }
 .initial-evidence { margin: 12px 0 0; padding: 9px 12px; background: var(--pam-paper); color: var(--pam-ink); border-inline-start: 2px solid var(--pam-border); }
 .initial-evidence strong { margin-inline-end: 6px; }

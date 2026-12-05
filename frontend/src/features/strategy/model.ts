@@ -1,5 +1,8 @@
 import { computed, reactive } from 'vue'
+import { record as object } from '../read/decode'
 import { ApiClient, ApiError, draftMemory } from '../../api/client'
+import { copyDraft as copy, sendCommand } from '../commands/intent'
+import type { CommandIntent } from '../commands/intent'
 import { parameterFields, goalFields, groupSwitchFields, benchmarkFields, legacyWeights } from './fields'
 import type { FieldSpec, Value } from './fields'
 import { crossFieldErrors, fieldValueHint } from './validation'
@@ -18,11 +21,6 @@ interface Preview {
 const ROOT = '/api/v1/strategies/'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const HASH = /^[0-9a-f]{64}$/
-const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value))
-function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(0, 'INVALID_RESPONSE')
-  return value as Record<string, unknown>
-}
 function assert(condition: unknown): asserts condition { if (!condition) throw new ApiError(0, 'INVALID_RESPONSE') }
 function exact(value: Record<string, unknown>, keys: string[]) {
   assert(Object.keys(value).sort().join('\0') === keys.sort().join('\0'))
@@ -155,10 +153,7 @@ function errorText(error: unknown): string {
   return '网络请求未完成；保存结果未知，请查询当前版本，不会自动重复提交。'
 }
 interface Draft { candidate: Candidate; base_version: string; conflicts?: Record<string,string>; fieldErrors?: Record<string,string> }
-interface OriginalIntent {
-  key: string
-  body: { candidate: Candidate; base_version: string; base_generation: number; preview_id: string; content_hash: string; challenge: string }
-}
+type OriginalIntent = CommandIntent<Pick<Preview, 'candidate' | 'base_version' | 'base_generation' | 'preview_id' | 'content_hash' | 'challenge'>>
 export function createStrategyModel(client: ApiClient, options: { now?: () => number; key?: () => string; onSaved?: (baseGeneration: number) => void } = {}) {
   const now = options.now ?? Date.now, key = options.key ?? (() => crypto.randomUUID())
   let originalIntent = copy(draftMemory.get('strategy-original-intent') ?? null) as OriginalIntent | null
@@ -365,7 +360,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     state.pending = true; state.error = ''; state.saved = null
     state.recoveryReady = false
     try {
-      const envelope = object(await client.request(ROOT, { method: 'POST', idempotencyKey: operation.key, body: operation.body }))
+      const envelope = object(await sendCommand(client, ROOT, operation))
       const saved = parseVersion(envelope.data)
       assert(saved.content_hash === operation.body.content_hash && saved.parent_version === operation.body.base_version
         && sameCandidate(saved.configuration, operation.body.candidate))

@@ -21,7 +21,8 @@ from .encryption import EncryptionError, _age, _RECIPIENT
 from .models import BackupRecord, RestoreTestRecord
 from .package import _hash, _safe_root, _write
 from .restore import RestoreInvalid, _TARGET, _regular
-from .split_restore import _load as load_personal, _read_json, restore_personal
+from .bundle import read_json as _read_json
+from .split_restore import _load as load_personal, restore_personal
 from .split_market import _load_market, _restore_split_backup_locked, _root_size, check_private_write_peak
 from pam.market.evidence import BodyStore
 from pam.market.body_intents import storage_lock

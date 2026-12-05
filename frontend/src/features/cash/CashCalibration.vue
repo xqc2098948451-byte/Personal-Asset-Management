@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed,reactive,ref,toRef,watch,onMounted,onBeforeUnmount,nextTick,useId } from 'vue'
+import { editableRejection, sendCommand } from '../commands/intent'
+import { useCommandSession } from '../commands/session'
 import { api,ApiError,draftMemory,unresolvedMutations } from '../../api/client'
 import type { ReadTransport } from '../read/resource'
 import { useResource } from '../read/resource'
@@ -99,8 +101,8 @@ const expenseAmounts=computed(()=>Object.fromEntries(expenses.value.flatMap(item
   ...(updateReference?{update_reference:true}:{})}]]
 })))
 const busy=ref(false),message=ref(pending.value?'上次余额校对结果待核对，请重试原请求。':''),saved=ref(false)
-let alive=true
-const epoch=api.state.sessionEpoch
+const { alive, capture } = useCommandSession()
+const epoch=api.state.sessionEpoch, currentSession=capture(epoch)
 const dialog=ref<HTMLElement|null>(null),backdrop=ref<HTMLElement|null>(null),fieldId=useId()
 let returnFocus:HTMLElement|null=null
 const background=new Map<HTMLElement,string|null>()
@@ -141,7 +143,7 @@ onMounted(()=>{
   if(branch.parentElement===document.body)break
  }
  document.addEventListener('keydown',handleKey,true);document.addEventListener('focusin',trapFocus,true)
- void nextTick(()=>{if(alive)focusInside(true)})
+ void nextTick(()=>{if(alive())focusInside(true)})
 })
 watch(month,()=>{form.salary=null},{flush:'sync'})
 watch(()=>page.value.value,value=>{
@@ -241,10 +243,10 @@ async function save(){
  if(epoch!==api.state.sessionEpoch||busy.value||saved.value||stored.needsRebase||(!pending.value&&!valid.value))return
  if(!pending.value){const key=`calibration:${crypto.randomUUID()}`;pending.value={key,body:{as_of_date:form.date,salary_in_balance:form.salary,accounts:form.accounts.map(r=>({position_id:r.position_id,revision_id:r.revision_id,amount:{value:r.amount,unit:'CNY',scale:2}})),...(Object.keys(expenseAmounts.value).length?{fixed_expense_paid:expenseAmounts.value}:{}),base_generation:stored.generation,idempotency_key:key}};unresolvedMutations.add(key)}
  const request=pending.value;busy.value=true;message.value=''
- try{const result=record(await props.transport.request('/api/v1/cash/calibration/',{method:'POST',body:request.body,idempotencyKey:request.key}));if(!alive||epoch!==api.state.sessionEpoch)return;const row=record(result.data);if(result.schema_version!=='cash-calibration-v1'||row.as_of_date!==request.body.as_of_date||row.salary_in_balance!==request.body.salary_in_balance)throw new ApiError(0,'INVALID_RESPONSE');const id=text(row.confirmation_id),generation=integer(result.data_generation),asOf=day(row.as_of_date);rememberReceipt({id,module:'cash',period:asOf.slice(0,7),as_of_date:asOf,published_generation:generation,description:'余额校对'},epoch);unresolvedMutations.delete(request.key);pending.value=null;saved.value=true;draftMemory.delete(memoryKey);message.value='已保存各账户余额与本月工资状态；汇总将在新数据发布后更新。';emit('saved')}
+ try{const result=record(await sendCommand(props.transport, '/api/v1/cash/calibration/', request));if(!currentSession())return;const row=record(result.data);if(result.schema_version!=='cash-calibration-v1'||row.as_of_date!==request.body.as_of_date||row.salary_in_balance!==request.body.salary_in_balance)throw new ApiError(0,'INVALID_RESPONSE');const id=text(row.confirmation_id),generation=integer(result.data_generation),asOf=day(row.as_of_date);rememberReceipt({id,module:'cash',period:asOf.slice(0,7),as_of_date:asOf,published_generation:generation,description:'余额校对'},epoch);unresolvedMutations.delete(request.key);pending.value=null;saved.value=true;draftMemory.delete(memoryKey);message.value='已保存各账户余额与本月工资状态；汇总将在新数据发布后更新。';emit('saved')}
  catch(cause){
-  if(!alive||epoch!==api.state.sessionEpoch)return
-  if(cause instanceof ApiError&&cause.status>=400&&cause.status<500&&!['IDEMPOTENCY_CONFLICT','INVALID_RESPONSE'].includes(cause.code)){
+  if(!currentSession())return
+  if(editableRejection(cause)){
    unresolvedMutations.delete(request.key);pending.value=null;stored.needsRebase=cause.status===409
    message.value=formatError(cause)
   }else message.value=formatError(cause, '保存结果待核对，请重试原请求')
@@ -252,7 +254,7 @@ async function save(){
 }
 async function rebase(){
  await page.refresh()
- if(!alive||epoch!==api.state.sessionEpoch)return
+ if(!currentSession())return
  const current=page.value.value
  if(!current||page.error.value){message.value='未能读取当前资料，金额草稿保留。';return}
  const amounts=new Map(form.accounts.map(r=>[r.position_id,r.amount]))
@@ -262,7 +264,6 @@ async function rebase(){
 }
 watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(const key of Object.keys(payments))delete payments[key];pending.value=null;message.value='登录状态已变化，请关闭后重新读取。'},{flush:'sync'})
 onBeforeUnmount(()=>{
- alive=false
  document.removeEventListener('keydown',handleKey,true);document.removeEventListener('focusin',trapFocus,true)
  for(const [element,value] of background)if(value===null)element.removeAttribute('inert');else element.setAttribute('inert',value)
  if(returnFocus?.isConnected)returnFocus.focus()

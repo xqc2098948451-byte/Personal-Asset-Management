@@ -106,10 +106,9 @@ export type Correction = { entity_type: 'cash_position' | 'holding' | 'bond_hold
 export type CorrectionRequest = { base_latest_amendment_id: string | null; reason: string; requires_recompute: boolean } & ({ corrections: Correction[] } | { snapshot_amendment_ids: string[]; include_new_snapshots: boolean })
 const previewData = shape({ owner_id: integer, artifact_kind: kind, artifact_id: uuid, base_latest_amendment_id: nullable(uuid), original_effective_view_hash: hash, original_strategy_bindings: json,
   preview_hash: hash, corrected_payload_hash: hash, manifest_hash: hash, correction_input_hash: hash, corrected_at: text, reason: text, status: oneOf('READY', 'RECOMPUTE_UNAVAILABLE'),
-  correction_scope: oneOf('EXPLICIT_VERIFIABLE_CORRECTION_INPUT'), calculation_reproduced: oneOfFalse, calculator_versions: json, rule_versions: json,
+  correction_scope: oneOf('EXPLICIT_VERIFIABLE_CORRECTION_INPUT'), calculation_reproduced: bool, calculator_versions: json, rule_versions: json,
   correction_version: oneOf('wu023-verified-facts-v1'), schema_version: oneOf('wu023-correction-v1'), canonicalization_version: oneOf('sorted-ascii-json-v1'), hash_algorithm_version: oneOf('sha256-v1'),
   original_schema_version: oneOf('wu022-snapshot-v1', 'wu023-report-v1'), domain_token: text, challenge: text, challenge_expires_at: text })
-function oneOfFalse(value: unknown): false { if (value !== false) throw new ApiError(0, 'INVALID_RESPONSE'); return false }
 export type Preview = Decoded<typeof previewData>
 export function readPreview(value: unknown, selected: HistoryItem, request: CorrectionRequest, baseHash: string): Preview {
   const result = shape({ schema_version: oneOf('history-read-v1'), data: previewData })(value).data

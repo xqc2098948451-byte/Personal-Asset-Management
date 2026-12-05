@@ -24,6 +24,7 @@ from django.db.models import JSONField, DateField, DateTimeField
 from pam.market.contracts import canonical
 from pam.market.models import PIN_CLASSES
 from . import split_contract as personal, split_market_contract as legacy
+from .bundle import iter_records
 from .restore import RestoreInvalid
 
 SCHEMA_VERSION = 2
@@ -106,7 +107,7 @@ OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','m
 
 def records(tables, table):
     if table in OPTIONAL_TABLES and table not in tables:return []
-    return [dict(zip(tables[table]['columns'], row, strict=True)) for row in tables[table]['rows']]
+    return list(iter_records(tables[table]))
 
 
 def read_tables(database, allowlist=TABLES):
@@ -126,35 +127,24 @@ def validate_tables(tables):
     attempt='market_fundproductsummaryattempt'
     if attempt in tables and tables[attempt]['columns']==list(TABLES[attempt][:-1]):
         allowlist={**allowlist,attempt:TABLES[attempt][:-1]}
-    present=set(PRODUCT_SUMMARY_TABLES)&set(tables)
-    returns=set(FUND_RETURN_TABLES)&set(tables)
-    dividend=set(DIVIDEND_RETURN_TABLES)&set(tables)
-    dividend_data=set(DIVIDEND_DATA_TABLES)&set(tables)
-    calendars=set(CALENDAR_TABLES)&set(tables)
-    if set(GOLD_DATA_TABLES)&set(tables) and calendars!=set(CALENDAR_TABLES):
-        raise RestoreInvalid('MARKET_LATEST impossible gold schema prefix.')
-    if calendars and (calendars!=set(CALENDAR_TABLES) or dividend_data!=set(DIVIDEND_DATA_TABLES)):
-        raise RestoreInvalid('MARKET_LATEST impossible calendar schema prefix.')
-    if dividend_data and (dividend_data!=set(DIVIDEND_DATA_TABLES) or dividend!=set(DIVIDEND_RETURN_TABLES)):
-        raise RestoreInvalid('MARKET_LATEST impossible dividend-data schema prefix.')
-    if dividend and (dividend!=set(DIVIDEND_RETURN_TABLES) or returns!=set(FUND_RETURN_TABLES)):
-        raise RestoreInvalid('MARKET_LATEST impossible dividend-return schema prefix.')
-    if returns and (returns!=set(FUND_RETURN_TABLES) or present!=set(PRODUCT_SUMMARY_TABLES)):
-        raise RestoreInvalid('MARKET_LATEST impossible fund-return schema prefix.')
-    if present and (present!=set(PRODUCT_SUMMARY_TABLES) or 'market_intradayreferencesnapshot' not in tables):
-        raise RestoreInvalid('MARKET_LATEST impossible product-summary schema prefix.')
-    if 'market_intradayreferencesnapshot' in tables and 'market_fundfeesnapshot' not in tables:
-        raise RestoreInvalid('MARKET_LATEST impossible intraday schema prefix.')
-    if 'market_fundfeesnapshot' in tables and 'market_dailyreferencesnapshot' not in tables:
-        raise RestoreInvalid('MARKET_LATEST impossible fund fee schema prefix.')
-    if 'market_dailyreferencesnapshot' in tables and 'market_yieldbenchmarksnapshot' not in tables:
-        raise RestoreInvalid('MARKET_LATEST impossible daily reference schema prefix.')
-    if 'market_yieldbenchmarksnapshot' in tables and 'market_funddisclosure' not in tables:
-        raise RestoreInvalid('MARKET_LATEST impossible yield bundle schema prefix.')
-    if 'market_funddisclosure' in tables and 'market_bondmetricsnapshot' not in tables:
-        raise RestoreInvalid('MARKET_LATEST impossible fund disclosure schema prefix.')
-    if 'market_bondmetricsnapshot'in tables and 'market_bondreferencesnapshot'not in tables:
-        raise RestoreInvalid('MARKET_LATEST impossible derived schema prefix.')
+    for group, prerequisite, label in (
+        (GOLD_DATA_TABLES, CALENDAR_TABLES, 'gold'),
+        (CALENDAR_TABLES, DIVIDEND_DATA_TABLES, 'calendar'),
+        (DIVIDEND_DATA_TABLES, DIVIDEND_RETURN_TABLES, 'dividend-data'),
+        (DIVIDEND_RETURN_TABLES, FUND_RETURN_TABLES, 'dividend-return'),
+        (FUND_RETURN_TABLES, PRODUCT_SUMMARY_TABLES, 'fund-return'),
+        (PRODUCT_SUMMARY_TABLES, ('market_intradayreferencesnapshot',), 'product-summary'),
+        (('market_intradayreferencesnapshot',), ('market_fundfeesnapshot',), 'intraday'),
+        (('market_fundfeesnapshot',), ('market_dailyreferencesnapshot',), 'fund fee'),
+        (('market_dailyreferencesnapshot',), ('market_yieldbenchmarksnapshot',), 'daily reference'),
+        (('market_yieldbenchmarksnapshot',), ('market_funddisclosure',), 'yield bundle'),
+        (('market_funddisclosure',), ('market_bondmetricsnapshot',), 'fund disclosure'),
+        (('market_bondmetricsnapshot',), ('market_bondreferencesnapshot',), 'derived'),
+    ):
+        group, prerequisite = set(group), set(prerequisite)
+        if group.intersection(tables) and (not prerequisite.issubset(tables)
+                                         or (label != 'gold' and not group.issubset(tables))):
+            raise RestoreInvalid(f'MARKET_LATEST impossible {label} schema prefix.')
     legacy.validate_tables(tables, allowlist=allowlist)
 
 
@@ -733,7 +723,6 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
         if not ordinary: take('market_retentionpin',pin)
     # Current valid day plus newer unresolved conflicts, without ordinary old
     # NAV history. Exact raw shared dependencies may subsequently add rows.
-    groups=defaultdict(list)
     for r in rows['market_observation']:
         source=index['market_marketsource'][r['source_id']]
         c=legacy._source_contract(source)
@@ -745,15 +734,10 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
         if (typed.as_of_date.isoformat()!=r['as_of_date'] or typed.semantic_key().serialize()!=r['semantic_key']
             or sha256(canonical(typed.payload()).encode()).hexdigest()!=r['payload_hash']):
             raise RestoreInvalid('MARKET_LATEST source normalized data differs.')
-        groups[(r['source_id'],r['semantic_key'])].append(r)
-    for values in groups.values():
-        for day in sorted({r['as_of_date'] for r in values},reverse=True):
-            same=[r for r in values if r['as_of_date']==day]
-            for r in same: take('market_observation',r)
-            superseded={r['previous_identity'] for r in same}
-            leaves=[r for r in same if r['id'] not in superseded]
-            if not leaves: raise RestoreInvalid('MARKET_LATEST NAV correction cycle.')
-            if len({r['payload_hash'] for r in leaves})==1: break
+    for _, _, same, _, _ in legacy.nav_days(rows['market_observation'],
+            cycle_message='MARKET_LATEST NAV correction cycle.'):
+        for row in same:
+            take('market_observation', row)
     for table,fields in (('market_fundmetadatarevision',('source_id','code','share_class','currency')),
         ('market_bondinstrumentrevision',('source_id','code')),('market_bondreferencesnapshot',('source_id','code'))):
         groups=defaultdict(list)
@@ -875,14 +859,11 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
         if before==sum(map(len,selected.values())): break
     tables={t:_table(t,[r for r in values if r[TABLES[t][0]] in selected[t]]) for t,values in rows.items()if t in all_tables}
     validate_semantics(tables,snapshot_at,personal_tables)
-    projection=dict(mode=PROJECTION_MODE,source_counts={t:len(v['rows']) for t,v in all_tables.items()},
-        omitted_counts={t:len(all_tables[t]['rows'])-len(tables[t]['rows']) for t in all_tables},
-        source_table_hashes=personal.table_hashes(all_tables),
-        audit_only={t:dict(count=len(v['rows']),sha256=personal.digest(v)) for t,v in audit.items()},
-        source_state=source_state,unsupported_datasets='REQUIRED_EMPTY',operational_state='NOT_IMPORTED_DISABLED_TRUSTED_DEFAULTS',
-        source05_date_audit=dict(retained_quote_dates=sorted({r['quote_date'] for r in records(tables,'market_bondquotesnapshot')}),
-            omitted_quote_dates=_date_counts([r for r in rows['market_bondquotesnapshot'] if r['id'] not in selected['market_bondquotesnapshot']],lambda r:r['quote_date']),
-            omitted_completed_intent_request_dates=_date_counts([r for r in rows['market_rawbodywriteintent'] if r['state']=='PUBLISHED' and r['id'] not in selected['market_rawbodywriteintent']],lambda r:json.loads(r['request_context'])['quotationDate'])))
+    projection = legacy.projection_audit(all_tables, tables, audit, source_state, PROJECTION_MODE)
+    projection['source05_date_audit'] = dict(
+        retained_quote_dates=sorted({r['quote_date'] for r in records(tables,'market_bondquotesnapshot')}),
+        omitted_quote_dates=_date_counts([r for r in rows['market_bondquotesnapshot'] if r['id'] not in selected['market_bondquotesnapshot']],lambda r:r['quote_date']),
+        omitted_completed_intent_request_dates=_date_counts([r for r in rows['market_rawbodywriteintent'] if r['state']=='PUBLISHED' and r['id'] not in selected['market_rawbodywriteintent']],lambda r:json.loads(r['request_context'])['quotationDate']))
     exceptions=[dict(identity=p['target_identity'].replace('-','') if p['target_kind']=='observation' else p['target_identity'],reason=p['pin_class']) for p in records(tables,'market_retentionpin')]
     exceptions += [dict(identity=r['evidence_id'],reason='CURRENT_LOW_FREQUENCY_CLOSURE') for r in records(tables,'market_fundmetadatarevision')]
     exceptions += [dict(identity=identity,reason='PERSONAL_CAPTURE_CLOSURE') for identity in sorted(protected_yields)]

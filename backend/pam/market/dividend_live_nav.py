@@ -9,7 +9,8 @@ import re
 
 from .contracts import NAV
 from .dividend_catalog import identity_scope
-from .eid_transport import _HTML, detail_signature, HOST, DETAIL_PATH, MAX_BYTES, FC_PATH
+from .eid_transport import (_HTML, detail_nav_rows, detail_share_links, detail_signature,
+                            HOST, DETAIL_PATH, MAX_BYTES, FC_PATH)
 from .funds import NAVContract
 from .registry import SourceSpec
 
@@ -97,11 +98,7 @@ def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date, n
     if not name or not any(word in name for word in ('红利', '股息', '分红')):
         raise ValueError('DIVIDEND_DETAIL_NAME_MISMATCH')
     rows = {}
-    for section in _HTML(body).root.walk():
-        if re.fullmatch(r'isShowClassification[0-9]+', section.attrs.get('id', '')) is None:
-            continue
-        links = [node for node in section.walk() if node.tag == 'a'
-                 and 'list_net_classification.do' in node.attrs.get('href', '')]
+    for section, links in detail_share_links(_HTML(body).root):
         if len(links) != 1:
             continue
         title = links[0].parent.parent.text()
@@ -117,24 +114,13 @@ def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date, n
         share_name = title.rsplit('(', 1)[0].rsplit('（', 1)[0].removeprefix('净值日报').strip()
         if not share_name:
             raise ValueError('DIVIDEND_DETAIL_SHARE_NAME_MISSING')
-        navs, headers = {}, None
-        nav_nodes = section.walk() if nav_codes is None or code in nav_codes else ()
-        for node in nav_nodes:
-            if node.tag != 'tr':
-                continue
-            cells = [child.text() for child in node.children
-                     if not isinstance(child, str) and child.tag in ('td', 'th')]
-            if cells and cells[0] == '估值日期':
-                if cells.count('单位净值') != 1 or cells.count('累计净值') != 1:
-                    raise ValueError('DIVIDEND_DETAIL_NAV_LABELS')
-                headers = cells
-            elif cells and re.fullmatch(r'\d{4}-\d{2}-\d{2}', cells[0]):
-                if headers is None or len(headers) != len(cells):
-                    raise ValueError('DIVIDEND_DETAIL_NAV_COLUMNS')
+        navs = {}
+        if nav_codes is None or code in nav_codes:
+            for raw_day, unit_text, cumulative_text in detail_nav_rows(
+                    section, labels_error='DIVIDEND_DETAIL_NAV_LABELS', columns_error='DIVIDEND_DETAIL_NAV_COLUMNS'):
                 try:
-                    day = date.fromisoformat(cells[0])
-                    unit = Decimal(cells[headers.index('单位净值')])
-                    cumulative_text = cells[headers.index('累计净值')]
+                    day = date.fromisoformat(raw_day)
+                    unit = Decimal(unit_text)
                     cumulative = Decimal(cumulative_text) if cumulative_text else None
                 except (ValueError, InvalidOperation):
                     raise ValueError('DIVIDEND_DETAIL_NAV_VALUE') from None

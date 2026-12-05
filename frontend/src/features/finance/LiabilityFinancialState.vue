@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
-import { day, integer, record, text } from '../read/decode'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { editableRejection, sendCommand } from '../commands/intent'
+import { useCommandSession } from '../commands/session'
+import { api, draftMemory, unresolvedMutations } from '../../api/client'
+import { day, integer, record } from '../read/decode'
 import { useResource, type ReadTransport } from '../read/resource'
 import { formatError } from '../read/error-messages'
 import InstallmentEditor from './InstallmentEditor.vue'
-import { normalizedFinancialPayload, verifySavedFinancialPayload, newState, parseMinor, payloadDecoder, showMinor, type Debt } from './contracts'
+import { financialRevision, financialStatePath, readFinancialState, normalizedFinancialPayload, verifySavedFinancialPayload, newState, parseMinor, payloadDecoder, showMinor, type Debt, type FinancialIntent as Intent } from './contracts'
+import { chinaToday } from '../read/format'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
 import { useCashAccounts } from '../cash/accounts'
 import PaymentConfirmation from './PaymentConfirmation.vue'
@@ -13,11 +16,10 @@ import PaymentConfirmation from './PaymentConfirmation.vue'
 const props = defineProps<{ transport: ReadTransport }>()
 const emit = defineEmits<{ saved: [generation?: number] }>()
 type Payload = ReturnType<typeof payloadDecoder>
-type Intent = { key: string; body: { payload: Payload; base_revision: string | null; base_generation: number } }
-const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
+const today = chinaToday()
 const memoryKey = 'finance-liabilities-pending'
 let original = structuredClone(draftMemory.get(memoryKey) ?? null) as Intent | null
-let alive = true
+const { capture } = useCommandSession()
 if (original) unresolvedMutations.add(`finance-liabilities:${original.key}`)
 
 function editable(payload: Payload) {
@@ -43,10 +45,10 @@ const fields = ref<HTMLFieldSetElement | null>(null)
 
 function decode(value: unknown) {
   const row = record(value)
-  return { id: text(row.id), payload: payloadDecoder(row.payload), content_hash: text(row.content_hash), base_generation: integer(row.base_generation) }
+  return { ...financialRevision(row), base_generation: integer(row.base_generation) }
 }
 const page = useResource(async () => {
-  const result = record(await props.transport.request('/api/v1/finance/state/'))
+  const result = await readFinancialState(props.transport)
   return { row: result.data === null ? null : decode(result.data), generation: integer(result.data_generation),
     businessDate: result.business_date === undefined ? today : day(result.business_date) }
 })
@@ -70,7 +72,6 @@ watch(() => api.state.sessionEpoch, () => {
   accepted.value = uncertain.value = conflict.value = false
   message.value = '登录状态已变化，请重新读取。'
 }, { flush: 'sync' })
-onBeforeUnmount(() => { alive = false })
 
 function changed() { accepted.value = false; message.value = '' }
 async function add() {
@@ -139,9 +140,9 @@ const validation = computed(() => {
 const canConfirm = computed(() => !locked.value && !conflict.value && dirty.value && !validation.value && !activePayments.size)
 async function rebase() {
   if (original || busy.value) return
-  const epoch = api.state.sessionEpoch
+  const sessionCurrent = capture()
   await page.refresh()
-  if (!alive || epoch !== api.state.sessionEpoch) return
+  if (!sessionCurrent()) return
   const current = page.value.value
   if (!current || page.error.value) { message.value = '未能刷新版本，草稿已保留。'; return }
   // The editable fields stay in the draft; income and expense fields come from the latest revision.
@@ -164,18 +165,16 @@ async function send(intent: Intent) {
   if (busy.value) return
   busy.value = uncertain.value = true
   message.value = ''
-  const epoch = api.state.sessionEpoch
+  const sessionCurrent = capture()
   original = intent
   draftMemory.set(memoryKey, structuredClone(intent))
   unresolvedMutations.add(`finance-liabilities:${intent.key}`)
   try {
-    const result = record(await props.transport.request('/api/v1/finance/state/', {
-      method: 'POST', body: structuredClone(intent.body), idempotencyKey: intent.key,
-    }))
-    if (!alive || epoch !== api.state.sessionEpoch) return
+    const result = record(await sendCommand(props.transport, financialStatePath, structuredClone(intent)))
+    if (!sessionCurrent()) return
     const saved = decode(result.data)
-    await verifySavedFinancialPayload(intent.body.payload, saved, () => props.transport.request('/api/v1/finance/state/'))
-    if (!alive || epoch !== api.state.sessionEpoch) return
+    await verifySavedFinancialPayload(intent.body.payload, saved, () => props.transport.request(financialStatePath))
+    if (!sessionCurrent()) return
     generation = integer(result.data_generation)
     base.value = saved.id
     baseline.value = saved.payload
@@ -187,9 +186,9 @@ async function send(intent: Intent) {
     message.value = '预测设置已保存，偿债覆盖将在下一估值批次更新。'
     emit('saved')
   } catch (cause) {
-    if (!alive || epoch !== api.state.sessionEpoch) return
+    if (!sessionCurrent()) return
     accepted.value = false
-    if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500 && cause.code !== 'INVALID_RESPONSE' && cause.code !== 'IDEMPOTENCY_CONFLICT') {
+    if (editableRejection(cause)) {
       original = null
       draftMemory.delete(memoryKey)
       unresolvedMutations.delete(`finance-liabilities:${intent.key}`)

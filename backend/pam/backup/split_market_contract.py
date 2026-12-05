@@ -13,14 +13,13 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.apps import apps
-from django.db import connection
-from django.db.models import BooleanField, UUIDField
 
 from pam.market.contracts import canonical as market_canonical, from_payload, SemanticKey
 from pam.market.funds import NAV_CONTRACTS, SOURCE_REVIEW_SHA256, require_contract
 from pam.market.models import PIN_CLASSES
 
 from . import split_contract as personal
+from .bundle import iter_records, row_counts
 from .restore import RestoreInvalid
 
 # Metadata-only binding obtained by Root's fixed read-only native probe. This
@@ -87,65 +86,18 @@ STATE_COLUMNS = tuple('id data_generation protection_generation policy_id integr
 
 
 def read_tables(database, allowlist=TABLES):
-    result = {}
-    total_bytes = 0
-    for table, columns in allowlist.items():
-        if personal.table_columns_in(database, table) != set(columns):
-            raise RestoreInvalid('MARKET_LATEST source columns differ.')
-        rows = []
-        for r in personal.table_rows(database, table, columns, personal.MAX_TABLE_ROWS + 1):
-            total_bytes += len(personal.canonical(list(r)))
-            if total_bytes > MAX_MARKET_BYTES:
-                raise RestoreInvalid('MARKET_LATEST source projection byte bound exceeded.')
-            rows.append(list(r))
-        result[table] = dict(columns=list(columns), rows=sorted(rows, key=personal.canonical))
-    return result
+    return personal.project_tables(database, allowlist, 'MARKET_LATEST', max_bytes=MAX_MARKET_BYTES)
 
 
 def records(tables, table):
-    return [dict(zip(TABLES[table], r, strict=True)) for r in tables[table]['rows']]
+    return list(iter_records(tables[table], TABLES[table]))
 
 
 def validate_tables(tables, allowlist=TABLES):
     if type(tables) is not dict or set(tables) != set(allowlist):
         raise RestoreInvalid('MARKET_LATEST table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_app_config('market').get_models()}
-    total = 0
-    for table, columns in allowlist.items():
-        value = tables[table]
-        if (type(value) is not dict or set(value) != {'columns', 'rows'} or
-                value['columns'] != list(columns) or type(value['rows']) is not list):
-            raise RestoreInvalid('MARKET_LATEST column allowlist differs.')
-        rows = value['rows']
-        total += len(rows)
-        if len(rows) > personal.MAX_TABLE_ROWS or total > personal.MAX_TOTAL_ROWS:
-            raise RestoreInvalid('MARKET_LATEST row bound exceeded.')
-        fields = {f.column: f for f in models[table]._meta.local_fields}
-        seen = set()
-        for row in rows:
-            if type(row) is not list or len(row) != len(columns):
-                raise RestoreInvalid('MARKET_LATEST row shape differs.')
-            if row[0] in seen:
-                raise RestoreInvalid('MARKET_LATEST duplicate primary identity.')
-            seen.add(row[0])
-            for column, cell in zip(columns, row, strict=True):
-                field = fields[column]
-                kind = 'bool' if isinstance(field, BooleanField) else field.db_type(connection).lower()
-                if cell is None:
-                    if not field.null:
-                        raise RestoreInvalid('MARKET_LATEST required scalar is missing.')
-                elif 'int' in kind or kind == 'bool':
-                    if (type(cell) is not int or not -(2**63) <= cell < 2**63 or
-                            (kind == 'bool' and cell not in (0, 1))):
-                        raise RestoreInvalid('MARKET_LATEST integer scalar is invalid.')
-                elif type(cell) is not str or len(cell.encode()) > personal.MAX_CELL_BYTES:
-                    raise RestoreInvalid('MARKET_LATEST text scalar is invalid.')
-                elif isinstance(field, UUIDField) and (len(cell) != 32 or UUID(cell).hex != cell):
-                    raise RestoreInvalid('MARKET_LATEST UUID scalar is invalid.')
-                elif field.max_length is not None and len(cell) > field.max_length:
-                    raise RestoreInvalid('MARKET_LATEST text field bound exceeded.')
-        if rows != sorted(rows, key=personal.canonical):
-            raise RestoreInvalid('MARKET_LATEST row order is not canonical.')
+    personal.validate_scalars(tables, allowlist, models, 'MARKET_LATEST', strict_market=True)
 
 
 def _source_contract(source):
@@ -342,28 +294,43 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
             raise RestoreInvalid('MARKET_LATEST validation audit differs.')
 
 
-def date_vector(tables):
-    sources = {r['id']: r for r in records(tables, 'market_marketsource')}
-    groups = defaultdict(list)
-    for row in records(tables, 'market_observation'):
-        groups[(row['source_id'], row['semantic_key'])].append(row)
-    vector = []
-    for (source, key), values in sorted(groups.items()):
-        for day in sorted({r['as_of_date'] for r in values}, reverse=True):
-            same = [r for r in values if r['as_of_date'] == day]
-            superseded = {r['previous_identity'] for r in same if r['previous_identity']}
-            leaves = [r for r in same if r['id'] not in superseded]
+def nav_days(observations, *, cycle_message='MARKET_LATEST correction cycle.'):
+    groups = defaultdict(lambda: defaultdict(list))
+    for row in observations:
+        groups[row['source_id'], row['semantic_key']][row['as_of_date']].append(row)
+    for (source, key), days in sorted(groups.items()):
+        for day, rows in sorted(days.items(), reverse=True):
+            superseded = {row['previous_identity'] for row in rows}
+            leaves = [row for row in rows if row['id'] not in superseded]
             if not leaves:
-                raise RestoreInvalid('MARKET_LATEST correction cycle.')
-            if len({r['payload_hash'] for r in leaves}) == 1:
-                vector.append(dict(source_id=source, source_identifier=sources[source]['identifier'],
-                    semantic_key=key, date=day, status='LEGACY_PROTECTED_ONLY' if source == LEGACY_SOURCE_ID else 'ACCEPTED',
-                    identities=sorted(r['id'] for r in leaves)))
+                raise RestoreInvalid(cycle_message)
+            accepted = len({row['payload_hash'] for row in leaves}) == 1
+            yield (source, key), day, rows, leaves, accepted
+            if accepted:
                 break
-        else:
-            vector.append(dict(source_id=source, source_identifier=sources[source]['identifier'],
-                semantic_key=key, date=None, status='CONFLICT', identities=[]))
+
+
+def date_vector(tables):
+    sources = {r['id']: r['identifier'] for r in records(tables, 'market_marketsource')}
+    selected = {}
+    for (source, key), day, _, leaves, accepted in nav_days(records(tables, 'market_observation')):
+        selected[source, key] = (day, leaves, accepted)
+    vector = []
+    for (source, key), (day, leaves, accepted) in selected.items():
+        status = ('LEGACY_PROTECTED_ONLY' if source == LEGACY_SOURCE_ID else 'ACCEPTED') if accepted else 'CONFLICT'
+        vector.append(dict(source_id=source, source_identifier=sources[source], semantic_key=key,
+            date=day if accepted else None, status=status, identities=sorted(r['id'] for r in leaves) if accepted else []))
     return vector
+
+
+def projection_audit(all_tables, selected, audit, source_state, mode):
+    counts = row_counts(all_tables)
+    return dict(mode=mode, source_counts=counts,
+        omitted_counts={table: count - len(selected[table]['rows']) for table, count in counts.items()},
+        source_table_hashes=personal.table_hashes(all_tables),
+        audit_only={table: dict(count=len(entry['rows']), sha256=personal.digest(entry)) for table, entry in audit.items()},
+        source_state=source_state, unsupported_datasets='REQUIRED_EMPTY',
+        operational_state='NOT_IMPORTED_DISABLED_TRUSTED_DEFAULTS')
 
 
 def validate_body_provenance(tables, read_body, snapshot_at):
@@ -450,31 +417,14 @@ def select_projection(database, snapshot_at, personal_tables):
         raise RestoreInvalid('MARKET_LATEST unreconciled source pruning blocks backup.')
     chosen, ev_ids, body_ids = set(), set(), set()
     reasons = defaultdict(set)
-    groups = defaultdict(list)
-    vector = []
-    for row in obs.values():
-        groups[(row['source_id'], row['semantic_key'])].append(row)
-    for (source, key), values in sorted(groups.items()):
-        for day in sorted({r['as_of_date'] for r in values}, reverse=True):
-            same = [r for r in values if r['as_of_date'] == day]
-            superseded = {r['previous_identity'] for r in same if r['previous_identity']}
-            leaves = [r for r in same if r['id'] not in superseded]
-            if not leaves:
-                raise RestoreInvalid('MARKET_LATEST correction cycle.')
-            if len({r['payload_hash'] for r in leaves}) == 1:
-                chosen.update(r['id'] for r in same)
-                vector.append(dict(source_id=source, source_identifier=source_by_id[source]['identifier'],
-                    semantic_key=key, date=day, status='LEGACY_PROTECTED_ONLY' if source == LEGACY_SOURCE_ID else 'ACCEPTED',
-                    identities=sorted(r['id'] for r in leaves)))
-                if source == LEGACY_SOURCE_ID:
-                    for r in same: reasons[r['id']].add('PREDECLARED_WU040_LEGACY_FIXTURE')
-                break
-            for r in same:
-                chosen.add(r['id'])
-                reasons[r['id']].add('UNRESOLVED_CONFLICT')
-        else:
-            vector.append(dict(source_id=source, source_identifier=source_by_id[source]['identifier'],
-                semantic_key=key, date=None, status='CONFLICT', identities=[]))
+    for (source, _), _, same, _, accepted in nav_days(obs.values()):
+        for row in same:
+            identity = row['id']
+            chosen.add(identity)
+            if not accepted:
+                reasons[identity].add('UNRESOLVED_CONFLICT')
+            elif source == LEGACY_SOURCE_ID:
+                reasons[identity].add('PREDECLARED_WU040_LEGACY_FIXTURE')
     released = {r[0] for r in audit['market_pinrelease']['rows']}
     pins = [r for r in rows['market_retentionpin'] if r['group'] not in released]
     for pin in pins:
@@ -541,13 +491,8 @@ def select_projection(database, snapshot_at, personal_tables):
         selected[table] = dict(columns=list(TABLES[table]), rows=sorted(
             [[r[c] for c in TABLES[table]] for r in values], key=personal.canonical))
     validate_semantics(selected, snapshot_at, personal_tables)
-    projection = dict(mode='LATEST_ACCEPTED_NAV_WITH_EXPLICIT_PROTECTION_V1',
-        source_counts={t: len(v['rows']) for t, v in all_tables.items()},
-        omitted_counts={t: len(all_tables[t]['rows']) - len(selected[t]['rows']) for t in TABLES},
-        source_table_hashes=personal.table_hashes(all_tables),
-        audit_only={t: dict(count=len(v['rows']), sha256=personal.digest(v)) for t, v in audit.items()},
-        source_state=dict(zip(STATE_COLUMNS, state['rows'][0], strict=True)),
-        unsupported_datasets='REQUIRED_EMPTY', operational_state='NOT_IMPORTED_DISABLED_TRUSTED_DEFAULTS')
+    projection = projection_audit(all_tables, selected, audit, source_state,
+        'LATEST_ACCEPTED_NAV_WITH_EXPLICIT_PROTECTION_V1')
     exceptions = [dict(identity=i, reason=reason) for i in sorted(reasons) for reason in sorted(reasons[i])]
     exceptions += [dict(identity=p['target_identity'], reason=p['pin_class']) for p in pins if p['target_kind'] != 'observation']
     exceptions += [dict(identity=r['evidence_id'], reason='CURRENT_LOW_FREQUENCY_CLOSURE') for r in metadata.values()]

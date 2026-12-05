@@ -1,7 +1,7 @@
 """DB execution/recovery protocol with an independent APScheduler trigger loop."""
 
 from dataclasses import asdict, dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 import json
 import threading
 from time import monotonic
@@ -235,6 +235,36 @@ def commit_batch(context, batch_key, checkpoint, mutation):
     return run_short_write(publish, idempotent=True, max_attempts=3, operation="collection_publish")
 
 
+def batch_committed(context, key):
+    return JobBatch.objects.filter(run_id=context.ref.run_id, batch_key=key).exists()
+
+
+def commit_publication(context, key, checkpoint, operation, measure, *, commit=commit_batch):
+    """Return the mutation's value only if this invocation committed it."""
+    staged = None
+
+    def mutation():
+        nonlocal staged
+        value = operation()
+        counts = measure(value)
+        staged = counts, value
+        return counts
+
+    committed = commit(context, key, checkpoint, mutation)
+    # A fresh commit returns the callback's object. A replay loads counts from
+    # the database, even if this invocation staged a value before a rollback.
+    if staged is not None and committed is staged[0]:
+        return True, staged[1]
+    return False, None
+
+
+def checkpoint_outcome(context):
+    """Only dates from committed batches may advance the recorded success date."""
+    checkpoints = JobBatch.objects.filter(run_id=context.ref.run_id).values_list('checkpoint', flat=True)
+    dates = (date.fromisoformat(value['data_date']) for value in checkpoints if value.get('data_date'))
+    return JobOutcome(True, last_success_data_date=max(dates, default=None))
+
+
 def finish_run(context, *, succeeded, error_category="", error=None, latest_source_as_of=None, last_success_data_date=None):
     if type(succeeded) is not bool:
         raise ValueError("Completeness must be explicit.")
@@ -273,6 +303,11 @@ def finish_run(context, *, succeeded, error_category="", error=None, latest_sour
             JobDefinition.objects.filter(pk=run.definition_id).update(**fields)
         assert_fence(context.token)
     return run_short_write(finish, idempotent=True, max_attempts=3)
+
+
+def finish_outcome(context, outcome):
+    return finish_run(context, succeeded=outcome.complete, latest_source_as_of=outcome.latest_source_as_of,
+                      last_success_data_date=outcome.last_success_data_date)
 
 
 def recover_interrupted(token):
@@ -516,8 +551,7 @@ class SchedulerRuntime:
             outcome = handler(context)  # network/parse/work outside write transaction
             if not isinstance(outcome, JobOutcome) or type(outcome.complete) is not bool:
                 raise IncompleteRun("Handler did not explicitly attest completeness.")
-            self.storage.write(lambda: finish_run(context, succeeded=outcome.complete,
-                latest_source_as_of=outcome.latest_source_as_of, last_success_data_date=outcome.last_success_data_date))
+            self.storage.write(lambda: finish_outcome(context, outcome))
             log_event(self.logger, "job_finished", job_key=job.job_key, run_id=str(run.id),
                 status="SUCCEEDED" if outcome.complete else "FAILED", elapsed_ms=int((monotonic() - started) * 1000))
         except Exception as exc:
@@ -525,15 +559,19 @@ class SchedulerRuntime:
             log_event(self.logger, "job_failed", job_key=job.job_key, run_id=str(run.id),
                 error_category=category, elapsed_ms=int((monotonic() - started) * 1000))
             try:
-                self.storage.write(lambda: finish_run(context, succeeded=False, error_category=category, error=exc))
+                self.storage.write(lambda error=exc: finish_run(
+                    context, succeeded=False, error_category=category, error=error))
             except Exception as finish_error:
                 log_event(self.logger, "job_finish_failed", run_id=str(run.id), error_category=self.storage.classify(finish_error))
+
+    def _start_heartbeat(self):
+        self._heartbeat_thread = threading.Thread(target=self._heartbeat, name="scheduler-heartbeat", daemon=True)
+        self._heartbeat_thread.start()
 
     def run(self, *, once=False):
         if self.token is None:
             self.prepare()
-        self._heartbeat_thread = threading.Thread(target=self._heartbeat, name="scheduler-heartbeat", daemon=True)
-        self._heartbeat_thread.start()
+        self._start_heartbeat()
         try:
             for job_id in self._interval_definitions().values_list("id", flat=True):
                 if self._stop.is_set():

@@ -14,7 +14,7 @@
 .app-shell.sidebar-collapsed { grid-template-columns: 51px minmax(0, 1fr); }
 .workspace { min-width: 0; height: 100%; overflow-y: auto; }
 #main-content { width: min(100%, 1500px); margin: 0 auto; padding: 25px clamp(18px, 4vw, 55px) 48px; }
-#main-content :deep(:is(h1, h2, h3, .read-page-header p)) { text-shadow: var(--pam-canvas-halo); }
+#main-content :deep(:is(h1, h2, h3)) { text-shadow: var(--pam-canvas-halo); }
 .skip-link {
   position: fixed;
   top: 8px;

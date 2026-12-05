@@ -55,7 +55,8 @@ type ReportedFundInput = Omit<FundChange, 'total_cost' | 'reported'> & Required<
 export type PreviewCandidate = Omit<ManualCandidate, 'changes'> & { changes: Array<ManualChange | ReportedFundInput> }
 export interface PreviewRequest { candidate: PreviewCandidate; base_revisions: BaseRevisions; base_generation: number }
 export type ChangeSummary = Record<string, Array<{ holding_id?: string; plan_id?: string; fund_code?: string; position_id?: string;
-  operation: string; old: Record<string, unknown> | null; new: Record<string, unknown> | null; carry_forward?: boolean }>>
+  operation: string; old: Record<string, unknown> | null; new: Record<string, unknown> | null; carry_forward?: boolean;
+  cashflow_reconciliation_required?: boolean }>>
 export interface ConfirmationPreview extends PreviewRequest {
   candidate: ManualCandidate
   fund_check?: { mode: 'HISTORICAL' | 'CURRENT'; comparison: import('../settings/fund-checks').FundCheck['comparison'] }
@@ -75,4 +76,4 @@ export function identity(value: ManualChange | CarrySelection): string {
   return 'position_id' in value ? value.position_id : value.holding_id
 }
 export function facts(context: ManualContext): Fact[] { return context.cash_positions ?? context.holdings ?? [] }
-export function copy<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T }
+export { copyDraft as copy } from '../commands/intent'

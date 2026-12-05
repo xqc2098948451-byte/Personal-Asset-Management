@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ApiError, api, draftMemory, unresolvedMutations } from '../../api/client'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { copyDraft, editableRejection, sendCommand } from '../commands/intent'
+import { useCommandSession } from '../commands/session'
+import { api, draftMemory, unresolvedMutations } from '../../api/client'
 import { day,integer,list,record,text } from '../read/decode'
 import type { ReadTransport } from '../read/resource'
 import { formatError } from '../read/error-messages'
 import '../manual/manual.css'
-import { convertMinorToCny,expenseBudget,expensePeriod,expenseReceipt,fxRate,newState,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
+import { financialStatePath,readFinancialState,type FinancialIntent as Intent,convertMinorToCny,expenseBudget,expensePeriod,expenseReceipt,fxRate,newState,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
 import { expensePaymentStatus,expenseStatusLabel,parseMoneyInput } from './recurring-expenses'
 import CashAccountSelect from './CashAccountSelect.vue'
 import { useCashAccounts } from './accounts'
@@ -20,7 +22,6 @@ type ExpenseItem=ReturnType<typeof expenseBudget>['items'][number]
 type SavedItem=NonNullable<ReturnType<typeof payloadDecoder>['expense_budget']>['items'][number]
 type ListedItem=Pick<ExpenseItem,'id'|'name'|'amount_minor'> & Partial<Pick<ExpenseItem,'cadence'|'currency'|'due_month'|'original_amount_minor'>>
 type Selection={kind:'add'} | {kind:'edit'|'delete';month:string;item:ListedItem}
-type Intent={key:string;body:{base_revision:string|null;base_generation:number;payload:ReturnType<typeof payloadDecoder>}}
 const cache='monthly-expense-budget'
 const pending=ref<Intent|null>((draftMemory.get(cache) as Intent|undefined)??null)
 const open=ref(!!pending.value),busy=ref(false),ready=ref(false),conflict=ref(false)
@@ -158,15 +159,14 @@ function saveFields({ paid_minor:_paid, remaining_minor:_remaining, status:_stat
   return item
 }
 const epoch=api.state.sessionEpoch
-let alive=true
-onBeforeUnmount(()=>{alive=false})
+const currentSession = useCommandSession().capture(epoch)
 async function load(restoreDraft=false){
   busy.value=true;ready.value=false;conflict.value=false;message.value=''
   retainedDraft.value=false
   item.value=null;savedItem.value=null;receipts.value=[];month.value='';fx.value=null
   try{
-    const r=record(await props.transport.request('/api/v1/finance/state/'))
-    if(!alive||epoch!==api.state.sessionEpoch)return
+    const r=await readFinancialState(props.transport)
+    if(!currentSession())return
     const today=day(r.business_date),row=r.data===null?null:record(r.data)
     businessDate.value=today
     month.value=today.slice(0,7);baseline=row?payloadDecoder(row.payload):newState(today)
@@ -243,22 +243,22 @@ async function save(){
       }
       const payload=payloadDecoder({...baseline,expense_budget:{month:month.value,items}})
       const intent={key:crypto.randomUUID(),body:{payload,base_revision:base.value,base_generation:generation}}
-      pending.value=intent;draftMemory.set(cache,JSON.parse(JSON.stringify(intent)));unresolvedMutations.add(intent.key)
+      pending.value=intent;draftMemory.set(cache,copyDraft(intent));unresolvedMutations.add(intent.key)
       draftMemory.delete(draftKey.value)
     }
   }catch{message.value='请核对项目名称、金额和已扣支出的余额校对依据。';return 'invalid-draft'}
   busy.value=true
   const intent=pending.value!
   try{
-    const r=record(await props.transport.request('/api/v1/finance/state/',{method:'POST',body:JSON.parse(JSON.stringify(intent.body)),idempotencyKey:intent.key}))
-    if(!alive||epoch!==api.state.sessionEpoch)return
+    const r=record(await sendCommand(props.transport, financialStatePath, copyDraft(intent)))
+    if(!currentSession())return
     const saved=payloadDecoder(record(r.data).payload)
     if(JSON.stringify(saved.expense_budget)!==JSON.stringify(payloadDecoder(intent.body.payload).expense_budget))throw new Error()
     pending.value=null;draftMemory.delete(cache);unresolvedMutations.delete(intent.key);closeEditor()
     message.value='已保存当月预算，下一估值批次发布后更新。';emit('saved')
   }catch(e){
-    if(!alive||epoch!==api.state.sessionEpoch)return
-    if(e instanceof ApiError&&e.status>=400&&e.status<500&&!['IDEMPOTENCY_CONFLICT','INVALID_RESPONSE'].includes(e.code)){
+    if(!currentSession())return
+    if(editableRejection(e)){
       unresolvedMutations.delete(intent.key);draftMemory.delete(cache);pending.value=null;conflict.value=e.status===409
       message.value=formatError(e)
     }else message.value=formatError(e, '保存结果待核对，请按原请求重试')

@@ -82,14 +82,15 @@ def plan_histories(owner_id, *, captured_at=None):
     return histories
 
 
-def simulation_schedule(plan, events, end, *, calendar_status=None):
+def simulation_schedule(plan, events, end, *, calendar_status=None, consumed=frozenset()):
     from pam.market.trading_calendars import evaluate_dca_subscription
     signals=[r for r in events if r['plan_id']==plan['plan_id'] and r['kind'] in ('SIMULATION_PLAN','DISABLE_SIMULATION_PLAN')]
     if not signals:return None
     start=date.fromisoformat(signals[0]['as_of_date'])
     def enabled(day,revision):
         eligible=[r for r in signals if date.fromisoformat(r['as_of_date'])<=day]
-        return bool(eligible and eligible[-1]['kind']=='SIMULATION_PLAN' and eligible[-1]['plan_revision_id']==revision)
+        return bool(day.isoformat() not in consumed and eligible and eligible[-1]['kind']=='SIMULATION_PLAN'
+            and eligible[-1]['plan_revision_id']==revision)
     return project_schedule(plan['revisions'],start,end,
         (calendar_status or (lambda day:evaluate_dca_subscription(plan['module'],plan['code'],plan['bucket'],day).status)),enabled=enabled,
         execute_on=lambda day:day==end or any(r['kind']=='SIMULATED_INVESTMENT' and r['plan_id']==plan['plan_id'] and r['as_of_date']==day.isoformat() for r in events))
@@ -106,6 +107,37 @@ def source_label(application):
     value='DCA1:'+json.dumps(ranges,separators=(',',':'))
     if len(value)>160:raise ValueError('DCA_SOURCE_REVIEW_REQUIRED')
     return value
+
+
+def simulation_accrual_days(event):
+    sources = source_dates(event.get('label'), event['amount_minor'])
+    # Pre-DCA1 simulations represented one dated plan amount.
+    return {day for _, day, _ in sources} if sources else {event['as_of_date']}
+
+
+def consumed_accrual_days(owner_id, *, plan_id=None, events=None, captured_at=None, through=None):
+    """Read both ledgers under the caller's snapshot or serialized writer."""
+    from .models import DCADeductionRecord
+
+    if events is None:
+        from .cashflow import snapshot_cashflow
+        events = snapshot_cashflow(owner_id, date.max)['events']
+    consumed = {}
+    for event in events:
+        identity = event['plan_id']
+        if event['kind'] == 'SIMULATED_INVESTMENT' and (plan_id is None or identity == str(plan_id)):
+            consumed.setdefault(identity, set()).update(simulation_accrual_days(event))
+    rows = DCADeductionRecord.objects.filter(plan__owner_id=owner_id)
+    if plan_id is not None:
+        rows = rows.filter(plan_id=plan_id)
+    if captured_at is not None:
+        rows = rows.filter(created_at__lte=captured_at)
+    if through is not None:
+        rows = rows.filter(deduction_date__lte=through)
+    for identity, day in rows.exclude(status=DCADeductionRecord.Status.SKIPPED).values_list('plan_id', 'deduction_date'):
+        # Cancellation and reversal keep the original consumption identity.
+        consumed.setdefault(str(identity), set()).add(day.isoformat())
+    return consumed
 
 
 def _budget_simulation_sources(plan, events, as_of, applications, calendar_status):
@@ -137,7 +169,7 @@ def _budget_simulation_sources(plan, events, as_of, applications, calendar_statu
     return paid, pending, simulation['reasons'] if simulation else []
 
 
-def project_budget(plans, as_of, end, events, calendar_status):
+def project_budget(plans, as_of, end, events, calendar_status, *, consumed=None):
     """Calendar-aware amounts from real plans. Manual budget fields are ignored.
 
     Accrual and application month are separate. Remaining reserves current-day
@@ -162,6 +194,11 @@ def project_budget(plans, as_of, end, events, calendar_status):
         result=project_schedule(plan['revisions'],start,end,lambda day:calendar_status(plan,day))
         paid, current_sources, simulation_reasons = _budget_simulation_sources(
             plan, events, as_of, result['applications'], lambda day: calendar_status(plan, day))
+        paid_days = None if consumed is None else consumed.get(plan['plan_id'], set())
+        def already_paid(key):
+            return key in paid if paid_days is None else key[1] in paid_days
+        if paid_days is not None:
+            current_sources = {key: value for key, value in current_sources.items() if not already_paid(key)}
         if simulation_reasons:
             current.update(state='UNKNOWN', application_minor=None, remaining_minor=None, reasons=simulation_reasons)
         for month,amount in result['accrued_by_month'].items():
@@ -175,10 +212,10 @@ def project_budget(plans, as_of, end, events, calendar_status):
             for origin in row['origins']:
                 key = (origin['revision_id'], origin['date'])
                 amount = origin['amount_minor']
-                if key not in paid and (month == current_month or origin['date'][:7] <= current_month):
+                if not already_paid(key) and (month == current_month or origin['date'][:7] <= current_month):
                     current_sources[key] = amount
                 if month > current_month:
-                    if key in paid or key in current_sources:
+                    if already_paid(key) or key in current_sources:
                         prepaid[month] = prepaid.get(month, 0) + amount
                     elif months[month]['remaining_minor'] is not None:
                         months[month]['remaining_minor'] += amount
@@ -189,7 +226,7 @@ def project_budget(plans, as_of, end, events, calendar_status):
             if row['reason']=='DCA_CALENDAR_UNKNOWN':
                 target.update(state='UNKNOWN',application_minor=None,remaining_minor=None)
                 target['reasons']=['DCA_CALENDAR_UNKNOWN']
-            elif (row['revision_id'], row['date']) not in paid:
+            elif not already_paid((row['revision_id'], row['date'])):
                 if month == current_month:
                     current_sources[(row['revision_id'], row['date'])] = row['amount_minor']
                 elif target['remaining_minor'] is not None:
@@ -208,7 +245,7 @@ def project_budget(plans, as_of, end, events, calendar_status):
     return dict(policy=POLICY,as_of=as_of.isoformat(),months=months,unresolved=unresolved)
 
 
-def capture_budget(owner_id, as_of, *, captured_at=None, events=(), end=None):
+def capture_budget(owner_id, as_of, *, captured_at=None, events=(), end=None, consumed=None):
     from calendar import monthrange
     from pam.market.trading_calendars import evaluate_dca_subscription
     if end is None:end=as_of.replace(day=monthrange(as_of.year,as_of.month)[1])
@@ -216,7 +253,8 @@ def capture_budget(owner_id, as_of, *, captured_at=None, events=(), end=None):
     from pam.market.calendar_runtime import snapshot_context
     with snapshot_context(captured_at):
         return project_budget(plans,as_of,end,events,
-            lambda plan,day:evaluate_dca_subscription(plan['module'],plan['code'],plan['bucket'],day).status)
+            lambda plan,day:evaluate_dca_subscription(plan['module'],plan['code'],plan['bucket'],day).status,
+            consumed=consumed)
 
 
 def source_dates(label, amount_minor):

@@ -4,7 +4,7 @@ import { useResource } from './resource'
 import type { ReadTransport } from './resource'
 import { readEnvelope, sameRun } from './contracts'
 import type { Envelope } from './contracts'
-import { snapshotCurrent, snapshotMetadata } from './display-snapshot'
+import { snapshotCurrent, snapshotMetadata, useReadClock } from './display-snapshot'
 import type { DisplaySnapshot } from './display-snapshot'
 import { chinaToday } from './format'
 import { currentData } from '../risk/contracts'
@@ -15,31 +15,25 @@ const checksPath = '/api/v1/system/fund-checks/', riskPath = '/api/v1/risk/'
 const staleRefreshInterval = 5_000
 
 export function useFundEvidence(client: ReadTransport, assessment: Ref<Envelope<unknown> | null>) {
-  const now = ref(Date.now())
+  const { now, tick } = useReadClock()
   const visible = ref(false)
-  const updateClock = () => { now.value = Date.now() }
   const updateVisibility = () => {
-    updateClock()
+    tick()
     visible.value = document.visibilityState === 'visible'
   }
-  let timer: ReturnType<typeof setInterval>
   onMounted(() => {
     updateVisibility()
     document.addEventListener('visibilitychange', updateVisibility)
-    timer = setInterval(updateClock, 1000)
   })
-  onBeforeUnmount(() => {
-    clearInterval(timer)
-    document.removeEventListener('visibilitychange', updateVisibility)
-  })
+  onBeforeUnmount(() => document.removeEventListener('visibilitychange', updateVisibility))
   async function read<T>(path: string, decode: (raw: unknown) => T) {
     const raw = await client.request(path)
-    now.value = Date.now()
+    tick()
     const midnight = Date.parse(chinaToday() + 'T00:00:00+08:00') + 86_400_000
     return { data: decode(raw), snapshot: snapshotMetadata(raw), legacyUntil: Math.min(now.value + 60_000, midnight) }
   }
   function current(result: { snapshot: DisplaySnapshot | null; legacyUntil: number }) {
-    return result.snapshot ? snapshotCurrent(result.snapshot, now.value) : result.legacyUntil > now.value
+    return snapshotCurrent(result.snapshot, now.value, result.legacyUntil)
   }
   const checks = useResource(() => read(checksPath, raw => readSystem(raw, fundChecksData)),
     { key: 'funds:checks', transport: client, freshForMs: 0 }, { retainErrorWhileRefreshing: true })

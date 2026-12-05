@@ -9,6 +9,7 @@ from django.core.exceptions import ObjectDoesNotExist, RequestDataTooBig, Valida
 from django.utils.crypto import salted_hmac
 
 from pam.calculation.context import digest
+from pam.core.audit import strict_json
 from pam.core.security_audit import audit_event
 from pam.core.idempotency import (REQUEST_SCHEMA, MutationResult, IntegrityFailure,
     canonical_request_hash, execute_idempotent_mutation, validate_idempotency_key)
@@ -29,24 +30,11 @@ PUBLIC_KEYS = {'owner_id', 'artifact_kind', 'artifact_id', 'base_latest_amendmen
 TRANSPORT_KEYS = {'domain_token', 'challenge', 'challenge_expires_at'}
 
 
-def _unique(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError()
-        result[key] = value
-    return result
-
-
-def _reject_float(value):
-    raise ValueError()
-
-
 def body(request):
     try:
         if request.content_type != 'application/json' or len(request.body) > MAX_BODY:
             raise ValueError()
-        value = json.loads(request.body, object_pairs_hook=_unique, parse_constant=_reject_float, parse_float=_reject_float)
+        value = strict_json(request.body, forbid_floats=True)
         if type(value) is not dict:
             raise ValueError()
         return value
@@ -196,7 +184,7 @@ def _representation(request, kind, identity, value):
             raise HistoryAPIError()
     utc_text(p['corrected_at'])
     utc_text(p['challenge_expires_at'])
-    if (p['status'] not in ('READY', 'RECOMPUTE_UNAVAILABLE') or p['calculation_reproduced'] is not False or
+    if (p['status'] not in ('READY', 'RECOMPUTE_UNAVAILABLE') or type(p['calculation_reproduced']) is not bool or
             p['correction_scope'] != 'EXPLICIT_VERIFIABLE_CORRECTION_INPUT' or
             p['correction_version'] != domain.CORRECTION_VERSION or
             any(p[k] != v for k, v in domain.VERSIONS.items()) or
@@ -216,7 +204,8 @@ def amendment_dto(row, kind):
         correction_run_id=str(row.correction_run_id), manifest_hash=row.manifest_hash,
         corrected_payload_hash=row.corrected_payload_hash, corrected_at=row.corrected_at.isoformat(), reason=row.reason,
         original_value_hash=row.original_value_hash, original_strategy_bindings=row.original_strategy_bindings,
-        correction_scope='EXPLICIT_VERIFIABLE_CORRECTION_INPUT', calculation_reproduced=False)
+        correction_scope='EXPLICIT_VERIFIABLE_CORRECTION_INPUT',
+        calculation_reproduced=json.loads(row.correction_manifest)['calculation_reproduced'])
 
 
 def _commit(request, identity, kind):

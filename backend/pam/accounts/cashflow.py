@@ -277,7 +277,7 @@ def record_cashflow(*, owner, value, write_guard=None):
     terminal = kind in ('RECONCILE_INVESTMENT', 'CANCEL_SIMULATION')
     if terminal != (simulation is not None) or (kind == 'RECONCILE_INVESTMENT') != (actual is not None):
         raise ConfirmationError('INVALID_CASHFLOW_RECONCILIATION')
-    if (plan_kind or terminal) != (amount is None):
+    if (plan_kind or terminal) != (amount is None) or (amount == 0 and kind not in ('BASELINE', 'BALANCE_CHECK')):
         raise ConfirmationError('INVALID_CASHFLOW_AMOUNT', details={'field': 'amount'})
     canonical = json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
     request_hash = sha256(canonical.encode()).hexdigest()
@@ -316,6 +316,9 @@ def record_cashflow(*, owner, value, write_guard=None):
         if selected_plan:
             event_amount = selected_plan.amount_minor
         if kind == 'SIMULATED_INVESTMENT':
+            from .models import DCACashBinding
+            if DCACashBinding.objects.filter(plan=selected_plan.plan, cash_position__owner=owner).exists():
+                raise ConfirmationError('DCA_BOUND_CASH_AUTOMATIC_DEDUCTION', 409)
             if projected['state'] == 'UNSET' or not any(plan['plan_id'] == plan_id and plan['enabled']
                     and plan['plan_revision_id'] == str(selected_plan.pk)
                     and plan['amount'] == Decimal(selected_plan.amount_minor) / 100
@@ -323,9 +326,10 @@ def record_cashflow(*, owner, value, write_guard=None):
                 raise ConfirmationError('CASH_SIMULATION_UNSET', 409)
             from pam.market.announcement_checks import require_simulation
             _require_calendar(selected_plan.plan, business_date)
-            from .dca_schedule import plan_histories, simulation_schedule, source_label
+            from .dca_schedule import consumed_accrual_days, plan_histories, simulation_schedule, source_label
             history = plan_histories(owner.pk).get(plan_id)
-            schedule = simulation_schedule(history, snapshot['events'], business_date) if history else None
+            consumed = consumed_accrual_days(owner.pk, plan_id=plan_id, events=snapshot['events']).get(plan_id, set())
+            schedule = simulation_schedule(history, snapshot['events'], business_date, consumed=consumed) if history else None
             applications = [r for r in (schedule or {}).get('applications', []) if r['date'] == business_date.isoformat()]
             if not applications and selected_plan.frequency_kind != 'DAILY' and schedule and schedule['state'] == 'READY':
                 # Preserve the explicit one-off simulation command for existing
@@ -337,6 +341,8 @@ def record_cashflow(*, owner, value, write_guard=None):
             if schedule is None or schedule['state'] != 'READY' or len(applications) != 1:
                 raise ConfirmationError('DCA_SCHEDULE_REQUIRES_REVIEW', 409)
             application = applications[0]
+            if consumed.intersection(origin['date'] for origin in application['origins']):
+                raise ConfirmationError('DCA_ACCRUAL_ALREADY_CONSUMED', 409)
             if application['quote'] is None:
                 raise ConfirmationError('DCA_FEE_REQUIRES_REVIEW', 409)
             require_simulation(owner.pk, selected_plan, business_date, utc_now())
@@ -373,14 +379,12 @@ def record_cashflow(*, owner, value, write_guard=None):
 
 
 def audit_cashflow(row):
-    from pam.core.audit import AuditChange
-    from pam.core.models import CoreAudit
+    from pam.core.audit import AuditChange, append_audit
     from pam.core.references import EntityRef, RevisionRef
 
     change = AuditChange(EntityRef('cashflow_event', row.pk), None,
         RevisionRef('cashflow_event_revision', row.pk, 1), row.created_at, 'CREATE')
-    CoreAudit.objects.create(actor=row.owner, created_at=row.created_at, schema_version=1,
-        payload=change.canonical_json(), content_hash=change.content_hash)
+    append_audit(row.owner, change)
 
 
 def _require_dca_plan(owner, identity, business_date, *, require_active):

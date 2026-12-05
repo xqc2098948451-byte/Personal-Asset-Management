@@ -1,7 +1,7 @@
 """Read-only V2 backup observation from a closed report and its native receipts."""
 from contextlib import closing, contextmanager
 from datetime import datetime, timedelta
-from hashlib import sha256
+from hashlib import file_digest
 from pathlib import Path
 import sqlite3
 from urllib.parse import quote
@@ -15,11 +15,21 @@ def _file_hash(path):
     path = Path(path)
     if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
         raise ValueError('V2 backup file unavailable.')
-    value = sha256()
     with path.open('rb') as stream:
-        for part in iter(lambda: stream.read(65536), b''):
-            value.update(part)
-    return value.hexdigest()
+        return file_digest(stream, 'sha256').hexdigest()
+
+
+def encrypted_proof_error(check, kind, proof, *, valid_time=True):
+    if (hash_json(proof) != check[kind + '_integrity_sha256'] or not valid_time
+            or proof.get('encrypted_restore', {}).get('kind') != kind.upper()):
+        return 'PROOF'
+    if any(proof.get(key) != check[key] for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash')):
+        return 'BINDING'
+    transport = proof['encrypted_restore']
+    if transport.get('personal_cipher_sha256') != check['personal_cipher_sha256'] or (
+            kind == 'combined' and transport.get('market_cipher_sha256') != check['market_cipher_sha256']):
+        return 'CIPHER'
+    return None
 
 
 @contextmanager
@@ -159,15 +169,11 @@ def read_backup_status(profile, *, now):
                 closed(check, 'checked_at rc_manifest_sha256 personal_restore_id combined_restore_id personal_cipher_sha256 market_cipher_sha256 personal_backup_id market_backup_id snapshot_id source_snapshot_sha256 personal_hash market_hash personal_integrity_sha256 combined_integrity_sha256 combined_target target_files')
                 for kind, backup_key in (('personal', 'personal_backup_id'), ('combined', 'market_backup_id')):
                     finished, proof = native(check[kind + '_restore_id'], check[backup_key])
-                    if (hash_json(proof) != check[kind + '_integrity_sha256']
-                        or proof.get('encrypted_restore', {}).get('kind') != ('PERSONAL' if kind == 'personal' else 'COMBINED')):
-                        raise ValueError('V2 encrypted native proof differs.')
-                    if any(proof.get(k) != check[k] for k in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash')):
-                        raise ValueError('V2 encrypted snapshot identity differs.')
-                    transport = proof['encrypted_restore']
-                    if transport.get('personal_cipher_sha256') != check['personal_cipher_sha256'] or (
-                        kind == 'combined' and transport.get('market_cipher_sha256') != check['market_cipher_sha256']):
-                        raise ValueError('V2 encrypted cipher identities differ.')
+                    failure = encrypted_proof_error(check, kind, proof)
+                    if failure:
+                        raise ValueError({'PROOF': 'V2 encrypted native proof differs.',
+                            'BINDING': 'V2 encrypted snapshot identity differs.',
+                            'CIPHER': 'V2 encrypted cipher identities differ.'}[failure])
                     if kind == 'combined':
                         parsed = datetime.fromisoformat(finished)
                         expected = datetime.fromisoformat(check['checked_at'])

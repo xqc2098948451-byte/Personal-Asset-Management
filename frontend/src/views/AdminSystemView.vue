@@ -4,14 +4,13 @@ import { api } from '../api/client'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { useDisplaySnapshotReader } from '../features/read/display-snapshot'
-import { useResource } from '../features/read/resource'
 import BackupStatus from '../features/settings/BackupStatus.vue'
 import CollectionTasks from '../features/settings/CollectionTasks.vue'
 import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
 import { adminHealthData, adminSettingsData, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
-import { collectionImpact, collectionJobLane, monitorEvidence, monitorLaneFailure, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
+import { collectionImpact, collectionJobLane, collectionProblemEvidence, monitorEvidence, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
 import { accountRefresh, formalJobName, formalTaskRows } from '../features/settings/formal-task-catalog'
 
@@ -28,8 +27,8 @@ const display = useDisplaySnapshotReader({
   },
 })
 const readOptions = { retainErrorWhileRefreshing: true }
-const health = useResource(() => display.read(healthPath, raw => readSystem(raw, adminHealthData)), undefined, readOptions)
-const settings = useResource(() => display.read(settingsPath, raw => readSystem(raw, adminSettingsData)), undefined, readOptions)
+const health = display.resource(healthPath, raw => readSystem(raw, adminHealthData), undefined, readOptions)
+const settings = display.resource(settingsPath, raw => readSystem(raw, adminSettingsData), undefined, readOptions)
 const healthData = health.value
 const settingsData = settings.value
 const currentHealth = computed(() => !health.error.value && display.current(healthPath) ? healthData.value : null)
@@ -105,13 +104,8 @@ const problems = computed(() => {
   const collectionChecks = monitorEvidence(collectors)
   for (const { root, evidence } of collectionChecks) {
     if (evidence.status !== 'FAILED' && evidence.status !== 'PARTIAL') continue
-    add('lane:' + evidence.lane, '采集异常', evidence.name + (evidence.status === 'PARTIAL' ? '部分成功' : '检查失败'), collectionImpact(root), {
-      root, source: evidence.name, reason: evidence.reason, checkedAt: evidence.checked_at,
-      businessDate: evidence.business_date, nextCheck: evidence.today?.next_start ?? evidence.next_slot,
-      component: evidence.source_checks ? evidence.lane : undefined, today: evidence.today ?? undefined,
-      failure: monitorLaneFailure(evidence), errorSummary: evidence.error_summary,
-      technical: [evidence.lane, ...(evidence.failed_items ?? []).map(item => [item.code, item.reason].filter(Boolean).join(' · '))],
-    })
+    const { id, impact, ...details } = collectionProblemEvidence(root, evidence)
+    add(id, '采集异常', evidence.name + (evidence.status === 'PARTIAL' ? '部分成功' : '检查失败'), impact, details)
   }
   const failedLanes = new Set(rows.filter(row => row.kind === '采集异常' &&
     row.today?.phase !== 'DISABLED' && row.today?.status !== 'DISABLED').map(row => row.root))

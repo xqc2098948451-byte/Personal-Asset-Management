@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, shallowReactive, watch } from 'vue'
 import { ApiError } from '../../api/client'
-import type { ReadTransport } from './resource'
+import { useResource, type ReadTransport } from './resource'
 
 export type DisplaySnapshot = { schema_version: 1; scope: 'PUBLIC' | 'ACCOUNT' | 'SYSTEM';
   state: 'CURRENT' | 'STALE' | 'ERROR'; generated_at: string; valid_until: string; version: string; reason: string | null;
@@ -18,8 +18,15 @@ export function snapshotMetadata(value: unknown): DisplaySnapshot | null {
   }
   return s
 }
-export function snapshotCurrent(s: DisplaySnapshot | null, now: number): boolean {
-  return s === null || s.state === 'CURRENT' && Date.parse(s.valid_until) > now
+export function snapshotCurrent(s: DisplaySnapshot | null, now: number, legacyUntil = Infinity): boolean {
+  return s === null ? legacyUntil > now : s.state === 'CURRENT' && Date.parse(s.valid_until) > now
+}
+export function useReadClock() {
+  const now = ref(Date.now())
+  const tick = () => { now.value = Date.now() }
+  const timer = setInterval(tick, 1000)
+  onBeforeUnmount(() => clearInterval(timer))
+  return { now, tick }
 }
 export function useSnapshotClock(snapshots: () => (DisplaySnapshot | null | undefined)[]) {
   const now = ref(Date.now())
@@ -40,22 +47,23 @@ export function useSnapshotClock(snapshots: () => (DisplaySnapshot | null | unde
 export function useDisplaySnapshotReader(client: ReadTransport) {
   const metadata = shallowReactive(new Map<string, DisplaySnapshot | null>())
   const legacyUntil = shallowReactive(new Map<string, number>())
-  const now = ref(Date.now())
-  const clock = setInterval(() => { now.value = Date.now() }, 1000)
-  onBeforeUnmount(() => clearInterval(clock))
+  const { now, tick } = useReadClock()
+  async function read<T>(path: string, decode: (value: unknown) => T): Promise<T> {
+    const raw = await client.request(path)
+    const info = snapshotMetadata(raw)
+    const result = decode(raw)
+    metadata.set(path, info)
+    const midnight = new Date(); midnight.setHours(24, 0, 0, 0)
+    legacyUntil.set(path, Math.min(Date.now() + 60_000, midnight.getTime()))
+    tick()
+    return result
+  }
   return {
-    metadata, now,
-    current: (path: string) => metadata.has(path) && (metadata.get(path) === null
-      ? (legacyUntil.get(path) ?? 0) > now.value : snapshotCurrent(metadata.get(path)!, now.value)),
-    async read<T>(path: string, decode: (value: unknown) => T): Promise<T> {
-      const raw = await client.request(path)
-      const info = snapshotMetadata(raw)
-      const result = decode(raw)
-      metadata.set(path, info)
-      const midnight = new Date(); midnight.setHours(24, 0, 0, 0)
-      legacyUntil.set(path, Math.min(Date.now() + 60_000, midnight.getTime()))
-      now.value = Date.now()
-      return result
+    metadata, now, read,
+    current: (path: string) => metadata.has(path) && snapshotCurrent(metadata.get(path)!, now.value, legacyUntil.get(path) ?? 0),
+    resource<T>(path: string, decode: (value: unknown) => T, cache?: Parameters<typeof useResource>[1],
+      options?: Parameters<typeof useResource>[2]) {
+      return useResource(() => read(path, decode), cache, options)
     },
   }
 }

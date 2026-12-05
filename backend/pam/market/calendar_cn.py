@@ -6,12 +6,13 @@ here. Unknown prose is rejected rather than converted into a complete calendar.
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
-from html.parser import HTMLParser
 import json
 import re
 import unicodedata
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
+
+from .calendar_contracts import BoundedCalendarHTML, CalendarHTMLNode
 
 
 MAX_BODY = 2_000_000
@@ -36,10 +37,7 @@ _OPEN = re.compile(r'照常开市|正常开市|恢复交易(?!后)|正常交易|
 _HOLIDAYS = ('元旦', '春节', '清明节', '劳动节', '端午节', '中秋节', '国庆节')
 
 
-class _Node:
-    def __init__(self, tag='', attrs=()):
-        self.tag, self.attrs, self.children = tag, dict(attrs), []
-
+class _Node(CalendarHTMLNode):
     def text(self):
         return ''.join(child.text() if isinstance(child, _Node) else child for child in self.children)
 
@@ -58,36 +56,10 @@ class _Node:
         return found[0]
 
 
-class _HTML(HTMLParser):
+class _HTML(BoundedCalendarHTML):
     def __init__(self, body):
-        super().__init__(convert_charrefs=True)
-        self.root = _Node()
-        self.stack = [self.root]
-        self.count = 0
-        self.feed(body)
-        self.close()
-
-    def handle_starttag(self, tag, attrs):
-        self.count += 1
-        if self.count > 50_000 or len(self.stack) > 100:
-            raise ValueError('Official calendar HTML exceeds structural bounds.')
-        node = _Node(tag, attrs)
-        self.stack[-1].children.append(node)
-        if tag not in {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}:
-            self.stack.append(node)
-
-    def handle_startendtag(self, tag, attrs):
-        self.handle_starttag(tag, attrs)
-        self.handle_endtag(tag)
-
-    def handle_endtag(self, tag):
-        for index in range(len(self.stack) - 1, 0, -1):
-            if self.stack[index].tag == tag:
-                del self.stack[index:]
-                break
-
-    def handle_data(self, text):
-        self.stack[-1].children.append(text)
+        super().__init__(body, node_type=_Node, max_nodes=50_000,
+                         bound_error='Official calendar HTML exceeds structural bounds.')
 
 
 def _text(value):

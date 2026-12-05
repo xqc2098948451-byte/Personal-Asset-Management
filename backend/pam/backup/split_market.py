@@ -14,7 +14,6 @@ import tempfile
 import time
 
 from django.db import connection, transaction
-from django.db.migrations.loader import MigrationLoader
 from django.utils import timezone
 
 from pam.market.body_intents import storage_lock
@@ -23,11 +22,13 @@ from pam.market.evidence import BodyStore
 
 from . import split_contract as personal, split_export
 from . import split_market_contract as contract
+from .bundle import (file_receipt, payload as bundle_payload, read_json as _read_json, row_counts,
+    split_restore_marker, verify_payload, verify_table_bindings)
 from .models import BackupLease, BackupRecord, RestoreTestRecord
-from .package import (BackupInvalid, _hash, _safe_root, _write, acquire_lease, publication_database_path,
+from .package import (BackupInvalid, _finish_package, _hash, _package_root, _write, acquire_lease, publication_database_path,
     _reconcile_abandoned_lease, _require_backup_publication_allowed)
-from .restore import RestoreInvalid, _TARGET, _regular
-from .split_restore import (_load as load_personal, _read_json, _import_authorizer,
+from .restore import RestoreInvalid, _TARGET, _finish_restore, _regular, _restore_roots
+from .split_restore import (_load as load_personal, _import_authorizer, _insert,
     _verify_history, limit_restore_database)
 
 
@@ -300,10 +301,7 @@ def create_split_backup(store, package_root, *, owner=None, profile=None, check_
     """
     if not isinstance(store, BodyStore) or connection.in_atomic_block:
         raise BackupInvalid('Split backup requires a disk database outside a transaction.')
-    root = _safe_root(package_root)
-    body_root = store.root.resolve()
-    if root == body_root or root.is_relative_to(body_root) or body_root.is_relative_to(root):
-        raise BackupInvalid('Split storage must be separate from evidence.')
+    root = _package_root(store, package_root, 'Split storage must be separate from evidence.')
     source = publication_database_path()
     if connection.vendor == 'sqlite':
         BodyStore._check_components(source)
@@ -329,12 +327,13 @@ def create_split_backup(store, package_root, *, owner=None, profile=None, check_
                 personal_raw, pm, personal_tables, market_contract, selection = _project_split(
                     source, database, primary, market, capacity, profile)
                 tables, vector, exceptions, projection = selection
-                payload = dict(format=personal.FORMAT, component='MARKET_LATEST', snapshot_id=str(primary.pk), tables=tables)
-                raw = personal.canonical(payload)
+                raw = personal.canonical(bundle_payload(tables, format=personal.FORMAT,
+                    component='MARKET_LATEST', snapshot_id=str(primary.pk)))
                 if len(raw) > contract.MAX_MARKET_BYTES:
                     raise BackupInvalid('MARKET_LATEST byte bound exceeded.')
-                market_hash = hashlib.sha256(raw).hexdigest()
-                files = {'market.json': dict(sha256=market_hash, size=len(raw))}
+                receipt = file_receipt(raw)
+                market_hash = receipt['sha256']
+                files = {'market.json': receipt}
                 bodies = {}
                 total_body_bytes = 0
                 for row in contract.records(tables, 'market_rawbody'):
@@ -350,10 +349,10 @@ def create_split_backup(store, package_root, *, owner=None, profile=None, check_
                 mm = dict(format=personal.FORMAT, component='MARKET_LATEST', schema_version=market_contract.SCHEMA_VERSION,
                     copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED', backup_id=str(market.pk),
                     snapshot_id=str(primary.pk), personal_backup_id=str(primary.pk),
-                    personal_manifest_sha256=hashlib.sha256(pm_raw).hexdigest(), personal_hash=pm['personal_hash'],
+                    personal_manifest_sha256=primary.manifest_sha256, personal_hash=pm['personal_hash'],
                     snapshot_at=pm['snapshot_at'], source_snapshot_sha256=pm['source_snapshot_sha256'],
                     schema_hash=pm['schema_hash'], migrations=pm['migrations'],
-                    market_hash=market_hash, row_counts={t: len(v['rows']) for t, v in tables.items()},
+                    market_hash=market_hash, row_counts=row_counts(tables),
                     table_hashes=personal.table_hashes(tables), files=files, bodies=bodies,
                     date_vector=vector, exceptions=exceptions, projection=projection,
                     retention_state='PARTIAL_PROTECTED' if exceptions else 'LATEST_ONLY',
@@ -398,17 +397,12 @@ def create_split_backup(store, package_root, *, owner=None, profile=None, check_
                 _publish_record(market, staging[1], root, mm)
             with transaction.atomic():
                 for record in (primary, market):
-                    record.status = 'READY'
-                    record.finished_at = timezone.now()
-                    record.save(update_fields=['package_name', 'manifest_sha256', 'snapshot_at', 'status', 'finished_at'])
+                    _finish_package(record)
             return SplitBackupResult(primary, market, str(primary.pk), pm['source_snapshot_sha256'],
                 pm['personal_hash'], market_hash)
         except Exception as exc:
             for record in (primary, market):
-                record.status = 'FAILED'
-                record.error_category = 'SPLIT_FAILURE_STAGING_RETAINED'
-                record.finished_at = timezone.now()
-                record.save(update_fields=['status', 'error_category', 'finished_at'])
+                _finish_package(record, error='SPLIT_FAILURE_STAGING_RETAINED')
             if isinstance(exc, (RestoreInvalid, OSError, ValueError, KeyError, TypeError, sqlite3.DatabaseError)):
                 raise BackupInvalid('Split backup source/package validation failed.') from exc
             raise
@@ -423,7 +417,6 @@ _MANIFEST_FIELDS = frozenset(('format component schema_version copy_scope indepe
 
 def _load_market(record, package, personal_record, pm, personal_tables):
     from .schema_compat import trusted_migrations,REFERENCE_MIGRATION
-    _regular(package / 'manifest.json')
     raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MARKET_MANIFEST_BYTES)
     contract = _contract_for_version(manifest.get('schema_version') if type(manifest) is dict else None)
     fields = _MANIFEST_FIELDS | {'source_backend'} if pm.get('source_backend') == 'postgresql' else _MANIFEST_FIELDS
@@ -447,9 +440,9 @@ def _load_market(record, package, personal_record, pm, personal_tables):
         if type(manifest[key]) is not str or not personal.SHA256.fullmatch(manifest[key]):
             raise RestoreInvalid('MARKET_LATEST hash identity invalid.')
     raw, payload = _read_json(package / 'market.json', contract.MAX_MARKET_BYTES)
-    if (type(payload) is not dict or set(payload) != {'format', 'component', 'snapshot_id', 'tables'} or
-            payload['format'] != personal.FORMAT or payload['component'] != 'MARKET_LATEST' or
-            payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
+    receipt = file_receipt(raw)
+    if (not verify_payload(payload, format=personal.FORMAT, component='MARKET_LATEST',
+            snapshot_id=manifest['snapshot_id']) or receipt['sha256'] != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
     from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION,DIVIDEND_DATA_MIGRATION,CALENDAR_MIGRATION,GOLD_MIGRATION
@@ -468,11 +461,8 @@ def _load_market(record, package, personal_record, pm, personal_tables):
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-','official-dividend-nav-','official-gold-nav-'))
             for r in contract.records(tables, 'market_marketsource')):
         raise RestoreInvalid('MARKET_LATEST v1 cannot claim confirmed EID scope.')
-    if (manifest['row_counts'] != {t: len(v['rows']) for t, v in tables.items()} or
-            any(type(v) is not int for v in manifest['row_counts'].values()) or
-            manifest['table_hashes'] != personal.table_hashes(tables)):
-        raise RestoreInvalid('MARKET_LATEST table hashes/counts differ.')
-    expected_files = {'market.json': dict(sha256=manifest['market_hash'], size=len(raw))}
+    verify_table_bindings(manifest, tables, 'MARKET_LATEST table hashes/counts differ.')
+    expected_files = {'market.json': receipt}
     expected_bodies = {}
     for row in contract.records(tables, 'market_rawbody'):
         identity, size = row['content_hash'], row['size']
@@ -648,15 +638,13 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
     try:
         if type(target_name) is not str or not _TARGET.fullmatch(target_name):
             raise RestoreInvalid('MARKET_LATEST target name invalid.')
-        packages, root = _safe_root(package_root), _safe_root(restore_root)
-        if packages == root or packages.is_relative_to(root) or root.is_relative_to(packages):
-            raise RestoreInvalid('MARKET_LATEST restore root is not isolated.')
+        packages, root = _restore_roots(package_root, restore_root, 'MARKET_LATEST restore root is not isolated.')
         target = root / target_name
         BodyStore._check_components(target)
         if not target.is_dir() or target.is_symlink() or {p.name for p in target.iterdir()} != {'database.sqlite3', 'RESTORE_DISABLED.json'}:
             raise RestoreInvalid('MARKET_LATEST requires a fresh unattached PERSONAL target.')
         _, marker = _read_json(target / 'RESTORE_DISABLED.json', personal.MAX_MANIFEST_BYTES)
-        if marker != dict(scheduler=False, collectors=False, external_requests=False, backup_publication=False, market_state='MISSING'):
+        if marker != split_restore_marker('MISSING'):
             raise RestoreInvalid('MARKET_LATEST target execution fence differs.')
         for record in (primary, market):
             BodyStore._check_components(packages / record.package_name)
@@ -708,20 +696,17 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
             # while reconstructing historical market rows in this target.
             restored.set_authorizer(_market_import_authorizer)
             with restored:
-                pending = [(table, row) for table in contract.TABLES for row in contract.records(tables, table)]
-                # Native dependency order. Parse/reference/pin logical links are
-                # validated before this loop; their guards enforce them on INSERT.
-                priority = {table: i for i, table in enumerate(('market_marketsource', 'market_retentionpolicy',
-                    'market_protectionowner', 'market_sourceadmission', 'market_rawbody', 'market_rawmarketevidence',
-                    'market_observation', 'market_evidenceparse', 'market_bodyreference', 'market_fundmetadatarevision',
-                    'market_sourcevalidationrecord', 'market_activescope', 'market_retentionpin'))}
                 if contract.SCHEMA_VERSION == 2:
                     contract.import_projection(restored, tables)
                 else:
-                    for table, row in sorted(pending, key=lambda pair: priority[pair[0]]):
-                        columns = contract.TABLES[table]
-                        restored.execute(f'INSERT INTO "{table}" (' + ','.join('"'+c+'"' for c in columns) +
-                            ') VALUES (' + ','.join('?' for _ in columns) + ')', [row[c] for c in columns])
+                    # Parse, reference and pin guards enforce the validated native links.
+                    for table in ('market_marketsource', 'market_retentionpolicy', 'market_protectionowner',
+                            'market_sourceadmission', 'market_rawbody', 'market_rawmarketevidence',
+                            'market_observation', 'market_evidenceparse', 'market_bodyreference',
+                            'market_fundmetadatarevision', 'market_sourcevalidationrecord', 'market_activescope',
+                            'market_retentionpin'):
+                        for row in contract.records(tables, table):
+                            _insert(restored, table, row)
                 # Restored projection is read-only and does not establish live
                 # owner coverage. Preserve source generations as provenance.
                 source_state = mm['projection']['source_state']
@@ -740,17 +725,11 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
             full_source_exact_replay=False, projection=mm['projection'], date_vector=mm['date_vector'],
             retention_state=mm['retention_state'], exceptions=mm['exceptions'])
         _write(target / 'MARKET_ATTACHMENT.json', personal.canonical(integrity))
-        _write(target / '.RESTORE_DISABLED.new', personal.canonical(dict(scheduler=False,
-            collectors=False, external_requests=False, backup_publication=False, market_state='ATTACHED')))
+        _write(target / '.RESTORE_DISABLED.new', personal.canonical(split_restore_marker('ATTACHED')))
         os.replace(target / '.RESTORE_DISABLED.new', target / 'RESTORE_DISABLED.json')
-        attempt.status, attempt.integrity, attempt.finished_at = 'PASS', integrity, timezone.now()
-        attempt.save(update_fields=['status', 'integrity', 'finished_at'])
-        return MarketAttachReceipt(attempt, target)
+        return MarketAttachReceipt(_finish_restore(attempt, integrity=integrity), target)
     except Exception as exc:
-        attempt.status = 'FAILED'
-        attempt.error_category = 'MARKET_ATTACH_FAILED_RETAINED'
-        attempt.finished_at = timezone.now()
-        attempt.save(update_fields=['status', 'error_category', 'finished_at'])
+        _finish_restore(attempt, error='MARKET_ATTACH_FAILED_RETAINED')
         if isinstance(exc, (OSError, ValueError, TypeError, KeyError, sqlite3.DatabaseError, BackupInvalid)):
             raise RestoreInvalid('MARKET_LATEST isolated attachment failed.') from exc
         raise

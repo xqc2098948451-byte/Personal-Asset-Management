@@ -95,11 +95,28 @@ def _reconcile_abandoned_lease(root):
 
 
 def _hash(path):
-    digest = hashlib.sha256()
     with open(path, "rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def _package_root(store, path, message):
+    root = _safe_root(path)
+    body_root = store.root.resolve()
+    if root.is_relative_to(body_root) or body_root.is_relative_to(root):
+        raise BackupInvalid(message)
+    return root
+
+
+def _finish_package(record, *, error=None):
+    record.finished_at = timezone.now()
+    if error is None:
+        record.status = 'READY'
+        fields = ('package_name', 'manifest_sha256', 'snapshot_at')
+    else:
+        record.status = 'FAILED'
+        record.error_category = error
+        fields = ('error_category',)
+    record.save(update_fields=[*fields, 'status', 'finished_at'])
 
 
 def _write(path, data):
@@ -194,10 +211,7 @@ def create_local_backup(store, package_root, *, owner=None):
     """Create one private local package; caller supplies a controlled BodyStore/root."""
     if not isinstance(store, BodyStore) or connection.in_atomic_block:
         raise BackupInvalid("Backup requires a disk database outside a write transaction.")
-    root = _safe_root(package_root)
-    body_root = store.root.resolve()
-    if root == body_root or root.is_relative_to(body_root) or body_root.is_relative_to(root):
-        raise BackupInvalid("Backup root must be separate from the evidence store.")
+    root = _package_root(store, package_root, "Backup root must be separate from the evidence store.")
     source = Path(str(connection.settings_dict["NAME"])).absolute()
     BodyStore._check_components(source)
     if not source.is_file() or source.is_symlink():
@@ -235,16 +249,11 @@ def create_local_backup(store, package_root, *, owner=None):
             os.replace(staging, final)
             record.package_name = record.pk.hex
             record.manifest_sha256 = digest
-            record.status = "READY"
-            record.finished_at = timezone.now()
-            record.save(update_fields=["package_name", "manifest_sha256", "snapshot_at", "status", "finished_at"])
+            _finish_package(record)
             return record
         except Exception:
-            record.status = "FAILED"
-            record.error_category = ("PACKAGE_FAILURE_STAGING_RETAINED" if staging is not None
+            _finish_package(record, error="PACKAGE_FAILURE_STAGING_RETAINED" if staging is not None
                 and staging.exists() else "PACKAGE_FAILURE")
-            record.finished_at = timezone.now()
-            record.save(update_fields=["status", "error_category", "finished_at"])
             raise
         finally:
             BackupLease.objects.filter(pk=1, record=record).update(active=False)

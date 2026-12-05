@@ -136,6 +136,38 @@ def test_expense_and_debt_debit_are_distinct_and_idempotent(strategy_browser):
     assert rejected.status_code == 400
 
 
+def test_zero_contract_installment_has_durable_receipt_without_cash_debit(strategy_browser):
+    from pam.accounts.installments import preview_schedule
+    from pam.accounts.models import CashflowEvent, CashPositionRevision, FinancialStateRevision
+
+    body = prepare(strategy_browser)
+    previous = FinancialStateRevision.objects.latest('published_generation')
+    loan = previous.payload['liabilities'][0]
+    schedule = preview_schedule('INTEREST_ONLY', 10000, '0', DAY, 2)
+    new_loan = dict(loan, schedule=schedule, principal_minor=10000, first_due=DAY, count=2, payment_minor=0)
+    changed = post(strategy_browser, '/api/v1/finance/state/', dict(base_generation=body['base_generation'],
+        base_revision=str(previous.pk), payload=dict(previous.payload, liabilities=[new_loan])), 'zero-schedule')
+    assert changed.status_code == 200, changed.content
+    saved = changed.json()['data']
+    body = dict(body, base_generation=saved['base_generation'], base_revision=saved['id'],
+        amount=money('0.00'), debt_id='loan-1', installment_index=1, principal_minor=0)
+    before = CashflowEvent.objects.count(), CashPositionRevision.objects.count()
+    receipt = post(strategy_browser, DEBT, body, 'zero-contract')
+    assert receipt.status_code == 201, receipt.content
+    data = receipt.json()['data']
+    assert data['amount_minor'] == 0 and data['cash_position_revision_id'] is None
+    assert post(strategy_browser, DEBT, body, 'zero-contract').json()['data'] == data
+    assert post(strategy_browser, DEBT, dict(body, amount=money('0.01')), 'zero-contract').json()['code'] == 'IDEMPOTENCY_CONFLICT'
+    assert (CashflowEvent.objects.count(), CashPositionRevision.objects.count()) == before
+    current = FinancialStateRevision.objects.get(pk=data['financial_revision_id']).payload['liabilities'][0]
+    assert (current['paid_count'], current['principal_minor']) == (1, 10000)
+
+    final = dict(body, base_generation=data['generation'], base_revision=data['financial_revision_id'],
+        amount=money('100.00'), installment_index=2, principal_minor=10000)
+    assert post(strategy_browser, DEBT, final, 'positive-contract').status_code == 201
+    assert FinancialStateRevision.objects.latest('published_generation').payload['liabilities'][0]['principal_minor'] == 0
+
+
 def test_final_fixed_expense_duplicate_returns_period(strategy_browser):
     body = dict(prepare(strategy_browser), expense_id='rent', settled=True)
     first = post(strategy_browser, FIXED, body, 'rent-final')

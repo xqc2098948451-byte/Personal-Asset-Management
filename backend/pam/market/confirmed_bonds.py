@@ -1,5 +1,5 @@
 """Actual SOURCE05 capture and exactly scoped SOURCE06 dated-fact batches."""
-from datetime import date, datetime
+from datetime import datetime
 import time
 from zoneinfo import ZoneInfo
 import httpx
@@ -8,8 +8,8 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now, INT64_MAX
 from pam.jobs.market_retention import _checked
 from pam.jobs.market_refresh import MarketJobFailure
-from pam.jobs.models import JobBatch, SystemSetting
-from pam.jobs.scheduler import BatchResult, JobOutcome, commit_batch
+from pam.jobs.models import SystemSetting
+from pam.jobs.scheduler import BatchResult, JobOutcome, batch_committed, checkpoint_outcome, commit_batch, commit_publication
 from .adapters.bond_contracts import BondContractAdapter
 from .body_intents import register_source05_validation_owner
 from .bond_conventions import DOCUMENTS
@@ -163,33 +163,31 @@ class ConfirmedBondCollectors:
         self._scope(context,'callback')
         run_short_write(lambda:_checked(context))
 
-    @staticmethod
-    def _done(context, key):
-        return JobBatch.objects.filter(run_id=context.ref.run_id,batch_key=key).exists()
-
-    @staticmethod
-    def _outcome(context):
-        days=[date.fromisoformat(row['data_date']) for row in JobBatch.objects.filter(
-            run_id=context.ref.run_id).values_list('checkpoint',flat=True) if row.get('data_date')]
-        return JobOutcome(True,last_success_data_date=max(days) if days else None)
+    _done = staticmethod(batch_committed)
+    _outcome = staticmethod(checkpoint_outcome)
 
     def _writer(self, context, key, source_id, kind, *, quote_capture=None):
         def write(operation, *, data_date=None):
             from pam.jobs.collection_diagnostics import record, stage
             self._scope(context,'publication')
-            result=[]
+
             def mutation():
                 _checked(context)
-                value=operation();result.append(value)
-                count=(value.snapshot.sides.count() if value.snapshot is not None else 0) if kind=='bond_quote' else 1
-                return BatchResult(candidates=count,accepted=count,skipped=int(count==0))
+                return operation()
+
+            def measure(value):
+                count = 1
+                if kind == 'bond_quote':
+                    count = value.snapshot.sides.count() if value.snapshot is not None else 0
+                return BatchResult(candidates=count, accepted=count, skipped=int(count == 0))
+
             checkpoint=dict(source_id=source_id,kind=kind,data_date=data_date.isoformat() if data_date else None)
             if quote_capture is not None:checkpoint['quote_capture']=quote_capture
             with stage('persist'):
-                commit_batch(context,key,checkpoint,mutation)
-            if result:
+                published, result = commit_publication(context, key, checkpoint, mutation, measure, commit=commit_batch)
+            if published:
                 record('persist','OK',business_date=data_date)
-            return result[0] if result else None
+            return result
         return write
 
     def _witness(self, context, source_id, refs):

@@ -468,13 +468,6 @@ input, select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; 
 .list-tools .action-primary:hover:not(:disabled) { background: var(--pam-ink); border-color: var(--pam-ink); }
 .danger-action, .danger-action:hover:not(:disabled) { color: var(--pam-danger); border-color: var(--pam-danger-border); }
 .danger-action:hover:not(:disabled) { background: var(--pam-danger-soft); }
-.list-tools, .account-empty, .account-table {
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-radius);
-  background: var(--pam-surface);
-  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-  backdrop-filter: blur(6px);
-}
 .account-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px; }
 .account-empty button { background: transparent; color: var(--pam-link); padding: 5px 9px; font-size: 12px; }
 .account-table { min-width: 0; overflow-x: auto; }
@@ -495,8 +488,6 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .lifecycle dd { margin: 0; font-variant-numeric: tabular-nums; }
 .lifecycle time { white-space: nowrap; }
 .status-note, dialog p:not(.error-message) { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
-.status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); border-color: var(--pam-success-border); }
-.status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
 .status-badge[data-state="DISABLED"] { background: var(--pam-paper); color: var(--pam-muted); border-color: var(--pam-border); }
 .load-more { justify-self: start; }
 dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 4vw, 24px);
@@ -523,11 +514,6 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
     display: grid;
     gap: 8px;
     padding: 12px;
-    border: 1px solid var(--pam-border-soft);
-    border-radius: var(--pam-radius);
-    background: var(--pam-surface);
-    background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-    backdrop-filter: blur(6px);
   }
   tbody :is(th, td) { min-width: 0; padding: 0; border: 0; }
   .row-status { display: flex; flex-wrap: wrap; align-items: center; }

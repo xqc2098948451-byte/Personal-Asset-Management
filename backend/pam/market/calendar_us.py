@@ -11,7 +11,6 @@ from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from html import escape
-from html.parser import HTMLParser
 import json
 import re
 import unicodedata
@@ -19,7 +18,7 @@ from urllib.parse import parse_qs, urlencode, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
-from .calendar_contracts import NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST
+from .calendar_contracts import BoundedCalendarHTML, CalendarHTMLNode, NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST
 
 
 MAX_BODY = 2 * 1024 * 1024
@@ -81,10 +80,7 @@ _NASDAQ_REVIEWED_NOTICES = {
 }
 
 
-class _Node:
-    def __init__(self, tag='', attrs=()):
-        self.tag, self.attrs, self.children = tag, dict(attrs), []
-
+class _Node(CalendarHTMLNode):
     def all(self, tag=None):
         todo = [self]
         while todo:
@@ -106,36 +102,10 @@ class _Node:
         return ' '.join(' '.join(parts).split())
 
 
-class _HTML(HTMLParser):
+class _HTML(BoundedCalendarHTML):
     def __init__(self, text):
-        super().__init__(convert_charrefs=True)
-        self.root, self.count = _Node(), 0
-        self.stack = [self.root]
-        self.feed(text)
-        self.close()
-
-    def handle_starttag(self, tag, attrs):
-        self.count += 1
-        if self.count > 30000 or len(self.stack) > 100:
-            raise ValueError('HTML structure exceeds the calendar input bound.')
-        node = _Node(tag, attrs)
-        self.stack[-1].children.append(node)
-        if tag not in ('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
-                       'link', 'meta', 'param', 'source', 'track', 'wbr'):
-            self.stack.append(node)
-
-    def handle_endtag(self, tag):
-        for index in range(len(self.stack) - 1, 0, -1):
-            if self.stack[index].tag == tag:
-                del self.stack[index:]
-                break
-
-    def handle_startendtag(self, tag, attrs):
-        self.handle_starttag(tag, attrs)
-        self.handle_endtag(tag)
-
-    def handle_data(self, data):
-        self.stack[-1].children.append(data)
+        super().__init__(text, node_type=_Node, max_nodes=30_000,
+                         bound_error='HTML structure exceeds the calendar input bound.')
 
 
 def _fold(text):

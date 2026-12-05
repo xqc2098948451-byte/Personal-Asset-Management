@@ -1,6 +1,7 @@
 """Pure normalized official calendar contracts. No network or database access."""
 from datetime import date, datetime, time
 from hashlib import sha256
+from html.parser import HTMLParser
 import json
 import re
 from types import MappingProxyType
@@ -39,6 +40,46 @@ METADATA_KEYS = frozenset(('calendar_id', 'year', 'timezone', 'kind', 'published
 PAYLOAD_KEYS = frozenset(('schema_version', 'calendar_id', 'year', 'timezone', 'complete',
     'coverage_start', 'coverage_end', 'closed_dates', 'open_dates', 'early_closes',
     'document_ids', 'annual_document_id', 'evidence'))
+
+
+class CalendarHTMLNode:
+    def __init__(self, tag='', attrs=()):
+        self.tag, self.attrs, self.children = tag, dict(attrs), []
+
+
+class BoundedCalendarHTML(HTMLParser):
+    _void_tags = frozenset(('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+                            'link', 'meta', 'param', 'source', 'track', 'wbr'))
+
+    def __init__(self, text, *, node_type, max_nodes, bound_error):
+        super().__init__(convert_charrefs=True)
+        self._node_type, self._max_nodes, self._bound_error = node_type, max_nodes, bound_error
+        self.root, self.count = node_type(), 0
+        self.stack = [self.root]
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.count += 1
+        if self.count > self._max_nodes or len(self.stack) > 100:
+            raise ValueError(self._bound_error)
+        node = self._node_type(tag, attrs)
+        self.stack[-1].children.append(node)
+        if tag not in self._void_tags:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, 0, -1):
+            if self.stack[index].tag == tag:
+                del self.stack[index:]
+                break
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def handle_data(self, data):
+        self.stack[-1].children.append(data)
 
 
 def digest(value):

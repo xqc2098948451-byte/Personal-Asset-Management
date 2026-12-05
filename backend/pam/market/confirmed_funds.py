@@ -13,8 +13,8 @@ import httpx
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
-from pam.jobs.scheduler import BatchResult, JobOutcome, commit_batch
-from .adapters.fund_nav import FundNAVAdapter, ParsedNAV, parse_nav
+from pam.jobs.scheduler import BatchResult, JobOutcome, commit_publication
+from .adapters.fund_nav import FundNAVAdapter, ParsedNAV, parse_nav, publish_observed_nav
 from .adapters.fund_universe import load_packaged as universe_candidate
 from .adapters.purchase_constraints import load_packaged as constraint_candidate
 from .collection_reports import (BudgetUnavailable, assert_eid_host_available, claim_collection_batch,
@@ -24,7 +24,7 @@ from .eid_transport import (EIDHTTP, EIDRequest, HOST, NAV_PATH, DETAIL_PATH, FC
                             _HTML, detail_signature)
 from .evidence import archive
 from .funds import NAVContract, NAV_CONTRACTS
-from .models import ActiveScope, EvidenceParse, MarketSource, Observation, SourceValidationRecord
+from .models import EvidenceParse, MarketSource
 from .observations import select_latest
 from .purchase_constraint_store import PurchaseConstraintStore
 from .registry import SourceSpec, register_source
@@ -219,20 +219,20 @@ class ConfirmedFundCollectors:
     def _batch(self, context, key, source_id, operation, *, count=1, day=None, refs=(), status=None):
         from pam.jobs.collection_diagnostics import record, request_item, stage
         self.scope_checker(context, 'publication')
-        values = []
-        def save():
-            value = operation(); values.append(value)
+
+        def measure(value):
             return BatchResult(candidates=count, accepted=count, skipped=int(count == 0))
+
         checkpoint = dict(source_id=source_id, data_date=day.isoformat() if day else None,
                           catalog_sha256=CATALOG_SHA256, publication_refs=list(refs), status=status)
         if count:
             with request_item(key.partition(':')[2]), stage('persist'):
-                commit_batch(context, key, checkpoint, save)
-                if values:
+                published, value = commit_publication(context, key, checkpoint, operation, measure)
+                if published:
                     record('persist', 'OK', count=count, business_date=day)
         else:
-            commit_batch(context, key, checkpoint, save)
-        return values[0] if values else None
+            _, value = commit_publication(context, key, checkpoint, operation, measure)
+        return value
 
     def _witness(self, context, source_id, refs):
         # Small bounded checkpoints fit the existing 4096-byte JobBatch contract.
@@ -320,30 +320,12 @@ class ConfirmedFundCollectors:
                 detail_ev = self._archive(detail_source, detail, detail_request); evidence.append(detail_ev)
                 _detail_nav(code, detail.body, nav)
                 before = select_latest(source.pk, contract.key)
+
                 def publish():
-                    # This callback is already inside commit_batch's outer short
-                    # write. Do not call the standalone committing accept helper.
-                    digest = sha256(canonical(nav.payload()).encode()).hexdigest()
-                    siblings = list(Observation.objects.filter(source=source, semantic_key=contract.key,
-                                                               as_of_date=nav.as_of_date))
-                    row = next((r for r in siblings if r.payload_hash == digest), None)
-                    if row is None:
-                        row = Observation.objects.create(source=source, evidence=ev, kind='nav', retention_class='B',
-                            semantic_key=contract.key, as_of_date=nav.as_of_date, calendar_id=contract.spec.calendar_id,
-                            source_timezone='Asia/Shanghai', payload=nav.payload(), payload_hash=digest,
-                            nav_revision=max((r.nav_revision for r in siblings), default=-1)+1)
-                    EvidenceParse.objects.create(evidence=ev, observation_identity=row.pk)
-                    scope = f'NAV_SCOPE:{source.pk}:{contract.key}'
-                    ActiveScope.objects.get_or_create(owner_id='wu013-fund-nav', source=source,
-                        semantic_key=contract.key, defaults={'reference': scope})
-                    selection = select_latest(source.pk, contract.key)
-                    self.manager._protect_current(selection.rows, conflict=selection.status == 'CONFLICT')
-                    self.manager._retire_superseded()
-                    newest = row.as_of_date > max((r.as_of_date for r in before.rows), default=date.min)
-                    SourceValidationRecord.objects.create(source=source, evidence=ev, access_success=True,
-                        parse_success=True, new_data_date=row.as_of_date if newest and selection.status != 'CONFLICT' else None,
-                        validation_status='NOT_VALIDATED')
+                    row, _, _, _ = publish_observed_nav(
+                        source, ev, contract, nav, self.manager, previous=before)
                     return row
+
                 row = self._batch(context, 'nav:' + code, 'SOURCE01', publish, day=nav.as_of_date)
                 if select_latest(source.pk, contract.key).status == 'CONFLICT': raise ValueError('NAV_CONFLICT')
                 row_refs = [dict(kind='nav', id=str(row.pk))]; refs.extend(row_refs)

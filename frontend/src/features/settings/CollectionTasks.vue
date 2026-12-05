@@ -284,11 +284,6 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .collection-tasks { border-top: 1px solid var(--pam-border); padding: 17px 0 8px; min-width: 0; }
 .collection-tasks.collection-card {
   padding: 16px clamp(12px, 2vw, 20px) 8px;
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-radius);
-  background: var(--pam-surface);
-  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-  backdrop-filter: blur(6px);
 }
 .task-heading, .filter-row, .task-selects { display: flex; align-items: center; }
 .task-heading { justify-content: space-between; }

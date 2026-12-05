@@ -25,9 +25,9 @@ from .dividend_fee_parser import (
 from .eid_fee_document import catalog_page
 from .eid_product_summaries import document_url
 from .eid_transport import EIDHTTP
-from .disclosure_reuse import archived_fee_pdf, cache_root, fee_document_lock, fee_text
+from .disclosure_reuse import archive_shared_fee, archived_fee_pdf, cache_root, fee_document_lock, fee_text
 from .fund_announcements import extract_pdf
-from .fund_return_store import archive_evidence
+from .fund_return_store import archive_evidence, claim_slot_attempt, finish_slot_attempt
 from pam.jobs.calendar_collection_policy import effective_deadline
 from . import dividend_fee_scope, fee_monthly_policy as monthly
 
@@ -343,11 +343,6 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
             key += '/' + share_code
         # A duplicate invocation consumes neither another request nor a new
         # cached parse. The unique slot claim also closes concurrent overlap.
-        def claim():
-            business_writing()
-            if FundReturnAttempt.objects.filter(request_key__in=(legacy_key, key), slot_at=slot).exists():
-                return None
-            return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
         url = request.url.replace('https://', 'http://', 1)
         saved = []
         if cached:
@@ -356,17 +351,14 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         if shared is None and not saved and totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
             deferred.update(budget_deferred)
             return None
-        attempt = run_short_write(claim)
+        attempt = claim_slot_attempt(key, slot, guard=business_writing, clock=utc_now, aliases=(legacy_key,))
         if attempt is None:
             return None
         totals['checked'] += 1
         evidence = None
         try:
             if shared is not None:
-                original, body = shared
-                original.clean()
-                evidence = archive_evidence(body=body, url=url, captured_at=original.captured_at,
-                                            store=store, write_guard=writing)
+                evidence, _ = archive_shared_fee(store, url, shared, write_guard=writing)
                 totals['cached'] += 1
                 source_result(share_code or request.code, 'request_binding', 'UNCHANGED', 'FUND_RETURN_DIVIDEND_SHARED_PDF')
                 return attempt, evidence, True
@@ -638,8 +630,6 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
 
 def run_collection(*, slot, parents, store, guard, write_guard, transport=None, target_codes=None):
     """Claim the complete round once, including across restarts or overlap."""
-    from .fund_return_models import FundReturnAttempt, FundReturnResult
-
     require_utc(slot)
     if (tuple(parents) != tuple(sorted(catalog()['parents']))
             or not callable(guard) or not callable(write_guard)
@@ -660,16 +650,12 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         write_guard()
         dividend_fee_scope.require_live_setting()
 
-    def claim():
+    def claim_guard():
         writing()
         if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
             raise ValueError('DIVIDEND_FEE_WINDOW_EXPIRED')
-        key = PREFIX + 'round'
-        if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
-            return None
-        return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
 
-    attempt = run_short_write(claim)
+    attempt = claim_slot_attempt(PREFIX + 'round', slot, guard=claim_guard, clock=utc_now)
     if attempt is None:
         return dict(attempted=0, published=0, pending=0, failed=0, cached=0, checked=0)
     totals = None
@@ -682,10 +668,6 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         # every scoped share now has an available numerical fee.
         failed = totals is None or totals['failed'] > 0
         _live_check()
-        def save():
-            writing()
-            FundReturnResult.objects.create(attempt=attempt, completed_at=utc_now(),
-                status='FAILED' if failed else 'UNCHANGED',
-                reason='FUND_RETURN_DIVIDEND_FEE_ROUND_FAILED' if failed else
-                       'FUND_RETURN_DIVIDEND_FEE_ROUND_CHECKED')
-        run_short_write(save)
+        finish_slot_attempt(attempt, None, guard=writing, clock=utc_now,
+            status='FAILED' if failed else 'UNCHANGED',
+            reason='FUND_RETURN_DIVIDEND_FEE_ROUND_FAILED' if failed else 'FUND_RETURN_DIVIDEND_FEE_ROUND_CHECKED')

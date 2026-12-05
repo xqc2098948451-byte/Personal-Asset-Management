@@ -27,6 +27,13 @@ class ExecutionConstraintResult:
     aggregation_codes: tuple[str, ...] = ()
 
 
+def within_purchase_limit(amount, limit, inclusive):
+    """Return None when the exact boundary has not been verified."""
+    if amount == limit:
+        return inclusive
+    return amount < limit
+
+
 def evaluate_purchase_constraint(facts, *, share_code, share_class, currency, channel, scope,
                                  assessment_date, planned_amount=None, source_ok=True,
                                  data_status=DataStatus.FRESH):
@@ -106,8 +113,9 @@ def evaluate_purchase_constraint(facts, *, share_code, share_class, currency, ch
         return result(ExecutionState.CONSTRAINED.value, None, 'LIMIT_UNIT_UNKNOWN', chosen)
     if planned_amount is None:
         return result(ExecutionState.CONSTRAINED.value, True, 'POSITIVE_PURCHASE_LIMIT', chosen)
-    if planned_amount > chosen.limit or planned_amount == chosen.limit and chosen.threshold_inclusive is False:
+    allowed = within_purchase_limit(planned_amount, chosen.limit, chosen.threshold_inclusive)
+    if allowed is False:
         return result(ExecutionState.CONSTRAINED.value, False, 'PLAN_EXCEEDS_PURCHASE_LIMIT', chosen)
-    if planned_amount == chosen.limit and chosen.threshold_inclusive is None:
+    if allowed is None:
         return result(ExecutionState.CONSTRAINED.value, None, 'LIMIT_BOUNDARY_NOT_PROVEN', chosen)
     return result(ExecutionState.CONSTRAINED.value, True, 'PLAN_WITHIN_LIMIT_SUBJECT_TO_AGGREGATION', chosen)

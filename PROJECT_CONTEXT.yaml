@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 169,
-      "summary": "采集错峰，滚动公告单轮配额提升至 45，失败保留限长诊断。",
+      "revision": 170,
+      "summary": "公告单轮配额沿用 45；工作区已有采集重构，本轮仅复用前端展示证据。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -49,7 +49,8 @@
         "backend/pam/market/universe_store.py",
         "backend/pam/jobs/management/commands/check_formal_release_idle.py",
         "backend/tests/jobs/test_staggered_schedule.py",
-        "docs/superpowers/plans/2026-12-01-announcement-isolation.md"
+        "docs/superpowers/plans/2026-12-01-announcement-isolation.md",
+        "docs/DEVELOPMENT_STATUS.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -81,8 +82,8 @@
     },
     {
       "id": "holdings",
-      "revision": 53,
-      "summary": "人工确认弹层按需加载，定投金额按两位小数 ROUND_HALF_UP。",
+      "revision": 54,
+      "summary": "人工确认沿用按需加载及定投舍入口径；本地复用预览绑定、原请求提交和回执核对。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -96,7 +97,8 @@
         "backend/tests/database/",
         "backend/tests/api/test_bond_purchase_lots.py",
         "frontend/src/features/manual/ManualConfirmationDrawer.vue",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
+        "frontend/src/features/commands/intent.ts"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -114,14 +116,15 @@
           "frontend/src/features/manual/manual-components.spec.ts",
           "frontend/src/features/manual/entry-components.spec.ts",
           "docs/evidence/EVIDENCE_ARCHIVE.md",
-          "frontend/tests/manual-confirmation.spec.ts"
+          "frontend/tests/manual-confirmation.spec.ts",
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 50,
-      "summary": "分红暂停按明确区间生效，公告未完成时保留有效依据。",
+      "revision": 51,
+      "summary": "分红暂停沿用有效区间；工作区已有估值及策略重构，本轮前端复用未改公式。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -138,7 +141,8 @@
         "backend/pam/calculation/goals.py",
         "backend/pam/calculation/bonds/cost_xirr.py",
         "backend/tests/calculation/test_rollover_recommendations.py",
-        "backend/pam/market/formal_calendar_seed.py"
+        "backend/pam/market/formal_calendar_seed.py",
+        "docs/DEVELOPMENT_STATUS.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -157,8 +161,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 46,
-      "summary": "现金账户居中编辑，定投流水分列净值日与确认日。",
+      "revision": 47,
+      "summary": "现金校对、支出预算及负债/收入设置复用提交和重试保护；本地复核未改金融口径。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -173,7 +177,8 @@
         "backend/pam/accounts/dca_deduction.py",
         "backend/pam/calculation/closure_inputs.py",
         "backend/tests/calculation/test_closure_inputs.py",
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
+        "frontend/src/features/finance/LiabilityFinancialState.vue"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -187,14 +192,15 @@
           "frontend/src/features/cash/cashflow-form.spec.ts",
           "frontend/src/features/cash/dca-deductions.spec.ts",
           "frontend/src/features/finance/financial-state.spec.ts",
-          "docs/evidence/EVIDENCE_ARCHIVE.md"
+          "docs/evidence/EVIDENCE_ARCHIVE.md",
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 185,
-      "summary": "v1.7.22；前后端契约 SSOT（导出 api-schema.json 与 generated.d.ts）及公告解析人工复核覆写闭环。",
+      "revision": 186,
+      "summary": "v1.7.22；本地 Blueprint 2 复用管理确认、资产工作区、监控采集证据和快照读取。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -220,7 +226,8 @@
         "backend/pam/api/fund_collection_monitor.py",
         "docs/context/display-snapshots.yaml",
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
-        "backend/pam/api/formal_collection_health.py"
+        "backend/pam/api/formal_collection_health.py",
+        "frontend/src/features/read/FundAssetWorkspace.vue"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -240,14 +247,15 @@
           "frontend/src/features/market-references/market-references.spec.ts",
           "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
           "docs/evidence/formal-account-admin-release-20261125.json",
-          "frontend/src/runtime.spec.ts"
+          "frontend/src/runtime.spec.ts",
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 157,
-      "summary": "正式日备沿用 0023 兼容链，日志保留 30 天。",
+      "revision": 158,
+      "summary": "沿用 0023 兼容链及 30 天日志；周检 3,630 秒与旧断言 1,800 秒在任务起点即不一致。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -273,7 +281,8 @@
         "backend/tests/backup/",
         "backend/pam/authentication/account_purge.py",
         "ops/server/formal/pam-formal-collection.slice",
-        "ops/server/pam-trial-backup-check.timer.in"
+        "ops/server/pam-trial-backup-check.timer.in",
+        "backend/tests/unit/test_trial_backup_outcome.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -566,11 +575,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "eb428bff29c41465adc305ef5dd50df247370eacf9b68530cc5cca5e5a5b09ae",
-      "frontend": "d794eae2e2ac9ad5c14b93512e19e3e17d0ad94b49c6021c77ae1d6c05d741a9",
+      "backend": "d4170edcebf57806c0d236db7b63b0b89f02b70dd62a0f46503063e67c8f79b3",
+      "frontend": "b56cb2b424b9fff34b74742321978a42e84c05258c9ed01e94403224bc261b3d",
       "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "9ae0afd95622779e5ea895a118147154c86d47fcdeb8cf791e98f5442eb235a3"
+      "references": "8e13cc4e1df6ad4bd99718924cf24bd37ce05807691ff7c50588b70aea165cc3"
     }
   }
 }

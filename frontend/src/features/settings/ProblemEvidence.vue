@@ -8,6 +8,7 @@ import { yes, kind, present, when, operationalReason } from './format'
 const props = defineProps<{ h: Health; problem: MonitorProblem }>()
 const run = computed(() => props.h.retention_maintenance.last_run)
 const source = computed(() => props.h.collectors.sources.find(item => props.problem.id === 'source:' + (item.collection_source_id ?? item.identifier)))
+const unresolvedItems = computed(() => source.value?.items?.filter(item => item.status !== 'HEALTHY') ?? [])
 const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, { key: 'deleted_observations', name: '已提交删除观测', unit: '条' },
   { key: 'pruned_bodies', name: '已提交清理原文', unit: '份' }, { key: 'pruned_bytes', name: '已提交清理原文大小', unit: '字节' },
   { key: 'protected', name: '受保护记录', unit: '条' }, { key: 'skipped', name: '跳过记录', unit: '条' }] as const
@@ -20,14 +21,14 @@ const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, {
           <h4>冻结截止日期</h4><dl v-if="run.cutoffs && Object.keys(run.cutoffs).length" class="fact-list"><template v-for="(date, category) in run.cutoffs" :key="category"><dt>{{ kind(category) }}</dt><dd>{{ date }}</dd></template></dl><p v-else>截止日期未提供。</p>
           <h4>检查点</h4><dl class="fact-list"><dt>阶段 / 待处理原文</dt><dd>{{ run.checkpoint_summary.phase === 'observation' ? '观测' : run.checkpoint_summary.phase === 'body' ? '原文' : run.checkpoint_summary.phase === 'complete' ? '完成' : '未提供' }} / {{ yes(run.checkpoint_summary.pending_body) }}</dd><dt>检查点原因</dt><dd>{{ operationalReason(run.checkpoint_summary.reason) }}</dd></dl>
           <h4>受保护与跳过原因</h4><dl v-if="run.protected_skipped_reasons && Object.keys(run.protected_skipped_reasons).length" class="fact-list"><template v-for="(count, code) in run.protected_skipped_reasons" :key="code"><dt>{{ operationalReason(code) }}</dt><dd>{{ present(count, '条') }}<details><summary>技术原因</summary>{{ code }}</details></dd></template></dl><p v-else>原因计数未提供。</p></template><p v-else class="read-empty">尚无留存运行记录；实际删除和检查点均未知。</p>
-        <PolicyFacts :policy="h.retention_maintenance.current_policy" title="健康读取时的当前留存策略" />
   </template>
-  <PolicyFacts v-if="problem.root === 'retention-policy'" :policy="h.retention_maintenance.current_policy" title="当前留存策略" />
+  <PolicyFacts v-if="['retention', 'retention-policy'].includes(problem.root)" :policy="h.retention_maintenance.current_policy"
+    :title="problem.root === 'retention' ? '健康读取时的当前留存策略' : '当前留存策略'" />
   <template v-if="source">
           <dl v-if="source.collection_source_id === 'EID_PRODUCT_SUMMARIES'" class="fact-list"><dt>最近检查时间</dt><dd>{{ when(source.checked_at) }}</dd><dt>最近原文抓取时间</dt><dd>{{ when(source.captured_at) }}</dd></dl>
-          <details v-if="source.items?.some(item => item.status !== 'HEALTHY')"><summary>官方资料待核对事项（{{ source.items.filter(item => item.status !== 'HEALTHY').length }}）</summary>
+          <details v-if="unresolvedItems.length"><summary>官方资料待核对事项（{{ unresolvedItems.length }}）</summary>
             <div class="table-scroll"><table><thead><tr><th>基金份额</th><th>核实状态</th><th>公告日期</th><th>原文抓取时间</th><th>自动检查时间</th><th>资料核对日期</th></tr></thead><tbody>
-              <tr v-for="item in source.items.filter(item => item.status !== 'HEALTHY')" :key="item.code"><th scope="row">{{ item.code }}</th><td><OperationalState :status="item.status" :reason="item.reason" /><small v-for="issue in item.issues?.filter(issue => issue !== item.reason)" :key="issue">{{ operationalReason(issue) }}</small></td><td>{{ present(item.publication_date) }}</td><td>{{ when(item.captured_at) }}</td><td>{{ when(item.checked_at) }}</td><td>{{ present(item.verified_on) }}</td></tr>
+              <tr v-for="item in unresolvedItems" :key="item.code"><th scope="row">{{ item.code }}</th><td><OperationalState :status="item.status" :reason="item.reason" /><small v-for="issue in item.issues?.filter(issue => issue !== item.reason)" :key="issue">{{ operationalReason(issue) }}</small></td><td>{{ present(item.publication_date) }}</td><td>{{ when(item.captured_at) }}</td><td>{{ when(item.checked_at) }}</td><td>{{ present(item.verified_on) }}</td></tr>
             </tbody></table></div>
           </details>
   </template>

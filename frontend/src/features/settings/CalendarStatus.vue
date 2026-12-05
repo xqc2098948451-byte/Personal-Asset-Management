@@ -3,7 +3,6 @@ import { computed, watchEffect } from 'vue'
 import { api } from '../../api/client'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import { useAutoRefresh } from '../read/auto-refresh'
-import { useResource } from '../read/resource'
 import { useDisplaySnapshotReader } from '../read/display-snapshot'
 import type { ReadTransport } from '../read/resource'
 import { calendarName, calendarReason, readCalendars } from './calendar'
@@ -14,7 +13,7 @@ const props = withDefaults(defineProps<{ transport?: ReadTransport; visible?: bo
 const emit = defineEmits<{ statusChange: [state: CalendarMonitorState] }>()
 const display = useDisplaySnapshotReader(props.transport ?? api)
 const stale = computed(() => !display.current('/api/v1/calendars/'))
-const resource = useResource(() => display.read('/api/v1/calendars/', readCalendars), { key: 'monitor:calendars', transport: props.transport ?? api, freshForMs: 0 })
+const resource = display.resource('/api/v1/calendars/', readCalendars, { key: 'monitor:calendars', transport: props.transport ?? api, freshForMs: 0 })
 useAutoRefresh(resource.refresh, () => resource.busy.value)
 defineExpose({ refresh: resource.refresh })
 const current = computed(() => resource.value.value)

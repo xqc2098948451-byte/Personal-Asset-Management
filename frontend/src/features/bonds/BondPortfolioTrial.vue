@@ -69,11 +69,38 @@ function rollReturn(value: string) {
 const budgetAmount = computed(() => props.rolloverDraft && fixedDecimal(props.rolloverDraft.amount, 2).replace(/\B(?=(\d{3})+\.)/g, ','))
 const emptyBuyIndex = computed(() => form.buys.findIndex(row => !row.code && !row.units && !row.total))
 const canFillBuy = computed(() => emptyBuyIndex.value >= 0 || form.buys.length < 20)
+// Work in integer cents, retaining all quoted price digits before rounding.
+function exactDecimal(value: string) {
+  const parts = /^(\d+)(?:\.(\d+))?$/.exec(value)
+  if (!parts) return null
+  const fraction = parts[2] ?? ''
+  return { digits: BigInt(parts[1]! + fraction), divisor: 10n ** BigInt(fraction.length) }
+}
+const budgetHint = ref('')
+watch(() => props.rolloverDraft, () => { budgetHint.value = '' })
+function rolloverUnits(budget: string, quote: string) {
+  const total = exactDecimal(budget), price = exactDecimal(quote)
+  if (!total || !price || price.digits === 0n) return null
+  let remaining = total.digits * 100n / total.divisor
+  for (const row of form.buys) {
+    if (!row.code && !row.units && !row.total) continue
+    const existing = exactDecimal(row.total || instruments.value.get(row.code)?.buy || '')
+    const units = row.total ? 1n : /^\d+$/.test(row.units) ? BigInt(row.units) : 0n
+    if (!existing || units === 0n) return null
+    remaining -= (2n * existing.digits * units * 100n + existing.divisor) / (2n * existing.divisor)
+  }
+  return remaining <= 0n ? 0n : remaining * price.divisor / (price.digits * 100n)
+}
 async function fillBuy(candidate: { code: string; buy_price: string }) {
   if (busy.value || !canFillBuy.value) return
-  const price = Number(candidate.buy_price)
   const budget = props.rolloverDraft?.amount
-  const units = budget && price > 0 ? Math.max(1, Math.floor(Number(budget) / price)).toString() : '10'
+  const affordable = budget === undefined ? 10n : rolloverUnits(budget, candidate.buy_price)
+  if (affordable === null || affordable === 0n) {
+    budgetHint.value = affordable === null ? '请先核对已填写买入行的份数或总价。' : '剩余续作预算不足一份，已保留当前试算草稿。'
+    return
+  }
+  budgetHint.value = ''
+  const units = affordable.toString()
   const index = emptyBuyIndex.value >= 0 ? emptyBuyIndex.value : form.buys.length
   form.buys[index] = { code: candidate.code, units, total: '' }
   await nextTick()
@@ -139,6 +166,7 @@ watch(() => props.active, active => {
  <div v-if="rolloverDraft" class="trial-budget">
   <p><strong>续作预算</strong>：来自 {{ rolloverDraft.name }}（{{ rolloverDraft.maturityDate }} 到期），预计回款 {{ budgetAmount }} 元</p>
   <button type="button" class="bond-trial-action" @click="emit('clearRollover')">清除预算</button>
+  <p v-if="budgetHint" role="status">{{ budgetHint }}</p>
  </div>
  <div class="trial-context">
   <div v-if="source" class="trial-context-summary">

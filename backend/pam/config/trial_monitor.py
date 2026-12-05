@@ -1,6 +1,6 @@
 """Bounded infrastructure observation; no source adapters, ORM or notifications."""
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
@@ -148,17 +148,27 @@ def _read_postgresql_database(profile, *, now):
     return dict(integrity=integrity, integrity_reason=reason, **pair, **metadata)
 
 
+@contextmanager
+def _open_sqlite_metadata(profile, deadline_exceeded):
+    uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
+    with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
+        connection.execute('PRAGMA query_only=ON')
+        connection.set_progress_handler(deadline_exceeded, 1000)
+        yield connection
+
+
 def read_database(profile, *, now):
     """Read selected metadata; a separate bounded integrity scan cannot erase it."""
     from .postgresql_production import production_postgresql_selected
 
     if production_postgresql_selected(profile.config_root):
         return _read_postgresql_database(profile, now=now)
-    uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
     deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
-    with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
-        connection.execute('PRAGMA query_only=ON')
-        connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
+
+    def deadline_exceeded():
+        return int(time.monotonic() > deadline)
+
+    with _open_sqlite_metadata(profile, deadline_exceeded) as connection:
         metadata = _database_metadata(connection, profile, now, '?')
         # Expensive scans receive their own bounded budget after the metadata.
         # In particular, low CPU quota can interrupt a healthy database scan.
@@ -178,7 +188,7 @@ def read_database(profile, *, now):
         # the original metadata budget and a single atomic join for the pair;
         # an interrupted integrity VM must not interrupt this new observation.
         deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
-        connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
+        connection.set_progress_handler(deadline_exceeded, 1000)
         scheduler = _scheduler_pair(connection)
     return dict(integrity=integrity, integrity_reason=integrity_reason, **scheduler, **metadata)
 
@@ -206,11 +216,8 @@ def read_scheduler_pair(profile, *, now):
                 return _scheduler_pair(connection)
         except Error:
             raise ValueError('PostgreSQL scheduler evidence unavailable.') from None
-    uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
     deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
-    with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
-        connection.execute('PRAGMA query_only=ON')
-        connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
+    with _open_sqlite_metadata(profile, lambda: int(time.monotonic() > deadline)) as connection:
         return _scheduler_pair(connection)
 
 

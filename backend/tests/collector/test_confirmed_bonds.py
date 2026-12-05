@@ -520,3 +520,21 @@ def test_quote_ui_receipt_is_in_same_business_publication_checkpoint(monkeypatch
     assert writer(lambda:publication,data_date=date(2026,10,30)) is publication
     assert saved[0][0]['quote_capture']==ui.payload()
     assert saved[0][1].accepted==2
+
+
+def test_quote_writer_returns_publication_from_committed_attempt(monkeypatch):
+    from pam.market import confirmed_bonds
+
+    collector = confirmed_bonds.ConfirmedBondCollectors.__new__(confirmed_bonds.ConfirmedBondCollectors)
+    collector._scope = lambda *_: None
+    monkeypatch.setattr(confirmed_bonds, '_checked', lambda _: None)
+
+    def retry_after_rollback(context, key, checkpoint, mutation):
+        mutation()
+        return mutation()
+
+    monkeypatch.setattr(confirmed_bonds, 'commit_batch', retry_after_rollback)
+    committed = object()
+    attempts = iter((object(), committed))
+    writer = collector._writer(None, 'reference', 'SOURCE06', 'bond_contract')
+    assert writer(lambda: next(attempts)) is committed

@@ -15,8 +15,9 @@ from pam.market.body_intents import storage_lock
 from pam.market.evidence import BodyStore
 
 from . import split_contract as contract
+from .bundle import file_receipt, payload, row_counts
 from .models import BackupLease, BackupRecord
-from .package import (BackupInvalid, _hash, _safe_root, _snapshot, _write, acquire_lease,
+from .package import (BackupInvalid, _finish_package, _hash, _package_root, _snapshot, _write, acquire_lease,
     _reconcile_abandoned_lease, _require_backup_publication_allowed)
 
 
@@ -30,21 +31,19 @@ def _personal_from_snapshot(snapshot, database, record):
 
 
 def _personal_package(tables, applied, schema_hash, source_hash, record, *, source_backend=None):
-    payload = dict(format=contract.FORMAT, component='PERSONAL',
-        snapshot_id=str(record.pk), tables=tables)
-    raw = contract.canonical(payload)
+    raw = contract.canonical(payload(tables, format=contract.FORMAT, component='PERSONAL', snapshot_id=str(record.pk)))
     if len(raw) > contract.personal_byte_limit(source_backend):
         raise BackupInvalid('PERSONAL byte bound exceeded.')
-    personal_hash = hashlib.sha256(raw).hexdigest()
+    receipt = file_receipt(raw)
     manifest = dict(format=contract.FORMAT, component='PERSONAL',
         copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED',
         backup_id=str(record.pk), snapshot_id=str(record.pk),
         snapshot_at=record.snapshot_at.isoformat(), schema_version=1,
         migrations=applied, schema_hash=schema_hash,
-        source_snapshot_sha256=source_hash, personal_hash=personal_hash,
-        row_counts={t: len(v['rows']) for t, v in tables.items()},
+        source_snapshot_sha256=source_hash, personal_hash=receipt['sha256'],
+        row_counts=row_counts(tables),
         table_hashes=contract.table_hashes(tables),
-        files={'personal.json': dict(sha256=personal_hash, size=len(raw))})
+        files={'personal.json': receipt})
     if source_backend is not None:
         manifest['source_backend'] = source_backend
     return raw, manifest
@@ -59,10 +58,7 @@ def create_personal_backup(store, package_root, *, owner=None):
     """
     if not isinstance(store, BodyStore) or connection.in_atomic_block:
         raise BackupInvalid('PERSONAL backup requires a disk database outside a write transaction.')
-    root = _safe_root(package_root)
-    body_root = store.root.resolve()
-    if root == body_root or root.is_relative_to(body_root) or body_root.is_relative_to(root):
-        raise BackupInvalid('PERSONAL storage must be separate from evidence.')
+    root = _package_root(store, package_root, 'PERSONAL storage must be separate from evidence.')
     source = Path(str(connection.settings_dict['NAME'])).absolute()
     BodyStore._check_components(source)
     if not source.is_file() or source.is_symlink():
@@ -104,15 +100,11 @@ def create_personal_backup(store, package_root, *, owner=None):
             os.replace(staging, final)
             record.package_name = record.pk.hex
             record.manifest_sha256 = digest
-            record.status = 'READY'
-            record.finished_at = timezone.now()
-            record.save(update_fields=['package_name', 'manifest_sha256', 'snapshot_at', 'status', 'finished_at'])
+            _finish_package(record)
             return record
         except Exception:
-            record.status = 'FAILED'
-            record.error_category = 'PERSONAL_FAILURE_STAGING_RETAINED' if staging and staging.exists() else 'PERSONAL_FAILURE'
-            record.finished_at = timezone.now()
-            record.save(update_fields=['status', 'error_category', 'finished_at'])
+            _finish_package(record, error='PERSONAL_FAILURE_STAGING_RETAINED' if staging and staging.exists()
+                else 'PERSONAL_FAILURE')
             raise
         finally:
             BackupLease.objects.filter(pk=1, record=record).update(active=False)

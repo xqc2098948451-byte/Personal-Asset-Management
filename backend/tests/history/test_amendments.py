@@ -93,6 +93,29 @@ def test_missing_old_inputs_recompute_unavailable_no_failed_run(history_env):
     assert HistoryCorrectionRun.objects.count() == 0
 
 
+def test_recompute_uses_corrected_cash_and_original_valuation(history_env):
+    from pam.history.amendments import commit_snapshot_amendment
+    from pam.history.views import HistoryView
+    from tests.history.helpers import historical_run
+
+    e = history_env
+    e['cash_revision'] = cash(e)
+    run = historical_run(e)
+    s = snapshot(e, run_id=run.pk).snapshot
+    p = fact_preview(e, s, requires_recompute=True)
+    assert p.status == 'READY'
+    commit_snapshot_amendment(p, owner_id=e['owner'].pk, token=p.token)
+    view = HistoryView(owner_id=e['owner'].pk)
+    original = view.snapshot(s.pk, mode='ORIGINAL')
+    corrected = view.snapshot(s.pk)
+    assert corrected.calculation_reproduced is True
+    def cash_total(view):
+        return next(m['value'] for m in view.payload['publication']['metrics']
+            if m['metric_key'] == 'allocation.cash_total')
+    assert cash_total(original) == '1000'
+    assert cash_total(corrected) == '1200'
+
+
 def test_snapshot_correction_does_not_change_report_without_explicit_report_amendment(history_env):
     from pam.history.amendments import (commit_snapshot_amendment, preview_report_amendment,
         commit_report_amendment, validate_amendment_chain)
@@ -115,6 +138,30 @@ def test_snapshot_correction_does_not_change_report_without_explicit_report_amen
     assert validate_amendment_chain(r, owner_id=e['owner'].pk, artifact_kind='REPORT') == [ra]
     r.refresh_from_db()
     assert r.payload_hash == before.original_hash and json.loads(r.payload) == before.payload
+
+
+def test_report_recomputes_metrics_from_explicit_month_correction(history_env):
+    from pam.history.amendments import commit_report_amendment, commit_snapshot_amendment, preview_report_amendment
+    from pam.history.views import HistoryView
+    from tests.history.helpers import historical_run
+
+    e = history_env
+    e['cash_revision'] = cash(e)
+    run = historical_run(e)
+    s = snapshot(e, run_id=run.pk).snapshot
+    r = report(e).report
+    narrow = fact_preview(e, s)
+    chosen = commit_snapshot_amendment(narrow, owner_id=e['owner'].pk, token=narrow.token)
+    preview = preview_report_amendment(owner_id=e['owner'].pk, report_id=r.pk,
+        snapshot_amendment_ids=(chosen.pk,), requires_recompute=True)
+    assert preview.status == 'READY'
+    commit_report_amendment(preview, owner_id=e['owner'].pk, token=preview.token)
+    view = HistoryView(owner_id=e['owner'].pk).report(r.pk)
+    assert view.calculation_reproduced is True
+    month = view.payload['periods'][s.period]
+    assert month['snapshot_amendment_id'] == str(chosen.pk)
+    metrics = {m['metric_key']: m['value'] for m in month['frozen_payload']['publication']['metrics']}
+    assert metrics['allocation.cash_total'] == '1200'
 
 
 def test_late_month_can_be_added_only_by_report_amendment(history_env):

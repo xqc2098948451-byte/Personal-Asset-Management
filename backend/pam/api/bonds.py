@@ -11,20 +11,32 @@ from .read_cache import ReadCache
 _QUOTES_CACHE = ReadCache(max_entries=64, ttl=60)
 
 
-def _current_quote_rows(pointers):
+def _current_quote_rows(pointers, *, include_companions=False):
     """Validate each immutable published snapshot once in this read transaction."""
-    checked={}
+    checked = {}
+    companions = []
     for pointer in pointers:
         snapshot_id=pointer.quote.snapshot_id
         if snapshot_id not in checked:
             first=accepted_quote(pointer.quote_id)
             rows=list(first.snapshot.sides.all())
             for row in rows:row.snapshot=first.snapshot
-            checked[snapshot_id]={r.pk:r for r in rows}
-        row=checked[snapshot_id].get(pointer.quote_id)
-        if row is None or row.side!=pointer.side or row.instrument_code!=pointer.instrument_code:
+            checked[snapshot_id] = {(row.instrument_code, row.side): row for row in rows}
+        row = checked[snapshot_id].get((pointer.instrument_code, pointer.side))
+        if row is None or row.pk != pointer.quote_id:
             raise ValueError('Inconsistent current quote pointer.')
+        if include_companions:
+            opposite = 'CLIENT_SELL' if row.side == 'CLIENT_BUY' else 'CLIENT_BUY'
+            companion = checked[snapshot_id].get((row.instrument_code, opposite))
+            if companion is not None:
+                companions.append(companion)
         yield row
+    if include_companions:
+        emitted = {pointer.quote_id for pointer in pointers}
+        for row in companions:
+            if row.pk not in emitted:
+                emitted.add(row.pk)
+                yield row
 
 
 @asset_get(daily_scope='bond')

@@ -1,8 +1,8 @@
 """Explicit synthetic trial dispatch. Imports never register or activate work."""
 from collections.abc import Mapping
+from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timedelta
-from functools import wraps
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -13,6 +13,7 @@ from django.utils import timezone
 from pam.config.trial_profile import assert_trial_operation_allowed
 from pam.core.transactions import read_generation, run_short_write
 from pam.core.values import require_utc
+from .collection_tasks import scoped_handler
 from .models import JobAttempt, JobDefinition, JobRun
 from .scheduler import (BatchResult, JobOutcome, SchedulerRuntime, _check_context,
                         _versions, commit_batch)
@@ -29,35 +30,35 @@ def _source_batch_identity(profile,context):
 
 def source_batch_handler(profile,handler):
     """Native launcher opt-in: full seals per batch, live scope per operation."""
-    @wraps(handler)
-    def scoped(context):
-        from pam.config.trial_sources import is_all_confirmed,SOURCE_JOB_KEYS
-        if not is_all_confirmed(profile)or _source_batch.get()is not None:
+    from pam.config.trial_sources import SOURCE_JOB_KEYS, is_all_confirmed
+
+    def check(context, operation):
+        if operation == 'callback' and (not is_all_confirmed(profile) or _source_batch.get() is not None):
             raise ValueError('Explicit nonnested confirmed source batch required.')
-        check_job_scope(profile,context,'callback')
-        run=JobRun.objects.select_related('definition').get(pk=context.ref.run_id)
-        from pam.market import fund_product_summary_scope as product_scope
-        extra={product_scope.JOB_KEY} if product_scope.enabled(profile) else set()
-        from . import collection_scope
-        if collection_scope.enabled(profile):extra|={'yield-curve-refresh'}
-        from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope
-        if fund_return_scope.enabled(profile):extra|={fund_return_scope.JOB_KEY}
-        if dividend_live_scope.enabled(profile):extra|={dividend_live_scope.JOB_KEY}
-        if dividend_return_scope.enabled(profile):extra|={dividend_return_scope.JOB_KEY}
-        if dividend_fee_scope.enabled(profile):extra|={dividend_fee_scope.JOB_KEY}
-        from pam.market import calendar_scope
-        if calendar_scope.enabled(profile):extra|={calendar_scope.JOB_KEY}
-        from pam.market import gold_scope
-        if gold_scope.enabled(profile):extra|=set(gold_scope.JOB_KEYS)
-        from . import weekly_fund_policy as weekly
-        if weekly.enabled():extra.update(key for key, parent in weekly.EXTRA.items() if parent in extra)
-        if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
-        token=_source_batch.set(_source_batch_identity(profile,context))
-        try:result=handler(context)
-        finally:_source_batch.reset(token)
-        check_job_scope(profile,context,'publication')
-        return result
-    scoped._pam_source_batch=True
+        check_job_scope(profile, context, operation)
+
+    @contextmanager
+    def batch(context):
+        from pam.market import fund_product_summary_scope
+        from . import collection_scope, weekly_fund_policy as weekly
+
+        run = JobRun.objects.select_related('definition').get(pk=context.ref.run_id)
+        extra = {fund_product_summary_scope.JOB_KEY} if fund_product_summary_scope.enabled(profile) else set()
+        if collection_scope.enabled(profile):
+            extra.add('yield-curve-refresh')
+        extra.update(collection_scope.optional_source_keys(profile))
+        if weekly.enabled():
+            extra.update(key for key, parent in weekly.EXTRA.items() if parent in extra)
+        if run.definition.job_key not in SOURCE_JOB_KEYS | extra:
+            raise ValueError('Source batch handler required.')
+        token = _source_batch.set(_source_batch_identity(profile, context))
+        try:
+            yield
+        finally:
+            _source_batch.reset(token)
+
+    scoped = scoped_handler(handler, check, batch=batch)
+    scoped._pam_source_batch = True
     return scoped
 
 
