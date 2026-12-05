@@ -1,3 +1,5 @@
+> **[历史追溯表归档声明 · 2026-12-05]**：本追溯表保留 2026-10-29 `Product V12` 冻结时的历史映射（含部分早期 `TBD` 占位）；当前代码与模块真实映射以根目录 [PROJECT_CONTEXT.yaml](../PROJECT_CONTEXT.yaml) 与 [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) 为准。
+
 ## 2026-10-29 Product V12 需求语义增量候选 — 未发布
 
 Authority：[BCR-012](changes/BCR-012-latest-market-staged-trial.md) / [UDR-013](decisions/UDR-013-wu042-staged-trial-admission.md)，配套[ACR-025](architecture/changes/ACR-025-latest-market-staged-trial.md) / [IPCR-022](implementation/changes/IPCR-022-wu042-staged-trial.md)。目标ProductV12/ArchitectureV26/PlanV23，FrontendV4不变；须精确独审、普通集成及manifest发布后生效。79个稳定Requirement ID、唯一primary归属、44WU/100边均保持；下表只覆盖冲突语义，原行和旧版本事实完整保留。

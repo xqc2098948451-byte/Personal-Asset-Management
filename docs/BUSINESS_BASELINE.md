@@ -1,3 +1,5 @@
+> **[历史基线归档声明 · 2026-12-05]**：本文件为早期冻结阶段的业务需求基线（保留原文及当时的 `CANDIDATE / NOT PUBLISHED` 阶段标记）。当前已上线并持续演进至 **`v3.0.0`**（含多账号、全链路资金闭环与强制复式记账），现行金融口径与版本状态以 [finance.yaml](context/finance.yaml)、[CURRENT_VERSION.md](CURRENT_VERSION.md) 和 [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) 为准。
+
 # 业务需求基线
 
 V7 SOURCE-05 semantics candidate：`PRODUCT_BASELINE_V7 / CANDIDATE / NOT PUBLISHED`，[BCR-007](changes/BCR-007-source05-derived-ytm-and-quote-semantics.md)。仅精确覆盖 §4.2/BOND-005 及旧 §16 的相关来源字段、日期/时区、bounded calendar、单侧/无报价解释；不覆盖安全/terms/工程准入。当前已发布 Product V6、Architecture V17、Plan V14、Frontend V4 及状态以 manifests/DEVELOPMENT_STATUS 为准；其下旧 candidate / 版本 / WU状态文字为历史阶段，不是当前进度。Frontend V4 视觉原文不变。当前21/44，WU-016已集成；WU-017未实施，WU-020不具资格。新语义仅在后续独立正式发布后生效，本轮止于三类fresh review的治理候选。

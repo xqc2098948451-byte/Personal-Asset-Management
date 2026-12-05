@@ -1,3 +1,5 @@
+> **[现行架构同步说明 · v3.0.0（2026-12-05）]**：本目录保留早期 `Architecture V1..V22` 冻结演进记录供追溯；当前 **`v3.0.0`** 生产架构已全面演进为：**Django 5.2 + DRF 3.18.3 强类型端点 + PostgreSQL 16（691 项防删/防篡改守卫）+ 声明式 `CollectorEngine` / `JobRegistry` / `BundleDAG` + 强制复式记账（`holding_funding.py`）+ Vue 3 / Element Plus / ECharts / `@tanstack/vue-query 5.95.0`**。现行版本与模块索引见 [CURRENT_VERSION.md](../CURRENT_VERSION.md) 与 [PROJECT_CONTEXT.yaml](../../PROJECT_CONTEXT.yaml)。
+
 # 架构索引
 
 2026-10-26 prospective Architecture V22 / [ACR-021](changes/ACR-021-linux-server-first-testing.md) / [BCR-008](../changes/BCR-008-linux-server-first-acceptance.md): 隔离 Linux 测试环境承接真实 Gate2–7、用户在受控 HTTPS 入口完成 Gate8；Windows 仅开发可选，Gate9 仍为正式生产部署独立授权。已发布 V21 及下列早期 local 设计说明保留历史意义，候选未发布也未形成 Linux PASS。

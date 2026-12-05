@@ -1,3 +1,5 @@
+> **[现行架构同步说明 · v3.0.0（2026-12-05）]**：下方正文保留早期 `Architecture V2 / V15` 冻结原貌；当前 **`v3.0.0`** 实际生产与演练架构已统一为 **PostgreSQL 16**（取代早期 SQLite），新增 **多账号体系、`DailyAssetSnapshot`、公告人工复核覆写、强制复式记账、声明式 `CollectorEngine` / `JobRegistry` / `BundleDAG`、DRF SSOT 契约与 `@tanstack/vue-query 5.95.0`**。
+
 # 系统架构
 
 V15 governing candidate: [ACR-014](changes/ACR-014-linux-unified-source-infrastructure.md) fixes Linux production, Windows development-only, a shared GenericOfficialSourceTransport and equal-default/independent FundRefreshPolicy/BondRefreshPolicy. It prospectively supersedes Windows-only production mechanisms in ACR-011/012; platform-neutral network/time/persistence/schema safeguards continue under the exact replacement contract. Historical phase notes below retain their original time/scope. Only exact review + manifest publication + ordinary integration makes V15 effective. ProductV4/FrontendV3 remain unchanged; four old STOP roots remain immutable. New implementation is authorized only after that governance gate, with scheduler/cleanup disabled and deployment/Gates unclaimed.

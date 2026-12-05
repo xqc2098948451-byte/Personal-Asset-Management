@@ -1,3 +1,5 @@
+> **[历史基线归档声明 · 2026-12-05]**：本 manifest 冻结记录 2026-10-29 `PRODUCT_BASELINE_V12` 的历史治理状态（含当时的 `REMOTE_PUBLICATION_PENDING` 与 `40/44` 试运行标记，原文保留）。正式环境已于后续上线并持续迭代至 **`v3.0.0`**（`tencent-pam` 同机加密日备 + 原生恢复 + D 盘拉取副本已稳定运行；Phase 2 独立异地介质暂不立项）。现行版本与运行状态以 [CURRENT_VERSION.md](CURRENT_VERSION.md) 和 [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) 为准。
+
 # PRODUCT_BASELINE_V12 冻结发布
 
 `PRODUCT_BASELINE_V12=FROZEN/PUBLISHED/REMOTE_PUBLICATION_PENDING`
