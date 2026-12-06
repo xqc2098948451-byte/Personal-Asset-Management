@@ -2,9 +2,18 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, ApiError } from '../api/client'
+import AndroidDownloadQr from '../components/AndroidDownloadQr.vue'
+import { isAndroid } from '../features/mobile/android'
 import { nextRoute } from '../router/index'
 const route = useRoute(), router = useRouter()
 const username = ref(''), password = ref(''), busy = ref(false), error = ref('')
+const android = isAndroid()
+const downloadOpen = ref(false)
+
+function toggleDownload(event: Event) {
+  downloadOpen.value = (event.currentTarget as HTMLDetailsElement).open
+}
+
 async function login() {
   if (busy.value) return
   busy.value = true; error.value = ''
@@ -31,6 +40,10 @@ async function login() {
         <p v-if="error" role="alert" class="error-message">{{ error }}</p>
         <button type="submit" class="primary-button" :disabled="busy">{{ busy ? '正在登录…' : '登录' }}</button>
       </form>
+      <details v-if="!android" class="login-download" @toggle="toggleDownload">
+        <summary>下载 Android 应用</summary>
+        <AndroidDownloadQr v-if="downloadOpen" />
+      </details>
     </section>
   </main>
 </template>

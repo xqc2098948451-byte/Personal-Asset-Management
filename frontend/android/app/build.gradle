@@ -10,7 +10,7 @@ android {
         applicationId = "com.personalassetmanagement.app"
         minSdk = androidVersions.minSdkVersion
         targetSdk = androidVersions.targetSdkVersion
-        versionCode = 1
+        versionCode = providers.environmentVariable('ANDROID_VERSION_CODE').orElse('1').get().toInteger()
         versionName = "1.0"
     }
     androidResources {

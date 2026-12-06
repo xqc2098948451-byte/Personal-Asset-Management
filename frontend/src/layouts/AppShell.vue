@@ -2,8 +2,10 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
+import AndroidDownloadQr from '../components/AndroidDownloadQr.vue'
 import CommandDrawer from '../features/commands/CommandDrawer.vue'
 import { isAndroid } from '../features/mobile/android'
+import { checkAndroidUpdate, type AndroidUpdate } from '../features/mobile/update'
 import { season, seasonLabels, seasonMode, setSeasonMode, theme, toggleTheme } from '../features/theme/seasonal-theme'
 import type { SeasonMode } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
@@ -15,7 +17,11 @@ const viewport = window.matchMedia?.('(max-width: 650px)')
 const narrow = ref(viewport?.matches ?? false)
 const mobileOpen = ref(false)
 const moreOpen = ref(false)
+const downloadOpen = ref(false)
 const android = isAndroid()
+const availableUpdate = ref<AndroidUpdate | null>(null)
+const checkingUpdate = ref(false)
+const updateStatus = ref('')
 const collapsed = computed(() => narrow.value ? !mobileOpen.value : desktopCollapsed.value)
 const toggleLabel = computed(() => collapsed.value ? '展开侧栏' : '收起侧栏')
 const seasonPicker = ref<HTMLDetailsElement>()
@@ -27,11 +33,15 @@ function resize(event: MediaQueryListEvent) {
   mobileOpen.value = false
   moreOpen.value = false
 }
-onMounted(() => viewport?.addEventListener('change', resize))
+onMounted(() => {
+  viewport?.addEventListener('change', resize)
+  if (android) void checkForUpdate()
+})
 onUnmounted(() => viewport?.removeEventListener('change', resize))
 watch(() => route.fullPath, () => {
   mobileOpen.value = false
   moreOpen.value = false
+  downloadOpen.value = false
   if (seasonPicker.value) seasonPicker.value.open = false
 })
 
@@ -64,6 +74,28 @@ const moreActive = computed(() => moreItems.value.some(item => item.path === rou
 
 function closeMore() {
   if (!signingOut.value) moreOpen.value = false
+}
+
+function openAndroidDownload() {
+  moreOpen.value = false
+  downloadOpen.value = true
+}
+
+async function checkForUpdate(manual = false) {
+  if (checkingUpdate.value) return
+  checkingUpdate.value = true
+  updateStatus.value = ''
+  try {
+    availableUpdate.value = await checkAndroidUpdate()
+    if (manual) {
+      if (availableUpdate.value) closeMore()
+      else updateStatus.value = '当前已是最新版本。'
+    }
+  } catch {
+    if (manual) updateStatus.value = '暂时无法检查更新，请稍后重试。'
+  } finally {
+    checkingUpdate.value = false
+  }
 }
 
 function toggleSidebar() {
@@ -132,7 +164,12 @@ async function logout() {
             </div>
           </details>
         </div>
-        <button class="sidebar-account nav-item" type="button" :disabled="signingOut" title="退出登录" aria-label="退出登录" @click="logout">
+        <button v-if="!android" class="sidebar-action nav-item" type="button" title="下载 Android 应用"
+          aria-label="下载 Android 应用" aria-haspopup="dialog" :disabled="signingOut" @click="openAndroidDownload">
+          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5" /></svg>
+          <span class="nav-label">下载 Android 应用</span>
+        </button>
+        <button class="sidebar-account sidebar-action nav-item" type="button" :disabled="signingOut" title="退出登录" aria-label="退出登录" @click="logout">
           <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4" /></svg>
           <span class="nav-label">{{ signingOut ? '正在退出…' : '退出登录' }}</span>
         </button>
@@ -183,10 +220,35 @@ async function logout() {
             @click="setSeasonMode(mode)">{{ label }}</button>
         </div>
       </details>
+      <button v-if="!android" class="mobile-more-action" type="button" aria-label="下载 Android 应用"
+        aria-haspopup="dialog" :disabled="signingOut" @click="openAndroidDownload">下载 Android 应用</button>
+      <template v-else>
+        <button class="mobile-more-action" type="button" :disabled="checkingUpdate || signingOut" @click="checkForUpdate(true)">
+          {{ checkingUpdate ? '正在检查更新…' : '检查更新' }}
+        </button>
+        <p class="update-status" role="status">{{ updateStatus }}</p>
+      </template>
       <p v-if="error" class="error-message" role="alert">{{ error }}</p>
-      <button class="mobile-more-logout" type="button" :disabled="signingOut" @click="logout">
+      <button class="mobile-more-action mobile-more-logout" type="button" :disabled="signingOut" @click="logout">
         {{ signingOut ? '正在退出…' : '退出登录' }}
       </button>
+    </CommandDrawer>
+    <CommandDrawer v-else-if="downloadOpen" mode="sheet" title="下载 Android 应用"
+      backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" @close="downloadOpen = false">
+      <header class="mobile-more-header">
+        <h2>下载 Android 应用</h2>
+        <button type="button" @click="downloadOpen = false">关闭</button>
+      </header>
+      <AndroidDownloadQr />
+    </CommandDrawer>
+    <CommandDrawer v-else-if="availableUpdate && !signingOut" mode="sheet" title="发现 Android 更新"
+      backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" @close="availableUpdate = null">
+      <h2>发现 Android 更新</h2>
+      <p>安装包版本号 {{ availableUpdate.versionCode }}</p>
+      <div class="update-actions">
+        <button type="button" @click="availableUpdate = null">稍后再说</button>
+        <a :href="availableUpdate.downloadUrl">下载更新</a>
+      </div>
     </CommandDrawer>
   </div>
 </template>

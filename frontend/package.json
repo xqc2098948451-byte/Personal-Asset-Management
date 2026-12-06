@@ -24,6 +24,7 @@
     "@tanstack/vue-query": "5.95.0",
     "echarts": "6.1.0",
     "element-plus": "2.14.7",
+    "qrcode": "1.5.4",
     "vue": "3.5.43",
     "vue-router": "4.6.4"
   },
@@ -37,6 +38,7 @@
     "@capacitor/cli": "8.6.3",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.0",
+    "@types/qrcode": "1.5.6",
     "@vitejs/plugin-vue": "6.0.10",
     "@vue/test-utils": "2.5.1",
     "eslint": "10.13.0",

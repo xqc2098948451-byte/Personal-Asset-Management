@@ -5,6 +5,8 @@ import { watch } from 'vue'
 import type { Router } from 'vue-router'
 import { theme } from '../theme/seasonal-theme'
 
+export const androidApkPath = '/downloads/pam-android-latest.apk'
+
 export function isAndroid() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'
 }

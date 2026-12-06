@@ -13,6 +13,8 @@ label { display: grid; gap: 5px; font-size: 12px; color: var(--pam-muted); text-
 input { width: 100%; min-height: 35px; padding: 7px 8px; background: var(--pam-surface); color: var(--pam-ink); border: 1px solid var(--pam-border); border-radius: 4px; font-size: 14px; }
 .primary-button { margin-top: 5px; padding: 7px 12px; background: var(--pam-session-action); color: var(--pam-on-accent); border: 1px solid var(--pam-session-action); border-radius: 4px; }
 .primary-button:hover:not(:disabled) { background: var(--pam-session-action-hover); color: var(--pam-on-accent); border-color: var(--pam-session-action-hover); }
+.login-download { margin-top: 20px; }
+.login-download summary { width: fit-content; text-shadow: var(--pam-canvas-halo); }
 @media (max-width: 650px) {
   .login-entry { padding-top: calc(clamp(48px, 15vh, 150px) + 44px + var(--pam-safe-top)); }
 }

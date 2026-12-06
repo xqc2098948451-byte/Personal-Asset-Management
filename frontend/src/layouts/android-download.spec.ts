@@ -1,0 +1,129 @@
+import { App } from '@capacitor/app'
+import { Capacitor, CapacitorHttp, type HttpResponse } from '@capacitor/core'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import LoginView from '../views/LoginView.vue'
+import AppShell from './AppShell.vue'
+
+vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn() } }))
+vi.mock('@capacitor/core', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@capacitor/core')>(),
+  Capacitor: { isNativePlatform: vi.fn(), getPlatform: vi.fn() },
+  CapacitorHttp: { request: vi.fn() },
+}))
+
+const origin = 'https://pam.example.test'
+const apkPath = '/downloads/pam-android-latest.apk'
+const blank = { render: () => null }
+
+function reply(versionCode: number): HttpResponse {
+  return { status: 200, data: { versionCode }, headers: {}, url: `${origin}/downloads/version.json` }
+}
+
+async function mountView(view: typeof AppShell | typeof LoginView) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:pathMatch(.*)*', component: blank }],
+  })
+  await router.push('/overview')
+  const wrapper = mount(view, { attachTo: document.body, global: { plugins: [router] } })
+  onTestFinished(() => wrapper.unmount())
+  return wrapper
+}
+
+function useAndroid() {
+  vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true)
+  vi.mocked(Capacitor.getPlatform).mockReturnValue('android')
+}
+
+beforeEach(() => {
+  vi.stubEnv('VITE_API_ORIGIN', origin)
+  vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false)
+  vi.mocked(Capacitor.getPlatform).mockReturnValue('web')
+  vi.mocked(App.getInfo).mockResolvedValue({ id: 'com.personalassetmanagement.app', name: 'PAM', version: '1.0', build: '9' })
+  vi.mocked(CapacitorHttp.request).mockReset().mockResolvedValue(reply(9))
+})
+
+afterEach(() => vi.unstubAllEnvs())
+
+it('reveals the Web login download below the form when expanded', async () => {
+  const view = await mountView(LoginView)
+  const details = view.get('form + details')
+  expect(details.get('summary').text()).toBe('下载 Android 应用')
+  expect(details.attributes('open')).toBeUndefined()
+  expect(view.find('a[download]').exists()).toBe(false)
+
+  details.element.setAttribute('open', '')
+  await details.trigger('toggle')
+  expect(view.get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
+})
+
+it('opens the Web download dialog from both shell entry points', async () => {
+  const view = await mountView(AppShell)
+  const sidebar = view.get('.sidebar-footer button[aria-label="下载 Android 应用"]')
+  const sidebarButton = sidebar.element as HTMLButtonElement
+  sidebarButton.focus()
+  await sidebar.trigger('click')
+  const dialog = () => view.get('[role="dialog"][aria-label="下载 Android 应用"]')
+  expect(dialog().get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
+  await dialog().get('button').trigger('click')
+  expect(document.activeElement).toBe(sidebarButton)
+
+  const more = view.get('.mobile-tab[aria-haspopup="dialog"]')
+  const moreButton = more.element as HTMLButtonElement
+  moreButton.focus()
+  await more.trigger('click')
+  const sheet = view.get('[role="dialog"][aria-label="更多"]')
+  await sheet.get('button[aria-label="下载 Android 应用"]').trigger('click')
+  expect(view.find('[role="dialog"][aria-label="更多"]').exists()).toBe(false)
+  expect(dialog().get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
+  await dialog().get('button').trigger('click')
+  expect(document.activeElement).toBe(moreButton)
+  expect(CapacitorHttp.request).not.toHaveBeenCalled()
+})
+
+it('hides Web download entries on Android and offers a dismissible startup update', async () => {
+  useAndroid()
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(10))
+  const login = await mountView(LoginView)
+  expect(login.find('details').exists()).toBe(false)
+  const shell = await mountView(AppShell)
+  await flushPromises()
+
+  expect(shell.find('.sidebar-footer button[aria-label="下载 Android 应用"]').exists()).toBe(false)
+  const update = shell.get('[role="dialog"][aria-label="发现 Android 更新"]')
+  expect(update.get('a').attributes('href')).toBe(origin + apkPath)
+  await update.get('button').trigger('click')
+  expect(shell.find('[role="dialog"]').exists()).toBe(false)
+  await shell.get('.mobile-tab[aria-haspopup="dialog"]').trigger('click')
+  const more = shell.get('[role="dialog"][aria-label="更多"]')
+  expect(more.find('button[aria-label="下载 Android 应用"]').exists()).toBe(false)
+  expect(more.findAll('button').some(button => button.text() === '检查更新')).toBe(true)
+})
+
+it('keeps startup errors quiet and reports manual results in the More sheet', async () => {
+  useAndroid()
+  vi.mocked(CapacitorHttp.request).mockRejectedValueOnce(new Error('Offline'))
+  const view = await mountView(AppShell)
+  await flushPromises()
+  expect(view.find('[role="dialog"]').exists()).toBe(false)
+
+  await view.get('.mobile-tab[aria-haspopup="dialog"]').trigger('click')
+  const more = view.get('[role="dialog"][aria-label="更多"]')
+  const check = () => more.findAll('button').find(button => button.text() === '检查更新')!
+  vi.mocked(CapacitorHttp.request).mockRejectedValueOnce(new Error('Offline'))
+  await check().trigger('click')
+  await flushPromises()
+  expect(more.get('[role="status"]').text()).toContain('无法检查更新')
+
+  await check().trigger('click')
+  await flushPromises()
+  expect(more.get('[role="status"]').text()).toContain('已是最新版本')
+
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(11))
+  await check().trigger('click')
+  await flushPromises()
+  expect(view.find('[role="dialog"][aria-label="更多"]').exists()).toBe(false)
+  expect(view.get('[role="dialog"][aria-label="发现 Android 更新"]').text()).toContain('11')
+})

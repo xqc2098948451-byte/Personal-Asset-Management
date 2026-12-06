@@ -19,7 +19,7 @@ type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?
 type ApiResponse = Pick<Response, 'status' | 'ok' | 'headers' | 'json'>
 const readTimeout = 30_000
 
-function nativeApiOrigin(): string {
+export function nativeApiOrigin(): string {
   const value = (import.meta.env.VITE_API_ORIGIN as string | undefined)?.trim() ?? ''
   const url = URL.canParse(value) ? new URL(value) : null
   if (!url || !/^https:\/\/[^/\\?#]+\/?$/i.test(value) || url.username || url.password) {
