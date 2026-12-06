@@ -265,12 +265,12 @@ const path = computed(() => {
         </section>
         <section class="bento-card trend-panel" aria-labelledby="trend-heading">
           <div class="panel-head">
-            <h2 id="trend-heading">资产走势</h2>
+            <h2 id="trend-heading" class="visually-hidden">资产走势</h2>
+            <AssetTrendControls v-model="trendCategory" />
             <div class="trend-periods" role="group" aria-label="走势区间">
               <button v-for="period in trendPeriods" :key="period.value" type="button" :aria-pressed="trendPeriod === period.value" @click="trendPeriod = period.value">{{ period.label }}</button>
             </div>
           </div>
-          <AssetTrendControls v-model="trendCategory" />
           <ResourceFeedback v-if="mayNeedMonthly" :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
           <TrendChart v-if="trend.dates.length" class="compact-trend" :chart="trend" />
           <p v-else-if="!history.busy.value && !history.error.value" class="read-note">所选区间暂无估值记录。</p>

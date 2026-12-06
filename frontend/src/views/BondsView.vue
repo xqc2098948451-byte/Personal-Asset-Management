@@ -164,10 +164,10 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
      </MetricValue>
    </div>
   <section class="bento-card asset-card bond-composition analysis-box" aria-labelledby="bond-composition-title">
-    <div class="analysis-heading">
-      <h2 id="bond-composition-title">期限结构与风险贡献</h2><small>市值分布 · DV01 占比</small>
-    </div>
     <div class="bond-maturity">
+      <div class="analysis-heading">
+        <h2 id="bond-composition-title">期限结构与风险贡献</h2><small>市值分布 · DV01 占比</small>
+      </div>
       <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
         <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
       </div>
@@ -181,7 +181,8 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
         <div v-for="row in riskPositions" :key="row.holding_id" :data-band="row.band?.key">
           <dt>
             <span class="holding-identity bond-identity">
-              <strong>{{ bondNames.get(row.code) ?? row.code }}</strong><small v-if="bondNames.has(row.code)">{{ row.code }}</small>
+              <strong :title="bondNames.get(row.code) ?? row.code">{{ bondNames.get(row.code) ?? row.code }}</strong>
+              <small v-if="bondNames.has(row.code)">{{ row.code }}</small>
               <span class="maturity-pill">{{ row.band?.label ?? '期限未提供' }}</span>
             </span>
             <span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span>
@@ -217,16 +218,12 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 
 </div></template>
 <style scoped>
-.read-page.investment-page .bond-market-summary {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px 20px;
-}
 .floating-return.positive { color: var(--pam-success); }
 .floating-return.negative { color: var(--pam-danger); }
 .duration-gap { color: var(--pam-warning); font-variant-numeric: tabular-nums; }
 .duration-gap.at-target { color: var(--pam-success); }
 @media (max-width: 650px) {
-  .read-page.investment-page :is(.metrics-four, .bond-market-summary) {
+  .read-page.investment-page .metrics-four {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 12px;
   }

@@ -59,16 +59,10 @@ it('reveals the Web login download below the form when expanded', async () => {
   expect(view.get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
 })
 
-it('opens the Web download dialog from both shell entry points', async () => {
+it('offers the Web download only from the mobile More sheet in the shell', async () => {
   const view = await mountView(AppShell)
-  const sidebar = view.get('.sidebar-footer button[aria-label="下载 Android 应用"]')
-  const sidebarButton = sidebar.element as HTMLButtonElement
-  sidebarButton.focus()
-  await sidebar.trigger('click')
+  expect(view.find('.sidebar-footer button[aria-label="下载 Android 应用"]').exists()).toBe(false)
   const dialog = () => view.get('[role="dialog"][aria-label="下载 Android 应用"]')
-  expect(dialog().get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
-  await dialog().get('button').trigger('click')
-  expect(document.activeElement).toBe(sidebarButton)
 
   const more = view.get('.mobile-tab[aria-haspopup="dialog"]')
   const moreButton = more.element as HTMLButtonElement
@@ -81,6 +75,29 @@ it('opens the Web download dialog from both shell entry points', async () => {
   await dialog().get('button').trigger('click')
   expect(document.activeElement).toBe(moreButton)
   expect(CapacitorHttp.request).not.toHaveBeenCalled()
+})
+
+it('toggles the sidebar from its blank area and keyboard without a header button', async () => {
+  localStorage.removeItem('pam-sidebar-collapsed')
+  onTestFinished(() => localStorage.removeItem('pam-sidebar-collapsed'))
+  const view = await mountView(AppShell)
+  const sidebar = view.get('.sidebar')
+  expect(sidebar.find('.sidebar-header button').exists()).toBe(false)
+
+  await sidebar.trigger('click')
+  expect(view.classes()).toContain('sidebar-collapsed')
+  expect(localStorage.getItem('pam-sidebar-collapsed')).toBe('true')
+
+  const sidebarElement = sidebar.element as HTMLElement
+  sidebarElement.focus()
+  expect(document.activeElement).toBe(sidebarElement)
+  await sidebar.trigger('keydown', { key: 'Enter' })
+  expect(view.classes()).not.toContain('sidebar-collapsed')
+
+  await sidebar.get('.appearance-button').trigger('keydown', { key: ' ' })
+  expect(view.classes()).not.toContain('sidebar-collapsed')
+  await sidebar.trigger('keydown', { key: ' ' })
+  expect(view.classes()).toContain('sidebar-collapsed')
 })
 
 it('hides Web download entries on Android and offers a dismissible startup update', async () => {

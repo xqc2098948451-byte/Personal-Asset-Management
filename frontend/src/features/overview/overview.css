@@ -41,8 +41,7 @@
 .overview-mobile-tools { display: none; }
 .dashboard-grid, .overview-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 16px; }
 .dashboard-grid { align-items: stretch; }
-.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
-.trend-panel .asset-trend-controls { margin-top: 10px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .trend-panel :deep(.trend-periods) {
   gap: 2px;
   padding: 3px;

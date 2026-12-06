@@ -19,7 +19,6 @@ const android = isAndroid()
 const availableUpdate = ref<AndroidUpdate | null>(null)
 const checkingUpdate = ref(false)
 const updateStatus = ref('')
-const toggleLabel = computed(() => desktopCollapsed.value ? '展开侧栏' : '收起侧栏')
 
 function resize(event: MediaQueryListEvent) {
   if (!event.matches) moreOpen.value = false
@@ -107,10 +106,12 @@ async function logout() {
 <template>
   <div class="app-shell" :class="{ 'sidebar-collapsed': desktopCollapsed, 'android-shell': android }">
     <a class="skip-link" href="#main-content">跳到页面内容</a>
-    <aside class="sidebar" :title="desktopCollapsed ? '点击空白处展开侧边栏' : '点击空白处收起侧边栏'"
-      @click="onSidebarClick">
+    <aside class="sidebar" tabindex="0"
+      :aria-label="desktopCollapsed ? '侧栏，按回车或空格展开' : '侧栏，按回车或空格收起'"
+      :title="desktopCollapsed ? '点击空白处展开侧边栏' : '点击空白处收起侧边栏'"
+      @click="onSidebarClick" @keydown.self.enter.prevent="toggleSidebar" @keydown.self.space.prevent="toggleSidebar">
       <header class="sidebar-header">
-        <div class="sidebar-brand">
+        <div class="brand sidebar-brand">
           <span class="brand-mark sidebar-mark" aria-hidden="true">
             <svg class="brand-prism" viewBox="0 0 32 32" focusable="false">
               <path fill="#BCD0FF" d="M16 2 17 19 3 24Z" />
@@ -120,10 +121,6 @@ async function logout() {
           </span>
           <span class="sidebar-brand-label">资产管理</span>
         </div>
-        <button class="brand nav-toggle" type="button" aria-controls="main-nav" :aria-expanded="!desktopCollapsed"
-          :aria-label="toggleLabel" :title="toggleLabel" @click="toggleSidebar">
-          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h11M4 18h16" /></svg>
-        </button>
       </header>
       <nav id="main-nav" aria-label="主导航">
         <div v-for="group in groups" :key="group.label" class="nav-group">
@@ -143,12 +140,7 @@ async function logout() {
             <span class="nav-label">{{ theme === 'dark' ? '深色' : '浅色' }}</span>
           </button>
         </div>
-        <button v-if="!android" class="sidebar-action nav-item" type="button" title="下载 Android 应用"
-          aria-label="下载 Android 应用" aria-haspopup="dialog" :disabled="signingOut" @click="openAndroidDownload">
-          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5" /></svg>
-          <span class="nav-label">下载 Android 应用</span>
-        </button>
-        <button v-else class="sidebar-action nav-item" type="button" title="检查更新" aria-label="检查更新"
+        <button v-if="android" class="sidebar-action nav-item" type="button" title="检查更新" aria-label="检查更新"
           :disabled="checkingUpdate || signingOut" @click="checkForUpdate(true)">
           <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5" /></svg>
           <span class="nav-label">{{ checkingUpdate ? '正在检查更新…' : '检查更新' }}</span>
