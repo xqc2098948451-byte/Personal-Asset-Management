@@ -117,6 +117,22 @@ h2 { font-size: 17px; color: var(--pam-ink); font-weight: 650; }
 .data-date { margin-left: 9px; }
 .metric-value strong { font-size: 26px; font-variant-numeric: tabular-nums; }
 .metric-label { color: var(--pam-muted); }
+@media (min-width: 651px) {
+  .asset-kpis .metric-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .metric-main {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+  }
+}
 details { margin-top: 16px; font-size: 12px; }
 summary { cursor: pointer; color: var(--pam-muted); }
 summary:hover { color: var(--pam-link); }

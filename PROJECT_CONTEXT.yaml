@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 192,
-      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与 Stage 1–4.1 全端 Bento 精修（去冗余侧栏按钮、走势单行控制与债券上下 2×2 贡献卡）。",
+      "revision": 193,
+      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与 Stage 1–4.2 全端 Bento 精修（Web 端 KPI 主数值与涨跌/收益率左右两端对齐）。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -581,7 +581,7 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "0bf00415df9a143ca3c2029cef2197d76f3d2751abd4f32ebcfc4a1879082dc2",
-      "frontend": "a47a40a89a52c1ee77f389c4a0f52e3ab23032e166f4fdde430055d25d137201",
+      "frontend": "13fb6d94394919d7a6c2a942f721c8f2c5398d8ae8f78b52e76210923cfb7ea5",
       "tooling": "a0c1a66dab033de16252b4817ea751fd8e6b9c6a3ca55f4ad288f9931dcb7716",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
       "references": "2283e7aa0e983d083be7d20f8220fa23f8f72bf0d3cd0bd8046da55a8fb1c5be"

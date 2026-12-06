@@ -23,8 +23,10 @@ const tone = computed(() => {
   <div class="metric-value">
     <span v-if="label" class="metric-label">{{ label }}</span>
     <p class="metric-line">
-      <strong data-metric-value :class="tone">{{ displayValue }}</strong>
-      <span class="metric-secondary">{{ unitLabel(metric.unit) }}</span>
+      <span class="metric-main">
+        <strong data-metric-value :class="tone">{{ displayValue }}</strong>
+        <span class="metric-secondary">{{ unitLabel(metric.unit) }}</span>
+      </span>
       <MetricDelta :value="delta" :date="deltaDate" />
       <slot name="secondary" />
     </p>

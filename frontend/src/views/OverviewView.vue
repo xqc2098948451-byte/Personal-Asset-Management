@@ -193,7 +193,8 @@ const path = computed(() => {
         <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time></div>
         <div class="common-card bento-card overview-kpi overview-net">
           <h2>净资产</h2>
-          <p class="net-amount metric-line"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small class="metric-secondary">元</small>
+          <p class="net-amount metric-line">
+            <span class="metric-main"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small class="metric-secondary">元</small></span>
             <MetricDelta :value="data.previous_day_delta?.net_worth" :date="data.previous_day_delta?.business_date" />
           </p>
           <p v-if="data.net_assets?.value === null" class="metric-note">无法可靠评估：{{ reason(data.net_assets.not_evaluated_reason) }}</p>
@@ -203,7 +204,8 @@ const path = computed(() => {
             <span class="category-badge tone-equity" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" /></svg></span>
             总资产
           </div>
-          <p class="metric-line"><strong data-metric-value>{{ money(data.personal_total.value) }}</strong> <small class="metric-secondary">元</small>
+          <p class="metric-line">
+            <span class="metric-main"><strong data-metric-value>{{ money(data.personal_total.value) }}</strong> <small class="metric-secondary">元</small></span>
             <MetricDelta :value="data.previous_day_delta?.total_assets" :date="data.previous_day_delta?.business_date" />
           </p>
           <p v-if="data.personal_total.value === null" class="metric-note">无法可靠评估：{{ reason(data.personal_total.not_evaluated_reason) }}</p>
@@ -213,7 +215,8 @@ const path = computed(() => {
             <span class="category-badge tone-cash" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 6h16v12H4zM8 12h8m-3-3 3 3-3 3" /></svg></span>
             未偿本金
           </div>
-          <p class="metric-line"><strong data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</strong> <small class="metric-secondary">元</small>
+          <p class="metric-line">
+            <span class="metric-main"><strong data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</strong> <small class="metric-secondary">元</small></span>
             <MetricDelta :value="data.previous_day_delta?.debt_principal" :date="data.previous_day_delta?.business_date" />
           </p>
         </div>
@@ -222,7 +225,7 @@ const path = computed(() => {
             <span class="category-badge tone-bond" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 10h6V4H4zM14 10h6V4h-6zM4 20h6v-6H4zM14 20h6v-6h-6z" /></svg></span>
             战略配置基数
           </div>
-          <p class="metric-line"><strong data-metric-value>{{ money(data.strategic_base.value) }}</strong> <small class="metric-secondary">元</small></p>
+          <p class="metric-line"><span class="metric-main"><strong data-metric-value>{{ money(data.strategic_base.value) }}</strong> <small class="metric-secondary">元</small></span></p>
           <p v-if="data.strategic_base.value === null" class="metric-note">无法可靠评估：{{ reason(data.strategic_base.not_evaluated_reason) }}</p>
         </div>
       </section>

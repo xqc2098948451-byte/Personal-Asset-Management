@@ -18,6 +18,9 @@
 .kpi-label .category-badge { width: 30px; height: 30px; border-radius: 9px; }
 .kpi-label .category-badge svg { width: 16px; height: 16px; }
 .overview-kpi .metric-line { flex-wrap: wrap; gap: 4px 5px; white-space: normal; overflow: visible; margin: 9px 0 0; font: 650 clamp(17px, 1.95vw, 27px)/1.16 var(--number); }
+@media (min-width: 651px) {
+  .overview-kpi .metric-line { justify-content: space-between; width: 100%; gap: 6px 10px; }
+}
 .overview-kpi .metric-line > * { min-width: 0; max-width: 100%; flex: 0 1 auto; }
 .overview-kpi .metric-note { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 .overview-balances {
