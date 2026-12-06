@@ -2,6 +2,7 @@
 :root {
   --pam-font: Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
   --pam-page: #f5f7fa;
+  --pam-overview-canvas: #f4f6fa;
   --pam-navy: #0b132b;
   --pam-paper: #f0f3f8;
   --pam-surface: #ffffff;
@@ -15,6 +16,7 @@
   --pam-muted: #56647a;
   --pam-border: #a6b3c6;
   --pam-border-soft: #dbe2ed;
+  --pam-card-border: rgb(17 31 58 / 5%);
   --pam-accent: #2f6fed;
   --pam-accent-hover: #245ac9;
   --pam-highlight: #eab308;
@@ -73,15 +75,17 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --pam-page: #0d1017;
-  --pam-paper: #1b2332;
-  --pam-surface: #141b27;
-  --pam-inset: #232e41;
+  --pam-page: #0b1120;
+  --pam-overview-canvas: var(--pam-page);
+  --pam-paper: #171f30;
+  --pam-surface: #111827;
+  --pam-inset: #202b40;
   --pam-ink: #f0f4fb;
   --pam-text: #d4def0;
   --pam-muted: #a9b7cf;
   --pam-border: #566780;
-  --pam-border-soft: #2d3a4f;
+  --pam-border-soft: rgb(255 255 255 / 8%);
+  --pam-card-border: var(--pam-border-soft);
   --pam-focus: #93b7ff;
   --pam-link: #aac7ff;
   --pam-accent-soft: #1f3257;
@@ -95,10 +99,10 @@ html[data-theme="dark"] {
   --pam-danger: #f4a7a4;
   --pam-danger-soft: #402c32;
   --pam-danger-border: #89595e;
-  --pam-card-shadow: 0 12px 36px rgb(0 0 0 / 18%);
+  --pam-card-shadow: 0 10px 30px rgb(1 5 13 / 25%);
   --pam-dialog-shadow: 0 16px 48px rgb(0 0 0 / 36%);
   --pam-backdrop: rgb(5 8 13 / 68%);
-  --pam-canvas-glow: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, #1e3a8a 32%, transparent), transparent 60%);
+  --pam-canvas-glow: radial-gradient(ellipse at 78% 0%, rgb(40 67 142 / 19%), transparent 60%);
   --el-color-success: var(--pam-success);
   --el-color-warning: var(--pam-warning);
   --el-color-danger: var(--pam-danger);

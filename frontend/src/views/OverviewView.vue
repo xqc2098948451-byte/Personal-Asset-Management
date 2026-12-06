@@ -6,6 +6,7 @@ import { api } from '../api/client'
 import { assetTrend, preLaunchMonths, trendEnd, trendPeriods, windowStart, type TrendPeriod } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
 import ChartPanel from '../components/ChartPanel.vue'
+import TrendChart from '../components/TrendChart.vue'
 import AssetTrendControls from '../components/AssetTrendControls.vue'
 import MetricDelta from '../components/MetricDelta.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
@@ -92,15 +93,17 @@ const returnSummary = computed(() => {
 })
 useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value)
 const allocations = computed(() => data.value ? [
-  { key: 'equity', name: '股票', path: '/equity', color: '#547edb', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
-  { key: 'bond', name: '债券', path: '/bonds', color: '#2b9a9a', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },
-  { key: 'gold', name: '黄金', path: '/gold', color: '#d49a27', marketValue: data.value.gold.value, weight: data.value.top_level_weights.gold },
-  { key: 'cash', name: '现金', path: '/cash', color: '#7e8da8', marketValue: data.value.cash_total.value, weight: data.value.top_level_weights.cash },
+  { key: 'equity', name: '股票', path: '/equity', color: '#547edb', icon: 'M4 5v14h16M7 15l4-4 3 2 6-6m-4 0h4v4', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
+  { key: 'bond', name: '债券', path: '/bonds', color: '#2b9a83', icon: 'M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h3', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },
+  { key: 'gold', name: '黄金', path: '/gold', color: '#c48a23', icon: 'm3 17 3-8h12l3 8H3Zm4-8 1-3h8l1 3', marketValue: data.value.gold.value, weight: data.value.top_level_weights.gold },
+  { key: 'cash', name: '现金', path: '/cash', color: '#886bc4', icon: 'M4 6h16v12H4zM7 9h.01M17 15h.01M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z', marketValue: data.value.cash_total.value, weight: data.value.top_level_weights.cash },
 ] : [])
 const trendPeriod = ref<TrendPeriod>('6m')
 const trendCategory = ref<AssetCategory>('total_assets')
-const completeWeights = computed(() => allocations.value.length === 4 && allocations.value.every(({ weight }) =>
-  weight.state === 'EVALUATED' && weight.value !== null && Number(weight.value) >= 0 && Number(weight.value) <= 1))
+function hasChartWeight(weight: (typeof allocations.value)[number]['weight']) {
+  return weight.state === 'EVALUATED' && weight.value !== null && Number(weight.value) >= 0 && Number(weight.value) <= 1
+}
+const completeWeights = computed(() => allocations.value.length === 4 && allocations.value.every(({ weight }) => hasChartWeight(weight)))
 function shortPercent(value: string) {
   return percent(value, 2).replace(/\.?0+$/, '')
 }
@@ -184,6 +187,9 @@ const path = computed(() => {
     <template v-if="state && data">
       <h1 class="visually-hidden">资产总览</h1>
       <section class="overview-balances" aria-label="资产总量">
+        <svg class="overview-hero-art" viewBox="0 0 320 208" aria-hidden="true" focusable="false">
+          <path d="M100 220C112 110 244 152 320 12M126 220C138 114 258 164 331 39M152 220C166 132 274 176 347 64M180 220C199 156 289 192 362 89M208 220C234 175 309 205 383 112" />
+        </svg>
         <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time></div>
         <div class="common-card bento-card overview-kpi overview-net">
           <h2>净资产</h2>
@@ -193,33 +199,45 @@ const path = computed(() => {
           <p v-if="data.net_assets?.value === null" class="metric-note">无法可靠评估：{{ reason(data.net_assets.not_evaluated_reason) }}</p>
         </div>
         <div class="bento-card overview-kpi" role="group" aria-label="总资产">
-          <div class="kpi-label">总资产</div>
+          <div class="kpi-label">
+            <span class="category-badge tone-equity" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" /></svg></span>
+            总资产
+          </div>
           <p class="metric-line"><strong data-metric-value>{{ money(data.personal_total.value) }}</strong> <small class="metric-secondary">元</small>
             <MetricDelta :value="data.previous_day_delta?.total_assets" :date="data.previous_day_delta?.business_date" />
           </p>
           <p v-if="data.personal_total.value === null" class="metric-note">无法可靠评估：{{ reason(data.personal_total.not_evaluated_reason) }}</p>
         </div>
         <div class="bento-card overview-kpi">
-          <div class="kpi-label">未偿本金</div>
+          <div class="kpi-label">
+            <span class="category-badge tone-cash" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 6h16v12H4zM8 12h8m-3-3 3 3-3 3" /></svg></span>
+            未偿本金
+          </div>
           <p class="metric-line"><strong data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</strong> <small class="metric-secondary">元</small>
             <MetricDelta :value="data.previous_day_delta?.debt_principal" :date="data.previous_day_delta?.business_date" />
           </p>
         </div>
         <div class="bento-card overview-kpi">
-          <div class="kpi-label">战略配置基数</div>
+          <div class="kpi-label">
+            <span class="category-badge tone-bond" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 10h6V4H4zM14 10h6V4h-6zM4 20h6v-6H4zM14 20h6v-6h-6z" /></svg></span>
+            战略配置基数
+          </div>
           <p class="metric-line"><strong data-metric-value>{{ money(data.strategic_base.value) }}</strong> <small class="metric-secondary">元</small></p>
           <p v-if="data.strategic_base.value === null" class="metric-note">无法可靠评估：{{ reason(data.strategic_base.not_evaluated_reason) }}</p>
         </div>
+      </section>
+      <div class="overview-mobile-tools">
         <nav class="asset-chips" aria-label="资产工作台">
-          <RouterLink v-for="item in allocations" :key="item.key" :to="item.path">
-            <i aria-hidden="true" :style="{ backgroundColor: item.color }" />{{ item.name }}
+          <RouterLink v-for="item in allocations" :key="item.key" :to="item.path" :class="'tone-' + item.key">
+            <span class="category-badge" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="item.icon" /></svg></span>
+            {{ item.name }}
           </RouterLink>
         </nav>
         <nav class="hero-actions" aria-label="快捷操作">
           <RouterLink to="/strategy">计算参数</RouterLink>
           <RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink>
         </nav>
-      </section>
+      </div>
       <div class="dashboard-grid">
         <section class="bento-card allocation-panel" aria-labelledby="strategic-heading">
           <h2 id="strategic-heading">战略配置</h2>
@@ -227,8 +245,18 @@ const path = computed(() => {
             <template v-if="completeWeights"><span v-for="item in allocations" :key="item.key" :style="{ width: percent(item.weight.value) + '%', backgroundColor: item.color }" /></template>
           </div>
           <div class="allocation-grid">
-            <RouterLink v-for="item in allocations" :key="item.key" class="allocation-card" :to="item.path">
-              <span class="allocation-name"><i aria-hidden="true" :style="{ backgroundColor: item.color }" />{{ item.name }}</span>
+            <RouterLink v-for="item in allocations" :key="item.key" class="allocation-card" :class="'tone-' + item.key" :to="item.path">
+              <div class="allocation-card-head">
+                <span class="allocation-ring" aria-hidden="true">
+                  <svg class="allocation-arc" viewBox="0 0 56 56" focusable="false">
+                    <circle class="allocation-track-circle" cx="28" cy="28" r="25" />
+                    <circle v-if="hasChartWeight(item.weight) && Number(item.weight.value) > 0" cx="28" cy="28" r="25" pathLength="100"
+                      :stroke-dasharray="percent(item.weight.value) + ' 100'" />
+                  </svg>
+                  <span class="category-badge"><svg viewBox="0 0 24 24" focusable="false"><path :d="item.icon" /></svg></span>
+                </span>
+                <span class="allocation-name">{{ item.name }}</span>
+              </div>
               <strong class="allocation-weight">{{ item.weight.value === null ? '未提供' : shortPercent(item.weight.value) + '%' }}</strong>
               <small class="allocation-target">目标 {{ targetRange(data.target_ranges[item.key]) }}</small>
             </RouterLink>
@@ -244,7 +272,7 @@ const path = computed(() => {
           </div>
           <AssetTrendControls v-model="trendCategory" />
           <ResourceFeedback v-if="mayNeedMonthly" :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
-          <ChartPanel v-if="trend.dates.length" class="compact-trend" :chart="trend" :show-data-table="false" />
+          <TrendChart v-if="trend.dates.length" class="compact-trend" :chart="trend" />
           <p v-else-if="!history.busy.value && !history.error.value" class="read-note">所选区间暂无估值记录。</p>
           <p v-if="monthlyFallback.length && state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
         </section>

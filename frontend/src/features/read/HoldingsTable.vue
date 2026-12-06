@@ -29,6 +29,12 @@ function toggle(id: string) {
   <ul v-if="rows.length" class="holding-list" role="list" aria-label="基金持仓明细">
     <li v-for="row in rows" :key="row.holding_id" class="holding-row fund-holding-row">
       <div class="holding-identity">
+        <span v-if="compactLayout" class="category-badge" :class="row.module === 'gold' ? 'tone-gold' : 'tone-equity'" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path v-if="row.module === 'gold'" d="m3 17 3-8h12l3 8H3Zm4-8 1-3h8l1 3" />
+            <path v-else d="M4 5v14h16M7 15l4-4 3 2 6-6m-4 0h4v4" />
+          </svg>
+        </span>
         <strong>{{ row.asset_code ?? '代码未提供' }}</strong>
         <span>{{ goldIdentity(row.asset_code)?.name ?? holdingFundName(row.asset_code) }}</span>
         <small v-if="row.module === 'gold' && goldIdentity(row.asset_code)">{{ goldIdentity(row.asset_code)?.category }}</small>

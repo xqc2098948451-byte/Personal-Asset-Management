@@ -24,6 +24,9 @@ function toggle(id: string) {
   <ul v-else class="holding-list" role="list" aria-label="债券持仓明细">
     <li v-for="row in rows" :key="row.holding_id" class="holding-row bond-holding-row">
       <div class="holding-identity bond-identity">
+        <span v-if="compactLayout" class="category-badge tone-bond" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h3" /></svg>
+        </span>
         <strong>{{ (row.asset_code && names?.get(row.asset_code)) || row.asset_code || '代码未提供' }}</strong>
         <small v-if="row.asset_code && names?.has(row.asset_code)">{{ row.asset_code }}</small>
       </div>

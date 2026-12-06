@@ -111,14 +111,16 @@
   .holding-row {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 4px 8px;
-    padding: 9px 11px;
-    border: 1px solid var(--pam-border-soft);
-    border-radius: var(--pam-control-radius);
-    background: var(--pam-paper);
+    padding: 11px;
+    border: 1px solid var(--pam-card-border);
+    border-radius: 12px;
+    background: var(--pam-surface);
+    box-shadow: var(--pam-card-shadow);
   }
-  .holding-row .holding-identity { min-width: 0; }
+  .holding-row .holding-identity { min-width: 0; min-height: 34px; position: relative; padding-inline-start: 43px; }
+  .holding-row .holding-identity > .category-badge { position: absolute; inset: 0 auto auto 0; display: inline-grid; }
   .fund-holding-row .holding-identity { display: flex; flex-direction: column; }
-  .fund-holding-row .holding-identity > span { order: -1; font-weight: 650; color: var(--pam-ink); }
+  .fund-holding-row .holding-identity > span:not(.category-badge) { order: -1; font-weight: 650; color: var(--pam-ink); }
   .fund-holding-row .holding-identity > strong { color: var(--pam-muted); font-size: 11px; font-weight: 500; }
   .holding-market { text-align: end; }
   .holding-row > .holding-facts { grid-area: 3 / 1 / auto / -1; padding-block-start: 8px; border-top: 1px solid var(--pam-border-soft); }

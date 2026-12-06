@@ -38,10 +38,37 @@ h2 { font-size: 17px; color: var(--pam-ink); font-weight: 650; }
 .bento-card {
   min-width: 0;
   background: var(--pam-surface);
-  border: 1px solid var(--pam-border-soft);
+  border: 1px solid var(--pam-card-border);
   border-radius: var(--pam-radius);
   box-shadow: var(--pam-card-shadow);
 }
+.category-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--category-background, #eaf0ff);
+  color: var(--category-ink, #325cb3);
+}
+.category-badge svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tone-equity { --category-background: #eaf0ff; --category-ink: #325cb3; }
+.tone-bond { --category-background: #e2f5ef; --category-ink: #1d725f; }
+.tone-gold { --category-background: #fff2d8; --category-ink: #8a570e; }
+.tone-cash { --category-background: #f0eafb; --category-ink: #6946a4; }
+[data-theme="dark"] .tone-equity { --category-background: #202f52; --category-ink: #a9bfff; }
+[data-theme="dark"] .tone-bond { --category-background: #183630; --category-ink: #91dcc7; }
+[data-theme="dark"] .tone-gold { --category-background: #382b19; --category-ink: #f0c57f; }
+[data-theme="dark"] .tone-cash { --category-background: #30244a; --category-ink: #cbb3f3; }
 .skeleton-block {
   min-height: 1em;
   border-radius: var(--pam-control-radius);

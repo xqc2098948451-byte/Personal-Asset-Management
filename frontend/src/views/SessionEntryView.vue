@@ -16,4 +16,11 @@ import { theme, toggleTheme } from '../features/theme/seasonal-theme'
 <style scoped>
 .session-entry-view { min-width: 0; }
 .session-theme-toggle { box-shadow: var(--pam-card-shadow); }
+@media (max-width: 650px) {
+  .session-entry-view:has(.login-entry-split) .session-theme-toggle {
+    background: rgb(255 255 255 / 6%);
+    border-color: rgb(255 255 255 / 16%);
+    color: #e0e9ff;
+  }
+}
 </style>

@@ -17,6 +17,7 @@
   padding: var(--pam-safe-top) var(--pam-safe-right) var(--pam-safe-bottom) var(--pam-safe-left);
 }
 .workspace { min-width: 0; height: 100%; overflow-y: auto; }
+.overview-workspace { background: var(--pam-canvas-glow) var(--pam-overview-canvas); }
 #main-content { width: min(100%, 1500px); margin: 0 auto; padding: 25px clamp(18px, 4vw, 55px) 48px; }
 .skip-link {
   position: fixed;
@@ -44,14 +45,13 @@
 .sidebar-header, .sidebar-brand { display: flex; align-items: center; }
 .sidebar-header { justify-content: space-between; gap: 4px; }
 .sidebar-brand { gap: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.sidebar-brand .brand-mark {
+.sidebar-brand .sidebar-mark {
   width: 30px;
   height: 30px;
-  border: 0;
-  background: var(--pam-accent);
-  color: var(--pam-on-accent);
-  font-size: 16px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  background: var(--pam-navy);
 }
+.sidebar-mark .brand-prism { width: 20px; height: 20px; }
 .nav-toggle {
   display: grid;
   flex: 0 0 32px;

@@ -50,6 +50,9 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
         <li v-for="row in rows" :key="row.code" class="asset-list-card">
           <details>
             <summary class="asset-list-summary">
+              <span class="category-badge" :class="variant === 'gold' ? 'tone-gold' : 'tone-equity'" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" /></svg>
+              </span>
               <span class="asset-list-line">
                 <strong>{{ row.name }}</strong>
                 <span class="asset-list-figure" :class="row.comparisonTone">{{ row.comparison }} <small>{{ comparisonUnit ?? '百分点' }}</small></span>

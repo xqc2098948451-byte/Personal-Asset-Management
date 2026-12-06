@@ -161,8 +161,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 49,
-      "summary": "v3.0.0：统一现金台账、定投扣款边界、历史锚点校验与 Stage 2 现金页移动端卡片重构。",
+      "revision": 50,
+      "summary": "v3.0.0：统一现金台账、定投扣款边界、历史锚点校验与 Stage 3.5 现金页列表图标徽章精修。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 189,
-      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与 Stage 1–3 全端 Bento 桌面端+移动端卡片重构及 Android 现代金融图标更新。",
+      "revision": 190,
+      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与 Stage 1–3.5 全端 Bento 精修、去模板化登录页与圆环配置卡。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -581,10 +581,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "0bf00415df9a143ca3c2029cef2197d76f3d2751abd4f32ebcfc4a1879082dc2",
-      "frontend": "3c2da02e2de5833c9cc8faf668f8db74ccc36b134fca09e270e1f4fba44491ae",
+      "frontend": "3dc75fcf18a13f22f5d8aefd4d4ed306c6d131865334eab6273173ecd0464451",
       "tooling": "a0c1a66dab033de16252b4817ea751fd8e6b9c6a3ca55f4ad288f9931dcb7716",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "e538f5bcd474377a39fd80342934fe4c2eee8185d3aa84819fd9d1439c0390d8"
+      "references": "2283e7aa0e983d083be7d20f8220fa23f8f72bf0d3cd0bd8046da55a8fb1c5be"
     }
   }
 }

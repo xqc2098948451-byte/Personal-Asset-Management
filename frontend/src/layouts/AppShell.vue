@@ -107,7 +107,13 @@ async function logout() {
     <aside class="sidebar">
       <header class="sidebar-header">
         <div class="sidebar-brand">
-          <span class="brand-mark" aria-hidden="true">资</span>
+          <span class="brand-mark sidebar-mark" aria-hidden="true">
+            <svg class="brand-prism" viewBox="0 0 32 32" focusable="false">
+              <path fill="#BCD0FF" d="M16 2 17 19 3 24Z" />
+              <path fill="#7094F5" d="M16 2 29 24 17 19Z" />
+              <path fill="#4268D7" d="M3 24 17 19 29 24 16 30Z" />
+            </svg>
+          </span>
           <span>资产管理</span>
         </div>
         <button class="brand nav-toggle" type="button" aria-controls="main-nav" :aria-expanded="!desktopCollapsed"
@@ -149,7 +155,7 @@ async function logout() {
         </button>
       </footer>
     </aside>
-    <div class="workspace">
+    <div class="workspace" :class="{ 'overview-workspace': route.path === '/overview' }">
       <p v-if="error && !moreOpen" role="alert" class="error-message">{{ error }}</p>
       <p v-if="updateStatus && !moreOpen" role="status" class="update-status workspace-update-status">{{ updateStatus }}</p>
       <main id="main-content" tabindex="-1">

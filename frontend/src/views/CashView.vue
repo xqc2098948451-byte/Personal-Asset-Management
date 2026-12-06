@@ -158,7 +158,10 @@ function openCalibration() {
         <p v-if="!data" class="read-note">账户列表和指标在取得可用估值后展示。可先校对余额或录入明细。</p>
         <p v-else-if="!accounts.length" class="read-empty">暂无已确认现金明细。</p>
         <ul v-else-if="compactLayout" class="asset-card-list" role="list" aria-label="现金分类与存放明细">
-          <li v-for="row in accounts" :key="row.position_id ?? row.holding_id" class="asset-list-card">
+          <li v-for="row in accounts" :key="row.position_id ?? row.holding_id" class="asset-list-card asset-list-card-with-badge">
+            <span class="category-badge tone-cash" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M4 6h16v12H4zM7 9h.01M17 15h.01M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" /></svg>
+            </span>
             <div class="asset-list-line">
               <button class="account-edit" data-cash-edit type="button" :aria-label="'修改 ' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)"><strong>{{ row.storage_label || '未提供' }}</strong></button>
               <span class="asset-list-figure" :class="{ 'negative-balance': isNegative(row.amount) }">{{ cashNumber(row.amount) }} 元</span>
@@ -203,7 +206,10 @@ function openCalibration() {
           <p v-if="!group.items.length && !expenseList.busy.value" class="cash-caption">{{ group.empty }}</p>
           <div v-if="compactLayout && (group.items.length || group.total != null)" :aria-label="group.title + '明细'" role="group">
             <ul v-if="group.items.length" class="asset-card-list" role="list">
-              <li v-for="(item, index) in group.items" :key="item.id || index" class="asset-list-card">
+              <li v-for="(item, index) in group.items" :key="item.id || index" class="asset-list-card asset-list-card-with-badge">
+                <span class="category-badge" :class="group.annual ? 'tone-gold' : 'tone-bond'" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false"><path d="M6 3l2 2 2-2 2 2 2-2 2 2 2-2v18l-2-2-2 2-2-2-2 2-2-2-2 2V3Zm3 6h6m-6 4h5" /></svg>
+                </span>
                 <div class="asset-list-line"><strong>{{ item.name }}</strong><span class="asset-list-figure">{{ expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</span></div>
                 <div class="asset-list-line">
                   <span>

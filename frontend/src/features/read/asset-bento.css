@@ -22,10 +22,11 @@
 }
 .asset-list-card {
   min-width: 0;
-  padding: 9px 11px;
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-control-radius);
-  background: var(--pam-paper);
+  padding: 11px;
+  border: 1px solid var(--pam-card-border);
+  border-radius: 12px;
+  background: var(--pam-surface);
+  box-shadow: var(--pam-card-shadow);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -41,7 +42,12 @@
 .asset-list-line strong { color: var(--pam-ink); }
 .asset-list-line small, .asset-list-detail small { color: var(--pam-muted); font-size: 11px; }
 .asset-list-figure { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
-.asset-list-summary { display: block; cursor: pointer; list-style: none; }
+.asset-list-summary, .asset-list-card-with-badge { position: relative; }
+.asset-list-summary { display: block; padding-inline-start: 43px; cursor: pointer; list-style: none; }
+.asset-list-summary > .category-badge, .asset-list-card-with-badge > .category-badge { position: absolute; }
+.asset-list-summary > .category-badge { inset: 0 auto auto 0; }
+.asset-list-card-with-badge { padding-inline-start: 54px; }
+.asset-list-card-with-badge > .category-badge { inset: 11px auto auto 11px; }
 .asset-list-summary::-webkit-details-marker { display: none; }
 .asset-list-summary .asset-list-line:last-child > :last-child::after {
   content: '';
