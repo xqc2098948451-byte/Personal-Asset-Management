@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { api } from '../../api/client'
-import FundPoolTable from '../read/FundPoolTable.vue'
+import FundPoolRows from '../read/FundPoolRows.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
@@ -90,7 +90,7 @@ function refresh() { return Promise.all([resource.refresh(), notices.refresh()])
 defineExpose({ refresh })
 </script>
 <template>
-  <section class="common-card gold-fund-pool">
+  <section class="bento-card asset-card gold-fund-pool">
     <h2 class="visually-hidden">黄金基金池</h2>
     <p class="fund-pool-benchmark">{{ comparisonKey === 'report' ? '跟踪基准 · 各基金定期报告披露的业绩比较基准' : '共同基准 · 上海黄金交易所 Au99.99' }}</p>
     <div class="gold-filters" role="group" aria-label="基金池筛选">
@@ -100,7 +100,7 @@ defineExpose({ refresh })
     </div>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
-    <FundPoolTable v-if="current" variant="gold" :rows="tableRows" :fee-sort="sortByFee ? sortDirection : 'DEFAULT'"
+    <FundPoolRows v-if="current" variant="gold" :rows="tableRows" :fee-sort="sortByFee ? sortDirection : 'DEFAULT'"
       :comparison-sort="sortByFee ? 'DEFAULT' : absoluteDeviation ? 'ABS' : sortDirection"
       :comparison-label="comparisonKey === 'report' ? '报告基准偏差' : 'Au99.99相对收益'"
       empty-text="没有符合条件的基金。" @sort="order">
@@ -117,7 +117,7 @@ defineExpose({ refresh })
           </div>
         </div>
       </template>
-    </FundPoolTable>
+    </FundPoolRows>
   </section>
 </template>
 <style scoped>

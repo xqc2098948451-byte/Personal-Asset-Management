@@ -3,11 +3,11 @@ import { when } from '../settings/format'
 import { noticeText, type NoticeEvent } from './purchase-monitor'
 
 defineProps<{ status: string; limit: string; checkedAt?: string | null; checkNote?: string;
-  reason?: string; events?: NoticeEvent[] }>()
+  reason?: string; events?: NoticeEvent[]; as?: 'td' | 'div' }>()
 </script>
 
 <template>
-  <td class="purchase-column">
+  <component :is="as ?? 'td'" class="purchase-column">
     {{ status }}
     <small>{{ limit }}</small>
     <small v-if="reason">{{ reason }}</small>
@@ -20,7 +20,7 @@ defineProps<{ status: string; limit: string; checkedAt?: string | null; checkNot
         <small>公告 {{ item.published_on }} · 编号 {{ item.document_id }}</small>
       </li></ul>
     </details>
-  </td>
+  </component>
 </template>
 
 <style scoped>

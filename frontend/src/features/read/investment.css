@@ -14,7 +14,7 @@
   font-size: 12px;
 }
 .investment-date time { color: var(--pam-ink); font: 14px/1.55 var(--investment-number); }
-.investment-page .common-card {
+.investment-page .common-card:not(.bento-card) {
   padding: 17px 0 20px;
   border: 0;
   border-top: 1px solid var(--pam-border);
@@ -22,8 +22,7 @@
   background: transparent;
   box-shadow: none;
 }
-.investment-page .common-card + .common-card { margin-top: 3px; }
-.investment-page .asset-panel { display: block; }
+.investment-page .common-card + .common-card:not(.bento-card) { margin-top: 3px; }
 .read-page.investment-page h2 { margin: 0; font-size: 16px; letter-spacing: -.015em; }
 .investment-page .asset-tabs { vertical-align: top; }
 .investment-page :is(.index-choices, .gold-groups) {
@@ -48,7 +47,7 @@
 .investment-page .allocation-bands strong[data-empty="true"] { color: var(--pam-muted); font: 500 14px/1.1 var(--pam-font); }
 .investment-page .allocation-track { background: var(--pam-inset); margin: 0 0 6px; }
 .investment-page .allocation-track i { background: var(--pam-accent-border); }
-.investment-page .metrics-four, .investment-page .metric-grid.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px; }
+.investment-page .asset-kpis { gap: 10px; }
 .investment-page .metric-value .metric-label { display: block; color: var(--pam-muted); font-size: 12px; }
 .investment-page .metric-value p { margin: 3px 0 0; line-height: 1.3; }
 .investment-page .metric-value strong { font: 22px/1.3 var(--investment-number); letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -152,7 +151,7 @@
 }
 .read-page.investment-page button.add-entry {
   border-color: var(--pam-sage);
-  border-radius: 0;
+  border-radius: var(--pam-control-radius);
   background: var(--pam-sage);
   color: var(--pam-surface);
 }

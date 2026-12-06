@@ -32,7 +32,7 @@ watch(filteredQuotes,rows=>{if(quoteValue.value&&offset.value>=rows.length)offse
 function move(n:number){offset.value+=n*pageSize}
 </script>
 <template>
-    <section class="common-card"><h2 class="visually-hidden">行情</h2>
+    <section class="bento-card asset-card"><h2 class="visually-hidden">行情</h2>
       <div class="quote-meta">本页报价业务日 {{ quoteDates }}</div>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">

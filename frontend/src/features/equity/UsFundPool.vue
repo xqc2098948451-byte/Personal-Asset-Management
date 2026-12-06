@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { api } from '../../api/client'
-import FundPoolTable from '../read/FundPoolTable.vue'
+import FundPoolRows from '../read/FundPoolRows.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
 import { useResource, problem, type ReadTransport } from '../read/resource'
@@ -125,7 +125,7 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
     <ResourceFeedback :busy="pool.busy.value" :error="pool.error.value || poolProblem" :has-value="!!poolValue" :received-at="pool.receivedAt.value" @retry="pool.refresh" />
     <ResourceFeedback :busy="returns.busy.value" :error="returns.error.value" :has-value="!!currentReturns" :received-at="returns.receivedAt.value" @retry="returns.refresh" />
     <div v-if="fees.error.value || currentFees?.failed.length" class="read-actions read-note"><span>{{ fees.error.value || '部分费率读取失败；已有费率保留，缺失值为空。' }}</span><button type="button" aria-label="重新读取基金池费率" @click="retryFees">重试费率</button></div>
-    <FundPoolTable v-if="poolValue" variant="us" :rows="tableRows" :fee-sort="feeOrder" :comparison-sort="returnOrder"
+    <FundPoolRows v-if="poolValue" variant="us" :rows="tableRows" :fee-sort="feeOrder" :comparison-sort="returnOrder"
       comparison-label="收益偏差" :empty-text="poolValue.data.members.length ? '当前筛选条件下暂无份额。' : '当前范围暂无可展示份额。'"
       :pagination="{ label: '基金池分页', offset, pageSize, total: filtered.length }" @sort="toggleSort" @page="offset = $event" />
   </div>

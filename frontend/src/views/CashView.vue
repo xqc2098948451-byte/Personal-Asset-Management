@@ -17,6 +17,8 @@ const ManualControls = defineAsyncComponent(() => import('../features/read/Manua
 import CashflowForm from '../features/cash/CashflowForm.vue'
 import CashCalibration from '../features/cash/CashCalibration.vue'
 import InvestmentHistory from '../features/finance/InvestmentHistory.vue'
+import { useCompactAssetLayout } from '../features/read/compact-asset-layout'
+import '../features/read/asset-bento.css'
 import { cashData, remainingDcaBudget } from '../features/cash/contracts'
 import { expenseAmountLabel, expensePaymentStatus, expenseStatusLabel } from '../features/cash/recurring-expenses'
 import { balanceBasis } from '../features/cash/balance-basis'
@@ -49,6 +51,7 @@ const value = page.value
 const data = computed(() => value.value?.cash.data)
 useAutoRefresh(refreshBudget, () => page.busy.value || expenseList.busy.value)
 const activeTab = ref('accounts'), calibrating = ref(false)
+const compactLayout = useCompactAssetLayout()
 const liabilitiesVisited = ref(false)
 watch(activeTab, tab => { if (tab === 'liabilities') liabilitiesVisited.value = true }, { flush: 'sync' })
 const expenseEditor = ref<InstanceType<typeof ExpenseBudgetEditor> | null>(null)
@@ -128,32 +131,47 @@ function openCalibration() {
 </script>
 
 <template>
-  <div class="read-page cash-page">
+  <div class="read-page cash-page asset-bento-page">
     <h1 class="sr-only">现金</h1>
     <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
-    <dl class="cash-metrics">
-      <div data-budget-available><dt>可用现金余额</dt><dd class="metric-line"><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
+    <dl class="cash-metrics asset-kpis">
+      <div class="bento-card" data-budget-available><dt>可用现金余额</dt><dd class="metric-line"><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
         <small v-if="isNegative(budget?.available_minor)" class="negative-balance-note">余额为负</small></dd></div>
-      <div><dt>账户余额合计</dt><dd class="metric-line"><span>{{ cashNumber(cashBasis?.accountTotal) }}</span> <small>元</small>
+      <div class="bento-card"><dt>账户余额合计</dt><dd class="metric-line"><span>{{ cashNumber(cashBasis?.accountTotal) }}</span> <small>元</small>
         <MetricDelta :value="data?.previous_day_delta?.cash" :date="data?.previous_day_delta?.business_date"
           :label="!cashBasis || cashBasis.mismatch ? '估值现金' : undefined" />
       </dd></div>
-      <div><dt>本月固定生活开支</dt><dd class="metric-line"><span>{{ minor(budget?.total_minor) }}</span> <small>元</small>
+      <div class="bento-card"><dt>本月固定生活开支</dt><dd class="metric-line"><span>{{ minor(budget?.total_minor) }}</span> <small>元</small>
         <small v-if="budget?.annual_due_total_minor != null && BigInt(budget.annual_due_total_minor) > 0n" class="cash-metric-caption">含本月到期年付 {{ minor(budget.annual_due_total_minor) }} 元</small>
       </dd></div>
-      <div><dt>本月剩余定投预计支出</dt><dd class="metric-line"><span>{{ minor(budget?.remaining_dca_minor) }}</span> <small>元</small></dd></div>
+      <div class="bento-card"><dt>本月剩余定投预计支出</dt><dd class="metric-line"><span>{{ minor(budget?.remaining_dca_minor) }}</span> <small>元</small></dd></div>
     </dl>
     <AssetTabs v-model="activeTab" :items="tabs" />
-    <div v-show="activeTab === 'accounts'" data-panel="accounts" role="tabpanel">
-      <section class="cash-section" aria-label="现金账户">
+    <div v-show="activeTab === 'accounts'" class="asset-panel" data-panel="accounts" role="tabpanel">
+      <section class="bento-card asset-card cash-section" aria-label="现金账户">
         <div class="cash-bar">
           <small>最近校对 <time>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}</time></small>
           <div class="cash-actions"><button type="button" @click="openCalibration">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
         </div>
         <p v-if="!data" class="read-note">账户列表和指标在取得可用估值后展示。可先校对余额或录入明细。</p>
         <p v-else-if="!accounts.length" class="read-empty">暂无已确认现金明细。</p>
+        <ul v-else-if="compactLayout" class="asset-card-list" role="list" aria-label="现金分类与存放明细">
+          <li v-for="row in accounts" :key="row.position_id ?? row.holding_id" class="asset-list-card">
+            <div class="asset-list-line">
+              <button class="account-edit" data-cash-edit type="button" :aria-label="'修改 ' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)"><strong>{{ row.storage_label || '未提供' }}</strong></button>
+              <span class="asset-list-figure" :class="{ 'negative-balance': isNegative(row.amount) }">{{ cashNumber(row.amount) }} 元</span>
+            </div>
+            <div class="asset-list-line">
+              <small :class="{ 'negative-balance': isNegative(row.amount) }">{{ isNegative(row.amount) ? '余额为负' : '账户余额' }}</small>
+              <div class="cash-row-actions">
+                <button type="button" class="cash-row-edit" :aria-label="'修改账户，' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">修改</button>
+                <button v-if="isExactZero(row.amount)" type="button" class="account-edit" :aria-label="'删除 ' + (row.storage_label || '现金账户')" @click="manual?.archive(row.position_id ?? row.holding_id)">删除</button>
+              </div>
+            </div>
+          </li>
+        </ul>
         <div v-else class="table-scroll" tabindex="0" aria-label="现金分类与存放明细">
           <table><thead><tr><th>账户 / 存放</th><th class="numeric">余额（元）</th><th>操作</th></tr></thead><tbody>
             <tr v-for="row in accounts" :key="row.position_id ?? row.holding_id">
@@ -170,7 +188,7 @@ function openCalibration() {
 
         <p v-if="accounts.length" class="read-note">余额校对为零后，可以删除账户。</p>
       </section>
-      <section id="fixed-expenses" class="cash-section expense-section" tabindex="-1">
+      <section id="fixed-expenses" class="bento-card asset-card cash-section expense-section" tabindex="-1">
         <div>
           <h2>固定支出</h2>
           <div class="expense-meta">
@@ -183,7 +201,25 @@ function openCalibration() {
         <section v-for="group in expenseGroups" :key="group.title" class="expense-group" :aria-label="group.title">
           <h3>{{ group.title }}</h3>
           <p v-if="!group.items.length && !expenseList.busy.value" class="cash-caption">{{ group.empty }}</p>
-          <div v-if="group.items.length || group.total != null" class="table-scroll" tabindex="0" :aria-label="group.title + '明细'">
+          <div v-if="compactLayout && (group.items.length || group.total != null)" :aria-label="group.title + '明细'" role="group">
+            <ul v-if="group.items.length" class="asset-card-list" role="list">
+              <li v-for="(item, index) in group.items" :key="item.id || index" class="asset-list-card">
+                <div class="asset-list-line"><strong>{{ item.name }}</strong><span class="asset-list-figure">{{ expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</span></div>
+                <div class="asset-list-line">
+                  <span>
+                    <small v-if="group.annual">{{ item.due_month === null ? '月份未提供' : item.due_month + ' 月' }} · </small>
+                    <span class="expense-status" :data-expense-status="item.status">{{ expenseStatusLabel(item, item.status) }}</span>
+                  </span>
+                  <button v-if="item.editable && expenseMonth" type="button" class="account-edit expense-edit" :aria-label="'管理支出，' + item.name"
+                    @click="expenseEditor?.edit(expenseMonth, item.editable)">管理支出</button>
+                </div>
+              </li>
+            </ul>
+            <p class="expense-mobile-total">{{ group.footer }} {{ minor(group.total) }} 元
+              <small v-if="group.annual" class="cash-metric-caption">折合月均 ¥{{ minor(group.equivalent) }}/月（计入生活费覆盖）</small>
+            </p>
+          </div>
+          <div v-else-if="group.items.length || group.total != null" class="table-scroll" tabindex="0" :aria-label="group.title + '明细'">
             <table class="expense-table">
               <thead v-if="group.items.length"><tr><th scope="col">支出项目</th><th v-if="group.annual" scope="col">预计月份</th>
                 <th scope="col" class="numeric">金额</th><th scope="col">状态</th><th v-if="currentExpenses?.items" scope="col">操作</th></tr></thead>
@@ -206,7 +242,7 @@ function openCalibration() {
         </section>
       </section>
       <template v-if="value && data">
-        <section class="cash-extra" aria-labelledby="cash-balance-basis"><h2 id="cash-balance-basis">余额依据与生活费覆盖</h2>
+        <section class="bento-card asset-card cash-extra" aria-labelledby="cash-balance-basis"><h2 id="cash-balance-basis">余额依据与生活费覆盖</h2>
           <p class="cash-caption">账户余额以最近录入或校对为基准，计入其后的定投扣款及冲销。</p>
           <MetricValue compact label="生活费覆盖月数" :metric="data.living_expense_coverage" />
           <details v-if="budget" class="cash-caption">
@@ -216,14 +252,14 @@ function openCalibration() {
           <p v-if="cashBasis?.mismatch" class="read-notice" role="status" data-cash-basis>账本余额与账户快照合计（{{ amount(cashBasis.accountTotal, 'CNY', 2) }}）不同。请在“余额校对”中逐项核对存放位置。</p>
           <p v-if="!flow || flow.state === 'UNSET'" class="cash-caption">尚未校对现金基准。请逐账户核对余额和工资到账状态。</p>
         </section>
-        <section id="dca-deductions" class="cash-extra" aria-labelledby="dca-manager-title">
+        <section id="dca-deductions" class="bento-card asset-card cash-extra" aria-labelledby="dca-manager-title">
           <h2 id="dca-manager-title">定投扣款管理</h2>
           <CashflowForm :transport="client" @saved="refreshAfterSave()" />
           <InvestmentHistory :transport="client" />
         </section>
       </template>
     </div>
-    <div v-show="activeTab === 'liabilities'" class="cash-section liability-panel" data-panel="liabilities" role="tabpanel">
+    <div v-show="activeTab === 'liabilities'" class="bento-card asset-card cash-section liability-panel" data-panel="liabilities" role="tabpanel">
       <template v-if="liabilitiesVisited">
         <header class="cash-bar"><h2>负债到期覆盖</h2></header>
         <RepaymentCoverage ref="coverage" :transport="client" />

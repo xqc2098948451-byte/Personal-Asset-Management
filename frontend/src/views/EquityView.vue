@@ -46,7 +46,7 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
   <FundAssetWorkspace module="equity" :client="client" :workspace="workspace" name="股票"
     :holdings="cnyHoldings" :plans="data ? cnyPlans : undefined">
     <template #overview>
-      <section v-if="data" class="common-card equity-allocation"><h2>股票分类占比与目标</h2>
+      <section v-if="data" class="bento-card asset-card equity-allocation"><h2>股票分类占比与目标</h2>
     <dl class="allocation-bands">
         <div v-for="item in allocationBands" :key="item.value" :data-deviation="item.direction">
           <dt>{{ item.name }}</dt><dd :title="item.description">

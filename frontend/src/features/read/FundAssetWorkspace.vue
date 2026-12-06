@@ -12,6 +12,7 @@ import ResourceFeedback from './ResourceFeedback.vue'
 import type { Dca, Holding } from './assets'
 import { fundTabs, type useFundWorkspace } from './fund-workspace'
 import type { ReadTransport } from './resource'
+import './asset-bento.css'
 
 type FundMetrics = { market_value: MetricDTO; total_cost: MetricDTO; unrealized_pl: MetricDTO; unrealized_return: MetricDTO;
   previous_day_delta: { equity?: string | null; gold?: string | null; business_date: string } | null }
@@ -34,19 +35,19 @@ const metrics = computed(() => {
 </script>
 
 <template>
-  <div class="read-page asset-page investment-page">
+  <div class="read-page asset-page investment-page asset-bento-page">
     <InvestmentDate :date="value?.valuation_date" />
-    <MarketReferenceCards :group="module" :transport="client" />
+    <MarketReferenceCards class="bento-card asset-card" :group="module" :transport="client" />
     <slot name="overview" />
     <AssetTabs v-model="tab" :items="fundTabs" />
     <slot v-if="module === 'gold'" name="pool" />
     <ManualControls ref="manual" contextual :module="module" :transport="client" :assessment="value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
-      <section v-if="data && !hideSummary" class="common-card" :aria-label="name + '持仓摘要'">
+      <section v-if="data && !hideSummary" :aria-label="name + '持仓摘要'">
         <MetricGrid :items="metrics" />
       </section>
-      <section class="common-card">
+      <section class="common-card bento-card asset-card">
         <div class="entry-toolbar"><slot v-if="data" name="holding-filters" /><button type="button" class="add-entry" :aria-label="!data || module === 'gold' ? '添加持仓' : undefined" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
         <p v-if="!data" class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
         <slot v-else name="holding-rows" :purchase-gaps="purchaseGaps" :manage="(row: Holding) => manual?.manageHolding(row)">
@@ -56,7 +57,7 @@ const metrics = computed(() => {
       <div v-if="riskError && holdings.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
     </div>
     <div v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="asset-panel">
-      <section class="common-card">
+      <section class="common-card bento-card asset-card">
         <DcaTable v-if="plans" editable :purchase-gaps="purchaseGaps" :empty-title="emptyDcaTitle" :rows="plans" :holdings="holdings" @edit="manual?.editDca($event)" @remove="manual?.removeDca($event)">
           <template #actions><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></template>
         </DcaTable>

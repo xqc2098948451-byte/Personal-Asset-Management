@@ -29,4 +29,7 @@ const { tab, data } = workspace
 </template>
 <style scoped>
 :deep(.market-reference-price > small:not(.reference-date)) { margin-inline-start: .25em; }
+@media (max-width: 650px) {
+  :deep(.market-reference-price > small:not(.reference-date)) { margin-inline-start: 0; }
+}
 </style>

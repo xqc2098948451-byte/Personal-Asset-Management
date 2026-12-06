@@ -58,7 +58,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-01",
+        "as_of": "2026-12-06",
         "refs": [
           "docs/CURRENT_VERSION.md",
           "docs/evidence/formal-announcement-isolation-20261201.json",
@@ -161,8 +161,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 48,
-      "summary": "v3.0.0：统一现金台账、定投扣款边界与历史锚点校验。",
+      "revision": 49,
+      "summary": "v3.0.0：统一现金台账、定投扣款边界、历史锚点校验与 Stage 2 现金页移动端卡片重构。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -186,7 +186,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-24",
+        "as_of": "2026-12-06",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "frontend/src/features/cash/cashflow-form.spec.ts",
@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 187,
-      "summary": "v3.0.0：DRF 强类型端点收敛、前端接入 Vue Query 5.95.0 与共享 CommandDrawer。",
+      "revision": 188,
+      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与 Stage 2 总览/四大资产页 Bento 桌面端+移动端卡片重构。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -235,7 +235,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-01",
+        "as_of": "2026-12-06",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
           "backend/tests/api/test_history_contracts.py",
@@ -290,7 +290,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-01",
+        "as_of": "2026-12-06",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/AI_HANDOFF.md",
@@ -581,10 +581,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "0bf00415df9a143ca3c2029cef2197d76f3d2751abd4f32ebcfc4a1879082dc2",
-      "frontend": "7bfa251930f3dbd39f06c342f7c203c52bcc2837859f1c5fe1b1ec766e7f041c",
+      "frontend": "9a91407353ca4569071090ef544e60f518cc475bb1510adce0f775845e7f9e0a",
       "tooling": "a0c1a66dab033de16252b4817ea751fd8e6b9c6a3ca55f4ad288f9931dcb7716",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "3c7798e753f3c10cdcf64ba0bf0db48ee4220df44a9e07d1c2618c5f22d5ada3"
+      "references": "d66cdeddceef4656f94dafc2f610b4fe5dd96168ee3d2fdc6c717437b78a35bd"
     }
   }
 }

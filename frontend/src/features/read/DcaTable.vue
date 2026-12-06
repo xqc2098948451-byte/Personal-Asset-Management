@@ -37,9 +37,9 @@ function fee(row: Dca): string {
   </div><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
-    <table class="dca-table"><thead><tr><th scope="col">基金</th><th scope="col" class="dca-frequency-column">频率</th><th scope="col" class="numeric dca-amount-column">每期金额</th><th scope="col">状态</th><th v-if="editable" scope="col" class="dca-actions-column">操作</th></tr></thead>
-      <tbody><tr v-for="row in filteredRows" :key="row.plan_id">
-        <th scope="row">
+    <table class="dca-table" role="table"><thead role="rowgroup" class="dca-table-head"><tr role="row"><th role="columnheader" scope="col">基金</th><th role="columnheader" scope="col" class="dca-frequency-column">频率</th><th role="columnheader" scope="col" class="numeric dca-amount-column">每期金额</th><th role="columnheader" scope="col">状态</th><th v-if="editable" role="columnheader" scope="col" class="dca-actions-column">操作</th></tr></thead>
+      <tbody role="rowgroup"><tr v-for="row in filteredRows" :key="row.plan_id" role="row">
+        <th scope="row" role="rowheader">
           <strong>{{ fundTitle(row) }}</strong>
           <small>代码 {{ code(row) ?? '未提供' }} · {{ channel(row) }}</small>
           <details class="dca-row-details">
@@ -54,10 +54,10 @@ function fee(row: Dca): string {
             <small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small>
           </details>
         </th>
-        <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
-        <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>
-        <td><span class="plan-status" :class="{active:row.active}">{{ row.active ? '启用' : '停用' }}</span></td>
-        <td v-if="editable" class="dca-actions-column"><div class="dca-row-actions">
+        <td role="cell" class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
+        <td role="cell" class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>
+        <td role="cell" class="dca-status-column"><span class="plan-status" :class="{active:row.active}">{{ row.active ? '启用' : '停用' }}</span></td>
+        <td v-if="editable" role="cell" class="dca-actions-column"><div class="dca-row-actions">
           <button type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
           <button type="button" class="dca-remove" aria-label="删除计划" @click="$emit('remove', row.plan_id)">删除</button>
         </div></td>
@@ -85,4 +85,24 @@ function fee(row: Dca): string {
 .plan-status { display:inline-flex; align-items:center; gap:6px; color:var(--pam-muted); font-size:12px; white-space:nowrap; }
 .plan-status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
 .plan-status.active { color:var(--pam-success); }
+@media (max-width: 650px) {
+  .dca-scroll.table-scroll { overflow: visible; }
+  .read-page .dca-scroll.table-scroll .dca-table { display: block; min-width: 0; }
+  .dca-table-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dca-table tbody { display: grid; gap: 8px; }
+  .dca-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, auto);
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 9px 11px;
+    border: 1px solid var(--pam-border-soft);
+    border-radius: var(--pam-control-radius);
+    background: var(--pam-paper);
+  }
+  .read-page .dca-table tbody tr > * { padding: 0; border: 0; white-space: normal; }
+  .dca-table tbody th { grid-column: span 2; }
+  .dca-table .dca-amount-column { grid-area: 1 / 3; align-self: start; font-weight: 650; }
+  .dca-table .dca-frequency-column { font-size: 12px; color: var(--pam-muted); }
+}
 </style>

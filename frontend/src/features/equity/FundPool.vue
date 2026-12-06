@@ -22,7 +22,7 @@ function select(next: Bucket) {
 }
 </script>
 <template>
-  <section class="common-card unified-fund-pool">
+  <section class="common-card bento-card asset-card unified-fund-pool">
     <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><button type="button" :aria-pressed="bucket === 'sp500'" @click="select('sp500')">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="select('nasdaq100')">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="select('dividend')">A股红利</button></div>
     <template v-for="index in usBuckets" :key="index">
       <UsFundPool v-if="visited.has(index)" v-show="bucket === index" :data-fund-pool="index"

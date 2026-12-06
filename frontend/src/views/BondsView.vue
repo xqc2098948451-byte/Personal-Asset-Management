@@ -22,6 +22,7 @@ import { intervalPosition, ratioPercent } from '../features/read/interval'
 import { problem, useResource, type ReadTransport } from '../features/read/resource'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
+import '../features/read/asset-bento.css'
 const props=defineProps<{transport?:ReadTransport}>(), client=props.transport??api
 const manual=ref<InstanceType<typeof ManualControlsComponent>>()
 const tab=ref('holdings'),holdingType=ref('ALL')
@@ -117,32 +118,31 @@ const chartableBands = computed(() => bands.value.every(b => b.proportion.value 
 const visibleBands = computed(() => bands.value.filter(b => b.proportion.value === null || Number(b.proportion.value) !== 0))
 useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.refresh()},()=>page.busy.value||flow.busy.value)
 </script>
-<template><div class="read-page asset-page investment-page">
+<template><div class="read-page asset-page investment-page asset-bento-page">
   <InvestmentDate :date="page.value.value?.valuation_date" />
  <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <AssetTabs v-model="tab" :items="tabs" />
- <section v-if="!data && tab==='holdings'" class="common-card" role="tabpanel" aria-label="持仓">
+ <section v-if="!data && tab==='holdings'" class="bento-card asset-card" role="tabpanel" aria-label="持仓">
   <div class="entry-toolbar"><button class="add-entry" type="button" @click="manual?.addHolding()">＋ 添加持仓</button></div>
   <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
  </section>
  <template v-if="data">
- <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
-  <section class="common-card">
-   <div class="metrics-four bond-metrics">
-     <MetricValue compact label="债券市值" :metric="data.market_value"
+ <div v-show="tab==='holdings'" class="asset-panel" role="tabpanel" aria-label="持仓">
+   <div class="metrics-four bond-metrics asset-kpis">
+     <MetricValue class="bento-card" compact label="债券市值" :metric="data.market_value"
        :delta="data.previous_day_delta?.bond" :delta-date="data.previous_day_delta?.business_date"/>
-     <MetricValue compact label="总成本" :metric="data.total_cost"/>
-     <MetricValue v-if="floating" compact signed label="浮动盈亏" :metric="floating.metric">
+     <MetricValue class="bento-card" compact label="总成本" :metric="data.total_cost"/>
+     <MetricValue v-if="floating" class="bento-card" compact signed label="浮动盈亏" :metric="floating.metric">
        <template #secondary><span v-if="floating.rate !== null" class="metric-secondary floating-return" :class="deviationTone(floating.rate)">{{ floating.rate }} %</span></template>
      </MetricValue>
-     <MetricValue compact label="修正久期" :metric="data.modified_duration">
+     <MetricValue class="bento-card" compact label="修正久期" :metric="data.modified_duration">
        <template #secondary>
          <span class="metric-secondary" data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template><template v-if="durationGap"> · <span class="duration-gap" :class="{ 'at-target': durationGap.atTarget }">{{ durationGap.text }}</span></template></span>
        </template>
      </MetricValue>
    </div>
-   <div class="bond-market-summary">
+   <div class="bento-card asset-card bond-market-summary">
      <MetricValue compact signed label="成本年化 XIRR" :metric="data.cost_xirr"/>
      <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm">
        <template #secondary><span v-if="costSpread || benchmarkSpread" class="metric-secondary"><template v-if="costSpread">较成本 {{ costSpread }}</template><template v-if="benchmarkSpread">{{ costSpread ? ' · ' : '' }}较基准 {{ benchmarkSpread }}</template></span></template>
@@ -163,8 +163,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
        <template #secondary><span v-if="rateShiftImpact !== null" class="metric-secondary">利率 ±1% 约影响 ±{{ rateShiftImpact }} 元</span></template>
      </MetricValue>
    </div>
-  </section>
-  <section class="common-card bond-composition analysis-box" aria-labelledby="bond-composition-title">
+  <section class="bento-card asset-card bond-composition analysis-box" aria-labelledby="bond-composition-title">
     <div class="analysis-heading">
       <h2 id="bond-composition-title">期限结构与风险贡献</h2><small>市值分布 · DV01 占比</small>
     </div>
@@ -200,13 +199,13 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
       <p v-else class="read-empty">当前批次暂无风险贡献。</p>
     </div>
   </section>
-  <section class="common-card"><div class="entry-toolbar">
+  <section class="common-card bento-card asset-card"><div class="entry-toolbar">
     <BondFilterRow v-model="holdingType" class="bond-holding-filter" label="持仓债券类型" :options="holdingTypeOptions" />
     <small class="bond-holding-count" role="status">{{ visibleHoldings.length }} 只债券</small>
     <button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
    <BondHoldingsTable :rows="visibleHoldings" :names="bondNames" @manage="manual?.manageHolding($event)"/>
   </section>
-  <BondCashflowsPanel :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
+  <BondCashflowsPanel class="bento-card asset-card bond-cashflows" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
    :flow-received-at="flow.receivedAt.value" :holdings="data.holdings" :bond-names="bondNames" :valuation-date="page.value.value?.valuation_date"
    @retry="flow.refresh" @rollover="openRollover" />
  </div>
@@ -224,7 +223,8 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 }
 .floating-return.positive { color: var(--pam-success); }
 .floating-return.negative { color: var(--pam-danger); }
-.read-page.investment-page .bond-composition { display: block; padding-block: 14px; }
+.read-page.investment-page .bond-composition { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 12px 20px; }
+.bond-composition .analysis-heading { grid-column: 1 / -1; }
 .bond-composition {
   --band-color: var(--pam-accent-border);
 }
@@ -258,7 +258,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   background: var(--band-color);
 }
 .bond-composition .bond-identity .maturity-pill { display: inline-flex; padding: 0 6px; font-weight: 500; }
-.bond-risk { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pam-border); }
+.bond-risk { min-width: 0; padding-inline-start: 16px; border-inline-start: 1px solid var(--pam-border-soft); }
 .bond-composition .risk-breakdown { margin: 0; }
 .bond-composition .risk-breakdown > div { padding: 0; border: 0; }
 .risk-breakdown progress { appearance: none; border: 0; background: var(--pam-inset); color: var(--band-color); }
@@ -268,10 +268,39 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 .bond-composition .read-empty { margin-block: 6px 0; }
 .duration-gap { color: var(--pam-warning); font-variant-numeric: tabular-nums; }
 .duration-gap.at-target { color: var(--pam-success); }
-@media (max-width: 1024px) {
+@media (max-width: 650px) {
   .read-page.investment-page :is(.metrics-four, .bond-market-summary) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 12px;
   }
+  .read-page.investment-page .bond-composition { grid-template-columns: minmax(0, 1fr); }
+  .bond-risk { padding: 10px 0 0; border-inline-start: 0; border-block-start: 1px solid var(--pam-border-soft); }
+  .bond-cashflows :deep(.flow-timeline .flow-payments) { overflow: visible; }
+  .bond-cashflows :deep(.flow-timeline .flow-payments .flow-payment-table) { min-width: 0; display: block; }
+  .bond-cashflows :deep(.flow-payment-table thead) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bond-cashflows :deep(.flow-payment-table tbody) { display: grid; gap: 8px; }
+  .bond-cashflows :deep(.flow-payment-table tbody tr) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--pam-border-soft);
+    border-radius: var(--pam-control-radius);
+    background: var(--pam-paper);
+  }
+  .bond-cashflows :deep(.flow-payment-table tbody tr > *) { padding: 0; border: 0; white-space: normal; }
+  .bond-cashflows :deep(.flow-payment-table .bond-identity) { white-space: normal; }
+  .bond-cashflows :deep(.flow-payment-table .numeric) { grid-area: 1 / 2; font-weight: 650; }
+  .bond-cashflows :deep(.flow-payment-table .numeric::after) { content: ' 元'; font-size: 11px; }
+  .bond-cashflows :deep(.flow-payment-table td:nth-child(2)) { color: var(--pam-muted); font-size: 12px; }
+  .bond-cashflows :deep(.flow-payment-table td:last-child) { text-align: end; }
+  .bond-cashflows :deep(.bond-trial-action) { min-height: 34px; padding: 4px 8px; white-space: normal; }
 }
 </style>

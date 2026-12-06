@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Holding } from './assets'
 import MetricCell from './MetricCell.vue'
 import NavReading from './NavReading.vue'
@@ -7,12 +7,19 @@ import { amount, label } from './format'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import { missingPurchaseEvidence } from './fund-evidence'
+import { useCompactAssetLayout } from './compact-asset-layout'
 import './holdings.css'
 
 const goldIdentity = useGoldIdentity()
 const props = defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; purchaseGaps?: ReadonlySet<string> }>()
 defineEmits<{ manage: [row: Holding] }>()
 const navDates = computed(() => [...new Set(props.rows.map(row => row.nav?.as_of_date).filter(Boolean))].sort())
+const compactLayout = useCompactAssetLayout()
+const expanded = ref(new Set<string>())
+function toggle(id: string) {
+  if (expanded.value.has(id)) expanded.value.delete(id)
+  else expanded.value.add(id)
+}
 </script>
 <template>
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
@@ -29,18 +36,26 @@ const navDates = computed(() => [...new Set(props.rows.map(row => row.nav?.as_of
       </div>
       <dl class="holding-metrics holding-market">
         <div><dt>当前市值</dt><dd class="holding-market-value" :data-empty="row.market_value?.value == null || undefined"><MetricCell :compact="compact" :metric="row.market_value" /></dd></div>
-        <div class="holding-nav"><dt>最新净值</dt><dd><NavReading :value="row.nav?.value" :date="row.nav?.as_of_date" /></dd></div>
+        <div v-show="!compactLayout || expanded.has(row.holding_id)" class="holding-nav"><dt>最新净值</dt><dd><NavReading :value="row.nav?.value" :date="row.nav?.as_of_date" /></dd></div>
       </dl>
-      <dl class="holding-metrics holding-facts">
+      <div v-if="compactLayout" class="holding-footer holding-mobile-toggle">
+        <button type="button" class="holding-details-toggle" :aria-expanded="expanded.has(row.holding_id)"
+          :aria-label="'持仓详情，' + (row.asset_code ?? '代码未提供')" @click="toggle(row.holding_id)">
+          <span aria-hidden="true">{{ expanded.has(row.holding_id) ? '▾' : '▸' }}</span> 持仓详情
+        </button>
+      </div>
+      <dl v-show="!compactLayout || expanded.has(row.holding_id)" class="holding-metrics holding-facts">
         <div><dt>份额</dt><dd>{{ amount(row.units, 'fund_units') }}</dd></div>
         <div><dt>总成本</dt><dd>{{ amount(row.total_cost, 'CNY', 2) }}</dd></div>
         <div><dt>浮动盈亏</dt><dd><MetricCell :compact="compact" :metric="row.unrealized_pl" signed /></dd></div>
         <div><dt>浮动收益率</dt><dd><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" signed /></dd></div>
       </dl>
-      <p v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)" class="holding-note">
+      <p v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)"
+        v-show="!compactLayout || expanded.has(row.holding_id)" class="holding-note">
         申购状态缺少依据 · 本次估值未能核实申购公告或限额。
       </p>
-      <div v-if="row.pending_fields.amount !== null || row.pending_fields.units !== null" class="holding-footer">
+      <div v-if="row.pending_fields.amount !== null || row.pending_fields.units !== null"
+        v-show="!compactLayout || expanded.has(row.holding_id)" class="holding-footer">
         <details class="holding-pending">
           <summary>在途明细</summary>
           <small v-if="row.pending_fields.amount !== null">在途金额 {{ amount(row.pending_fields.amount, 'CNY', 2) }}</small>

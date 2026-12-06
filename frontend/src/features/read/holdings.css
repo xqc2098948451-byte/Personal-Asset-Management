@@ -105,3 +105,24 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 70px), 1fr));
   }
 }
+
+@media (max-width: 650px) {
+  .holding-list { gap: 8px; }
+  .holding-row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 4px 8px;
+    padding: 9px 11px;
+    border: 1px solid var(--pam-border-soft);
+    border-radius: var(--pam-control-radius);
+    background: var(--pam-paper);
+  }
+  .holding-row .holding-identity { min-width: 0; }
+  .fund-holding-row .holding-identity { display: flex; flex-direction: column; }
+  .fund-holding-row .holding-identity > span { order: -1; font-weight: 650; color: var(--pam-ink); }
+  .fund-holding-row .holding-identity > strong { color: var(--pam-muted); font-size: 11px; font-weight: 500; }
+  .holding-market { text-align: end; }
+  .holding-row > .holding-facts { grid-area: 3 / 1 / auto / -1; padding-block-start: 8px; border-top: 1px solid var(--pam-border-soft); }
+  .fund-holding-row > .holding-footer { grid-column: 1 / -1; }
+  .fund-holding-row > .holding-mobile-toggle, .bond-holding-row > .holding-footer { grid-area: 2 / 1; }
+  :is(.fund-holding-row, .bond-holding-row) > .holding-actions { grid-area: 2 / 2; }
+}

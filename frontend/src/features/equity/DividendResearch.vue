@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { api } from '../../api/client'
-import FundPoolTable from '../read/FundPoolTable.vue'
+import FundPoolRows from '../read/FundPoolRows.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
@@ -130,7 +130,7 @@ function feeLabel(reason: string | null) {
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!page.value.value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <ResourceFeedback :busy="returns.busy.value" :error="returns.error.value" :has-value="!!currentReturns" :received-at="returns.receivedAt.value" @retry="returns.refresh" />
     <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
-    <FundPoolTable v-if="page.value.value" variant="dividend" :rows="tableRows" :fee-sort="feeOrder" :comparison-sort="comparisonOrder"
+    <FundPoolRows v-if="page.value.value" variant="dividend" :rows="tableRows" :fee-sort="feeOrder" :comparison-sort="comparisonOrder"
       :comparison-label="comparisonLabel" :comparison-unit="tracksIndex ? '百分点' : '百分点 · H00922'" empty-text="当前筛选下暂无份额。"
       :pagination="{ label: '红利候选分页', offset, pageSize, total: sorted.length }" @sort="toggleSort" @page="offset = $event" />
   </div>

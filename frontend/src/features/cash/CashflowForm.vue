@@ -229,15 +229,15 @@ const deductionColumns = [{ label: '扣款日期' }, { label: '基金' }, { labe
         title="跳到其他待确认扣款日期" @click="jumpToPendingDate">另有 {{ pendingElsewhere }} 笔待净值确认</button>
     </nav>
     <div v-if="data?.records.length" class="table-scroll deduction-records" tabindex="0" aria-label="定投扣款流水表">
-      <table aria-labelledby="dca-records-title" aria-describedby="dca-records-scope">
-        <TableHead :columns="deductionColumns" />
-        <tbody>
-          <tr v-for="row in selectedRows" :key="row.id">
-            <td><time :datetime="row.deduction_date">{{ row.deduction_date }}</time></td>
-            <th scope="row">{{ fundTitle(row.fund_code) }}</th>
-            <td>{{ row.cash_account_name }}</td>
-            <td class="numeric">{{ showMinor(row.amount_minor) }}</td>
-            <td>
+      <table role="table" aria-labelledby="dca-records-title" aria-describedby="dca-records-scope">
+        <TableHead :columns="deductionColumns" explicit-roles />
+        <tbody role="rowgroup">
+          <tr v-for="row in selectedRows" :key="row.id" role="row">
+            <td role="cell" class="deduction-date"><time :datetime="row.deduction_date">{{ row.deduction_date }}</time></td>
+            <th scope="row" role="rowheader">{{ fundTitle(row.fund_code) }}</th>
+            <td role="cell" class="deduction-account">{{ row.cash_account_name }}</td>
+            <td role="cell" class="numeric">{{ showMinor(row.amount_minor) }}<span class="binding-mobile-label" aria-hidden="true"> 元</span></td>
+            <td role="cell">
               <span class="deduction-badge" :data-status="row.status">{{ states[row.status] }}</span>
               <small v-if="row.status === 'PENDING_NAV' && row.expected_confirmation_date">
                 预计确认 <time :datetime="row.expected_confirmation_date">{{ row.expected_confirmation_date }}</time>
@@ -255,7 +255,7 @@ const deductionColumns = [{ label: '扣款日期' }, { label: '基金' }, { labe
                 {{ skipReasons[row.skip_reason as keyof typeof skipReasons] ?? row.skip_reason }}
               </small>
             </td>
-            <td><button v-if="row.reversible" type="button" :disabled="pending || loading || !!readError" @click="reverse(row.id)">撤销</button><span v-else>—</span></td>
+            <td role="cell" class="deduction-action"><button v-if="row.reversible" type="button" :disabled="pending || loading || !!readError" @click="reverse(row.id)">撤销</button><span v-else>—</span></td>
           </tr>
         </tbody>
       </table>
@@ -297,20 +297,20 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
 }
 .binding-mobile-label { display: none; }
 @media (max-width: 650px) {
-  .deduction-bindings :is(table, tbody) { display: block; margin: 0; }
-  .deduction-bindings table { min-width: 0; }
-  .deduction-bindings thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .deduction-bindings tbody tr {
+  :is(.deduction-bindings, .deduction-records) :is(table, tbody) { display: block; margin: 0; }
+  :is(.deduction-bindings, .deduction-records) table { min-width: 0; }
+  :is(.deduction-bindings, .deduction-records) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.deduction-bindings, .deduction-records) tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 4px 10px;
     margin-bottom: 8px;
     padding: 10px;
-    border: 1px solid var(--pam-border);
+    border: 1px solid var(--pam-border-soft);
     border-radius: var(--pam-control-radius);
-    background: var(--pam-surface);
+    background: var(--pam-paper);
   }
-  .deduction-bindings tbody :is(th, td) { border: 0; padding: 0; }
+  :is(.deduction-bindings, .deduction-records) tbody :is(th, td) { border: 0; padding: 0; }
   .deduction-bindings tbody :is(th, .binding-account) { grid-column: 1 / -1; text-align: left; }
   .deduction-bindings .binding-account { max-width: none; }
   .deduction-bindings .numeric { text-align: right; white-space: normal; }
@@ -318,5 +318,18 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
   .numeric .binding-mobile-label { display: inline; }
   .binding-account select { width: 100%; min-width: 0; max-width: none; min-height: 38px; }
   .binding-actions .binding-save { margin-inline-start: 0; }
+  .deduction-manager .deduction-records { overflow: visible; }
+  .deduction-records tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+  .deduction-records th { grid-area: 1 / 1 / 2 / 3; }
+  .deduction-records .numeric { grid-area: 1 / 3 / 2 / 5; text-align: end; font-weight: 650; white-space: normal; }
+  .deduction-records .deduction-date { grid-area: 2 / 1; }
+  .deduction-records :is(.deduction-date, .deduction-account, .deduction-badge) { font-size: 11px; }
+  .deduction-records :is(time, .deduction-badge) { white-space: normal; }
+  .deduction-records .deduction-action { text-align: end; }
+  .deduction-records .deduction-action button { min-height: 34px; padding-inline: 7px; }
 }
 </style>

@@ -162,7 +162,7 @@ watch(() => props.active, active => {
   if (active && !source.value && !error.value) void load()
 }, { immediate: true })
 </script>
-<template><section class="common-card bond-trial" aria-label="债券组合试算">
+<template><section class="bento-card asset-card bond-trial" aria-label="债券组合试算">
  <div v-if="rolloverDraft" class="trial-budget">
   <p><strong>续作预算</strong>：来自 {{ rolloverDraft.name }}（{{ rolloverDraft.maturityDate }} 到期），预计回款 {{ budgetAmount }} 元</p>
   <button type="button" class="bond-trial-action" @click="emit('clearRollover')">清除预算</button>

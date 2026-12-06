@@ -3,11 +3,13 @@ import { ref } from 'vue'
 import type { Holding } from '../read/assets'
 import MetricCell from '../read/MetricCell.vue'
 import { amount, fixedDecimal, reason } from '../read/format'
+import { useCompactAssetLayout } from '../read/compact-asset-layout'
 import '../read/holdings.css'
 
 defineProps<{ rows: readonly Holding[]; names?: ReadonlyMap<string, string> }>()
 defineEmits<{ manage: [row: Holding] }>()
 const expanded = ref(new Set<string>())
+const compactLayout = useCompactAssetLayout()
 function money(value: string | null | undefined) {
   return value == null ? '未提供' : fixedDecimal(value, 2).replace(/\B(?=(\d{3})+\.)/g, ',')
 }
@@ -28,7 +30,7 @@ function toggle(id: string) {
       <dl class="holding-metrics holding-market">
         <div><dt>市值（元）</dt><dd class="holding-market-value" :data-empty="row.market_value?.value == null || undefined">{{ money(row.market_value?.value) }}</dd></div>
       </dl>
-      <dl class="holding-metrics holding-facts">
+      <dl v-show="!compactLayout || expanded.has(row.holding_id)" class="holding-metrics holding-facts">
         <div><dt>浮动盈亏</dt><dd><MetricCell :metric="row.unrealized_pl" signed /></dd></div>
         <div><dt>浮动收益率</dt><dd><MetricCell :metric="row.unrealized_return" signed /></dd></div>
         <div><dt>成本年化回报 XIRR</dt><dd>
