@@ -64,6 +64,7 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 1. **`Project context consistency`**：校验 `PROJECT_CONTEXT.yaml` ≤ 24 KiB、生成摘要一致、所有变更模块均已递增 `revision`。
 2. **`Frontend product contracts`**：执行 `eslint --max-warnings 0`、类型检查、生产构建与 Playwright 合约测试。
 3. **`Backend product contracts`** 核对核心计算、写入命令、备份兼容性、PostgreSQL 守卫以及正式日备和取回工具。
+4. **`Android APK`**（[.github/workflows/android-apk.yml](../.github/workflows/android-apk.yml)）：基于 Capacitor 构建并上传 Android `.apk` 安装包（默认指向 `https://110.42.240.113`，配置 `ANDROID_KEYSTORE_*` Secrets 时输出正式签名 Release APK）。
 
 ---
 
