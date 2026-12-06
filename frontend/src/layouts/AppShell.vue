@@ -91,6 +91,9 @@ function toggleSidebar() {
   desktopCollapsed.value = !desktopCollapsed.value
   localStorage.setItem('pam-sidebar-collapsed', String(desktopCollapsed.value))
 }
+function onSidebarClick(event: MouseEvent) {
+  if (event.target instanceof Element && !event.target.closest('a, button')) toggleSidebar()
+}
 async function logout() {
   signingOut.value = true; error.value = ''
   try { await api.logout() } catch (cause) {
@@ -104,7 +107,8 @@ async function logout() {
 <template>
   <div class="app-shell" :class="{ 'sidebar-collapsed': desktopCollapsed, 'android-shell': android }">
     <a class="skip-link" href="#main-content">跳到页面内容</a>
-    <aside class="sidebar">
+    <aside class="sidebar" :title="desktopCollapsed ? '点击空白处展开侧边栏' : '点击空白处收起侧边栏'"
+      @click="onSidebarClick">
       <header class="sidebar-header">
         <div class="sidebar-brand">
           <span class="brand-mark sidebar-mark" aria-hidden="true">
@@ -114,7 +118,7 @@ async function logout() {
               <path fill="#4268D7" d="M3 24 17 19 29 24 16 30Z" />
             </svg>
           </span>
-          <span>资产管理</span>
+          <span class="sidebar-brand-label">资产管理</span>
         </div>
         <button class="brand nav-toggle" type="button" aria-controls="main-nav" :aria-expanded="!desktopCollapsed"
           :aria-label="toggleLabel" :title="toggleLabel" @click="toggleSidebar">

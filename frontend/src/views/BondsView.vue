@@ -167,7 +167,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
     <div class="analysis-heading">
       <h2 id="bond-composition-title">期限结构与风险贡献</h2><small>市值分布 · DV01 占比</small>
     </div>
-    <div>
+    <div class="bond-maturity">
       <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
         <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
       </div>
@@ -188,8 +188,8 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
           </dt>
           <dd>
             <div class="risk-metrics">
-              <span>久期贡献 {{ amount(row.duration_contribution.value, 'years', 2) }}</span>
-              <span>DV01 {{ row.dv01.value === null ? '—' : fixedDecimal(row.dv01.value, 2) }} 元 / bp</span>
+              <span>久期贡献 <strong>{{ amount(row.duration_contribution.value, 'years', 2) }}</strong></span>
+              <span>DV01 <strong>{{ row.dv01.value === null ? '—' : fixedDecimal(row.dv01.value, 2) }} 元 / bp</strong></span>
             </div>
             <progress v-if="row.risk_share.value !== null && Number(row.risk_share.value) >= 0 && Number(row.risk_share.value) <= 1"
               max="100" :value="Number(row.risk_share.value) * 100" :aria-label="row.code + ' 风险占比'"></progress>
@@ -223,49 +223,6 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 }
 .floating-return.positive { color: var(--pam-success); }
 .floating-return.negative { color: var(--pam-danger); }
-.read-page.investment-page .bond-composition { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 12px 20px; }
-.bond-composition .analysis-heading { grid-column: 1 / -1; }
-.bond-composition {
-  --band-color: var(--pam-accent-border);
-}
-.bond-composition [data-band="UP_TO_ONE"] { --band-color: #71958b; }
-.bond-composition [data-band="ONE_TO_THREE"] { --band-color: #748fa9; }
-.bond-composition [data-band="THREE_TO_FIVE"] { --band-color: #9a9362; }
-.bond-composition [data-band="FIVE_TO_SEVEN"] { --band-color: #ae826c; }
-.bond-composition [data-band="SEVEN_TO_TEN"] { --band-color: #a67e92; }
-.bond-composition [data-band="OVER_TEN"] { --band-color: #8880aa; }
-.bond-composition .analysis-heading { flex-wrap: wrap; gap: 4px 9px; }
-.bond-composition .maturity-stack { margin-block: 10px 8px; }
-.bond-composition .maturity-stack > span { background: var(--band-color); }
-.bond-composition .maturity-labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.bond-composition .maturity-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--band-color) 65%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--band-color) 15%, transparent);
-  color: var(--pam-text);
-  font-size: 11px;
-  white-space: nowrap;
-}
-.maturity-pill::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--band-color);
-}
-.bond-composition .bond-identity .maturity-pill { display: inline-flex; padding: 0 6px; font-weight: 500; }
-.bond-risk { min-width: 0; padding-inline-start: 16px; border-inline-start: 1px solid var(--pam-border-soft); }
-.bond-composition .risk-breakdown { margin: 0; }
-.bond-composition .risk-breakdown > div { padding: 0; border: 0; }
-.risk-breakdown progress { appearance: none; border: 0; background: var(--pam-inset); color: var(--band-color); }
-.risk-breakdown progress::-webkit-progress-bar { background: var(--pam-inset); }
-.risk-breakdown progress::-webkit-progress-value { background: var(--band-color); }
-.risk-breakdown progress::-moz-progress-bar { background: var(--band-color); }
-.bond-composition .read-empty { margin-block: 6px 0; }
 .duration-gap { color: var(--pam-warning); font-variant-numeric: tabular-nums; }
 .duration-gap.at-target { color: var(--pam-success); }
 @media (max-width: 650px) {
@@ -273,8 +230,6 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 12px;
   }
-  .read-page.investment-page .bond-composition { grid-template-columns: minmax(0, 1fr); }
-  .bond-risk { padding: 10px 0 0; border-inline-start: 0; border-block-start: 1px solid var(--pam-border-soft); }
   .bond-cashflows :deep(.flow-timeline .flow-payments) { overflow: visible; }
   .bond-cashflows :deep(.flow-timeline .flow-payments .flow-payment-table) { min-width: 0; display: block; }
   .bond-cashflows :deep(.flow-payment-table thead) {

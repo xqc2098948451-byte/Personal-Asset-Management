@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 190,
-      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与 Stage 1–3.5 全端 Bento 精修、去模板化登录页与圆环配置卡。",
+      "revision": 191,
+      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与 Stage 1–4 全端 Bento 精修（登录风险警示、72px 可点击折叠侧栏、等高配置卡及债券 Bento 筛选）。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -581,7 +581,7 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "0bf00415df9a143ca3c2029cef2197d76f3d2751abd4f32ebcfc4a1879082dc2",
-      "frontend": "3dc75fcf18a13f22f5d8aefd4d4ed306c6d131865334eab6273173ecd0464451",
+      "frontend": "0858fe928330abdf139d1299ca1a2cb259a995ad6e4f0c362e70d5fdce95f473",
       "tooling": "a0c1a66dab033de16252b4817ea751fd8e6b9c6a3ca55f4ad288f9931dcb7716",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
       "references": "2283e7aa0e983d083be7d20f8220fa23f8f72bf0d3cd0bd8046da55a8fb1c5be"

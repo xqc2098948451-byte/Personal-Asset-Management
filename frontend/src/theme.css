@@ -11,6 +11,9 @@
   --pam-glass-border: color-mix(in srgb, var(--pam-border) 65%, transparent);
   --pam-glass-blur: blur(12px);
   --pam-inset: #e8edf5;
+  --pam-segment-track: #f1f5f9;
+  --pam-segment-active: var(--pam-navy);
+  --pam-segment-active-text: var(--pam-on-accent);
   --pam-ink: #141e30;
   --pam-text: #344258;
   --pam-muted: #56647a;
@@ -80,6 +83,9 @@ html[data-theme="dark"] {
   --pam-paper: #171f30;
   --pam-surface: #111827;
   --pam-inset: #202b40;
+  --pam-segment-track: var(--pam-paper);
+  --pam-segment-active: var(--pam-inset);
+  --pam-segment-active-text: var(--pam-ink);
   --pam-ink: #f0f4fb;
   --pam-text: #d4def0;
   --pam-muted: #a9b7cf;

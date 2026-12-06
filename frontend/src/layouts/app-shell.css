@@ -6,13 +6,13 @@
   grid-template-columns: 192px minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
-  transition: grid-template-columns 180ms ease;
+  transition: grid-template-columns 200ms ease;
   color: var(--pam-ink);
   font-size: 14px;
   line-height: 1.55;
 }
 
-.app-shell.sidebar-collapsed { grid-template-columns: 51px minmax(0, 1fr); }
+.app-shell.sidebar-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
 .android-shell {
   padding: var(--pam-safe-top) var(--pam-safe-right) var(--pam-safe-bottom) var(--pam-safe-left);
 }
@@ -33,6 +33,7 @@
 .skip-link:focus { transform: none; }
 
 .sidebar {
+  min-width: 0;
   height: 100%;
   overflow: hidden auto;
   display: flex;
@@ -41,6 +42,13 @@
   padding: 18px 12px;
   border-right: 1px solid var(--pam-border-soft);
   background: var(--pam-surface);
+}
+@media (hover: hover) {
+  .sidebar:hover:not(:has(:is(a, button):hover)) {
+    border-right-color: var(--pam-accent);
+    background: color-mix(in srgb, var(--pam-surface) 95%, var(--pam-accent-soft));
+    cursor: col-resize;
+  }
 }
 .sidebar-header, .sidebar-brand { display: flex; align-items: center; }
 .sidebar-header { justify-content: space-between; gap: 4px; }
@@ -54,8 +62,9 @@
 .sidebar-mark .brand-prism { width: 20px; height: 20px; }
 .nav-toggle {
   display: grid;
-  flex: 0 0 32px;
+  flex: none;
   place-items: center;
+  width: 32px;
   height: 32px;
   padding: 0;
   border-color: var(--pam-border-soft);
@@ -99,9 +108,9 @@
 .sidebar-action, .sidebar-appearance .appearance-button { width: 100%; text-align: left; }
 .appearance-icon { display: inline-grid; flex: 0 0 18px; place-items: center; font-size: 16px; line-height: 1; }
 
-.sidebar-collapsed .sidebar { padding-inline: 6px; }
-.sidebar-collapsed .sidebar-header { justify-content: center; }
-.sidebar-collapsed :is(.sidebar-brand, .nav-label, .nav-title) { display: none; }
+.sidebar-collapsed .sidebar { padding-inline: 10px; }
+.sidebar-collapsed .sidebar-header { flex-direction: column; gap: 8px; }
+.sidebar-collapsed :is(.sidebar-brand-label, .nav-label, .nav-title) { display: none; }
 .sidebar-collapsed .nav-item { justify-content: center; padding-inline: 4px; }
 .mobile-nav { display: none; }
 

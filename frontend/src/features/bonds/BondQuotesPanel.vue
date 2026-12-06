@@ -33,14 +33,16 @@ function move(n:number){offset.value+=n*pageSize}
 </script>
 <template>
     <section class="bento-card asset-card"><h2 class="visually-hidden">行情</h2>
-      <div class="quote-meta">本页报价业务日 {{ quoteDates }}</div>
+      <div class="quote-header">
+        <span class="quote-meta">本页报价业务日 {{ quoteDates }}</span>
+        <p v-if="quoteValue" class="quote-count" role="status">{{ filteredQuotes.length }} / {{ quoteValue.data.length }} 只</p>
+      </div>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">
         <div class="quote-filters" role="group" aria-label="债券报价筛选">
           <BondFilterRow v-model="selectedType" label="债券报价类型" :options="bondTypeFilters" />
           <BondFilterRow v-model="selectedTerm" label="债券剩余期限" :options="termOptions" />
         </div>
-        <p class="quote-count" role="status">{{ filteredQuotes.length }} / {{ quoteValue.data.length }} 只</p>
 
         <p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
@@ -76,14 +78,44 @@ function move(n:number){offset.value+=n*pageSize}
     </section>
 </template>
 <style scoped>
-.quote-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.quote-filters .bond-filter-row { margin: 0; }
-.quote-count { margin: 5px 0 9px; text-align: end; color: var(--pam-muted); font-size: 12px; }
-.quote-meta{margin-bottom:13px;color:var(--pam-muted);font-size:12px;text-align:end}
+.quote-header { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 12px; }
+.quote-header :is(.quote-meta, .quote-count) {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--pam-pill-radius);
+  background: var(--pam-segment-track);
+  color: var(--pam-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.quote-header .quote-count { background: var(--pam-accent-soft); color: var(--pam-link); }
+.quote-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pam-border-soft);
+}
+.quote-filters :deep(.bond-filter-row) { margin: 0; }
+.quote-filters :deep(.bond-filter-row > button) {
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--pam-pill-radius);
+  background: var(--pam-segment-track);
+  color: var(--pam-text);
+}
+.quote-filters :deep(.bond-filter-row > button:hover:not([aria-pressed=true])) { background: var(--pam-inset); }
+.quote-filters :deep(.bond-filter-row > button[aria-pressed=true]) {
+  background: var(--pam-accent-soft);
+  color: var(--pam-link);
+  font-weight: 650;
+}
 .read-page .quotes-table{min-width:0;width:100%;table-layout:fixed}
 .quote-name-col{width:16%}.quote-type-col{width:13%}.quote-coupon-col{width:9%}.quote-term-col{width:11%}.quote-price-col{width:15%}.quote-metric-col{width:12%}
 .quotes-table th,.quotes-table td{padding:10px 9px;overflow-wrap:anywhere;vertical-align:middle}
 .quotes-table .quote-metric-column{text-align:center;font-variant-numeric:tabular-nums}
+.quotes-table thead th { border-top: 0; border-bottom-color: var(--pam-border-soft); }
 .quotes-table thead small{display:block;font-size:11px;font-weight:400;color:var(--pam-muted);margin-top:5px}
 .quote-sort-header{display:flex;flex-direction:column;align-items:center;width:100%;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .quote-sort-label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.quote-sort-icon{color:var(--pam-muted)}

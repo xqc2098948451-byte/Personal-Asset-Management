@@ -69,22 +69,6 @@
   border-top: 1px solid var(--pam-border); margin-top: 17px; padding-top: 15px;
 }
 .investment-page .bond-market-summary small { display: block; margin-top: 5px; font-size: 12px; line-height: 1.5; color: var(--pam-muted); }
-.investment-page .bond-composition { display: grid; grid-template-columns: minmax(190px, .75fr) minmax(0, 1.25fr); gap: 24px; }
-.investment-page .analysis-box { min-width: 0; }
-.investment-page .analysis-box + .analysis-box { padding-left: 20px; border-left: 1px solid var(--pam-border); }
-.analysis-heading, .maturity-labels div, .risk-breakdown dt { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
-.analysis-heading small { font-size: 12px; color: var(--pam-muted); }
-.maturity-stack { display: flex; gap: 2px; height: 30px; margin: 15px 0 9px; }
-.maturity-stack span { background: var(--pam-accent-border); }
-.maturity-stack [data-band="UP_TO_ONE"], .maturity-stack [data-band="FIVE_TO_SEVEN"] { background: var(--pam-border); }
-.maturity-stack [data-band="THREE_TO_FIVE"], .maturity-stack [data-band="OVER_TEN"] { background: var(--pam-accent); }
-.maturity-labels { display: grid; gap: 6px; margin: 9px 0 0; font-size: 12px; }
-.maturity-labels dd { margin: 0; font-family: var(--investment-number); }
-.risk-breakdown { margin: 13px 0 0; }
-.risk-breakdown > div + div { border-top: 1px solid var(--pam-border); padding-top: 11px; margin-top: 11px; }
-.risk-breakdown dt { font-size: 13px; font-weight: 600; }
-.risk-breakdown dd { margin: 4px 0 0; font-size: 12px; color: var(--pam-muted); }
-.risk-breakdown progress { display: block; width: 100%; height: 4px; margin-top: 6px; accent-color: var(--pam-accent); }
 .investment-page .bond-holding-filter { flex: 1 1 490px; }
 .investment-page .bond-holding-count { color: var(--pam-muted); margin-right: auto; }
 .investment-page .table-scroll .dca-table { min-width: 540px; }
@@ -174,30 +158,107 @@
   gap: 14px 20px;
   font-variant-numeric: tabular-nums;
 }
-.read-page.investment-page .bond-composition {
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 20px;
+.investment-page .bond-composition {
+  --band-color: var(--pam-accent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 14px clamp(12px, 1.7vw, 24px);
   font-variant-numeric: tabular-nums;
 }
-.investment-page .bond-composition .analysis-box + .analysis-box {
-  border-left: 0;
-  border-top: 1px solid var(--pam-border);
-  padding: 18px 0 0;
+.bond-composition [data-band="UP_TO_ONE"] { --band-color: #10b981; }
+.bond-composition [data-band="ONE_TO_THREE"] { --band-color: #2563eb; }
+.bond-composition [data-band="THREE_TO_FIVE"] { --band-color: #6366f1; }
+.bond-composition [data-band="FIVE_TO_SEVEN"] { --band-color: #f59e0b; }
+.bond-composition [data-band="SEVEN_TO_TEN"] { --band-color: #0891b2; }
+.bond-composition [data-band="OVER_TEN"] { --band-color: #db2777; }
+.bond-composition .analysis-heading {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
 }
-.investment-page .maturity-stack { height: 10px; margin-block: 12px 10px; }
-.investment-page .maturity-labels { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 24px; }
-.investment-page .maturity-labels > div { padding-block: 6px; border-top: 1px solid var(--pam-border); }
-.investment-page .risk-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 28px; margin-top: 12px; }
-.investment-page .risk-breakdown > div { padding-top: 10px; border-top: 1px solid var(--pam-border); }
-.investment-page .risk-breakdown > div + div { margin-top: 0; }
-.investment-page .risk-breakdown dt { align-items: baseline; overflow-wrap: anywhere; }
-.investment-page .risk-breakdown dt > :last-child { flex-shrink: 0; }
-.investment-page .risk-metrics { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-@media (min-width: 720px) {
-  .investment-page .risk-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.analysis-heading small { color: var(--pam-muted); font-size: 12px; }
+.bond-maturity, .bond-risk { min-width: 0; }
+.bond-risk {
+  padding-inline-start: clamp(12px, 1.7vw, 24px);
+  border-inline-start: 1px solid var(--pam-border-soft);
 }
+.maturity-stack {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--pam-pill-radius);
+  background: var(--pam-segment-track);
+}
+.maturity-stack > span { min-width: 0; border-radius: 3px; background: var(--band-color); }
+.maturity-labels { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 0; }
+.bond-composition .maturity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--pam-pill-radius);
+  background: color-mix(in srgb, var(--band-color) 12%, var(--pam-surface));
+  color: var(--pam-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.maturity-pill::before {
+  content: '';
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--band-color);
+}
+.maturity-labels dd { margin: 0; color: var(--pam-ink); font-weight: 650; }
+.bond-composition .bond-identity .maturity-pill { padding: 1px 7px; font-size: 11px; font-weight: 500; }
+.risk-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.risk-breakdown > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--pam-control-radius);
+  background: var(--pam-segment-track);
+}
+.risk-breakdown dt {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 650;
+}
+.risk-breakdown dt > :last-child { flex-shrink: 0; }
+.risk-breakdown dd { margin: 6px 0 0; }
+.risk-metrics { display: flex; flex-wrap: wrap; gap: 3px 12px; color: var(--pam-muted); font-size: 12px; }
+.risk-metrics strong { color: var(--pam-ink); font-weight: 650; white-space: nowrap; }
+.risk-breakdown progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--pam-pill-radius);
+  background: var(--pam-inset);
+}
+.risk-breakdown progress::-webkit-progress-bar { background: var(--pam-inset); }
+.risk-breakdown progress::-webkit-progress-value { border-radius: var(--pam-pill-radius); background: var(--band-color); }
+.risk-breakdown progress::-moz-progress-bar { border-radius: var(--pam-pill-radius); background: var(--band-color); }
+.bond-composition .read-empty { margin: 0; }
 @media (max-width: 650px) {
   .investment-date { margin-bottom: 12px; }
+  .investment-page .bond-composition { grid-template-columns: minmax(0, 1fr); }
+  .bond-risk { padding: 12px 0 0; border-inline-start: 0; border-block-start: 1px solid var(--pam-border-soft); }
   .investment-page .metrics-four, .investment-page .metric-grid.four, .read-page.investment-page .bond-market-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
   .investment-page .allocation-bands { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .investment-page .allocation-bands > div + div { border: 0; border-top: 1px solid var(--pam-border); padding-left: 0; }

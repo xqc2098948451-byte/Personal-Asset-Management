@@ -39,25 +39,26 @@ async function login() {
           </svg>
           <span lang="en">Personal Asset Management</span>
         </div>
-        <p class="login-headline">让资产<br />有迹可循</p>
-        <p class="login-subtitle">在同一处掌握持仓、现金流与长期目标。</p>
-        <ul class="login-features" role="list">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14h16M8 14l4-4 3 2 5-6" /></svg>资产总览</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4zM8 12h.01m8 0h.01m-5 0h2" /></svg>现金管理</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11a7 7 0 1 1-6-6m-1 7 8-8m-5 0h5v5" /></svg>长期目标</li>
-        </ul>
+        <p class="login-headline">理性配置<br />敬畏风险</p>
+        <p class="login-subtitle">投资有风险，历史净值不代表未来收益；本系统估值与偏离度仅作个人记录与核验参考，不构成任何投资建议。</p>
+        <p class="login-subtitle">市场波动与流动性风险始终存在，请结合自身风险承受能力与偿债周期独立决策。</p>
       </div>
     </div>
     <div class="login-form-area">
       <section class="login-card bento-card" aria-labelledby="login-title">
-        <span class="brand-mark login-mark" aria-hidden="true">
-          <svg class="brand-prism" viewBox="0 0 32 32" focusable="false">
-            <path fill="#BCD0FF" d="M16 2 17 19 3 24Z" />
-            <path fill="#7094F5" d="M16 2 29 24 17 19Z" />
-            <path fill="#4268D7" d="M3 24 17 19 29 24 16 30Z" />
-          </svg>
-        </span>
-        <h1 id="login-title">个人资产管理</h1>
+        <header class="login-card-header">
+          <div class="login-lockup">
+            <span class="brand-mark login-mark" aria-hidden="true">
+              <svg class="brand-prism" viewBox="0 0 32 32" focusable="false">
+                <path fill="#BCD0FF" d="M16 2 17 19 3 24Z" />
+                <path fill="#7094F5" d="M16 2 29 24 17 19Z" />
+                <path fill="#4268D7" d="M3 24 17 19 29 24 16 30Z" />
+              </svg>
+            </span>
+            <h1 id="login-title">个人资产管理</h1>
+          </div>
+          <p class="login-card-subtitle">登录您的个人资产工作台</p>
+        </header>
         <p v-if="api.state.accountChanged" role="status" class="session-message">浏览器会话已切换账号，请重新登录。</p>
         <p v-else-if="api.state.expired" role="status" class="session-message">登录已过期，请重新登录。当前未提交草稿保留在本页内存中。</p>
         <p v-else-if="route.query.unavailable" role="status" class="session-message">暂时无法验证登录状态，请稍后重试。</p>
