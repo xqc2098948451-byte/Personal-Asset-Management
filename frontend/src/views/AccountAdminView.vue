@@ -279,7 +279,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
         </button>
       </div>
     </section>
-    <section class="account-list" aria-label="投资账号列表">
+    <section class="account-list bento-card" aria-label="投资账号列表">
       <form class="list-tools" aria-label="筛选投资账号" @submit.prevent="searchAccounts">
         <div class="list-filters">
           <input ref="accountSearch" v-model="draftFilters.query" type="search" aria-label="搜索账号或备注" placeholder="搜索账号或备注"
@@ -444,35 +444,42 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
 <style scoped>
 .account-admin { display: grid; gap: 20px; width: 100%; min-width: 0; }
 h1, h2, p { margin: 0; }
-h1 { font-size: 24px; }
 h2 { font-size: 18px; overflow-wrap: anywhere; }
-.stat-tiles > button { min-width: 0; padding: 10px clamp(6px, 1.6vw, 20px); border: 0; text-align: left; }
-.stat-tiles > button + button { border-left: 1px solid var(--pam-border); }
+.stat-tiles { gap: 8px; border: 0; }
+.stat-tiles > button {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius);
+  box-shadow: var(--pam-card-shadow);
+  text-align: left;
+}
 .stat-tiles > button:hover:not(:disabled) { background: var(--pam-paper); }
-.stat-tiles > button[aria-pressed="true"] { background: var(--pam-paper); box-shadow: inset 0 -2px var(--pam-sage); }
+.stat-tiles > button[aria-pressed="true"] { border-color: var(--pam-accent-border); background: var(--pam-accent-soft); }
+.account-admin button:not(.stat-tiles > button) { border-radius: var(--pam-pill-radius); }
 .stat-tiles > button:focus-visible { outline-offset: -2px; }
 .account-summary .stat-value { font: 650 25px/1.2 var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
-.account-list, .open-account, .dialog-form { display: grid; gap: 12px; }
+.account-list, .open-account, .dialog-form { display: grid; gap: 12px; min-width: 0; }
+.account-list { padding: clamp(12px, 2vw, 20px); }
 .list-tools, .list-filters, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.list-tools { justify-content: space-between; column-gap: 16px; padding: 12px; }
+.list-tools { justify-content: space-between; column-gap: 16px; }
 .list-filters { flex: 1 1 390px; min-width: 0; }
 .list-actions { justify-content: flex-end; margin-left: auto; }
 .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 input, select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: inherit; background: var(--pam-surface);
   border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); font: inherit; }
-.list-tools :is(input, select, button) { height: 32px; min-height: 32px; padding: 4px 8px; font-size: 12px; }
-:is(input, select):is(:focus, :focus-visible) { border-color: var(--pam-ink); }
+.list-tools :is(input, select, button) { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+:is(input, select):focus { border-color: var(--pam-focus); outline: 1px solid var(--pam-focus); outline-offset: 0; }
 .list-filters input { flex: 1 1 125px; min-width: 100px; max-width: 320px; }
 .list-filters select { width: auto; }
-.list-tools .action-primary:hover:not(:disabled) { background: var(--pam-ink); border-color: var(--pam-ink); }
 .danger-action, .danger-action:hover:not(:disabled) { color: var(--pam-danger); border-color: var(--pam-danger-border); }
 .danger-action:hover:not(:disabled) { background: var(--pam-danger-soft); }
 .account-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px; }
 .account-empty button { background: transparent; color: var(--pam-link); padding: 5px 9px; font-size: 12px; }
 .account-table { min-width: 0; overflow-x: auto; }
 table { margin: 0; width: 100%; }
-thead th { border-top: 0; }
+thead th { border-top: 0; background: var(--pam-paper); }
 tbody tr:last-child > * { border-bottom: 0; }
 thead th, .status-badge, td button { white-space: nowrap; }
 th:last-child, td:last-child { text-align: right; }
@@ -488,11 +495,14 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .lifecycle dd { margin: 0; font-variant-numeric: tabular-nums; }
 .lifecycle time { white-space: nowrap; }
 .status-note, dialog p:not(.error-message) { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
+.status-badge { border-radius: var(--pam-pill-radius); }
+.status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); border-color: var(--pam-success-border); }
+.status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
 .status-badge[data-state="DISABLED"] { background: var(--pam-paper); color: var(--pam-muted); border-color: var(--pam-border); }
 .load-more { justify-self: start; }
 dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 4vw, 24px);
   color: var(--pam-text); background: var(--pam-surface); border: 1px solid var(--pam-border-soft);
-  border-top: 3px solid var(--pam-sage); border-radius: var(--pam-radius); box-shadow: var(--pam-dialog-shadow); }
+  border-radius: var(--pam-radius); box-shadow: var(--pam-dialog-shadow); }
 dialog[open] { display: grid; gap: 14px; }
 dialog::backdrop { background: var(--pam-backdrop); }
 .account-identity { display: flex; align-items: center; gap: 8px; }
@@ -506,7 +516,11 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
   border: 1px solid var(--pam-danger-border); border-radius: var(--pam-control-radius); }
 .danger-zone label { width: 100%; }
 @media (max-width: 650px) {
-  .account-table { overflow: visible; border: 0; background: none; backdrop-filter: none; }
+  .account-admin { gap: 14px; }
+  .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .list-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; flex-basis: 100%; }
+  .list-filters input, .list-filters select { width: 100%; max-width: none; min-width: 0; }
+  .account-table { overflow: visible; border: 0; background: none; }
   table { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   tbody { display: grid; gap: 10px; }
@@ -514,6 +528,8 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
     display: grid;
     gap: 8px;
     padding: 12px;
+    border: 1px solid var(--pam-border-soft);
+    border-radius: var(--pam-control-radius);
   }
   tbody :is(th, td) { min-width: 0; padding: 0; border: 0; }
   .row-status { display: flex; flex-wrap: wrap; align-items: center; }

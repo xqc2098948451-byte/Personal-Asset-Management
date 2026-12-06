@@ -12,3 +12,8 @@ import { theme, toggleTheme } from '../features/theme/seasonal-theme'
     <slot />
   </div>
 </template>
+
+<style scoped>
+.session-entry-view { min-width: 0; }
+.session-theme-toggle { box-shadow: var(--pam-card-shadow); }
+</style>

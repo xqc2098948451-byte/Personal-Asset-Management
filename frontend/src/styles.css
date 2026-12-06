@@ -203,12 +203,20 @@ tbody tr:hover { background: var(--pam-paper); }
   background: var(--pam-surface);
 }
 
-html[data-theme="dark"] .archive-status,
-html[data-theme="dark"] .window-state b { color: var(--pam-warning); }
-html[data-theme="dark"] .archive-status.complete { color: var(--pam-success); }
-
-/* The compact overview trend sets its own sage line, fill and labels in its SVG adapter. */
-html[data-theme="dark"] .compact-trend svg [stroke="#596e61"] { stroke: var(--pam-sage); }
-html[data-theme="dark"] .compact-trend svg [fill="#596e61"] { fill: var(--pam-sage); }
-html[data-theme="dark"] .compact-trend svg [fill="#eef0eb"] { fill: var(--pam-accent-soft); }
-html[data-theme="dark"] .compact-trend svg [fill="#515e57"] { fill: var(--pam-muted); }
+/* Shared pill controls for secondary views. */
+:is(.strategy-tabs, .task-status, .history-controls[aria-label="历史类别"]) {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-pill-radius);
+  background: var(--pam-surface);
+}
+:is(.strategy-tabs, .task-status, .history-controls[aria-label="历史类别"]) > button {
+  padding-inline: 10px;
+  border-radius: var(--pam-pill-radius);
+}
+:is(.strategy-tabs, .task-status, .history-controls[aria-label="历史类别"]) > button[aria-pressed="true"] {
+  background: var(--pam-accent-soft);
+  color: var(--pam-link);
+  outline-color: var(--pam-focus);
+}

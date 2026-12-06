@@ -38,12 +38,12 @@ const guidance = computed(() => problemGuidance(props.problem))
   </details>
 </template>
 <style scoped>
-.monitor-problem { border-bottom: 1px solid var(--pam-border); }
+.monitor-problem { border-bottom: 1px solid var(--pam-border-soft); }
 .monitor-problem:last-child { border-bottom: 0; }
-.monitor-problem > summary { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 11px 0; list-style: none; cursor: pointer; }
+.monitor-problem > summary { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 11px 0; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-.problem-tag { width: fit-content; margin-top: 2px; padding: 0; font-size: 12px; line-height: 1.5; color: var(--pam-warning); white-space: nowrap; }
-.problem-tag[data-tone='bad'] { color: var(--pam-danger); }
+.problem-tag { width: fit-content; margin-top: 2px; padding: 2px 7px; border: 1px solid var(--pam-warning-border); border-radius: var(--pam-pill-radius); background: var(--pam-warning-soft); color: var(--pam-warning); font-size: 11px; line-height: 1.5; white-space: nowrap; }
+.problem-tag[data-tone='bad'] { color: var(--pam-danger); border-color: var(--pam-danger-border); background: var(--pam-danger-soft); }
 .problem-text { display: grid; gap: 3px; min-width: 0; }
 .problem-text strong { font-size: 13px; color: var(--pam-ink); font-weight: 650; }
 .problem-text span { line-height: 1.65; }
@@ -54,10 +54,19 @@ summary::-webkit-details-marker { display: none; }
 .monitor-problem[open] > summary .open-hint { display: inline; }
 .monitor-problem[open] > summary .closed-hint { display: none; }
 .monitor-problem[open] > summary .chevron { transform: rotate(180deg); }
-.problem-body { margin: 0 0 14px 84px; padding: 4px 0 4px 14px; border-left: 2px solid var(--pam-border); font-size: 13px; overflow-wrap: anywhere; }
-.monitor-facts { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px 22px; line-height: 1.75; margin: 0; }
+.problem-body { min-width: 0; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); font-size: 13px; overflow-wrap: anywhere; }
+.monitor-facts { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 7px 14px; line-height: 1.75; margin: 0; }
 .monitor-facts dt { color: var(--pam-muted); }.monitor-facts dd { margin: 0; }
 .window-facts { margin-bottom: 12px; }.window-state b { color: var(--pam-warning); font-weight: 600; }
-.monitor-technical { border-top: 1px solid var(--pam-border); padding-top: 14px; margin-top: 16px; color: var(--pam-muted); }.monitor-technical summary { cursor: pointer; }.monitor-technical p { margin: 8px 0; }
-@media(max-width: 700px) { .monitor-problem > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 18px 0; }.problem-tag { grid-column: 1; }.problem-text { grid-column: 1 / -1; grid-row: 2; }.disclosure-hint { grid-column: 2; grid-row: 1; }.problem-body { margin-left: 0; padding: 15px; }.monitor-facts { grid-template-columns: 1fr; gap: 3px; }.monitor-facts dd { margin-bottom: 9px; } }
+.monitor-technical { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--pam-border-soft); color: var(--pam-muted); }
+.monitor-technical summary { color: var(--pam-link); font-weight: 600; }
+.monitor-technical p { margin: 6px 0; }
+@media (max-width: 650px) {
+  .monitor-problem > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .problem-tag { grid-column: 1; }
+  .problem-text { grid-column: 1 / -1; grid-row: 2; }
+  .disclosure-hint { grid-column: 2; grid-row: 1; }
+  .monitor-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .monitor-facts dd { margin-bottom: 7px; }
+}
 </style>

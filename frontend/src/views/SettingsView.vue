@@ -124,7 +124,7 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
   </div>
 </template>
 <style scoped>
-.monitor-page { display:block; width:100%; min-width:0; }
+.monitor-page { grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; }
 .monitor-feedback:empty { display: none; }
-.stop-notice { color:var(--pam-danger); border-left:2px solid; padding-left:8px; font-size:13px; }
+.stop-notice { margin-bottom: 0; padding: 8px 10px; border: 1px solid var(--pam-danger-border); border-radius: var(--pam-control-radius); background: var(--pam-danger-soft); color: var(--pam-danger); font-size: 13px; }
 </style>

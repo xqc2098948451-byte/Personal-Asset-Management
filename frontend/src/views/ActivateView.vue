@@ -61,8 +61,9 @@ async function submitPassword() {
 </script>
 
 <template>
-  <main class="login-entry">
-    <section aria-labelledby="password-entry-title">
+  <main class="login-entry password-entry">
+    <section class="login-card bento-card" aria-labelledby="password-entry-title">
+      <span class="brand-mark login-mark" aria-hidden="true">资</span>
       <h1 id="password-entry-title">{{ title }}</h1>
       <p v-if="completed" role="status">{{ reset ? '密码已重置，可以使用新密码登录。' : '账号已激活，可以使用刚设置的密码登录。' }}</p>
       <form v-else-if="token" @submit.prevent="submitPassword">
@@ -85,5 +86,6 @@ async function submitPassword() {
 
 <style scoped src="./session-entry.css"></style>
 <style scoped>
-.login-link { display: inline-block; color: var(--pam-link); margin-top: 8px; }
+.login-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px; padding-inline: 14px; border-radius: var(--pam-pill-radius); background: var(--pam-accent-soft); color: var(--pam-link); text-decoration: none; }
+.login-link:hover { text-decoration: underline; }
 </style>

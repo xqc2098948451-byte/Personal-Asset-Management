@@ -33,7 +33,7 @@ const restoreLabel = computed(() => {
 })
 </script>
 <template>
-  <section class="backup-section" :class="{ 'common-card backup-card': formal }" aria-labelledby="backup-title" data-backup>
+  <section class="backup-section bento-card" :class="{ 'common-card backup-card': formal }" aria-labelledby="backup-title" data-backup>
     <h2 id="backup-title">数据备份</h2>
     <dl v-if="formal" class="backup-facts">
       <div v-for="(title, key) in { daily: '本机备份', restore: '本机恢复验证', independent: '独立副本' }" :key="key">
@@ -69,29 +69,18 @@ const restoreLabel = computed(() => {
   </section>
 </template>
 <style scoped>
-.backup-section { margin-top:18px; padding:18px 0; border-top:1px solid var(--pam-border); }
-.backup-section.backup-card {
-  margin: 0;
-  padding: 16px clamp(12px, 2vw, 20px);
-}
+.backup-section { margin: 0; padding: 16px clamp(12px, 2vw, 20px); border: 1px solid var(--pam-border-soft); }
 h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
 .backup-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
-.backup-facts div { padding:0 16px; border-left:1px solid var(--pam-border); }
-.backup-facts div:first-child { padding-left:0; border:0; }
+.backup-facts { gap: 8px; }
+.backup-facts > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); overflow-wrap: anywhere; }
 dt, .note { font-size:12px; color:var(--pam-muted); }
 dd { margin:4px 0 0; font-weight:600; }.note { font-weight:400; }
-.backup-card .backup-facts div { min-width: 0; }
+.status-badge { border-radius: var(--pam-pill-radius); }
 .routine-reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
 .routine-reading .note { white-space: nowrap; font-size: 11px; }
 .backup-card .note { font-variant-numeric: tabular-nums; }
-.initial-evidence { margin: 12px 0 0; padding: 9px 12px; background: var(--pam-paper); color: var(--pam-ink); border-inline-start: 2px solid var(--pam-border); }
+.initial-evidence { margin: 12px 0 0; padding: 9px 12px; background: var(--pam-paper); color: var(--pam-ink); border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); }
 .initial-evidence strong { margin-inline-end: 6px; }
-@media(max-width:820px) {
-  .backup-card .backup-facts { grid-template-columns: 1fr; gap: 8px; }
-  .backup-card .backup-facts > div { padding: 0 0 8px; border: 0; border-bottom: 1px solid var(--pam-border-soft); }
-}
-@media(max-width:650px) {
-  .backup-facts { grid-template-columns:1fr; gap:12px; }
-  .backup-facts div { padding:0 0 10px; border:0; border-bottom:1px solid var(--pam-border); }
-}
+@media (max-width: 650px) { .backup-facts { grid-template-columns: minmax(0, 1fr); } }
 </style>

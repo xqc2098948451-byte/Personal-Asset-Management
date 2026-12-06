@@ -41,7 +41,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
     <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
     <small v-if="staleMessage" role="status" data-snapshot-stale :title="staleTitle">{{ staleMessage }}</small>
   </div>
-  <section class="monitor-summary" data-monitor-summary aria-labelledby="monitor-overview-title">
+  <section class="monitor-summary bento-card" data-monitor-summary aria-labelledby="monitor-overview-title">
     <h2 id="monitor-overview-title">运行概况与需处理事项</h2>
     <div class="monitor-stats" :class="{ 'monitor-readings': formal }">
       <div v-if="formal" class="monitor-checked">
@@ -111,15 +111,16 @@ function dismissIssueBackdrop(event: MouseEvent) {
 
 <style scoped>
 .monitor-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:-1px; }
-.monitor-title { margin: 0; font-size: 24px; }
-.monitor-dateline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin:0 0 18px; padding-bottom:11px; border-bottom:1px solid var(--pam-border); color:var(--pam-muted); font-size:12px; }
+.monitor-title { margin: 0; }
+.monitor-summary { padding: clamp(12px, 2vw, 20px); }
+.monitor-summary button { border-radius: var(--pam-pill-radius); }
+.monitor-dateline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:0 2px; color:var(--pam-muted); font-size:12px; }
 .monitor-dateline span { display:flex; align-items:center; gap:8px; }
 .monitor-dateline small { font-size:11px; }
 .monitor-dateline time { font:14px/1.55 var(--pam-numeric-font); font-variant-numeric: tabular-nums; color:var(--pam-ink); }
-.monitor-stats { display:grid; grid-template-columns:1.2fr .9fr .9fr 1.25fr; }
-.monitor-stats:not(.monitor-readings) { padding:3px 0 13px; margin-bottom:13px; }
-.monitor-stats:not(.monitor-readings) > div { padding:1px 16px; border-left:1px solid var(--pam-border); min-width:0; }
-.monitor-stats:not(.monitor-readings) > div:first-child { padding-left:0; border:0; }
+.monitor-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.monitor-stats:not(.monitor-readings) { gap: 8px; }
+.monitor-stats:not(.monitor-readings) > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); }
 .monitor-readings {
   --readings-ink: #f4f3ee;
   --readings-muted: #c2c8d4;
@@ -129,10 +130,11 @@ function dismissIssueBackdrop(event: MouseEvent) {
   align-items: start;
   padding: 14px 16px;
   gap: 10px 0;
-  background: #131827;
+  border-radius: var(--pam-control-radius);
+  background: var(--pam-navy);
   color: var(--readings-ink);
 }
-.monitor-readings > div { display: grid; grid-template-rows: 18px auto; min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
+.monitor-readings > div { display: grid; grid-template-rows: auto auto; min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
 .monitor-readings > div:first-child { padding-left: 0; }
 .monitor-readings > div + div { border-left: 1px solid var(--readings-divider); }
 .monitor-readings time { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
@@ -140,13 +142,13 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-stale { display: block; margin-top: 8px; color: var(--pam-muted); }
 .monitor-stats span { display:block; font-size:12px; color:var(--pam-muted); }
 .monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; font-variant-numeric: tabular-nums; }
-.monitor-stats .issue-count { display:block; margin-top:3px; padding:0; min-height:0; background:transparent; border:0; border-radius:var(--pam-control-radius); text-align: left; }
+.monitor-stats .issue-count { display:block; margin-top:3px; padding:1px 8px; min-height:0; border: 1px solid var(--pam-accent-border); background:var(--pam-accent-soft); border-radius:var(--pam-pill-radius); text-align: left; }
 .monitor-stats .issue-count strong { margin-top:0; color:var(--pam-link); }
 .monitor-readings span { color: var(--readings-muted); }
-.monitor-readings .issue-count { justify-self: start; }
+.monitor-readings .issue-count { justify-self: start; border-color: var(--readings-divider); background: transparent; }
 .monitor-readings strong, .monitor-readings .issue-count strong { color: var(--readings-ink); }
 .monitor-readings .issue-count strong { text-decoration: underline; text-underline-offset: 3px; }
-.monitor-readings .issue-alert { padding-inline-start: 7px; border-inline-start: 2px solid var(--readings-warning); }
+.monitor-readings .issue-alert { border-color: var(--readings-warning); }
 .monitor-readings .issue-alert strong { color: var(--readings-warning); }
 .monitor-recheck, .monitor-recheck:hover:not(:disabled) {
   align-self: center;
@@ -160,7 +162,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-recheck:hover:not(:disabled) { background: var(--readings-divider); }
 .monitor-readings button:focus-visible { outline-color: var(--readings-ink); }
 .issue-count:hover strong { text-decoration:underline; text-decoration-color: currentColor; }
-.monitor-issues { position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); border-start-start-radius:var(--pam-radius); border-end-start-radius:var(--pam-radius); background:var(--pam-surface); color:var(--pam-ink); box-shadow:var(--pam-dialog-shadow); }
+.monitor-issues { overflow-wrap:anywhere; position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); border-start-start-radius:var(--pam-radius); border-end-start-radius:var(--pam-radius); background:var(--pam-surface); color:var(--pam-ink); box-shadow:var(--pam-dialog-shadow); }
 .monitor-issues::backdrop { background:var(--pam-backdrop); }
 .issue-heading { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; padding-bottom:12px; border-bottom:1px solid var(--pam-border-soft); }
 .issue-heading h2 { margin:0; font-size:20px; }
@@ -174,7 +176,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .problem-failures { margin-top:16px; border-top:1px solid var(--pam-border-soft); padding-top:12px; }
 .problem-failures h4 { margin:0; font-size:13px; }
 .problem-failures ul { margin:0; padding:0; list-style:none; }
-.problem-failures li { margin-top:10px; }
+.problem-failures li { margin-top:8px; padding:8px 10px; border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); background:var(--pam-surface); }
 .problem-failures p { margin:4px 0; }
 .problem-failures button { min-height:28px; padding:2px 8px; font-size:12px; }
 #monitor-overview-title { margin:0 0 12px; font-size:16px; font-weight:650; }
@@ -185,10 +187,8 @@ function dismissIssueBackdrop(event: MouseEvent) {
 }
 @media(max-width: 650px) {
   .monitor-stats:not(.monitor-readings) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .monitor-stats:not(.monitor-readings) { gap: 12px; padding:3px 0 12px; }
-  .monitor-stats:not(.monitor-readings) > div { padding:0 0 0 8px; }
-  .monitor-stats > div:nth-child(3) { border-left:0; padding-left:0; }
-  .monitor-dateline { margin-bottom:12px; }
+  .monitor-stats strong { font-size: 14px; }
+  .monitor-summary > .monitor-stale { margin-bottom: 0; }
   .monitor-issues { padding:16px; }
 }
 </style>

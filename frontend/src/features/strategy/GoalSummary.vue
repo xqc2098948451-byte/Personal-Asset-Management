@@ -28,7 +28,17 @@ const totals = computed(() => {
   </section>
 </template>
 <style scoped>
-.goal-summary { border:1px solid var(--pam-glass-border);border-radius:5px;padding:11px 14px;background:var(--pam-glass-inset); }
-h3 { margin:0;font-size:14px; }.goal-summary dl { margin:8px 0; }.goal-summary dl>div { display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--pam-border); }
-dd { margin:0; }.goal-summary p { margin:7px 0;color:var(--pam-muted);font-size:12px; }progress { width:100%;height:6px;accent-color:#697d70; }
+.goal-summary { min-width: 0; padding: 12px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-radius); background: var(--pam-paper); }
+h3 { margin: 0; color: var(--pam-ink); font-size: 15px; }
+dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0; }
+dl > div { min-width: 0; padding: 7px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-surface); }
+dt, p { color: var(--pam-muted); font-size: 12px; }
+dd { margin: 3px 0 0; color: var(--pam-ink); font-weight: 650; overflow-wrap: anywhere; }
+p { margin: 8px 0; }
+progress { display: block; width: 100%; height: 8px; accent-color: var(--pam-accent); }
+button { border-radius: var(--pam-pill-radius); }
+@media (max-width: 650px) {
+  dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  dl > div:first-child { grid-column: 1 / -1; }
+}
 </style>

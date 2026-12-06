@@ -39,7 +39,7 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
 </script>
 
 <template>
-  <details v-if="visible" class="common-card collapsible-section" data-calendar-status>
+  <details v-if="visible" class="collapsible-section bento-card" data-calendar-status>
     <summary><h2>交易日历 · {{ summary }}</h2></summary>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <p v-if="stale || !current || resource.error.value" role="status">当前日历更新状态无法判断；已有覆盖与版本仅表示上次成功读取的依据。</p>
@@ -79,8 +79,11 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
 </template>
 
 <style scoped>
-.calendar-entry { border-top: 1px solid var(--pam-border); padding-top: 8px; margin-top: 20px; }
+.collapsible-section { padding: 12px; box-shadow: none; }
+.calendar-entry { min-width: 0; margin-top: 10px; padding: 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); }
+.calendar-entry h3 { margin-top: 0; }
 .calendar-entry dd { overflow-wrap: anywhere; }
 small { display: block; color: var(--pam-muted); margin-top: 4px; }
 table { min-width: 540px; }
+@media (max-width: 650px) { .fact-list { grid-template-columns: minmax(0, 1fr); gap: 3px; } .fact-list dd { margin-bottom: 6px; } }
 </style>

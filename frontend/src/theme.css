@@ -2,6 +2,7 @@
 :root {
   --pam-font: Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
   --pam-page: #f5f7fa;
+  --pam-navy: #0b132b;
   --pam-paper: #f0f3f8;
   --pam-surface: #ffffff;
   --pam-glass-surface: color-mix(in srgb, var(--pam-surface) 68%, transparent);
@@ -39,6 +40,7 @@
   --pam-unknown-border: var(--pam-border);
   --pam-radius: 14px;
   --pam-control-radius: 8px;
+  --pam-pill-radius: 999px;
   --pam-shadow: none;
   --pam-card-shadow: 0 12px 36px rgb(20 37 63 / 7%);
   --pam-dialog-shadow: 0 16px 48px rgb(13 23 43 / 18%);

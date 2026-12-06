@@ -185,7 +185,7 @@ function dismissBackdrop(event: MouseEvent) {
 watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() })
 </script>
 <template>
-  <section class="collection-tasks" :class="{ 'common-card collection-card': formal }" aria-label="采集任务">
+  <section class="collection-tasks bento-card" :class="{ 'common-card collection-card': formal }" aria-label="采集任务">
     <header class="task-heading"><h2>采集任务</h2><small>北京时间</small></header>
     <p v-if="formal" class="task-count">按原任务目录展示，轮次及产出取自正式环境。</p>
     <div class="task-filters">
@@ -205,7 +205,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
       </div>
     </div>
     <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table role="table">
-      <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col /></colgroup>
+      <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col class="action-col" /></colgroup>
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">任务 / 来源</th><th scope="col" role="columnheader">计划轮次</th><th scope="col" role="columnheader">{{ historical ? '上次状态' : '状态' }}</th><th scope="col" role="columnheader">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col" role="columnheader">数据日期</th><th scope="col" role="columnheader">操作</th></tr></thead>
       <tbody v-for="section in sections" :key="section.key" role="rowgroup">
         <tr class="frequency" role="row"><th scope="rowgroup" role="rowheader" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical" class="frequency-rule">{{ section.rule }}</span></th></tr>
@@ -281,10 +281,8 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
   </section>
 </template>
 <style scoped>
-.collection-tasks { border-top: 1px solid var(--pam-border); padding: 17px 0 8px; min-width: 0; }
-.collection-tasks.collection-card {
-  padding: 16px clamp(12px, 2vw, 20px) 8px;
-}
+.collection-tasks { min-width: 0; padding: 16px clamp(12px, 2vw, 20px) 8px; border: 1px solid var(--pam-border-soft); }
+.collection-tasks button { border-radius: var(--pam-pill-radius); }
 .task-heading, .filter-row, .task-selects { display: flex; align-items: center; }
 .task-heading { justify-content: space-between; }
 .task-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
@@ -293,24 +291,24 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .filter-row { gap: 8px 12px; flex-wrap: wrap; }
 .task-selects { flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .task-filters select, .task-filters input { min-height: 34px; border-radius: var(--pam-control-radius); }
-.task-filters :is(select, input):is(:focus, :focus-visible) { border-color: var(--pam-ink); }
+.task-filters :is(select, input):is(:focus, :focus-visible) { border-color: var(--pam-focus); }
 .task-filters select { padding: 5px 8px; width: 125px; min-width: 0; font-size: 12px; }
 .task-filters select + select { width: 178px; }
 .task-filters input { flex: 1 1 145px; min-width: 0; max-width: 230px; margin-left: auto; padding: 6px 10px; line-height: 1.55; }
 .status-distribution { display: flex; flex: 1 1 220px; flex-wrap: wrap; justify-content: flex-end; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .collection-tasks table { min-width: 595px; width: 100%; border-collapse: collapse; table-layout: fixed; }
-.name-col { width: 30.7%; }.cycle-col { width: 11%; }.state-col { width: 12.3%; }.output-col { width: 25%; }.date-col { width: 12.5%; }
+.cycle-col { width: 11%; }.state-col { width: 12.3%; }.output-col { width: 25%; }.date-col { width: 12.5%; }.action-col { width: 78px; }
 .collection-tasks th, .collection-tasks td { padding: 11px 8px; font-size: 12px; vertical-align: middle; text-align: left; }
 .collection-tasks th:first-child { padding-left: 0; }
 .collection-tasks :is(th,td):last-child { text-align: right; padding-right: 0; }
 .collection-tasks tbody th { color: var(--pam-ink); }
-.collection-tasks .frequency th { background: var(--pam-inset); padding: 8px; text-align: left; }
+.collection-tasks .frequency th { background: var(--pam-paper); padding: 8px; text-align: left; }
 .frequency span { margin-left: 8px; font-weight: 400; color: var(--pam-muted); }.frequency span + span { margin-left: 12px; }
 .task-name { display: block; font-size: 13px; font-weight: 650; }
-.collection-tasks tbody th small { display: block; margin-top: 3px; color: var(--pam-muted); font: 400 11px/1.4 DengXian, "Microsoft YaHei", sans-serif; }
+.collection-tasks tbody th small { display: block; margin-top: 3px; color: var(--pam-muted); font-size: 11px; font-weight: 400; }
 .task-schedule { overflow-wrap: anywhere; }
 .number { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
-.outcome { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--pam-unknown); background: var(--pam-unknown-soft); }
+.outcome { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: var(--pam-pill-radius); white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--pam-unknown); background: var(--pam-unknown-soft); }
 .outcome::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .outcome:is([data-outcome='异常'], [data-outcome='失败']), :is([data-status='异常'], [data-status='失败']) .task-name { color: var(--pam-danger); }
 .outcome:is([data-outcome='异常'], [data-outcome='失败']) { background: var(--pam-danger-soft); }
@@ -318,7 +316,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .outcome:is([data-outcome='已发布'], [data-outcome='月度完成'], [data-outcome='成功'], [data-outcome='全部成功']) { color: var(--pam-success); background: var(--pam-success-soft); }
 .task-output { color: var(--pam-muted); }
 .mobile-label { display: none; }
-.detail { color: var(--pam-link); border: 0; background: transparent; padding: 0; white-space: nowrap; font-weight: 650; }
+.detail { color: var(--pam-link); border: 1px solid var(--pam-border-soft); background: var(--pam-surface); padding: 4px 8px; white-space: nowrap; font-weight: 650; }
 .detail:hover { text-decoration: underline; }.task-count { margin: 0; padding: 10px 0 6px; }
 dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(16px, 4vw, 26px); border: 0; border-left: 1px solid var(--pam-border); border-start-start-radius: var(--pam-radius); border-end-start-radius: var(--pam-radius); background: var(--pam-surface); color: var(--pam-ink); box-shadow: var(--pam-dialog-shadow); overscroll-behavior: contain; }
 dialog::backdrop { background: var(--pam-backdrop); }
@@ -326,13 +324,13 @@ dialog::backdrop { background: var(--pam-backdrop); }
 .drawer-heading h2 { font-size: 22px; margin: 5px 0 0; }.drawer-heading p { margin: 0; color: var(--pam-muted); }
 .close { flex-shrink: 0; width: 34px; height: 34px; padding: 0; font: 24px/1 "Segoe UI", sans-serif; }
 .schedule, .snapshot-note { margin: 11px 0 0; color: var(--pam-muted); font-size: 12px; }
-.result-hint { margin: 15px 0 0; padding: 12px 13px; border-radius: var(--pam-control-radius); background: var(--pam-accent-soft); color: var(--pam-accent); font-size: 13px; }
+.result-hint { margin: 15px 0 0; padding: 12px 13px; border-radius: var(--pam-control-radius); background: var(--pam-accent-soft); color: var(--pam-link); font-size: 13px; }
 .result-hint[data-failed=true] { color: var(--pam-danger); background: var(--pam-danger-soft); }
 .source-check { margin-top: 22px; }
 .source-check h3 { margin: 0; font-size: 14px; }
 .check-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .task-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 22px 0 0; font-size: 13px; }
-.task-facts dt, .task-facts dd { border-top: 1px solid var(--pam-border); padding: 12px 0; }
+.task-facts dt, .task-facts dd { border-top: 1px solid var(--pam-border-soft); padding: 9px 0; }
 .task-facts dt { font-weight: 600; padding-right: 14px; }.task-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .task-facts small { display: block; margin-top: 4px; color: var(--pam-muted); }
 .failed-shares h3 { margin: 10px 0 6px; font-size: 14px; }
@@ -344,7 +342,10 @@ dialog::backdrop { background: var(--pam-backdrop); }
   .collection-tasks { padding-top: 14px; }
   .task-filters input { flex-basis: 100%; max-width: none; margin-left: 0; }
   .task-status { gap: 4px; padding: 4px; }
-  .task-selects select { max-width: 100%; }
+  .task-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .task-selects select, .task-selects select + select { width: 100%; }
+  .task-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .task-facts dd { overflow-wrap: anywhere; }
   .status-distribution { justify-content: flex-start; }
   .collection-tasks .table-scroll { overflow: visible; }
   .collection-tasks table { display: block; min-width: 0; margin: 0; }

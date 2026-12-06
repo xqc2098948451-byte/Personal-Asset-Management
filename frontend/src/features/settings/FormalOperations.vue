@@ -106,7 +106,7 @@ const resources = computed(() => [
 </script>
 
 <template>
-  <div class="formal-operations common-card">
+  <div class="formal-operations common-card bento-card">
     <section aria-labelledby="formal-core-services">
       <h3 id="formal-core-services">核心服务与主机水位</h3>
       <section aria-labelledby="formal-inspection">
@@ -255,10 +255,13 @@ const resources = computed(() => [
 .formal-operations {
   margin: 0;
   padding: 16px clamp(12px, 2vw, 20px) 4px;
+  border: 1px solid var(--pam-border-soft);
 }
 h2 { margin: 0 0 10px; font-size: 16px; font-weight: 650; }
 h2 a { color: var(--pam-ink); text-decoration: underline; text-decoration-color: var(--pam-border); text-underline-offset: 3px; }
-.formal-operations > section { padding-block: 12px; border-top: 1px solid var(--pam-border); }
+.formal-operations > section { padding-block: 12px; border-top: 1px solid var(--pam-border-soft); }
+.formal-operations > section:first-child { padding-top: 0; border-top: 0; }
+.status-badge { border-radius: var(--pam-pill-radius); }
 h3 { margin: 0 0 8px; font-size: 14px; }
 .inspection-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-bottom: 8px; }
 h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--pam-muted); }
@@ -274,20 +277,19 @@ dl { margin: 0; }
   .facts-three > div:nth-child(n+4) { border-top: 1px solid var(--pam-border-soft); }
 }
 .security-audit { margin-top: 8px; }
-.units { background: var(--pam-paper); }
+.units { border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); }
 .units > div:first-child { padding-inline-start: 10px; }
 .runtime-facts { margin-top: 6px; }
 .retention-details { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--pam-border-soft); }
 .retention-toggle {
   margin-inline-start: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--pam-ink);
+  padding: 2px 8px;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-pill-radius);
+  background: var(--pam-surface);
+  color: var(--pam-link);
   font: inherit;
   font-size: 12px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
   cursor: pointer;
 }
 .retention-reasons { margin-block: 6px; padding-inline-start: 20px; font-size: 12px; overflow-wrap: anywhere; }

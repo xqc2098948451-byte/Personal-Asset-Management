@@ -33,7 +33,7 @@ function measurement(value: string | null, unit: string, difference = false) {
 </script>
 
 <template>
-  <section class="common-card fund-checks" :aria-label="section === 'holdings' ? '持仓校对记录' : '预计定投安排'">
+  <section class="bento-card fund-checks" :aria-label="section === 'holdings' ? '持仓校对记录' : '预计定投安排'">
     <h2>{{ section === 'holdings' ? '持仓校对记录' : '预计定投安排' }}</h2>
     <ResourceFeedback :busy="view.busy" :error="view.error" :has-value="!!view.data" :received-at="view.receivedAt" @retry="$emit('retry')" />
     <template v-if="section === 'dca'">
@@ -73,12 +73,13 @@ function measurement(value: string | null, unit: string, difference = false) {
   </section>
 </template>
 <style scoped>
-.fund-checks { min-width: 0; }
+.fund-checks { min-width: 0; padding: clamp(12px, 2vw, 20px); }
 .fund-checks h2 { margin-top: 0; }
 .upcoming-dca .numeric { padding-inline-end: 14px; white-space: nowrap; }
 .upcoming-dca .numeric + :is(th, td) { padding-inline-start: 14px; }
-.check-record { border-top: 1px solid var(--pam-border); padding: 10px 0; }
-.check-record > summary { cursor: pointer; }
+.check-record { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); }
+.check-record > summary { cursor: pointer; color: var(--pam-link); font-weight: 600; }
+.fund-checks .table-scroll { max-width: 100%; }
 .fund-checks td:is(.numeric, .check-date) { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .fund-checks small { display: block; white-space: normal; font-family: var(--pam-font); }
 </style>

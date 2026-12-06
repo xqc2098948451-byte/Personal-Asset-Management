@@ -15,7 +15,7 @@ const risk = computed(() => props.snapshot.publication?.risk_assessment)
 const rebalance = computed(() => props.snapshot.publication?.rebalance_assessment)
 </script>
 <template>
-  <article class="history-snapshot">
+  <article class="history-snapshot bento-card">
     <h3>{{ snapshot.period }} · 冻结月度事实</h3>
     <p class="read-note">历史数据日期 {{ snapshot.publication?.valuation_date ?? '未提供' }} · 月末 {{ snapshot.period_end }} · 捕获时间 {{ snapshot.captured_at }}</p>
     <div class="history-status"><InvestmentRiskBadge :status="snapshot.investment_risk_status" /><DataStatusBadge :status="snapshot.data_status" :as-of-date="snapshot.publication?.valuation_date ?? snapshot.period_end" /></div>
@@ -42,9 +42,11 @@ const rebalance = computed(() => props.snapshot.publication?.rebalance_assessmen
   </article>
 </template>
 <style scoped>
-.history-snapshot { padding-block: 12px; border-top: 1px solid var(--pam-border-soft); }
+.history-snapshot { margin-block: 10px; padding: clamp(10px, 2vw, 16px); box-shadow: none; }
+h3 { margin-top: 0; }
 .history-status { display: flex; gap: 16px; flex-wrap: wrap; }
 small, td span { display: block; overflow-wrap: anywhere; }
 dd, li { overflow-wrap: anywhere; }
 h4 { margin-bottom: 8px; }
+@media (max-width: 650px) { .history-snapshot :is(th, td) { overflow-wrap: anywhere; } }
 </style>

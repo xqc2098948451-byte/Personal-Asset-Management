@@ -5,10 +5,14 @@
   line-height: 1.55;
 }
 .login-entry:not(.login-entry-split) {
-  padding: calc(clamp(48px, 15vh, 150px) + 54px + var(--pam-safe-top))
-    max(16px, var(--pam-safe-right)) calc(20px + var(--pam-safe-bottom)) max(16px, var(--pam-safe-left));
+  display: grid;
+  place-items: center;
+  padding: calc(72px + var(--pam-safe-top)) max(16px, var(--pam-safe-right))
+    calc(28px + var(--pam-safe-bottom)) max(16px, var(--pam-safe-left));
 }
-.login-entry > section { width: min(100%, 340px); margin-inline: auto; }
+.password-entry .login-card { min-width: 0; overflow-wrap: anywhere; }
+.password-entry .primary-button { border-radius: var(--pam-pill-radius); }
+.password-entry input:focus { border-color: var(--pam-focus); outline: 1px solid var(--pam-focus); outline-offset: 0; }
 .login-entry-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .login-form-area {
   display: grid;
@@ -115,6 +119,10 @@ form .error-message { margin: 0; }
 }
 .login-illustration-summary::after { width: 65%; background: rgb(169 200 255 / 28%); }
 
+@media (max-width: 650px) {
+  .login-entry.password-entry { place-items: start center; }
+  .password-entry .login-card { padding: 22px; }
+}
 @media (max-width: 760px) {
   .login-entry-split { grid-template-columns: minmax(0, 1fr); }
   .login-visual { display: none; }
