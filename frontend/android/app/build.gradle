@@ -1,0 +1,46 @@
+apply plugin: 'com.android.application'
+
+def androidVersions = rootProject.ext
+def releaseKeystore = providers.environmentVariable('ANDROID_KEYSTORE_FILE').orNull
+
+android {
+    namespace = "com.personalassetmanagement.app"
+    compileSdk = androidVersions.compileSdkVersion
+    defaultConfig {
+        applicationId = "com.personalassetmanagement.app"
+        minSdk = androidVersions.minSdkVersion
+        targetSdk = androidVersions.targetSdkVersion
+        versionCode = 1
+        versionName = "1.0"
+    }
+    androidResources {
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    signingConfigs {
+        if (releaseKeystore) {
+            release {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.environmentVariable('ANDROID_KEYSTORE_PASSWORD').get()
+                keyAlias = providers.environmentVariable('ANDROID_KEY_ALIAS').get()
+                keyPassword = providers.environmentVariable('ANDROID_KEY_PASSWORD').get()
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (releaseKeystore) signingConfig = signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.activity:activity:${androidVersions.androidxActivityVersion}"
+    implementation "androidx.appcompat:appcompat:${androidVersions.androidxAppCompatVersion}"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:${androidVersions.androidxCoordinatorLayoutVersion}"
+    implementation "androidx.core:core-splashscreen:${androidVersions.coreSplashScreenVersion}"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

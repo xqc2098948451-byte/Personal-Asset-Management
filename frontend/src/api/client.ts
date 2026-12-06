@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { Capacitor, CapacitorHttp } from '@capacitor/core'
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly code: string,
@@ -15,6 +16,42 @@ export const unresolvedMutations = reactive(new Set<string>())
 const expiredCodes = new Set(['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED'])
 type SessionRole = 'ACCOUNT_ADMIN' | 'INVESTOR'
 type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }
+type ApiResponse = Pick<Response, 'status' | 'ok' | 'headers' | 'json'>
+const readTimeout = 30_000
+
+function nativeApiOrigin(): string {
+  const value = (import.meta.env.VITE_API_ORIGIN as string | undefined)?.trim() ?? ''
+  const url = URL.canParse(value) ? new URL(value) : null
+  if (!url || !/^https:\/\/[^/\\?#]+\/?$/i.test(value) || url.username || url.password) {
+    throw new ApiError(0, 'INVALID_API_ORIGIN')
+  }
+  return url.origin
+}
+
+async function nativeRequest(path: string, method: 'GET' | 'POST', headers: Record<string, string>,
+  body?: string): Promise<ApiResponse> {
+  const origin = nativeApiOrigin()
+  const response = await CapacitorHttp.request({
+    url: origin + path,
+    method,
+    headers: { ...headers, 'Cache-Control': 'no-store',
+      ...(method === 'POST' ? { Origin: origin, Referer: origin + '/' } : {}),
+    },
+    data: body,
+    disableRedirects: true,
+    ...(method === 'GET' ? { connectTimeout: readTimeout, readTimeout } : {}),
+  })
+  const { status, data } = response
+  if (status >= 300 && status < 400 && status !== 304) throw new TypeError('Unexpected API redirect.')
+  return {
+    status,
+    ok: status >= 200 && status < 300,
+    headers: new Headers(response.headers),
+    // Android decodes JSON content types itself and returns raw text for other responses.
+    json: async () => typeof data === 'string' ? JSON.parse(data) : data,
+  }
+}
+
 function optionalRecord(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? value as Record<string, unknown> : undefined
@@ -35,7 +72,7 @@ export class ApiClient {
   /** Decoded display caches must also invalidate reads taken during a write. */
   get readVersion(): string { return `${this.state.sessionEpoch}:${this.readEpoch}` }
 
-  constructor(private readonly fetcher: typeof fetch = (...args) => fetch(...args),
+  constructor(private readonly fetcher?: typeof fetch,
     private readonly expired: () => void = () => {}) {}
 
   private forgetAccountData() {
@@ -103,9 +140,11 @@ export class ApiClient {
     if (prior) headers['If-None-Match'] = prior.etag
     let timedOut = false
     const read = async () => {
-      const response = await this.fetcher(path, { method, headers, credentials: 'same-origin',
-        cache: 'no-store', redirect: 'error', signal: controller?.signal,
-        body: method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined })
+      const body = method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined
+      const response = !this.fetcher && Capacitor.isNativePlatform()
+        ? await nativeRequest(path, method, headers, body)
+        : await (this.fetcher ?? fetch)(path, { method, headers, credentials: 'same-origin',
+          cache: 'no-store', redirect: 'error', signal: controller?.signal, body })
       if (response.status === 304) {
         if (!prior || timedOut || version !== this.readVersion) throw new ApiError(304, 'INVALID_RESPONSE')
         return structuredClone(prior.value) as T
@@ -156,7 +195,7 @@ export class ApiClient {
     if (!controller) return read()
     let timer: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => { timedOut = true; reject(new ApiError(0, 'READ_TIMEOUT')); controller.abort() }, 30_000)
+      timer = setTimeout(() => { timedOut = true; reject(new ApiError(0, 'READ_TIMEOUT')); controller.abort() }, readTimeout)
     })
     try { return await Promise.race([read(), timeout]) }
     finally { clearTimeout(timer) }

@@ -4,11 +4,13 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import { api, unresolvedMutations } from './api/client'
 import { installFinancialUnload } from './api/financial-unload'
 import SeasonalBackdrop from './components/SeasonalBackdrop.vue'
+import { installAndroidAdapters } from './features/mobile/android'
 import { applySeasonalTheme, refreshCalendarSeason, seasonMode } from './features/theme/seasonal-theme'
 import { nextRoute, prefetchMainRoutes } from './router/index'
 import SessionEntryView from './views/SessionEntryView.vue'
 const router = useRouter(), route = useRoute()
 let removeUnload: (() => void) | undefined
+let removeAndroidAdapters: (() => void) | undefined
 let seasonTimer: number | undefined
 let prefetchTimer: number | undefined
 watchEffect(applySeasonalTheme, { flush: 'sync' })
@@ -18,10 +20,12 @@ watch(seasonMode, mode => {
 }, { immediate: true })
 onMounted(() => {
   removeUnload = installFinancialUnload(window, () => unresolvedMutations)
+  removeAndroidAdapters = installAndroidAdapters(router)
   document.addEventListener('visibilitychange', refreshCalendarSeason)
 })
 onBeforeUnmount(() => {
   removeUnload?.()
+  removeAndroidAdapters?.()
   window.clearInterval(seasonTimer)
   window.clearTimeout(prefetchTimer)
   document.removeEventListener('visibilitychange', refreshCalendarSeason)

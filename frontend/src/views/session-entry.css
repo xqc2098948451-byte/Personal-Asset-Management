@@ -1,7 +1,8 @@
 .login-entry {
   min-height: 100dvh;
   background: transparent;
-  padding: calc(clamp(48px, 15vh, 150px) + 54px) 16px 20px;
+  padding: calc(clamp(48px, 15vh, 150px) + 54px + var(--pam-safe-top))
+    max(16px, var(--pam-safe-right)) calc(20px + var(--pam-safe-bottom)) max(16px, var(--pam-safe-left));
   color: var(--pam-ink);
   font: 14px/1.55 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
 }
@@ -13,5 +14,5 @@ input { width: 100%; min-height: 35px; padding: 7px 8px; background: var(--pam-s
 .primary-button { margin-top: 5px; padding: 7px 12px; background: var(--pam-session-action); color: var(--pam-on-accent); border: 1px solid var(--pam-session-action); border-radius: 4px; }
 .primary-button:hover:not(:disabled) { background: var(--pam-session-action-hover); color: var(--pam-on-accent); border-color: var(--pam-session-action-hover); }
 @media (max-width: 650px) {
-  .login-entry { padding-top: calc(clamp(48px, 15vh, 150px) + 44px); }
+  .login-entry { padding-top: calc(clamp(48px, 15vh, 150px) + 44px + var(--pam-safe-top)); }
 }

@@ -557,6 +557,9 @@
     ],
     "node": ">=22.16.0 <25.0.0",
     "frontend_dependencies": {
+      "@capacitor/app": "9.0.2",
+      "@capacitor/core": "9.1.0",
+      "@capacitor/status-bar": "9.0.2",
       "@tanstack/vue-query": "5.95.0",
       "echarts": "6.1.0",
       "element-plus": "2.14.7",
@@ -577,10 +580,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "0bf00415df9a143ca3c2029cef2197d76f3d2751abd4f32ebcfc4a1879082dc2",
-      "frontend": "4a8db4a8f9a16599b24a9293ed29f4cdf91f7387e3ff22d44fc2d3d9c337822c",
-      "tooling": "e88c1b5f6ba9781dfde49bd8fbf674e16e86f5619d9978fadfa5208783c7f074",
+      "frontend": "0b5270791b34e4c29607aabf4b8c35d8670d590cd4b75bb924b15521e7e3ca70",
+      "tooling": "ccc152b3e7f62858f5b92403d13274219e19da940855886aafca7ee7a4d3277e",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "c79947865f68e1cd6349297782dbaf2b96b130be43e8a75cadc4d272bc2796a2"
+      "references": "262ae827fb338015dfea1bd88a0f6ebcc0afacfa7d4ad9cbeb33ef72ecaf45e0"
     }
   }
 }

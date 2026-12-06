@@ -1,4 +1,5 @@
 .app-shell {
+  --mobile-bar-height: 60px;
   position: relative;
   z-index: 1;
   display: grid;
@@ -12,6 +13,9 @@
 }
 
 .app-shell.sidebar-collapsed { grid-template-columns: 51px minmax(0, 1fr); }
+.android-shell {
+  padding: var(--pam-safe-top) var(--pam-safe-right) var(--pam-safe-bottom) var(--pam-safe-left);
+}
 .workspace { min-width: 0; height: 100%; overflow-y: auto; }
 #main-content { width: min(100%, 1500px); margin: 0 auto; padding: 25px clamp(18px, 4vw, 55px) 48px; }
 #main-content :deep(:is(h1, h2, h3)) { text-shadow: var(--pam-canvas-halo); }
@@ -101,6 +105,36 @@ html[data-theme="dark"] .nav-item[aria-current="page"] { border-left-color: var(
 .sidebar-collapsed .nav-item { justify-content: center; padding-inline: 4px; }
 .sidebar-collapsed .appearance-button { justify-content: center; padding-inline: 0; }
 .sidebar-collapsed .season-choices { flex-direction: column; }
+.mobile-nav { display: none; }
+
+.mobile-more-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: var(--pam-safe-top) var(--pam-safe-right) 0 var(--pam-safe-left);
+  background: rgb(8 14 21 / 45%);
+}
+.mobile-more-backdrop :deep(.mobile-more-sheet) {
+  width: min(100%, 480px);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px calc(16px + var(--pam-safe-bottom));
+  border: 1px solid var(--pam-border);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--pam-surface);
+}
+.mobile-more-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.mobile-more-header h2 { margin: 0; }
+.mobile-more-links { display: grid; gap: 2px; }
+.mobile-more-links .nav-item { min-height: 44px; }
+.mobile-more-appearance { border-top: 1px solid var(--pam-border); margin-top: 8px; }
+.mobile-more-appearance summary { cursor: pointer; padding: 11px 0; }
+.mobile-more-logout { width: 100%; min-height: 44px; margin-top: 10px; }
 
 @media (max-width: 1100px) {
   .app-shell { grid-template-columns: 176px minmax(0, 1fr); }
@@ -109,12 +143,63 @@ html[data-theme="dark"] .nav-item[aria-current="page"] { border-left-color: var(
 @media (max-width: 650px) {
   .app-shell { grid-template-columns: 51px minmax(0, 1fr); height: auto; min-height: 100dvh; overflow: visible; transition: none; }
   .workspace { height: auto; overflow: visible; }
-  .sidebar { position: sticky; top: 0; width: 51px; height: 100dvh; padding: 16px 6px; gap: 20px; z-index: 2; }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    width: 51px;
+    height: 100dvh;
+    padding: calc(16px + var(--pam-safe-top)) 6px calc(16px + var(--mobile-bar-height) + var(--pam-safe-bottom));
+    gap: 20px;
+    z-index: 2;
+  }
   .app-shell:not(.sidebar-collapsed) .sidebar {
     width: min(192px, 75vw);
     padding-inline: 13px;
   }
   .nav-icon { width: 18px; flex-basis: 18px; }
-  #main-content { padding: 15px 11px 35px; }
+  #main-content {
+    padding: calc(15px + var(--pam-safe-top)) max(11px, var(--pam-safe-right))
+      calc(35px + var(--mobile-bar-height) + var(--pam-safe-bottom)) 11px;
+  }
+  .app-shell.android-shell { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .android-shell .sidebar { display: none; }
+  .android-shell #main-content { padding-left: max(11px, var(--pam-safe-left)); }
+  .skip-link { top: calc(8px + var(--pam-safe-top)); }
+  .mobile-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 3;
+    display: flex;
+    gap: 2px;
+    min-height: calc(var(--mobile-bar-height) + var(--pam-safe-bottom));
+    padding: 5px max(8px, var(--pam-safe-right)) calc(5px + var(--pam-safe-bottom)) max(8px, var(--pam-safe-left));
+    border-top: 1px solid var(--pam-border);
+    background: var(--pam-surface);
+    background: color-mix(in srgb, var(--pam-surface) 85%, transparent);
+    backdrop-filter: blur(16px) saturate(1.25);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  }
+  .mobile-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 2px;
+    border: 0;
+    border-radius: var(--pam-control-radius);
+    background: transparent;
+    color: var(--pam-muted);
+    font: 600 12px/1.3 var(--pam-font);
+    text-align: center;
+    text-decoration: none;
+  }
+  .mobile-tab[aria-current="page"], .mobile-tab-active, .mobile-tab[aria-expanded="true"] {
+    background: var(--pam-accent-soft);
+    color: var(--pam-link);
+  }
 }
 @media (prefers-reduced-motion: reduce) { .app-shell { transition: none; } }

@@ -2,6 +2,8 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
+import CommandDrawer from '../features/commands/CommandDrawer.vue'
+import { isAndroid } from '../features/mobile/android'
 import { season, seasonLabels, seasonMode, setSeasonMode, theme, toggleTheme } from '../features/theme/seasonal-theme'
 import type { SeasonMode } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
@@ -12,6 +14,8 @@ const route = useRoute()
 const viewport = window.matchMedia?.('(max-width: 650px)')
 const narrow = ref(viewport?.matches ?? false)
 const mobileOpen = ref(false)
+const moreOpen = ref(false)
+const android = isAndroid()
 const collapsed = computed(() => narrow.value ? !mobileOpen.value : desktopCollapsed.value)
 const toggleLabel = computed(() => collapsed.value ? '展开侧栏' : '收起侧栏')
 const seasonPicker = ref<HTMLDetailsElement>()
@@ -21,11 +25,13 @@ const seasonLabel = computed(() => seasonMode.value === 'auto' ? `自动 · ${se
 function resize(event: MediaQueryListEvent) {
   narrow.value = event.matches
   mobileOpen.value = false
+  moreOpen.value = false
 }
 onMounted(() => viewport?.addEventListener('change', resize))
 onUnmounted(() => viewport?.removeEventListener('change', resize))
 watch(() => route.fullPath, () => {
   mobileOpen.value = false
+  moreOpen.value = false
   if (seasonPicker.value) seasonPicker.value.open = false
 })
 
@@ -51,6 +57,14 @@ const groups = computed(() => {
     { label: '管理', items: navigation.slice(5).filter(item => role !== 'INVESTOR' || item.path !== '/settings') },
   ]
 })
+const mobileTabs = computed(() => api.state.role === 'ACCOUNT_ADMIN' ? adminNavigation : navigation.slice(0, 4))
+const moreItems = computed(() => groups.value.flatMap(group => [...group.items])
+  .filter(item => !mobileTabs.value.some(tab => tab.path === item.path)))
+const moreActive = computed(() => moreItems.value.some(item => item.path === route.path))
+
+function closeMore() {
+  if (!signingOut.value) moreOpen.value = false
+}
 
 function toggleSidebar() {
   if (narrow.value) {
@@ -83,7 +97,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'sidebar-collapsed': collapsed }">
+  <div class="app-shell" :class="{ 'sidebar-collapsed': collapsed, 'android-shell': android }">
     <a class="skip-link" href="#main-content">跳到页面内容</a>
     <aside class="sidebar" @click="toggleFromSurface">
       <button class="brand nav-toggle" type="button" aria-controls="main-nav" :aria-expanded="!collapsed"
@@ -125,7 +139,7 @@ async function logout() {
       </footer>
     </aside>
     <div class="workspace">
-      <p v-if="error" role="alert" class="error-message">{{ error }}</p>
+      <p v-if="error && !moreOpen" role="alert" class="error-message">{{ error }}</p>
       <main id="main-content" tabindex="-1">
         <RouterView v-if="api.state.authenticated" :key="api.state.accountId ?? 'trial'" v-slot="{ Component }">
           <KeepAlive :max="6" :include="['OverviewView', 'EquityView', 'BondsView', 'GoldView', 'CashView', 'HistoryView']">
@@ -134,6 +148,46 @@ async function logout() {
         </RouterView>
       </main>
     </div>
+    <nav class="mobile-nav" aria-label="移动导航">
+      <RouterLink v-for="item in mobileTabs" :key="item.path" class="mobile-tab" :to="item.path">
+        <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
+        <span>{{ item.label }}</span>
+      </RouterLink>
+      <button class="mobile-tab" :class="{ 'mobile-tab-active': moreActive }" type="button"
+        aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true">
+        <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false">
+          <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3" />
+        </svg>
+        <span>更多</span>
+      </button>
+    </nav>
+    <CommandDrawer v-if="moreOpen" mode="sheet" title="更多" backdrop-class="mobile-more-backdrop"
+      class="mobile-more-sheet" :busy="signingOut" @close="closeMore">
+      <header class="mobile-more-header">
+        <h2>更多</h2>
+        <button type="button" :disabled="signingOut" @click="closeMore">关闭</button>
+      </header>
+      <div v-if="moreItems.length" class="mobile-more-links">
+        <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" :to="item.path" @click="closeMore">
+          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
+          {{ item.label }}
+        </RouterLink>
+      </div>
+      <details class="mobile-more-appearance">
+        <summary>外观</summary>
+        <button type="button" class="appearance-button" aria-label="深色模式" :aria-pressed="theme === 'dark'" @click="toggleTheme">
+          {{ theme === 'dark' ? '深色' : '浅色' }}
+        </button>
+        <div class="season-choices" role="group" aria-label="选择季节">
+          <button v-for="(label, mode) in seasonLabels" :key="mode" type="button" :aria-pressed="seasonMode === mode"
+            @click="setSeasonMode(mode)">{{ label }}</button>
+        </div>
+      </details>
+      <p v-if="error" class="error-message" role="alert">{{ error }}</p>
+      <button class="mobile-more-logout" type="button" :disabled="signingOut" @click="logout">
+        {{ signingOut ? '正在退出…' : '退出登录' }}
+      </button>
+    </CommandDrawer>
   </div>
 </template>
 

@@ -1,6 +1,17 @@
 @import './theme.css';
 
-:root { font-family: var(--pam-font); color: var(--pam-text); background: var(--pam-page); color-scheme: light; font-synthesis: none; line-height: 1.65; }
+:root {
+  --pam-safe-top: env(safe-area-inset-top, 0px);
+  --pam-safe-right: env(safe-area-inset-right, 0px);
+  --pam-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --pam-safe-left: env(safe-area-inset-left, 0px);
+  font-family: var(--pam-font);
+  color: var(--pam-text);
+  background: var(--pam-page);
+  color-scheme: light;
+  font-synthesis: none;
+  line-height: 1.65;
+}
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, input, select, textarea { font: inherit; }
@@ -163,7 +174,7 @@ tbody tr:hover { background: var(--pam-paper); }
   border-color: var(--pam-accent-border);
 }
 .session-entry-view { position: relative; z-index: 1; }
-.session-theme-toggle { position: absolute; inset: 16px 16px auto auto; }
+.session-theme-toggle { position: absolute; inset: calc(16px + var(--pam-safe-top)) calc(16px + var(--pam-safe-right)) auto auto; }
 
 html[data-theme="dark"] :is(.index-choices, .gold-groups) [aria-pressed="true"] { color: var(--pam-on-accent); }
 html[data-theme="dark"] .archive-status,
