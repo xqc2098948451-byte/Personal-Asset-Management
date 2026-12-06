@@ -6,32 +6,23 @@ import AndroidDownloadQr from '../components/AndroidDownloadQr.vue'
 import CommandDrawer from '../features/commands/CommandDrawer.vue'
 import { isAndroid } from '../features/mobile/android'
 import { checkAndroidUpdate, type AndroidUpdate } from '../features/mobile/update'
-import { season, seasonLabels, seasonMode, setSeasonMode, theme, toggleTheme } from '../features/theme/seasonal-theme'
-import type { SeasonMode } from '../features/theme/seasonal-theme'
+import { theme, toggleTheme } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
 const signingOut = ref(false)
 const error = ref('')
 const desktopCollapsed = ref(localStorage.getItem('pam-sidebar-collapsed') === 'true')
 const route = useRoute()
 const viewport = window.matchMedia?.('(max-width: 650px)')
-const narrow = ref(viewport?.matches ?? false)
-const mobileOpen = ref(false)
 const moreOpen = ref(false)
 const downloadOpen = ref(false)
 const android = isAndroid()
 const availableUpdate = ref<AndroidUpdate | null>(null)
 const checkingUpdate = ref(false)
 const updateStatus = ref('')
-const collapsed = computed(() => narrow.value ? !mobileOpen.value : desktopCollapsed.value)
-const toggleLabel = computed(() => collapsed.value ? '展开侧栏' : '收起侧栏')
-const seasonPicker = ref<HTMLDetailsElement>()
-const seasonTrigger = ref<HTMLElement>()
-const seasonLabel = computed(() => seasonMode.value === 'auto' ? `自动 · ${seasonLabels[season.value]}` : seasonLabels[seasonMode.value])
+const toggleLabel = computed(() => desktopCollapsed.value ? '展开侧栏' : '收起侧栏')
 
 function resize(event: MediaQueryListEvent) {
-  narrow.value = event.matches
-  mobileOpen.value = false
-  moreOpen.value = false
+  if (!event.matches) moreOpen.value = false
 }
 onMounted(() => {
   viewport?.addEventListener('change', resize)
@@ -39,10 +30,8 @@ onMounted(() => {
 })
 onUnmounted(() => viewport?.removeEventListener('change', resize))
 watch(() => route.fullPath, () => {
-  mobileOpen.value = false
   moreOpen.value = false
   downloadOpen.value = false
-  if (seasonPicker.value) seasonPicker.value.open = false
 })
 
 const monitorIcon = 'M3 12h4l3-6 4 12 3-6h4'
@@ -99,24 +88,8 @@ async function checkForUpdate(manual = false) {
 }
 
 function toggleSidebar() {
-  if (narrow.value) {
-    mobileOpen.value = !mobileOpen.value
-    return
-  }
   desktopCollapsed.value = !desktopCollapsed.value
   localStorage.setItem('pam-sidebar-collapsed', String(desktopCollapsed.value))
-}
-function toggleFromSurface(event: MouseEvent) {
-  if (event.target instanceof Element && !event.target.closest('a,button,.sidebar-appearance')) toggleSidebar()
-}
-function closeSeasonPicker() {
-  if (!seasonPicker.value?.open) return
-  seasonPicker.value.open = false
-  seasonTrigger.value?.focus()
-}
-function selectSeason(mode: SeasonMode) {
-  setSeasonMode(mode)
-  closeSeasonPicker()
 }
 async function logout() {
   signingOut.value = true; error.value = ''
@@ -129,18 +102,24 @@ async function logout() {
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'sidebar-collapsed': collapsed, 'android-shell': android }">
+  <div class="app-shell" :class="{ 'sidebar-collapsed': desktopCollapsed, 'android-shell': android }">
     <a class="skip-link" href="#main-content">跳到页面内容</a>
-    <aside class="sidebar" @click="toggleFromSurface">
-      <button class="brand nav-toggle" type="button" aria-controls="main-nav" :aria-expanded="!collapsed"
-        :aria-label="toggleLabel" :title="toggleLabel" @click="toggleSidebar">
-        <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h11M4 18h16" /></svg>
-      </button>
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="brand-mark" aria-hidden="true">资</span>
+          <span>资产管理</span>
+        </div>
+        <button class="brand nav-toggle" type="button" aria-controls="main-nav" :aria-expanded="!desktopCollapsed"
+          :aria-label="toggleLabel" :title="toggleLabel" @click="toggleSidebar">
+          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h11M4 18h16" /></svg>
+        </button>
+      </header>
       <nav id="main-nav" aria-label="主导航">
         <div v-for="group in groups" :key="group.label" class="nav-group">
           <span v-if="group.label" class="nav-title">{{ group.label }}</span>
           <RouterLink v-for="item in group.items" :key="item.path" class="nav-item"
-            :to="item.path" :title="item.label" :aria-label="item.label" @click="mobileOpen = false">
+            :to="item.path" :title="item.label" :aria-label="item.label">
             <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
             <span class="nav-label">{{ item.label }}</span>
           </RouterLink>
@@ -148,26 +127,21 @@ async function logout() {
       </nav>
       <footer class="sidebar-footer">
         <div class="sidebar-appearance">
-          <button class="appearance-button" type="button" aria-label="深色模式" :aria-pressed="theme === 'dark'"
+          <button class="appearance-button nav-item" type="button" aria-label="深色模式" :aria-pressed="theme === 'dark'"
             :title="theme === 'dark' ? '切换为浅色' : '切换为深色'" @click="toggleTheme">
             <span class="appearance-icon" aria-hidden="true">{{ theme === 'dark' ? '☾' : '☀' }}</span>
             <span class="nav-label">{{ theme === 'dark' ? '深色' : '浅色' }}</span>
           </button>
-          <details ref="seasonPicker" class="season-picker" @keydown.esc="closeSeasonPicker">
-            <summary ref="seasonTrigger" class="appearance-button" :aria-label="`季节：${seasonLabel}`" :title="`季节：${seasonLabel}`">
-              <span class="appearance-icon" aria-hidden="true">{{ collapsed && seasonMode !== 'auto' ? seasonLabels[season] : '◷' }}</span>
-              <span class="nav-label">{{ seasonLabel }}</span>
-            </summary>
-            <div class="season-choices" role="group" aria-label="选择季节">
-              <button v-for="(label, mode) in seasonLabels" :key="mode" type="button" :aria-pressed="seasonMode === mode"
-                @click="selectSeason(mode)">{{ label }}</button>
-            </div>
-          </details>
         </div>
         <button v-if="!android" class="sidebar-action nav-item" type="button" title="下载 Android 应用"
           aria-label="下载 Android 应用" aria-haspopup="dialog" :disabled="signingOut" @click="openAndroidDownload">
           <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5" /></svg>
           <span class="nav-label">下载 Android 应用</span>
+        </button>
+        <button v-else class="sidebar-action nav-item" type="button" title="检查更新" aria-label="检查更新"
+          :disabled="checkingUpdate || signingOut" @click="checkForUpdate(true)">
+          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5" /></svg>
+          <span class="nav-label">{{ checkingUpdate ? '正在检查更新…' : '检查更新' }}</span>
         </button>
         <button class="sidebar-account sidebar-action nav-item" type="button" :disabled="signingOut" title="退出登录" aria-label="退出登录" @click="logout">
           <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4" /></svg>
@@ -177,6 +151,7 @@ async function logout() {
     </aside>
     <div class="workspace">
       <p v-if="error && !moreOpen" role="alert" class="error-message">{{ error }}</p>
+      <p v-if="updateStatus && !moreOpen" role="status" class="update-status workspace-update-status">{{ updateStatus }}</p>
       <main id="main-content" tabindex="-1">
         <RouterView v-if="api.state.authenticated" :key="api.state.accountId ?? 'trial'" v-slot="{ Component }">
           <KeepAlive :max="6" :include="['OverviewView', 'EquityView', 'BondsView', 'GoldView', 'CashView', 'HistoryView']">
@@ -199,7 +174,7 @@ async function logout() {
       </button>
     </nav>
     <CommandDrawer v-if="moreOpen" mode="sheet" title="更多" backdrop-class="mobile-more-backdrop"
-      class="mobile-more-sheet" :busy="signingOut" @close="closeMore">
+      class="bottom-sheet mobile-more-sheet" :busy="signingOut" @close="closeMore">
       <header class="mobile-more-header">
         <h2>更多</h2>
         <button type="button" :disabled="signingOut" @click="closeMore">关闭</button>
@@ -215,10 +190,6 @@ async function logout() {
         <button type="button" class="appearance-button" aria-label="深色模式" :aria-pressed="theme === 'dark'" @click="toggleTheme">
           {{ theme === 'dark' ? '深色' : '浅色' }}
         </button>
-        <div class="season-choices" role="group" aria-label="选择季节">
-          <button v-for="(label, mode) in seasonLabels" :key="mode" type="button" :aria-pressed="seasonMode === mode"
-            @click="setSeasonMode(mode)">{{ label }}</button>
-        </div>
       </details>
       <button v-if="!android" class="mobile-more-action" type="button" aria-label="下载 Android 应用"
         aria-haspopup="dialog" :disabled="signingOut" @click="openAndroidDownload">下载 Android 应用</button>

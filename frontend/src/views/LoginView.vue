@@ -28,23 +28,35 @@ async function login() {
 </script>
 
 <template>
-  <main class="login-entry">
-    <section aria-labelledby="login-title">
-      <h1 id="login-title">个人资产管理</h1>
-      <p v-if="api.state.accountChanged" role="status" class="session-message">浏览器会话已切换账号，请重新登录。</p>
-      <p v-else-if="api.state.expired" role="status" class="session-message">登录已过期，请重新登录。当前未提交草稿保留在本页内存中。</p>
-      <p v-else-if="route.query.unavailable" role="status" class="session-message">暂时无法验证登录状态，请稍后重试。</p>
-      <form @submit.prevent="login">
-        <label for="username">账户<input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" /></label>
-        <label for="password">密码<input id="password" v-model="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required :disabled="busy" /></label>
-        <p v-if="error" role="alert" class="error-message">{{ error }}</p>
-        <button type="submit" class="primary-button" :disabled="busy">{{ busy ? '正在登录…' : '登录' }}</button>
-      </form>
-      <details v-if="!android" class="login-download" @toggle="toggleDownload">
-        <summary>下载 Android 应用</summary>
-        <AndroidDownloadQr v-if="downloadOpen" />
-      </details>
-    </section>
+  <main class="login-entry login-entry-split">
+    <div class="login-visual" aria-hidden="true">
+      <div class="login-illustration">
+        <div class="login-illustration-tile login-illustration-trend">
+          <div class="login-illustration-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="login-illustration-tile login-illustration-allocation"></div>
+        <div class="login-illustration-tile login-illustration-summary"></div>
+      </div>
+    </div>
+    <div class="login-form-area">
+      <section class="login-card bento-card" aria-labelledby="login-title">
+        <span class="brand-mark login-mark" aria-hidden="true">资</span>
+        <h1 id="login-title">个人资产管理</h1>
+        <p v-if="api.state.accountChanged" role="status" class="session-message">浏览器会话已切换账号，请重新登录。</p>
+        <p v-else-if="api.state.expired" role="status" class="session-message">登录已过期，请重新登录。当前未提交草稿保留在本页内存中。</p>
+        <p v-else-if="route.query.unavailable" role="status" class="session-message">暂时无法验证登录状态，请稍后重试。</p>
+        <form @submit.prevent="login">
+          <label for="username">账户<input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" /></label>
+          <label for="password">密码<input id="password" v-model="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required :disabled="busy" /></label>
+          <p v-if="error" role="alert" class="error-message">{{ error }}</p>
+          <button type="submit" class="primary-button" :disabled="busy">{{ busy ? '正在登录…' : '登录' }}</button>
+        </form>
+        <details v-if="!android" class="login-download" @toggle="toggleDownload">
+          <summary>下载 Android 应用</summary>
+          <AndroidDownloadQr v-if="downloadOpen" />
+        </details>
+      </section>
+    </div>
   </main>
 </template>
 
