@@ -59,20 +59,33 @@ it('reveals the Web login download below the form when expanded', async () => {
   expect(view.get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
 })
 
-it('offers the Web download only from the mobile More sheet in the shell', async () => {
+it('offers a direct theme toggle and logout in the Web More sheet without Android actions', async () => {
   const view = await mountView(AppShell)
   expect(view.find('.sidebar-footer button[aria-label="下载 Android 应用"]').exists()).toBe(false)
-  const dialog = () => view.get('[role="dialog"][aria-label="下载 Android 应用"]')
 
   const more = view.get('.mobile-tab[aria-haspopup="dialog"]')
   const moreButton = more.element as HTMLButtonElement
   moreButton.focus()
   await more.trigger('click')
   const sheet = view.get('[role="dialog"][aria-label="更多"]')
-  await sheet.get('button[aria-label="下载 Android 应用"]').trigger('click')
+  expect(sheet.text()).not.toContain('下载 Android 应用')
+  expect(sheet.text()).not.toContain('检查更新')
+  expect(sheet.text()).toContain('退出登录')
+  expect(sheet.find('details').exists()).toBe(false)
+  const appearance = sheet.get('button[aria-label="深色模式"]')
+  const wasDark = appearance.attributes('aria-pressed') === 'true'
+  expect(appearance.text()).toContain('外观')
+  expect(appearance.text()).toContain(wasDark ? '深色' : '浅色')
+  try {
+    await appearance.trigger('click')
+    expect(appearance.attributes('aria-pressed')).toBe(String(!wasDark))
+    expect(appearance.text()).toContain(wasDark ? '浅色' : '深色')
+  } finally {
+    await appearance.trigger('click')
+  }
+
+  await sheet.get('.mobile-more-header button').trigger('click')
   expect(view.find('[role="dialog"][aria-label="更多"]').exists()).toBe(false)
-  expect(dialog().get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
-  await dialog().get('button').trigger('click')
   expect(document.activeElement).toBe(moreButton)
   expect(CapacitorHttp.request).not.toHaveBeenCalled()
 })

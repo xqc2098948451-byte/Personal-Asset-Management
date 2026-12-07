@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
-import AndroidDownloadQr from '../components/AndroidDownloadQr.vue'
 import CommandDrawer from '../features/commands/CommandDrawer.vue'
 import { isAndroid } from '../features/mobile/android'
 import { checkAndroidUpdate, type AndroidUpdate } from '../features/mobile/update'
@@ -14,7 +13,7 @@ const desktopCollapsed = ref(localStorage.getItem('pam-sidebar-collapsed') === '
 const route = useRoute()
 const viewport = window.matchMedia?.('(max-width: 650px)')
 const moreOpen = ref(false)
-const downloadOpen = ref(false)
+const moreOpenedWithPointer = ref(false)
 const android = isAndroid()
 const availableUpdate = ref<AndroidUpdate | null>(null)
 const checkingUpdate = ref(false)
@@ -30,7 +29,6 @@ onMounted(() => {
 onUnmounted(() => viewport?.removeEventListener('change', resize))
 watch(() => route.fullPath, () => {
   moreOpen.value = false
-  downloadOpen.value = false
 })
 
 const monitorIcon = 'M3 12h4l3-6 4 12 3-6h4'
@@ -64,9 +62,9 @@ function closeMore() {
   if (!signingOut.value) moreOpen.value = false
 }
 
-function openAndroidDownload() {
-  moreOpen.value = false
-  downloadOpen.value = true
+function openMore(event: MouseEvent) {
+  moreOpenedWithPointer.value = event.detail > 0
+  moreOpen.value = true
 }
 
 async function checkForUpdate(manual = false) {
@@ -168,7 +166,7 @@ async function logout() {
         <span>{{ item.label }}</span>
       </RouterLink>
       <button class="mobile-tab" :class="{ 'mobile-tab-active': moreActive }" type="button"
-        aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true">
+        aria-haspopup="dialog" :aria-expanded="moreOpen" @click="openMore">
         <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false">
           <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3" />
         </svg>
@@ -179,23 +177,21 @@ async function logout() {
       class="bottom-sheet mobile-more-sheet" :busy="signingOut" @close="closeMore">
       <header class="mobile-more-header">
         <h2>更多</h2>
-        <button type="button" :disabled="signingOut" @click="closeMore">关闭</button>
+        <button type="button" :class="{ 'pointer-open': moreOpenedWithPointer }" :disabled="signingOut"
+          @blur="moreOpenedWithPointer = false" @keydown="moreOpenedWithPointer = false" @click="closeMore">关闭</button>
       </header>
-      <div v-if="moreItems.length" class="mobile-more-links">
+      <div class="mobile-more-links">
         <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" :to="item.path" @click="closeMore">
           <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
           {{ item.label }}
         </RouterLink>
-      </div>
-      <details class="mobile-more-appearance">
-        <summary>外观</summary>
-        <button type="button" class="appearance-button" aria-label="深色模式" :aria-pressed="theme === 'dark'" @click="toggleTheme">
-          {{ theme === 'dark' ? '深色' : '浅色' }}
+        <button type="button" class="nav-item mobile-more-appearance" aria-label="深色模式" :aria-pressed="theme === 'dark'" @click="toggleTheme">
+          <span class="appearance-icon" aria-hidden="true">{{ theme === 'dark' ? '☾' : '☀' }}</span>
+          <span>外观</span>
+          <span class="mobile-more-theme-state">{{ theme === 'dark' ? '深色' : '浅色' }}</span>
         </button>
-      </details>
-      <button v-if="!android" class="mobile-more-action" type="button" aria-label="下载 Android 应用"
-        aria-haspopup="dialog" :disabled="signingOut" @click="openAndroidDownload">下载 Android 应用</button>
-      <template v-else>
+      </div>
+      <template v-if="android">
         <button class="mobile-more-action" type="button" :disabled="checkingUpdate || signingOut" @click="checkForUpdate(true)">
           {{ checkingUpdate ? '正在检查更新…' : '检查更新' }}
         </button>
@@ -205,14 +201,6 @@ async function logout() {
       <button class="mobile-more-action mobile-more-logout" type="button" :disabled="signingOut" @click="logout">
         {{ signingOut ? '正在退出…' : '退出登录' }}
       </button>
-    </CommandDrawer>
-    <CommandDrawer v-else-if="downloadOpen" mode="sheet" title="下载 Android 应用"
-      backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" @close="downloadOpen = false">
-      <header class="mobile-more-header">
-        <h2>下载 Android 应用</h2>
-        <button type="button" @click="downloadOpen = false">关闭</button>
-      </header>
-      <AndroidDownloadQr />
     </CommandDrawer>
     <CommandDrawer v-else-if="availableUpdate && !signingOut" mode="sheet" title="发现 Android 更新"
       backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" @close="availableUpdate = null">

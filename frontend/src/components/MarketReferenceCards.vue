@@ -16,7 +16,7 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
 </script>
 
 <template>
-  <section class="market-references" aria-label="参考行情">
+  <section class="market-references" :class="{ 'equity-references': group === 'equity' }" aria-label="参考行情">
     <div class="market-reference-grid">
       <details v-for="row in rows" :key="row.key" :data-reference-key="row.key">
         <summary>
@@ -30,8 +30,10 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
               :class="{ positive: Number(row.change_percent) > 0, negative: Number(row.change_percent) < 0 }">
               {{ Number(row.change_percent) > 0 ? '+' : '' }}{{ fixedDecimal(row.change_percent, 2) }}%
             </span>
-            <small>{{ units[row.unit] }} · {{ row.source }}</small>
-            <small class="reference-date">行情日期 <time v-if="row.close !== null && row.source_date" :datetime="row.source_date">{{ row.source_date }}</time><template v-else>未提供</template></small>
+            <small class="reference-unit">{{ units[row.unit] }}</small><span class="reference-metadata">
+              <small class="reference-source"><span class="reference-source-divider" aria-hidden="true"> · </span>{{ row.source }}</small>
+              <small class="reference-date">行情日期 <time v-if="row.close !== null && row.source_date" :datetime="row.source_date">{{ row.source_date }}</time><template v-else>未提供</template></small>
+            </span>
           </span>
         </summary>
         <div class="reference-detail">
@@ -55,6 +57,7 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
 .market-reference-grid summary { cursor: pointer; list-style: none; }
 .market-reference-grid summary:hover .reference-heading { text-decoration: underline; }
 .reference-heading, .market-reference-price { display: block; }
+.reference-metadata { display: contents; }
 .reference-date { display: block; }
 .reference-heading, .market-reference-price small { color: var(--pam-muted); font-size: 12px; }
 .reference-heading small { font-size: 11px; }
@@ -65,4 +68,29 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
 .reference-change.negative { color: var(--pam-danger); }
 .reference-detail { display: grid; gap: 3px; margin-top: 8px; color: var(--pam-muted); font-size: 12px; }
 .reference-detail a { color: var(--pam-link); }
+
+@media (max-width: 650px) {
+  .equity-references .market-reference-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .equity-references .market-reference-grid details { border-left: 0; padding: 8px 12px; }
+  .equity-references .market-reference-grid details + details { border-top: 1px solid var(--pam-border-soft); }
+  .equity-references summary {
+    display: grid;
+    grid-template-columns: max-content auto minmax(0, 1fr) auto;
+    grid-template-areas: "heading heading heading change" "price unit . ." "metadata metadata metadata metadata";
+    gap: 2px 6px;
+    align-items: center;
+  }
+  .equity-references summary::-webkit-details-marker { display: none; }
+  .equity-references .reference-heading { grid-area: heading; color: var(--pam-ink); font-size: 13px; font-weight: 650; }
+  .equity-references .reference-heading small { color: var(--pam-muted); font-weight: 400; }
+  .equity-references .market-reference-price { display: contents; }
+  .equity-references .market-reference-price strong { grid-area: price; align-self: baseline; font-size: 22px; line-height: 1.3; }
+  .equity-references .reference-unit { grid-area: unit; align-self: baseline; }
+  .equity-references .reference-change { grid-area: change; margin: 0; padding: 2px 8px; border-radius: 999px; background: var(--pam-inset); }
+  .equity-references .reference-change.positive { background: var(--pam-success-soft); }
+  .equity-references .reference-change.negative { background: var(--pam-danger-soft); }
+  .equity-references .reference-metadata { grid-area: metadata; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .equity-references .reference-source { overflow-wrap: anywhere; }
+  .equity-references .reference-source-divider { display: none; }
+}
 </style>

@@ -93,7 +93,4 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
 .holding-category-options > button { flex: none; white-space: nowrap; }
 .holding-category-options > button:focus-visible { outline-offset: -2px; }
 .holding-filters label, .holding-filters select { min-width: 0; }
-@media (max-width: 650px) {
-  :deep(.market-reference-price > small:not(.reference-date)) { display: inline-block; white-space: nowrap; }
-}
 </style>
