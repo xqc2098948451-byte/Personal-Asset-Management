@@ -17,7 +17,7 @@ def test_archived_bond_is_excluded_from_next_metric_capture(env, monkeypatch, se
     owner=get_user_model().objects.create(username='owner')
     quote_metadata_fixture(env)
     sell=next(r for r in publish(env) if r.quote.side=='CLIENT_SELL')
-    holding=service_commit(owner,service_preview(owner,candidate(code=sell.quote.instrument_code)))
+    holding=service_commit(owner,service_preview(owner,candidate(code=sell.quote.instrument_code, cost='0')))
     profile=SimpleNamespace(synthetic_owner_id=owner.pk,sources={'source01_codes':[]})
     monkeypatch.setattr(trial_sources,'is_all_confirmed',lambda *_:True)
     register_owners(env['owners'])

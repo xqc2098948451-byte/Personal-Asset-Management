@@ -155,11 +155,12 @@ def test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry
     from pam.jobs import weekly_fund_policy as weekly
     from pam.jobs.models import JobBatch,JobRun,JobDefinition,SystemSetting
     from pam.market import announcement_checks
-    from tests.account_fixtures import accept,candidate
+    from tests.account_fixtures import accept,candidate,money
     now=datetime(2026,11,19,12,tzinfo=timezone.utc)
     day=now.date().isoformat()
     terms=dict(schema_version=1,channel='MANAGER_OWN_DIRECT',fee_amount='0')
     value=candidate(code='017641')
+    value['changes'][0]['total_cost']=money('0')
     value['dca_changes'][0].update(purchase_terms=terms,effective_date=day)
     value.update(as_of=day,period=day[:7])
     accepted,_=accept(strategy_browser,value)
