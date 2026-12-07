@@ -17,7 +17,8 @@ vi.mock('@capacitor/core', async (importOriginal) => ({
 const origin = 'https://pam.example.test'
 const apkPath = '/downloads/pam-android-latest.apk'
 const blank = { render: () => null }
-const savedLoginKey = 'pam.saved_login'
+const legacySavedLoginKey = 'pam.saved_login'
+const savedUsernameKey = 'pam.saved_username'
 const credentials = { username: 'test-account', password: 'test-password' }
 
 function reply(versionCode: number): HttpResponse {
@@ -51,7 +52,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
-  localStorage.removeItem(savedLoginKey)
+  localStorage.removeItem(legacySavedLoginKey)
+  localStorage.removeItem(savedUsernameKey)
 })
 
 it('reveals the Web login download below the form when expanded', async () => {
@@ -74,52 +76,59 @@ it('hides the download entry on mobile Web', async () => {
   expect(view.find('.login-download').exists()).toBe(false)
 })
 
-it('remembers Android credentials by default after successful login', async () => {
+it('remembers only the Android username by default after successful login and scrubs legacy password records', async () => {
   useAndroid()
+  localStorage.setItem(legacySavedLoginKey, JSON.stringify(credentials))
   const login = vi.spyOn(api, 'login').mockResolvedValue(undefined)
   const view = await mountView(LoginView)
+  expect(localStorage.getItem(legacySavedLoginKey)).toBeNull()
+  expect(view.get<HTMLInputElement>('#password').element.value).toBe('')
   expect(view.get<HTMLInputElement>('input[type="checkbox"]').element.checked).toBe(true)
   await view.get('#username').setValue(credentials.username)
   await view.get('#password').setValue(credentials.password)
   await view.get('form').trigger('submit')
   await flushPromises()
   expect(login).toHaveBeenCalledWith(credentials.username, credentials.password)
-  expect(JSON.parse(localStorage.getItem(savedLoginKey)!)).toEqual(credentials)
+  expect(localStorage.getItem(savedUsernameKey)).toBe(credentials.username)
+  expect(localStorage.getItem(legacySavedLoginKey)).toBeNull()
 })
 
-it('restores saved credentials on mount and clears them after signing in unchecked', async () => {
-  localStorage.setItem(savedLoginKey, JSON.stringify(credentials))
+it('restores saved username on mount without password and clears it after signing in unchecked', async () => {
+  localStorage.setItem(savedUsernameKey, credentials.username)
   const login = vi.spyOn(api, 'login').mockResolvedValue(undefined)
   const view = await mountView(LoginView)
   expect(view.get<HTMLInputElement>('#username').element.value).toBe(credentials.username)
-  expect(view.get<HTMLInputElement>('#password').element.value).toBe(credentials.password)
+  expect(view.get<HTMLInputElement>('#password').element.value).toBe('')
   const remember = view.get<HTMLInputElement>('input[type="checkbox"]')
   expect(remember.element.checked).toBe(true)
+  await view.get('#password').setValue(credentials.password)
   await remember.setValue(false)
   await view.get('form').trigger('submit')
   await flushPromises()
   expect(login).toHaveBeenCalledWith(credentials.username, credentials.password)
-  expect(localStorage.getItem(savedLoginKey)).toBeNull()
+  expect(localStorage.getItem(savedUsernameKey)).toBeNull()
 })
 
-it('ignores malformed saved credentials and leaves remember disabled on Web', async () => {
-  localStorage.setItem(savedLoginKey, '{')
+it('scrubs legacy saved credentials on mount and leaves remember disabled on Web', async () => {
+  localStorage.setItem(legacySavedLoginKey, JSON.stringify(credentials))
   const view = await mountView(LoginView)
+  expect(localStorage.getItem(legacySavedLoginKey)).toBeNull()
   expect(view.get<HTMLInputElement>('#username').element.value).toBe('')
   expect(view.get<HTMLInputElement>('#password').element.value).toBe('')
   expect(view.get<HTMLInputElement>('input[type="checkbox"]').element.checked).toBe(false)
 })
 
-it('does not overwrite remembered credentials when login fails', async () => {
-  localStorage.setItem(savedLoginKey, JSON.stringify(credentials))
+it('does not overwrite remembered username when login fails', async () => {
+  localStorage.setItem(savedUsernameKey, credentials.username)
   const login = vi.spyOn(api, 'login').mockRejectedValue(new ApiError(403, 'INVALID_CREDENTIALS'))
   const view = await mountView(LoginView)
+  await view.get('#username').setValue('other-account')
   await view.get('#password').setValue('invalid-password')
   await view.get('form').trigger('submit')
   await flushPromises()
-  expect(login).toHaveBeenCalledWith(credentials.username, 'invalid-password')
+  expect(login).toHaveBeenCalledWith('other-account', 'invalid-password')
   expect(view.get('[role="alert"]').text()).toBe('账户或密码不正确。')
-  expect(JSON.parse(localStorage.getItem(savedLoginKey)!)).toEqual(credentials)
+  expect(localStorage.getItem(savedUsernameKey)).toBe(credentials.username)
 })
 
 it('offers a direct theme toggle and logout in the Web More sheet without Android actions', async () => {

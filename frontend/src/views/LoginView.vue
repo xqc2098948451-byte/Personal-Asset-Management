@@ -12,7 +12,8 @@ const viewport = window.matchMedia?.('(max-width: 650px)')
 const mobile = ref(viewport?.matches ?? false)
 const downloadOpen = ref(false)
 const remember = ref(android)
-const savedLoginKey = 'pam.saved_login'
+const legacySavedLoginKey = 'pam.saved_login'
+const savedUsernameKey = 'pam.saved_username'
 const markGradient = useId()
 
 function resize(event: MediaQueryListEvent) {
@@ -23,15 +24,14 @@ function resize(event: MediaQueryListEvent) {
 onMounted(() => {
   viewport?.addEventListener('change', resize)
   try {
-    const raw = localStorage.getItem(savedLoginKey)
-    if (!raw) return
-    const saved = JSON.parse(raw)
-    if (typeof saved?.username !== 'string' || typeof saved?.password !== 'string') return
-    username.value = saved.username
-    password.value = saved.password
+    // Scrub any legacy plaintext credentials stored by Stage 4.4.
+    localStorage.removeItem(legacySavedLoginKey)
+    const savedUsername = localStorage.getItem(savedUsernameKey)
+    if (!savedUsername) return
+    username.value = savedUsername
     remember.value = true
   } catch {
-    // The form remains usable with malformed or unavailable storage.
+    // The form remains usable with unavailable storage.
   }
 })
 onUnmounted(() => viewport?.removeEventListener('change', resize))
@@ -47,8 +47,9 @@ async function login() {
   try {
     await api.login(credentials.username, credentials.password)
     try {
-      if (remember.value) localStorage.setItem(savedLoginKey, JSON.stringify(credentials))
-      else localStorage.removeItem(savedLoginKey)
+      localStorage.removeItem(legacySavedLoginKey)
+      if (remember.value) localStorage.setItem(savedUsernameKey, credentials.username)
+      else localStorage.removeItem(savedUsernameKey)
     } catch {
       // Storage access is optional for signing in.
     }
@@ -116,7 +117,7 @@ async function login() {
         <form @submit.prevent="login">
           <label for="username">账户<input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" /></label>
           <label for="password">密码<input id="password" v-model="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required :disabled="busy" /></label>
-          <label class="login-remember"><input v-model="remember" type="checkbox" :disabled="busy" />记住账号与密码</label>
+          <label class="login-remember"><input v-model="remember" type="checkbox" :disabled="busy" />记住账号</label>
           <p v-if="error" role="alert" class="error-message">{{ error }}</p>
           <button type="submit" class="primary-button" :disabled="busy">{{ busy ? '正在登录…' : '登录' }}</button>
         </form>
