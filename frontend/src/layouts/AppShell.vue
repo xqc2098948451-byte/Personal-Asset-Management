@@ -13,7 +13,6 @@ const desktopCollapsed = ref(localStorage.getItem('pam-sidebar-collapsed') === '
 const route = useRoute()
 const viewport = window.matchMedia?.('(max-width: 650px)')
 const moreOpen = ref(false)
-const moreOpenedWithPointer = ref(false)
 const android = isAndroid()
 const availableUpdate = ref<AndroidUpdate | null>(null)
 const checkingUpdate = ref(false)
@@ -60,11 +59,6 @@ const moreActive = computed(() => moreItems.value.some(item => item.path === rou
 
 function closeMore() {
   if (!signingOut.value) moreOpen.value = false
-}
-
-function openMore(event: MouseEvent) {
-  moreOpenedWithPointer.value = event.detail > 0
-  moreOpen.value = true
 }
 
 async function checkForUpdate(manual = false) {
@@ -166,7 +160,7 @@ async function logout() {
         <span>{{ item.label }}</span>
       </RouterLink>
       <button class="mobile-tab" :class="{ 'mobile-tab-active': moreActive }" type="button"
-        aria-haspopup="dialog" :aria-expanded="moreOpen" @click="openMore">
+        aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true">
         <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false">
           <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3" />
         </svg>
@@ -175,11 +169,7 @@ async function logout() {
     </nav>
     <CommandDrawer v-if="moreOpen" mode="sheet" title="更多" backdrop-class="mobile-more-backdrop"
       class="bottom-sheet mobile-more-sheet" :busy="signingOut" @close="closeMore">
-      <header class="mobile-more-header">
-        <h2>更多</h2>
-        <button type="button" :class="{ 'pointer-open': moreOpenedWithPointer }" :disabled="signingOut"
-          @blur="moreOpenedWithPointer = false" @keydown="moreOpenedWithPointer = false" @click="closeMore">关闭</button>
-      </header>
+      <div class="mobile-more-handle" aria-hidden="true"></div>
       <div class="mobile-more-links">
         <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" :to="item.path" @click="closeMore">
           <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>

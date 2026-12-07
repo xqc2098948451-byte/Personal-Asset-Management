@@ -3,6 +3,7 @@ import { Capacitor, CapacitorHttp, type HttpResponse } from '@capacitor/core'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { api, ApiError } from '../api/client'
 import LoginView from '../views/LoginView.vue'
 import AppShell from './AppShell.vue'
 
@@ -16,6 +17,8 @@ vi.mock('@capacitor/core', async (importOriginal) => ({
 const origin = 'https://pam.example.test'
 const apkPath = '/downloads/pam-android-latest.apk'
 const blank = { render: () => null }
+const savedLoginKey = 'pam.saved_login'
+const credentials = { username: 'test-account', password: 'test-password' }
 
 function reply(versionCode: number): HttpResponse {
   return { status: 200, data: { versionCode }, headers: {}, url: `${origin}/downloads/version.json` }
@@ -45,7 +48,11 @@ beforeEach(() => {
   vi.mocked(CapacitorHttp.request).mockReset().mockResolvedValue(reply(9))
 })
 
-afterEach(() => vi.unstubAllEnvs())
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+  localStorage.removeItem(savedLoginKey)
+})
 
 it('reveals the Web login download below the form when expanded', async () => {
   const view = await mountView(LoginView)
@@ -59,6 +66,62 @@ it('reveals the Web login download below the form when expanded', async () => {
   expect(view.get('a[download]').attributes('href')).toBe(window.location.origin + apkPath)
 })
 
+it('hides the download entry on mobile Web', async () => {
+  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
+    matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }))
+  const view = await mountView(LoginView)
+  expect(view.find('.login-download').exists()).toBe(false)
+})
+
+it('remembers Android credentials by default after successful login', async () => {
+  useAndroid()
+  const login = vi.spyOn(api, 'login').mockResolvedValue(undefined)
+  const view = await mountView(LoginView)
+  expect(view.get<HTMLInputElement>('input[type="checkbox"]').element.checked).toBe(true)
+  await view.get('#username').setValue(credentials.username)
+  await view.get('#password').setValue(credentials.password)
+  await view.get('form').trigger('submit')
+  await flushPromises()
+  expect(login).toHaveBeenCalledWith(credentials.username, credentials.password)
+  expect(JSON.parse(localStorage.getItem(savedLoginKey)!)).toEqual(credentials)
+})
+
+it('restores saved credentials on mount and clears them after signing in unchecked', async () => {
+  localStorage.setItem(savedLoginKey, JSON.stringify(credentials))
+  const login = vi.spyOn(api, 'login').mockResolvedValue(undefined)
+  const view = await mountView(LoginView)
+  expect(view.get<HTMLInputElement>('#username').element.value).toBe(credentials.username)
+  expect(view.get<HTMLInputElement>('#password').element.value).toBe(credentials.password)
+  const remember = view.get<HTMLInputElement>('input[type="checkbox"]')
+  expect(remember.element.checked).toBe(true)
+  await remember.setValue(false)
+  await view.get('form').trigger('submit')
+  await flushPromises()
+  expect(login).toHaveBeenCalledWith(credentials.username, credentials.password)
+  expect(localStorage.getItem(savedLoginKey)).toBeNull()
+})
+
+it('ignores malformed saved credentials and leaves remember disabled on Web', async () => {
+  localStorage.setItem(savedLoginKey, '{')
+  const view = await mountView(LoginView)
+  expect(view.get<HTMLInputElement>('#username').element.value).toBe('')
+  expect(view.get<HTMLInputElement>('#password').element.value).toBe('')
+  expect(view.get<HTMLInputElement>('input[type="checkbox"]').element.checked).toBe(false)
+})
+
+it('does not overwrite remembered credentials when login fails', async () => {
+  localStorage.setItem(savedLoginKey, JSON.stringify(credentials))
+  const login = vi.spyOn(api, 'login').mockRejectedValue(new ApiError(403, 'INVALID_CREDENTIALS'))
+  const view = await mountView(LoginView)
+  await view.get('#password').setValue('invalid-password')
+  await view.get('form').trigger('submit')
+  await flushPromises()
+  expect(login).toHaveBeenCalledWith(credentials.username, 'invalid-password')
+  expect(view.get('[role="alert"]').text()).toBe('账户或密码不正确。')
+  expect(JSON.parse(localStorage.getItem(savedLoginKey)!)).toEqual(credentials)
+})
+
 it('offers a direct theme toggle and logout in the Web More sheet without Android actions', async () => {
   const view = await mountView(AppShell)
   expect(view.find('.sidebar-footer button[aria-label="下载 Android 应用"]').exists()).toBe(false)
@@ -68,6 +131,8 @@ it('offers a direct theme toggle and logout in the Web More sheet without Androi
   moreButton.focus()
   await more.trigger('click')
   const sheet = view.get('[role="dialog"][aria-label="更多"]')
+  expect(sheet.find('.mobile-more-header').exists()).toBe(false)
+  expect(sheet.get('.mobile-more-handle').attributes('aria-hidden')).toBe('true')
   expect(sheet.text()).not.toContain('下载 Android 应用')
   expect(sheet.text()).not.toContain('检查更新')
   expect(sheet.text()).toContain('退出登录')
@@ -84,7 +149,15 @@ it('offers a direct theme toggle and logout in the Web More sheet without Androi
     await appearance.trigger('click')
   }
 
-  await sheet.get('.mobile-more-header button').trigger('click')
+  await sheet.trigger('keydown', { key: 'Escape' })
+  expect(view.find('[role="dialog"][aria-label="更多"]').exists()).toBe(false)
+  expect(document.activeElement).toBe(moreButton)
+
+  await more.trigger('click')
+  const backdrop = view.get('.mobile-more-backdrop').element
+  backdrop.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, detail: 1 }))
+  backdrop.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+  await flushPromises()
   expect(view.find('[role="dialog"][aria-label="更多"]').exists()).toBe(false)
   expect(document.activeElement).toBe(moreButton)
   expect(CapacitorHttp.request).not.toHaveBeenCalled()

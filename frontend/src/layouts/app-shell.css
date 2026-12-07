@@ -113,12 +113,13 @@
   padding: var(--pam-safe-top) var(--pam-safe-right) 0 var(--pam-safe-left);
   background: var(--pam-backdrop);
 }
-.mobile-more-header { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.mobile-more-header h2 { margin: 0; }
-.mobile-more-header button { min-height: 40px; -webkit-tap-highlight-color: transparent; }
-.mobile-more-header button:focus-visible { outline: 2px solid var(--pam-focus); outline-offset: 2px; }
-.mobile-more-header button:focus:not(:focus-visible),
-.mobile-more-header button.pointer-open:focus { outline: none; box-shadow: none; }
+.mobile-more-handle {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  background: var(--pam-border);
+}
 .mobile-more-links { display: grid; gap: 4px; }
 .mobile-more-links .nav-item { min-height: 44px; }
 .mobile-more-appearance { width: 100%; text-align: left; }
