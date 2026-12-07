@@ -6,6 +6,9 @@ import type { Decoder, Decoded } from '../read/decode'
 const identity: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value) ? value : invalid()
 const appVersion: Decoder<string> = value => typeof value === 'string' && /^v\d+\.\d+\.\d+$/.test(value) ? value : invalid()
 const category: Decoder<string> = value => typeof value === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(value) ? value : invalid()
+const laneReason: Decoder<string> = value => typeof value === 'string'
+  && (/^[A-Z][A-Z0-9_]{0,63}$/.test(value) || /^CALENDAR_REVISION_UNRESOLVED:[A-Za-z0-9_@.,-]{1,128}$/.test(value))
+  ? value : invalid()
 const timestamp: Decoder<string> = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value)) ? value : invalid()
 const timezone: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z_+-]+(?:\/[A-Za-z_+-]+){0,2}$/.test(value) ? value : invalid()
 const time: Decoder<string> = value => typeof value === 'string' && /^\d{2}:\d{2}:\d{2}$/.test(value) ? value : invalid()
@@ -93,7 +96,7 @@ const collectionCheck = {
   failed_items: optional(list(withSummary(shape({ code: identity, reason: nullable(category), checked_at: optional(timestamp) }),
     'detail', 120))),
   scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
-  checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today),
+  checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(laneReason), today: optional(today),
 }
 const databaseHealth = shape({ ...stateFields, database_bytes: nullable(integer), write_elapsed_ms: nullable(milliseconds),
   connections: optional(shape({ total: optional(integer), active: optional(integer), waiting: optional(integer) })),

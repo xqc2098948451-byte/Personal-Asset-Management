@@ -144,7 +144,11 @@ def _calendar_result(row, run):
         failed = sorted((check for check in requests.values() if check.status == 'FAILED'),
             key=lambda check: (check.checked_at, str(check.pk)), reverse=True)
         if failed:
-            row.update(status='FAILED', reason=failed[0].reason)
+            reason = failed[0].reason
+            if reason and reason.startswith('CALENDAR_REVISION_UNRESOLVED:'):
+                row.update(status='FAILED', reason='CALENDAR_REVISION_UNRESOLVED', error_summary=reason[:160])
+            else:
+                row.update(status='FAILED', reason=reason)
         elif run.status == 'FAILED':
             row.update(status='FAILED', reason=run.error_category or 'CALENDAR_COLLECTION_FAILED')
         elif not checks and run.status == 'SUCCEEDED' and _calendar_no_check(run):

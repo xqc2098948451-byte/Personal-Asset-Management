@@ -217,3 +217,36 @@ def test_formal_yield_today_remains_completed_after_the_conditional_retry_window
     assert (row['status'], row['business_date']) == ('CHANGED', slot.date())
     assert row['today']['window_start'] == slot + timedelta(minutes=30)
     assert (row['today']['status'], row['today']['reason']) == ('COMPLETED', None)
+
+
+def test_calendar_unresolved_revision_reason_is_normalized_for_contract(db, monkeypatch):
+    from types import SimpleNamespace
+    from pam.api.collection_lane_health import _calendar_result
+    from pam.market.calendar_models import CalendarCheck
+
+    slot = datetime(2026, 12, 7, 0, 15, tzinfo=timezone.utc)
+    definition = JobDefinition.objects.create(job_key='calendar-refresh', handler_key='calendar-refresh',
+                                              enabled=True, start_at=slot, interval_seconds=86400)
+    run = JobRun.objects.create(definition=definition, scheduled_slot=slot, config_version=1, status='FAILED',
+                                started_at=slot, finished_at=slot + timedelta(seconds=5),
+                                error_category='SOURCE_FAILED')
+    fake_check = SimpleNamespace(
+        pk='check-1',
+        source_key='sse',
+        request_url='https://www.sse.com.cn/disclosure/dealinstruc/closed/list/',
+        request_key='req-1',
+        status='FAILED',
+        checked_at=slot + timedelta(seconds=3),
+        reason='CALENDAR_REVISION_UNRESOLVED:cn_sse@2027',
+    )
+
+    class _FakeChecks:
+        def order_by(self, *args):
+            return [fake_check]
+
+    monkeypatch.setattr(CalendarCheck.objects, 'filter', lambda **kwargs: _FakeChecks())
+    row = {'lane': 'calendar'}
+    _calendar_result(row, run)
+    assert row['status'] == 'FAILED'
+    assert row['reason'] == 'CALENDAR_REVISION_UNRESOLVED'
+    assert row['error_summary'] == 'CALENDAR_REVISION_UNRESOLVED:cn_sse@2027'

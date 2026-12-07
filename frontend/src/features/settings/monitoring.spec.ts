@@ -268,3 +268,20 @@ it.each(['UNRECOGNIZED_SKIP', null])('retains unknown coverage for an unexplaine
     sources: [{ ...confirmed(), status: 'SKIPPED', reason, last_outcome: 'SKIPPED' }] }, jobs: [], sources: [] })
   expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'confirmed-collection')).toMatchObject({ section: 'runtime', status: '异常' })
 })
+it('accepts CALENDAR_REVISION_UNRESOLVED detail reason on calendar collection lane', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, {
+    lanes: [{
+      lane: 'calendar',
+      name: '官方交易日历',
+      status: 'FAILED',
+      scheduled_slot: '2026-12-07T00:15:00Z',
+      next_slot: null,
+      checked_at: '2026-12-07T00:15:05Z',
+      business_date: null,
+      reason: 'CALENDAR_REVISION_UNRESOLVED:cn_sse@2027',
+    }],
+  })
+  const parsed = readSystem(raw, healthData)
+  expect(parsed.collectors.lanes?.[0]?.reason).toBe('CALENDAR_REVISION_UNRESOLVED:cn_sse@2027')
+})

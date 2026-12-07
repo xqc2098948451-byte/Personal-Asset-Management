@@ -1,10 +1,10 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v3.1.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v3.1.1** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v3.1.0`（全栈架构重塑与账务闭环版 + Bento UI 与 Android 正式端：正式与本地演练统一 PostgreSQL 16 连接与 691 项原生守卫校验；引入声明式 `CollectorEngine`、`JobRegistry`、`BundleDAG` 与 DRF 强类型端点；债券/基金建仓与增本升级为强制复式记账，统一 `Asia/Shanghai` 业务日、`preview → commit` 代次并发复验及负债提前还款末期尾差归集；前端完成 Stage 1–4.4 Bento UI 重构与 `@tanstack/vue-query 5.95.0`、共享 `CommandDrawer` 接入，移除登录页明文密码持久化与旧版四季水墨资源，并同步发布本机永久签名 Android Release APK `versionCode: 15` 至 `/downloads/`；已在备份后清理建账初期失真的 `2026-11` 月报，以 `2026-12` 作为干净起点；已补齐正式库 `pam_formal_application` 对新增表及 `ALTER DEFAULT PRIVILEGES` 授权，完成系统监控补全与紧凑排版优化、行情留存 SQL 截止日预过滤与 `RetentionPin` 批量校验（正式库实测 `12.663s` 完成），以及红利/黄金/标普500/纳指100 费率对范围外投顾 T 类份额与合并披露的兼容）。红利和黄金公告独立采集于 2026 年 12 月 1 日 14:12（北京时间）启用；CFETS 美元/人民币中间价已正常按工作日自动采集。
+正式服务器运行 `v3.1.1`（全栈架构重塑与账务闭环版 + Bento UI 与 Android 正式端：正式与本地演练统一 PostgreSQL 16 连接与 691 项原生守卫校验；引入声明式 `CollectorEngine`、`JobRegistry`、`BundleDAG` 与 DRF 强类型端点；债券/基金建仓与增本升级为强制复式记账，统一 `Asia/Shanghai` 业务日、`preview → commit` 代次并发复验及负债提前还款末期尾差归集；前端完成 Stage 1–4.4 Bento UI 重构与 `@tanstack/vue-query 5.95.0`、共享 `CommandDrawer` 接入，移除登录页明文密码持久化与旧版四季水墨资源，并同步发布本机永久签名 Android Release APK `versionCode: 15` 至 `/downloads/`；已在备份后清理建账初期失真的 `2026-11` 月报，以 `2026-12` 作为干净起点；已补齐正式库 `pam_formal_application` 对新增表及 `ALTER DEFAULT PRIVILEGES` 授权，完成系统监控补全与紧凑排版优化、行情留存 SQL 截止日预过滤与 `RetentionPin` 批量校验（正式库实测 `12.663s` 完成）、日历修订未决原因 `CALENDAR_REVISION_UNRESOLVED` 跨层合同对齐，以及红利/黄金/标普500/纳指100 费率对范围外投顾 T 类份额与合并披露的兼容）。红利和黄金公告独立采集于 2026 年 12 月 1 日 14:12（北京时间）启用；CFETS 美元/人民币中间价已正常按工作日自动采集。
 
 正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘余量约 47 GiB，占用 19%）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
