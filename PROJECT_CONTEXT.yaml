@@ -58,7 +58,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-06",
+        "as_of": "2026-12-07",
         "refs": [
           "docs/CURRENT_VERSION.md",
           "docs/evidence/formal-announcement-isolation-20261201.json",
@@ -186,7 +186,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-06",
+        "as_of": "2026-12-07",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "frontend/src/features/cash/cashflow-form.spec.ts",
@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 197,
-      "summary": "v3.0.0：DRF 强类型端点收敛、Vue Query 5.95.0、共享 CommandDrawer 与安全登录（移除本地明文密码保存并自动清理旧记录，仅记住账号与系统自动填充）。",
+      "revision": 198,
+      "summary": "v3.1.0：Stage 1–4.4 Bento UI 重构、Android 端永久签名包与安全登录（仅记住账号与系统自动填充，清理旧版明文记录）。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -235,7 +235,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-06",
+        "as_of": "2026-12-07",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
           "backend/tests/api/test_history_contracts.py",
@@ -290,7 +290,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-06",
+        "as_of": "2026-12-07",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/AI_HANDOFF.md",
