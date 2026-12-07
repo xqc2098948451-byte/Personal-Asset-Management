@@ -302,30 +302,68 @@ class RetentionService:
         released = PinRelease.objects.values_list("group", flat=True)
         pins = list(RetentionPin.objects.exclude(group__in=released))
         generation = MarketState.objects.get(pk=1).protection_generation
+        if not pins:
+            return pins
+
+        policies = {
+            policy.version: policy
+            for policy in RetentionPolicy.objects.filter(version__in={pin.policy_version for pin in pins})
+        }
+        valid_policies = set()
+        for version, policy in policies.items():
+            try:
+                policy.clean()
+                valid_policies.add(version)
+            except Exception:
+                pass
+
+        obs_ids, body_ids, source_ids = set(), set(), set()
+        for pin in pins:
+            if pin.target_kind == "observation":
+                try:
+                    obs_ids.add(UUID(pin.target_identity))
+                except ValueError:
+                    pass
+            elif pin.target_kind == "body":
+                body_ids.add(pin.target_identity)
+            elif pin.target_kind == "window":
+                try:
+                    source_ids.add(UUID(pin.target_identity))
+                except ValueError:
+                    pass
+
+        existing_obs = set(Observation.objects.filter(pk__in=obs_ids).values_list("pk", flat=True)) if obs_ids else set()
+        existing_bodies = set(RawBody.objects.filter(pk__in=body_ids).values_list("pk", flat=True)) if body_ids else set()
+        sources = {s.pk: s for s in MarketSource.objects.filter(pk__in=source_ids)} if source_ids else {}
+        valid_sources = set()
+        for source_pk, source in sources.items():
+            try:
+                source.clean()
+                valid_sources.add(source_pk)
+            except ValidationError:
+                pass
+
         for pin in pins:
             if self.owners.resolve(pin.owner_id, pin.reference) is None:
                 raise ValueError("UNKNOWN_OWNER")
             if not pin.reference or not pin.reason or pin.pin_class not in PIN_CLASSES:
                 raise ValueError("UNKNOWN_REFERENCE")
-            policy = RetentionPolicy.objects.filter(version=pin.policy_version).first()
-            if policy is None or type(pin.protection_version) is not int or not 0 <= pin.protection_version <= generation:
+            if (pin.policy_version not in valid_policies
+                    or type(pin.protection_version) is not int
+                    or not 0 <= pin.protection_version <= generation):
                 raise ValueError("UNKNOWN_REFERENCE")
-            try:
-                policy.clean()
-            except Exception:
-                raise ValueError("UNKNOWN_REFERENCE") from None
             if pin.target_kind == "observation":
                 try:
                     identity = UUID(pin.target_identity)
                 except ValueError:
                     raise ValueError("UNKNOWN_REFERENCE") from None
-                if not Observation.objects.filter(pk=identity).exists():
+                if identity not in existing_obs:
                     raise ValueError("UNKNOWN_REFERENCE")
                 # Match UUID identity, independent of its accepted serialized form.
                 # Normalize this in-memory copy only; persisted audit stays immutable.
                 pin.target_identity = str(identity)
             elif pin.target_kind == "body":
-                if not RawBody.objects.filter(pk=pin.target_identity).exists():
+                if pin.target_identity not in existing_bodies:
                     raise ValueError("UNKNOWN_REFERENCE")
             elif pin.target_kind == "window":
                 try:
@@ -333,11 +371,11 @@ class RetentionService:
                     end = date.fromisoformat(pin.scope["end"])
                     SemanticKey.deserialize(pin.scope["semantic_key"])
                     identity = UUID(pin.target_identity)
-                    source = MarketSource.objects.filter(pk=identity).first()
+                    source = sources.get(identity)
                     if (start > end or type(pin.scope["required_complete"]) is not bool
-                            or source is None or pin.scope["calendar_id"] != source.spec["calendar_id"]):
+                            or source is None or identity not in valid_sources
+                            or pin.scope["calendar_id"] != source.spec["calendar_id"]):
                         raise ValueError()
-                    source.clean()
                     pin.target_identity = str(identity)
                 except (ValueError, KeyError, TypeError, ValidationError):
                     raise ValueError("UNKNOWN_REFERENCE") from None

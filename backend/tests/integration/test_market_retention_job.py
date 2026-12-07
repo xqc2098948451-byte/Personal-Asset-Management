@@ -442,3 +442,54 @@ def test_same_hash_pruned_body_rebuild_reads_only_outside_write_transaction(env,
     assert rebuilt.body_id == identity
     assert env['m'].RawBody.objects.get(pk=identity).availability == 'PRESENT'
     assert env['store'].read(identity) == b'official-fixture'
+
+
+def test_body_after_skips_unexpired_bodies(env):
+    from pam.jobs.market_retention import MarketDataRetentionJob
+    from pam.market.evidence import archive
+    from pam.market.retention import Policy
+    from pam.jobs.models import JobRun
+
+    archive(env['source'], env['store'], b'fresh-body', fetched_at=NOW,
+            mime_type='text/xml', request_path='/fixture', parser_version='fixture-v1',
+            as_of_date=NOW.date())
+    handler = MarketDataRetentionJob(env['service'], clock=lambda: NOW)
+    _, policy = handler._policy()
+    assert isinstance(policy, Policy)
+    assert MarketDataRetentionJob._body_after(None, policy, NOW) is None
+
+    context = job_context({'cleanup_enabled': True})
+    assert handler(context).complete
+    run = JobRun.objects.get(pk=context.ref.run_id)
+    assert run.result['candidates'] == 0
+
+
+def test_pins_validation_uses_bounded_queries_across_many_pins(env):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+    from pam.market.evidence import archive
+    import uuid
+
+    owner = env['m'].ProtectionOwner.objects.first()
+    for idx in range(25):
+        ev = archive(env['source'], env['store'], f'pinned-{idx}'.encode(), fetched_at=NOW,
+                     mime_type='text/xml', request_path='/fixture', parser_version='fixture-v1',
+                     as_of_date=NOW.date())
+        env['m'].RetentionPin.objects.create(
+            group=uuid.uuid4(),
+            owner=owner,
+            reference='ref-1',
+            pin_class='SOURCE_VALIDATION',
+            reason='Pin regression test',
+            target_kind='body',
+            target_identity=ev.body_id,
+            scope={},
+            durable=False,
+            policy_version=env['policy'].version,
+            protection_version=0,
+        )
+
+    with CaptureQueriesContext(connection) as ctx:
+        pins = env['service']._pins()
+    assert len(pins) == 25
+    assert len(ctx) <= 8

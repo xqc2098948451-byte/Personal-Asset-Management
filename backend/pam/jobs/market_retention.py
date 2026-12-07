@@ -126,13 +126,15 @@ class MarketDataRetentionJob:
         return query.order_by('kind', F('as_of_date').asc(nulls_first=True), 'pk').first()
 
     @staticmethod
-    def _body_after(cursor, policy):
+    def _body_after(cursor, policy, now):
         zone = ZoneInfo(policy.timezone)
+        cutoff = policy.cutoff(now, 'body')
         query = RawBody.objects.filter(availability='PRESENT').annotate(effective_date=Coalesce(
             TruncDate(Min('rawmarketevidence__fetched_at'), tzinfo=zone),
             Min('funduniverseartifact__retention_date'), Min('purchaseconstraintartifact__retention_date'),
             TruncDate(Min('purchaseconstraintobservation__created_at'), tzinfo=zone),
-            Value(date.max), output_field=DateField()))
+            Value(date.max), output_field=DateField())).filter(
+            Q(effective_date__lt=cutoff) | Q(effective_date=date.max))
         if cursor:
             day, identity = cursor
             query = query.filter(Q(effective_date__gt=day) | Q(effective_date=day, pk__gt=identity))
@@ -206,7 +208,7 @@ class MarketDataRetentionJob:
                 decision = self.service.candidate(row.pk, now)
                 cursor = [row.kind, row.as_of_date.isoformat() if row.as_of_date else '', str(row.pk)]
             else:
-                row = self._body_after(checkpoint['cursor'], policy)
+                row = self._body_after(checkpoint['cursor'], policy, now)
                 if row is None:
                     checkpoint = dict(checkpoint, phase='complete', cursor=None)
                     self._publish(context, 'retention-complete', checkpoint, lambda: BatchResult())
