@@ -343,8 +343,12 @@ class RetentionService:
             except ValidationError:
                 pass
 
+        resolved_owners = {}
         for pin in pins:
-            if self.owners.resolve(pin.owner_id, pin.reference) is None:
+            owner_key = (pin.owner_id, pin.reference)
+            if owner_key not in resolved_owners:
+                resolved_owners[owner_key] = self.owners.resolve(pin.owner_id, pin.reference)
+            if resolved_owners[owner_key] is None:
                 raise ValueError("UNKNOWN_OWNER")
             if not pin.reference or not pin.reason or pin.pin_class not in PIN_CLASSES:
                 raise ValueError("UNKNOWN_REFERENCE")

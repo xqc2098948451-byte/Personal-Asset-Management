@@ -133,8 +133,7 @@ class MarketDataRetentionJob:
             TruncDate(Min('rawmarketevidence__fetched_at'), tzinfo=zone),
             Min('funduniverseartifact__retention_date'), Min('purchaseconstraintartifact__retention_date'),
             TruncDate(Min('purchaseconstraintobservation__created_at'), tzinfo=zone),
-            Value(date.max), output_field=DateField())).filter(
-            Q(effective_date__lt=cutoff) | Q(effective_date=date.max))
+            Value(date.max), output_field=DateField())).filter(effective_date__lt=cutoff)
         if cursor:
             day, identity = cursor
             query = query.filter(Q(effective_date__gt=day) | Q(effective_date=day, pk__gt=identity))
