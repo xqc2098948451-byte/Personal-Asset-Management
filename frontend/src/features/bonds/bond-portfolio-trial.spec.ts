@@ -131,7 +131,7 @@ describe('temporary bond portfolio trial',()=>{
   const first = wrapper.get('.read-controls')
   const code = first.get('[data-test="trial-code"]')
   const options = wrapper.findAll('datalist').find(list => list.attributes('id') === code.attributes('list'))!
-  expect(options.get('option').attributes('label')).toContain('合成债券 · 买入 100.5 / 卖出 99.5')
+  expect(options.get('option').attributes('label')).toBe('合成债券 · 买入 100.5')
   expect(first.findAll('input').map(input => input.element.value)).toEqual(['', '', ''])
   await code.setValue(options.get('option').attributes('value'))
   expect(first.text()).toContain('合成债券')

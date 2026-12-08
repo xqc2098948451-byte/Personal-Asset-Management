@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { bondBanks, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
 import type { Holding } from '../read/assets'
 import MetricCell from '../read/MetricCell.vue'
 import { amount, fixedDecimal, reason } from '../read/format'
 import { useCompactAssetLayout } from '../read/compact-asset-layout'
 import '../read/holdings.css'
 
-defineProps<{ rows: readonly Holding[]; names?: ReadonlyMap<string, string> }>()
+defineProps<{ rows: readonly (Holding & { bank_code?: BondBankCode })[]; names?: ReadonlyMap<string, string> }>()
 defineEmits<{ manage: [row: Holding] }>()
 const expanded = ref(new Set<string>())
 const compactLayout = useCompactAssetLayout()
@@ -29,6 +30,7 @@ function toggle(id: string) {
         </span>
         <strong>{{ (row.asset_code && names?.get(row.asset_code)) || row.asset_code || '代码未提供' }}</strong>
         <small v-if="row.asset_code && names?.has(row.asset_code)">{{ row.asset_code }}</small>
+        <small>开户行 {{ bondBanks[row.bank_code ?? defaultBondBank] }}</small>
       </div>
       <dl class="holding-metrics holding-market">
         <div><dt>市值（元）</dt><dd class="holding-market-value" :data-empty="row.market_value?.value == null || undefined">{{ money(row.market_value?.value) }}</dd></div>

@@ -22,6 +22,7 @@ from pam.strategy.service import configuration
 from .context import MAX_REFERENCES, CalculationContext, TechnicalConventions, digest
 from .models import InputCapture, CaptureClosure, CurrentAssessment, ValuationRun, ExactReplayEvidence, json_text
 from .fund_summary import POLICY as FUND_SUMMARY_POLICY
+from .bond_quote_inputs import holding_quote_key
 
 OWNER = 'WU021_VALUATION_CURRENT'
 REPLAY_OWNER = 'WU021_EXACT_REPLAY'
@@ -407,6 +408,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                     row = accepted_quote(row.pk)
                     data = _leaf(row, kind)
                     data['source_id'] = str(row.snapshot.source_id)
+                    data['source_identifier'] = row.snapshot.source.identifier
                     data['source_version'] = row.snapshot.source.version
                     data['business_date'] = row.snapshot.quote_date.isoformat()
                     refs.append(EntityRef('bond_quote_observation', row.pk, 1))
@@ -443,11 +445,13 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             metric_rows=list(BondMetricSnapshot.objects.filter(pk__in=bond_metric_ids).select_related(
                 'quote__snapshot__source','quote__snapshot__raw_evidence','reference__evidence'))
             if len(metric_rows)!=len(bond_metric_ids):raise ValueError('EXACT_BOND_METRIC_MISSING')
-            held_codes={a['entity']['bond_code']for a in accounts if a['reference']['entity_type']=='bond_holding_revision'}
+            held_keys = {holding_quote_key(a['entity']) for a in accounts
+                         if a['reference']['entity_type'] == 'bond_holding_revision'}
             metric_groups=[]
             for row in metric_rows:
                 row.clean()
-                if row.quote_id not in bond_quote_ids or row.quote.instrument_code not in held_codes:
+                quote_key = row.quote.snapshot.source.identifier, row.quote.instrument_code
+                if row.quote_id not in bond_quote_ids or quote_key not in held_keys:
                     raise ValueError('BOND_METRIC_CAPTURE_QUOTE_OR_HOLDING_MISMATCH')
                 if row.computed_at>valuation_at:raise ValueError('BOND_METRIC_CAPTURE_LOOKAHEAD')
                 data=_leaf(row,'bond_metric_snapshot');data['source_id']=str(row.quote.snapshot.source_id)

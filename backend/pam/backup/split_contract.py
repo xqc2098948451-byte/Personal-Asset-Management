@@ -28,7 +28,7 @@ SHA256 = re.compile(r'[0-9a-f]{64}\Z')
 
 TABLES = {
     'accounts_accountconfirmation': tuple('id owner_id module period as_of_date confirmed_at source_kind carry_from_id schema_version content_hash preview_id idempotency_key request_hash published_generation purpose'.split()),
-    'accounts_bondholding': tuple('id owner_id instrument_id created_at archived_at'.split()),
+    'accounts_bondholding': tuple('id owner_id instrument_id created_at archived_at bank_code'.split()),
     'accounts_bondholdingrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference holding_id confirmation_id face_amount_minor quantity_basis original_units_scaled face_value_per_unit_minor unit_source_kind unit_source_confirmation_id total_cost_minor operation purchase_lots'.split()),
     'accounts_bondinstrument': tuple('id bond_code created_at'.split()),
     'accounts_cashposition': tuple('id owner_id cash_kind created_at'.split()),
@@ -98,11 +98,13 @@ LEGACY_DCA_COLUMNS = tuple('id holding_id created_at'.split())
 DCA_TERMS_REVISION_COLUMNS = tuple(c for c in TABLES['accounts_dcaplanrevision'] if c != 'removed')
 LEGACY_DCA_REVISION_COLUMNS = tuple(c for c in DCA_TERMS_REVISION_COLUMNS if c != 'purchase_terms')
 LEGACY_BOND_REVISION_COLUMNS = tuple(c for c in TABLES['accounts_bondholdingrevision'] if c != 'purchase_lots')
+LEGACY_BOND_HOLDING_COLUMNS = tuple(c for c in TABLES['accounts_bondholding'] if c != 'bank_code')
 LEGACY_CASH_REVISION_COLUMNS = tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency intended_asset_class intended_equity_bucket operation'.split())
 CASH_DETAILS_REVISION_COLUMNS = tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency cash_kind storage_label intended_asset_class intended_equity_bucket operation'.split())
 
 
 _LEGACY_COLUMNS = {
+    'accounts_bondholding': (LEGACY_BOND_HOLDING_COLUMNS,),
     'accounts_investmentsettlement': (LEGACY_SETTLEMENT_COLUMNS,),
     'accounts_cashflowevent': (LEGACY_CASHFLOW_COLUMNS,),
     'accounts_bondholdingrevision': (LEGACY_BOND_REVISION_COLUMNS,),

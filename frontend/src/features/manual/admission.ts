@@ -1,4 +1,5 @@
 import { ApiError } from '../../api/client'
+import { bondBankCode, isBondBankCode } from '../../api/bond-banks'
 import { decodePurchaseTerms } from '../fund-fees/contracts'
 import { isBusinessDate, isBusinessPeriod, isUtcText } from './protocol-time'
 import { dcaIdentity, facts, identity } from './types'
@@ -120,10 +121,14 @@ function candidate(value: ManualCandidate) {
       ...(value.module === 'cash' && c.operation === 'REVISE' && Object.hasOwn(c, 'cash_kind') ? ['cash_kind'] : []),
       ...(value.module === 'cash' && Object.hasOwn(c, 'storage_label') ? ['storage_label'] : []),
       ...(value.module === 'cash' && Object.hasOwn(c, 'planned_use') ? ['planned_use'] : []),
+      ...(value.module === 'bond' && Object.hasOwn(c, 'bank_code') ? ['bank_code'] : []),
       ...(value.module === 'bond' && Object.hasOwn(c, 'purchase_lots') ? ['purchase_lots'] : []),
       ...(['equity', 'gold'].includes(value.module) && Object.hasOwn(c, 'reported') ? ['reported'] : [])])
     economic(c, value.module)
-    if (value.module === 'bond') purchaseLots(c, value.as_of)
+    if (value.module === 'bond') {
+      if (Object.hasOwn(c, 'bank_code')) check(isBondBankCode(c.bank_code))
+      purchaseLots(c, value.as_of)
+    }
     if (c.reported) {
       const report = row(c.reported); keys(report, ['market_value', 'unrealized_pl', 'nav_date'])
       exact(report.market_value, 'CNY', 2); exact(report.unrealized_pl, 'CNY', 2, true)
@@ -169,11 +174,17 @@ function intent(value: ManualCandidate) {
 }
 function factFields(module: ManualModule, archive = false) {
   return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module', ...(archive ? ['archived'] : [])] : module === 'bond'
-    ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived', 'purchase_lots'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
+    ? ['quantity', 'total_cost', 'bond_code', 'bank_code', 'module', 'archived', 'purchase_lots'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
 }
 function pick(v: Row, fields: string[]): Row { return Object.fromEntries(fields.filter(key => Object.hasOwn(v, key)).map(key => [key, v[key]])) }
+function compareFacts(actual: Row, expected: Row, module: ManualModule) {
+  if (module !== 'bond') return equal(actual, expected)
+  return equal({ ...actual, bank_code: bondBankCode(actual.bank_code) },
+    { ...expected, bank_code: bondBankCode(expected.bank_code) })
+}
 function completeFact(v: Row, module: ManualModule, archive = false) {
-  keys(v, factFields(module, archive).filter(key => !['storage_label', 'planned_use', 'purchase_lots'].includes(key) || Object.hasOwn(v, key))); economic(v, module); check(v.module === module)
+  keys(v, factFields(module, archive).filter(key => !['storage_label', 'planned_use', 'purchase_lots', 'bank_code'].includes(key) || Object.hasOwn(v, key))); economic(v, module); check(v.module === module)
+  if (module === 'bond' && Object.hasOwn(v, 'bank_code')) check(isBondBankCode(v.bank_code))
   if (module === 'cash') {
     if (archive) check(typeof v.archived === 'boolean')
     check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE'].includes(String(v.cash_kind)))
@@ -254,7 +265,7 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
   for (const item of entries) {
     const entry = row(item), id = String(entry[idField]), selected = expected.get(id)
     check(selected && !seen.has(id) && entry.operation === selected.operation && !!entry.carry_forward === selected.carry); seen.add(id)
-    check(selected.old ? entry.old && equal(row(entry.old), selected.old) : entry.old === null)
+    check(selected.old ? entry.old && compareFacts(row(entry.old), selected.old, module) : entry.old === null)
     const archive = selected.operation === 'ARCHIVE'
     if (entry.old) completeFact(row(entry.old), module, archive)
     const next = row(entry.new); completeFact(next, module, archive)
@@ -263,7 +274,7 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
       selected.next.storage_label = null
     const comparison = pick(selected.next, factFields(module, archive))
     if (module === 'equity' || module === 'gold') comparison.conflict_status = next.conflict_status // Server owns conflict classification.
-    check(equal(next, comparison))
+    check(compareFacts(next, comparison, module))
   }
   if (module !== 'cash') {
     const fields = ['amount', 'frequency', 'active', 'effective_date', 'purchase_terms']

@@ -79,8 +79,8 @@ type Cash = Replace<MetricFields<Wire.CashData>, {
 }>
 
 type QuoteYield = Omit<Wire.QuoteYield, 'source_refs' | 'metric_snapshot_id' | 'reference_observed_at' | 'computed_at' | 'scope'>
-type QuotePrice<T> = Replace<Omit<T, 'source_refs'>, { side: Wire.BuyPrice['side'] | Wire.SellPrice['side'] }>
-type Quote = Replace<Omit<Wire.QuoteRow, 'quote_date'>, {
+type QuotePrice<T> = Replace<Omit<T, 'source_refs' | 'quote_timestamp'>, { side: Wire.BuyPrice['side'] | Wire.SellPrice['side'] }>
+type Quote = Replace<Omit<Wire.QuoteRow, 'quote_date' | 'bank_code' | 'bank_name'>, {
   client_buy_price: QuotePrice<Wire.BuyPrice>; client_sell_price: QuotePrice<Wire.SellPrice>
   client_buy_ytm: QuoteYield; client_sell_ytm: QuoteYield
   coverage: Replace<Wire.QuoteRow['coverage'], { scope: string; full_market_coverage: string }>

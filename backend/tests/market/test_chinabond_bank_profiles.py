@@ -1,0 +1,117 @@
+import json
+from dataclasses import replace
+from datetime import date, datetime, timezone
+from uuid import uuid4
+
+import pytest
+
+from pam.calculation.bond_quote_inputs import captured_sell_quote
+from pam.market.adapters.chinabond_abc import ChinaBondQuoteCandidate, ChinaBondQuoteRowCandidate
+from pam.market.bond_quotes import DateBindingEvidence, normalize
+from pam.market.official_profiles import BANK_PROFILES, registered_profile
+from pam.market.quote_capture import (
+    OFFICIAL_UI_URL, QUOTE_URL, MatchedQuoteCapture, QuoteCaptureRejected, QuoteUIEvidence, checked_quote_request,
+)
+from pam.market.registry import source05_raw_evidence_spec, validate_market_source_spec
+from tests.collector.test_retention_foundation import env, market_template  # noqa: F401
+from tests.integration.test_all_source_market_backup import quote_metadata_fixture
+
+
+DAY = date(2026, 11, 26)
+NOW = datetime(2026, 11, 26, 4, tzinfo=timezone.utc)
+BOND = '250001'
+
+
+@pytest.mark.parametrize(('bank', 'trader', 'source'), [
+    ('ICBC', '0001', 'SOURCE05_ICBC'),
+    ('ABC', '0002', 'SOURCE05'),
+    ('BOC', '0003', 'SOURCE05_BOC'),
+    ('CCB', '0004', 'SOURCE05_CCB'),
+    ('BOCOM', '0171', 'SOURCE05_BOCOM'),
+    ('CMB', '0172', 'SOURCE05_CMB'),
+])
+def test_exact_bank_profile_request_and_evidence(bank, trader, source):
+    profile = BANK_PROFILES[bank]
+    assert profile is registered_profile(f'CHINABOND_{bank}_{trader}')
+    assert (profile.trader_code, profile.source_id) == (trader, source)
+    body = profile.request_body(DAY.isoformat())
+    assert body == (b'{"quotationDate":"2026-11-26","traderCode":"' + trader.encode('ascii')
+        + b'","bondFeature":"","bondNameAbbr":"","remTerm":"","sortInfoForFirstTab":"","sortInfoForSecondTab":""}')
+    request = dict(url=QUOTE_URL, method='POST', postData=body.decode('ascii'))
+    assert checked_quote_request(request, DAY, profile_id=profile.profile_id) == body
+    wrong_bank = '0002' if bank != 'ABC' else '0001'
+    with pytest.raises(QuoteCaptureRejected, match='QUOTE_REQUEST_SCOPE'):
+        checked_quote_request(dict(request, postData=json.dumps(dict(json.loads(body), traderCode=wrong_bank))),
+                              DAY, profile_id=profile.profile_id)
+    spec = source05_raw_evidence_spec(source_id=source)
+    assert spec == source05_raw_evidence_spec(profile_id=profile.profile_id)
+    assert validate_market_source_spec(spec) == spec
+    with pytest.raises(ValueError):
+        validate_market_source_spec(dict(spec, identifier='SOURCE05' if bank != 'ABC' else 'SOURCE05_ICBC'))
+
+
+def test_bank_identity_stays_bound_to_ui_and_quote_candidate():
+    profile = BANK_PROFILES['ICBC']
+    row = ChinaBondQuoteRowCandidate(BOND, '示例债券', '记账式国债', '2.0', '3年', '101', '100', '5年', '12:00:00')
+    candidate = ChinaBondQuoteCandidate(profile.source_id, profile.profile_id, profile.version,
+        profile.validator_binding, uuid4(), 'a' * 64, DAY.isoformat(), NOW, (row,))
+    binding = DateBindingEvidence(DAY, DAY, 'query', 'query', 'query', candidate.raw_evidence_id,
+        candidate.raw_sha256, profile.validator_binding, True, 'CONFLICT_FREE')
+    title = '工商银行2026年11月26日柜台流通式债券报价（现券买卖）'
+    ui = QuoteUIEvidence('query', 'query', OFFICIAL_UI_URL, title, DAY.isoformat(),
+        profile.trader_code, candidate.raw_sha256, NOW, 1, 'network', 'fetch')
+    assert MatchedQuoteCapture(candidate, binding, ui).validate(DAY) == DAY
+    assert {q.side: q.price for q in normalize(candidate, date_binding=binding, observed_on=DAY).sides} == {
+        'CLIENT_BUY': '101', 'CLIENT_SELL': '100',
+    }
+    with pytest.raises(QuoteCaptureRejected, match='UI_XHR_BINDING'):
+        MatchedQuoteCapture(candidate, binding, replace(ui, trader_code='0002')).validate(DAY)
+    with pytest.raises(ValueError, match='UNADMITTED_QUOTE_CANDIDATE'):
+        normalize(replace(candidate, source_id='SOURCE05'), date_binding=binding, observed_on=DAY)
+
+
+def test_captured_prices_for_the_same_bond_are_isolated_by_bank():
+    abc = dict(model='bond_quote_side', source_identifier='SOURCE05', source_version='2',
+        data=dict(instrument_code=BOND, side='CLIENT_SELL', price='98'))
+    icbc = dict(abc, source_identifier='SOURCE05_ICBC', data=dict(abc['data'], price='101'))
+    leaves = [abc, icbc]
+    assert captured_sell_quote(dict(bond_code=BOND, bank_code='ABC'), leaves) is abc
+    assert captured_sell_quote(dict(bond_code=BOND, bank_code='ICBC'), leaves) is icbc
+    assert captured_sell_quote(dict(bond_code=BOND, bank_code='CMB'), leaves) is None
+    assert captured_sell_quote(dict(bond_code=BOND, bank_code='ICBC'), [abc]) is None
+    historical = {key: value for key, value in abc.items() if key != 'source_identifier'}
+    assert captured_sell_quote(dict(bond_code=BOND), [historical]) is historical
+    assert captured_sell_quote(dict(bond_code=BOND, bank_code='ICBC'), [historical]) is None
+
+
+def test_bond_holding_identity_is_unique_per_owner_instrument_and_bank(owner):
+    from django.core.exceptions import ValidationError
+    from pam.accounts.models import BondHolding, BondInstrument
+
+    bond = BondInstrument.objects.create(bond_code=BOND)
+    abc = BondHolding.objects.create(owner=owner, instrument=bond)
+    icbc = BondHolding.objects.create(owner=owner, instrument=bond, bank_code='ICBC')
+    assert abc.bank_code == 'ABC'
+    assert icbc.bank_code == 'ICBC'
+    with pytest.raises(ValidationError):
+        BondHolding.objects.create(owner=owner, instrument=bond, bank_code='ICBC')
+    with pytest.raises(ValidationError):
+        BondHolding.objects.create(owner=owner, instrument=bond, bank_code='UNKNOWN')
+
+
+def test_bank_quote_current(env):
+    from pam.jobs.formal_inputs import holding_sell_quotes
+    from pam.market.bond_quote_store import BondQuoteStore
+
+    result = quote_metadata_fixture(env, code=BOND)
+    snapshot = result.snapshot
+    abc_sell = snapshot.sides.get(side='CLIENT_SELL')
+    at = snapshot.created_at
+    day = snapshot.quote_date
+    assert holding_sell_quotes({('SOURCE05', BOND), ('SOURCE05_ICBC', BOND)}, at=at, day=day) == {
+        abc_sell.pk: day,
+    }
+    assert holding_sell_quotes({('SOURCE05_ICBC', BOND)}, at=at, day=day) == {}
+    store = BondQuoteStore(env['store'], env['owners'])
+    assert store.view(BOND, now=at)['CLIENT_SELL']['price'] == abc_sell.price
+    assert store.view(BOND, now=at, source_id='SOURCE05_ICBC')['CLIENT_SELL']['availability'] == 'MISSING'

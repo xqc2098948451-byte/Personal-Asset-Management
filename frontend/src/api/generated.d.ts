@@ -332,6 +332,8 @@ export type BondHolding = {
   data_status: DataStatus | null;
   data_status_reason: string | null;
   module: "bond";
+  bank_code?: "ICBC" | "ABC" | "BOC" | "CCB" | "BOCOM" | "CMB";
+  bank_name?: string;
   market_value: Metric;
   unrealized_pl: Metric;
   unrealized_return: Metric;
@@ -532,6 +534,7 @@ export type BuyPrice = {
   quote_id: string | null;
   snapshot_id: string | null;
   quote_date: string | null;
+  quote_timestamp?: string | null;
   availability: "CURRENT" | "FALLBACK" | "MISSING";
   fallback_reason: string | null;
   used_in_current_run: boolean;
@@ -550,6 +553,7 @@ export type SellPrice = {
   quote_id: string | null;
   snapshot_id: string | null;
   quote_date: string | null;
+  quote_timestamp?: string | null;
   availability: "CURRENT" | "FALLBACK" | "MISSING";
   fallback_reason: string | null;
   used_in_current_run: boolean;
@@ -579,6 +583,8 @@ export type QuoteYield = {
 
 export type QuoteRow = {
   instrument_code: string;
+  bank_code?: "ICBC" | "ABC" | "BOC" | "CCB" | "BOCOM" | "CMB";
+  bank_name?: string;
   name: string;
   type: string;
   coupon: string | null;

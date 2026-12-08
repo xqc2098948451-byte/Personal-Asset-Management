@@ -4,6 +4,7 @@ Only the fixed INITIAL strategy is bootstrapped before its normal seed migration
 that migration validates it, then all remaining trusted migrations install their
 normal guards. Every other personal row is inserted with the full schema active.
 """
+from bisect import bisect_left
 from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
@@ -36,6 +37,22 @@ from .restore import (RestoreInvalid, _TARGET, _finish_restore, _restore_roots, 
 
 
 _restore_database_bytes = ContextVar('restore_database_bytes', default=None)
+_BOND_BANK_MIGRATION = ('accounts', '0024_bond_holding_bank')
+
+
+def _trusted_personal_migrations(recorded):
+    from .schema_compat import CASH_ACCOUNT_SETTLEMENT_MIGRATION, trusted_migrations
+
+    if type(recorded) is not list or any(type(item) is not list or len(item) != 2
+            or any(type(value) is not str for value in item) for item in recorded):
+        return False
+    bank_migration = list(_BOND_BANK_MIGRATION)
+    if bank_migration in recorded:
+        return list(CASH_ACCOUNT_SETTLEMENT_MIGRATION) in recorded and trusted_migrations(recorded)
+    # Validate the original historical prefix with just the new bank migration
+    # inserted. Bootstrap still targets the exact, unmodified archive graph.
+    index = bisect_left(recorded, bank_migration)
+    return trusted_migrations([*recorded[:index], bank_migration, *recorded[index:]])
 
 
 @contextmanager
@@ -77,7 +94,6 @@ def limit_restore_database(database):
 
 
 def _load(record, package):
-    from .schema_compat import trusted_migrations
     if {p.name for p in package.iterdir()} != {'manifest.json', 'personal.json'}:
         raise RestoreInvalid('PERSONAL package file allowlist differs.')
     raw, manifest = _read_json(package / 'manifest.json', contract.MAX_MANIFEST_BYTES)
@@ -92,7 +108,7 @@ def _load(record, package):
             manifest['independent_copy'] != 'NOT_DELIVERED' or manifest['backup_id'] != str(record.pk) or
             manifest['snapshot_id'] != str(record.pk) or type(manifest['schema_version']) is not int or
             manifest['schema_version'] != 1 or
-            not trusted_migrations(manifest['migrations'])):
+            not _trusted_personal_migrations(manifest['migrations'])):
         raise RestoreInvalid('Unsupported PERSONAL manifest or durable binding.')
     if record.snapshot_at is None or manifest['snapshot_at'] != record.snapshot_at.isoformat():
         raise RestoreInvalid('PERSONAL snapshot cutoff differs.')
@@ -119,6 +135,7 @@ def _load(record, package):
         ('financialstaterevision', (), versions.FINANCIAL_STATE_MIGRATION, 'financial state table'),
         ('investmentsettlement', (), versions.INVESTMENT_SETTLEMENT_MIGRATION, 'investment settlement table'),
         ('investmentsettlement', ('cash_position_revision_id',), versions.ASSET_REMOVAL_MIGRATION, 'settlement destination column'),
+        ('bondholding', ('bank_code',), _BOND_BANK_MIGRATION, 'Bond holding bank column'),
         ('bondholdingrevision', ('purchase_lots',), versions.BOND_LOTS_MIGRATION, 'Bond purchase lots column'),
         ('dcaplanrevision', ('purchase_terms',), versions.PURCHASE_TERMS_MIGRATION, 'DCA fee column'),
         ('dcaplanrevision', ('removed',), versions.ASSET_REMOVAL_MIGRATION, 'DCA removal column'),
@@ -282,8 +299,12 @@ def _bootstrap(database, tables, manifest, *, derive_schema_hash=False):
                 for row in rows:
                     _insert(raw, table, row)
         executor = MigrationExecutor(wrapper)
-        from .schema_compat import targets
-        executor.migrate(targets(manifest['migrations'],executor.loader))
+        recorded = manifest['migrations']
+        if not _trusted_personal_migrations(recorded):
+            raise RestoreInvalid('Untrusted historical schema.')
+        allowed = {tuple(item) for item in recorded}
+        graph = executor.loader.graph.node_map
+        executor.migrate(sorted(key for key in allowed if not any(child.key in allowed for child in graph[key].children)))
         actual_schema = contract.schema_hash(raw)
         if (contract.migrations(raw) != manifest['migrations'] or
                 not derive_schema_hash and actual_schema != manifest['schema_hash']):
@@ -324,12 +345,15 @@ def _import_rows(database, tables, seed_rows):
         raise RestoreInvalid('PERSONAL system state identity differs.')
     pending = []
     archives = []
+    has_bond_bank = 'bank_code' in contract.table_columns_in(database, 'accounts_bondholding')
     for table in contract.TABLES:
         if table in ('core_systemstate', 'accounts_accountconfirmation', 'auth_user'):
             continue
         for row in _records(tables, table):
             if row in seed_rows.get(table, ()):
                 continue
+            if table == 'accounts_bondholding' and has_bond_bank:
+                row.setdefault('bank_code', 'ABC')
             if table in ('accounts_holding', 'accounts_bondholding') and row['archived_at'] is not None:
                 archives.append((table, row['id'], row['archived_at']))
                 row['archived_at'] = None

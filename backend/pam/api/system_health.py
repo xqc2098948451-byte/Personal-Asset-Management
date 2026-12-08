@@ -155,7 +155,8 @@ def _collection_source_ids():
                 ('eid-live-announcement-', 'SOURCE04')):
             result[prefix + parent] = source
     result.update(dict.fromkeys(DOCUMENTS, 'SOURCE06'))
-    result['SOURCE05'] = 'SOURCE05'
+    from .bonds import QUOTE_BANKS
+    result.update({source: source for source in QUOTE_BANKS})
     return result
 
 
@@ -171,6 +172,7 @@ def _maximum_source_dates(records, field):
 
 def _sources():
     from pam.market.official_profiles import registered_profile
+    from .bonds import QUOTE_BANKS, bank_fields
 
     result = []
     collection_ids = _collection_source_ids()
@@ -247,6 +249,7 @@ def _sources():
         enabled = policy_enabled.get(source.identifier)
         result.append(state(status, reason,
             source_id=str(source.pk), identifier=identity(source.identifier), version=identity(source.version),
+            **(bank_fields(source.identifier) if source.identifier in QUOTE_BANKS else {}),
             collection_source_id=collection_ids.get(source.identifier) or ('SOURCE06'
                 if re.fullmatch(r'chinabond-reference-[0-9]{6,9}', source.identifier) else None),
             enabled=enabled, enabled_reason=None if enabled is not None else 'NO_BOUND_POLICY',

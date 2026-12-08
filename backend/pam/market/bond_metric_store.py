@@ -8,6 +8,7 @@ from pam.calculation.bonds.market_metrics import calculate_market_metrics,VERSIO
 from .bond_calculation_terms import (terms_from_reference,term_payload,from_payload,validate_terms_fields,
     owner_discount_assumption,OWNER_DISCOUNT_PAR,SCOPE)
 from .contracts import canonical
+from .official_profiles import QUOTE_SOURCE_PROFILES, QUOTE_SOURCE_VERSION
 
 
 def digest(value):return sha256(canonical(value).encode()).hexdigest()
@@ -21,8 +22,10 @@ def input_key(quote,reference,*,legacy=False):
 
 
 def _payload(quote,reference,terms=None,reason=None):
-    if (quote.snapshot.source.identifier,quote.snapshot.source.version,quote.currency,quote.face_unit,quote.price_basis)!=(
-            'SOURCE05','2','CNY',100,'DIRTY'):raise ValueError('BOND_METRIC_QUOTE_SCOPE')
+    source = quote.snapshot.source
+    if (source.identifier not in QUOTE_SOURCE_PROFILES or
+            (source.version,quote.currency,quote.face_unit,quote.price_basis)!=(QUOTE_SOURCE_VERSION,'CNY',100,'DIRTY')):
+        raise ValueError('BOND_METRIC_QUOTE_SCOPE')
     if reference is not None and reference.code!=quote.instrument_code:raise ValueError('BOND_METRIC_REFERENCE_CODE')
     metrics=None
     if terms is not None:
@@ -93,34 +96,44 @@ def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None,pr
     from .models import BondQuoteCurrent,BondReferenceSnapshot,BondMetricSnapshot
     from .bond_quote_store import accepted_quote,accepted_quote_group
     at=at or timezone.now();require_utc(at);guard()
-    ids=list(BondQuoteCurrent.objects.as_of(at).filter(source__identifier='SOURCE05',source__version='2',
-        currency='CNY',face_unit=100,price_basis='DIRTY').values_list('quote_id',flat=True)[:2049])
-    if len(ids)>2048:raise ValueError('BOND_METRIC_BATCH_BOUND')
+    current = BondQuoteCurrent.objects.as_of(at).filter(source__version=QUOTE_SOURCE_VERSION,
+        currency='CNY', face_unit=100, price_basis='DIRTY')
+    batches = []
+    for source_id in QUOTE_SOURCE_PROFILES:
+        batch = list(current.filter(source__identifier=source_id).values_list('quote_id', flat=True)[:2049])
+        if len(batch) > 2048:
+            raise ValueError('BOND_METRIC_BATCH_BOUND')
+        if batch:
+            batches.append(batch)
+    ids = [identity for batch in batches for identity in batch]
     if not ids:return []
     existing=current_metrics(ids)
     if len(existing)==len(ids):guard();return [existing[i]for i in ids]
     out=[];refs={};bodies={}
-    with accepted_quote_group(ids):
-        for identity in ids:
-            if identity in existing:out.append(existing[identity]);continue
-            q=accepted_quote(identity)
-            if q.instrument_code not in refs:
-                refs[q.instrument_code]=BondReferenceSnapshot.objects.filter(code=q.instrument_code).order_by('-observed_at','-id').first()
-            r=refs[q.instrument_code];body=None
-            if r:
-                r.clean()
-                if r.evidence.body_id not in bodies:bodies[r.evidence.body_id]=store.read(r.evidence.body_id)
-                body=bodies[r.evidence.body_id]
-            payload=build_payload(q,r,body);key=input_key(q,r)
-            # The initial guard verifies the immutable release/profile once.
-            # The DB-only fence checks the live lease, attempt and versions on
-            # every insert, without repeatedly hashing the complete release.
-            progress_guard()
-            def save():
-                write_guard()
-                row,_=BondMetricSnapshot.objects.get_or_create(input_key=key,defaults=dict(quote=q,reference=r,
-                    payload=payload,payload_hash=digest(payload),computed_at=at))
-                return row
-            out.append(run_short_write(save))
+    for batch in batches:
+        if all(identity in existing for identity in batch):
+            out.extend(existing[identity] for identity in batch)
+            continue
+        with accepted_quote_group(batch):
+            for identity in batch:
+                if identity in existing:out.append(existing[identity]);continue
+                q=accepted_quote(identity)
+                if q.instrument_code not in refs:
+                    refs[q.instrument_code]=BondReferenceSnapshot.objects.filter(code=q.instrument_code).order_by('-observed_at','-id').first()
+                r=refs[q.instrument_code];body=None
+                if r:
+                    r.clean()
+                    if r.evidence.body_id not in bodies:bodies[r.evidence.body_id]=store.read(r.evidence.body_id)
+                    body=bodies[r.evidence.body_id]
+                payload=build_payload(q,r,body);key=input_key(q,r)
+                # The batch guard verifies the release/profile. Fence each
+                # short insert against live lease and version changes.
+                progress_guard()
+                def save():
+                    write_guard()
+                    row,_=BondMetricSnapshot.objects.get_or_create(input_key=key,defaults=dict(quote=q,reference=r,
+                        payload=payload,payload_hash=digest(payload),computed_at=at))
+                    return row
+                out.append(run_short_write(save))
     guard()
     return out

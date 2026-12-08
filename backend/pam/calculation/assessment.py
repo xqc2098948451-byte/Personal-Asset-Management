@@ -14,6 +14,7 @@ from pam.risk.rules import (Applicability, DataEvaluation, DataStatus, Dependenc
     ExecutionPolicy, ExecutionRule, ExecutionState, FindingLifecycle, IntervalRule, IntervalTarget,
     RiskDomain, RiskLevel, RuleDefinition, RuleEvaluation, YTMMode, evaluate_interval, evaluate_execution, aggregate_data_status)
 from .allocation import AllocationInput, AllocationStrategy, ValuedPosition, calculate_allocation, distance_to_interval
+from .bond_quote_inputs import captured_sell_quote
 from .bonds.price import dirty_market_value
 from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, arithmetic,
     canonical_json, digest, evaluate_decimal, make_metric)
@@ -166,9 +167,7 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
                     False, entity['bucket'], None, None, Reason.NUMERIC_RANGE))
             fund_results[entity['module']].append((inputs, valued))
         elif revision.entity_type == 'bond_holding_revision':
-            quotes = [l for l in leaves if l['model'] == 'bond_quote_side' and
-                l['data']['instrument_code'] == entity['bond_code'] and l['data']['side'] == 'CLIENT_SELL']
-            quote = quotes[0] if len(quotes) == 1 else None
+            quote = captured_sell_quote(entity, leaves)
             qref = EntityRef('bond_quote_observation', UUID(quote['identity']), 1) if quote else None
             sources = (SourceRef('market_source', UUID(quote['source_id']), 1),) if quote else ()
             refs = (revision, qref, *sources) if quote else (revision,)

@@ -5,10 +5,13 @@ from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 
 from pam.authentication import managed_accounts
 from pam.core.transactions import read_generation, read_transaction
 from pam.core.values import require_utc
+from pam.calculation.bond_quote_inputs import holding_quote_key
+from pam.market.official_profiles import QUOTE_SOURCE_VERSION
 
 MAX_ACCOUNTS = 16
 SHANGHAI = ZoneInfo('Asia/Shanghai')
@@ -78,12 +81,31 @@ def _nav_inputs(codes, day, at):
     return tuple(sorted(set(observations), key=str)), freshness
 
 
+def holding_sell_quotes(keys, *, at, day):
+    """Select current pointers for exact (source identifier, bond code) pairs."""
+    from pam.market.models import BondQuoteCurrent
+
+    codes_by_source = {}
+    for source_id, code in keys:
+        codes_by_source.setdefault(source_id, set()).add(code)
+    if not codes_by_source:
+        return {}
+    scope = Q()
+    for source_id, codes in codes_by_source.items():
+        scope |= Q(source__identifier=source_id, instrument_code__in=codes)
+    rows = BondQuoteCurrent.objects.as_of(at).filter(scope, source__version=QUOTE_SOURCE_VERSION,
+        side='CLIENT_SELL', price_basis='DIRTY', currency='CNY', face_unit=100,
+        quote__snapshot__created_at__lte=at, quote__snapshot__quote_date__lte=day
+    ).order_by('source__identifier', 'instrument_code').values_list('quote_id', 'quote__snapshot__quote_date')
+    return dict(rows)
+
+
 def managed_input_config(owner_id, *, at):
     from pam.calculation.inputs import account_inputs
     from pam.calculation.purchase_scope import purchase_input_ids
     from pam.market.bond_metric_store import current_metrics
     from pam.market.freshness import DataEvaluation
-    from pam.market.models import BondQuoteCurrent, MarketState
+    from pam.market.models import MarketState
     from pam.market.yield_models import YieldBenchmarkSnapshot
     from pam.risk.rules import DataStatus, aggregate_data_status
     from pam.strategy.service import configuration, current_activation
@@ -103,20 +125,17 @@ def managed_input_config(owner_id, *, at):
     if demand.unmapped_count:
         freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
 
-    bond_codes = set()
+    bond_keys = set()
     for account in accounts:
         entity_type = account['reference']['entity_type']
         account_day = date.fromisoformat(account['data']['as_of_date'])
         scope = 'cash' if entity_type == 'cash_position_revision' else 'manual_holdings'
         freshness.append(_configured_freshness(account_day, at, parameters, scope))
         if entity_type == 'bond_holding_revision' and account['data']['face_amount_minor'] > 0:
-            bond_codes.add(account['entity']['bond_code'])
-    quotes = dict(BondQuoteCurrent.objects.as_of(at).filter(instrument_code__in=bond_codes, source__identifier='SOURCE05',
-        source__version='2', side='CLIENT_SELL', price_basis='DIRTY', currency='CNY', face_unit=100,
-        quote__snapshot__created_at__lte=at, quote__snapshot__quote_date__lte=day).order_by('instrument_code')
-        .values_list('quote_id', 'quote__snapshot__quote_date'))
+            bond_keys.add(holding_quote_key(account['entity']))
+    quotes = holding_sell_quotes(bond_keys, at=at, day=day)
     freshness.extend(_configured_freshness(quote_day, at, parameters, 'abc_quote') for quote_day in quotes.values())
-    if len(quotes) < len(bond_codes) or not freshness:
+    if len(quotes) < len(bond_keys) or not freshness:
         freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
     metrics = tuple(row.pk for row in current_metrics(tuple(quotes)).values() if row.computed_at <= at)
     benchmark = YieldBenchmarkSnapshot.objects.filter(business_date__lte=day, captured_at__lte=at).order_by(

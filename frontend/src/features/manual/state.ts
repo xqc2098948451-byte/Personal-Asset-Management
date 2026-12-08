@@ -7,6 +7,7 @@ import { admitContext, admitPreview } from './admission'
 import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
 import { calculateEntry } from './entry'
 import { cents, centsText, historicalLots, lotErrors, settlementError } from './bond-lots'
+import { bondBankCode, defaultBondBank } from '../../api/bond-banks'
 import { decodePurchaseTerms } from '../fund-fees/contracts'
 import { quotePurchase } from './purchase'
 import type { EntryInput } from './entry'
@@ -52,7 +53,7 @@ function currentChange(context: ManualContext, id: string): ManualChange {
     currency: 'CNY', cash_kind: fact.cash_kind as 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION' | 'FIXED_EXPENSE',
     storage_label: fact.storage_label as string | null ?? null, planned_use: fact.planned_use as string | null ?? null,
     intended_asset: copy(fact.intended_asset) as never }
-  if (context.module === 'bond') return { operation: 'REVISE', holding_id: id,
+  if (context.module === 'bond') return { operation: 'REVISE', holding_id: id, bank_code: bondBankCode(fact.bank_code),
     quantity: copy(fact.quantity) as never, total_cost: copy(fact.total_cost) as never,
     purchase_lots: historicalLots(fact.purchase_lots as BondPurchaseLot[] | null | undefined,
       (fact.quantity as { face_amount: { value: string } }).face_amount.value, (fact.total_cost as { value: string }).value) }
@@ -186,7 +187,17 @@ export class ManualSession {
           this.state.message = '事实已变化。原草稿和基线保留，请比较最新资料后明确采用新基线。'
         }
       } else this.state.context = latest
-      if (!this.pending) this.recalculateEntries()
+      if (!this.pending) {
+        if (this.options.module === 'bond' && this.state.context) {
+          const bankByHolding = new Map(facts(this.state.context).map(fact => [fact.holding_id, fact.bank_code]))
+          for (const change of this.state.draft.changes) {
+            if ('quantity' in change && change.bank_code === undefined) {
+              change.bank_code = bondBankCode(bankByHolding.get(change.holding_id))
+            }
+          }
+        }
+        this.recalculateEntries()
+      }
       this.remember()
     }
     catch (error) { this.state.message = formatError(error) + '草稿保留在本标签页内存。' }
@@ -270,7 +281,7 @@ export class ManualSession {
   }
   addBond(id: string): void {
     if (this.options.module !== 'bond') throw new Error('Bond module required')
-    this.edit(draft => draft.changes.push({ operation: 'CREATE', holding_id: id, bond_code: '',
+    this.edit(draft => draft.changes.push({ operation: 'CREATE', holding_id: id, bond_code: '', bank_code: defaultBondBank,
       quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money() }, total_cost: money() }))
   }
   addFundFromReportedValue(id: string): void {

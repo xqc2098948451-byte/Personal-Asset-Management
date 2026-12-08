@@ -2,6 +2,7 @@
 from datetime import date
 
 from pam.core.values import ValueUnit, utc_text
+from pam.market.official_profiles import BANK_PROFILES, DEFAULT_BOND_BANK
 from .errors import ConfirmationError
 from .funds import CODE, MONEY, business_date, encoded, exact_keys, number, scaled
 
@@ -52,6 +53,10 @@ def quantity(value):
 
 def normalize_change(value):
     keys = {"operation", "holding_id", "quantity", "total_cost"}
+    if "bank_code" in value:
+        keys.add("bank_code")
+        if not isinstance(value["bank_code"], str) or value["bank_code"] not in BANK_PROFILES:
+            raise ConfirmationError("INVALID_BOND_BANK", details={"field": "bank_code"})
     if 'purchase_lots' in value:
         keys.add('purchase_lots')
     if value.get("operation") == "CREATE":
@@ -83,6 +88,7 @@ def serialize_holding(revision):
     return {"holding_id": str(holding.pk), "revision_id": str(revision.pk),
         "previous_revision": str(revision.previous_revision_id) if revision.previous_revision_id else None,
         "instrument_id": str(holding.instrument_id), "bond_code": holding.instrument.bond_code, "module": "bond",
+        "bank_code": holding.bank_code,
         "archived": revision.operation == "ARCHIVE", "archived_at": utc_text(revision.created_at) if revision.operation == "ARCHIVE" else None,
         "operation": revision.operation, "confirmation_id": str(revision.confirmation_id),
         "unit_source_confirmation_id": str(revision.unit_source_confirmation_id) if revision.unit_source_confirmation_id else None,
@@ -106,14 +112,22 @@ def resolve(candidate, bases, actor, *, check_current):
     for change in candidate["changes"]:
         identity, operation = change["holding_id"], change["operation"]
         old = old_holdings[identity]
-        if operation == "CREATE" and check_current and BondHolding.objects.filter(owner=actor, instrument__bond_code=change["bond_code"]).exists():
+        holding = identities[identity]
+        bank = holding.bank_code if holding else change.get("bank_code", DEFAULT_BOND_BANK)
+        if change.get("bank_code", bank) != bank:
+            raise ConfirmationError("BOND_HOLDING_BANK_MISMATCH", 409, details={"field": "bank_code"})
+        if operation == "CREATE" and check_current and BondHolding.objects.filter(
+                owner=actor, instrument__bond_code=change["bond_code"], bank_code=bank).exists():
             raise ConfirmationError("HOLDING_IDENTITY_CONFLICT", 409)
         fact = holding_fact(old) if operation == "ARCHIVE" else {k: change[k] for k in ("quantity", "total_cost")}
         lots = change.get('purchase_lots', old.purchase_lots if old else None)
         if lots is not None:
             fact['purchase_lots'] = purchase_lots(lots, scaled(fact['quantity']['face_amount'], MONEY),
                 scaled(fact['total_cost'], MONEY), as_of=candidate['as_of'])
-        classification = {"module": "bond", "bond_code": change["bond_code"] if operation == "CREATE" else identities[identity].instrument.bond_code}
+        classification = {"module": "bond", "bond_code": holding.instrument.bond_code if holding else change["bond_code"]}
+        # Preserve the signed summary of legacy requests that omitted the default bank.
+        if "bank_code" in change or bank != DEFAULT_BOND_BANK:
+            classification["bank_code"] = bank
         changes.append({"holding_id": identity, "operation": operation, "old_revision": str(old.pk) if old else None,
             "old": {**holding_fact(old), **classification, "archived": False} if old else None,
             "new": {**fact, **classification, "archived": operation == "ARCHIVE"},
@@ -130,7 +144,10 @@ def resolve(candidate, bases, actor, *, check_current):
         identity = selection["holding_id"]
         old = old_holdings[identity]
         carry_source(candidate, selection, old, sources)
-        fact = {**holding_fact(old), "bond_code": identities[identity].instrument.bond_code, "module": "bond", "archived": False}
+        holding = identities[identity]
+        fact = {**holding_fact(old), "bond_code": holding.instrument.bond_code, "module": "bond", "archived": False}
+        if holding.bank_code != DEFAULT_BOND_BANK:
+            fact["bank_code"] = holding.bank_code
         changes.append({"holding_id": identity, "operation": "REVISE", "old_revision": str(old.pk),
             "old": fact, "new": fact, "carry_forward": True})
         if old.face_amount_minor == 0:

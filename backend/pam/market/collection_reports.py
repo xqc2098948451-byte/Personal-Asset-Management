@@ -11,8 +11,9 @@ from zoneinfo import ZoneInfo
 from pam.core.values import require_utc
 from pam.core.transactions import run_short_write
 from .contracts import canonical
+from .official_profiles import QUOTE_SOURCE_PROFILES, QUOTE_SOURCE_VERSION
 
-SOURCES = frozenset(('SOURCE01', 'SOURCE02', 'SOURCE04', 'SOURCE05', 'SOURCE06'))
+SOURCES = frozenset(('SOURCE01', 'SOURCE02', 'SOURCE04', 'SOURCE06', *QUOTE_SOURCE_PROFILES))
 STATUSES = frozenset(('ARCHIVED_ACCEPTED', 'UNCHANGED_RECONFIRMED', 'PUBLISHED', 'PARTIAL', 'FAILED', 'SKIPPED'))
 FIELDS = frozenset('schema_version source_id run_id attempt status attempted_at checked_at captured_at business_dates counts evidence_refs publication_refs reason items'.split())
 REQUEST_FIELDS = frozenset('evidence_id request_sha256 kind code start end offset scheme'.split())
@@ -214,7 +215,7 @@ def defer_eid_host(now, until):
     return run_short_write(defer, idempotent=True, max_attempts=3)
 
 
-def _refs(evidence_refs, publication_refs):
+def _refs(evidence_refs, publication_refs, source_id):
     from .models import (RawMarketEvidence, Observation, FundUniverseSnapshot, PurchaseConstraintObservation,
                          BondInstrumentRevision, BondQuoteSnapshot, BondReferenceSnapshot, FundDisclosure)
     models = dict(nav=Observation, universe=FundUniverseSnapshot, constraint=PurchaseConstraintObservation,
@@ -227,6 +228,8 @@ def _refs(evidence_refs, publication_refs):
         evidence = RawMarketEvidence.objects.select_related('body', 'source').get(pk=identity)
         evidence.clean()
         if evidence.body.availability != 'PRESENT': raise ValueError('Source receipt lost evidence body.')
+        if evidence.source.identifier in QUOTE_SOURCE_PROFILES and evidence.source.identifier != source_id:
+            raise ValueError('Quote evidence source mismatch.')
     if type(publication_refs) is not list or len(publication_refs) > 1024:
         raise ValueError('Invalid source publication references.')
     business_dates = set()
@@ -235,6 +238,8 @@ def _refs(evidence_refs, publication_refs):
             raise ValueError('Unknown publication reference.')
         UUID(ref['id'])
         row = models[ref['kind']].objects.get(pk=ref['id']); row.clean()
+        if ref['kind'] == 'bond_quote' and row.source.identifier != source_id:
+            raise ValueError('Quote publication source mismatch.')
         if ref['kind']=='bond_reference':continue  # Observed time is not a source business date.
         field = dict(nav='as_of_date', universe='publication_version_date', constraint='source_date',
                      bond_contract='document_date', bond_quote='quote_date', fund_disclosure='source_date')[ref['kind']]
@@ -285,13 +290,14 @@ def _requests(report):
 def _quote_capture(report):
     value = report.get('quote_capture')
     if value is None: return
-    from .quote_capture import OFFICIAL_UI_URL
+    from .quote_capture import OFFICIAL_UI_URL, quote_title_pattern
     from .models import RawMarketEvidence, BondQuoteSnapshot
     fields = {'schema_version', 'query_identity', 'response_identity', 'network_request_id', 'fetch_request_id',
               'page_url', 'title', 'selected_date', 'trader_code', 'raw_sha256', 'captured_at', 'row_count', 'sha256'}
-    if (report['source_id'] != 'SOURCE05' or type(value) is not dict or set(value) != fields
+    profile = QUOTE_SOURCE_PROFILES.get(report['source_id'])
+    if (profile is None or type(value) is not dict or set(value) != fields
         or type(value['schema_version']) is not int or value['schema_version'] != 1
-        or value['page_url'] != OFFICIAL_UI_URL or value['trader_code'] != '0002'
+        or value['page_url'] != OFFICIAL_UI_URL or value['trader_code'] != profile.trader_code
         or type(value['row_count']) is not int or not 0 <= value['row_count'] <= 10000
         or type(value['query_identity']) is not str or not 0 < len(value['query_identity']) <= 128
         or value['response_identity'] != value['query_identity']
@@ -301,16 +307,18 @@ def _quote_capture(report):
     for field in ('network_request_id', 'fetch_request_id'):
         if type(value[field]) is not str or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}', value[field]):
             raise ValueError('Actual bounded quote wire identities required.')
-    title = re.fullmatch(r'农业银行(\d{4})年(\d{1,2})月(\d{1,2})日柜台流通式债券报价（现券买卖）', value['title'])
+    title = re.fullmatch(quote_title_pattern(profile), value['title'])
     if title is None or date(*map(int, title.groups())).isoformat() != value['selected_date']:
         raise ValueError('Quote UI title day mismatch.')
     captured = _stamp(value['captured_at'])
     if captured is None or captured != _stamp(report['captured_at']): raise ValueError('Quote capture time mismatch.')
     evidence = list(RawMarketEvidence.objects.filter(pk__in=report['evidence_refs'], content_hash=value['raw_sha256'],
-        source__identifier='SOURCE05', fetched_at=captured))
+        source__identifier=profile.source_id, source__version=QUOTE_SOURCE_VERSION, fetched_at=captured))
     if not evidence: raise ValueError('Quote capture raw identity missing.')
     snapshots = [r['id'] for r in report['publication_refs'] if r['kind'] == 'bond_quote']
-    for snapshot in BondQuoteSnapshot.objects.filter(pk__in=snapshots):
+    for snapshot in BondQuoteSnapshot.objects.filter(pk__in=snapshots).select_related('source'):
+        if (snapshot.source.identifier, snapshot.source.version) != (profile.source_id, QUOTE_SOURCE_VERSION):
+            raise ValueError('Quote capture publication source mismatch.')
         if report['status']=='UNCHANGED_RECONFIRMED' and report['counts']['published']==0:
             from .bond_quote_store import validate_complete
             validate_complete(snapshot)
@@ -361,10 +369,10 @@ def _validate(report, *, context=None):
             or item['status'] not in STATUSES or not re.fullmatch('[A-Z0-9_]{0,100}', item['reason'])):
             raise ValueError('Closed source result item required.')
         if item['business_date'] is not None: date.fromisoformat(item['business_date'])
-        dates = _refs(item['evidence_refs'], item['publication_refs'])
+        dates = _refs(item['evidence_refs'], item['publication_refs'], report['source_id'])
         if item['business_date'] is not None and item['publication_refs'] and item['business_date'] not in dates:
             raise ValueError('Source item business date does not match publication.')
-    dates = _refs(report['evidence_refs'], report['publication_refs'])
+    dates = _refs(report['evidence_refs'], report['publication_refs'], report['source_id'])
     if not set(report['business_dates']) <= dates:
         raise ValueError('Source business dates do not match database facts.')
     _requests(report)

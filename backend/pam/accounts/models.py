@@ -7,6 +7,7 @@ from django.db import models
 from pam.core.models import AcceptedRevision, BusinessDateField, ImmutableModel, UTCDateTimeField
 from pam.core.references import EntityRef, require_uuid
 from pam.core.values import INT64_MAX, utc_now
+from pam.market.official_profiles import BANK_PROFILES, DEFAULT_BOND_BANK
 from .funds import ATTRIBUTIONS, BUCKETS, CADENCES, CODE, FLAGS, HASH, KEY, MODULES, FUND_MODULES
 
 
@@ -265,11 +266,15 @@ class BondHolding(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     instrument = models.ForeignKey(BondInstrument, on_delete=models.PROTECT)
+    bank_code = models.CharField(max_length=5, choices=choices(BANK_PROFILES), default=DEFAULT_BOND_BANK)
     created_at = UTCDateTimeField(default=utc_now, editable=False)
     archived_at = UTCDateTimeField(null=True, blank=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=("owner", "instrument"), name="accounts_unique_bond_holding")]
+        constraints = [
+            models.UniqueConstraint(fields=("owner", "instrument", "bank_code"), name="accounts_unique_bond_holding_bank"),
+            models.CheckConstraint(condition=models.Q(bank_code__in=tuple(BANK_PROFILES)), name="accounts_bond_holding_bank"),
+        ]
 
     @property
     def reference(self):

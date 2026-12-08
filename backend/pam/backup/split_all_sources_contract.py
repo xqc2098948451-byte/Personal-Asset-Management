@@ -271,10 +271,11 @@ def _owner_supported(owner, reference, tables, personal_tables, nav_tables):
 
 def _validate_quotes(objects):
     from pam.market.bond_quote_store import _side_payload
-    from pam.market.bond_quotes import DateBindingEvidence, SOURCE_BINDING, PRODUCER, BEIJING, exact_number, CATEGORIES
+    from pam.market.bond_quotes import DateBindingEvidence, PRODUCER, BEIJING, exact_number, CATEGORIES, source_binding
     used_queries = {}
     for snapshot in objects['market_bondquotesnapshot'].values():
         ev=snapshot.raw_evidence
+        expected_binding = source_binding(ev.source.identifier)
         intents=[i for i in objects['market_rawbodywriteintent'].values() if i.published_evidence_id==ev.pk]
         if len(intents)!=1 or intents[0].request_context!={'quotationDate':snapshot.request_context_date.isoformat()}:
             raise ValueError('Quote request day differs from completed intent')
@@ -287,10 +288,10 @@ def _validate_quotes(objects):
         if query in used_queries and used_queries[query]!=ev.pk: raise ValueError('Quote query reused')
         used_queries[query]=ev.pk
         manifest=snapshot.manifest
-        if (snapshot.source_id!=ev.source_id or (ev.source.identifier,ev.source.version,snapshot.validator_binding)!=SOURCE_BINDING
+        if (snapshot.source_id!=ev.source_id or (ev.source.identifier,ev.source.version,snapshot.validator_binding)!=expected_binding
             or snapshot.quote_date!=day or day>ev.fetched_at.astimezone(BEIJING).date()
             or sha256(canonical(manifest).encode()).hexdigest()!=snapshot.snapshot_hash or manifest['producer']!=PRODUCER
-            or manifest['source_binding']!=list(SOURCE_BINDING) or manifest['date_binding']!=snapshot.date_binding
+            or manifest['source_binding']!=list(expected_binding) or manifest['date_binding']!=snapshot.date_binding
             or manifest['raw_evidence_id']!=str(ev.pk) or manifest['raw_sha256']!=ev.content_hash
             or manifest['quote_date']!=day.isoformat()): raise ValueError('Quote binding differs')
         sides=[r for r in objects['market_bondquoteside'].values() if r.snapshot_id==snapshot.pk]
@@ -323,6 +324,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         nav_tables = _nav_tables(tables)
         legacy.validate_semantics(nav_tables,snapshot_at,personal_tables)
         from pam.market.registry import source05_raw_evidence_spec
+        from pam.market.official_profiles import QUOTE_SOURCE_PROFILES, QUOTE_SOURCE_VERSION
         from pam.market.bond_conventions import DOCUMENTS
         from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX
         nav_sources={r['id'] for r in records(nav_tables,'market_marketsource')}
@@ -336,8 +338,9 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 kind=source.identifier[len('eid-live-'):-7].upper();parent=source.identifier[-6:]
                 if source.spec!=spec_dict(live_spec(kind,parent)) or source.validation_status!='NOT_VALIDATED':
                     raise ValueError('Unreviewed current fund disclosure source')
-            elif source.identifier=='SOURCE05':
-                if (source.spec,source.version,source.validation_status)!=(source05_raw_evidence_spec(),'2','NOT_VALIDATED'):
+            elif source.identifier in QUOTE_SOURCE_PROFILES:
+                if (source.spec,source.version,source.validation_status)!=(
+                        source05_raw_evidence_spec(source_id=source.identifier),QUOTE_SOURCE_VERSION,'NOT_VALIDATED'):
                     raise ValueError('Unreviewed SOURCE05 source')
             elif source.identifier.startswith(('eid-detail-','eid-fc-')):
                 from pam.market.confirmed_funds import catalog, _eid_spec
@@ -472,7 +475,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
             if len(pins)!=1 or (pins[0].owner_id,pins[0].target_kind,pins[0].target_identity,pins[0].pin_class,pins[0].durable,pins[0].expires_at,pins[0].scope)!=('SOURCE05_SOURCE_VALIDATION','body',intent.response_sha256,'SOURCE_VALIDATION',True,None,_scope(intent,ev)):
                 raise ValueError('Published intent protection differs')
         for ev in objects['market_rawmarketevidence'].values():
-            if ev.source.identifier=='SOURCE05' and ev.pk not in intents: raise ValueError('Published raw intent missing')
+            if ev.source.identifier in QUOTE_SOURCE_PROFILES and ev.pk not in intents:
+                raise ValueError('Published raw intent missing')
         parsed={r.evidence_id for r in objects['market_evidenceparse'].values()}
         parsed.update(r.evidence_id for r in objects['market_bondrevisionevidence'].values())
         parsed.update(r.evidence_id for r in objects['market_bondreferencesnapshot'].values())
@@ -617,13 +621,13 @@ def validate_body_provenance(tables, read_body, snapshot_at):
     for revision in objects['market_bondreferencesnapshot'].values():
         if parse_reference(revision.code,read_body(revision.evidence.body_id))!=revision.payload:
             raise RestoreInvalid('MARKET_LATEST observed bond reference raw payload differs.')
-    from pam.market.official_profiles import registered_profile
+    from pam.market.official_profiles import quote_profile
     from pam.market.source05_security import validate_source05_response,_parse_json
     from pam.market.adapters.chinabond_abc import _project_rows,ChinaBondQuoteCandidate
     from pam.market.bond_quotes import normalize,DateBindingEvidence,OwnerTimezonePolicy
     from pam.market.bond_quote_store import _side_payload
-    profile=registered_profile('CHINABOND_ABC_0002')
     for intent in objects['market_rawbodywriteintent'].values():
+        profile = quote_profile(profile_id=intent.profile_id, source_id=intent.source.identifier)
         body=read_body(intent.response_sha256)
         verdict=validate_source05_response(body,endpoint=f'{profile.scheme}://{profile.host}{profile.path}',
             method=profile.method,request=json.loads(profile.request_body(intent.request_context['quotationDate'])),
@@ -631,7 +635,7 @@ def validate_body_provenance(tables, read_body, snapshot_at):
         if not verdict.accepted: raise RestoreInvalid('MARKET_LATEST SOURCE05 raw validator rejected.')
         for snapshot in objects['market_bondquotesnapshot'].values():
             if snapshot.raw_evidence_id!=intent.published_evidence_id: continue
-            c=ChinaBondQuoteCandidate('SOURCE05',profile.profile_id,profile.version,profile.validator_binding,
+            c=ChinaBondQuoteCandidate(profile.source_id,profile.profile_id,profile.version,profile.validator_binding,
                 intent.published_evidence_id,intent.response_sha256,intent.request_context['quotationDate'],intent.captured_at,_project_rows(_parse_json(body)))
             b=dict(snapshot.date_binding)
             for key in ('request_context_date','ui_title_date'): b[key]=date.fromisoformat(b[key])

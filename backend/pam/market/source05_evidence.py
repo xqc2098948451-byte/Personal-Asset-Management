@@ -2,18 +2,23 @@
 import hashlib
 import json
 from pam.core.values import require_utc
-from .official_profiles import registered_profile
+from .official_profiles import quote_profile
 from .official_transport import WireResponse
 from .models import RawMarketEvidence
 from .source05_security import validate_source05_response
 from . import body_intents
 
 
-def prepare_source05(response, *, quotation_date, request_bytes, request_sha256, method, host, path, intent_id=None):
-    profile = registered_profile('CHINABOND_ABC_0002')
+def prepare_source05(response, *, quotation_date, request_bytes, request_sha256, method, host, path,
+                     intent_id=None, profile_id=None):
+    if type(response) is not WireResponse:
+        raise ValueError('SOURCE05_STORAGE_PREWRITE_REJECTED')
+    try:
+        profile = quote_profile(profile_id=profile_id if profile_id is not None else response.profile_id)
+    except ValueError:
+        raise ValueError('SOURCE05_STORAGE_PREWRITE_REJECTED') from None
     exact = profile.request_body(quotation_date)
-    if (type(response) is not WireResponse or
-            (response.profile_id,response.profile_version,response.validator_binding) !=
+    if ((response.profile_id,response.profile_version,response.validator_binding) !=
             (profile.profile_id,profile.version,profile.validator_binding)
             or (method,host,path) != (profile.method,profile.host,profile.path)
             or type(request_bytes) is not bytes or request_bytes != exact

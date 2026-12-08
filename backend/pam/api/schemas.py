@@ -8,6 +8,8 @@ import json
 from math import isfinite
 import re
 
+from pam.market.official_profiles import BANK_PROFILES
+
 from .metrics import ASSET_READ_SCHEMA_VERSION
 
 
@@ -63,6 +65,7 @@ NOT_EVALUATED = choice('NOT_EVALUATED')
 EVALUATION = choice('EVALUATED', 'NOT_EVALUATED')
 BINDING = choice('IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN')
 SIDE = choice('CLIENT_BUY', 'CLIENT_SELL')
+BOND_BANK = choice(*BANK_PROFILES)
 
 _envelope = dict(schema_version=choice(ASSET_READ_SCHEMA_VERSION), request_id=NONEMPTY,
     run_id=NONEMPTY, strategy_version_id=NONEMPTY, data_generation=NATURAL, calculated_at=STRING,
@@ -90,7 +93,7 @@ _dca = dict(holding_id=NS, fund_code=NS, plan_id=STRING, revision_id=STRING, amo
     as_of_date=DATE, confirmation=ref('Confirmation'), purchase_terms=ref('PurchaseTerms'),
     valuation_binding=choice('IN_CURRENT_RUN'))
 _price = dict(value=ND, unit=choice('CNY_PER_100_FACE'), price_basis=choice('DIRTY'), currency=choice('CNY'),
-    quote_id=NS, snapshot_id=NS, quote_date=DAY, availability=choice('CURRENT', 'FALLBACK', 'MISSING'),
+    quote_id=NS, snapshot_id=NS, quote_date=DAY, quote_timestamp=NS, availability=choice('CURRENT', 'FALLBACK', 'MISSING'),
     fallback_reason=NS, used_in_current_run=BOOLEAN, valuation_input_binding=BINDING,
     source_refs=array(ref('SourceIdentity')), fetched_at=NS, not_evaluated_reason=NS)
 _expense_amount = nullable(MINOR)
@@ -147,10 +150,11 @@ DEFINITIONS = {
     'HoldingPendingFields': obj(holding_id=STRING, **_pending, optional=('automatic_amount',)),
     'HoldingBase': obj(**_holding),
     'FundHolding': obj(**_holding, module=choice('equity', 'gold'), **_valued, nav=ref('Nav')),
-    'BondHolding': obj(**_holding, module=choice('bond'), **_valued, ytm=METRIC, cost_xirr=METRIC,
+    'BondHolding': obj(**_holding, module=choice('bond'), bank_code=BOND_BANK, bank_name=NONEMPTY,
+        **_valued, ytm=METRIC, cost_xirr=METRIC,
         modified_duration=METRIC, dv01=METRIC, bond_type=NS, maturity_date=DAY, maturity_reason=NS,
         maturity_sources=array(obj(source=STRING, id=STRING)), purchase_lots=array(obj(
-            settlement_date=DAY, face_amount=DECIMAL, total_cost=DECIMAL)), optional=('purchase_lots',)),
+            settlement_date=DAY, face_amount=DECIMAL, total_cost=DECIMAL)), optional=('bank_code', 'bank_name', 'purchase_lots')),
     'CashHolding': obj(**_holding, module=choice('cash'), storage_label=NS, planned_use=NS),
     'Holding': union(ref('FundHolding'), ref('BondHolding'), ref('CashHolding')),
     'OfficialSummary': obj(version=choice('EID_PRODUCT_SUMMARY_V1'), code=STRING, currency=choice('CNY'),
@@ -183,19 +187,20 @@ DEFINITIONS = {
             difference=DECIMAL)), simulation_plan=nullable(obj(as_of_date=DATE, amount=DECIMAL)),
         simulation_plans=array(obj(plan_id=STRING, plan_revision_id=STRING, amount=DECIMAL, as_of_date=DATE,
             enabled=BOOLEAN)), available_plans=array(ref('CashAvailablePlan')), pending_simulation_ids=array(STRING)),
-    'BuyPrice': obj(side=choice('CLIENT_BUY'), **_price),
-    'SellPrice': obj(side=choice('CLIENT_SELL'), **_price),
+    'BuyPrice': obj(side=choice('CLIENT_BUY'), **_price, optional=('quote_timestamp',)),
+    'SellPrice': obj(side=choice('CLIENT_SELL'), **_price, optional=('quote_timestamp',)),
     'QuoteYield': obj(value=ND, unit=choice('DECIMAL_RATE'), origin=choice('SYSTEM_CALCULATED'), status=EVALUATION,
         reason=NS, quote_id=NS, quote_date=DAY, source_refs=array(ref('SourceIdentity')), used_in_current_run=BOOLEAN,
         metric_snapshot_id=NS, reference_observed_at=NS, computed_at=NS, scope=NS, modified_duration=ND, dv01_per_100=ND),
-    'QuoteRow': obj(instrument_code=STRING, name=STRING, type=STRING, coupon=ND, coupon_unit=choice('PERCENT'),
+    'QuoteRow': obj(instrument_code=STRING, bank_code=BOND_BANK, bank_name=NONEMPTY,
+        name=STRING, type=STRING, coupon=ND, coupon_unit=choice('PERCENT'),
         maturity=DAY, maturity_reason=NS, maturity_contract_revision_id=NS, remaining_maturity=NS,
         remaining_maturity_reason=NS, quote_date=obj(client_buy=DAY, client_sell=DAY),
         client_buy_price=ref('BuyPrice'), client_sell_price=ref('SellPrice'),
         client_buy_ytm=ref('QuoteYield'), client_sell_ytm=ref('QuoteYield'),
         coverage=obj(scope=choice('ADMITTED_CURRENT_QUOTE_SIDES'), available_sides=array(SIDE),
             full_market_coverage=choice('NOT_ASSERTED')), data_status=nullable(DATA_STATUS), data_status_reason=NS,
-        used_in_current_run=BOOLEAN),
+        used_in_current_run=BOOLEAN, optional=('bank_code', 'bank_name')),
     'OverviewData': obj(previous_day_delta=nullable(ref('OverviewDelta')), daily_series=array(ref('DailySeriesPoint')),
         personal_total=METRIC, strategic_base=METRIC, equity=METRIC, bond=METRIC, gold=METRIC, net_assets=METRIC,
         nav_disclosure_policy=nullable(choice('nav-disclosure-not-assessed-v1')), cash_balance=METRIC,

@@ -10,6 +10,8 @@ from hashlib import sha256
 import json
 from uuid import UUID
 
+from .bond_quote_inputs import captured_sell_quote
+
 ZERO = Decimal(0)
 
 
@@ -114,10 +116,9 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
                     fund[module].append((value if eligible else None,cost if eligible else None,profit,units))
                 elif kind=='bond_holding_revision':
                     face=number(data['face_amount_minor'])/100;cost=number(data['total_cost_minor'])/100
-                    quotes=[r for r in leaves if r['model']=='bond_quote_side'
-                        and r['data']['instrument_code']==entity['bond_code'] and r['data']['side']=='CLIENT_SELL']
-                    value=(face*number(quotes[0]['data']['price'])/100 if len(quotes)==1
-                        and quotes[0]['data']['price_basis']=='DIRTY' else None)
+                    quote = captured_sell_quote(entity, leaves)
+                    value=(face*number(quote['data']['price'])/100 if quote is not None
+                        and quote['data']['price_basis']=='DIRTY' else None)
                     profit=value-cost if value is not None else None
                     prefix='bond.'+ref['id']
                     check(prefix+'.market_value',value);check(prefix+'.unrealized_pl',profit)

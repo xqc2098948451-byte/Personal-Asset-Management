@@ -23,6 +23,33 @@ function filterButton(w: ReturnType<typeof mount>, group: string, label: string)
   return w.get(`[aria-label="${group}"]`).findAll('button').find(button => button.text() === label)!
 }
 describe('bond quote filtering and presentation', () => {
+  it('compares available banks for the same instrument and switches to a single bank', async () => {
+    const first = quotedBonds(), base = first.data[0]!
+    const icbc = { ...clone(base), bank_code: 'ICBC', bank_name: '工商银行',
+      client_buy_price: { ...base.client_buy_price, value: '104.50', quote_timestamp: '2026-10-12T02:12:15Z' } }
+    const transport = fixtureTransport({
+      '/api/v1/bonds/quotes/?limit=50&offset=0': first,
+      '/api/v1/bonds/quotes/?limit=50&offset=0&bank_code=ALL': {
+        ...first, data: [{ ...base, bank_code: 'ABC' }, icbc], pagination: { ...first.pagination, count: 2 },
+      },
+      '/api/v1/bonds/quotes/?limit=50&offset=0&bank_code=ICBC': { ...first, data: [icbc] },
+    })
+    const w = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    await filterButton(w, '报价银行', '全部银行').trigger('click')
+    await flushPromises()
+    const table = w.get('.quotes-table')
+    for (const label of ['农业银行', '工商银行', '买入全价', '客户买入 YTM', '报价时间', '104.50', '10:12:15']) {
+      expect(table.text()).toContain(label)
+    }
+    expect(table.text()).not.toMatch(/卖出全价|99\.125/)
+    expect(rows(w)).toHaveLength(2)
+    await filterButton(w, '报价银行', '工商银行').trigger('click')
+    await flushPromises()
+    expect(rows(w)).toHaveLength(1)
+    expect(rows(w)[0]!.text()).toContain('工商银行')
+    w.unmount()
+  })
   it('hides disclosure material, maturity dates and availability details', async () => {
     const { w, transport } = await view()
     expect(w.text()).not.toContain('已采集债券资料')

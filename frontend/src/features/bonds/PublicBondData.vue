@@ -10,7 +10,8 @@ const contract = shape({ instrument_code: text, name: text, issuer: text, catego
   fetched_at: nullable(text), source_url: text, source_id: oneOf('SOURCE06'), revision_id: nullable(text),
   status: oneOf('PARTIAL_DATED_FACT_REVISION', 'CONFLICT', 'MISSING', 'EXCLUDED'), reason: text,
   effectivity: oneOf('DATED_DISCLOSURE_ONLY_CURRENT_CONTRACT_UNKNOWN'), fields: dictionary(text) })
-const source = shape({ source_id: oneOf('SOURCE05', 'SOURCE06'), enabled: nullable(bool),
+const source = shape({ source_id: oneOf('SOURCE05', 'SOURCE05_ICBC', 'SOURCE05_BOC', 'SOURCE05_CCB', 'SOURCE05_BOCOM', 'SOURCE05_CMB', 'SOURCE06'),
+  bank_name: (v: unknown) => v === undefined ? null : text(v), enabled: nullable(bool),
   status: oneOf('PUBLISHED', 'UNCHANGED_RECONFIRMED', 'ARCHIVED_ACCEPTED', 'PARTIAL', 'FAILED', 'SKIPPED', 'UNKNOWN'),
   job_status: oneOf('QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'SKIPPED', 'NO_ATTEMPT'), attempted_at: nullable(text),
   finished_at: nullable(text), last_success_at: nullable(text), error_category: nullable(text) })
@@ -39,8 +40,8 @@ defineExpose({ refresh: resource.refresh, busy: resource.busy })
       <p class="read-note">报价数量不表示本次采集成功或当前时效；具体报价日期见行情表。</p>
       <div class="metric-grid">
         <div v-for="item in data.sources" :key="item.source_id">
-          <h3>{{ item.source_id === 'SOURCE05' ? '中债农行报价' : '债券披露资料' }}</h3>
-          <p :role="item.status === 'FAILED' ? 'status' : undefined">{{ item.source_id === 'SOURCE05' && item.status === 'FAILED' ? '报价采集失败' : statuses[item.status] }}<span v-if="item.enabled === false"> · 调度已停用</span></p>
+          <h3>{{ item.source_id === 'SOURCE06' ? '债券披露资料' : item.bank_name ? `中债${item.bank_name}报价` : '中债农行报价' }}</h3>
+          <p :role="item.status === 'FAILED' ? 'status' : undefined">{{ item.source_id !== 'SOURCE06' && item.status === 'FAILED' ? '报价采集失败' : statuses[item.status] }}<span v-if="item.enabled === false"> · 调度已停用</span></p>
           <p class="read-note">最近采集尝试 {{ when(item.attempted_at) }}（北京时间）<br>最新调度：{{ statuses[item.job_status] }}<br v-if="item.status === 'FAILED' || item.status === 'UNKNOWN'"><span v-if="item.status === 'FAILED' || item.status === 'UNKNOWN'">{{ item.error_category }}；具体失败环节待排查。</span></p>
         </div>
       </div>

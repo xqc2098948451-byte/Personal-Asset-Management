@@ -1,4 +1,7 @@
 """Captured account facts; no calls to current_revision or mutable account state."""
+from pam.calculation.bond_quote_inputs import captured_sell_quote
+from pam.market.official_profiles import DEFAULT_BOND_BANK
+
 from .common import asset_get, page
 from .metrics import metric, scaled_fact
 
@@ -84,9 +87,9 @@ def account_facts(ctx, module=None):
                 row['total_cost'] = scaled_fact(data['total_cost_minor'] + automatic['cost_minor'], 2)
                 row['pending_fields']['automatic_amount'] = scaled_fact(automatic['pending_minor'], 2)
         if kind == 'bond_holding_revision':
-            sides=[l for l in ctx.manifest['market'] if l['model']=='bond_quote_side'
-                and l['data']['instrument_code']==entity['bond_code'] and l['data']['side']=='CLIENT_SELL']
-            row['bond_type']=sides[0]['data'].get('category') if len(sides)==1 else None
+            side = captured_sell_quote(entity, ctx.manifest['market'])
+            row['bank_code'] = entity.get('bank_code', DEFAULT_BOND_BANK)
+            row['bond_type'] = side['data'].get('category') if side else None
             row.update(ytm=metric(ctx, prefix + '.ytm', 'DECIMAL_RATE'),
                 cost_xirr=metric(ctx, prefix + '.cost_xirr', 'DECIMAL_RATE'),
                 modified_duration=metric(ctx, prefix + '.duration', 'YEARS'),

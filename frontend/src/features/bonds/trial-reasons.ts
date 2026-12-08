@@ -13,6 +13,7 @@ const explanations: Record<string, string> = {
   AMBIGUOUS_CASHFLOWS: '现金流无法得到唯一年化回报，请核对逐批实付金额与合同现金流。',
   ACTUAL_HOLDINGS_AHEAD_OF_CAPTURE: '持仓已更新，当前估值尚未包含最新事实；请等待新估值后重新载入资料。',
   CONTRACT_CHANGED: '合同资料已变化，请由维护者核对后等待新估值。',
+  HOLDING_BANK_MISMATCH: '持仓开户行与所选报价银行不同，可使用空组合试算。',
 }
 export function trialReason(value: string | null): string {
   if (/^\d{6,8}$/.test(value ?? '')) return `${value}：缺少同日有效报价或完整合同，请由维护者核对资料后等待新估值。`

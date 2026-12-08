@@ -2084,6 +2084,20 @@
             "bond"
           ]
         },
+        "bank_code": {
+          "enum": [
+            "ICBC",
+            "ABC",
+            "BOC",
+            "CCB",
+            "BOCOM",
+            "CMB"
+          ]
+        },
+        "bank_name": {
+          "type": "string",
+          "minLength": 1
+        },
         "market_value": {
           "$ref": "#/$defs/Metric"
         },
@@ -3511,6 +3525,16 @@
             }
           ]
         },
+        "quote_timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "availability": {
           "enum": [
             "CURRENT",
@@ -3644,6 +3668,16 @@
               "type": "string",
               "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
               "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote_timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
             },
             {
               "type": "null"
@@ -3883,6 +3917,20 @@
       "properties": {
         "instrument_code": {
           "type": "string"
+        },
+        "bank_code": {
+          "enum": [
+            "ICBC",
+            "ABC",
+            "BOC",
+            "CCB",
+            "BOCOM",
+            "CMB"
+          ]
+        },
+        "bank_name": {
+          "type": "string",
+          "minLength": 1
         },
         "name": {
           "type": "string"

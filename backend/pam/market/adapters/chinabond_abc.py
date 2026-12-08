@@ -13,7 +13,7 @@ from uuid import UUID
 from .. import source05_evidence, source05_security
 from ..evidence import BodyStore
 from ..models import RawBodyWriteIntent, RawMarketEvidence
-from ..official_profiles import registered_profile
+from ..official_profiles import QUOTE_SOURCE_VERSION, candidate_quote_profile, quote_profile
 from ..official_transport import GenericOfficialSourceTransport
 
 
@@ -48,17 +48,6 @@ class ChinaBondAdapterRejected(ValueError):
     """Closed local failure, without upstream body/fields or dependency text."""
 
 
-def _checked_profile(quotation_date):
-    profile=registered_profile('CHINABOND_ABC_0002')
-    if (profile.profile_id,profile.version,profile.source_id,profile.scheme,profile.port,
-            profile.method,profile.host,profile.path,profile.validator_binding)!= (
-            'CHINABOND_ABC_0002','1','SOURCE05','https',443,'POST','www.chinabond.com.cn',
-            '/dbiw/getCashAndNewIssueBondQuotation','S05-REAL-OBSERVED-STRICT-v2'):
-        raise ValueError()
-    profile.request_body(quotation_date)
-    return profile
-
-
 def _project_rows(value):
     return tuple(ChinaBondQuoteRowCandidate(
         bond_code=row['bondCode'], bond_name=row['bondNameAbbr'], bond_type=row['bondFeature'],
@@ -73,21 +62,21 @@ def verify_stored_candidate(candidate, store):
     try:
         if type(candidate) is not ChinaBondQuoteCandidate or type(store) is not BodyStore:
             raise ValueError()
+        profile = candidate_quote_profile(candidate)
         evidence = RawMarketEvidence.objects.select_related('source','body').get(pk=candidate.raw_evidence_id)
         evidence.clean()
         intent = RawBodyWriteIntent.objects.get(published_evidence=evidence, state='PUBLISHED')
         intent.clean()
         if ((evidence.source.identifier,evidence.source.version,evidence.source.spec.get('spec_kind'),
                 evidence.parser_version,evidence.content_hash,evidence.fetched_at,evidence.body.availability) !=
-                ('SOURCE05','2','RAW_EVIDENCE_V1',candidate.validator_version,candidate.raw_sha256,
+                (profile.source_id,QUOTE_SOURCE_VERSION,'RAW_EVIDENCE_V1',candidate.validator_version,candidate.raw_sha256,
                  candidate.captured_at,'PRESENT')
-                or (candidate.source_id,candidate.profile_id,candidate.profile_version,candidate.validator_version) !=
-                   ('SOURCE05','CHINABOND_ABC_0002','1','S05-REAL-OBSERVED-STRICT-v2')
                 or intent.source_id != evidence.source_id or intent.response_sha256 != candidate.raw_sha256
+                or (intent.profile_id, intent.profile_version, intent.validator_binding) !=
+                   (profile.profile_id, profile.version, profile.validator_binding)
                 or intent.request_context != {'quotationDate':candidate.request_context_date}
                 or intent.captured_at != candidate.captured_at):
             raise ValueError()
-        profile = registered_profile(candidate.profile_id)
         body = store.read(candidate.raw_sha256)
         verdict = source05_security.validate_source05_response(body,
             endpoint=f'{profile.scheme}://{profile.host}{profile.path}',method=profile.method,
@@ -101,15 +90,16 @@ def verify_stored_candidate(candidate, store):
 
 
 class ChinaBondABCAdapter:
-    def __init__(self, transport: GenericOfficialSourceTransport, store: BodyStore):
+    def __init__(self, transport: GenericOfficialSourceTransport, store: BodyStore, *, profile_id=None, source_id=None):
         if type(transport) is not GenericOfficialSourceTransport or type(store) is not BodyStore:
             raise ChinaBondAdapterRejected('SOURCE05_ADAPTER_DEPENDENCY')
         self._transport, self._store = transport, store
+        self.profile = quote_profile(profile_id=profile_id, source_id=source_id)
 
     def fetch(self, *, quotation_date: str) -> ChinaBondQuoteCandidate:
         try:
-            _checked_profile(quotation_date)
-            response=self._transport.request('CHINABOND_ABC_0002',quotation_date=quotation_date)
+            self.profile.request_body(quotation_date)
+            response=self._transport.request(self.profile.profile_id,quotation_date=quotation_date)
             return self.accept_captured(response,quotation_date=quotation_date)
         except Exception:
             raise ChinaBondAdapterRejected('SOURCE05_ADAPTER_FAILED') from None
@@ -117,12 +107,12 @@ class ChinaBondABCAdapter:
     def accept_captured(self, response, *, quotation_date: str) -> ChinaBondQuoteCandidate:
         """Archive one already guarded actual response; performs zero network IO."""
         try:
-            profile = _checked_profile(quotation_date)
+            profile = self.profile
             request = profile.request_body(quotation_date)
             request_sha256 = hashlib.sha256(request).hexdigest()
             evidence = source05_evidence.store_source05(response, store=self._store,
                 quotation_date=quotation_date, request_bytes=request, request_sha256=request_sha256,
-                method=profile.method, host=profile.host, path=profile.path)
+                method=profile.method, host=profile.host, path=profile.path, profile_id=profile.profile_id)
 
             # Verify the returned publication belongs to this exact call, including
             # its independent request context when another query shares the body.
@@ -133,7 +123,7 @@ class ChinaBondABCAdapter:
                     evidence.source.spec.get('spec_kind'), evidence.source.validation_status,
                     evidence.content_hash, evidence.body_id, evidence.size, evidence.fetched_at,
                     evidence.mime_type, evidence.parser_version, evidence.request_path, evidence.as_of_date) != (
-                    profile.source_id, '2', 'RAW_EVIDENCE_V1', 'NOT_VALIDATED',
+                    profile.source_id, QUOTE_SOURCE_VERSION, 'RAW_EVIDENCE_V1', 'NOT_VALIDATED',
                     response.sha256, response.sha256, len(response.body), response.captured_at,
                     response.mime_type, profile.validator_binding, profile.path, None):
                 raise ValueError()

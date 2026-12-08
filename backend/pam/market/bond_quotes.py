@@ -15,8 +15,15 @@ from pam.calculation.bonds.quantlib_adapter import solve_ytm, _calendar, _busine
 from .adapters.chinabond_abc import ChinaBondQuoteCandidate, ChinaBondQuoteRowCandidate
 from .bond_conventions import validate_code
 from .contracts import decimal_text
+from .official_profiles import QUOTE_SOURCE_VERSION, candidate_quote_profile, quote_profile
 
-SOURCE_BINDING = ('SOURCE05', '2', 'S05-REAL-OBSERVED-STRICT-v2')
+
+def source_binding(source_id=None):
+    profile = quote_profile(source_id=source_id)
+    return profile.source_id, QUOTE_SOURCE_VERSION, profile.validator_binding
+
+
+SOURCE_BINDING = source_binding()
 PRODUCER = 'WU017_SOURCE05_V2'
 TIMEZONE_BASIS = 'OWNER_CONFIRMED_BEIJING_TIME_V1'
 BEIJING = timezone(timedelta(hours=8), 'Asia/Shanghai')
@@ -116,11 +123,13 @@ class NormalizedQuotes:
 
 def normalize(candidate, *, date_binding, observed_on, timezone_policy=None):
     if (type(candidate) is not ChinaBondQuoteCandidate or type(candidate.rows) is not tuple
-            or (candidate.source_id, candidate.profile_id, candidate.profile_version, candidate.validator_version)
-                != ('SOURCE05', 'CHINABOND_ABC_0002', '1', SOURCE_BINDING[2])
             or len(candidate.rows) > 10000 or not isinstance(candidate.raw_evidence_id, UUID)
             or re.fullmatch('[0-9a-f]{64}', candidate.raw_sha256) is None):
         raise ValueError('UNADMITTED_QUOTE_CANDIDATE')
+    try:
+        candidate_quote_profile(candidate)
+    except ValueError:
+        raise ValueError('UNADMITTED_QUOTE_CANDIDATE') from None
     require_utc(candidate.captured_at)
     if type(date_binding) is not DateBindingEvidence:
         raise ValueError('TYPED_DATE_BINDING_REQUIRED')

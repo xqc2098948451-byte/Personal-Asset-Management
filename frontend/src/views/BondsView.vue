@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { api } from '../api/client'
+import { defaultBondBank, isBondBankCode, type BondBankCode } from '../api/bond-banks'
 import AssetTabs from '../components/AssetTabs.vue'
 import InvestmentDate from '../components/InvestmentDate.vue'
 import MetricValue from '../components/MetricValue.vue'
@@ -13,7 +14,7 @@ import BondHoldingsTable from '../features/bonds/BondHoldingsTable.vue'
 import { maturityBand, maturityBandNames } from '../features/bonds/maturity-bands'
 import type ManualControlsComponent from '../features/read/ManualControls.vue'
 const ManualControls = defineAsyncComponent(() => import('../features/read/ManualControls.vue'))
-import { bondsData, cashflowsData } from '../features/bonds/contracts'
+import { bondPortfolioData, cashflowsData } from '../features/bonds/contracts'
 import { bondTypeFilters, useBondQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
 import { record } from '../features/read/decode'
@@ -36,12 +37,17 @@ async function openRollover(draft: NonNullable<typeof rolloverDraft.value>) {
 }
 watch(() => api.state.sessionEpoch, () => { rolloverDraft.value = null }, { flush: 'sync' })
 const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'}]
-const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData), { key: 'bonds:overview', transport: client })
+const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondPortfolioData), { key: 'bonds:overview', transport: client })
 const refreshAfterSave = usePostSaveRefresh(page.refresh, () => page.value.value?.data_generation, client)
-const quotes = useBondQuotes(client)
-const bondNames = computed(() => new Map((quotes.value.value?.data ?? [])
+const quoteBank = ref<BondBankCode | 'ALL'>(defaultBondBank)
+const quotes = useBondQuotes(client, () => quoteBank.value)
+const holdingNames = useBondQuotes(client)
+const bondNames = computed(() => new Map([...(quotes.value.value?.data ?? []), ...(holdingNames.value.value?.data ?? [])]
   .filter(row => row.name.trim())
   .map(row => [row.instrument_code, row.name.trim()])))
+function selectQuoteBank(value: string) {
+  if (value === 'ALL' || isBondBankCode(value)) quoteBank.value = value
+}
 const flow=useResource(async()=>{
   const bond=page.value.value
   if(!bond)return null
@@ -211,7 +217,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    @retry="flow.refresh" @rollover="openRollover" />
  </div>
  </template>
- <BondQuotesPanel v-show="tab==='quotes'" :transport="client" :quotes="quotes" role="tabpanel" aria-label="行情"/>
+ <BondQuotesPanel v-show="tab==='quotes'" :transport="client" :quotes="quotes" :bank="quoteBank" role="tabpanel" aria-label="行情" @update:bank="selectQuoteBank"/>
  <div v-show="tab==='trial'" ref="trialPanel" role="tabpanel" aria-label="组合试算" tabindex="-1">
   <BondPortfolioTrial :transport="client" :active="tab === 'trial'" :rollover-draft="rolloverDraft" @clear-rollover="rolloverDraft = null" />
  </div>

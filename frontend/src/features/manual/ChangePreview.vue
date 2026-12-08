@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { bondBanks, isBondBankCode } from '../../api/bond-banks'
 import type { ChangeSummary, ConfirmationPreview } from './types'
 import type { PurchaseTerms } from '../fund-fees/contracts'
 import { quotePurchase } from './purchase'
 const props = defineProps<{ preview?: ConfirmationPreview | null; summary?: ChangeSummary; title?: string; labels?: Record<string, string> }>()
 const names: Record<string, string> = { units: '已持有份额', total_cost: '总成本', amount: '金额',
-  fund_code: '基金代码', bond_code: '债券代码', bucket: '基金类别',
+  fund_code: '基金代码', bond_code: '债券代码', bank_code: '开户行', bucket: '基金类别',
   'quantity.basis': '余额计量方式', 'quantity.face_amount': '债券面额', 'quantity.original_units': '债券原始份数',
   'quantity.face_value_per_unit': '每份面值', 'quantity.unit_source.kind': '单位来源',
   'in_transit.kind': '在途资料', 'in_transit.value': '在途值', 'in_transit.included_in_total_cost': '在途是否已含总成本',
@@ -39,7 +40,8 @@ function flatten(value: unknown, prefix = '', result: Record<string, string> = {
       if (['schema_version', 'scale', 'holding_id', 'position_id', 'revision_id', 'confirmation_id', 'plan_id', 'operation', 'previous_revision', 'created_at'].includes(key)) continue
       flatten(row[key], prefix ? `${prefix}.${key}` : key, result)
     }
-  } else result[prefix] = typeof value === 'boolean' ? value ? '是' : '否' : words[String(value)] ?? String(value)
+  } else result[prefix] = prefix === 'bank_code' && isBondBankCode(value) ? bondBanks[value]
+    : typeof value === 'boolean' ? value ? '是' : '否' : words[String(value)] ?? String(value)
   return result
 }
 function planValues(value: Record<string, unknown> | null) {

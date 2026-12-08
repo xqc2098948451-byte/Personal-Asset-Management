@@ -209,11 +209,13 @@ class BondContractAdapter:
         return {code:self.collect_code(code,as_of=as_of) if collect else self.select(code,as_of) for code in sorted(universe)}
 
     def enrich_quote_snapshot(self,identities,*,protected_codes,reference,as_of,collect=True):
+        """Resolve shared instrument facts using exact accepted quote side identities."""
+        from pam.market.bond_quote_store import accepted_quote
+
         if not isinstance(identities,(list,tuple)) or len(identities)>2048 or type(as_of) is not date:
             raise ValueError('Bounded accepted quote snapshot identities/as-of required.')
         bycode={}
         for identity in identities:
-            from pam.market.bond_quote_store import accepted_quote
             row=accepted_quote(identity)
             if row.snapshot.quote_date>as_of:raise ValueError('Future quote is not an accepted snapshot input.')
             bycode.setdefault(validate_code(row.instrument_code),[]).append(row.pk)

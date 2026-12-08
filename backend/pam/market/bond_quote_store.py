@@ -13,15 +13,14 @@ from django.db.models import F
 from pam.core.values import require_utc, utc_now
 from .adapters.chinabond_abc import verify_stored_candidate
 from .body_intents import _durable_write, storage_lock
-from .bond_quotes import (BEIJING, SOURCE_BINDING, PRODUCER, DateBindingEvidence, OwnerTimezonePolicy,
-    normalize, exact_number, CATEGORIES)
-from .bond_conventions import ADMITTED_ABC_QUOTE_SOURCES
+from .bond_quotes import (BEIJING, PRODUCER, DateBindingEvidence, OwnerTimezonePolicy,
+    normalize, exact_number, CATEGORIES, source_binding)
 from .contracts import canonical
 from .freshness import evaluate
 from .guards import _permit
 from .models import (BondQuoteSnapshot, BondQuoteSide, BondQuotePublication, BondQuoteCurrent,
     BondQuoteRefreshState, MarketSource, BondInstrumentRevision, RawMarketEvidence, RawBodyWriteIntent, RawBody, RetentionPin, PinRelease)
-from .official_profiles import registered_profile
+from .official_profiles import QUOTE_SOURCE_PROFILES, QUOTE_SOURCE_VERSION, quote_profile
 from .retention import _pin_body
 
 OWNER = 'WU017_BOND_QUOTE'
@@ -39,13 +38,14 @@ def validate_evidence(evidence, request_day):
     if intent is None:
         raise ValueError('PUBLISHED_RAW_INTENT_REQUIRED')
     intent.clean()
-    if ((source.identifier, source.version, evidence.parser_version) != SOURCE_BINDING
+    profile = quote_profile(profile_id=intent.profile_id, source_id=source.identifier)
+    if ((source.identifier, source.version, evidence.parser_version) != source_binding(source.identifier)
             or source.spec.get('spec_kind') != 'RAW_EVIDENCE_V1'
-            or source.spec.get('validator_binding') != SOURCE_BINDING[2]
+            or source.spec.get('validator_binding') != profile.validator_binding
             or evidence.as_of_date is not None or evidence.body.availability != 'PRESENT'
             or intent.source_id != source.pk or intent.response_sha256 != evidence.content_hash
             or intent.captured_at != evidence.fetched_at
-            or intent.request_sha256 != sha256(registered_profile('CHINABOND_ABC_0002').request_body(request_day.isoformat())).hexdigest()):
+            or intent.request_sha256 != sha256(profile.request_body(request_day.isoformat())).hexdigest()):
         raise ValueError('EXACT_SOURCE05_V2_EVIDENCE_REQUIRED')
     return intent
 
@@ -53,6 +53,7 @@ def validate_evidence(evidence, request_day):
 def validate_snapshot(snapshot):
     from types import SimpleNamespace
     validate_evidence(snapshot.raw_evidence, snapshot.request_context_date)
+    binding = source_binding(snapshot.source.identifier)
     m = snapshot.manifest
     b = dict(snapshot.date_binding)
     for field in ('request_context_date','ui_title_date'):
@@ -65,12 +66,12 @@ def validate_snapshot(snapshot):
     candidate = SimpleNamespace(raw_evidence_id=snapshot.raw_evidence_id,
         raw_sha256=snapshot.raw_evidence.content_hash, request_context_date=snapshot.request_context_date.isoformat())
     day = bound.validate(candidate, snapshot.created_at.astimezone(BEIJING).date())
-    if (snapshot.source_id != snapshot.raw_evidence.source_id or snapshot.validator_binding != SOURCE_BINDING[2]
+    if (snapshot.source_id != snapshot.raw_evidence.source_id or snapshot.validator_binding != binding[2]
             or snapshot.quote_date != day or day > snapshot.raw_evidence.fetched_at.astimezone(BEIJING).date()
             or digest(m) != snapshot.snapshot_hash or m['producer'] != PRODUCER
             or m['raw_evidence_id'] != str(snapshot.raw_evidence_id) or m['raw_sha256'] != snapshot.raw_evidence.content_hash
             or m['date_binding'] != snapshot.date_binding or m['quote_date'] != day.isoformat()
-            or m['source_binding'] != list(SOURCE_BINDING) or not m['sides']):
+            or m['source_binding'] != list(binding) or not m['sides']):
         raise ValueError('INVALID_BUSINESS_SNAPSHOT_BINDING')
 
 
@@ -181,8 +182,10 @@ def accepted_quote(identity):
     try:
         row = BondQuoteSide.objects.select_related('snapshot__source','snapshot__raw_evidence__body').get(pk=identity)
         snapshot = row.snapshot
-        binding = (snapshot.source.identifier,snapshot.source.version,snapshot.validator_binding,snapshot.manifest['producer'])
-        if binding not in ADMITTED_ABC_QUOTE_SOURCES or not BondQuotePublication.objects.filter(snapshot=snapshot).exists():
+        source = snapshot.source
+        if (source.identifier not in QUOTE_SOURCE_PROFILES or source.version != QUOTE_SOURCE_VERSION
+                or snapshot.manifest['producer'] != PRODUCER
+                or not BondQuotePublication.objects.filter(snapshot=snapshot).exists()):
             raise ValueError('UNPUBLISHED_BUSINESS_QUOTE')
         row.clean()
         validate_complete(snapshot)
@@ -285,10 +288,11 @@ class BondQuoteStore:
             BondQuoteRefreshState.objects.update_or_create(source=source,defaults=dict(snapshot=result.snapshot,
                 raw_evidence=evidence,request_context_date=request_day,outcome=result.outcome,attempted_at=attempted_at))
 
-    def failed_refresh(self, *, attempted_at=None, _commit=None):
+    def failed_refresh(self, *, attempted_at=None, source_id=None, _commit=None):
         attempted_at = attempted_at or utc_now()
         require_utc(attempted_at)
-        source = MarketSource.objects.filter(identifier=SOURCE_BINDING[0],version=SOURCE_BINDING[1]).first()
+        identifier, version, _ = source_binding(source_id)
+        source = MarketSource.objects.filter(identifier=identifier,version=version).first()
         if source:
             save = lambda:self._record_refresh(source,PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE'),attempted_at)
             if _commit is None:
@@ -318,8 +322,8 @@ class BondQuoteStore:
         normalized=normalize(candidate,date_binding=date_binding,
             observed_on=created_at.astimezone(BEIJING).date(),timezone_policy=timezone_policy)
         if not normalized.sides:return 'UNKNOWN'
-        old=BondQuoteSnapshot.objects.filter(source__identifier=SOURCE_BINDING[0],
-            source__version=SOURCE_BINDING[1],bondquotepublication__isnull=False).order_by('-created_at','-id').first()
+        old=BondQuoteSnapshot.objects.filter(source__identifier=candidate.source_id,
+            source__version=QUOTE_SOURCE_VERSION,bondquotepublication__isnull=False).order_by('-created_at','-id').first()
         if old is None:return 'CHANGED'
         validate_complete(old)
         fields=('instrument_code','bond_name','source_bond_type','category','side','price','coupon',
@@ -360,7 +364,8 @@ class BondQuoteStore:
             policy = asdict(timezone_policy) if type(timezone_policy) is OwnerTimezonePolicy else None
             if policy:
                 policy = {k:v.isoformat() if type(v) is date else v for k,v in policy.items()}
-            manifest = dict(producer=PRODUCER,source_binding=list(SOURCE_BINDING),raw_evidence_id=str(evidence.pk),
+            binding = source_binding(evidence.source.identifier)
+            manifest = dict(producer=PRODUCER,source_binding=list(binding),raw_evidence_id=str(evidence.pk),
                 raw_sha256=evidence.content_hash,date_binding=date_binding.payload(),
                 quote_date=normalized.quote_date.isoformat(),timezone_policy=policy,sides=payloads,
                 exclusions=[list(e) for e in normalized.exclusions])
@@ -421,7 +426,7 @@ class BondQuoteStore:
                     raise ValueError('QUERY_IDENTITY_ALREADY_BOUND_TO_OTHER_RESPONSE')
                 with _permit(('bond-quote-stage',publication_hash)):
                     snapshot = BondQuoteSnapshot.objects.create(source=fresh.source,raw_evidence=fresh,
-                        validator_binding=SOURCE_BINDING[2],request_context_date=date_binding.request_context_date,
+                        validator_binding=binding[2],request_context_date=date_binding.request_context_date,
                         quote_date=normalized.quote_date,date_binding=date_binding.payload(),manifest=publication_manifest,
                         snapshot_hash=publication_hash,created_at=created_at)
                 rows = _stage_quote_sides(snapshot, publication_payloads)
@@ -465,17 +470,19 @@ class BondQuoteStore:
             return _durable_write(save, _commit=lambda operation: _commit(operation,
                 data_date=normalized.quote_date))
 
-    def view(self, instrument_code, *, now, refresh=None, calendar=None, max_trading_age=None):
+    def view(self, instrument_code, *, now, source_id=None, refresh=None, calendar=None, max_trading_age=None):
         require_utc(now)
+        identifier, version, _ = source_binding(source_id)
         if refresh is None:
             state = BondQuoteRefreshState.objects.select_related('snapshot').filter(
-                source__identifier=SOURCE_BINDING[0],source__version=SOURCE_BINDING[1]).first()
+                source__identifier=identifier,source__version=version).first()
             if state:
                 refresh = PublicationResult(state.snapshot,state.outcome)
         result = {}
         for side in ('CLIENT_BUY','CLIENT_SELL'):
             pointer = BondQuoteCurrent.objects.as_of(now).filter(instrument_code=instrument_code,side=side,
-                source__identifier='SOURCE05',source__version='2',price_basis='DIRTY',currency='CNY',face_unit=100).first()
+                source__identifier=identifier,source__version=version,
+                price_basis='DIRTY',currency='CNY',face_unit=100).first()
             if pointer is None:
                 result[side] = dict(availability='MISSING',price=None,quote_date=None,source=None,side=side,
                     freshness='MISSING',suspension='UNKNOWN_UNLESS_SOURCE_EXPLICIT')
@@ -490,7 +497,7 @@ class BondQuoteStore:
                 if evaluated.reason != 'CALENDAR_UNKNOWN':
                     freshness = evaluated.status
             result[side] = dict(availability='FALLBACK' if fallback else 'CURRENT',price=row.price,
-                quote_date=row.snapshot.quote_date,source=SOURCE_BINDING[:2],side=row.side,
+                quote_date=row.snapshot.quote_date,source=(identifier,version),side=row.side,
                 freshness=freshness,ytm_status=row.ytm_status,ytm_value=row.ytm_value,
                 fallback_reason=(refresh.outcome if refresh.snapshot is None else 'NO_CURRENT_NEW_QUOTE_FOR_SIDE')
                     if fallback else None,suspension='UNKNOWN_UNLESS_SOURCE_EXPLICIT')

@@ -536,7 +536,8 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                     holding = CashPosition.objects.create(id=identity, owner=actor, cash_kind=source["cash_kind"])
                 elif normalized["module"] == "bond":
                     instrument, _ = BondInstrument.objects.get_or_create(bond_code=source["bond_code"])
-                    holding = BondHolding.objects.create(id=identity, owner=actor, instrument=instrument)
+                    bank = {"bank_code": source["bank_code"]} if "bank_code" in source else {}
+                    holding = BondHolding.objects.create(id=identity, owner=actor, instrument=instrument, **bank)
                 else:
                     fund, _ = FundInstrument.objects.get_or_create(fund_code=source["fund_code"])
                     holding = Holding.objects.create(id=identity, owner=actor, fund=fund, module=normalized["module"], bucket=source["bucket"])

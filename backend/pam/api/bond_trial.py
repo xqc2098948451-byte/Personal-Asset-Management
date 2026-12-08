@@ -17,23 +17,24 @@ from pam.calculation.bonds.rollover_recommendations import rollover_recommendati
 from pam.market.bond_calculation_terms import from_payload, term_payload
 from pam.market.bond_metric_store import current_metrics, digest as metric_digest, input_key
 from pam.market.models import BondMetricSnapshot, BondQuoteCurrent, BondQuotePublication, BondReferenceSnapshot
+from pam.market.official_profiles import BANK_PROFILES, DEFAULT_BOND_BANK, QUOTE_SOURCE_VERSION
 from pam.strategy.service import current_activation
 from .common import CurrentAssetReadContext, AssetReadError
-from .bonds import _current_quote_rows
+from .bonds import _current_quote_rows, bank_fields, selected_quote_bank
 from .display_snapshot_response import cached_response
 from .display_snapshots import enabled as display_snapshots_enabled
 from .metrics import public_value
 from .read_cache import market_generation, publication_stamp, response_cache, valuation_stamp
 
 CURVES={'TREASURY':'CYCC000','CDB':'CYCC021','ADBC':'CYCC023','EXIMBANK':'CYCC024','LOCAL_GOVERNMENT':'CYCC84A'}
-def _context(owner_id):
+def _context(owner_id, bank=DEFAULT_BOND_BANK):
     try:ctx=CurrentAssetReadContext.load(owner_id)
     except AssetReadError as exc:
         if exc.code!='CURRENT_ASSESSMENT_UNAVAILABLE':raise
         ctx=SimpleNamespace(run_id=None,manifest=dict(accounts=[],market=[],confirmations=[]))
     # The captured asset context is frozen. Attach admission identity to a
     # separate read adapter, preserving the exact captured manifest.
-    return SimpleNamespace(owner_id=owner_id,run_id=ctx.run_id,manifest=ctx.manifest)
+    return SimpleNamespace(owner_id=owner_id,run_id=ctx.run_id,manifest=ctx.manifest,bank_code=bank)
 
 
 def baseline_conflicts(captured,current,captured_terms,current_terms):
@@ -45,7 +46,8 @@ def baseline_conflicts(captured,current,captured_terms,current_terms):
 
 
 def _materialize(ctx):
-    pointers=list(BondQuoteCurrent.objects.filter(source__identifier='SOURCE05',source__version='2',
+    bank = getattr(ctx, 'bank_code', DEFAULT_BOND_BANK)
+    pointers=list(BondQuoteCurrent.objects.filter(source__identifier=BANK_PROFILES[bank].source_id,source__version=QUOTE_SOURCE_VERSION,
         price_basis='DIRTY',currency='CNY',face_unit=100).select_related('quote').order_by('instrument_code','side')[:2049])
     if len(pointers)>2048:raise ValueError('TRIAL_QUOTE_BOUND')
     quotes = tuple(_current_quote_rows(pointers, include_companions=True))
@@ -78,12 +80,17 @@ def _materialize(ctx):
         face=Decimal(account['data']['face_amount_minor'])/100
         if not face:continue
         code=account['entity']['bond_code'];identities.append(account['reference']['id'])
-        if code not in instruments:missing.append(code)
+        holding_bank = account['entity'].get('bank_code', DEFAULT_BOND_BANK)
+        if holding_bank != bank:
+            missing.append(f'HOLDING_BANK_MISMATCH:{code}')
+        elif code not in instruments:
+            missing.append(code)
         lots=account['data'].get('purchase_lots')
         if lots is None:
             lots=[dict(settlement_date=None,face_amount=dict(value=str(face),unit='CNY',scale=2),
                 total_cost=dict(value=str(Decimal(account['data']['total_cost_minor'])/100),unit='CNY',scale=2))]
-        holdings.append(dict(code=code,face=face,lots=lots))
+        if holding_bank == bank:
+            holdings.append(dict(code=code,face=face,lots=lots))
     actual=[]
     owner=getattr(ctx,'owner_id',None)
     if owner:
@@ -107,7 +114,7 @@ def _materialize(ctx):
     weighted = None if bundle is None else benchmark_for_strategy(bundle['payload'], ctx.manifest.get('strategy_configuration', {}).get('parameters', {}))
     curves={} if bundle is None else {s['curve_id']:sorted((Decimal(m)/12,Decimal(v)/100)
         for m,v in s['points_percent'].items()) for s in bundle['payload']['benchmark']['provenance']['sources']}
-    return dict(as_of=latest,instruments=instruments,holdings=holdings,missing=missing,bindings=sorted(bindings),
+    return dict(bank_code=bank,as_of=latest,instruments=instruments,holdings=holdings,missing=missing,bindings=sorted(bindings),
         holding_revisions=sorted(identities),actual_revisions=sorted(actual),conflicts=conflicts,benchmark=None if bundle is None else Decimal(weighted['rate_fraction']),
         curve_date=None if bundle is None else date.fromisoformat(bundle['business_date']),curves=curves,
         curve_identity=None if not bundles else bundles[0]['identity'])
@@ -115,7 +122,10 @@ def _materialize(ctx):
 
 def fingerprint(data,run_id):
     # Production binds exact immutable IDs; synthetic tests bind full pure input.
-    return digest(dict(run_id=run_id,bindings=data.get('bindings',[]),holdings=data.get('holding_revisions',[]),
+    bank = data.get('bank_code', DEFAULT_BOND_BANK)
+    # Preserve hashes already minted for the legacy default bank.
+    return digest(dict(run_id=run_id, **({'bank_code': bank} if bank != DEFAULT_BOND_BANK else {}),
+        bindings=data.get('bindings',[]),holdings=data.get('holding_revisions',[]),
         curve=data.get('curve_identity'),actual=data.get('actual_revisions',[]),conflicts=data.get('conflicts',[]),as_of=None if data['as_of'] is None else data['as_of'].isoformat()))
 
 
@@ -129,6 +139,7 @@ def market_context_stamp():
 def _context_data(ctx, data):
     recommendations = rollover_recommendations(data)
     return public_value(dict(context_hash=fingerprint(data,ctx.run_id),run_id=ctx.run_id,
+        **bank_fields(BANK_PROFILES[data.get('bank_code', DEFAULT_BOND_BANK)].source_id),
         as_of=data['as_of'],benchmark=data['benchmark'],missing_holdings=data['missing']+data.get('conflicts',[]),
         instruments=[dict(code=k,name=v['name'],buy=v['buy'],sell=v['sell']) for k,v in sorted(data['instruments'].items())],
         holdings=[dict(code=h['code'],units=h['face']/100) for h in data['holdings']],
@@ -136,7 +147,7 @@ def _context_data(ctx, data):
         basis='QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY'))
 
 
-def _read_context(owner_id, *, projection=False):
+def _read_context(owner_id, bank=DEFAULT_BOND_BANK, *, projection=False):
     key = data = None
     # The display worker already runs in read-only autocommit and checks the
     # source token again at publication. A live GET needs a read transaction.
@@ -145,12 +156,12 @@ def _read_context(owner_id, *, projection=False):
             if not projection and not display_snapshots_enabled():
                 valuation = valuation_stamp(owner_id)
                 generation = valuation[1]
-                key = ('bond_trial', owner_id, (valuation, *market_context_stamp()))
+                key = ('bond_trial', owner_id, bank, (valuation, *market_context_stamp()))
                 data = response_cache.get(key)
             else:
                 generation = read_generation()
             if data is None:
-                ctx = _context(owner_id)
+                ctx = _context(owner_id) if bank == DEFAULT_BOND_BANK else _context(owner_id, bank)
                 inputs = _materialize(ctx)
         if data is None:
             data = _context_data(ctx, inputs)
@@ -161,14 +172,20 @@ def _read_context(owner_id, *, projection=False):
 
 @endpoint('GET')
 def context(request):
-    if request.GET:raise ConfirmationError()
+    if set(request.GET) - {'bank_code'} or len(request.GET.getlist('bank_code')) > 1:
+        raise ConfirmationError()
+    try:
+        bank = selected_quote_bank(request.GET)
+    except AssetReadError:
+        raise ConfirmationError() from None
     try:
         # The context hash is submitted with a trial. An obsolete result would
         # send the caller straight into TRIAL_CONTEXT_CHANGED on POST.
-        cached = cached_response(request, {}, require_current=True)
-        if cached is not None:
-            return cached
-        data, generation = _read_context(request.user.pk)
+        if bank == DEFAULT_BOND_BANK:
+            cached = cached_response(request, {}, require_current=True)
+            if cached is not None:
+                return cached
+        data, generation = _read_context(request.user.pk, bank)
         return _response(request, data, generation=generation)
     except (ValueError,KeyError,AssetReadError,DecimalException):
         raise ConfirmationError('BOND_TRIAL_INPUT_UNAVAILABLE',503) from None
@@ -185,12 +202,16 @@ context._display_reader = _display_context
 
 @endpoint('POST')
 def calculate(request):
-    body=_body(request,{'context_hash','trial'})
+    body=_body(request,{'context_hash','trial'}, optional={'bank_code'})
     if type(body['trial']) is not dict:raise ConfirmationError('INVALID_BOND_TRIAL')
+    bank = body.get('bank_code', DEFAULT_BOND_BANK)
+    if type(bank) is not str or bank not in BANK_PROFILES:
+        raise ConfirmationError('INVALID_BOND_TRIAL')
     try:
         with trial_admission(request.user.pk),calculation_budget():
             with read_transaction():
-                ctx=_context(request.user.pk);data=_materialize(ctx)
+                ctx = _context(request.user.pk) if bank == DEFAULT_BOND_BANK else _context(request.user.pk, bank)
+                data = _materialize(ctx)
             return _calculate_bound(request,body,ctx,data)
     except (ValueError,OSError) as exc:
         if str(exc) in ('TRIAL_BUSY','TRIAL_RATE_LIMITED'):raise ConfirmationError(str(exc),429) from None

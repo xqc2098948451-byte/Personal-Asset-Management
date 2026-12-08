@@ -20,7 +20,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from .quote_navigation import pumping_command, capture_browser, visible_control_point, calendar_control_point, capture_run
-from .official_profiles import registered_profile
+from .official_profiles import candidate_quote_profile, quote_profile
 from .official_transport import GenericOfficialSourceTransport, WireResponse
 
 OFFICIAL_UI_URL = 'https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/'
@@ -46,12 +46,17 @@ def _json(raw):
     return json.loads(raw, object_pairs_hook=pairs)
 
 
-def checked_quote_request(request, day):
+def quote_title_pattern(profile):
+    names = '|'.join(re.escape(name) for name in profile.bank_names)
+    return rf'(?:{names})(\d{{4}})年(\d{{1,2}})月(\d{{1,2}})日柜台流通式债券报价（现券买卖）'
+
+
+def checked_quote_request(request, day, *, profile_id=None):
     if (type(day) is not date or type(request) is not dict or request.get('url') != QUOTE_URL
             or request.get('method') != 'POST' or type(request.get('postData')) is not str
             or len(request['postData']) > 1024):
         raise QuoteCaptureRejected('QUOTE_REQUEST_SCOPE')
-    exact = registered_profile('CHINABOND_ABC_0002').request_body(day.isoformat())
+    exact = quote_profile(profile_id=profile_id).request_body(day.isoformat())
     try:
         actual = _json(request['postData'])
         if actual != json.loads(exact) or any(type(value) is not str for value in actual.values()):
@@ -90,8 +95,9 @@ class QuoteUIEvidence:
         return dict(value,sha256=sha256(canonical(value).encode()).hexdigest())
 
     def validate(self, candidate, binding):
-        title = re.fullmatch(r'农业银行(\d{4})年(\d{1,2})月(\d{1,2})日柜台流通式债券报价（现券买卖）', self.title)
-        if (title is None or self.page_url != OFFICIAL_UI_URL or self.trader_code != '0002'
+        profile = candidate_quote_profile(candidate)
+        title = re.fullmatch(quote_title_pattern(profile), self.title)
+        if (title is None or self.page_url != OFFICIAL_UI_URL or self.trader_code != profile.trader_code
                 or self.query_identity != binding.query_identity or self.response_identity != self.query_identity
                 or self.raw_sha256 != candidate.raw_sha256 or self.captured_at != candidate.captured_at
                 or self.selected_date != candidate.request_context_date
@@ -114,10 +120,12 @@ class MatchedQuoteCapture:
         from .bond_quotes import DateBindingEvidence
         from pam.core.values import require_utc
         if (type(self.candidate) is not ChinaBondQuoteCandidate or type(self.date_binding) is not DateBindingEvidence
-                or type(self.ui_evidence) is not QuoteUIEvidence or type(self.candidate.rows) is not tuple
-                or (self.candidate.source_id,self.candidate.profile_id,self.candidate.profile_version,self.candidate.validator_version)!=
-                   ('SOURCE05','CHINABOND_ABC_0002','1','S05-REAL-OBSERVED-STRICT-v2')):
+                or type(self.ui_evidence) is not QuoteUIEvidence or type(self.candidate.rows) is not tuple):
             raise QuoteCaptureRejected('TYPED_CAPTURE_REQUIRED')
+        try:
+            candidate_quote_profile(self.candidate)
+        except ValueError:
+            raise QuoteCaptureRejected('TYPED_CAPTURE_REQUIRED') from None
         require_utc(self.candidate.captured_at)
         day = self.date_binding.validate(self.candidate, observed_on)
         if day > self.candidate.captured_at.astimezone(BEIJING).date():
@@ -156,10 +164,14 @@ class MatchedEmptyQuoteCapture:
         from .adapters.chinabond_abc import ChinaBondQuoteCandidate
         from pam.core.values import require_utc
         c,u=self.candidate,self.ui_evidence
-        if (type(c)is not ChinaBondQuoteCandidate or type(u)is not EmptyQuoteUIEvidence
-                or type(c.rows)is not tuple or c.rows or u.row_count!=0 or type(u.row_count)is not int
-                or (c.source_id,c.profile_id,c.profile_version,c.validator_version)!=('SOURCE05','CHINABOND_ABC_0002','1','S05-REAL-OBSERVED-STRICT-v2')
-                or u.page_url!=OFFICIAL_UI_URL or u.trader_code!='0002' or u.bank_selected is not True
+        if type(c) is not ChinaBondQuoteCandidate or type(u) is not EmptyQuoteUIEvidence:
+            raise QuoteCaptureRejected('EMPTY_QUERY_BINDING')
+        try:
+            profile = candidate_quote_profile(c)
+        except ValueError:
+            raise QuoteCaptureRejected('EMPTY_QUERY_BINDING') from None
+        if (type(c.rows)is not tuple or c.rows or u.row_count!=0 or type(u.row_count)is not int
+                or u.page_url!=OFFICIAL_UI_URL or u.trader_code!=profile.trader_code or u.bank_selected is not True
                 or u.selected_date!=c.request_context_date or u.raw_sha256!=c.raw_sha256 or u.captured_at!=c.captured_at
                 or not u.query_identity or u.response_identity!=u.query_identity
                 or any(type(v)is not str or re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}',v)is None for v in(u.query_identity,u.network_request_id,u.fetch_request_id))):
@@ -204,7 +216,7 @@ class CDPPipeClient:
         if os.name != 'posix': raise QuoteCaptureRejected('BROWSER_LINUX_REQUIRED')
         from .official_network import _resolve_public
         from .source_policy import system_clock
-        profile=registered_profile('CHINABOND_ABC_0002')
+        profile=quote_profile()
         selected=_resolve_public(profile,system_clock().mono+profile.dns_timeout,system_clock)
         self._temporary = tempfile.TemporaryDirectory(prefix='source05-cdp-', dir=temporary_root)
         self._read, child_write = os.pipe()
@@ -272,9 +284,10 @@ class CDPPipeClient:
 
 
 class SandboxedQuoteCapture:
-    def __init__(self, store, *, transport=None, binary=None, cdp_factory=None):
+    def __init__(self, store, *, transport=None, binary=None, cdp_factory=None, profile_id=None, source_id=None):
         from .source_policy import SourceCoordinator
         self.store = store
+        self.profile = quote_profile(profile_id=profile_id, source_id=source_id)
         self.transport = transport or GenericOfficialSourceTransport(SourceCoordinator())
         root=Path(store.root).parent if store is not None else Path('.')
         self.binary=Path(binary) if binary is not None else root/'runtime/chromium-1248/chrome-headless-shell-linux64/chrome-headless-shell'
@@ -290,14 +303,14 @@ class SandboxedQuoteCapture:
         request_guard()
         hook=getattr(self,'diagnostic_hook',None)
         if hook:hook('BROWSER_START')
-        captured=self.transport.request_captured('CHINABOND_ABC_0002', quotation_date=quotation_date.isoformat(),
+        captured=self.transport.request_captured(self.profile.profile_id, quotation_date=quotation_date.isoformat(),
             capture=lambda before_send:self._browser(quotation_date,before_send), request_guard=request_guard)
         from .adapters.chinabond_abc import ChinaBondABCAdapter
         from .bond_quotes import DateBindingEvidence
         # This adapter call archives THIS response; it never invokes fetch().
         request_guard()
         if hook:hook('RAW_ARCHIVE')
-        candidate=ChinaBondABCAdapter(self.transport,self.store).accept_captured(
+        candidate=ChinaBondABCAdapter(self.transport,self.store,profile_id=self.profile.profile_id).accept_captured(
             captured.response,quotation_date=quotation_date.isoformat())
         ui=captured.ui_evidence
         if hook:hook('CANDIDATE_VALIDATION',evidence_id=str(candidate.raw_evidence_id),raw_sha256=candidate.raw_sha256,row_count=len(candidate.rows))
@@ -337,8 +350,9 @@ class SandboxedQuoteCapture:
 
 class _BrowserCapture:
     """Finite UI actions and event handling; fake CDP is injectable in pure tests."""
-    def __init__(self, client, day, before_send, *, on_response=None,on_progress=None):
+    def __init__(self, client, day, before_send, *, on_response=None,on_progress=None,profile_id=None):
         self.client,self.day,self.before_send=client,day,before_send
+        self.profile = quote_profile(profile_id=profile_id)
         self.session=None
         self.selected=False
         self.request_id=self.network_id=None
@@ -442,7 +456,7 @@ class _BrowserCapture:
                 if self.on_response:self.on_response()
                 raw=self.response_bytes(identity)
                 if lengths and len(raw)!=int(lengths[0]):raise QuoteCaptureRejected('QUOTE_TRUNCATED')
-                profile=registered_profile('CHINABOND_ABC_0002')
+                profile=self.profile
                 if not 200<=status<300:
                     response=WireResponse(profile.profile_id,profile.version,profile.validator_binding,status,
                         raw,mime[0] if mime else '',sha256(raw).hexdigest(),datetime.now(timezone.utc))
@@ -478,7 +492,7 @@ class _BrowserCapture:
         if self.total_requests>96:raise QuoteCaptureRejected('PAGE_REQUEST_BUDGET')
         if request.get('method')=='POST':
             try:
-                exact=checked_quote_request(request,self.day)
+                exact=checked_quote_request(request,self.day,profile_id=self.profile.profile_id)
                 allowed=self.selected and self.request_id is None
             except ValueError: allowed=False
             if not allowed:
@@ -493,7 +507,7 @@ class _BrowserCapture:
             # is adjacent to the sole command that releases this actual POST.
             from .quote_navigation import progress
             progress(self,'WAIT_RESPONSE')
-            self.wire_deadline=time.monotonic()+registered_profile('CHINABOND_ABC_0002').total_timeout
+            self.wire_deadline=time.monotonic()+self.profile.total_timeout
             self.before_send()
             self.command('Fetch.continueRequest',params)
             progress(self,getattr(self,'diagnostic_phase','WAIT_RESPONSE'),request_sent=True)

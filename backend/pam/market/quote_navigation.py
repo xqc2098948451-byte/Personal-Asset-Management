@@ -26,8 +26,9 @@ def visible_control_point(self, selector):
     # A styled radio can be hidden while its associated label is the UI control.
     return self.evaluate('''(()=>{const n=document.querySelector('''+json.dumps(selector)+''');
       if(!n)return null;const targets=[n];
-      if(n.id==='Banks0002'&&n.type==='radio'&&n.name==='Banks'){
-        const labels=[...n.labels].filter(l=>l.textContent.trim()==='农业银行');
+      if(n.id==='''+json.dumps('Banks'+self.profile.trader_code)+'''&&n.type==='radio'&&n.name==='Banks'){
+        const names='''+json.dumps(self.profile.bank_names)+''';
+        const labels=[...n.labels].filter(l=>names.includes(l.textContent.trim()));
         if(labels.length===1)targets.push(labels[0]);
       }
       for(const t of targets){const r=t.getBoundingClientRect();
@@ -113,7 +114,8 @@ def capture_browser(self, day, before_send):
         point = visible_control_point
         calendar_point = calendar_control_point
         run = capture_run
-    runner = NavigationBrowserCapture(client, day, actual_send, on_response=received,on_progress=getattr(self,'diagnostic_hook',None))
+    runner = NavigationBrowserCapture(client, day, actual_send, on_response=received,
+        on_progress=getattr(self,'diagnostic_hook',None), profile_id=self.profile.profile_id)
     client.event_handler = runner.handle
     self.last_failure = None
     try:
@@ -137,18 +139,21 @@ def capture_browser(self, day, before_send):
             raise TransportRejected('CLOSE_UNKNOWN') from None
 
 
-def make_navigation_capture(store, *, binary, transport=None):
+def make_navigation_capture(store, *, binary, transport=None, profile_id=None, source_id=None):
     """Explicit provider for an independently manifested fix over a sealed base."""
     from .quote_capture import CDPPipeClient, SandboxedQuoteCapture
     class NavigationCDP(CDPPipeClient):
         command = pumping_command
     class NavigationCapture(SandboxedQuoteCapture):
         _browser = capture_browser
-    return NavigationCapture(store, binary=binary, transport=transport, cdp_factory=NavigationCDP)
+    return NavigationCapture(store, binary=binary, transport=transport, cdp_factory=NavigationCDP,
+        profile_id=profile_id, source_id=source_id)
 
 
 def capture_run(self):
-    from .quote_capture import OFFICIAL_UI_URL, QuoteCaptureRejected, QuoteUIEvidence, CapturedQuoteResponse, _json
+    from .quote_capture import (
+        OFFICIAL_UI_URL, QuoteCaptureRejected, QuoteUIEvidence, CapturedQuoteResponse, _json, quote_title_pattern,
+    )
     progress(self,'CDP_SETUP')
     agent=self.client.command('Browser.getVersion').get('userAgent')
     if not isinstance(agent,str) or not 0<len(agent)<=1024:
@@ -164,6 +169,9 @@ def capture_run(self):
             ('Fetch.enable',dict(patterns=[{'urlPattern':'*','requestStage':stage} for stage in ('Request','Response')],handleAuthRequests=True))]:
         self.command(method,params)
     progress(self,'NAVIGATE');self.command('Page.navigate',{'url':OFFICIAL_UI_URL})
+    profile = self.profile
+    bank_selector = '#Banks' + profile.trader_code
+    title_pattern = json.dumps('^' + quote_title_pattern(profile) + '$')
     deadline=time.monotonic()+60
     stage='bank';last_poll=0
     progress(self,'BANK_SELECT')
@@ -176,7 +184,7 @@ def capture_run(self):
         if time.monotonic()-last_poll<.1:continue
         last_poll=time.monotonic()
         if stage=='bank':
-            point=self.point('#Banks0002')
+            point=self.point(bank_selector)
             if point:self.click(point);stage='calendar';progress(self,'DATE_SELECT')
         elif stage=='calendar':
             point=self.point('#dateselect')
@@ -185,26 +193,28 @@ def capture_run(self):
             point=self.calendar_point()
             if point:self.selected=True;self.click(point);stage='response';progress(self,'WAIT_RESPONSE')
         elif self.response is not None and self.completed:
-            state=self.evaluate(r'''(()=>{const titles=[...document.querySelectorAll('body b')]
+            state=self.evaluate(r'''(()=>{const titlePattern=new RegExp('''+title_pattern+r''');
+              const titles=[...document.querySelectorAll('body b')]
               .map(n=>n.textContent.replace(/\s+/g,''))
-              .filter(s=>/^农业银行\d{4}年\d{1,2}月\d{1,2}日柜台流通式债券报价（现券买卖）$/.test(s));
+              .filter(s=>titlePattern.test(s));
               const rows=[...document.querySelectorAll('#xqmmbody > tr')].map(n=>[...n.cells].map(c=>c.textContent.trim()))
                 .filter(r=>r.length>=10);return{url:location.href,titles,rows,
-                  bank_selected:document.querySelector('#Banks0002')?.checked===true,
+                  bank_selected:document.querySelector('''+json.dumps(bank_selector)+r''')?.checked===true,
                   date_value:document.querySelector('#dateselect')?.value}})()''')
             raw=_json(self.response.body)
             rows=state['rows']
             if empty_query_matches(state,raw,self.day):
                 from .quote_capture import EmptyQuoteUIEvidence
                 progress(self,'UI_BINDING',query_verified=True)
-                ui=EmptyQuoteUIEvidence(self.query_identity,self.query_identity,state['url'],self.day.isoformat(),'0002',self.response.sha256,self.response.captured_at,0,self.network_id,self.request_id,True)
+                ui=EmptyQuoteUIEvidence(self.query_identity,self.query_identity,state['url'],self.day.isoformat(),
+                    profile.trader_code,self.response.sha256,self.response.captured_at,0,self.network_id,self.request_id,True)
                 return CapturedQuoteResponse(self.response,ui,self.feedback)
             if (len(state['titles'])!=1 or state['url']!=OFFICIAL_UI_URL
                     or [r[1] for r in rows]!=[r['bondCode'] for r in raw['cashBondList']]
-                    or any(r[0]!='农业银行' for r in rows)):
+                    or any(r[0] not in profile.bank_names for r in rows)):
                 continue
             ui=QuoteUIEvidence(self.query_identity,self.query_identity,state['url'],state['titles'][0],
-                self.day.isoformat(),'0002',self.response.sha256,self.response.captured_at,len(rows),
+                self.day.isoformat(),profile.trader_code,self.response.sha256,self.response.captured_at,len(rows),
                 network_request_id=self.network_id,fetch_request_id=self.request_id)
             progress(self,'UI_BINDING',query_verified=True)
             # The typed candidate/evidence binding is created only after

@@ -11,11 +11,14 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.db.models import Count
 
 from pam.jobs.models import JobDefinition, JobRun
 from pam.market.bond_conventions import DOCUMENTS, select_facts
 from pam.market.models import BondInstrumentRevision, BondRevisionEvidence, BondQuoteCurrent
+from pam.market.official_profiles import BANK_PROFILES, DEFAULT_BOND_BANK, QUOTE_SOURCE_VERSION
 from pam.api.common import owner_get
+from .bonds import QUOTE_BANKS, bank_fields
 
 
 def _when(value):
@@ -51,7 +54,7 @@ def _report(source):
 
 
 def _job(source, key):
-    definition = JobDefinition.objects.filter(job_key=key).first()
+    definition = JobDefinition.objects.filter(job_key=key).first() if key else None
     latest = (JobRun.objects.filter(definition=definition).order_by('-scheduled_slot').first()
               if definition is not None else None)
     try:
@@ -101,8 +104,16 @@ def market_data(owner_id, query):
             status=choice['status'], reason=choice['reason'],
             effectivity='DATED_DISCLOSURE_ONLY_CURRENT_CONTRACT_UNKNOWN',
             fields={key: value['value'] for key, value in selected.payload['fields'].items()} if selected else {}))
-    quote_count = BondQuoteCurrent.objects.filter(source__identifier='SOURCE05', source__version='2',
-        price_basis='DIRTY', currency='CNY', face_unit=100).values('instrument_code').distinct().count()
+    quotes = BondQuoteCurrent.objects.filter(source__identifier__in=QUOTE_BANKS, source__version=QUOTE_SOURCE_VERSION,
+        price_basis='DIRTY', currency='CNY', face_unit=100)
+    counts = dict(quotes.values('source__identifier').annotate(count=Count('instrument_code', distinct=True))
+        .values_list('source__identifier', 'count'))
+    default_source = BANK_PROFILES[DEFAULT_BOND_BANK].source_id
+    sources = [_job(default_source, 'bond-quote-refresh'), _job('SOURCE06', 'bond-contract-refresh')]
+    for source in QUOTE_BANKS:
+        entry = sources[0] if source == default_source else _job(source, None)
+        entry.update(**bank_fields(source), quote_count=counts.get(source, 0))
+        if source != default_source:
+            sources.append(entry)
     return dict(schema_version='bond-market-read-v1', observed_at=now.isoformat(),
-        data=dict(contracts=output, quote_count=quote_count, sources=[
-            _job('SOURCE05', 'bond-quote-refresh'), _job('SOURCE06', 'bond-contract-refresh')]))
+        data=dict(contracts=output, quote_count=quotes.values('instrument_code').distinct().count(), sources=sources))

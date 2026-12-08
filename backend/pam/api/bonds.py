@@ -1,6 +1,7 @@
 """Bond portfolio/quotes/cashflows; never solve bond metrics in the API."""
 from pam.market.bond_quote_store import accepted_quote
 from pam.market.models import BondQuoteCurrent, BondQuoteRefreshState
+from pam.market.official_profiles import BANK_PROFILES, DEFAULT_BOND_BANK, QUOTE_SOURCE_VERSION
 from .bond_maturities import holding_maturities
 from .common import AssetReadError, asset_get, page
 from .display_snapshots import enabled as display_snapshots_enabled
@@ -9,6 +10,19 @@ from .metrics import decimal_string, metric, unavailable
 from .read_cache import ReadCache
 
 _QUOTES_CACHE = ReadCache(max_entries=64, ttl=60)
+QUOTE_BANKS = {profile.source_id: code for code, profile in BANK_PROFILES.items()}
+
+
+def bank_fields(source):
+    code = QUOTE_BANKS[source]
+    return dict(bank_code=code, bank_name=BANK_PROFILES[code].bank_names[0])
+
+
+def selected_quote_bank(query, *, allow_all=False):
+    code = query.get('bank_code', DEFAULT_BOND_BANK)
+    if code in BANK_PROFILES or (allow_all and code == 'ALL'):
+        return code
+    raise AssetReadError('INVALID_REQUEST')
 
 
 def _current_quote_rows(pointers, *, include_companions=False):
@@ -76,18 +90,21 @@ def bonds(ctx, query):
         cashflows=unavailable('CASHFLOW_INPUT_UNAVAILABLE')), None
 
 
-@asset_get(paginated=True)
+@asset_get(selectors=('bank_code',), paginated=True)
 def quotes(ctx, query):
-    pointers = list(BondQuoteCurrent.objects.filter(source__identifier='SOURCE05', source__version='2',
-        price_basis='DIRTY', currency='CNY', face_unit=100).select_related('quote').order_by('instrument_code', 'side'))
-    refresh = BondQuoteRefreshState.objects.select_related('snapshot').filter(
-        source__identifier='SOURCE05', source__version='2').first()
+    bank = selected_quote_bank(query, allow_all=True)
+    sources = tuple(QUOTE_BANKS) if bank == 'ALL' else (BANK_PROFILES[bank].source_id,)
+    source_filter = dict(source__identifier__in=sources, source__version=QUOTE_SOURCE_VERSION)
+    pointers = list(BondQuoteCurrent.objects.filter(**source_filter, price_basis='DIRTY', currency='CNY',
+        face_unit=100).select_related('quote').order_by('instrument_code', 'source__identifier', 'side'))
+    refreshes = {state.source_id: state for state in BondQuoteRefreshState.objects.filter(**source_filter)}
     cache_key = None
     if not display_snapshots_enabled():
         cache_key = (
             ctx.run_id,
-            refresh.snapshot_id if refresh else None,
-            refresh.attempted_at.isoformat() if refresh and refresh.attempted_at else None,
+            bank,
+            tuple(sorted((key, state.snapshot_id, state.attempted_at, state.outcome)
+                for key, state in refreshes.items())),
             tuple((p.instrument_code, p.side, p.quote_id) for p in pointers),
         )
         cached = _QUOTES_CACHE.get(cache_key)
@@ -98,11 +115,12 @@ def quotes(ctx, query):
     derived=current_metrics(tuple(p.quote_id for p in pointers))
     for row in _current_quote_rows(pointers):
         # WU017 validates the admitted publication, exact side and provenance.
-        grouped.setdefault(row.instrument_code, {})[row.side] = row
+        grouped.setdefault((row.instrument_code, row.snapshot.source.identifier), {})[row.side] = row
     output = []
-    for code, sides in sorted(grouped.items()):
+    for (code, source), sides in sorted(grouped.items()):
         primary = sides.get('CLIENT_BUY') or sides['CLIENT_SELL']
-        item = dict(instrument_code=code, name=primary.bond_name, type=primary.category,
+        refresh = refreshes.get(primary.snapshot.source_id)
+        item = dict(instrument_code=code, **bank_fields(source), name=primary.bond_name, type=primary.category,
             coupon=decimal_string(primary.coupon), coupon_unit='PERCENT',
             maturity=primary.maturity_date,
             maturity_reason=None if primary.maturity_date else 'ACCEPTED_MATURITY_INPUT_UNAVAILABLE',
@@ -121,6 +139,7 @@ def quotes(ctx, query):
                 side=side, price_basis='DIRTY', currency='CNY',
                 quote_id=str(row.pk) if row else None, snapshot_id=str(row.snapshot_id) if row else None,
                 quote_date=row.snapshot.quote_date if row else None,
+                quote_timestamp=getattr(row, 'quote_timestamp', None),
                 availability=('FALLBACK' if fallback else 'CURRENT') if row else 'MISSING',
                 fallback_reason=(refresh.outcome if refresh.snapshot_id is None else 'NO_CURRENT_NEW_QUOTE_FOR_SIDE')
                     if fallback else None, used_in_current_run=used,

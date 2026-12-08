@@ -1,5 +1,6 @@
 /** Reviewed WU-005/006/007 wire contract; monetary values remain exact text. */
 import type { PurchaseTerms } from '../fund-fees/contracts'
+import type { BondBankCode } from '../../api/bond-banks'
 export type ManualModule = 'equity' | 'gold' | 'bond' | 'cash'
 export type ManualAction = { kind: 'holding-add' | 'dca-add' } |
   { kind: 'holding-edit' | 'dca-edit'; holdingId: string } | { kind: 'dca-remove'; planId: string }
@@ -18,7 +19,7 @@ export type FundChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; u
   reported?: { market_value: ExactValue; unrealized_pl: ExactValue; nav_date: string | null } }
 export type BondPurchaseLot = { settlement_date: string | null; face_amount: ExactValue; total_cost: ExactValue }
 export type BondChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; quantity: BondQuantity;
-  total_cost: ExactValue; bond_code?: string; purchase_lots?: BondPurchaseLot[] | null }
+  total_cost: ExactValue; bond_code?: string; bank_code?: BondBankCode; purchase_lots?: BondPurchaseLot[] | null }
 export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; amount: ExactValue;
   currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind; storage_label?: string | null; planned_use?: string | null }
 export type ArchiveChange = { operation: 'ARCHIVE' } & ({ holding_id: string } | { position_id: string })

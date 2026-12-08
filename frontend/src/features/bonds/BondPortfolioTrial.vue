@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed,ref,reactive,useId,watch,onBeforeUnmount,nextTick } from 'vue'
 import { api } from '../../api/client'
+import { bondBankCode, bondBankOptions, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
 import AssetTabs from '../../components/AssetTabs.vue'
 import type { ReadTransport } from '../read/resource'
 import { problem } from '../read/resource'
@@ -29,6 +30,7 @@ const recommendationsDecoder = shape({
   steepest_segments: list(shape({ curve_id: text, from_years: decimal, to_years: decimal, annual_slope: decimal })),
 })
 const contextDecoder=shape({context_hash:text,run_id:nullable(text),as_of:nullable(day),benchmark:nullable(decimal),missing_holdings:list(text),
+ bank_code:bondBankCode,
  instruments:list(shape({code:text,name:text,buy:decimal,sell:decimal})),holdings:list(shape({code:text,units:decimal})),basis:text,
  ...optionalCurve,recommendations:optional(recommendationsDecoder)})
 const metrics=shape({cost:decimal,market_value:decimal,cost_xirr:nullable(decimal),cost_reason:nullable(text),duration:nullable(decimal),dv01:decimal,
@@ -42,6 +44,7 @@ const resultDecoder=shape({mode:oneOf('ADD','EMPTY','RIDE'),as_of:day,benchmark:
     {...curve,state:text(row.state),reason:text(row.reason),end:day(row.end),hold_terminal:null,switched_terminal:null,initial_capital:null,hold_net_return:null,switched_net_return:null,excess_profit:null}
  }})
 const source=ref<ReturnType<typeof contextDecoder>|null>(null),result=ref<ReturnType<typeof resultDecoder>|null>(null)
+const bank=ref<BondBankCode>(defaultBondBank)
 const emptyBuy = () => ({ code: '', units: '', total: '' })
 const form=reactive({mode:'ADD',buys:[emptyBuy()],sells:[] as {code:string;units:string}[],months:6,shift_bp:'0',spread_multiplier:'1',extra_cash:'0'})
 const listId = useId()
@@ -111,6 +114,7 @@ const heldCodes = computed(() => new Set(source.value?.holdings.map(bond => bond
 const holdingWarning = computed(() => {
   const issues = source.value?.missing_holdings ?? []
   if (!issues.length) return ''
+  if (issues.some(issue => issue.startsWith('HOLDING_BANK_MISMATCH:'))) return trialReason('HOLDING_BANK_MISMATCH')
 
   const affected = new Set<string>()
   for (const issue of issues) {
@@ -142,8 +146,10 @@ async function load(refreshClose = false) {
   error.value = ''
   const epoch = api.state.sessionEpoch
   try {
-    const data = contextDecoder(record(await props.transport.request('/api/v1/bonds/trial/context/')).data)
+    const url = '/api/v1/bonds/trial/context/' + (bank.value === defaultBondBank ? '' : `?bank_code=${bank.value}`)
+    const data = contextDecoder(record(await props.transport.request(url)).data)
     if (alive && epoch === api.state.sessionEpoch) {
+      if (data.bank_code !== bank.value) throw new Error('INVALID_RESPONSE')
       if (!refreshClose || source.value?.context_hash !== data.context_hash) result.value = null
       source.value = data
     }
@@ -153,10 +159,13 @@ async function load(refreshClose = false) {
     busy.value = false
   }
 }
+watch(bank, () => { source.value = null; result.value = null; void load() })
 useAutoRefresh(() => load(true), () => !props.active || busy.value
   || contextCurve.value?.curve_basis !== 'PREVIOUS_CLOSE_SHAPE' || source.value?.as_of !== chinaToday()
   || Number(chinaHour.format(new Date())) < 18)
-async function calculate(){if(!source.value?.as_of||busy.value||invalidCodes.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=resultDecoder(record(await props.transport.request('/api/v1/bonds/trial/',{method:'POST',body:{context_hash:source.value.context_hash,trial:structuredClone({...form,buys:form.buys.filter(b => b.code || b.units || b.total).map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
+async function calculate(){if(!source.value?.as_of||busy.value||invalidCodes.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=resultDecoder(record(await props.transport.request('/api/v1/bonds/trial/',{method:'POST',body:{context_hash:source.value.context_hash,
+  ...(bank.value === defaultBondBank ? {} : { bank_code: bank.value }),
+  trial:structuredClone({...form,buys:form.buys.filter(b => b.code || b.units || b.total).map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
 const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'DECIMAL_RATE'}, {key:'duration',label:'修正久期',unit:'years'},{key:'dv01',label:'DV01',unit:'CNY_PER_1BP'}] as const
 watch(() => props.active, active => {
   if (active && !source.value && !error.value) void load()
@@ -169,6 +178,7 @@ watch(() => props.active, active => {
   <p v-if="budgetHint" role="status">{{ budgetHint }}</p>
  </div>
  <div class="trial-context">
+  <label>试算报价银行 <select v-model="bank" :disabled="busy"><option v-for="option in bondBankOptions" :key="option.value" :value="option.value">{{ option.name }}</option></select></label>
   <div v-if="source" class="trial-context-summary">
     报价日 {{ source.as_of ?? '尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark, 'DECIMAL_RATE', 2) }}
     <template v-if="contextCurveHint"> · <span class="trial-curve-basis">{{ contextCurveHint }}</span></template>
@@ -212,7 +222,7 @@ watch(() => props.active, active => {
  </section>
  <fieldset :disabled="busy">
  <datalist :id="listId+'-buy'"><option v-for="bond in source.instruments" :key="bond.code" :value="bond.code"
-   :label="bond.name + ' · 买入 ' + bond.buy + ' / 卖出 ' + bond.sell"></option></datalist>
+   :label="bond.name + ' · 买入 ' + bond.buy"></option></datalist>
  <div ref="orderFields" class="trial-order">
   <label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">骑乘调仓</option></select></label>
   <div v-for="(row,index) in form.buys" :key="index" class="read-controls buy-order">
@@ -220,7 +230,7 @@ watch(() => props.active, active => {
    <label>买入份额（每份面值100元）<input v-model="row.units" inputmode="decimal"></label>
    <label>预计支付总价（元）<input v-model="row.total" placeholder="留空按买入报价" inputmode="decimal"></label>
    <div class="order-tools">
-    <small v-if="instruments.has(row.code)">{{ instruments.get(row.code)!.name }} · 买入 {{ instruments.get(row.code)!.buy }} / 卖出 {{ instruments.get(row.code)!.sell }}</small>
+    <small v-if="instruments.has(row.code)">{{ instruments.get(row.code)!.name }} · 买入 {{ instruments.get(row.code)!.buy }}</small>
     <small v-if="buyIssue(row)" role="status">{{ buyIssue(row) }}</small>
     <button type="button" @click="form.buys.splice(index,1)">移除拟买入</button>
    </div>

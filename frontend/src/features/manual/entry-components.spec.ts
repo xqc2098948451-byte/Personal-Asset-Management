@@ -7,10 +7,11 @@ import type { ManualCandidate, ManualContext, ManualTransport } from './types'
 
 const id = '11111111-1111-4111-8111-111111111111'
 const mounted: ReturnType<typeof mount>[] = []
-function setup(module: 'equity' | 'gold' | 'bond' = 'equity') {
+function setup(module: 'equity' | 'gold' | 'bond' = 'equity', holdings: ManualContext['holdings'] = []) {
   const context: ManualContext = { schema_version: 1, module, period: '2026-10', data_generation: 3,
     base_revisions: {}, last_confirmation: null, previous_period: '2026-09', previous_period_facts: [],
-    carry_forward_candidates: [], holdings: [], dca_plans: [] }
+    carry_forward_candidates: [], holdings, dca_plans: [] }
+  for (const holding of holdings) context.base_revisions[holding.holding_id!] = { holding_revision: holding.revision_id, dca_revision: null }
   const request = vi.fn(async (path: string, options?: { body?: unknown }) => {
     if (path.includes('calibration-context')) return { data_generation: 3, data: { cash_positions: [
       { position_id: id, revision_id: id, cash_kind: 'INVESTMENT', storage_label: '活期', amount: { value: '1000', unit: 'CNY', scale: 2 } },
@@ -65,6 +66,33 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
     expect(h.view.find('.el-drawer__header').exists()).toBe(false)
     await dropdown.setValue(dropdown.findAll('option')[0]!.element.value)
     expect(h.button('预览变更')).toBeDefined()
+  })
+
+  it('shows six banks with ABC selected for a new bond holding', async () => {
+    const h = setup('bond')
+    await h.view.setProps({ initialAction: { kind: 'holding-add' } })
+    await flushPromises()
+    const bank = h.view.get<HTMLSelectElement>('select[aria-label="开户行"]')
+    expect(bank.element.value).toBe('ABC')
+    expect(bank.findAll('option').map(option => option.text())).toEqual([
+      '工商银行', '农业银行', '中国银行', '建设银行', '交通银行', '招商银行',
+    ])
+  })
+
+  it('submits the selected holding’s bank on a revision', async () => {
+    const h = setup('bond', [{ holding_id: id, revision_id: id, confirmation_id: id, as_of_date: '2026-10-12',
+      archived: false, module: 'bond', bond_code: 'BONDENTRY', bank_code: 'CCB',
+      quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: { value: '10000', unit: 'CNY', scale: 2 } },
+      total_cost: { value: '10125', unit: 'CNY', scale: 2 } }])
+    await flushPromises()
+    expect(h.view.get('.manual-fact-card').text()).toContain('建设银行')
+    await h.button('编辑事实').trigger('click')
+    const bank = h.view.get<HTMLSelectElement>('select[aria-label="开户行"]')
+    expect(bank.element.value).toBe('CCB')
+    expect(bank.element.disabled).toBe(true)
+    await h.view.get('form').trigger('submit'); await flushPromises()
+    expect(h.body()?.candidate.changes[0]).toMatchObject({ operation: 'REVISE', holding_id: id, bank_code: 'CCB' })
+    expect(h.view.get('.manual-preview').text()).toContain('建设银行')
   })
 
   it('scrolls the rendered preview and confirmation controls into view after previewing', async () => {
@@ -132,6 +160,7 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
   it('uses the confirmed CNY100 denomination and actual trade total despite a price-product difference', async () => {
     const h = setup('bond'); await flushPromises(); await h.button('新增债券事实').trigger('click')
     await h.input('债券代码').setValue('  bondEntry  ')
+    await h.view.get('select[aria-label="开户行"]').setValue('BOCOM')
     expect((h.input('债券代码').element as HTMLInputElement).value).toBe('BONDENTRY')
     await h.input('本次买入结算日').setValue('2026-10-10')
     await h.input('成交份额（份，每份面值100元）').setValue('100')
@@ -142,7 +171,7 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
     expect(h.view.find('input[aria-label="总成本（元）"]').exists()).toBe(false)
     expect(h.view.find('select[aria-label="债券余额计量方式"]').exists()).toBe(false)
     await h.view.get('form').trigger('submit'); await flushPromises()
-    expect(h.body()!.candidate.changes[0]).toMatchObject({ bond_code: 'BONDENTRY', quantity: { basis: 'UNITS_CONVERSION', face_amount: { value: '10000' },
+    expect(h.body()!.candidate.changes[0]).toMatchObject({ bond_code: 'BONDENTRY', bank_code: 'BOCOM', quantity: { basis: 'UNITS_CONVERSION', face_amount: { value: '10000' },
       original_units: { value: '100' }, face_value_per_unit: { value: '100' }, unit_source: { kind: 'USER_MANUAL' } },
       total_cost: { value: '10012.35' } })
     expect(h.request.mock.calls.some(([path]) => path.endsWith('/commit/'))).toBe(false)

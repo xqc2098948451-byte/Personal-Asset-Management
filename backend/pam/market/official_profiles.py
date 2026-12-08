@@ -11,6 +11,23 @@ import re
 from types import MappingProxyType
 
 
+DEFAULT_BOND_BANK = 'ABC'
+QUOTE_SOURCE_VERSION = '2'
+QUOTE_VALIDATOR = 'S05-REAL-OBSERVED-STRICT-v2'
+QUOTE_HOST = 'www.chinabond.com.cn'
+QUOTE_PATH = '/dbiw/getCashAndNewIssueBondQuotation'
+_BANK_IDENTITIES = {
+    'ICBC': ('0001', 'SOURCE05_ICBC', ('工商银行', '中国工商银行')),
+    'ABC': ('0002', 'SOURCE05', ('农业银行',)),
+    'BOC': ('0003', 'SOURCE05_BOC', ('中国银行',)),
+    'CCB': ('0004', 'SOURCE05_CCB', ('建设银行', '中国建设银行')),
+    'BOCOM': ('0171', 'SOURCE05_BOCOM', ('交通银行',)),
+    'CMB': ('0172', 'SOURCE05_CMB', ('招商银行',)),
+}
+_QUOTE_IDENTITIES = {f'CHINABOND_{bank}_{trader}': (trader, source, names)
+                     for bank, (trader, source, names) in _BANK_IDENTITIES.items()}
+
+
 @dataclass(frozen=True, slots=True)
 class RegisteredProfile:
     profile_id: str
@@ -35,6 +52,8 @@ class RegisteredProfile:
     cookie_policy: str = 'DENY'
     auth_policy: str = 'DENY'
     tls_policy: str = 'SYSTEM_VERIFIED_HOSTNAME_NO_KEYLOG'
+    trader_code: str | None = None
+    bank_names: tuple[str, ...] = ()
 
     def __post_init__(self):
         if (any(type(v) is not str or not v or len(v) > 180 for v in (
@@ -61,11 +80,13 @@ class RegisteredProfile:
         if (type(self.source_interval_seconds) is not int or not 3600 <= self.source_interval_seconds <= 366 * 86400
                 or type(self.host_interval_seconds) is not int or not 5 <= self.host_interval_seconds <= 86400):
             raise ValueError('Invalid source/host floor.')
-        if self.profile_id == 'CHINABOND_ABC_0002' and (
-                self.source_id, self.policy_id, self.host, self.port, self.method, self.path, self.validator_binding) != (
-                'SOURCE05', 'bond_refresh', 'www.chinabond.com.cn', 443, 'POST',
-                '/dbiw/getCashAndNewIssueBondQuotation', 'S05-REAL-OBSERVED-STRICT-v2'):
-            raise ValueError('ChinaBond exact profile cannot be widened.')
+        quote_identity = _QUOTE_IDENTITIES.get(self.profile_id)
+        if quote_identity is not None or self.trader_code is not None or self.bank_names:
+            if ((self.trader_code, self.source_id, self.bank_names) != quote_identity
+                    or (self.version, self.policy_id, self.host, self.port, self.method, self.path,
+                        self.validator_binding, self.max_bytes) != (
+                        '1', 'bond_refresh', QUOTE_HOST, 443, 'POST', QUOTE_PATH, QUOTE_VALIDATOR, 2097152)):
+                raise ValueError('ChinaBond exact profile cannot be widened.')
 
     @property
     def request_schema(self):
@@ -80,17 +101,42 @@ class RegisteredProfile:
             if quotation_date is not None:
                 raise ValueError('Unregistered request shape.')
             return b''
-        if type(quotation_date) is not str or re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', quotation_date, re.ASCII) is None:
+        if (self.trader_code is None or type(quotation_date) is not str
+                or re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', quotation_date, re.ASCII) is None):
             raise ValueError('One explicit quotation date is required.')
         date.fromisoformat(quotation_date)
-        return json.dumps(dict(quotationDate=quotation_date, traderCode='0002', bondFeature='',
+        return json.dumps(dict(quotationDate=quotation_date, traderCode=self.trader_code, bondFeature='',
             bondNameAbbr='', remTerm='', sortInfoForFirstTab='', sortInfoForSecondTab=''),
             ensure_ascii=True, separators=(',', ':')).encode('ascii')
 
 
-CHINABOND_ABC_0002 = RegisteredProfile('CHINABOND_ABC_0002', '1', 'SOURCE05', 'bond_refresh',
-    'www.chinabond.com.cn', '/dbiw/getCashAndNewIssueBondQuotation', 'POST', 'S05-REAL-OBSERVED-STRICT-v2')
-_PROFILES = MappingProxyType({CHINABOND_ABC_0002.profile_id: CHINABOND_ABC_0002})
+BANK_PROFILES = MappingProxyType({
+    bank: RegisteredProfile(f'CHINABOND_{bank}_{trader}', '1', source, 'bond_refresh',
+        QUOTE_HOST, QUOTE_PATH, 'POST', QUOTE_VALIDATOR, trader_code=trader, bank_names=names)
+    for bank, (trader, source, names) in _BANK_IDENTITIES.items()
+})
+CHINABOND_ABC_0002 = BANK_PROFILES[DEFAULT_BOND_BANK]
+_PROFILES = MappingProxyType({profile.profile_id: profile for profile in BANK_PROFILES.values()})
+QUOTE_SOURCE_PROFILES = MappingProxyType({profile.source_id: profile for profile in BANK_PROFILES.values()})
+
+
+def quote_profile(*, profile_id=None, source_id=None):
+    if profile_id is None and source_id is None:
+        return CHINABOND_ABC_0002
+    if any(value is not None and type(value) is not str for value in (profile_id, source_id)):
+        raise ValueError('ChinaBond quote profile identities must be strings.')
+    profile = _PROFILES.get(profile_id) if profile_id is not None else QUOTE_SOURCE_PROFILES.get(source_id)
+    if profile is None or (source_id is not None and source_id != profile.source_id):
+        raise ValueError('Unknown or mismatched ChinaBond quote profile.')
+    return profile
+
+
+def candidate_quote_profile(candidate):
+    profile = quote_profile(profile_id=candidate.profile_id, source_id=candidate.source_id)
+    if ((candidate.source_id, candidate.profile_id, candidate.profile_version, candidate.validator_version)
+            != (profile.source_id, profile.profile_id, profile.version, profile.validator_binding)):
+        raise ValueError('ChinaBond quote candidate profile mismatch.')
+    return profile
 
 
 def registered_profile(profile_id):

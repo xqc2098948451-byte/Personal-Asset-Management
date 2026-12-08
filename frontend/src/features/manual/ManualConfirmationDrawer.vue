@@ -23,7 +23,8 @@ import './manual.css'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
-import { readQuotes } from '../bonds/quotes'
+import { readBankQuotes } from '../bonds/quotes'
+import { bondBankCode, bondBanks, defaultBondBank } from '../../api/bond-banks'
 import { useResource } from '../read/resource'
 const goldIdentity = useGoldIdentity()
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
@@ -48,10 +49,15 @@ const cashAccount = ref<string | null>(null), buyBusy = ref(false)
 const cashAccounts = useCashAccounts(props.transport, false)
 const pendingBuy = computed(() => unresolvedMutations.size ? draftMemory.get(pendingBuyKey(props.module)) as BuyEntry | undefined : undefined)
 const buyHolding = computed(() => props.initialAction?.kind === 'holding-edit' ? props.initialAction.holdingId : undefined)
+const nonDefaultBondPurchase = computed(() => {
+  const change = state.value?.draft.changes[0]
+  return props.module === 'bond' && change?.operation === 'CREATE' && 'quantity' in change
+    && (change.bank_code ?? defaultBondBank) !== defaultBondBank
+})
 const purchaseEligible = computed(() => {
   const action = props.initialAction, draft = state.value?.draft
   if (props.module === 'cash' || props.archiveHoldingId || props.alternateTitle || state.value?.saved) return false
-  if (action?.kind === 'holding-add') return true
+  if (action?.kind === 'holding-add') return !nonDefaultBondPurchase.value
   return action?.kind === 'holding-edit' && (props.module !== 'bond' || draft?.changes.some(change =>
     state.value?.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'))
 })
@@ -233,8 +239,9 @@ const managedBond = computed(() => {
 })
 const needsBondQuotes = computed(() => props.modelValue && typeof managedBond.value?.bond_code === 'string'
   && !bondShortName(managedBond.value))
-const bondQuotes = useResource(() => needsBondQuotes.value ? readQuotes(props.transport) : Promise.resolve(null),
-  { key: () => needsBondQuotes.value ? 'bonds:quotes' : 'bonds:drawer-idle', transport: props.transport }, { immediate: false })
+const managedBank = computed(() => bondBankCode(managedBond.value?.bank_code))
+const bondQuotes = useResource(() => needsBondQuotes.value ? readBankQuotes(props.transport, managedBank.value) : Promise.resolve(null),
+  { key: () => needsBondQuotes.value ? `bonds:bank-quotes:${managedBank.value}` : 'bonds:drawer-idle', transport: props.transport }, { immediate: false })
 
 function bondShortName(row: Fact) {
   if (typeof row.bond_code !== 'string') return undefined
@@ -372,11 +379,12 @@ watch(() => state.value?.saved?.id, id => {
   }
 })
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
-function rowTitle(row: Fact) {
+function rowTitle(row: Fact, showBank = true) {
   if (props.module === 'bond' && typeof row.bond_code === 'string') {
     const code = row.bond_code
     const name = bondShortName(row) || bondQuotes.value.value?.data.find(quote => quote.instrument_code === code)?.name.trim()
-    return name && name !== code ? `${name} ${code}` : code
+    const label = name && name !== code ? `${name} ${code}` : code
+    return showBank ? `${label} · ${bondBanks[bondBankCode(row.bank_code)]}` : label
   }
   return String(row.fund_code ?? row.bond_code ?? row.storage_label ?? cashNames[row.cash_kind as CashKind] ?? rowId(row))
 }
@@ -386,7 +394,7 @@ function dcaHoldingLabel(row: Fact) {
 }
 const drawerTitle = computed(() => {
   const action = props.initialAction
-  if (managedBond.value) return `债券 · ${rowTitle(managedBond.value)}`
+  if (managedBond.value) return `债券 · ${rowTitle(managedBond.value, false)}`
   if (datedId.value) return `${titles[props.module]} · 校对持仓`
   if (props.module === 'cash' && action?.kind === 'holding-edit') {
     const row = current.value.find(item => rowId(item) === action.holdingId)
@@ -412,7 +420,7 @@ const labels = computed<Record<string, string>>(() => {
 function amount(value: unknown) { const row = value as { value?: string; unit?: string } | null; return row?.value ? `${row.value} ${row.unit === 'CNY' ? '元' : '份'}` : '未提供' }
 function balance(row: Fact) { return row.units ?? row.amount ?? (row.quantity as { face_amount?: unknown } | undefined)?.face_amount }
 function economic(row: Fact): Record<string, unknown> {
-  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label', 'planned_use'] : props.module === 'bond' ? ['quantity', 'total_cost', 'purchase_lots'] : ['units', 'total_cost', 'in_transit']
+  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label', 'planned_use'] : props.module === 'bond' ? ['quantity', 'total_cost', 'purchase_lots', 'bank_code'] : ['units', 'total_cost', 'in_transit']
   return Object.fromEntries(keys.map(key => [key, row[key] === undefined ? null : copy(row[key])]))
 }
 const conflictSummary = computed<ChangeSummary>(() => {

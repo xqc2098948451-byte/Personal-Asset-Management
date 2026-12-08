@@ -129,7 +129,7 @@ def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,stra
     clock = [0]
     def materialize(ctx):
         calls.append(ctx.owner_id)
-        return sample
+        return {**sample, 'bank_code': ctx.bank_code}
     monkeypatch.setattr(read_cache, 'monotonic', lambda: clock[0])
     monkeypatch.setattr(bond_trial, '_materialize', materialize)
     route = '/api/v1/bonds/trial/context/'
@@ -138,6 +138,7 @@ def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,stra
     payload = result.json()['data']
     assert payload == dict(
         context_hash=bond_trial.fingerprint(sample, None), run_id=None, as_of=sample['as_of'].isoformat(),
+        bank_code='ABC', bank_name='农业银行',
         benchmark='0.0218', missing_holdings=[], holdings=[],
         instruments=[dict(code=code, name=sample['instruments'][code]['name'], buy='100.5', sell='99.5')
                      for code in ('SHORT', 'T')],
@@ -163,6 +164,10 @@ def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,stra
     run_short_write(bump_generation)
     assert strategy_browser.get(route).json()['data'] == payload
     assert len(calls) == 3
+    another_bank = strategy_browser.get(route + '?bank_code=ICBC').json()['data']
+    assert another_bank['bank_code'] == 'ICBC'
+    assert another_bank['context_hash'] != payload['context_hash']
+    assert strategy_browser.get(route + '?bank_code=ALL').status_code == 400
 
 
 def test_trial_blocks_real_facts_forward_or_captured_contract_conflict():

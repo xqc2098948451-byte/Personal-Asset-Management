@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { bondBankOptions, defaultBondBank, isBondBankCode } from '../../api/bond-banks'
 import { money, fundUnits } from './types'
 import type { CashKind, ManualChange, ManualModule } from './types'
 import { calculateEntry } from './entry'
@@ -49,6 +50,13 @@ function editBondCode(event: Event) {
   const input = event.target as HTMLInputElement
   input.value = input.value.trim().toUpperCase()
   props.change.bond_code = input.value
+  emit('edited')
+}
+function editBondBank(event: Event) {
+  if (!('quantity' in props.change) || props.change.operation !== 'CREATE') return
+  const bank = (event.target as HTMLSelectElement).value
+  if (!isBondBankCode(bank)) return
+  props.change.bank_code = bank
   emit('edited')
 }
 function transit(event: Event) {
@@ -122,6 +130,9 @@ function cashCategory(event: Event) {
     </template>
     <template v-else-if="'quantity' in change">
       <label v-if="change.operation === 'CREATE'">债券代码<input :value="change.bond_code" aria-label="债券代码" placeholder="如 019749" required maxlength="32" @input="editBondCode"></label>
+      <label>开户行<select :value="change.bank_code ?? defaultBondBank" aria-label="开户行" :disabled="change.operation === 'REVISE'" @change="editBondBank">
+        <option v-for="bank in bondBankOptions" :key="bank.value" :value="bank.value">{{ bank.name }}</option>
+      </select></label>
       <label v-if="entry?.kind === 'BOND_TRADE' || entry?.kind === 'BOND_TOPUP'">本次买入结算日<input v-model="entry.settlementDate" type="date" aria-label="本次买入结算日" :max="asOf" :aria-invalid="!!errors.settlementDate" required @input="emit('edited')"></label>
       <template v-if="entry?.kind === 'BOND_TOPUP'">
         <label>本次加仓份额（份，每份面值100元）<input v-model="entry.addedUnits" aria-label="本次加仓份额（份，每份面值100元）" placeholder="如 100.00" :aria-invalid="!!errors.addedUnits" inputmode="decimal" required @input="emit('edited')"></label>

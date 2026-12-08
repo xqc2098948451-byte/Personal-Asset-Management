@@ -14,7 +14,7 @@ from django.db.migrations.loader import MigrationLoader
 
 from pam.backup import split_all_sources_contract as contract
 from pam.backup.restore import RestoreInvalid
-from pam.backup.schema_compat import trusted_migrations
+from pam.backup.schema_compat import PURCHASE_OVERRIDE_MIGRATION, trusted_migrations
 from pam.backup.split_contract import projection as personal_projection
 from pam.market import calendar_store
 from pam.market.calendar_cn import parse_cn
@@ -176,7 +176,7 @@ def test_calendar_schema_is_an_optional_whole_suffix_and_selects_full_projection
     from pam.backup.split_market import _snapshot_contract, _validate_projection
     current = set(MigrationLoader(None).disk_migrations)
     encode = lambda values: [list(value) for value in sorted(values)]
-    assert trusted_migrations(encode(current - {MIGRATION,GOLD_MIGRATION}))
+    assert trusted_migrations(encode(current - {MIGRATION, GOLD_MIGRATION, PURCHASE_OVERRIDE_MIGRATION}))
     assert not trusted_migrations(encode(current - {('market', '0034_dividend_data_revisions')}))
     seed(env, monkeypatch)
     tables, personal, details, vector, exceptions = projection(env)
