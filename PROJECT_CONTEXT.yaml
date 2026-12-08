@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 199,
-      "summary": "v3.1.1：对齐日历修订未决原因前后端监控合同（规范化 reason + laneReason 解码），Stage 1–4.4 Bento UI、Android 端永久签名包与安全登录。",
+      "revision": 201,
+      "summary": "v3.1.2：升级 Android 端应用内下载进度、SHA-256 校验与 FileProvider 直装，以及 PC 扫码版本摘要展示。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -581,10 +581,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "b213146b2345de2ad3a933749e5317e52420d537d7bf3869bf032d5cfa3a40f9",
-      "frontend": "992ca4cf375101b8b8129b9e6af69d599eec13e40ac12299dc48d56938d74fdb",
+      "frontend": "68b5cbc7b2aa205a4db4180b65471a6e3e4dfdea038f698f287e2562fa30ad7a",
       "tooling": "a0c1a66dab033de16252b4817ea751fd8e6b9c6a3ca55f4ad288f9931dcb7716",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "aa54c3baa51cfeda5f6f5088aa859c45258e6a8a033629d9d4370c85f37ed61a"
+      "references": "dafead6a421525e28e77f73ca468e7977b943956ee1ebb82c04371ffb128e127"
     }
   }
 }

@@ -8,10 +8,12 @@ import LoginView from '../views/LoginView.vue'
 import AppShell from './AppShell.vue'
 
 vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn() } }))
+const appUpdatePlugin = vi.hoisted(() => ({ addListener: vi.fn(), downloadAndInstall: vi.fn() }))
 vi.mock('@capacitor/core', async (importOriginal) => ({
   ...await importOriginal<typeof import('@capacitor/core')>(),
   Capacitor: { isNativePlatform: vi.fn(), getPlatform: vi.fn() },
   CapacitorHttp: { request: vi.fn() },
+  registerPlugin: vi.fn((name: string) => name === 'AppUpdate' ? appUpdatePlugin : {}),
 }))
 
 const origin = 'https://pam.example.test'
@@ -21,8 +23,8 @@ const legacySavedLoginKey = 'pam.saved_login'
 const savedUsernameKey = 'pam.saved_username'
 const credentials = { username: 'test-account', password: 'test-password' }
 
-function reply(versionCode: number): HttpResponse {
-  return { status: 200, data: { versionCode }, headers: {}, url: `${origin}/downloads/version.json` }
+function reply(versionCode: number, metadata = {}): HttpResponse {
+  return { status: 200, data: { versionCode, ...metadata }, headers: {}, url: `${origin}/downloads/version.json` }
 }
 
 async function mountView(view: typeof AppShell | typeof LoginView) {
@@ -47,6 +49,8 @@ beforeEach(() => {
   vi.mocked(Capacitor.getPlatform).mockReturnValue('web')
   vi.mocked(App.getInfo).mockResolvedValue({ id: 'com.personalassetmanagement.app', name: 'PAM', version: '1.0', build: '9' })
   vi.mocked(CapacitorHttp.request).mockReset().mockResolvedValue(reply(9))
+  appUpdatePlugin.addListener.mockReset()
+  appUpdatePlugin.downloadAndInstall.mockReset()
 })
 
 afterEach(() => {
@@ -206,12 +210,81 @@ it('hides Web download entries on Android and offers a dismissible startup updat
   expect(shell.find('.sidebar-footer button[aria-label="下载 Android 应用"]').exists()).toBe(false)
   const update = shell.get('[role="dialog"][aria-label="发现 Android 更新"]')
   expect(update.get('a').attributes('href')).toBe(origin + apkPath)
+  expect(update.text()).not.toContain('下载并安装')
   await update.get('button').trigger('click')
   expect(shell.find('[role="dialog"]').exists()).toBe(false)
   await shell.get('.mobile-tab[aria-haspopup="dialog"]').trigger('click')
   const more = shell.get('[role="dialog"][aria-label="更多"]')
   expect(more.find('button[aria-label="下载 Android 应用"]').exists()).toBe(false)
   expect(more.findAll('button').some(button => button.text() === '检查更新')).toBe(true)
+})
+
+it('shows release notes and native progress and requires a fresh check after a checksum error', async () => {
+  useAndroid()
+  const sha256 = 'ab'.repeat(32)
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(10, { versionName: '1.2.0', sha256, notes: '更新说明\n修复详情' }))
+  const remove = vi.fn().mockResolvedValue(undefined)
+  appUpdatePlugin.addListener.mockResolvedValueOnce({ remove })
+  let rejectDownload!: (reason: unknown) => void
+  appUpdatePlugin.downloadAndInstall.mockReturnValueOnce(new Promise<void>((_resolve, reject) => { rejectDownload = reject }))
+  const view = await mountView(AppShell)
+  await flushPromises()
+
+  const sheet = view.get('[role="dialog"][aria-label="发现 Android 更新"]')
+  expect(sheet.text()).toContain('1.2.0 (10)')
+  expect(sheet.text()).toContain('修复详情')
+  expect(sheet.text()).toContain('SHA-256 abababababab')
+  const install = sheet.get<HTMLButtonElement>('button.update-install')
+  expect(install.text()).toBe('下载并安装')
+  await install.trigger('click')
+  await flushPromises()
+  expect(install.element.disabled).toBe(true)
+  expect(sheet.get('progress').attributes('value')).toBeUndefined()
+  expect(appUpdatePlugin.downloadAndInstall).toHaveBeenCalledWith({ url: origin + apkPath, sha256 })
+
+  appUpdatePlugin.addListener.mock.calls[0]![1]({ downloadedBytes: 25, totalBytes: 100 })
+  await flushPromises()
+  expect(sheet.get('progress').attributes('value')).toBe('25')
+  expect(sheet.get('[role="status"]').text()).toContain('25%')
+  await sheet.trigger('keydown', { key: 'Escape' })
+  expect(view.find('[role="dialog"][aria-label="发现 Android 更新"]').exists()).toBe(true)
+
+  rejectDownload({ code: 'CHECKSUM_MISMATCH' })
+  await flushPromises()
+  expect(sheet.get('[role="alert"]').text()).toContain('SHA-256')
+  expect(sheet.find('a').exists()).toBe(false)
+  expect(sheet.find('button.update-install').exists()).toBe(false)
+  expect(remove).toHaveBeenCalledOnce()
+
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(11, { sha256 }))
+  await sheet.findAll('button').find(button => button.text() === '重新检查更新')!.trigger('click')
+  await flushPromises()
+  expect(sheet.find('[role="alert"]').exists()).toBe(false)
+  expect(sheet.get('a').attributes('href')).toBe(origin + apkPath)
+  expect(sheet.get<HTMLButtonElement>('button.update-install').element.disabled).toBe(false)
+})
+
+it('keeps the direct link after a permission prompt and reports when the installer opens on retry', async () => {
+  useAndroid()
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(10, { sha256: 'ab'.repeat(32) }))
+  const remove = vi.fn().mockResolvedValue(undefined)
+  appUpdatePlugin.addListener.mockResolvedValue({ remove })
+  appUpdatePlugin.downloadAndInstall.mockRejectedValueOnce({ code: 'INSTALL_PERMISSION_REQUIRED' }).mockResolvedValueOnce(undefined)
+  const view = await mountView(AppShell)
+  await flushPromises()
+
+  const sheet = view.get('[role="dialog"][aria-label="发现 Android 更新"]')
+  const install = sheet.get('button.update-install')
+  await install.trigger('click')
+  await flushPromises()
+  expect(sheet.get('[role="alert"]').text()).toContain('系统设置')
+  expect(sheet.get('a').attributes('href')).toBe(origin + apkPath)
+
+  await install.trigger('click')
+  await flushPromises()
+  expect(sheet.find('[role="alert"]').exists()).toBe(false)
+  expect(sheet.get('[role="status"]').text()).toContain('已打开系统安装界面')
+  expect(remove).toHaveBeenCalledTimes(2)
 })
 
 it('keeps startup errors quiet and reports manual results in the More sheet', async () => {

@@ -4,7 +4,9 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
 import CommandDrawer from '../features/commands/CommandDrawer.vue'
 import { isAndroid } from '../features/mobile/android'
-import { checkAndroidUpdate, type AndroidUpdate } from '../features/mobile/update'
+import {
+  androidReleaseVersion, checkAndroidUpdate, downloadAndroidUpdate, type AndroidUpdate, type AndroidUpdateProgress,
+} from '../features/mobile/update'
 import { theme, toggleTheme } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
 const signingOut = ref(false)
@@ -17,6 +19,16 @@ const android = isAndroid()
 const availableUpdate = ref<AndroidUpdate | null>(null)
 const checkingUpdate = ref(false)
 const updateStatus = ref('')
+const installingUpdate = ref(false)
+const installerOpened = ref(false)
+const updateProgress = ref<AndroidUpdateProgress | null>(null)
+const updateInstallError = ref('')
+const updateIntegrityFailed = ref(false)
+const updatePercentage = computed(() => {
+  const progress = updateProgress.value
+  if (!progress?.totalBytes) return undefined
+  return Math.min(100, Math.floor(100 * progress.downloadedBytes / progress.totalBytes))
+})
 
 function resize(event: MediaQueryListEvent) {
   if (!event.matches) moreOpen.value = false
@@ -62,19 +74,63 @@ function closeMore() {
 }
 
 async function checkForUpdate(manual = false) {
-  if (checkingUpdate.value) return
+  if (checkingUpdate.value || installingUpdate.value) return
   checkingUpdate.value = true
   updateStatus.value = ''
   try {
     availableUpdate.value = await checkAndroidUpdate()
+    updateInstallError.value = ''
+    updateIntegrityFailed.value = false
+    installerOpened.value = false
     if (manual) {
       if (availableUpdate.value) closeMore()
       else updateStatus.value = '当前已是最新版本。'
     }
   } catch {
-    if (manual) updateStatus.value = '暂时无法检查更新，请稍后重试。'
+    if (updateIntegrityFailed.value) updateInstallError.value = '暂时无法重新检查更新，请稍后重试。'
+    else if (manual) updateStatus.value = '暂时无法检查更新，请稍后重试。'
   } finally {
     checkingUpdate.value = false
+  }
+}
+
+function closeUpdate() {
+  if (!installingUpdate.value) availableUpdate.value = null
+}
+
+async function installUpdate() {
+  const update = availableUpdate.value
+  if (!update?.sha256 || installingUpdate.value || updateIntegrityFailed.value) return
+
+  installingUpdate.value = true
+  installerOpened.value = false
+  updateProgress.value = null
+  updateInstallError.value = ''
+  try {
+    await downloadAndroidUpdate(update, progress => { updateProgress.value = progress })
+    installerOpened.value = true
+  } catch (cause) {
+    const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : undefined
+    switch (code) {
+      case 'INSTALL_PERMISSION_REQUIRED':
+        updateInstallError.value = '请在系统设置中允许本应用安装未知应用，返回后重试。'
+        break
+      case 'CHECKSUM_MISMATCH':
+        updateIntegrityFailed.value = true
+        updateInstallError.value = '安装包 SHA-256 校验失败，请重新检查更新后再试。'
+        break
+      case 'INVALID_APK':
+        updateIntegrityFailed.value = true
+        updateInstallError.value = '安装包与当前应用不匹配，请重新检查更新。'
+        break
+      case 'INSTALL_LAUNCH_FAILED':
+        updateInstallError.value = '无法打开系统安装界面，请重试或使用直接下载链接。'
+        break
+      default:
+        updateInstallError.value = '暂时无法下载并安装更新，请重试或使用直接下载链接。'
+    }
+  } finally {
+    installingUpdate.value = false
   }
 }
 
@@ -193,12 +249,29 @@ async function logout() {
       </button>
     </CommandDrawer>
     <CommandDrawer v-else-if="availableUpdate && !signingOut" mode="sheet" title="发现 Android 更新"
-      backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" @close="availableUpdate = null">
+      backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" :busy="installingUpdate" @close="closeUpdate">
       <h2>发现 Android 更新</h2>
-      <p>安装包版本号 {{ availableUpdate.versionCode }}</p>
+      <p>安装包版本 {{ androidReleaseVersion(availableUpdate) }}</p>
+      <p v-if="availableUpdate.notes" class="update-notes">{{ availableUpdate.notes }}</p>
+      <p v-if="availableUpdate.sha256" class="update-status">SHA-256 <code>{{ availableUpdate.sha256.slice(0, 12) }}…</code></p>
+      <div v-if="installingUpdate" class="update-progress">
+        <progress max="100" :value="updatePercentage" aria-label="安装包下载进度" />
+        <p class="update-status" role="status">
+          {{ updatePercentage === 100 ? '正在校验安装包…' : updatePercentage === undefined ? '正在下载安装包…' : `已下载 ${updatePercentage}%` }}
+        </p>
+      </div>
+      <p v-if="installerOpened" class="update-status" role="status">已打开系统安装界面，请按提示完成更新。</p>
+      <p v-if="updateInstallError" class="error-message" role="alert">{{ updateInstallError }}</p>
       <div class="update-actions">
-        <button type="button" @click="availableUpdate = null">稍后再说</button>
-        <a :href="availableUpdate.downloadUrl">下载更新</a>
+        <button type="button" :disabled="installingUpdate" @click="closeUpdate">稍后再说</button>
+        <button v-if="updateIntegrityFailed" type="button" :disabled="checkingUpdate" @click="checkForUpdate(true)">
+          {{ checkingUpdate ? '正在检查更新…' : '重新检查更新' }}
+        </button>
+        <a v-if="!installingUpdate && !updateIntegrityFailed" :href="availableUpdate.downloadUrl">直接下载 APK</a>
+        <button v-if="availableUpdate.sha256 && !updateIntegrityFailed" class="update-install" type="button"
+          :disabled="installingUpdate" @click="installUpdate">
+          下载并安装
+        </button>
       </div>
     </CommandDrawer>
   </div>

@@ -153,7 +153,10 @@
   box-shadow: var(--pam-dialog-shadow);
 }
 .android-dialog h2 { margin: 0; }
-.update-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.update-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+.update-progress { margin-top: 12px; }
+.update-progress progress { width: 100%; accent-color: var(--pam-link); }
+.update-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; }
 .update-actions a { color: var(--pam-link); }
 
 @media (max-width: 1100px) {
