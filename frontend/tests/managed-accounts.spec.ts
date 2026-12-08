@@ -199,6 +199,21 @@ test('account tiles apply status filters and show pending invitation expiry', as
   await assertViewport(page, 375, 740)
 })
 
+test('admin headings remain accessible with visually hidden banners', async ({ page }) => {
+  await installReads(page)
+  await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
+
+  await page.goto('/admin/accounts')
+  const accountsHeading = page.getByRole('heading', { name: '账号管理', exact: true })
+  await expect(accountsHeading).toBeVisible()
+  await expect(accountsHeading).toHaveCSS('clip-path', 'inset(50%)')
+
+  await page.getByRole('navigation').getByRole('link', { name: '系统监控' }).click()
+  const monitorHeading = page.getByRole('heading', { name: '系统监控', exact: true })
+  await expect(monitorHeading).toBeVisible()
+  await expect(monitorHeading).toHaveCSS('clip-path', 'inset(50%)')
+})
+
 test('an account administrator opens global monitoring and retries an unavailable health read', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-25T01:00:10Z'))
   await installReads(page)

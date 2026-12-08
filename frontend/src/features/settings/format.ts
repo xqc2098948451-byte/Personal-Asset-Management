@@ -1,5 +1,6 @@
 import { label, reason } from '../read/format'
 import { diagnosticReason } from '../bonds/diagnostic'
+import { bondQuoteBudgetSkips } from './bond-collection'
 export const present = (value: string | number | null | undefined, unit = '') => value == null ? '未提供' : `${value}${unit ? ` ${unit}` : ''}`
 export const yes = (value: boolean | null | undefined) => value == null ? '未知' : value ? '是' : '否'
 export const when = (value: string | null | undefined, showTimeZone = true) => value == null ? '未提供' : `${new Intl.DateTimeFormat('sv-SE', {
@@ -101,6 +102,13 @@ const messages: Record<string, string> = {
   YIELD_HEALTH_METADATA_UNVERIFIED: '收盘收益率曲线采集元数据尚无法验证',
   FUND_CNY_NAV: '人民币基金净值', FUND_METADATA: '基金身份与规则', FUND_PURCHASE_CONSTRAINTS: '基金申购状态与限额',
   ABC_0002_BOND_QUOTES: '农业银行 0002 柜台现券报价（五类债券）', BOND_CONTRACTS: '已确认债券条款',
+  ICBC_0001_BOND_QUOTES: '工商银行 0001 柜台现券报价',
+  BOC_0003_BOND_QUOTES: '中国银行 0003 柜台现券报价',
+  CCB_0004_BOND_QUOTES: '建设银行 0004 柜台现券报价',
+  BOCOM_0171_BOND_QUOTES: '交通银行 0171 柜台现券报价',
+  CMB_0172_BOND_QUOTES: '招商银行 0172 柜台现券报价',
+  SOURCE05: '农业银行', SOURCE05_ICBC: '工商银行', SOURCE05_BOC: '中国银行',
+  SOURCE05_CCB: '建设银行', SOURCE05_BOCOM: '交通银行', SOURCE05_CMB: '招商银行',
   NO_ADMITTED_LIVE_PRODUCER: '未准入实时采集', CLOSED_AS_ALLOWED: '按既有决定关闭；未准入实时采集',
   DAILY_CLOSE_DISPLAY_ONLY: '每日收盘参考行情（仅展示）',
   INTRADAY_REFERENCE_DISPLAY_ONLY: '盘中参考行情（交易时段每30分钟）',
@@ -222,7 +230,8 @@ function acquisitionReason(code:string):string|null {
   return '资料解析或校验未完成，不能判断为官方没有资料'
 }
 export const operationalReason = (value: string | null | undefined) => value ? [...new Set(value.split(';').map(part => {
-  const token = part.trim().replace(/^(?:current|metric|configuration):/, '')
+  const code = part.trim().replace(/^(?:current|metric|configuration):/, '')
+  const token = bondQuoteBudgetSkips.includes(code) ? 'SOURCE05_BUDGET_UNAVAILABLE' : code
   return messages[token] ?? noticeFailure(token)?.label ?? (token.startsWith('SOURCE05_') ? diagnosticReason(token) : null) ?? acquisitionReason(token) ?? reason(token)
 }))].join('；') : reason(value)
 export const operationalLabel = (value: string | null | undefined) => value && messages[value] ? messages[value] : label(value)

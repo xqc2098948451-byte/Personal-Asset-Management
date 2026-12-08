@@ -1,6 +1,7 @@
 import { ApiError } from '../../api/client'
 import { bool, day, decimal, integer, invalid, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
 import type { Decoder, Decoded } from '../read/decode'
+import { bondQuoteScopes, bondQuoteSources } from './bond-collection'
 
 // Only named operational fields are admitted. No raw configuration object reaches a template.
 const identity: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value) ? value : invalid()
@@ -54,9 +55,10 @@ const retention = shape({ ...stateFields, counts: shape(counts), current_policy:
 const sourceValidation = shape({ record_id: identity, recorded_at: timestamp, access_success: bool, parse_success: bool,
   validation_status: category, new_data_date: nullable(day) })
 const collectionOutcomes = ['ARCHIVED_ACCEPTED', 'UNCHANGED_RECONFIRMED', 'PUBLISHED', 'PARTIAL', 'FAILED', 'SKIPPED'] as const
+const collectionSources = ['SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', ...bondQuoteSources, 'SOURCE06'] as const
 const confirmedCollection = shape({ ...stateFields, sources: list(shape({ ...stateFields,
-  source_id: oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06'),
-  scope: oneOf('FUND_CNY_NAV', 'FUND_METADATA', 'NO_ADMITTED_LIVE_PRODUCER', 'DAILY_CLOSE_DISPLAY_ONLY', 'INTRADAY_REFERENCE_DISPLAY_ONLY', 'FUND_PURCHASE_CONSTRAINTS', 'ABC_0002_BOND_QUOTES', 'BOND_CONTRACTS'),
+  source_id: oneOf(...collectionSources),
+  scope: oneOf('FUND_CNY_NAV', 'FUND_METADATA', 'NO_ADMITTED_LIVE_PRODUCER', 'DAILY_CLOSE_DISPLAY_ONLY', 'INTRADAY_REFERENCE_DISPLAY_ONLY', 'FUND_PURCHASE_CONSTRAINTS', ...bondQuoteScopes, 'BOND_CONTRACTS'),
   latest_job_status: optional(category), latest_job_error_category: optional(category),
   latest_job_started_at: optional(timestamp), latest_job_finished_at: optional(timestamp),
   expected_count: nullable(integer), enabled: nullable(bool), enabled_at: nullable(timestamp), last_attempt_at: nullable(timestamp),
@@ -160,7 +162,7 @@ export const healthData = shape({
   scheduler: schedulerHealth,
   collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),
-      collection_source_id: optional(oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06', 'EID_PRODUCT_SUMMARIES')),
+      collection_source_id: optional(oneOf(...collectionSources, 'EID_PRODUCT_SUMMARIES')),
       last_attempt_at: nullable(timestamp), last_outcome: nullable(category), evidence_kind: nullable(identity),
       evidence_scope: nullable(oneOf('SOURCE_IDENTIFIER', 'MARKET_SOURCE_REVISION', 'EXACT_CNY_SHARE')), error_category: nullable(category),
       checked_at: optional(timestamp), captured_at: optional(timestamp), items: optional(list(productSummaryItem)),

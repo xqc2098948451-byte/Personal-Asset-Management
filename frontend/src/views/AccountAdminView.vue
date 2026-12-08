@@ -267,9 +267,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
 
 <template>
   <div class="account-admin">
-    <header class="page-heading">
-      <h1>账号管理</h1>
-    </header>
+    <h1 class="sr-only">账号管理</h1>
     <section v-if="accountCounts" class="account-summary" aria-label="账号总数与状态快捷筛选">
       <div class="stat-tiles">
         <button v-for="{ status, label } in quickFilters" :key="status" type="button"
@@ -443,6 +441,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
 
 <style scoped>
 .account-admin { display: grid; gap: 20px; width: 100%; min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 h1, h2, p { margin: 0; }
 h2 { font-size: 18px; overflow-wrap: anywhere; }
 .stat-tiles { gap: 8px; border: 0; }

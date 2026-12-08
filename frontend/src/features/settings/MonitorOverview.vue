@@ -36,7 +36,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
 </script>
 
 <template>
-  <h1 :class="formal ? 'monitor-title' : 'monitor-sr'">系统监控</h1>
+  <h1 class="monitor-sr">系统监控</h1>
   <div v-if="!formal" class="monitor-dateline">
     <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
     <small v-if="staleMessage" role="status" data-snapshot-stale :title="staleTitle">{{ staleMessage }}</small>
@@ -111,7 +111,6 @@ function dismissIssueBackdrop(event: MouseEvent) {
 
 <style scoped>
 .monitor-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:-1px; }
-.monitor-title { margin: 0; }
 .monitor-summary { padding: clamp(12px, 2vw, 20px); }
 .monitor-summary button { border-radius: var(--pam-pill-radius); }
 .monitor-dateline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:0 2px; color:var(--pam-muted); font-size:12px; }

@@ -1,4 +1,5 @@
 import { accountRefresh, marketDataRetention } from './formal-task-catalog'
+import { bondCollectionSchedule } from './bond-collection'
 
 export const formalGroups = {
   INTRADAY_CONTINUOUS: '盘中与持续任务',
@@ -18,7 +19,7 @@ const fundReports = '周日 09:00 / 披露期工作日 10:10'
 const schedules: Record<Exclude<FormalGroup, 'UNKNOWN'>, readonly (readonly [string, string])[]> = {
   INTRADAY_CONTINUOUS: [
     ['SP500', reference], ['NASDAQ100', reference], ['SGE_AU9999', reference], ['XAU_CFD', reference],
-    ['abc-bond', '农行柜台交易日 09:30–17:30，每小时 :30'],
+    ['abc-bond', bondCollectionSchedule],
     [accountRefresh, '变更 3 秒内触发 / 空闲每 5 分钟'],
   ],
   WEEKDAY_DAILY: [

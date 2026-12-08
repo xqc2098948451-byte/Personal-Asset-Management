@@ -4,7 +4,8 @@ import type { Health } from './contracts'
 import { marketDataRetention } from './formal-task-catalog'
 import type { MonitorTaskRow } from './formal-task-catalog'
 import { formalGroups, formalTaskSchedule, type FormalGroup } from './formal-task-schedule'
-import { operationalReason, when } from './format'
+import { operationalLabel, operationalReason, when } from './format'
+import { bondCollectionSchedule, bondQuoteSources } from './bond-collection'
 import CurveEvidence from './CurveEvidence.vue'
 import PurchaseNoticeReview from './PurchaseNoticeReview.vue'
 import { laneWindow } from './today'
@@ -31,7 +32,7 @@ function reviewPool(check: Check) {
 const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A股红利基金', GOLD: '黄金基金' }
 const cadences = {
   REFERENCE: ['交易时段 · 每 30 分钟', '按各市场交易时段'],
-  HOURLY: ['交易日 · 每小时', '农行柜台 09:30–17:30'],
+  HOURLY: ['交易日 · 每小时', bondCollectionSchedule],
   DAILY: ['每日检查', '工作日晚间净值安排为黄金 18:00、22:00，红利 19:00、20:00、21:00，美股基金 19:15、20:15、21:15、22:15。工作日 09:05、23:30 补缺，周末 19:00、21:00 补缺。公告按各任务窗口检查。曲线开市日 18:00、18:30 条件重试'],
   WEEKLY: ['每周 · 基金资料', '周六 09:00 美股基金、11:00 红利基金、15:00 黄金基金'],
   MONTHLY: ['每月 · 费率复核', '美股基金周六、周日 18:00。红利基金周六 14:00，黄金基金周六 16:00，两类均在周日 15:00 补缺'],
@@ -76,6 +77,7 @@ function frequencyGroup(lane: Lane) {
   return formalTaskSchedule.get(lane.lane)?.group ?? (lane.frequency ? formalFallback[lane.frequency] : 'UNKNOWN')
 }
 function scheduleLabel(lane: Lane) {
+  if (lane.lane === 'abc-bond') return bondCollectionSchedule
   return (props.formal ? formalTaskSchedule.get(lane.lane)?.label : undefined) ?? cadences[cadence(lane)][0]
 }
 const scheduleOrder = (lane: Lane) => formalTaskSchedule.get(lane.lane)?.order ?? Infinity
@@ -130,7 +132,11 @@ const sections = computed(() => frequencyOptions.value.map(section => {
 }).filter(section => section.rows.length))
 watch(() => props.formal, () => { frequency.value = '' })
 const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', PARTIAL: '部分成功', FAILED: '检查失败', UNKNOWN: '状态待核验' }
-const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04', 'abc-bond': 'SOURCE05' }
+const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04' }
+const bondReceipts = computed(() => {
+  const reports = props.collectors?.confirmed_collection?.sources ?? []
+  return bondQuoteSources.flatMap(id => reports.filter(report => report.source_id === id && report.last_outcome))
+})
 function receipt(lane: Check) {
   // Source-wide totals cannot be attributed to a subgroup or a different check.
   if (!lane.checked_at) return
@@ -139,6 +145,8 @@ function receipt(lane: Check) {
     source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
 }
 function output(lane: Check) {
+  if (lane.lane === 'abc-bond' && bondReceipts.value.length)
+    return `最近回执 ${bondReceipts.value.length} / ${bondQuoteSources.length} 家银行`
   if (props.unconnected?.has(lane.lane)) return '尚无正式回执'
   const job = lane.job
   if (job) return job.last_success_at ? '最近成功 ' + when(job.last_success_at).slice(11, 19) : '尚无成功回执'
@@ -255,6 +263,16 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
             <dt>下一计划</dt><dd>{{ drawerTime(check.today?.next_start ?? check.next_slot) }}</dd>
             <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ drawerTime(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
           </dl>
+          <section v-if="check.lane === 'abc-bond' && bondReceipts.length" class="failed-shares" aria-label="银行报价回执">
+            <h3>各行最近回执</h3>
+            <ul>
+              <li v-for="report in bondReceipts" :key="report.source_id">
+                <strong>{{ operationalLabel(report.source_id) }}</strong> · {{ operationalLabel(report.last_outcome) }}
+                <small>{{ drawerTime(report.checked_at ?? report.captured_at) }}</small>
+                <small v-if="report.counts">请求 {{ report.counts.requested }} · 收到 {{ report.counts.received }} · 发布 {{ report.counts.published }} · 失败 {{ report.counts.failed }}</small>
+              </li>
+            </ul>
+          </section>
           <section v-if="check.failed_items?.length" class="failed-shares" aria-label="失败份额">
             <h3>失败份额</h3>
             <ul>

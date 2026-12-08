@@ -1,5 +1,6 @@
 import type { Health } from './contracts'
 import { collectionJobLane, scheduleRoot } from './problem-first'
+import { bondCollectionName } from './bond-collection'
 
 type Collectors = Pick<Health['collectors'], 'jobs' | 'lanes'>
 type Lane = NonNullable<Collectors['lanes']>[number]
@@ -26,7 +27,7 @@ const referenceTasks: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>[] = [
   { lane: 'NASDAQ100', name: '纳斯达克100参考行情', frequency: 'INTRADAY', groups: [] },
   { lane: 'SGE_AU9999', name: '国内黄金参考行情', frequency: 'INTRADAY', groups: [] },
   { lane: 'XAU_CFD', name: '国际黄金CFD参考行情', frequency: 'INTRADAY', groups: [] },
-  { lane: 'abc-bond', name: '农行报价与资料补齐', frequency: 'INTRADAY', groups: [] },
+  { lane: 'abc-bond', name: bondCollectionName, frequency: 'INTRADAY', groups: [] },
   { lane: 'yield-curve', name: '收盘收益率曲线', frequency: 'DAILY', groups: [] },
   { lane: 'fx-rate', name: formalJobName(fxJob), frequency: 'DAILY', groups: [] },
   { lane: marketDataRetention, name: formalJobName(marketDataRetention), frequency: 'DAILY', groups: [] },
@@ -54,7 +55,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
   const unconnected = new Set<string>()
   function row(identity: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>): MonitorTaskRow {
     const evidence = byId.get(identity.lane)
-    if (evidence) return { ...evidence, name: identity.lane === 'fx-rate' || identity.lane === marketDataRetention ? identity.name : evidence.name,
+    if (evidence) return { ...evidence, name: ['abc-bond', 'fx-rate', marketDataRetention].includes(identity.lane) ? identity.name : evidence.name,
       frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
     const job = byJob.get(taskJobs[identity.lane] ?? identity.lane)
     if (!job) unconnected.add(identity.lane)

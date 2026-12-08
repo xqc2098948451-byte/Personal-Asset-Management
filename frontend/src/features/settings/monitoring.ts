@@ -3,6 +3,7 @@ import type { Decoded } from '../read/decode'
 import { currentData } from '../risk/contracts'
 import { operationalLabel } from './format'
 import { label } from '../read/format'
+import { bondQuoteBudgetSkips, bondQuoteSources } from './bond-collection'
 
 type Risk = Decoded<typeof currentData>
 type RiskDataIssue = Risk['data_issues'][number]
@@ -29,14 +30,16 @@ const priority: Record<IssueCategory, number> = { 运行服务: 0, 数据源: 1,
 export function isProblem(status: string): boolean { return bad.has(status) || unknown.has(status) }
 function severity(status: string): MonitorIssue['status'] { return bad.has(status) ? '异常' : '无法判断' }
 function problemRank(status: string): number { return status === 'FAILED' || status === 'DEGRADED' ? 3 : status === 'PARTIAL' ? 2 : unknown.has(status) ? 1 : 0 }
-const collectionJobs: Record<string, string> = { 'fund-nav-refresh': 'SOURCE01', 'fund-universe-refresh': 'SOURCE02',
-  'purchase-constraint-refresh': 'SOURCE04', 'bond-quote-refresh': 'SOURCE05', 'bond-contract-refresh': 'SOURCE06' }
+const collectionJobs: Partial<Record<string, readonly string[]>> = {
+  'fund-nav-refresh': ['SOURCE01'], 'fund-universe-refresh': ['SOURCE02'], 'purchase-constraint-refresh': ['SOURCE04'],
+  'bond-quote-refresh': bondQuoteSources, 'bond-contract-refresh': ['SOURCE06'],
+}
 const pendingReasons = new Set(['NO_SNAPSHOT_RECORD', 'NO_CONFIRMATION_RECORD', 'NO_RETENTION_POLICY', 'NO_JOB_DEFINITION',
   'NEVER_RUN', 'NO_MAINTENANCE_RECORD', 'NO_BACKUP_RECORD', 'LOCAL_RESTORE_NOT_TESTED', 'BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039',
   'ARCHIVED_FACTS_ONLY', 'NO_COLLECTION_REPORT', 'SOURCE_ACTIVATION_UNVERIFIED'])
 const explainedSkips = new Set(['SOURCE_BUDGET_UNAVAILABLE', 'SOURCE_BUDGET', 'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF',
-  'SOURCE_BUDGET_HOST_BACKOFF', 'SOURCE05_BUDGET_UNAVAILABLE', 'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT',
-  'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'SKIPPED_BUDGET', 'SKIPPED_CALENDAR'])
+  'SOURCE_BUDGET_HOST_BACKOFF', ...bondQuoteBudgetSkips, 'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT',
+  'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'NO_NEW_QUOTE_FOR_QUERY_CONTEXT', 'SKIPPED_BUDGET', 'SKIPPED_CALENDAR'])
 const disabledReasons = new Set(['CLEANUP_DISABLED', 'CLOSED_AS_ALLOWED', 'NO_ADMITTED_LIVE_PRODUCER', 'SNAPSHOT_DISABLED', 'COLLECTION_DISABLED'])
 function after(a: string | null, b: string | null): boolean { return !!a && (!b || Date.parse(a) > Date.parse(b)) }
 function latestDay(dates: readonly string[]): string | null { return [...dates].sort().at(-1) ?? null }
@@ -67,9 +70,18 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
     add('scheduler', '运行服务', '调度器', h.scheduler.status, h.scheduler.reason, h.scheduler.observed_at)
     const collection = h.collectors.confirmed_collection
     const confirmedIds = new Set<string>(collection?.sources.map(source => source.source_id) ?? [])
-    for (const job of h.collectors.jobs) if (job.enabled && !confirmedIds.has(collectionJobs[job.job_key] ?? ''))
+    for (const job of h.collectors.jobs) {
+      if (!job.enabled) continue
+      const sourceIds = collectionJobs[job.job_key]
+      if (sourceIds?.some(id => confirmedIds.has(id))) {
+        // Enrichment can fail after every bank has produced a valid receipt.
+        const quoteFailure = job.job_key === 'bond-quote-refresh' && bad.has(job.status)
+        if (!quoteFailure || collection?.sources.some(source => sourceIds.includes(source.source_id)
+          && (source.latest_job_status === null || source.enabled !== false && bad.has(source.status)))) continue
+      }
       add(`job:${job.job_id}`, '运行服务', `采集作业 ${job.job_key}`, job.status,
         job.error_category ?? job.reason, job.last_attempt_at, job.last_success_data_date)
+    }
     add('market-refresh', '数据源', '行情刷新', h.market_refresh.status, h.market_refresh.reason,
       receivedAt, h.market_refresh.last_success_data_date, 'data')
     if (collection) {
@@ -87,7 +99,9 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
           if (row.reason === 'PARSED_NO_NEW_DATA_DATE' && row.validation_record?.access_success && row.validation_record.parse_success) continue
           status = row.status; detail = row.error_category ?? row.reason; attempted = row.last_attempt_at
         }
-        for (const job of h.collectors.jobs) if (job.enabled && collectionJobs[job.job_key] === source.source_id
+        // Current backend projections already reconcile the shared run with each receipt.
+        for (const job of h.collectors.jobs) if (job.enabled && collectionJobs[job.job_key]?.includes(source.source_id)
+          && (job.job_key !== 'bond-quote-refresh' || !source.latest_job_status)
           && isProblem(job.status) && (after(job.last_attempt_at, attempted) || !job.last_attempt_at)) {
           if (problemRank(job.status) < problemRank(status)) continue
           status = job.status; detail = job.error_category ?? job.reason; attempted = job.last_attempt_at

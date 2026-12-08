@@ -23,10 +23,13 @@ from pam.jobs.market_retention import INCOMPLETE_PROTECTION_CATEGORY, INCOMPLETE
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat, STATUSES as JOB_STATUSES
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshPolicy, SourceRefreshState,
     BondQuoteRefreshState, BondQuoteSnapshot, MarketState, SourceValidationRecord)
+from pam.market.official_profiles import BANK_PROFILES, DEFAULT_BOND_BANK, QUOTE_SOURCE_PROFILES
 from .system_retention import retention_health, storage_health
 
 _collection_evidence=ContextVar('system_collection_evidence',default=None)
 _VERSION_FILE = Path(__file__).resolve().parents[3] / 'VERSION'
+_DEFAULT_QUOTE_SOURCE = BANK_PROFILES[DEFAULT_BOND_BANK].source_id
+_BOND_QUOTE_JOB = 'bond-quote-refresh'
 
 
 class SystemHealthDTO(TypedDict):
@@ -171,7 +174,6 @@ def _maximum_source_dates(records, field):
 
 
 def _sources():
-    from pam.market.official_profiles import registered_profile
     from .bonds import QUOTE_BANKS, bank_fields
 
     result = []
@@ -195,9 +197,11 @@ def _sources():
     policy_enabled = {}
     for identifier, enabled in attempts.values_list('source_id', 'policy__enabled').distinct():
         policy_enabled[identifier] = policy_enabled.get(identifier, False) or enabled
-    profile = registered_profile('CHINABOND_ABC_0002')
-    profile_enabled = SourceRefreshPolicy.objects.filter(pk=profile.policy_id, enabled=True).exists()
-    policy_enabled[profile.source_id] = policy_enabled.get(profile.source_id, False) or profile_enabled
+    quote_policies = {profile.policy_id for profile in QUOTE_SOURCE_PROFILES.values()}
+    enabled_policies = set(SourceRefreshPolicy.objects.filter(pk__in=quote_policies, enabled=True)
+        .values_list('pk', flat=True))
+    for source_id, profile in QUOTE_SOURCE_PROFILES.items():
+        policy_enabled[source_id] = policy_enabled.get(source_id, False) or profile.policy_id in enabled_policies
 
     for source in MarketSource.objects.only('id', 'identifier', 'version', 'validation_status').order_by('identifier', 'version', 'id'):
         attempt = latest_attempts.get(source.identifier)
@@ -298,7 +302,7 @@ def _collection_profile():
     return profile
 
 
-def _confirmed_collection():
+def _confirmed_collection(*, formal_profile=None):
     # Additive for the explicit amendment only. Legacy V1/V2 response shape stays
     # unchanged, and a bad receipt cannot turn the whole health endpoint into 503.
     from django.core.exceptions import ObjectDoesNotExist, ValidationError
@@ -308,51 +312,71 @@ def _confirmed_collection():
     unavailable = (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError,
         sqlite3.Error, DatabaseError, ObjectDoesNotExist, ValidationError)
     try:
-        profile = _collection_profile()
+        profile = formal_profile if formal_profile is not None else _collection_profile()
     except unavailable:
         return state('UNKNOWN', 'COLLECTION_PROFILE_UNVERIFIED', sources=[])
     if profile is None:
         return None
     sink=_collection_evidence.get()
-    if sink is not None:sink['profile']=profile
-    activation, activation_reason = None, None
-    try:
-        from django.db import connection
-        if connection.vendor == 'postgresql':
-            # Operational reads already own a read-only ORM connection.
-            # Use it for the activation query rather than opening a second slot.
-            with connection.cursor() as cursor:
-                activation = validate_source_database(profile, postgresql_cursor=cursor)
-        else:
-            activation = validate_source_database(profile)
-    except unavailable:
-        activation_reason = 'SOURCE_ACTIVATION_UNVERIFIED'
+    formal = formal_profile is not None
+    if sink is not None and not formal:sink['profile']=profile
+    enabled_at, activation_reason = {}, None
+    if not formal:
+        try:
+            if connection.vendor == 'postgresql':
+                # Reuse the read-only ORM connection for the activation query.
+                with connection.cursor() as cursor:
+                    activation = validate_source_database(profile, postgresql_cursor=cursor)
+            else:
+                activation = validate_source_database(profile)
+            enabled_at = activation['sources_enabled_at']
+        except unavailable:
+            activation_reason = 'SOURCE_ACTIVATION_UNVERIFIED'
     try:
         directory = Path(profile.data_root) / 'source-collection'
         # The shared reader initializes its directory for collector use. A GET
         # with no receipts must remain read-only and preserve missing evidence.
-        reports = read_collection_reports(profile) if directory.exists() or directory.is_symlink() else {}
+        reports = {}
+        if directory.exists() or directory.is_symlink():
+            if formal:
+                reports = {source: report for source, report in
+                    read_collection_reports(profile, sources=QUOTE_SOURCE_PROFILES).items()
+                    if datetime.fromisoformat(report['attempted_at']) >= profile.active_from}
+            else:
+                reports = read_collection_reports(profile)
         report_reason = None
     except unavailable:
         reports, report_reason = {}, 'COLLECTION_REPORTS_UNVERIFIED'
     if sink is not None:sink['reports']=reports
     from pam.market.fund_live_scope import enabled as fund_live_enabled
-    live=fund_live_enabled(profile)
+    live=not formal and fund_live_enabled(profile)
     from pam.jobs.collection_scope import enabled as independent_enabled
-    independent=independent_enabled(profile)
-    scopes = (
+    independent = formal or independent_enabled(profile)
+    quote_scopes = tuple((bank.source_id, f'{code}_{bank.trader_code}_BOND_QUOTES', None, _BOND_QUOTE_JOB)
+        for code, bank in BANK_PROFILES.items())
+    scopes = quote_scopes if formal else (
         ('SOURCE01', 'FUND_CNY_NAV', 58 if live else 26, 'fund-nav-refresh'),
         ('SOURCE02', 'FUND_METADATA', 55 if live else 79, 'fund-universe-refresh'),
         ('SOURCE03', 'NO_ADMITTED_LIVE_PRODUCER', None, None),
         ('SOURCE04', 'FUND_PURCHASE_CONSTRAINTS', 55 if live else 79, 'purchase-constraint-refresh'),
-        ('SOURCE05', 'ABC_0002_BOND_QUOTES', None, 'bond-quote-refresh'),
-        ('SOURCE06', 'BOND_CONTRACTS', None if independent else 7, 'bond-quote-refresh'if independent else'bond-contract-refresh'))
-    definitions = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in=[s[3] for s in scopes if s[3]])}
+        *quote_scopes,
+        ('SOURCE06', 'BOND_CONTRACTS', None if independent else 7, _BOND_QUOTE_JOB if independent else 'bond-contract-refresh'))
+    definitions = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in={s[3] for s in scopes if s[3]})}
+    latest_runs = {}
+    for key, definition in definitions.items():
+        runs = JobRun.objects.filter(definition=definition).exclude(status='QUEUED')
+        if formal:
+            runs = runs.filter(scheduled_slot__gte=profile.active_from)
+        latest_runs[key] = runs.order_by('-started_at', '-scheduled_slot', '-id').first()
+    # Legacy activation and the original producer cover ABC only. Additional
+    # banks need their own activation or receipt before affecting coverage.
+    tracked_quotes = {_DEFAULT_QUOTE_SOURCE} | (QUOTE_SOURCE_PROFILES.keys() & (enabled_at.keys() | reports.keys()))
     result = []
     for source, scope, expected, key in scopes:
         report, definition = reports.get(source), definitions.get(key)
-        latest = (JobRun.objects.filter(definition=definition).exclude(status='QUEUED')
-            .order_by('-started_at', '-scheduled_slot', '-id').first()) if definition else None
+        latest = latest_runs.get(key)
+        quote_source = source in QUOTE_SOURCE_PROFILES
+        tracked = not quote_source or source in tracked_quotes
         latest_status = (latest.status if latest.status in dict(JOB_STATUSES) else 'UNKNOWN') if latest else None
         status, reason = ('NOT_AVAILABLE', 'CLOSED_AS_ALLOWED') if key is None else ('UNKNOWN', report_reason or 'NO_COLLECTION_REPORT')
         attempted_at, last_outcome = (report['attempted_at'], report['status']) if report else (None, None)
@@ -368,13 +392,15 @@ def _confirmed_collection():
         report_at = datetime.fromisoformat(report['attempted_at']) if report else None
         same_run = bool(latest and report and str(latest.pk) == report.get('run_id'))
         newer_run = bool(latest_at and (report_at is None or latest_at >= report_at))
-        if latest and (same_run or newer_run) and latest_status != 'SUCCEEDED':
+        # A shared run may fail after a bank completes (for example during
+        # enrichment). Its own receipt is more precise than the job outcome.
+        if tracked and latest and (same_run or newer_run) and latest_status != 'SUCCEEDED' and not (quote_source and same_run):
             status = {'FAILED': 'DEGRADED', 'RUNNING': 'RUNNING', 'SKIPPED': 'SKIPPED'}.get(latest_status, 'UNKNOWN')
             reason = ('COLLECTION_RUNNING' if latest_status == 'RUNNING' else
                 'COLLECTION_JOB_STATE_UNVERIFIED' if latest_status == 'UNKNOWN' else
                 category(latest.error_category) or (report['reason'] if same_run and report else latest_status))
             attempted_at = latest_at
-        elif latest and newer_run and not same_run:
+        elif tracked and latest and newer_run and not same_run:
             status, reason = 'UNKNOWN', 'LATEST_COLLECTION_REPORT_UNAVAILABLE'
             attempted_at = latest_at
         # Project only the removed check from an otherwise successful NAV
@@ -383,9 +409,21 @@ def _confirmed_collection():
             from pam.market.nav_disclosure_policy import active, REASON
             if active():
                 reason = REASON
+        enabled = definition.enabled if definition else None
+        if key is None:
+            enabled = False
+        elif not tracked and enabled:
+            enabled = None
+        if key is None:
+            active_start = active_end = opportunities = None
+        elif not independent:
+            active_start, active_end, opportunities = '08:00:00', '19:00:00', 1 if source == 'SOURCE06' else 12
+        elif quote_source or source == 'SOURCE06':
+            active_start, active_end, opportunities = '09:30:00', '17:30:00', 9
+        else:
+            active_start, active_end, opportunities = '18:00:00', '22:00:00', 5
         result.append(state(status, reason, source_id=source, scope=scope, expected_count=expected,
-            enabled=False if key is None else definition.enabled if definition else None,
-            enabled_at=activation['sources_enabled_at'][source] if activation and key else None,
+            enabled=enabled, enabled_at=enabled_at.get(source),
             last_attempt_at=attempted_at,
             latest_job_status=latest_status,
             latest_job_error_category=category(latest.error_category) if latest else None,
@@ -398,11 +436,10 @@ def _confirmed_collection():
             item_status_counts={status: sum(item['status'] == status for item in report['items'])
                 for status in sorted(STATUSES) if any(item['status'] == status for item in report['items'])} if report else None,
             publication_count=len(report['publication_refs']) if report else None,
-            timezone='Asia/Shanghai', active_start=('09:30:00'if source in ('SOURCE05','SOURCE06')else'18:00:00')if independent and key else'08:00:00'if key else None,
-            active_end=('17:30:00'if source in ('SOURCE05','SOURCE06')else'22:00:00')if independent and key else'19:00:00'if key else None,
-            min_interval_seconds=3600 if key else None, max_opportunities_per_day=(9 if source in ('SOURCE05','SOURCE06')else 5)if independent and key else(1 if source == 'SOURCE06' else 12) if key else None))
+            timezone='Asia/Shanghai', active_start=active_start, active_end=active_end,
+            min_interval_seconds=3600 if key else None, max_opportunities_per_day=opportunities))
     from pam.market import daily_reference_scope
-    if daily_reference_scope.enabled(profile):
+    if not formal and daily_reference_scope.enabled(profile):
         row = next(item for item in result if item['source_id'] == 'SOURCE03')
         try:
             daily_reference_scope.require_live_setting()
@@ -414,11 +451,13 @@ def _confirmed_collection():
     reason = report_reason or activation_reason
     if reason:
         return state('UNKNOWN', reason, sources=result)
-    live = [row for row in result if row['source_id'] != 'SOURCE03' and row['enabled'] is not False]
+    live = [row for row in result if row['source_id'] != 'SOURCE03' and row['enabled'] is not False
+        and (row['source_id'] not in QUOTE_SOURCE_PROFILES or row['source_id'] in tracked_quotes)]
     if not live:
         return state('SKIPPED', 'COLLECTION_DISABLED', sources=result)
-    expected_skips = {'SOURCE05_BUDGET_UNAVAILABLE', 'SOURCE06_REFERENCES_ALREADY_PRESENT',
-        'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'SKIPPED_CALENDAR'}
+    expected_skips = {f'{source}_BUDGET_UNAVAILABLE' for source in QUOTE_SOURCE_PROFILES} | {
+        'SOURCE06_REFERENCES_ALREADY_PRESENT', 'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'SKIPPED_CALENDAR',
+        'NO_NEW_QUOTE_FOR_QUERY_CONTEXT'}
     complete = all(row['status'] in ('HEALTHY', 'RUNNING') or
         row['status'] == 'SKIPPED' and row['reason'] in expected_skips for row in live)
     if complete and any(row['status'] == 'RUNNING' for row in live):
@@ -484,8 +523,16 @@ def read_system_health(owner_id, *, include_account=True, include_lanes: bool = 
         raise ValueError('Database evidence unavailable.')
     # The collection profile also loads independent source configuration.
     # Discover it before projecting sources, including on a fresh web process.
+    formal_profile = None
+    if not include_lanes and getattr(settings, 'ENVIRONMENT', None) == 'formal':
+        from pam.jobs.formal_collection_scope import require_collection
+        try:
+            formal_profile = require_collection(timezone.now())
+        except (ValueError, OSError, TypeError, KeyError, RecursionError):
+            pass
     evidence={};capture=_collection_evidence.set(evidence)
-    try:confirmed=_confirmed_collection()
+    try:
+        confirmed = _confirmed_collection(formal_profile=formal_profile) if formal_profile else _confirmed_collection()
     finally:_collection_evidence.reset(capture)
     sources, jobs = _sources(), _jobs()
     from .yield_health import read_yield_health

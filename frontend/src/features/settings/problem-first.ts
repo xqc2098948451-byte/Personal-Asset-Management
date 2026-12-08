@@ -3,6 +3,7 @@ import { currentIssues, type MonitorIssue } from './monitoring'
 import type { Decoded } from '../read/decode'
 import { currentData } from '../risk/contracts'
 import { collectionFailureGuidance, collectionFailureReason, operationalReason } from './format'
+import { bondCollectionName, bondQuoteBudgetSkips, bondQuoteSources } from './bond-collection'
 
 export type ProblemKind = '采集异常' | '资料待补' | '运行异常' | '无法判断'
 export interface MonitorProblem {
@@ -16,7 +17,8 @@ export interface MonitorProblem {
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
 type Risk = Decoded<typeof currentData>
 const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'fund-metadata', SOURCE04: 'fund-announcements',
-  SOURCE05: 'abc-bond', SOURCE06: 'bond-contract', EID_PRODUCT_SUMMARIES: 'fund-fees',
+  ...Object.fromEntries(bondQuoteSources.map(source => [source, 'abc-bond'])),
+  SOURCE06: 'bond-contract', EID_PRODUCT_SUMMARIES: 'fund-fees',
   'fund-nav-refresh': 'fund-nav', 'fund-universe-refresh': 'fund-metadata', 'purchase-constraint-refresh': 'fund-announcements',
   'purchase-constraint-sp500-refresh': 'fund-announcements-SP500',
   'purchase-constraint-nasdaq100-refresh': 'fund-announcements-NASDAQ100',
@@ -38,7 +40,7 @@ const impacts: Record<string, string> = {
   'gold-returns': '黄金基金与同期基准的收益偏差暂时无法计算。', 'dividend-nav': '部分红利基金的官方净值暂不完整。',
   'fund-announcements': '基金池的申购状态与限额暂时无法更新。', 'fund-metadata': '部分基金的产品身份及管理人资料暂不完整。',
   'gold-metadata': '黄金基金的产品资料与收费依据可能不完整。', 'dividend-metadata': '红利基金的产品资料与管理人信息可能不完整。',
-  'abc-bond': '债券行情及依赖该行情的估值指标可能无法更新。', 'bond-contract': '部分债券的现金流、收益率和久期缺少条款依据。',
+  'abc-bond': '部分银行的柜台债券报价及依赖该报价的估值指标可能无法更新。', 'bond-contract': '部分债券的现金流、收益率和久期缺少条款依据。',
   'yield-curve': '债券加权基准收益率暂时无法更新。', calendar: '受影响日期的开放日与定投计划日期暂时无法确认。',
   'fx-rate': '美元固定支出折算将沿用最近有效汇率，暂无法更新当日中间价。',
   valuation: '账户汇总与规则评估可能仍使用此前的有效估值。',
@@ -52,8 +54,9 @@ const operationalImpacts: Record<string, string> = {
   backup: '当前本地备份的可用性或恢复验证待核实。',
 }
 const waits = new Set(['SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'SOURCE_BUDGET_UNAVAILABLE',
-  'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF', 'SOURCE05_BUDGET_UNAVAILABLE',
-  'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT', 'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'MISSED_SLOT',
+  'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF', ...bondQuoteBudgetSkips,
+  'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT', 'NO_CURRENT_QUOTE_OR_PROTECTED_CODE',
+  'NO_NEW_QUOTE_FOR_QUERY_CONTEXT', 'MISSED_SLOT',
   'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED', 'NAV_CATCHUP_ALREADY_COVERED', 'FEE_MONTH_VERIFIED',
   'CALENDAR_NO_CHECK_DUE', 'WEEKLY_FUND_NO_OPEN_DAY',
   'FORMAL_SINGLE_ROUND_PAUSED',
@@ -90,7 +93,8 @@ const rootFor = (id: string, source: string) => sourceRoots[id.split(':').slice(
   Object.entries(sourceRoots).find(([key]) => source.includes(key))?.[1] ?? id
 
 export function monitorLanes(collectors?: Pick<Health['collectors'], 'lanes' | 'jobs'> | null): Lane[] {
-  return (collectors?.lanes ?? []).map(lane => {
+  return (collectors?.lanes ?? []).map(row => {
+    const lane = row.lane === 'abc-bond' ? { ...row, name: bondCollectionName } : row
     if (lane.source_checks || lane.succeeded_count != null) return lane
     const state = lane.today
     if (state?.status !== 'OVERDUE' || lane.status === 'FAILED' || !state.window_start ||

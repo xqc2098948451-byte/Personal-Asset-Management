@@ -43,6 +43,34 @@ function collectorJob() {
     last_outcome: 'FAILED', error_category: 'JOB_ERROR', schema_validation_status: 'NOT_APPLICABLE', last_success_data_date: null }
 }
 describe('logical collection monitoring', () => {
+  it('decodes all six banks and explains a per-bank budget skip under the shared quote job', () => {
+    const raw = clone(wire.assets.health)
+    const banks = [
+      ['SOURCE05', 'ABC_0002_BOND_QUOTES'],
+      ['SOURCE05_ICBC', 'ICBC_0001_BOND_QUOTES'],
+      ['SOURCE05_BOC', 'BOC_0003_BOND_QUOTES'],
+      ['SOURCE05_CCB', 'CCB_0004_BOND_QUOTES'],
+      ['SOURCE05_BOCOM', 'BOCOM_0171_BOND_QUOTES'],
+      ['SOURCE05_CMB', 'CMB_0172_BOND_QUOTES'],
+    ]
+    const sources = banks.map(([id, scope]) => ({ ...confirmed(id), scope, latest_job_status: 'FAILED' }))
+    Object.assign(sources[4]!, { status: 'SKIPPED', reason: 'SOURCE05_BOCOM_BUDGET_UNAVAILABLE' })
+    Object.assign(sources[5]!, { status: 'DEGRADED', reason: 'QUOTE_HTTP_STATUS' })
+    Object.assign(raw.data.collectors, {
+      confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE', sources },
+      jobs: [{ ...collectorJob(), job_id: 'bond-quotes', job_key: 'bond-quote-refresh' }],
+      sources: banks.map(([id]) => ({ ...raw.data.collectors.sources[0], identifier: id, collection_source_id: id })),
+    })
+    const issues = currentIssues(readSystem(raw, healthData), null, checked)
+    expect(issues.filter(row => row.id.startsWith('confirmed:')).map(row => row.id))
+      .toEqual(['confirmed:SOURCE05_BOCOM', 'confirmed:SOURCE05_CMB'])
+    expect(issues.find(row => row.id === 'confirmed:SOURCE05_BOCOM')).toMatchObject({ section: 'pending', source: expect.stringContaining('交通银行') })
+    expect(issues.some(row => row.id === 'job:bond-quotes')).toBe(false)
+    Object.assign(sources[5]!, { status: 'HEALTHY', reason: null })
+    const enrichmentFailure = currentIssues(readSystem(raw, healthData), null, checked)
+    expect(enrichmentFailure.find(row => row.id === 'job:bond-quotes')).toMatchObject({ status: '异常' })
+  })
+
   it('groups mapped revisions once and keeps a newer failure over an old receipt and its business date', () => {
     const raw = clone(wire.assets.health)
     Object.assign(raw.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE', sources: [confirmed('SOURCE04')] },

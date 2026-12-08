@@ -199,8 +199,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 203,
-      "summary": "v3.2.0：债券行情页支持六行对比与筛选（仅展示买入全价/YTM/报价时间），持仓表支持开户行。",
+      "revision": 204,
+      "summary": "v3.2.1：系统监控接入六家银行柜台债券报价数据源，并隐藏账号管理与系统监控冗余页面标题横幅。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -580,11 +580,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "401ac63a81c432d44b9df175da3a01d08384d8248c0bc26a6ef17e002e9d253c",
-      "frontend": "641201a53fde8da0e3139c3844ec32f5480ea4c6ef8f4090fe5f9dd39aa6d3fd",
+      "backend": "eee5356e95fce40b027bb497f869d9b594c3d0e785d541e17dffbcda2f1aa7f1",
+      "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "a4a3707a21c0361e692dfbde69989c8c6a54403415126c87e9f3e2ecbd30375b"
+      "references": "068940820d56d1890b91528d7c2b6a0affe38d4c607023f7e3602268210f0574"
     }
   }
 }
