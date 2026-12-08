@@ -108,7 +108,7 @@ print('PURE_EXECUTION_NO_BUSINESS_IO_ENVIRONMENT_OR_CLOCK')
     (None, True, 'POSITIVE_PURCHASE_LIMIT'),
     (Decimal('5'), True, 'PLAN_WITHIN_LIMIT_SUBJECT_TO_AGGREGATION'),
     (Decimal('11'), False, 'PLAN_EXCEEDS_PURCHASE_LIMIT'),
-    (Decimal('10'), None, 'LIMIT_BOUNDARY_NOT_PROVEN'),
+    (Decimal('10'), True, 'PLAN_WITHIN_LIMIT_SUBJECT_TO_AGGREGATION'),
 ])
 def test_positive_limit_preserves_purchasability_but_constrains_execution(amount, feasible, reason):
     result = evaluate([fact()], planned_amount=amount)
@@ -200,7 +200,7 @@ def test_missing_effective_date_is_not_filled_from_fetch_time():
     assert result.effective_date is None
 
 
-def test_unknown_unit_and_boundary_are_not_guessed():
+def test_unknown_unit_stays_unresolved_and_explicit_boundary_is_honored():
     assert evaluate([fact(limit_unit=None)], planned_amount=Decimal('5')).feasible is None
     assert evaluate([fact(threshold_inclusive=True)], planned_amount=Decimal('10')).feasible is True
     assert evaluate([fact(threshold_inclusive=False)], planned_amount=Decimal('10')).feasible is False

@@ -331,7 +331,7 @@ def test_cash_reconciliation_anchor(balance_day, created_at, expected):
     ('LIMITED', '50.24', True, 'DCA_PURCHASE_LIMIT_EXCEEDED'),
     ('LIMITED', '50.25', True, ''),
     ('LIMITED', '50.25', False, 'DCA_PURCHASE_LIMIT_EXCEEDED'),
-    ('LIMITED', '50.25', None, 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'),
+    ('LIMITED', '50.25', None, ''),
 ])
 def test_confirmed_fund_restrictions_skip_only_when_applicable(book, monkeypatch, status, limit, inclusive, reason):
     from pam.accounts.dca_deduction import refresh_deductions

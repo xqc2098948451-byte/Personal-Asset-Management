@@ -28,9 +28,9 @@ class ExecutionConstraintResult:
 
 
 def within_purchase_limit(amount, limit, inclusive):
-    """Return None when the exact boundary has not been verified."""
+    """Include the exact limit by default when the boundary is unverified."""
     if amount == limit:
-        return inclusive
+        return True if inclusive is None else inclusive
     return amount < limit
 
 

@@ -52,7 +52,7 @@ def primary(user, password, *, autocommit=False):
 
     return psycopg.connect(host=policy.HOST, hostaddr=policy.HOST, port=policy.PORT, dbname=policy.DATABASE,
                            user=user, password=password, connect_timeout=5, sslmode='disable', gssencmode='disable',
-                           options='-c lock_timeout=5000 -c statement_timeout=120000 -c search_path=pg_catalog',
+                           options='-c lock_timeout=5000 -c statement_timeout=600000 -c search_path=pg_catalog',
                            autocommit=autocommit)
 
 
