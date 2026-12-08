@@ -235,7 +235,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-07",
+        "as_of": "2026-12-08",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
           "backend/tests/api/test_history_contracts.py",
@@ -584,7 +584,7 @@
       "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "068940820d56d1890b91528d7c2b6a0affe38d4c607023f7e3602268210f0574"
+      "references": "a118ac1ae6bac5db3a8427ca9246f18861b47a7f6045edbb5ab7d5a65a14327a"
     }
   }
 }

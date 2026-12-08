@@ -1,3 +1,11 @@
+> 2026-12-08，发布 `v3.2.1`（`ae822050`）：系统监控接入工/农/中/建/交/招六家银行柜台债券报价数据源，并隐藏「账号管理」「系统监控」冗余页面标题横幅——[system_health.py](../backend/pam/api/system_health.py) 汇总 6 家银行 `SOURCE05*` 策略启用状态、活跃窗口、每日配额与跳过码；前端 [contracts.ts](../frontend/src/features/settings/contracts.ts)、[monitoring.ts](../frontend/src/features/settings/monitoring.ts)、[problem-first.ts](../frontend/src/features/settings/problem-first.ts)、[CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue) 等全面兼容六行数据源与回执汇总；[AccountAdminView.vue](../frontend/src/views/AccountAdminView.vue) 与 [MonitorOverview.vue](../frontend/src/features/settings/MonitorOverview.vue) 将顶部页面 `<h1>` 转为无障碍视觉隐藏。后端系统监控 132 项 `pytest`、前端 `settings` 13 文件 196 项 Vitest 与生产构建通过，已正式切换上线。 [现行排期](CURRENT_VERSION.md)
+
+> 2026-12-08，发布 `v3.2.0`（`04028565`）：接入工/农/中/建/交/招六家银行中债柜台债券行情（`0001`/`0002`/`0003`/`0004`/`0171`/`0172`），`BondHolding` 新增 `bank_code` 迁移 `accounts.0024_bond_holding_bank`（存量默认 `ABC`），估值按持仓开户行严格匹配对应银行报价；前端行情页支持多行对比与筛选（仅展示买入全价/YTM/报价时间），同步发布 Android 永久签名 APK `versionCode: 17` 至 `/downloads/` 并正式切换上线。 [现行排期](CURRENT_VERSION.md)
+
+> 2026-12-08，发布 `v3.1.3`（`4bdbc91a`）：申购限额 `within_purchase_limit` 未标明不含本数时默认按含本数放行，并将正式日备 `statement_timeout` 放宽至 `600000` 毫秒。 [现行排期](CURRENT_VERSION.md)
+
+> 2026-12-08，发布 `v3.1.2`（`93bdfe1a`）：升级 Android 端应用内自动更新下载、SHA-256 校验与原生安装能力，发布永久签名 APK `versionCode: 16` 至 `/downloads/`。 [现行排期](CURRENT_VERSION.md)
+
 > 2026-12-07，发布 `v3.1.1`：修复系统监控日历修订未决原因（`CALENDAR_REVISION_UNRESOLVED:...`）跨层合同不兼容缺陷——[collection_lane_health.py](../backend/pam/api/collection_lane_health.py) 将 `reason` 规范化为标准错误码并保留明细到 `error_summary`，[contracts.ts](../frontend/src/features/settings/contracts.ts) 为 `collectionCheck.reason` 补充 `laneReason` 向下兼容解码；前后端均已补齐回归测试（前端 `settings` 12 文件 188 项、ESLint 零警告、`vue-tsc` 零报错，后端 `test_formal_collection_health` 回归用例通过）。 [现行排期](CURRENT_VERSION.md)
 
 > 2026-12-07，发布 `v3.1.0`：正式打标汇总 `v3.0.0` 以来全量增量升级（Stage 1–4.4 Bento UI 重构、Android 端永久签名正式包 `versionCode: 15`、登录明文密码清除 `f85c8450`、行情保留清理根因修复 `7a4e740c` 及文档索引同步）。 [现行排期](CURRENT_VERSION.md)

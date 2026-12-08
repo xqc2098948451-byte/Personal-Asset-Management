@@ -92,7 +92,7 @@ flowchart LR
 
 Requirement IDs: EQ-001、BOND-001、GOLD-001、CASH-001、UI-005、RISK-004、HIST-001、OPS-003。
 
-Overview 聚合四资产、目标、风险/数据状态和趋势；Equity 负责三战略桶、当前基金/定投、S&P 500/Nasdaq 100 官方直销当前可申购场外份额池与执行约束；Bond 负责持仓、农行报价、现金流与利率指标；Gold 只覆盖实际投资基金；Cash 管理三类人工确认现金；Strategy 保存不可变参数版本；Risk 保存规则评估与解除历史；History 保存快照和报告；System Settings 展示运行健康、数据源与维护信息。
+Overview 聚合四资产、目标、风险/数据状态和趋势；Equity 负责三战略桶、当前基金/定投、S&P 500/Nasdaq 100 官方直销当前可申购场外份额池与执行约束；Bond 负责持仓（含开户行匹配）、六家银行柜台报价、现金流与利率指标；Gold 只覆盖实际投资基金；Cash 管理三类人工确认现金；Strategy 保存不可变参数版本；Risk 保存规则评估与解除历史；History 保存快照和报告；System Settings 展示运行健康、数据源与维护信息。
 
 Manual Input 是各资产页面共享流程，不增设“数据记录”导航。Public Data、Jobs、Backup 是后台能力，不增加产品导航或主动通知。
 
