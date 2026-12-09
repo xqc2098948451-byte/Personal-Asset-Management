@@ -227,7 +227,13 @@ class ConfirmedBondCollectors:
         profiles = (CHINABOND_ABC_0002, *(profile for profile in QUOTE_SOURCE_PROFILES.values()
                                          if profile != CHINABOND_ABC_0002))
         failure = None
-        for profile in profiles:
+        pause = getattr(self, 'inter_bank_sleep', None)
+        if pause is None:
+            import time
+            pause = time.sleep
+        for index, profile in enumerate(profiles):
+            if index > 0:
+                pause(getattr(profile, 'host_interval_seconds', 5) + 0.2)
             self._scope(context, 'callback')
             try:
                 self._quote(context, profile, factory=factory)
@@ -278,7 +284,7 @@ class ConfirmedBondCollectors:
             try:
                 captured=capture.capture(quotation_date=day,request_guard=lambda:self._scope(context,'wire'))
             except PolicyRejected as error:
-                if str(error) in {'DAILY','DEBT','SLOT','WINDOW','DISABLED'} and not getattr(capture,'attempted',False):
+                if str(error) in {'DAILY','DEBT','HOST','SLOT','WINDOW','DISABLED'} and not getattr(capture,'attempted',False):
                     diagnostic.finish('UNKNOWN','DEFERRED','SOURCE05_BUDGET_UNAVAILABLE')
                     self._report(context,source_id,'SKIPPED',started=started,reason='SOURCE05_BUDGET_UNAVAILABLE')
                     return JobOutcome(True)

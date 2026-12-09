@@ -52,6 +52,20 @@ class _Reject(Exception):
     """Only closed local categories; no upstream key, value, path or exception."""
 
 
+_NON_ABC_STRING_MAX_OVERRIDES = {
+    "$.cashBondList[].traderNameAbbrEn": 128,
+    "$.cashBondList[].traderNameAbbr": 64,
+    "$.cashBondList[].bondNameAbbr": 32,
+    "$.cashBondList[].remTerm": 16,
+    "$.cashBondList[].remTermEn": 16,
+    "$.newIssueBondList[].traderNameAbbrEn": 128,
+    "$.newIssueBondList[].traderNameAbbr": 64,
+    "$.newIssueBondList[].bondNameAbbr": 32,
+    "$.newIssueBondList[].remTerm": 16,
+    "$.newIssueBondList[].remTermEn": 16,
+}
+
+
 def _context(endpoint, method, request, mime, schema_version, profile_id):
     try:
         profile = quote_profile(profile_id=profile_id)
@@ -78,6 +92,7 @@ def _context(endpoint, method, request, mime, schema_version, profile_id):
             r'application/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*',
             mime, re.I | re.ASCII) is None):
         raise _Reject("MIME_REJECTED")
+    return profile
 
 
 def _parse_json(body):
@@ -149,7 +164,7 @@ def _kind(value):
             Decimal: "DECIMAL", bool: "BOOLEAN", type(None): "NULL"}.get(type(value), "UNKNOWN")
 
 
-def _shape(value, profile):
+def _shape(value, profile, *, allow_non_abc_bounds=False):
     pending = [(value, "$", 0)]
     nodes = 0
     while pending:
@@ -181,7 +196,12 @@ def _shape(value, profile):
             if row is None or _kind(item) not in row["types"]:
                 raise _Reject("SHAPE_REJECTED")
             bounds = row["string_length_bounds_observed"]
-            if type(item) is str and (bounds is None or len(item) > bounds[1]):
+            max_len = bounds[1] if bounds is not None else None
+            if allow_non_abc_bounds and max_len is not None:
+                override = _NON_ABC_STRING_MAX_OVERRIDES.get(path)
+                if override is not None and override > max_len:
+                    max_len = override
+            if type(item) is str and (max_len is None or len(item) > max_len):
                 raise _Reject("SHAPE_REJECTED")
     if profile["unknown_field_policy"] != "REJECT":
         raise _Reject("PROFILE_REJECTED")
@@ -237,9 +257,9 @@ def validate_source05_response(body: bytes, *, endpoint: str, method: str,
     Formal schema acceptance is a separately reviewed immutable repository record.
     """
     try:
-        _context(endpoint, method, request, mime, schema_version, profile_id)
+        profile = _context(endpoint, method, request, mime, schema_version, profile_id)
         value = _parse_json(body)
-        _shape(value, _profile(schema_version))
+        _shape(value, _profile(schema_version), allow_non_abc_bounds=(profile != CHINABOND_ABC_0002))
         role_used = _sensitive(value, schema_version)
         return SecurityResult(True, "EXACT_SCHEMA_SECURITY_GATE_PASSED", _RISK if role_used else None)
     except _Reject as exc:
