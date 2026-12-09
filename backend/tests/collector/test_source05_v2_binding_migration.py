@@ -42,9 +42,13 @@ def test_binding_upgrade_only_one_guard_and_no_history_rewrite(env, tmp_path, mo
         # predicate; no lifecycle, write authority or publication clause changes.
         migration = import_module('pam.market.migrations.0018_source05_strict_v2_binding')
         assert after[name] == before[name].replace(migration.OLD_BINDING, migration.NEW_BINDING)
-        call_command('migrate', 'market', interactive=False, verbosity=0)
+        call_command('migrate', 'market', '0037', interactive=False, verbosity=0)
         current = triggers()
         assert all(current[key] == sql for key, sql in after.items())
+        call_command('migrate', 'market', interactive=False, verbosity=0)
+        final = triggers()
+        from pam.core.postgresql_guards import BOND_BANK_GUARDS
+        assert all(final[key] == sql for key, sql in after.items() if key not in BOND_BANK_GUARDS)
         assert models.MarketSource.objects.values().get(pk=src.pk) == before_source
         assert models.RawMarketEvidence.objects.values().get(pk=old.pk) == before_evidence
         call_command('makemigrations', 'market', check=True, dry_run=True, verbosity=0)

@@ -134,6 +134,36 @@ def test_financial_date_migration_loads_its_predecessor_from_the_role_package(se
                                          guards._normal_source(correction.OLD_SQL)).body
 
 
+def test_chinabond_bank_guard_revision_preserves_native_catalog_and_bank_pairs():
+    from pam.core.postgresql_guards import BOND_BANK_GUARDS, _compiled_guards, _trigger_inventory
+    from pam.market.official_profiles import QUOTE_SOURCE_PROFILES
+
+    before = _compiled_guards(True, True)
+    after = _compiled_guards(True, True, True)
+    assert (len(before), len(after)) == (691, 696)
+    prior_inventory, current_inventory = _trigger_inventory(before), _trigger_inventory(after)
+    assert {key: current_inventory[key] for key in prior_inventory} == prior_inventory
+    prior = {guard.name: guard.body for guard in before}
+    assert {guard.name for guard in after if guard.name in prior and guard.body != prior[guard.name]} == BOND_BANK_GUARDS
+    snapshot = next(guard for guard in after if guard.name == 'market_bond_quote_snapshot_guard')
+    for source_id, profile in QUOTE_SOURCE_PROFILES.items():
+        assert f"WHEN '{source_id}' THEN '{profile.profile_id}'" in snapshot.body
+    assert "ARRAY['source_binding', '0']::text[]))=s.identifier" in snapshot.body
+
+
+def test_chinabond_bank_guard_catalog_matches_migrated_sqlite(request):
+    from django.db import connection
+    from pam.core.postgresql_guards import _source_guards
+
+    if connection.vendor != 'sqlite':
+        pytest.skip('Inspect the migrated SQLite trigger catalog')
+    request.getfixturevalue('strategy_disk')
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT tbl_name, name, sql FROM sqlite_master WHERE type='trigger' ORDER BY rowid DESC")
+        triggers = cursor.fetchall()
+    assert len(_source_guards(triggers, asset_removal=True, cash_account_settlement=True, bond_bank=True)) == 696
+
+
 @pytest.fixture
 def postgresql_lab():
     """Connect to a dedicated, initialized PostgreSQL 16 guard rehearsal."""

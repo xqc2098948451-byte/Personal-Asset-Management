@@ -145,7 +145,8 @@ def add_fund_profile(monkeypatch, p, *, shared_host=False):
     from pam.market.models import SourceRefreshState
     original = official_profiles.CHINABOND_ABC_0002
     fund = replace(original, profile_id='SYNTHETIC_FUND', source_id='SYNTHETIC_FUND',
-        policy_id='fund_refresh', host=original.host if shared_host else 'fund.example.org', method='GET', path='/fixture')
+        policy_id='fund_refresh', host=original.host if shared_host else 'fund.example.org', method='GET', path='/fixture',
+        trader_code=None, bank_names=())
     monkeypatch.setattr(official_profiles, '_PROFILES', {PROFILE: original, fund.profile_id: fund})
     for scope, identifier in [('source', fund.source_id), ('host', fund.host_id)]:
         if not SourceRefreshState.objects.filter(pk=f'{scope}:{identifier}').exists():
@@ -247,6 +248,79 @@ def test_reduced_daily_limit_is_enforced_independently(policy):
         clock.advance(3600)
     with pytest.raises(p.PolicyRejected, match='DAILY'):
         coordinator.acquire_one_shot(PROFILE)
+
+
+def test_bond_quote_banks_keep_separate_hourly_daily_quota_and_shared_host(policy):
+    from pam.api.system_settings import read_settings
+    from pam.market.models import SourceRefreshAttempt, SourceRefreshState
+    from pam.market.official_profiles import CHINABOND_ABC_0002, QUOTE_SOURCE_PROFILES
+
+    p, coordinator, clock, _ = policy
+    p.configure_policy('bond_refresh', expected_version=2, max_opportunities_per_day=9)
+    profiles = [CHINABOND_ABC_0002, *(profile for profile in QUOTE_SOURCE_PROFILES.values()
+                                       if profile != CHINABOND_ABC_0002)]
+
+    def complete(profile):
+        attempt = coordinator.acquire_one_shot(profile.profile_id)
+        coordinator._claim_send(attempt)
+        coordinator._complete(attempt, outcome='OK', feedback=(), wire=clock())
+
+    for index, profile in enumerate(profiles):
+        if index:
+            clock.advance(4)
+            with pytest.raises(p.PolicyRejected, match='DEBT'):
+                coordinator.acquire_one_shot(profile.profile_id)
+            coordinator.wait_for_quote_host(profile.profile_id, sleep=clock.advance)
+        complete(profile)
+
+    clock.advance(5)
+    with pytest.raises(p.PolicyRejected, match='DEBT'):
+        coordinator.acquire_one_shot(PROFILE)
+    for _ in range(8):
+        clock.advance(3600)
+        complete(profiles[0])
+    clock.advance(3600)
+    with pytest.raises(p.PolicyRejected, match='DAILY'):
+        coordinator.acquire_one_shot(PROFILE)
+    complete(profiles[-1])
+
+    assert SourceRefreshAttempt.objects.filter(local_hour=9).count() == 6
+    assert SourceRefreshAttempt.objects.filter(source_id='SOURCE05').count() == 9
+    assert SourceRefreshAttempt.objects.filter(source_id='SOURCE05_CMB').count() == 2
+    assert SourceRefreshState.objects.get(pk='host:www.chinabond.com.cn:443').payload['interval_seconds'] == 5
+    rows = read_settings()['source_refresh_policies']
+    assert {row['policy_id'] for row in rows if row['enabled']} == {'bond_refresh'}
+    assert len(rows) == 7
+
+
+def test_bond_quote_sibling_inflight_blocks_policy_change_and_host(policy):
+    from django.db import IntegrityError, connection
+    from pam.market.models import SourceRefreshPolicy
+    from pam.market.official_profiles import BANK_PROFILES
+
+    p, coordinator, clock, _ = policy
+    profile = BANK_PROFILES['ICBC']
+    attempt = coordinator.acquire_one_shot(profile.profile_id)
+    with pytest.raises(p.PolicyRejected, match='PENDING'):
+        p.configure_policy('bond_refresh', expected_version=2, enabled=False)
+    with pytest.raises(IntegrityError, match='in-flight attempt'):
+        SourceRefreshPolicy.objects.filter(pk='bond_refresh').update(enabled=False, version=3)
+    with pytest.raises(IntegrityError, match='bank attempts'), connection.cursor() as cursor:
+        cursor.execute("DELETE FROM market_sourcerefreshpolicy WHERE policy_id='bond_refresh'")
+    with pytest.raises(p.PolicyRejected, match='PENDING'):
+        coordinator.acquire_one_shot(PROFILE)
+    coordinator._claim_send(attempt)
+    coordinator._complete(attempt, outcome='OK', feedback=('120',), wire=clock())
+    with pytest.raises(IntegrityError, match='Invalid source policy revision'):
+        SourceRefreshPolicy.objects.filter(pk='bond_refresh:SOURCE05_ICBC').update(version=2)
+    coordinator.wait_for_quote_host(PROFILE, sleep=lambda _: pytest.fail('Cannot wait out Retry-After'))
+    clock.advance(5)
+    with pytest.raises(p.PolicyRejected, match='DEBT'):
+        coordinator.acquire_one_shot(PROFILE)
+    p.configure_policy('bond_refresh', expected_version=2, enabled=False)
+    clock.advance(120)
+    with pytest.raises(p.PolicyRejected, match='DISABLED'):
+        coordinator.acquire_one_shot(BANK_PROFILES['BOC'].profile_id)
 
 
 def test_reserve_commit_ambiguity_never_returns_capability_and_remains_spent(policy, monkeypatch):

@@ -82,12 +82,14 @@ def test_complete_original_native_publication_without_another_restore(all_source
     assert (BackupRecord.objects.count(), RestoreTestRecord.objects.count()) == counts
 
 
-def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_only=False, buy='101.25', sell=None, code=None, bond_type=None):
+def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_only=False, buy='101.25', sell=None,
+                           code=None, bond_type=None, profile_id='CHINABOND_ABC_0002', physical_archive=False):
     """Construct a native guarded DB fixture, never call/replace physical qualification.
 
-    The fixture records synthetic bytes using normal local BodyStore.write, then
+    On Linux the caller can exercise the physical archive. Otherwise the
+    fixture records synthetic bytes using normal local BodyStore.write, then
     exercises the existing guarded PREPARED -> PUBLISHED metadata transition.
-    It does not attest Linux durability and never changes the Linux-only gate.
+    The metadata path does not attest Linux durability.
     """
     from dataclasses import replace
     from pam.core.transactions import run_short_write
@@ -101,19 +103,18 @@ def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_
     from pam.market.bond_quote_store import BondQuoteStore
     from tests.collector.test_body_write_intents import wire
     from tests.collector.test_chinabond_abc_adapter import payload, raw
-    profile = registered_profile('CHINABOND_ABC_0002')
+    profile = registered_profile(profile_id)
     value=payload(1)
     value['cashBondList'][0]['sellDirtyPrice']=buy
     if sell is not None: value['cashBondList'][0]['buyDirtyPrice']=sell
     if code is not None: value['cashBondList'][0]['bondCode']=code
     if bond_type is not None: value['cashBondList'][0]['bondFeature']=bond_type
-    response = replace(wire(raw(value)), captured_at=NOW)
+    response = replace(wire(raw(value)), captured_at=NOW, profile_id=profile.profile_id)
     request = profile.request_body(day.isoformat())
     intent = prepare_source05(response, quotation_date=day.isoformat(), request_bytes=request,
         request_sha256=sha256(request).hexdigest(), method=profile.method, host=profile.host, path=profile.path)
     if prepared_only:
         return intent
-    e['store'].write(response.body)
     def stage():
         RawBody.objects.get_or_create(content_hash=response.sha256, defaults={'size': len(response.body)})
         evidence = RawMarketEvidence.objects.create(source=intent.source, body_id=response.sha256,
@@ -127,10 +128,14 @@ def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_
             scope=body_intents._scope(intent, evidence))
         body_intents._mark_published(intent, evidence, 'SYNTHETIC_SQLITE_FIXTURE_NO_PHYSICAL_CLAIM')
         return evidence
-    evidence = run_short_write(stage)
+    if physical_archive:
+        evidence = body_intents.publish_intent(intent.pk, e['store'], response.body)
+    else:
+        e['store'].write(response.body)
+        evidence = run_short_write(stage)
     if not publish:
         return evidence
-    candidate = ChinaBondQuoteCandidate('SOURCE05', profile.profile_id, profile.version,
+    candidate = ChinaBondQuoteCandidate(profile.source_id, profile.profile_id, profile.version,
         profile.validator_binding, evidence.pk, response.sha256, day.isoformat(), NOW,
         _project_rows(json.loads(response.body)))
     binding = DateBindingEvidence(day, day, str(evidence.pk), str(evidence.pk), str(evidence.pk),
@@ -507,6 +512,43 @@ def test_archive_validation_never_queries_live_orm(all_sources):
     with connection.execute_wrapper(forbidden):
         c.validate_semantics(tables,NOW.isoformat(),personal_tables)
         c.validate_body_provenance(tables,bodies.__getitem__,NOW.isoformat())
+
+
+def test_market_backup_reparses_quote_bodies_for_all_six_registered_banks(all_sources, market_template, tmp_path):
+    from shutil import copyfile
+
+    from pam.backup import split_all_sources_contract as contract, split_contract as personal
+    from pam.backup.split_market import _market_import_authorizer
+    from pam.market.official_profiles import QUOTE_SOURCE_PROFILES
+
+    env = all_sources
+    for source_id, profile in QUOTE_SOURCE_PROFILES.items():
+        if source_id != 'SOURCE05':
+            quote_metadata_fixture(env, profile_id=profile.profile_id, code='250001')
+    with sqlite3.connect(env['db']) as database:
+        personal_tables = personal.projection(database)
+        tables, *_ = contract.select_projection(database, NOW.isoformat(), personal_tables)
+
+    assert {row['profile_id'] for row in contract.records(tables, 'market_rawbodywriteintent')} == {
+        profile.profile_id for profile in QUOTE_SOURCE_PROFILES.values()
+    }
+    contract.validate_semantics(tables, NOW.isoformat(), personal_tables)
+    contract.validate_body_provenance(tables, env['store'].read, NOW.isoformat())
+
+    target = tmp_path / 'market-restore.scratch.sqlite3'
+    copyfile(market_template, target)
+    with sqlite3.connect(target) as restored:
+        restored.execute('PRAGMA foreign_keys=ON')
+        restored.execute('PRAGMA recursive_triggers=ON')
+        restored.set_authorizer(_market_import_authorizer)
+        contract.import_projection(restored, tables)
+        assert restored.execute('PRAGMA foreign_key_check').fetchall() == []
+        sources = restored.execute("""
+            SELECT s.identifier FROM market_bondquotepublication p
+            JOIN market_bondquotesnapshot q ON q.id=p.snapshot_id
+            JOIN market_marketsource s ON s.id=q.source_id
+            """).fetchall()
+        assert {source for source, in sources} == set(QUOTE_SOURCE_PROFILES)
 
 
 def test_raw_quote_reparse_rejects_self_consistent_provenance_rewrite(all_sources):

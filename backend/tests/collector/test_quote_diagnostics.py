@@ -79,10 +79,12 @@ def test_observed_response_cannot_be_erased_by_later_failure(tmp_path):
 def test_raw_archive_database_lock_retains_safe_typed_reason(monkeypatch):
  from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter
  from pam.market import source05_evidence
+ from pam.market.official_profiles import CHINABOND_ABC_0002
  from pam.market.quote_diagnostics import classify_failure
  def locked(*args,**kwargs):raise sqlite3.OperationalError('database is locked')
  monkeypatch.setattr(source05_evidence,'store_source05',locked)
  adapter=ChinaBondABCAdapter.__new__(ChinaBondABCAdapter);adapter._store=None
+ adapter.profile=CHINABOND_ABC_0002
  with pytest.raises(ValueError)as error:adapter.accept_captured(None,quotation_date='2026-11-10')
  assert classify_failure(error.value)['reason']=='SOURCE05_DB_LOCKED'
 
@@ -94,6 +96,7 @@ def test_raw_archive_database_lock_retains_safe_typed_reason(monkeypatch):
 def test_raw_archive_closed_storage_failures_are_distinct(monkeypatch,cause,code):
  from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter
  from pam.market import source05_evidence
+ from pam.market.official_profiles import CHINABOND_ABC_0002
  from pam.market.quote_diagnostics import classify_failure
  from pam.core.errors import PersistenceBusy
  def rejected(*args,**kwargs):
@@ -101,6 +104,7 @@ def test_raw_archive_closed_storage_failures_are_distinct(monkeypatch,cause,code
   raise ValueError(cause)
  monkeypatch.setattr(source05_evidence,'store_source05',rejected)
  adapter=ChinaBondABCAdapter.__new__(ChinaBondABCAdapter);adapter._store=None
+ adapter.profile=CHINABOND_ABC_0002
  with pytest.raises(ValueError)as error:adapter.accept_captured(None,quotation_date='2026-11-10')
  result=classify_failure(error.value)
  assert result==dict(reason='SOURCE05_'+code,failure_category='STORAGE',failure_domain='LOCAL')
@@ -108,10 +112,12 @@ def test_raw_archive_closed_storage_failures_are_distinct(monkeypatch,cause,code
 def test_raw_archive_unknown_exception_text_stays_private(monkeypatch):
  from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter
  from pam.market import source05_evidence
+ from pam.market.official_profiles import CHINABOND_ABC_0002
  from pam.market.quote_diagnostics import classify_failure
  def rejected(*args,**kwargs):raise ValueError('untrusted private detail')
  monkeypatch.setattr(source05_evidence,'store_source05',rejected)
  adapter=ChinaBondABCAdapter.__new__(ChinaBondABCAdapter);adapter._store=None
+ adapter.profile=CHINABOND_ABC_0002
  with pytest.raises(ValueError)as error:adapter.accept_captured(None,quotation_date='2026-11-10')
  assert str(error.value)=='SOURCE05_ADAPTER_FAILED'
  assert classify_failure(error.value)['reason']=='SOURCE05_ADAPTER_FAILED'

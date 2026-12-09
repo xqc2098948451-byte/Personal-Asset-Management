@@ -16,9 +16,10 @@ from .bond_conventions import DOCUMENTS
 from .bond_quote_store import BondQuoteStore, OWNER as QUOTE_OWNER
 from .collection_reports import BudgetUnavailable, make_collection_report
 from .http import PublicHTTP
-from .models import BondInstrumentRevision, RawMarketEvidence
+from .models import BondInstrumentRevision, MarketSource, RawMarketEvidence
+from .official_profiles import CHINABOND_ABC_0002, QUOTE_SOURCE_PROFILES
 from .quote_capture import MatchedQuoteCapture, MatchedEmptyQuoteCapture, SandboxedQuoteCapture
-from .registry import SourceRegistry
+from .registry import SourceRegistry, source05_raw_evidence_spec
 from .source_policy import ClockSample, PolicyRejected, _retry_after
 
 CONTRACT_CODES=('269953','260016','250420','250220','2604103','2605682','2603001')
@@ -140,10 +141,12 @@ class ScopedContractClient:
 class ConfirmedBondCollectors:
     def __init__(self, store, owners, *, scope_checker, clock, quote_capture=None,
                   reporter=None, batch_claimer=None, contract_client=None, timezone_policy=None,
-                  reference_enrichment=False,reference_client=None,reference_owner_ids=None):
+                  reference_enrichment=False,reference_client=None,reference_owner_ids=None,
+                  quote_capture_factory=None):
         if not callable(scope_checker) or not callable(clock):raise ValueError('Guarded bond collector required.')
         self.store,self.owners,self.scope_checker,self.clock=store,owners,scope_checker,clock
-        self.quote_capture=quote_capture or SandboxedQuoteCapture(store)
+        self.quote_capture_factory = quote_capture_factory
+        self.quote_capture = quote_capture or (None if quote_capture_factory else SandboxedQuoteCapture(store))
         self.reporter,self.batch_claimer,self.contract_client=reporter,batch_claimer,contract_client
         self.timezone_policy=timezone_policy
         self.reference_enrichment=reference_enrichment
@@ -206,35 +209,85 @@ class ConfirmedBondCollectors:
         if self.reporter is not None:self.reporter(context,report)
         return report
 
-    def _diagnostic(self, context):
+    def _diagnostic(self, context, profile=CHINABOND_ABC_0002):
         from pathlib import Path
         from pam.jobs.models import JobRun
         from .quote_diagnostics import QuoteDiagnostics
         run=JobRun.objects.get(pk=context.ref.run_id,attempt=context.ref.attempt)
         return QuoteDiagnostics(Path(self.store.root).parent,str(run.pk),run.attempt,
-            run.scheduled_slot,clock=self.clock)
+            run.scheduled_slot,source_id=profile.source_id,trader_code=profile.trader_code,clock=self.clock)
 
     def quotes(self, context):
         self._start(context)
-        key='confirmed-quote-complete'
+        factory = getattr(self, 'quote_capture_factory', None)
+        if factory is None:
+            return self._quote(context, CHINABOND_ABC_0002)
+
+        # Try ABC first, then the other profiles in registry order.
+        profiles = (CHINABOND_ABC_0002, *(profile for profile in QUOTE_SOURCE_PROFILES.values()
+                                         if profile != CHINABOND_ABC_0002))
+        failure = None
+        for profile in profiles:
+            self._scope(context, 'callback')
+            try:
+                self._quote(context, profile, factory=factory)
+            except MarketJobFailure as error:
+                failure = failure or error
+            except Exception:
+                # One bank's receipt or setup error cannot suppress sibling attempts.
+                failure = failure or MarketJobFailure('SOURCE_CAPTURE_FAILED')
+        if failure:
+            raise failure from None
+        return self._outcome(context)
+
+    def _ensure_quote_source(self, context, profile):
+        self._scope(context, 'publication')
+        spec = source05_raw_evidence_spec(profile_id=profile.profile_id)
+
+        def ensure():
+            _checked(context)
+            source, _ = MarketSource.objects.get_or_create(identifier=spec['identifier'], version=spec['version'],
+                                                            defaults={'spec': spec})
+            source.clean()
+            if source.spec != spec or source.validation_status != 'NOT_VALIDATED':
+                raise ValueError('QUOTE_SOURCE_PROVENANCE')
+
+        run_short_write(ensure, idempotent=True, max_attempts=3)
+
+    def _quote(self, context, profile, *, factory=None):
+        source_id = profile.source_id
+        legacy_key = 'confirmed-quote-complete'
+        key = f'{legacy_key}:{source_id}' if factory else legacy_key
         if self._done(context,key):return self._outcome(context)
+        if factory and source_id == 'SOURCE05' and self._done(context, legacy_key):
+            return self._outcome(context)
         started=self.clock();day=shanghai_day(started)
-        diagnostic=self._diagnostic(context)
-        self.quote_capture.diagnostic_hook=diagnostic.stage
-        self.quote_capture.last_failure=None
+        try:
+            diagnostic = self._diagnostic(context, profile) if factory else self._diagnostic(context)
+        except (OSError, ValueError):
+            self._report(context, source_id, 'FAILED', started=started, reason='SOURCE05_DIAGNOSTIC_WRITE_FAILED')
+            raise MarketJobFailure('SOURCE_CAPTURE_FAILED') from None
+        capture = None
         captured=None;result=None;refs=[];update_state='UNKNOWN'
         try:
+            if factory:
+                self._ensure_quote_source(context, profile)
+            capture = factory(profile) if factory else self.quote_capture
+            capture.diagnostic_hook = diagnostic.stage
+            capture.last_failure = None
             try:
-                captured=self.quote_capture.capture(quotation_date=day,request_guard=lambda:self._scope(context,'wire'))
+                captured=capture.capture(quotation_date=day,request_guard=lambda:self._scope(context,'wire'))
             except PolicyRejected as error:
-                if str(error) in {'DAILY','DEBT','SLOT','WINDOW','DISABLED'} and not getattr(self.quote_capture,'attempted',False):
+                if str(error) in {'DAILY','DEBT','SLOT','WINDOW','DISABLED'} and not getattr(capture,'attempted',False):
                     diagnostic.finish('UNKNOWN','DEFERRED','SOURCE05_BUDGET_UNAVAILABLE')
-                    self._report(context,'SOURCE05','SKIPPED',started=started,reason='SOURCE05_BUDGET_UNAVAILABLE')
+                    self._report(context,source_id,'SKIPPED',started=started,reason='SOURCE05_BUDGET_UNAVAILABLE')
                     return JobOutcome(True)
                 raise
             if type(captured)not in(MatchedQuoteCapture,MatchedEmptyQuoteCapture):raise ValueError('TYPED_CAPTURE_REQUIRED')
             captured.validate(shanghai_day(self.clock()))
             if captured.candidate.request_context_date!=day.isoformat():raise ValueError('QUOTE_DAY_SCOPE')
+            if captured.candidate.source_id != source_id:
+                raise ValueError('CAPTURE_BINDING')
             diagnostic.stage('CANDIDATE_VALIDATION',request_sent=True,response_received=True,
                 query_verified=True,http_status=200,row_count=len(captured.candidate.rows),
                 raw_sha256=captured.candidate.raw_sha256,evidence_id=str(captured.candidate.raw_evidence_id))
@@ -242,8 +295,8 @@ class ConfirmedBondCollectors:
             if type(captured)is MatchedEmptyQuoteCapture:
                 diagnostic.stage('PUBLISH')
                 result=self.quote_store.record_empty(captured,created_at=self.clock(),
-                    _commit=self._writer(context,key,'SOURCE05','bond_quote',quote_capture=captured.ui_evidence.payload()))
-                self._report(context,'SOURCE05','SKIPPED',started=started,
+                    _commit=self._writer(context,key,source_id,'bond_quote',quote_capture=captured.ui_evidence.payload()))
+                self._report(context,source_id,'SKIPPED',started=started,
                     counts=dict(requested=1,received=1,published=0,failed=0),
                     evidence_refs=[captured.candidate.raw_evidence_id],captured_at=captured.candidate.captured_at,
                     reason='NO_NEW_QUOTE_FOR_QUERY_CONTEXT')
@@ -255,10 +308,10 @@ class ConfirmedBondCollectors:
             diagnostic.stage('PUBLISH',update_state=update_state)
             result=self.quote_store.publish(captured.candidate,date_binding=captured.date_binding,
                 timezone_policy=self.timezone_policy,created_at=self.clock(),
-                _commit=self._writer(context,key,'SOURCE05','bond_quote',quote_capture=captured.ui_evidence.payload()))
+                _commit=self._writer(context,key,source_id,'bond_quote',quote_capture=captured.ui_evidence.payload()))
             if result.snapshot is not None:
                 refs=[dict(kind='bond_quote',id=str(result.snapshot.pk))]
-                self._witness(context,'SOURCE05',refs)
+                self._witness(context,source_id,refs)
                 identities=list(result.snapshot.sides.values_list('pk',flat=True))
                 if identities and result.changed:
                     diagnostic.stage('REFERENCE')
@@ -269,37 +322,39 @@ class ConfirmedBondCollectors:
                             protected_codes=(),reference=str(result.snapshot.pk),as_of=day,collect=False)
         except Exception as error:
             # Persist outside SQLite first: DB contention must not erase the cause.
-            detail=getattr(self.quote_capture,'last_failure',None)
+            detail=getattr(capture,'last_failure',None)
             if detail and diagnostic.value['phase']not in('PUBLISH','REFERENCE','COMPARE'):
                 from .quote_diagnostics import SAFE_CODES
                 if detail.get('reason')in SAFE_CODES:error=ValueError(detail['reason'])
                 if type(detail.get('http_status'))is int:diagnostic.value['http_status']=detail['http_status']
             try:
-                diagnostic.stage(diagnostic.value['phase'],request_sent=bool(captured is not None or getattr(self.quote_capture,'attempted',False)),
-                    response_received=bool(captured is not None or getattr(self.quote_capture,'received',False)))
+                diagnostic.stage(diagnostic.value['phase'],request_sent=bool(captured is not None or getattr(capture,'attempted',False)),
+                    response_received=bool(captured is not None or getattr(capture,'received',False)))
                 diagnostic.fail(error,partial=result is not None and result.snapshot is not None)
             except (OSError,ValueError):
                 import logging
                 logging.getLogger(__name__).warning('SOURCE05_DIAGNOSTIC_WRITE_FAILED')
             if result is not None and result.snapshot is not None:
-                self._witness(context,'SOURCE05',refs)
-                self._report(context,'SOURCE05','PARTIAL',started=started,
-                    counts=dict(requested=1,received=1,published=1,failed=1),business_dates=[day],
+                self._witness(context,source_id,refs)
+                self._report(context,source_id,'PARTIAL',started=started,
+                    counts=dict(requested=1,received=1,published=int(result.changed),failed=1),business_dates=[day],
                     evidence_refs=[captured.candidate.raw_evidence_id],publication_refs=refs,
                     captured_at=captured.candidate.captured_at,reason='SOURCE05_ENRICHMENT_FAILED',
                     quote_capture=captured.ui_evidence.payload())
                 raise MarketJobFailure('SOURCE_ENRICHMENT_FAILED') from None
             # Preserve last-good sides and record the actual unsuccessful refresh.
             self._scope(context,'publication')
-            self.quote_store.failed_refresh(attempted_at=self.clock())
-            self._report(context,'SOURCE05','FAILED',started=started,
-                counts=dict(requested=int(captured is not None or getattr(self.quote_capture,'attempted',False)),
-                    received=int(captured is not None or getattr(self.quote_capture,'received',False)),published=0,failed=1),
-                reason=diagnostic.value.get('reason')or'SOURCE05_CAPTURE_OR_PUBLICATION_FAILED')
-            raise MarketJobFailure('SOURCE_CAPTURE_FAILED') from None
+            try:
+                self.quote_store.failed_refresh(attempted_at=self.clock(), source_id=source_id)
+            finally:
+                self._report(context,source_id,'FAILED',started=started,
+                    counts=dict(requested=int(captured is not None or getattr(capture,'attempted',False)),
+                        received=int(captured is not None or getattr(capture,'received',False)),published=0,failed=1),
+                    reason=diagnostic.value.get('reason')or'SOURCE05_CAPTURE_OR_PUBLICATION_FAILED')
+            raise MarketJobFailure(self._quote_failure(detail) if factory else 'SOURCE_CAPTURE_FAILED') from None
         counts=dict(requested=1,received=1,published=int(result.snapshot is not None and result.changed),failed=0)
         try:
-            self._report(context,'SOURCE05',('PUBLISHED'if result.changed else'UNCHANGED_RECONFIRMED')if refs else'SKIPPED',started=started,counts=counts,
+            self._report(context,source_id,('PUBLISHED'if result.changed else'UNCHANGED_RECONFIRMED')if refs else'SKIPPED',started=started,counts=counts,
                 business_dates=[day] if refs else [],evidence_refs=[captured.candidate.raw_evidence_id],
                 publication_refs=refs,captured_at=captured.candidate.captured_at,
                 reason='' if refs else 'NO_NEW_QUOTE_FOR_QUERY_CONTEXT',quote_capture=captured.ui_evidence.payload())
@@ -308,6 +363,17 @@ class ConfirmedBondCollectors:
             raise
         diagnostic.finish(update_state,'SUCCEEDED','SOURCE05_'+('UNCHANGED'if update_state=='UNCHANGED'else'PUBLISHED'if refs else'NO_ACCEPTED_SIDES'))
         return self._outcome(context)
+
+    @staticmethod
+    def _quote_failure(detail):
+        detail = detail or {}
+        if detail.get('reason') == 'CDP_TIMEOUT' and detail.get('last_cdp_method') == 'Page.navigate':
+            return 'SOURCE05_NAV_TIMEOUT'
+        return {
+            'CDP_TIMEOUT': 'SOURCE05_CDP_TIMEOUT', 'UI_CAPTURE_TIMEOUT': 'SOURCE05_UI_TIMEOUT',
+            'QUOTE_WIRE_TIMEOUT': 'SOURCE05_WIRE_TIMEOUT', 'QUOTE_HTTP_STATUS': 'SOURCE05_HTTP_STATUS',
+            'QUOTE_SCHEMA_SECURITY': 'SOURCE05_SCHEMA_REJECTED', 'CLOSE_UNKNOWN': 'SOURCE05_CLOSE_UNKNOWN',
+        }.get(detail.get('reason'), 'SOURCE_CAPTURE_FAILED')
 
     def contracts(self, context):
         if getattr(self,'reference_enrichment',False):

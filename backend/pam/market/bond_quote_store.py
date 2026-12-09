@@ -364,7 +364,8 @@ class BondQuoteStore:
             policy = asdict(timezone_policy) if type(timezone_policy) is OwnerTimezonePolicy else None
             if policy:
                 policy = {k:v.isoformat() if type(v) is date else v for k,v in policy.items()}
-            binding = source_binding(evidence.source.identifier)
+            source = getattr(evidence, 'source', None)
+            binding = source_binding(getattr(source, 'identifier', 'SOURCE05'))
             manifest = dict(producer=PRODUCER,source_binding=list(binding),raw_evidence_id=str(evidence.pk),
                 raw_sha256=evidence.content_hash,date_binding=date_binding.payload(),
                 quote_date=normalized.quote_date.isoformat(),timezone_policy=policy,sides=payloads,

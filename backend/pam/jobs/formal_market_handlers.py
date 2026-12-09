@@ -24,7 +24,6 @@ from .collection_scope import optional_handlers
 from .collection_tasks import scoped_handler
 from .fund_product_summary import product_summary_handler
 from .job_registry import JobRegistry, JobSpec
-from .market_refresh import MarketJobFailure
 from .models import JobRun
 from .scheduler import _check_context
 
@@ -37,32 +36,17 @@ def _bond_handler(store, scope_checker, reporter, owner_ids):
         coordinator = SourceCoordinator()
         slot = JobRun.objects.values_list('scheduled_slot', flat=True).get(pk=context.ref.run_id)
         coordinator._bind_approved_slot(slot)
-        capture = make_navigation_capture(store, binary=ABC_BROWSER, transport=GenericOfficialSourceTransport(coordinator))
+        transport = GenericOfficialSourceTransport(coordinator, wait_for_quote_host=True)
+
+        def capture(profile):
+            return make_navigation_capture(store, binary=ABC_BROWSER, transport=transport, profile_id=profile.profile_id)
+
         collector = ConfirmedBondCollectors(
-            store, OwnerRegistry(), scope_checker=scope_checker, clock=timezone.now, quote_capture=capture,
+            store, OwnerRegistry(), scope_checker=scope_checker, clock=timezone.now, quote_capture_factory=capture,
             reporter=reporter, timezone_policy=OwnerTimezonePolicy(date(2026, 10, 19), None),
             reference_enrichment=True, reference_owner_ids=owner_ids,
         )
         collector.reference_missing_only = True
-
-        def quotes(ctx):
-            try:
-                return collector.quotes(ctx)
-            except MarketJobFailure as exc:
-                failure = getattr(capture, 'last_failure', None)
-                if exc.category != 'SOURCE_CAPTURE_FAILED' or not failure:
-                    raise
-                reason = failure['reason']
-                if reason == 'CDP_TIMEOUT' and failure['last_cdp_method'] == 'Page.navigate':
-                    raise MarketJobFailure('SOURCE05_NAV_TIMEOUT') from None
-                category = {
-                    'CDP_TIMEOUT': 'SOURCE05_CDP_TIMEOUT', 'UI_CAPTURE_TIMEOUT': 'SOURCE05_UI_TIMEOUT',
-                    'QUOTE_WIRE_TIMEOUT': 'SOURCE05_WIRE_TIMEOUT', 'QUOTE_HTTP_STATUS': 'SOURCE05_HTTP_STATUS',
-                    'QUOTE_SCHEMA_SECURITY': 'SOURCE05_SCHEMA_REJECTED', 'CLOSE_UNKNOWN': 'SOURCE05_CLOSE_UNKNOWN',
-                }.get(reason)
-                if category:
-                    raise MarketJobFailure(category) from None
-                raise
 
         def references(ctx):
             from pam.market.bond_metric_store import refresh_metrics
@@ -72,7 +56,7 @@ def _bond_handler(store, scope_checker, reporter, owner_ids):
                             write_guard=lambda: _check_context(ctx), progress_guard=check_worker)
             return outcome
 
-        return serial_bond(quotes, references)(context)
+        return serial_bond(collector.quotes, references)(context)
 
     return run
 

@@ -17,6 +17,7 @@ from pam.market.fund_disclosure_store import OWNER, current_events, select_curre
 from pam.market.registry import register_source
 from tests.collector.test_retention_foundation import env, market_template
 from tests.integration.test_dividend_data_backup import pdf_original
+from tests.market.test_purchase_monitor_v7 import ARCHIVE as COMBINED_ARCHIVE, TITLE as COMBINED_TITLE
 
 
 NOW = datetime(2026, 11, 22, 10, tzinfo=timezone.utc)
@@ -26,12 +27,12 @@ BODY = ('公告送出日期：2026年11月18日。基金主代码 160719。'
         '本基金管理人决定自2026年11月19日起暂停办理本基金申购业务。')
 
 
-def originals(env, *, doc_id=123456, title=TITLE, content=BODY, at=NOW, parent=PARENT):
+def originals(env, *, doc_id=123456, title=TITLE, content=BODY, at=NOW, parent=PARENT, published='2026-11-18'):
     from pam.market.purchase_monitor_scope import universe
     catalogue = dict(fundCode=parent, fundId=universe()[parent]['fund_id'], reportName=title,
-                     reportSendDate='2026-11-18', uploadInfoId=doc_id, tableName='PDF')
+                     reportSendDate=published, uploadInfoId=doc_id, tableName='PDF')
     catalogue_body = json.dumps(dict(aaData=[catalogue], iTotalRecords=1, iTotalDisplayRecords=1)).encode()
-    body = pdf_original(content)
+    body = content if isinstance(content, bytes) else pdf_original(content)
     spec = monitor.monitor_spec('CATALOG', parent)
     cat = archive(register_source(spec), env['store'], catalogue_body, fetched_at=at,
                   mime_type='application/json', request_path=spec.paths[0], parser_version=monitor.RAW_PARSER)
@@ -75,6 +76,37 @@ def test_archive_replays_monitor_pdf_and_keeps_its_evidence_out_of_execution(env
 
     with pytest.raises(RestoreInvalid):
         backup.validate_body_provenance(tables, corrupt_catalogue, NOW.isoformat())
+
+
+def test_archived_joint_cap_keeps_exact_share_codes_in_immutable_replay(env):
+    from pam.accounts.purchase_notices import dca_notices
+    from pam.market.purchase_monitor_parser import NOTICE_V7
+
+    parent = '019524'
+    body, catalogue, raw_catalogue, evidence, cat = originals(env, parent=parent, title=COMBINED_TITLE,
+                                                            content=COMBINED_ARCHIVE.read_bytes(),
+                                                            published='2026-09-22')
+    collected = monitor.publish_notice(parent, body, catalogue, evidence=evidence, catalog_evidence=cat,
+                                       owners=env['owners'])
+    assert collected.payload['disposition'] == 'PENDING'
+    monitor.validate_original(collected, body, raw_catalogue)
+    later = NOW + timedelta(minutes=1)
+    _, _, _, later_evidence, later_cat = originals(env, parent=parent, title=COMBINED_TITLE, content=body,
+                                                  published='2026-09-22', at=later)
+    replayed = monitor._build_payload(parent, body, catalogue, evidence=later_evidence, catalog_evidence=later_cat,
+                                      parser_version=NOTICE_V7)
+    assert replayed['disposition'] == 'PARSED'
+    restored = monitor._publish(monitor.KIND, parent, replayed, evidence=later_evidence, catalog_evidence=later_cat,
+                                owners=env['owners'])
+    monitor.validate_original(restored, body, raw_catalogue)
+    invalid = deepcopy(replayed['events'][0])
+    invalid['aggregation_codes'] = ['019525', '022664']
+    with pytest.raises(ValueError, match='joint limit scope'):
+        monitor._validate_event(invalid, {'019524': 'A', '019525': 'C', '022664': 'I'}, NOTICE_V7)
+    assert [item[2]['parser_version'] for item in monitor.latest_notices([parent], at=later)] == [monitor.PARSER_VERSION]
+    for code in ('019524', '019525', '022664'):
+        assert dca_notices(code, 'OTHER', later.date(), later) == []
+    assert current_events(at=later) == []
 
 
 def test_rolling_slot_reparses_same_day_archive_and_publishes_a_current_revision(env, monkeypatch):

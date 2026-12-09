@@ -8,7 +8,7 @@ import hashlib
 
 import h11
 
-from .official_profiles import registered_profile
+from .official_profiles import quote_profile, registered_profile
 from .source_policy import PolicyRejected
 from .official_network import TransportRejected, _public_ip, _resolve_public, _connect_tls, _remaining
 
@@ -86,8 +86,9 @@ def _receive(tls, protocol, profile, deadline, sample):
 
 
 class GenericOfficialSourceTransport:
-    def __init__(self, coordinator):
+    def __init__(self, coordinator, *, wait_for_quote_host=False):
         self._coordinator = coordinator
+        self._wait_for_quote_host = wait_for_quote_host
 
     def request_captured(self, profile_id, *, quotation_date, capture, request_guard):
         """Same official opportunity, released once by an intercepted UI XHR.
@@ -98,13 +99,16 @@ class GenericOfficialSourceTransport:
         """
         from .quote_capture import CapturedQuoteResponse, CapturedQuoteHTTPFailure, QuoteCaptureRejected
         try:
-            profile=registered_profile(profile_id)
+            profile=quote_profile(profile_id=profile_id)
             profile.request_body(quotation_date)
-            if profile_id!='CHINABOND_ABC_0002' or not callable(capture) or not callable(request_guard):
+            if profile_id != profile.profile_id or not callable(capture) or not callable(request_guard):
                 raise ValueError()
             request_guard()
         except Exception:
             raise TransportRejected('PROFILE_REQUEST') from None
+        if self._wait_for_quote_host:
+            self._coordinator.wait_for_quote_host(profile_id)
+            request_guard()
         attempt=self._coordinator.acquire_one_shot(profile_id)
         claim=self._coordinator._claim_send(attempt)
         wire,feedback,result,failure=None,(),None,None

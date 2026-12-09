@@ -467,7 +467,8 @@ class _BrowserCapture:
                 from .source05_security import validate_source05_response
                 progress(self,'SCHEMA')
                 verdict=validate_source05_response(raw,endpoint=QUOTE_URL,method='POST',
-                    request=json.loads(profile.request_body(self.day.isoformat())),mime=mime[0],schema_version=profile.validator_binding)
+                    request=json.loads(profile.request_body(self.day.isoformat())),mime=mime[0],
+                    schema_version=profile.validator_binding,profile_id=profile.profile_id)
                 if not verdict.accepted: raise QuoteCaptureRejected('QUOTE_SCHEMA_SECURITY')
                 self.response=WireResponse(profile.profile_id,profile.version,profile.validator_binding,status,
                     raw,mime[0],sha256(raw).hexdigest(),datetime.now(timezone.utc))

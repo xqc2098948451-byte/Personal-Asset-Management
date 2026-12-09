@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from .official_profiles import CHINABOND_ABC_0002, quote_profile
 
 
 _ENDPOINT = "https://www.chinabond.com.cn/dbiw/getCashAndNewIssueBondQuotation"
@@ -51,14 +52,19 @@ class _Reject(Exception):
     """Only closed local categories; no upstream key, value, path or exception."""
 
 
-def _context(endpoint, method, request, mime, schema_version):
+def _context(endpoint, method, request, mime, schema_version, profile_id):
+    try:
+        profile = quote_profile(profile_id=profile_id)
+    except ValueError:
+        raise _Reject("CONTEXT_REJECTED") from None
     if (type(endpoint) is not str or endpoint != _ENDPOINT
             or type(method) is not str or method != "POST"
             or type(schema_version) is not str or schema_version not in (_VERSION, _VERSION_V2)
+            or (schema_version == _VERSION and profile != CHINABOND_ABC_0002)
             or type(request) is not dict
             or any(type(key) is not str or type(value) is not str for key, value in request.items())
             or set(request) != _REQUEST_KEYS
-            or request["traderCode"] != "0002"
+            or request["traderCode"] != profile.trader_code
             or any(request[key] != "" for key in _REQUEST_KEYS - {"quotationDate", "traderCode"})):
         raise _Reject("CONTEXT_REJECTED")
     day = request["quotationDate"]
@@ -223,7 +229,7 @@ def _sensitive(value, schema_version=_VERSION):
 
 
 def validate_source05_response(body: bytes, *, endpoint: str, method: str,
-        request: dict, mime: str, schema_version: str) -> SecurityResult:
+        request: dict, mime: str, schema_version: str, profile_id=None) -> SecurityResult:
     """Validate a fixed versioned gate, ignoring issuerAcct for all business use.
 
     No caller-supplied schema, allowlist or admission boolean is accepted. A
@@ -231,7 +237,7 @@ def validate_source05_response(body: bytes, *, endpoint: str, method: str,
     Formal schema acceptance is a separately reviewed immutable repository record.
     """
     try:
-        _context(endpoint, method, request, mime, schema_version)
+        _context(endpoint, method, request, mime, schema_version, profile_id)
         value = _parse_json(body)
         _shape(value, _profile(schema_version))
         role_used = _sensitive(value, schema_version)

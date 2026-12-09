@@ -135,7 +135,8 @@ def _prepare_verified(values, *, intent_id=None):
     """Private DB-only endpoint; the source facade has already validated exact bytes."""
     identity = UUID(str(intent_id)) if intent_id is not None else uuid4()
     expected = dict(values)
-    spec = source05_raw_evidence_spec()
+    spec = (source05_raw_evidence_spec() if expected['profile_id'] == 'CHINABOND_ABC_0002'
+            else source05_raw_evidence_spec(profile_id=expected['profile_id']))
     def _save_prepared():
         source = MarketSource.objects.filter(identifier=spec['identifier'],version=spec['version']).first()
         if source is None:

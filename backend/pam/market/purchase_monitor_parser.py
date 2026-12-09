@@ -11,9 +11,15 @@ LEGACY_PARSER_VERSION = 'PURCHASE_MONITOR_NOTICE_V1'
 SCOPE_PARSER_VERSION = 'PURCHASE_MONITOR_NOTICE_V2'
 DIVIDEND_PARSER_VERSION = 'PURCHASE_MONITOR_NOTICE_V3'
 CUSTOMER_SCOPE_PARSER_VERSION = 'PURCHASE_MONITOR_NOTICE_V4'
-PARSER_VERSION = 'PURCHASE_MONITOR_NOTICE_V5'
+NOTICE_V5 = 'PURCHASE_MONITOR_NOTICE_V5'
+NOTICE_V6 = 'PURCHASE_MONITOR_NOTICE_V6'
+NOTICE_V7 = 'PURCHASE_MONITOR_NOTICE_V7'
+# The automatic deduction reader still assumes that each monitor cap covers a single share.
+PARSER_VERSION = NOTICE_V6
+COMBINED_AGGREGATION = 'DAILY_ACCOUNT_COMBINED'
 SUPPORTED_PARSER_VERSIONS = (LEGACY_PARSER_VERSION, SCOPE_PARSER_VERSION, DIVIDEND_PARSER_VERSION,
-                             CUSTOMER_SCOPE_PARSER_VERSION, PARSER_VERSION)
+                             CUSTOMER_SCOPE_PARSER_VERSION, NOTICE_V5, NOTICE_V6)
+REPLAY_PARSER_VERSIONS = (*SUPPORTED_PARSER_VERSIONS, NOTICE_V7)
 _CODE = r'[0-9]{6}'
 _DAY = r'20[0-9]{2}年[0-9]{1,2}月[0-9]{1,2}日'
 _NUMBER = r'(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[0-9]{1,12})'
@@ -185,10 +191,13 @@ _CAP_ROW = re.compile(rf'下属分级基金的限制([^。;]{{1,768}}?){_TABLE_R
 _ADJUST_HEADING = re.compile(rf'调整(?P<ops>{_LARGE_OPS})(?:业务)?(?:的)?(?:金额)?上限(?:的)?公告$')
 _DAILY_SHARE = r'(?:单个基金账户对本基金单个基金份额日|单日单个基金账户(?:对本基金)?单个基金份额)累计'
 _CAP_AMOUNT = rf'{_NUMBER}(?:\.[0-9]{{1,2}})?万?元'
+_ADJUST_START = rf'{_OPERATIVE_START}{_EFFECTIVE_FROM}(?:将|调整)?(?:本基金的?)?{_DAILY_SHARE}(?P<ops>{_LARGE_OPS})'
+_ADJUST_AMOUNT = rf'(?P<separate>分别)?(?:调整)?为(?P<cap>{_CAP_AMOUNT})(?:\(含(?P<included>{_CAP_AMOUNT})?\))?。'
 _ADJUST_RULE = re.compile(
-    rf'{_OPERATIVE_START}{_EFFECTIVE_FROM}(?:将|调整)?(?:本基金的?)?{_DAILY_SHARE}(?P<ops>{_LARGE_OPS})'
-    rf'(?:业务)?(?:的)?(?:金额)?上限(?P<separate>分别)?(?:调整)?为(?P<cap>{_CAP_AMOUNT})'
-    rf'(?:\(含(?P<included>{_CAP_AMOUNT})?\))?。'
+    _ADJUST_START + r'(?:业务)?(?:的)?(?:金额)?上限' + _ADJUST_AMOUNT
+)
+_V6_ADJUST_RULE = re.compile(
+    _ADJUST_START + r'(?:业务)?(?:的)?(?:金额上限|上限|金额限制|限额)' + _ADJUST_AMOUNT
 )
 _RESUME_CAP_RULE = re.compile(
     rf'{_RULE_BOUNDARY}(?:本基金管理人|本公司)?(?:现)?决定自(?P<day>{_DAY})起,?恢复接受{_REJECT}(?=。)'
@@ -204,6 +213,82 @@ _REMINDER_CONFIRMATION = re.compile(
 )
 _REMINDER_FUTURE = re.compile(
     rf'{_RULE_BOUNDARY}恢复(?:(?:接受|办理)?(?:本基金的?)?(?P<ops>{_OPS})业务的)?(?:具体)?时间将另行公告。'
+)
+_V6_TARGET = rf'(?:{_AUDIENCE}|(?:[A-Z]类)?美元(?:现汇|现钞)?(?:基金)?份额|[A-Z]{_SHARE_SUFFIX})'
+_V6_EXCLUSIVE = r'(?:仅(?:限于|限|适用于|适用|针对|面向|对)|只(?:针对|面向|适用于)|适用对象为)'
+_V6_OUTSIDE_STATEMENT = re.compile(
+    rf'(?:^|(?<=[。;]))(?:本公告|本次(?:业务)?调整){_V6_EXCLUSIVE}(?P<scope>{_V6_TARGET})(?=[。;]|$)'
+)
+_V6_SCOPE_PREFIX = rf'(?:{_V6_EXCLUSIVE}|针对|面向|对)?'
+_V6_LEADING_TARGET = rf'{_V6_SCOPE_PREFIX}(?P<leading>{_V6_TARGET})(?:的)?'
+_V6_TRAILING_TARGET = rf'{_V6_SCOPE_PREFIX}(?P<trailing>{_V6_TARGET})(?:的)?'
+_V6_NOTICE_ACTION = r'(?:继续)?(?:暂停|恢复|调整)(?:接受|办理)?'
+_V6_TARGETED_CHANGE = (
+    rf'(?P<leading_action>{_V6_NOTICE_ACTION}){_V6_TRAILING_TARGET}|'
+    rf'{_V6_LEADING_TARGET}(?P<trailing_action>{_V6_NOTICE_ACTION})'
+)
+_V6_OUTSIDE_HEADING = re.compile(rf'(?:{_V6_TARGETED_CHANGE})(?P<ops>{_LARGE_OPS}){_NOTICE_END}')
+_V6_GENERIC_CHANGE = re.compile(rf'(?P<action>{_V6_NOTICE_ACTION})(?P<ops>{_LARGE_OPS}){_NOTICE_END}')
+_V6_RMB_CLASSES = rf'(?:[A-Z]类(?:基金)?(?:份额)?{_JOIN}){{0,9}}[A-Z]类(?:基金)?人民币(?:基金)?份额'
+_V6_RMB_RESUME = (
+    rf'(?:恢复(?:接受|办理)?(?:本基金的?)?(?P<trailing>{_V6_RMB_CLASSES})的?|'
+    rf'(?P<leading>{_V6_RMB_CLASSES})恢复(?:接受|办理)?)'
+    rf'(?P<ops>{_OPS})'
+)
+_V6_RMB_HEADING = re.compile(_V6_RMB_RESUME + _NOTICE_END)
+_V6_RMB_RULE = re.compile(
+    rf'{_OPERATIVE_START}{_EFFECTIVE_FROM}(?:本基金的?)?{_V6_RMB_RESUME}{_BUSINESS}'
+    r'(?:,(?:且不设申购金额限制|不再限制申购金额|取消申购金额限制))?。'
+)
+_V6_ADJUST_HEADING = re.compile(rf'调整(?P<ops>大额{_OPS})业务的公告$')
+_COMBINED_PURCHASE = r'申购\(含定期定额投资\)'
+_COMBINED_HEADING = re.compile(rf'调整大额{_COMBINED_PURCHASE}业务的公告$')
+_COMBINED_SECTIONS = '1.公告基本信息', '2.其他需要提示的事项'
+_COMBINED_RMB_AMOUNT = rf'{_NUMBER}(?:\.[0-9]{{1,2}})?'
+_COMBINED_FUND_TABLE = re.compile(
+    rf'基金名称(?P<name>[^。;]{{1,160}}?)基金简称[^。;]{{1,160}}?基金主代码{_CODE}'
+    rf'基金管理人名称[\u4e00-\u9fff]{{1,80}}?公告依据根据有关法律法规和'
+    r'《(?P=name)基金合同》、《(?P=name)招募说明书》'
+)
+_COMBINED_MAIN_TABLE = re.compile(
+    rf'限制大额申购起(?P<purchase_day>{_DAY})始日限制定期定额投(?P<dca_day>{_DAY})资起始日'
+    rf'限制申购金额\(单(?P<purchase>{_TABLE_AMOUNT})调整相关业务的位:人民币元\)'
+    rf'起始日、金额及原限制定期定额投(?P<dca>{_TABLE_AMOUNT})因说明资金额\(单位:人民币元\)'
+    rf'限制\(大额\)申购为保证本基金的稳定运作,保护基金份额持有人利益,'
+    rf'\(定期定额投资\)以及根据《[^。;]{{1,200}}?证的原因说明券投资基金[^。;]{{1,120}}?基金合同》的相关规定。'
+)
+_COMBINED_SHARE_TABLE = re.compile(
+    rf'{_SHARE_CLASS_LABEL}(?P<names>[^。;]{{1,2048}}?){_SHARE_CODE_LABEL}'
+    rf'(?P<codes>(?:{_CODE}){{2,40}})该分级基金是否限制\(大额\)申购\(含(?P<answers>是{{2,40}})定期定额投资\)'
+    rf'下属分级基金的限制申购金额\(单位:(?P<purchase>(?:{_TABLE_AMOUNT}){{2,40}})人民币元\)'
+    rf'下属分级基金的限制定期定额投资金(?P<dca>(?:{_TABLE_AMOUNT}){{2,40}})额\(单位:人民币元\)'
+)
+# The archived Huatai PDF interleaves the three name columns within each wrapped line.
+_HUATAI_WRAPPED_NAMES = re.compile(
+    r'(?:华泰柏瑞纳斯达){3}克100ETF发起克100ETF发起式克100ETF发起'
+    r'式联接\(QDII\)([A-Z])联接\(QDII\)([A-Z])式联接\(QDII\)([A-Z])'
+)
+_COMBINED_RULE = re.compile(
+    rf'本基金自(?P<day>{_DAY})起大额{_COMBINED_PURCHASE}业务限制金额由(?P<former>{_COMBINED_RMB_AMOUNT})元'
+    rf'调整为(?P<cap>{_COMBINED_RMB_AMOUNT})元,即自(?P=day)起限制单日单个基金账户单笔或累计'
+    rf'超过(?P=cap)元\(不含(?P=cap)元\)的{_COMBINED_PURCHASE}'
+    rf'申请\((?P<classes>[A-Z](?:、[A-Z]){{1,39}})份额合并计算\):'
+    rf'如单日单个基金账户单笔{_COMBINED_PURCHASE}本基金的金额超过(?P=cap)元\(不含(?P=cap)元\),'
+    rf'对于该笔{_COMBINED_PURCHASE}申请,本公司有权拒绝;'
+    rf'如单日单个基金账户多笔累计{_COMBINED_PURCHASE}本基金的金额超过(?P=cap)元\(不含(?P=cap)元\),'
+    rf'对超过限额的该笔或多笔{_COMBINED_PURCHASE}申请,本公司有权拒绝。'
+    rf'在本基金限制大额{_COMBINED_PURCHASE}期间,本基金的赎回等业务正常办理。'
+    rf'本基金恢复办理正常{_COMBINED_PURCHASE}的具体时间将另行公告。'
+)
+_V6_SCOPE_CONFLICT = re.compile(r'不(?:仅|限于|适用|涉及|含)|不限|并非|除外|同时|另[对将]|更正')
+_V6_REMINDER_CONFIRMATION = re.compile(
+    rf'{_RULE_BOUNDARY}(?:本基金(?:管理人(?:决定)?)?|本公司(?:决定)?)'
+    rf'(?:将|决定)?(?:继续|仍将|仍|目前仍)暂停(?:接受|办理)?(?:本基金的?)?'
+    rf'(?P<ops>{_OPS})(?:业务)?(?:。|,(?=(?:具体)?恢复))'
+)
+_V6_REMINDER_FUTURE = re.compile(
+    rf'(?:{_RULE_BOUNDARY}|(?<=,))(?:具体)?恢复(?:(?:接受|办理)?(?:本基金的?)?(?:(?P<ops>{_OPS})|上述)业务的?)?'
+    r'(?:具体)?(?:时间|日期)(?:将|以本基金管理人)?另行公告。'
 )
 
 
@@ -228,6 +313,13 @@ def _matching_heading(body, title):
     if heading and _normalized_heading(heading[0]) == _normalized_heading(title):
         return heading[0]
     return None
+
+
+def _without_repeated_page_headings(text, title):
+    first, *later = map(_compact, text.split('\f'))
+    if not _matching_heading(first, title):
+        return first + ''.join(later)
+    return first + ''.join(page.removeprefix(_matching_heading(page, title) or '') for page in later)
 
 
 def _verify_alternate_identity(text, body, title, parent, published):
@@ -609,9 +701,9 @@ def _dividend_suspension(body, heading, parent, shares):
     return _events(shares, operations, effect='SUSPENDED', day=start, end=end)
 
 
-def _adjust_cap(body, title, heading, shares):
+def _adjust_cap(body, title, heading, shares, *, v6=False):
     operative = body.removeprefix(title)
-    clause = _one(_ADJUST_RULE, operative)
+    clause = _one(_V6_ADJUST_RULE if v6 else _ADJUST_RULE, operative)
     operations = _operations(clause['ops'])
 
     def amount(value):
@@ -619,7 +711,8 @@ def _adjust_cap(body, title, heading, shares):
 
     capacity = amount(clause['cap'])
     if (operations != _operations(heading['ops']) or _operations(title[:heading.start()])
-            or (len(operations) > 1 and not clause['separate'])
+            or (len(operations) > 1 and not clause['separate'] and not (
+                v6 and re.fullmatch(r'(?:大额)?申购\(含定期定额投资\)', clause['ops'])))
             or not 0 < capacity < 10**15 or (clause['included'] and amount(clause['included']) != capacity)):
         raise ValueError('Adjusted cap does not match the heading or the inclusive amount')
     table = _parent_or_share_table(body, title, shares, '调整(?:大额)?', operations)
@@ -628,13 +721,68 @@ def _adjust_cap(body, title, heading, shares):
     return _events(shares, operations, effect='LIMITED', day=_day(clause['day']), capacity=capacity)
 
 
-def _updated_continuing_suspension(body, title, heading, parent, shares, published):
+def _combined_cap(text, title, shares, published):
+    heading = _COMBINED_HEADING.search(title)
+    if not heading or _operations(title[:heading.start()]) or _SHARE_QUALIFIER.search(title):
+        raise ValueError('Unverified joint limit heading')
+    pages = [page for raw in text.split('\f') if (page := _compact(raw))]
+    parts = []
+    for number, page in enumerate(pages, start=1):
+        page_heading = _matching_heading(page, title)
+        folio = f'第{number}页共{len(pages)}页'
+        if not page_heading or (len(pages) > 1 and not page.endswith(folio)):
+            raise ValueError('Unverified joint limit page heading or number')
+        parts.append(page.removeprefix(page_heading).removesuffix(folio))
+    footer = re.search(rf'{_DAY}[。.]?$', parts[-1])
+    if not footer or _day(footer[0]) != published:
+        raise ValueError('Joint limit publication footer differs')
+    body = ''.join(parts).removeprefix(title)
+    cover, basic, operative = body.partition(_COMBINED_SECTIONS[0])
+    table, notes, operative = operative.partition(_COMBINED_SECTIONS[1])
+    if (not basic or not notes or not re.fullmatch(rf'公告送出日期:?{_DAY}[。]?', cover)):
+        raise ValueError('Unverified joint limit table layout')
+    main = _one(_COMBINED_MAIN_TABLE, table)
+    fund = _COMBINED_FUND_TABLE.fullmatch(table[:main.start()])
+    classes = _COMBINED_SHARE_TABLE.fullmatch(table[main.end():])
+    rule = _COMBINED_RULE.match(operative)
+    if not fund or fund['name'] != title[:heading.start()] or not classes or not rule:
+        raise ValueError('Unverified joint limit operative rule or share table')
+    remainder = operative[rule.end():]
+    if (_operations(remainder) or _UNEXPLAINED_CHANGE.search(remainder) or _SCOPE_WORDS.search(title + body)
+            or _PARTIAL_QUALIFIER.search(title + body) or _SHARE_QUALIFIER.search(remainder)):
+        raise ValueError('Additional scope or limit needs review')
+
+    codes = re.findall(_CODE, classes['codes'])
+    if len(codes) != len(set(codes)) or not set(codes) <= shares.keys():
+        raise ValueError('Joint limit does not cover the exact reviewed share codes')
+    kinds = [shares[code] for code in codes]
+    operative_kinds = rule['classes'].split('、')
+    names = _HUATAI_WRAPPED_NAMES.fullmatch(classes['names'])
+    if (len(kinds) != len(operative_kinds) or len(set(kinds)) != len(kinds) or set(kinds) != set(operative_kinds)
+            or classes['answers'] != '是' * len(codes)
+            or (list(names.groups()) != kinds if names else not _share_classes_match(classes['names'], kinds))):
+        raise ValueError('Joint limit and exact share classes disagree')
+    effective = _day(rule['day'])
+    capacity = Decimal(rule['cap'].replace(',', ''))
+    if (not 0 < capacity < 10**15 or Decimal(rule['former'].replace(',', '')) <= 0
+            or any(_day(main[key]) != effective for key in ('purchase_day', 'dca_day'))):
+        raise ValueError('Unverified joint limit date or amount')
+    for operation in ('purchase', 'dca'):
+        amounts = re.findall(_TABLE_AMOUNT, classes[operation])
+        if (len(amounts) != len(codes)
+                or any(Decimal(cell.replace(',', '')) != capacity for cell in [main[operation], *amounts])):
+            raise ValueError('Joint limit and tabulated amounts disagree')
+    events = _events(codes, ('PURCHASE', 'DCA'), effect='LIMITED', day=effective, capacity=capacity)
+    return [dict(event, aggregation=COMBINED_AGGREGATION, aggregation_codes=sorted(codes)) for event in events]
+
+
+def _updated_continuing_suspension(body, title, heading, parent, shares, published, *, v6=False):
     operative = body.removeprefix(title)
     history = tuple(_REMINDER_HISTORY.finditer(operative))
     if len(history) > 1:
         raise ValueError('Conflicting suspension history')
-    continuing = _one(_REMINDER_CONFIRMATION, operative)
-    future = _REMINDER_FUTURE.search(operative)
+    continuing = _one(_V6_REMINDER_CONFIRMATION if v6 else _REMINDER_CONFIRMATION, operative)
+    future = (_V6_REMINDER_FUTURE if v6 else _REMINDER_FUTURE).search(operative)
     operations = _operations(heading['ops'])
     # An explicit current status establishes a lower bound at publication when the original start is absent.
     start = published
@@ -651,6 +799,91 @@ def _updated_continuing_suspension(body, title, heading, parent, shares, publish
     _validate_dated_changes(operative, *history)
     _validate_remaining_operations(operative, '', continuing, *history, *(match for match in (future, table) if match))
     return _events(shares, operations, effect='SUSPENDED', day=start)
+
+
+def _v6_target(value, shares):
+    if re.fullmatch(_AUDIENCE, value):
+        return ('OUTSIDE_PERSONAL_INVESTOR_SCOPE', None)
+    if '美元' in value:
+        return ('OUTSIDE_CNY_QUERY_SCOPE', 'USD')
+    kind = value[0]
+    if kind not in shares.values() and all(re.fullmatch(r'[A-Z]', item) for item in shares.values()):
+        return ('OUTSIDE_CNY_QUERY_SCOPE', kind)
+    return None
+
+
+def _v6_outside_scope(body, title, shares):
+    operative = body.removeprefix(title)
+    heading = _V6_OUTSIDE_HEADING.search(title)
+    statement = _V6_OUTSIDE_STATEMENT.search(operative)
+    declared = _v6_target(statement['scope'], shares) if statement else None
+    if heading:
+        target = _v6_target(heading['leading'] or heading['trailing'], shares)
+        action = heading['leading_action'] or heading['trailing_action']
+    else:
+        target = declared
+        heading = _V6_GENERIC_CHANGE.search(title)
+        action = heading['action'] if heading else None
+    if not target or not heading or (statement and declared != target):
+        return None
+    prefix = title[:heading.start()]
+    if (_operations(prefix) or _SHARE_QUALIFIER.search(prefix) or _SCOPE_WORDS.search(prefix)
+            or re.search(r'[A-Z][、,/及和与]$', prefix)):
+        return None
+
+    def same_scope(value):
+        return _v6_target(value, shares) == target
+
+    if any(not same_scope(match['scope']) for match in _V6_OUTSIDE_STATEMENT.finditer(operative)):
+        return None
+    operative = _V6_OUTSIDE_STATEMENT.sub('', operative)
+    confirmed = declared is not None
+    operations = set(_operations(heading['ops']))
+    verb = re.search('暂停|恢复|调整', action)[0]
+    for sentence in re.split(r'[。;]', operative):
+        if _PERSONAL_UNCHANGED.fullmatch(sentence):
+            continue
+        targets = tuple(re.finditer(_V6_TARGET, sentence))
+        remainder = re.sub(_V6_TARGET, '', sentence)
+        if (any(not same_scope(match[0]) for match in targets) or targets and _V6_SCOPE_CONFLICT.search(remainder)
+                or _SHARE_QUALIFIER.search(remainder) or _SCOPE_WORDS.search(remainder)):
+            return None
+        if _UNEXPLAINED_CHANGE.search(remainder) and _operations(remainder):
+            verbs = {m[0] for m in re.finditer('暂停|恢复|开放|调整|停止|取消', remainder)}
+            if (not targets and not declared or not set(_operations(remainder)) <= operations
+                    or (verbs and verbs != {verb})
+                    or _V6_SCOPE_CONFLICT.search(remainder)):
+                return None
+            days = re.findall(_DAY, remainder)
+            for day in days:
+                _day(day)
+            if targets:
+                # A title-bound exception needs corroboration in a dated
+                # operative clause, or an explicit whole-notice scope statement.
+                if not days or set(re.findall('暂停|恢复|调整', remainder)) != {verb}:
+                    return None
+                confirmed = True
+    return target[0] if confirmed else None
+
+
+def _v6_rmb_resumption(body, title, heading, shares):
+    operative = body.removeprefix(title)
+    clause = _one(_V6_RMB_RULE, operative)
+    title_kinds = re.findall(r'([A-Z])类', heading['leading'] or heading['trailing'])
+    body_kinds = re.findall(r'([A-Z])类', clause['leading'] or clause['trailing'])
+    operations = _operations(heading['ops'])
+    prefix = title[:heading.start()]
+    remaining = operative[:clause.start()] + operative[clause.end():]
+    if (len(set(title_kinds)) != len(title_kinds) or sorted(title_kinds) != sorted(body_kinds)
+            or operations != _operations(clause['ops']) or _operations(prefix)
+            or _SHARE_QUALIFIER.search(prefix) or _SHARE_QUALIFIER.search(remaining)):
+        raise ValueError('Unresolved RMB share or operation scope')
+    codes = [code for code, kind in shares.items() if kind in title_kinds]
+    if not codes or len(codes) != len({shares[code] for code in codes}):
+        raise ValueError('Ambiguous monitored RMB share codes')
+    _validate_dated_changes(operative, clause)
+    _validate_remaining_operations(operative, '', clause)
+    return _events(codes, operations, effect='OPEN', day=_day(clause['day']))
 
 
 def _untracked_share_only(body, title, shares):
@@ -739,7 +972,7 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
     def result(disposition, reason, events=()):
         return dict(disposition=disposition, reason=reason, events=list(events))
 
-    if (parser_version not in SUPPORTED_PARSER_VERSIONS
+    if (parser_version not in REPLAY_PARSER_VERSIONS
             or not isinstance(text, str) or len(text) > 200_000 or not isinstance(title, str) or not 0 < len(title) <= 2048
             or not isinstance(parent, str) or not re.fullmatch(_CODE, parent)
             or not isinstance(shares, Mapping) or not 1 <= len(shares) <= 40
@@ -754,8 +987,11 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
 
     body, title = _compact(text), _compact(title)
     expanded = parser_version != LEGACY_PARSER_VERSION
-    updated = parser_version == PARSER_VERSION
-    resolved_scope = parser_version in (CUSTOMER_SCOPE_PARSER_VERSION, PARSER_VERSION)
+    v6 = parser_version in (NOTICE_V6, NOTICE_V7)
+    if v6 and '\f' in text:
+        body = _without_repeated_page_headings(text, title)
+    updated = parser_version in (NOTICE_V5, NOTICE_V6, NOTICE_V7)
+    resolved_scope = updated or parser_version == CUSTOMER_SCOPE_PARSER_VERSION
     extended = resolved_scope or parser_version == DIVIDEND_PARSER_VERSION
     if extended:
         body, title = (value.replace('定期定额申购', '定期定额投资') for value in (body, title))
@@ -786,13 +1022,21 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
             footer = _PUBLICATION_FOOTER.search(unicodedata.normalize('NFKC', text))
             if not _verified_fund_codes(body, parent) or footer and _day(footer['day']) != published_on:
                 return result('PENDING', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED')
+            v6_heading = _matching_heading(body, title) if v6 else None
+            if parser_version == NOTICE_V7 and v6_heading and _COMBINED_HEADING.search(v6_heading) and '合并计算' in body:
+                return result('PARSED', 'EXPLICIT_DAILY_ACCOUNT_COMBINED_CAP',
+                              _combined_cap(text, v6_heading, shares, published_on))
+            if v6_heading and (outside := _v6_outside_scope(body, v6_heading, shares)):
+                return result('IRRELEVANT', outside)
+            if v6_heading:
+                heading_text = v6_heading
             if _institution_only(body, heading_text, parent, published_on, main_code, source_days,
                                  resolved_scope=True, updated=True):
                 return result('IRRELEVANT', 'OUTSIDE_PERSONAL_INVESTOR_SCOPE')
             if _untracked_share_only(body, heading_text, shares):
                 return result('IRRELEVANT', 'OUTSIDE_CNY_QUERY_SCOPE')
             reminder = _REMINDER_HEADING.search(title)
-            if reminder:
+            if reminder and not v6_heading:
                 if _SCOPE_WORDS.search(body) or _PARTIAL_QUALIFIER.search(body):
                     return result('PENDING', 'UNRESOLVED_CUSTOMER_SCOPE')
                 if _operations(title[:reminder.start()]):
@@ -860,8 +1104,21 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
                                       for match in _SCOPED_RULE.finditer(body.removeprefix(heading_text)))
             body, heading_text, customer, channel = _resolve_scope(body, heading_text)
             title = heading_text
-        if updated and (adjustment := _ADJUST_HEADING.search(title)):
-            events = _adjust_cap(body, title, adjustment, shares)
+        if v6 and v6_heading and (reminder := _REMINDER_HEADING.search(title)):
+            if _PARTIAL_QUALIFIER.search(body) or _operations(title[:reminder.start()]):
+                return result('PENDING', 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE')
+            events = _updated_continuing_suspension(body, title, reminder, parent, shares, published_on, v6=True)
+            return result('PARSED', 'EXPLICIT_CONTINUING_SUSPENSION',
+                          [dict(event, customer=customer, channel=channel) for event in events])
+        if v6 and v6_heading and (rmb_resume := _V6_RMB_HEADING.search(title)):
+            events = _v6_rmb_resumption(body, title, rmb_resume, shares)
+            return result('PARSED', 'EXPLICIT_OPERATION_RULE',
+                          [dict(event, customer=customer, channel=channel) for event in events])
+        adjustment = (_ADJUST_HEADING.search(title) if updated else None)
+        if v6 and v6_heading and (short_adjustment := _V6_ADJUST_HEADING.search(title)):
+            adjustment = short_adjustment
+        if adjustment:
+            events = _adjust_cap(body, title, adjustment, shares, v6=v6 and bool(v6_heading))
             return result('PARSED', 'EXPLICIT_DAILY_ACCOUNT_SHARE_CAP',
                           [dict(event, customer=customer, channel=channel) for event in events])
 

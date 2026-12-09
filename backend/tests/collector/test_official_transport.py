@@ -3,6 +3,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 import importlib.util
 import json
+from hashlib import sha256
 from uuid import uuid4
 
 import pytest
@@ -73,6 +74,52 @@ class TLS:
 
 def response(body=b'{}', *, status=b'200 OK', headers=b''):
     return b'HTTP/1.1 ' + status + b'\r\nContent-Type: application/json\r\nContent-Length: ' + str(len(body)).encode() + b'\r\n' + headers + b'\r\n' + body
+
+
+@pytest.mark.parametrize('profile', official_profiles.BANK_PROFILES.values())
+def test_captured_bond_quote_transport_uses_exact_registered_profile(profile):
+    from pam.market.quote_capture import CapturedQuoteResponse
+
+    module = feature()
+    clock = Clock()
+    coordinator = Coordinator(clock)
+    attempt = source_policy._Attempt(uuid4())
+    guard_calls = []
+
+    def reserve(profile_id):
+        assert profile_id == profile.profile_id
+        return attempt
+
+    def claim(value):
+        assert value is attempt
+        return replace(Coordinator._claim_send(coordinator, value), profile=profile)
+
+    coordinator.acquire_one_shot = reserve
+    coordinator._claim_send = claim
+    response_bytes = b'{}'
+    captured = CapturedQuoteResponse(module.WireResponse(
+        profile.profile_id, profile.version, profile.validator_binding, 200, response_bytes,
+        'application/json', sha256(response_bytes).hexdigest(), clock().utc), None, ())
+
+    def capture(before_send):
+        before_send()
+        return captured
+
+    transport = module.GenericOfficialSourceTransport(coordinator)
+    assert transport.request_captured(profile.profile_id, quotation_date='2026-10-19', capture=capture,
+                                      request_guard=lambda: guard_calls.append(True)) is captured
+    assert coordinator.completion['outcome'] == 'OK'
+    assert guard_calls == [True, True]
+
+
+@pytest.mark.parametrize('profile_id', [None, 'CHINABOND_UNKNOWN_1111', 'CHINABOND_REFERENCE_250003'])
+def test_captured_transport_rejects_non_quote_profile_before_reservation(profile_id):
+    module = feature()
+    transport = module.GenericOfficialSourceTransport(None)
+
+    with pytest.raises(module.TransportRejected, match='PROFILE_REQUEST'):
+        transport.request_captured(profile_id, quotation_date='2026-10-19',
+                                   capture=lambda _: pytest.fail('capture'), request_guard=lambda: None)
 
 
 @pytest.fixture

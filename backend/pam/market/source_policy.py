@@ -16,10 +16,23 @@ from zoneinfo import ZoneInfo
 
 from django.db import connection
 
-from pam.core.transactions import run_short_write
+from pam.core.transactions import read_transaction, run_short_write
 from pam.core.values import INT64_MAX
 from .models import SourceRefreshPolicy, SourceRefreshState, SourceRefreshAttempt
-from .official_profiles import registered_profile
+from .official_profiles import CHINABOND_ABC_0002, QUOTE_SOURCE_PROFILES, quote_profile, registered_profile
+
+
+def _attempt_policy_id(profile):
+    # The existing unique spent-hour key is (policy, day, hour). Keep ABC's
+    # ledger intact and give each sibling a separate FK identity under the
+    # same operational policy. These rows never grant their own admission.
+    if profile.policy_id == 'bond_refresh' and profile != CHINABOND_ABC_0002:
+        return f'{profile.policy_id}:{profile.source_id}'
+    return profile.policy_id
+
+
+_BOND_ATTEMPT_POLICIES = tuple(_attempt_policy_id(profile) for profile in QUOTE_SOURCE_PROFILES.values())
+_BOND_ATTEMPT_PARTITIONS = frozenset(_BOND_ATTEMPT_POLICIES) - {'bond_refresh'}
 
 
 class PolicyRejected(RuntimeError):
@@ -96,7 +109,10 @@ def _policy(identifier):
         p = SourceRefreshPolicy.objects.get(pk=identifier)
     except SourceRefreshPolicy.DoesNotExist:
         raise PolicyRejected('STATE') from None
-    if ((p.policy_id not in {'fund_refresh', 'bond_refresh'} and re.fullmatch(r'bond_reference_[0-9]{6,9}',p.policy_id)is None) or type(p.version) is not int or not 1 <= p.version <= INT64_MAX
+    if ((p.policy_id not in {'fund_refresh', 'bond_refresh', *_BOND_ATTEMPT_PARTITIONS}
+            and re.fullmatch(r'bond_reference_[0-9]{6,9}',p.policy_id)is None)
+            or type(p.version) is not int or not 1 <= p.version <= INT64_MAX
+            or (p.policy_id in _BOND_ATTEMPT_PARTITIONS and (p.version != 1 or p.enabled))
             or p.timezone != 'Asia/Shanghai' or p.active_start != '08:00:00' or p.active_end != '19:00:00'
             or type(p.min_interval_seconds) is not int or not 3600 <= p.min_interval_seconds <= 366 * 86400
             or type(p.max_opportunities_per_day) is not int or not 1 <= p.max_opportunities_per_day <= 12
@@ -189,7 +205,8 @@ def _boundary(callback):
 
 
 def configure_policy(policy_id, *, expected_version, **changes):
-    if set(changes) - {'enabled', 'min_interval_seconds', 'max_opportunities_per_day'}:
+    if (policy_id in _BOND_ATTEMPT_PARTITIONS
+            or set(changes) - {'enabled', 'min_interval_seconds', 'max_opportunities_per_day'}):
         raise PolicyRejected('POLICY')
     def change():
         p, state = _policy(policy_id), _state('policy', policy_id)
@@ -197,6 +214,9 @@ def configure_policy(policy_id, *, expected_version, **changes):
             raise PolicyRejected('VERSION')
         if state.status != 'READY':
             raise PolicyRejected(state.status)
+        if policy_id == 'bond_refresh' and SourceRefreshAttempt.objects.filter(
+                policy_id__in=_BOND_ATTEMPT_POLICIES, phase__in=('RESERVED', 'CLAIMED')).exists():
+            raise PolicyRejected('PENDING')
         if ('enabled' in changes and type(changes['enabled']) is not bool
                 or 'min_interval_seconds' in changes and (type(changes['min_interval_seconds']) is not int or not 3600 <= changes['min_interval_seconds'] <= 366 * 86400)
                 or 'max_opportunities_per_day' in changes and (type(changes['max_opportunities_per_day']) is not int or not 1 <= changes['max_opportunities_per_day'] <= 12)):
@@ -285,7 +305,41 @@ class SourceCoordinator:
         return value
 
     def _rows(self, profile):
-        return [_state('policy', profile.policy_id), _state('source', profile.source_id), _state('host', profile.host_id)]
+        return [_state('policy', _attempt_policy_id(profile)), _state('source', profile.source_id),
+                _state('host', profile.host_id)]
+
+    def _initialize_bank(self, profile, policy_id):
+        if policy_id == profile.policy_id:
+            return
+        partition, created = SourceRefreshPolicy.objects.get_or_create(pk=policy_id)
+        if partition.enabled or partition.version != 1:
+            raise PolicyRejected('STATE')
+        if created:
+            for scope, identifier in (('policy', policy_id), ('source', profile.source_id)):
+                SourceRefreshState.objects.get_or_create(key=f'{scope}:{identifier}', defaults={
+                    'scope': scope, 'identifier': identifier, 'payload': initial_payload(),
+                })
+
+    def _attempt_profile(self, row):
+        profile = registered_profile(row.profile_id)
+        if (row.policy_id, row.source_id, row.host_id, row.profile_version) != (
+                _attempt_policy_id(profile), profile.source_id, profile.host_id, profile.version):
+            raise PolicyRejected('STATE')
+        return profile
+
+    def wait_for_quote_host(self, profile_id, *, sleep=time.sleep):
+        """Wait only for normal host spacing. Reservation still checks all debts."""
+        profile = quote_profile(profile_id=profile_id)
+        with read_transaction():
+            host = _state('host', profile.host_id)
+            policy = _policy(profile.policy_id)
+        if host.status != 'READY' or host.payload['closed_at'] is None:
+            return
+        sample = self._sample()
+        utc_lower, mono_lower = self._debts(host, policy, sample)
+        wait = max(0, (utc_lower - sample.utc).total_seconds() if utc_lower else 0, mono_lower - sample.mono)
+        if 0 < wait <= profile.host_interval_seconds:
+            sleep(wait)
 
     def _debts(self, state, policy, sample):
         d = state.payload
@@ -332,7 +386,10 @@ class SourceCoordinator:
         except ValueError:
             raise PolicyRejected('PROFILE') from None
         def reserve():
-            policy, states, sample = _policy(profile.policy_id), self._rows(profile), self._sample()
+            policy = _policy(profile.policy_id)
+            policy_id = _attempt_policy_id(profile)
+            self._initialize_bank(profile, policy_id)
+            states, sample = self._rows(profile), self._sample()
             reason = None
             if not policy.enabled:
                 reason = 'DISABLED'
@@ -349,13 +406,14 @@ class SourceCoordinator:
                         reason = 'DEBT'
             local = sample.utc.astimezone(ZoneInfo(policy.timezone))
             if not reason:
-                count = SourceRefreshAttempt.objects.filter(policy_id=policy.pk, local_date=local.date()).count()
+                attempts = SourceRefreshAttempt.objects.filter(policy_id=policy_id, local_date=local.date())
+                count = attempts.count()
                 from pam.jobs.collection_context import current
                 worker=current()
                 maximum=min(policy.max_opportunities_per_day,9) if worker and worker[0]=='abc-bond' and policy.pk=='bond_refresh' else policy.max_opportunities_per_day
                 if count >= maximum:
                     reason = 'DAILY'
-                elif SourceRefreshAttempt.objects.filter(policy_id=policy.pk, local_date=local.date(), local_hour=local.hour).exists():
+                elif attempts.filter(local_hour=local.hour).exists():
                     reason = 'SLOT'
             for state in states:
                 state.payload['highest_utc'] = _iso(_max_time(_dt(state.payload['highest_utc']), sample.utc))
@@ -363,7 +421,7 @@ class SourceCoordinator:
                 for state in states:
                     _save(state)
                 return None, reason
-            attempt = SourceRefreshAttempt.objects.create(policy=policy, policy_version=policy.version,
+            attempt = SourceRefreshAttempt.objects.create(policy_id=policy_id, policy_version=policy.version,
                 profile_id=profile.profile_id, profile_version=profile.version, source_id=profile.source_id,
                 host_id=profile.host_id, local_date=local.date(), local_hour=local.hour, reserved_at=sample.utc)
             for state in states:
@@ -387,7 +445,8 @@ class SourceCoordinator:
                 row = SourceRefreshAttempt.objects.get(pk=attempt.opportunity_id, phase='RESERVED')
             except SourceRefreshAttempt.DoesNotExist:
                 raise PolicyRejected('CLAIM') from None
-            profile, policy, sample = registered_profile(row.profile_id), _policy(row.policy_id), self._sample()
+            profile = self._attempt_profile(row)
+            policy, sample = _policy(profile.policy_id), self._sample()
             states = self._rows(profile)
             if (profile.version != row.profile_version or row.policy_version != policy.version or not policy.enabled
                     or any(s.status != 'PENDING' or s.pending_id != row.pk for s in states)):
@@ -435,7 +494,8 @@ class SourceCoordinator:
             raise PolicyRejected('OUTCOME')
         def complete():
             row = SourceRefreshAttempt.objects.get(pk=attempt.opportunity_id)
-            profile, policy = registered_profile(row.profile_id), _policy(row.policy_id)
+            profile = self._attempt_profile(row)
+            policy = _policy(profile.policy_id)
             states, sample = self._rows(profile), self._sample()
             if row.phase not in {'RESERVED', 'CLAIMED'} or any(s.status != 'PENDING' or s.pending_id != row.pk for s in states):
                 raise PolicyRejected('COMPLETION')
@@ -471,7 +531,7 @@ class SourceCoordinator:
         # Fresh full monotonic debt begins after the confirmed completion commit,
         # so slow persistence never consumes the next request's waiting period.
         sample = self._sample()
-        profile = registered_profile(SourceRefreshAttempt.objects.get(pk=attempt.opportunity_id).profile_id)
+        profile = self._attempt_profile(SourceRefreshAttempt.objects.get(pk=attempt.opportunity_id))
         policy = _policy(profile.policy_id)
         for state in self._rows(profile):
             self._debts(state, policy, sample)

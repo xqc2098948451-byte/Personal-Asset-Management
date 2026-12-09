@@ -113,6 +113,8 @@ class Guard:
             return "pam_guard_rule_aefaf0b034258c0285c235be"
         if self.name in ASSET_REMOVAL_GUARDS or self.name == 'accounts_cashflow_exact':
             body = _original_asset_removal_guard_bodies()[self.name]
+        if self.name in BOND_BANK_GUARDS:
+            body = _original_bond_bank_guard_bodies()[self.name]
         return "pam_guard_rule_" + sha256(body.encode()).hexdigest()[:24]
 
     @property
@@ -264,11 +266,50 @@ def _source_order():
         names = json.load(source)
     if _digest(names) != ORDER_DIGEST or set(names) != {name for _, name, _ in _source_guards()}:
         raise ValueError("Rehearsal PostgreSQL guard order manifest differs")
-    return {name: order for order, name in enumerate(names)}
+    return {name: order for order, name in enumerate([*names, *(name for _, name, _ in _bond_bank_additions())])}
 
 
 ASSET_REMOVAL_MIGRATION = ('accounts', '0021_asset_removal')
 CASH_ACCOUNT_SETTLEMENT_MIGRATION = ('accounts', '0023_cash_account_settlements')
+BOND_BANK_GUARD_MIGRATION = ('market', '0038_chinabond_bank_guards')
+BOND_BANK_GUARDS = frozenset({
+    'market_rawbodywriteintent_insert_guard', 'market_bond_quote_snapshot_guard',
+    'market_bond_quote_enrichment_origin', 'market_bond_quote_refresh_insert',
+    'market_bond_quote_refresh_update', 'source_refresh_config_inflight_guard', 'source_refresh_config_version_guard',
+})
+# Frozen v2 admission identities for migration 0038. Extending the runtime
+# registry requires a new guard revision before a new source can publish.
+_BOND_BANK_BINDINGS = (
+    ('SOURCE05', 'CHINABOND_ABC_0002'),
+    ('SOURCE05_ICBC', 'CHINABOND_ICBC_0001'),
+    ('SOURCE05_BOC', 'CHINABOND_BOC_0003'),
+    ('SOURCE05_CCB', 'CHINABOND_CCB_0004'),
+    ('SOURCE05_BOCOM', 'CHINABOND_BOCOM_0171'),
+    ('SOURCE05_CMB', 'CHINABOND_CMB_0172'),
+)
+_BOND_POLICY_PARTITIONS = ','.join(
+    f"'bond_refresh:{source}'" for source, _ in _BOND_BANK_BINDINGS if source != 'SOURCE05'
+)
+_BOND_MASTER_DELETE_GUARD = (
+    'market_sourcerefreshpolicy', 'source_refresh_bond_master_delete_guard',
+    "CREATE TRIGGER source_refresh_bond_master_delete_guard BEFORE DELETE ON market_sourcerefreshpolicy "
+    f"WHEN OLD.policy_id='bond_refresh' AND EXISTS(SELECT 1 FROM market_sourcerefreshattempt "
+    f"WHERE policy_id IN ({_BOND_POLICY_PARTITIONS})) "
+    "BEGIN SELECT RAISE(ABORT,'Source policy has bank attempts'); END",
+)
+_NOTICE_OVERRIDE_TABLE = 'market_purchasenoticeoverride'
+
+
+@lru_cache(maxsize=1)
+def _bond_bank_additions():
+    from .immutability import immutable_sql
+
+    # 0037 already installs these on SQLite. Install their native equivalents
+    # once on PostgreSQL so a fresh SQLite seed and native catalog agree.
+    overrides = tuple((_NOTICE_OVERRIDE_TABLE, f'{_NOTICE_OVERRIDE_TABLE}_{suffix}', _normal_source(sql.rstrip(';')))
+                      for suffix, sql in zip(('no_update', 'no_delete', 'no_replace', 'safe_insert'),
+                                             immutable_sql(_NOTICE_OVERRIDE_TABLE), strict=True))
+    return (_BOND_MASTER_DELETE_GUARD, *reversed(overrides))
 
 
 @lru_cache(maxsize=1)
@@ -380,21 +421,67 @@ def cash_account_settlement_source():
     return {'accounts_settlement_exact': _normal_source(settlement), 'accounts_cashflow_exact': _normal_source(cashflow)}
 
 
-def _source_guards(source_triggers=None, *, asset_removal=False, cash_account_settlement=False):
+@lru_cache(maxsize=1)
+def bond_bank_source():
+    guards = {name: sql for _, name, sql in _sealed_source() if name in BOND_BANK_GUARDS}
+
+    def replace(name, prior, revised):
+        if guards[name].count(prior) != 1:
+            raise ValueError(f'Unexpected ChinaBond guard anchor: {name}')
+        guards[name] = guards[name].replace(prior, revised)
+
+    def binding(alias):
+        cases = ' '.join(f"WHEN '{source}' THEN '{profile}'" for source, profile in _BOND_BANK_BINDINGS)
+        return (f"(json_extract({alias}.spec,'$.profile_id')=CASE {alias}.identifier {cases} END "
+                f"AND json_extract({alias}.spec,'$.profile_version')='1' "
+                f"AND json_extract({alias}.spec,'$.spec_kind')='RAW_EVIDENCE_V1')")
+
+    for name, alias in (('market_bond_quote_snapshot_guard', 's'), ('market_bond_quote_enrichment_origin', 'src'),
+                        ('market_bond_quote_refresh_insert', 's'), ('market_bond_quote_refresh_update', 's')):
+        replace(name, f"{alias}.identifier='SOURCE05'", binding(alias))
+
+    # The manifest must bind the same source as both the source FK and raw
+    # evidence inside the existing NOT EXISTS check.
+    snapshot = 'market_bond_quote_snapshot_guard'
+    replace(snapshot, "OR json_extract(NEW.manifest,'$.source_binding[0]') IS NOT 'SOURCE05' ", '')
+    replace(snapshot, "e.id=NEW.raw_evidence_id AND s.id=NEW.source_id",
+            "e.id=NEW.raw_evidence_id AND s.id=NEW.source_id AND json_extract(NEW.manifest,'$.source_binding[0]')=s.identifier")
+
+    v1 = "s.version='1' AND json_extract(s.spec,'$.validator_binding')='S05-REAL-OBSERVED-STRICT-v1'"
+    v2 = "s.version='2' AND json_extract(s.spec,'$.validator_binding')='S05-REAL-OBSERVED-STRICT-v2'"
+    replace('market_rawbodywriteintent_insert_guard', f"s.identifier='SOURCE05' AND ( ({v1}) OR ({v2}))",
+            f"((s.identifier='SOURCE05' AND json_extract(s.spec,'$.profile_id')='CHINABOND_ABC_0002' AND {v1}) "
+            f"OR ({binding('s')} AND {v2}))")
+
+    # All banks still take configuration from the shared policy. Freeze its
+    # configuration while any of its partitioned attempts owns a capability.
+    replace('source_refresh_config_inflight_guard', 'policy_id=OLD.policy_id',
+            f"(policy_id=OLD.policy_id OR (OLD.policy_id='bond_refresh' AND policy_id IN ({_BOND_POLICY_PARTITIONS})))")
+    replace('source_refresh_config_version_guard', 'WHEN NEW.policy_id!=OLD.policy_id',
+            f'WHEN OLD.policy_id IN ({_BOND_POLICY_PARTITIONS}) OR NEW.policy_id!=OLD.policy_id')
+    return {name: _normal_source(sql) for name, sql in guards.items()}
+
+
+def _source_guards(source_triggers=None, *, asset_removal=False, cash_account_settlement=False, bond_bank=False):
     expected = _sealed_source()
     replacements = asset_removal_source() if asset_removal else {}
     if cash_account_settlement:
         if not asset_removal:
             raise ValueError('Cash account settlement requires asset removal schema')
         replacements = {**replacements, **cash_account_settlement_source()}
+    if bond_bank:
+        replacements = {**replacements, **bond_bank_source()}
     expected = tuple((table, name, replacements.get(name, sql)) for table, name, sql in expected)
+    if bond_bank:
+        expected = tuple(sorted((*expected, *_bond_bank_additions())))
     if source_triggers is not None:
         actual = tuple(sorted((table, name, _normal_source(sql)) for table, name, sql in source_triggers))
         if actual != expected:
             raise ValueError("Rehearsal SQLite source trigger inventory differs")
         # An upgrade and a fresh migration can interleave guards on independent tables.
         names = [name for _, name, _ in source_triggers]
-        order = list(_source_order())
+        expected_names = {name for _, name, _ in expected}
+        order = [name for name in _source_order() if name in expected_names]
         new_names = DATED_OUTCOME_GUARDS | {name for table, name, sql in expected if table == 'accounts_datedfundcheck'}
         # 0020 recreates financial-table peers in their existing firing order.
         new_names |= {name for table, name, _ in expected if table == 'accounts_financialstaterevision'}
@@ -404,10 +491,18 @@ def _source_guards(source_triggers=None, *, asset_removal=False, cash_account_se
             new_names |= {name for table, name, _ in expected if table in tables}
         if cash_account_settlement:
             new_names |= {name for table, name, _ in expected if table == 'accounts_cashflowevent'}
+        if bond_bank:
+            banks = {table for table, name, _ in expected if name in BOND_BANK_GUARDS}
+            banks.add(_NOTICE_OVERRIDE_TABLE)
+            new_names |= {name for table, name, _ in expected if table in banks}
         if [name for name in names if name not in new_names] != [name for name in order if name not in new_names]:
             raise ValueError("Rehearsal SQLite source trigger order differs")
         for table in {table for table, name, _ in expected if name in new_names}:
             peers = {name for source_table, name, _ in expected if source_table == table}
+            if table == _NOTICE_OVERRIDE_TABLE:
+                # DELETE and UPDATE have one guard each. Only the two INSERT
+                # guards have an observable relative firing order.
+                peers = {name for name in peers if name.endswith(('_safe_insert', '_no_replace'))}
             expected_peers = sorted(peers, key=lambda name: (name not in DATED_OUTCOME_GUARDS, _source_order()[name]))
             if [name for name in names if name in peers] != expected_peers:
                 raise ValueError("Rehearsal SQLite source trigger order differs")
@@ -614,10 +709,16 @@ def _compile(table, name, statement, *, native_bond_quote=True):
     return Guard(table, name, match["timing"], match["event"], match["column"], tuple(predicates), body)
 
 
-@lru_cache(maxsize=3)
-def _compiled_guards(asset_removal=False, cash_account_settlement=False):
+@lru_cache(maxsize=8)
+def _compiled_guards(asset_removal=False, cash_account_settlement=False, bond_bank=False):
     return tuple(_compile(*row) for row in _source_guards(asset_removal=asset_removal,
-        cash_account_settlement=cash_account_settlement))
+        cash_account_settlement=cash_account_settlement, bond_bank=bond_bank))
+
+
+@lru_cache(maxsize=1)
+def _original_bond_bank_guard_bodies():
+    return {name: _compile(table, name, sql).body
+            for table, name, sql in _sealed_source() if name in BOND_BANK_GUARDS}
 
 
 @lru_cache(maxsize=1)
@@ -685,6 +786,7 @@ def install_postgresql_guards(connection, source_triggers=None):
     if source_triggers is None:
         asset_removal = _asset_removal_migrated(connection)
         cash_account_settlement = _migration_recorded(connection, CASH_ACCOUNT_SETTLEMENT_MIGRATION)
+        bond_bank = _migration_recorded(connection, BOND_BANK_GUARD_MIGRATION)
     else:
         name = 'accounts_cash_revision_guard'
         asset_removal = any(trigger == name and _normal_source(sql) == asset_removal_source()[name]
@@ -692,12 +794,15 @@ def install_postgresql_guards(connection, source_triggers=None):
         name = 'accounts_cashflow_exact'
         cash_account_settlement = any(trigger == name and _normal_source(sql) == cash_account_settlement_source()[name]
                                       for _, trigger, sql in source_triggers)
-    _source_guards(source_triggers, asset_removal=asset_removal, cash_account_settlement=cash_account_settlement)
-    guards = _compiled_guards(asset_removal, cash_account_settlement)
+        name = 'market_bond_quote_snapshot_guard'
+        bond_bank = any(trigger == name and _normal_source(sql) == bond_bank_source()[name]
+                        for _, trigger, sql in source_triggers)
+    _source_guards(source_triggers, asset_removal=asset_removal, cash_account_settlement=cash_account_settlement, bond_bank=bond_bank)
+    guards = _compiled_guards(asset_removal, cash_account_settlement, bond_bank)
     with transaction.atomic(using=connection.alias):
         _install_guards(connection, guards, _functions(guards), GUARD_DEPENDENCIES)
         return verify_postgresql_guards(connection, asset_removal=asset_removal,
-            cash_account_settlement=cash_account_settlement)
+            cash_account_settlement=cash_account_settlement, bond_bank=bond_bank)
 
 
 def _install_guards(connection, guards, functions, dependencies, new_tables=None):
@@ -772,16 +877,40 @@ def switch_cash_account_settlement_guards(connection, *, forward):
     verify_postgresql_guards(connection, asset_removal=True, cash_account_settlement=forward)
 
 
+def switch_bond_bank_guards(connection):
+    verify_postgresql_guards(connection, bond_bank=False)
+    asset_removal = _asset_removal_migrated(connection)
+    settlements = _migration_recorded(connection, CASH_ACCOUNT_SETTLEMENT_MIGRATION)
+    guards = _compiled_guards(asset_removal, settlements, True)
+    with connection.cursor() as cursor:
+        for guard in guards:
+            if guard.name not in BOND_BANK_GUARDS:
+                continue
+            _validate_predicates(cursor, guard)
+            cursor.execute(f"CREATE OR REPLACE FUNCTION public.{guard.function}() RETURNS trigger LANGUAGE plpgsql VOLATILE "
+                           "SET search_path TO pg_catalog, public, pg_temp SET TimeZone TO 'UTC' SET DateStyle TO 'ISO, YMD' "
+                           f"AS $pam_guard${guard.body}$pam_guard$")
+    additions = {name for _, name, _ in _bond_bank_additions()}
+    added = [guard for guard in guards if guard.name in additions]
+    known = {guard.function for guard in guards if guard.name not in additions}
+    functions = [function for function in _functions(added)
+                 if function.name in {guard.function for guard in added} - known]
+    _install_guards(connection, added, functions, set(), new_tables={_NOTICE_OVERRIDE_TABLE})
+    verify_postgresql_guards(connection, bond_bank=True)
+
+
 def verify_postgresql_guards(connection, source_triggers=None, *, financial_correction=True, asset_removal=None,
-                             cash_account_settlement=None):
+                             cash_account_settlement=None, bond_bank=None):
     """Verify exact trigger activation, functions and helper definitions through PostgreSQL catalogs."""
     if connection.vendor != "postgresql":
         raise ValueError("Rehearsal guards require PostgreSQL")
     asset_removal = _asset_removal_migrated(connection) if asset_removal is None else asset_removal
     if cash_account_settlement is None:
         cash_account_settlement = _migration_recorded(connection, CASH_ACCOUNT_SETTLEMENT_MIGRATION)
-    _source_guards(source_triggers, asset_removal=asset_removal, cash_account_settlement=cash_account_settlement)
-    guards = _compiled_guards(asset_removal, cash_account_settlement)
+    if bond_bank is None:
+        bond_bank = _migration_recorded(connection, BOND_BANK_GUARD_MIGRATION)
+    _source_guards(source_triggers, asset_removal=asset_removal, cash_account_settlement=cash_account_settlement, bond_bank=bond_bank)
+    guards = _compiled_guards(asset_removal, cash_account_settlement, bond_bank)
     if not financial_correction:
         guards = tuple(_legacy_financial_guard() if g.name == "accounts_financial_state_chain" else g for g in guards)
     with connection.cursor() as cursor:

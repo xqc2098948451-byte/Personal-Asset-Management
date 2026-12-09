@@ -631,7 +631,7 @@ def validate_body_provenance(tables, read_body, snapshot_at):
         body=read_body(intent.response_sha256)
         verdict=validate_source05_response(body,endpoint=f'{profile.scheme}://{profile.host}{profile.path}',
             method=profile.method,request=json.loads(profile.request_body(intent.request_context['quotationDate'])),
-            mime=intent.mime_type,schema_version=intent.validator_binding)
+            mime=intent.mime_type,schema_version=intent.validator_binding,profile_id=profile.profile_id)
         if not verdict.accepted: raise RestoreInvalid('MARKET_LATEST SOURCE05 raw validator rejected.')
         for snapshot in objects['market_bondquotesnapshot'].values():
             if snapshot.raw_evidence_id!=intent.published_evidence_id: continue

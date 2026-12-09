@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import replace
 from datetime import date, datetime, timezone
 from uuid import uuid4
@@ -115,3 +116,67 @@ def test_bank_quote_current(env):
     store = BondQuoteStore(env['store'], env['owners'])
     assert store.view(BOND, now=at)['CLIENT_SELL']['price'] == abc_sell.price
     assert store.view(BOND, now=at, source_id='SOURCE05_ICBC')['CLIENT_SELL']['availability'] == 'MISSING'
+
+
+def test_bank_quote_binding_validates_registered_profile_and_rejects_cross_bank():
+    from pam.market.source05_security import validate_source05_response
+
+    body = b'{"cashBondList":[],"newIssueBondList":[]}'
+    for profile in BANK_PROFILES.values():
+        request = json.loads(profile.request_body(DAY.isoformat()))
+        kwargs = dict(endpoint=QUOTE_URL, method='POST', request=request,
+                      mime='application/json', schema_version=profile.validator_binding)
+        assert validate_source05_response(body, profile_id=profile.profile_id, **kwargs).accepted
+        wrong_bank = next(other for other in BANK_PROFILES.values() if other != profile)
+        assert not validate_source05_response(body, profile_id=wrong_bank.profile_id, **kwargs).accepted
+
+
+def test_all_registered_bank_quotes_publish_to_independent_sources(env):
+    from pam.market.bond_quote_store import BondQuoteStore
+    from pam.market.bond_reference_job import sync_scope
+    from pam.market.models import BondEnrichmentRequest, BondQuoteCurrent, BondQuoteRefreshState, RawBodyWriteIntent
+
+    store = BondQuoteStore(env['store'], env['owners'])
+    for index, profile in enumerate(BANK_PROFILES.values()):
+        price = f'101.{index + 11}'
+        result = quote_metadata_fixture(env, profile_id=profile.profile_id, code=BOND, buy=price,
+                                        physical_archive=os.name == 'posix')
+        snapshot = result.snapshot
+        intent = RawBodyWriteIntent.objects.get(published_evidence=snapshot.raw_evidence)
+        assert (snapshot.source.identifier, intent.source_id, intent.profile_id) == (
+            profile.source_id, snapshot.source_id, profile.profile_id)
+        assert store.view(BOND, now=snapshot.created_at, source_id=profile.source_id)['CLIENT_BUY']['price'] == price
+
+    expected = {profile.source_id for profile in BANK_PROFILES.values()}
+    assert set(BondQuoteCurrent.objects.values_list('source__identifier', flat=True)) == expected
+    assert set(BondQuoteRefreshState.objects.values_list('source__identifier', flat=True)) == expected
+    assert sync_scope(env['store'], env['owners'], as_of=snapshot.quote_date, owner_ids=()) == (BOND,)
+    assert BondEnrichmentRequest.objects.filter(origin='ABC_QUOTE', code=BOND).count() == len(expected)
+
+
+def test_non_abc_quote_manifest_cannot_claim_another_bank(env):
+    from django.db import IntegrityError, connection, transaction
+    from pam.market.bond_quote_store import digest
+    from pam.market.guards import _permit
+    from pam.market.official_profiles import QUOTE_SOURCE_VERSION
+
+    icbc = BANK_PROFILES['ICBC']
+    snapshot = quote_metadata_fixture(env, profile_id=icbc.profile_id).snapshot
+    manifest = {**snapshot.manifest,
+        'source_binding': ['SOURCE05', QUOTE_SOURCE_VERSION, icbc.validator_binding]}
+    identity = digest(manifest)
+    manifest_json = connection.ops.adapt_json_value(manifest, None)
+    with pytest.raises(IntegrityError, match='INVALID_WU017_SNAPSHOT'):
+        with transaction.atomic(), _permit(('bond-quote-stage', identity)), connection.cursor() as cursor:
+            new_id = uuid4()
+            cursor.execute("""
+                INSERT INTO market_bondquotesnapshot
+                    (id, source_id, raw_evidence_id, validator_binding, request_context_date,
+                     quote_date, date_binding, manifest, snapshot_hash, created_at)
+                SELECT %s, source_id, raw_evidence_id, validator_binding, request_context_date,
+                       quote_date, date_binding, %s, %s, created_at
+                FROM market_bondquotesnapshot WHERE id=%s
+                """, [
+                    (new_id if connection.vendor == 'postgresql' else new_id.hex), manifest_json, identity,
+                    (snapshot.pk if connection.vendor == 'postgresql' else snapshot.pk.hex),
+                ])

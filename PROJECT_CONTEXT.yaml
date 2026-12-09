@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 173,
-      "summary": "v3.2.0：支持工/农/中/建/交/招六行中债柜台债券行情采集、证据校验与限额默认含本数。",
+      "revision": 174,
+      "summary": "中债柜台报价按农、工、中、建、交、招串行采集，逐行记录额度、证据、快照和回执，共享主机间隔。申购公告 V7 合并限额已验证回放，运行仍用 V6。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -45,6 +45,9 @@
         "backend/tests/jobs/",
         "backend/tests/market/test_yield_runtime.py",
         "backend/pam/market/bond_quote_store.py",
+        "backend/pam/market/migrations/0038_chinabond_bank_guards.py",
+        "backend/tests/market/test_chinabond_bank_profiles.py",
+        "backend/tests/market/test_purchase_monitor_v7.py",
         "backend/pam/jobs/formal_collection_scope.py",
         "backend/pam/market/universe_store.py",
         "backend/pam/jobs/management/commands/check_formal_release_idle.py",
@@ -199,8 +202,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 204,
-      "summary": "v3.2.1：系统监控接入六家银行柜台债券报价数据源，并隐藏账号管理与系统监控冗余页面标题横幅。",
+      "revision": 205,
+      "summary": "系统监控汇总六行报价来源。0038 保留原守卫标识，校验银行身份，补齐共享策略删除及 PostgreSQL 公告人工复核守卫。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -254,8 +257,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 161,
-      "summary": "v3.2.0：同步 PERSONAL 备份 BondHolding.bank_code 契约与多行 SOURCE05 报文复验。",
+      "revision": 162,
+      "summary": "MARKET_LATEST 按银行复验报价报文及归档来源，非农行写入意图要求 0038 守卫。保留既有备份模式前缀。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -347,6 +350,15 @@
     ]
   },
   "decisions": [
+    {
+      "id": "purchase-monitor-combined-cap",
+      "summary": "V7 回放按原公告核对合并限额生效日、人民币份额代码与阈值。采集与定投仍用 V6，启用须同步接入跨份额累计。",
+      "refs": [
+        "backend/pam/market/purchase_monitor_parser.py",
+        "backend/pam/accounts/dca_deduction.py",
+        "backend/tests/market/test_purchase_monitor_v7.py"
+      ]
+    },
     {
       "id": "purchase-monitor-dividend-v3",
       "summary": "除息暂停按明确恢复日到期，继续按其他有效公告判断申购限额。",
@@ -576,15 +588,15 @@
       "history": "0007_daily_asset_snapshot",
       "jobs": "0002_execution_guards",
       "managed_accounts": "0002_account_admin_enhancements",
-      "market": "0037_purchase_notice_override",
+      "market": "0038_chinabond_bank_guards",
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "eee5356e95fce40b027bb497f869d9b594c3d0e785d541e17dffbcda2f1aa7f1",
+      "backend": "fcfc72c9209fa1613b9c7eca9cb6b02a9883862aa0670dd5f79f3e019a23d742",
       "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "a118ac1ae6bac5db3a8427ca9246f18861b47a7f6045edbb5ab7d5a65a14327a"
+      "references": "bd4d9ca57502c40ab5eb53d488367200f50b11571c0657801132b2b48fc4318d"
     }
   }
 }

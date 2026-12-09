@@ -81,7 +81,7 @@ def verify_stored_candidate(candidate, store):
         verdict = source05_security.validate_source05_response(body,
             endpoint=f'{profile.scheme}://{profile.host}{profile.path}',method=profile.method,
             request=json.loads(profile.request_body(candidate.request_context_date)),mime=evidence.mime_type,
-            schema_version=candidate.validator_version)
+            schema_version=candidate.validator_version, profile_id=profile.profile_id)
         if not verdict.accepted or _project_rows(source05_security._parse_json(body)) != candidate.rows:
             raise ValueError()
         return evidence

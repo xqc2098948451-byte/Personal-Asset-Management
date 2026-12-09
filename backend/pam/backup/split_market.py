@@ -410,7 +410,7 @@ _MANIFEST_FIELDS = frozenset(('format component schema_version copy_scope indepe
 
 
 def _load_market(record, package, personal_record, pm, personal_tables):
-    from .schema_compat import trusted_migrations,REFERENCE_MIGRATION
+    from .schema_compat import BOND_BANK_GUARD_MIGRATION, trusted_migrations, REFERENCE_MIGRATION
     raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MARKET_MANIFEST_BYTES)
     contract = _contract_for_version(manifest.get('schema_version') if type(manifest) is dict else None)
     fields = _MANIFEST_FIELDS | {'source_backend'} if pm.get('source_backend') == 'postgresql' else _MANIFEST_FIELDS
@@ -451,6 +451,12 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             *((table,CALENDAR_MIGRATION) for table in contract.CALENDAR_TABLES))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
+    if contract.SCHEMA_VERSION == 2 and list(BOND_BANK_GUARD_MIGRATION) not in manifest['migrations']:
+        from pam.market.official_profiles import CHINABOND_ABC_0002
+
+        if any(row['profile_id'] != CHINABOND_ABC_0002.profile_id
+               for row in contract.records(tables, 'market_rawbodywriteintent')):
+            raise RestoreInvalid('Bank-specific quote intents require the matching schema guards.')
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-','official-dividend-nav-','official-gold-nav-'))
             for r in contract.records(tables, 'market_marketsource')):
         raise RestoreInvalid('MARKET_LATEST v1 cannot claim confirmed EID scope.')

@@ -9,6 +9,7 @@ from .adapters.bond_contracts import BondContractAdapter
 from .bond_reference import choose_batch,reference_spec,register_source,ReferenceHTTP,ReferenceStore
 from .collection_reports import BudgetUnavailable
 from .confirmed_bonds import shanghai_day
+from .official_profiles import quote_profile
 
 BASIC_FIELDS=('bondCode','bondName','issuer','currencyDesc','bondAccruedDate','bondMaturityDate','couponIntrstRate','intrstPayPeriod')
 
@@ -110,13 +111,8 @@ def sync_scope(store,owners,*,as_of,owner_ids=None):
     protected=tuple(holdings.values_list('instrument__bond_code',flat=True).distinct()[:1025])
     if len(protected)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
     if protected:adapter.enrich_codes(protected,protected_codes=(),origin='PROTECTED',reference='ACTIVE_HOLDINGS_REFERENCE_V1',as_of=as_of,collect=False)
-    # The current admitted quotation profile binds exactly bank0002. A future
-    # bank needs its own admitted profile/source; never silently merge sources.
-    pairs=[]
-    for code,source in BondQuoteSide.objects.filter(pk__in=current).values_list('instrument_code','snapshot__source__identifier'):
-        if source!='SOURCE05':raise ValueError('BOND_REFERENCE_BANK_SCOPE_UNDECLARED')
-        pairs.append(('0002',code))
-    scoped=bank_code_inventory(pairs)
+    pairs = BondQuoteSide.objects.filter(pk__in=current).values_list('instrument_code', 'snapshot__source__identifier')
+    scoped = bank_code_inventory((quote_profile(source_id=source).trader_code, code) for code, source in pairs)
     codes=set(scoped['reference_codes'])|set(protected)
     if len(codes)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
     return tuple(sorted(codes))
