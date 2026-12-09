@@ -61,7 +61,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-07",
+        "as_of": "2026-12-09",
         "refs": [
           "docs/CURRENT_VERSION.md",
           "docs/evidence/formal-announcement-isolation-20261201.json",
@@ -293,7 +293,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-07",
+        "as_of": "2026-12-09",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/AI_HANDOFF.md",
@@ -596,7 +596,7 @@
       "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "bd4d9ca57502c40ab5eb53d488367200f50b11571c0657801132b2b48fc4318d"
+      "references": "fe5b1d580487134ad85f8c232ef274f6efcb919f265f05f1b3678ec36ffc0df1"
     }
   }
 }
