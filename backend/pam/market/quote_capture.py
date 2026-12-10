@@ -469,9 +469,10 @@ class _BrowserCapture:
                 verdict=validate_source05_response(raw,endpoint=QUOTE_URL,method='POST',
                     request=json.loads(profile.request_body(self.day.isoformat())),mime=mime[0],
                     schema_version=profile.validator_binding,profile_id=profile.profile_id)
-                if not verdict.accepted: raise QuoteCaptureRejected('QUOTE_SCHEMA_SECURITY')
+                # Keep the transport receipt so a schema rejection preserves Retry-After feedback.
                 self.response=WireResponse(profile.profile_id,profile.version,profile.validator_binding,status,
                     raw,mime[0],sha256(raw).hexdigest(),datetime.now(timezone.utc))
+                if not verdict.accepted: raise QuoteCaptureRejected('QUOTE_SCHEMA_SECURITY')
                 progress(self,'UI_BINDING',raw_sha256=self.response.sha256,row_count=len(_json(raw)['cashBondList']))
                 forward_body=raw
             # No upstream cookie survives even within the disposable context.

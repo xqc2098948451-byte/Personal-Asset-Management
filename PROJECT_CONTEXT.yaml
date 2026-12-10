@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 175,
-      "summary": "v3.2.3：中债柜台报价按农、工、中、建、交、招串行采集（银行间等待 5.2 秒主机间隔），非农行放宽已核实的安全字符串长度上限。申购公告 V7 合并限额已验证回放，运行仍用 V6。",
+      "revision": 176,
+      "summary": "v3.2.3：中债柜台报价按农、工、中、建、交、招串行采集；修复 HTTP 200 安全校验拒绝未写 WireResponse 导致 Retry-After 缺失并永久 BLOCKED 主机/策略的缺陷，诊断补充 SOURCE05_BLOCKED。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -592,11 +592,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "0d807c495170e47fc096eeea52482cc1317b0ec78b2afbe51ada6a7d12f24119",
+      "backend": "1d5fea3f5b337b7fa96e192676fa8cb1d92be77aed1a62213abe59430598dcde",
       "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "647e51b4020befae327c21991e3834aac0b6d07396f20bd22cec64d2a9a1662d"
+      "references": "4c66e6f849b85bae583a9fbdc063240c0c4e54afa7e2f45f18c6ebf895368326"
     }
   }
 }

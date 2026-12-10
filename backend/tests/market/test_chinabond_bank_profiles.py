@@ -131,6 +131,73 @@ def test_bank_quote_binding_validates_registered_profile_and_rejects_cross_bank(
         assert not validate_source05_response(body, profile_id=wrong_bank.profile_id, **kwargs).accepted
 
 
+@pytest.mark.parametrize(('retry_after', 'retry_seconds'), [(None, 0), ('60', 60)])
+def test_rejected_http_200_quote_preserves_feedback(strategy_disk, monkeypatch, retry_after, retry_seconds):
+    from pam.market import quote_navigation
+    from pam.market.models import SourceRefreshAttempt, SourceRefreshState
+    from pam.market.official_transport import GenericOfficialSourceTransport, TransportRejected
+    from pam.market.quote_capture import SandboxedQuoteCapture
+    from pam.market.source_policy import ClockSample, SourceCoordinator, configure_policy
+
+    profile = BANK_PROFILES['ICBC']
+    body = '{}'
+    response_headers = [
+        {'name': 'Content-Type', 'value': 'application/json'},
+        {'name': 'Content-Length', 'value': str(len(body))},
+    ]
+    if retry_after is not None:
+        response_headers.append({'name': 'Retry-After', 'value': retry_after})
+
+    class CDP:
+        def command(self, method, params, **kwargs):
+            if method == 'Fetch.takeResponseBodyAsStream':
+                return {'stream': 'quote-body'}
+            if method == 'IO.read':
+                return {'data': body, 'eof': True}
+            if method in ('Fetch.continueRequest', 'IO.close'):
+                return {}
+            pytest.fail(f'Rejected quote must not reach the page: {method}')
+
+        def close(self):
+            pass
+
+    def run_to_quote_response(runner):
+        runner.session = 'session'
+        runner.selected = True
+        request = dict(url=QUOTE_URL, method='POST', postData=profile.request_body(DAY.isoformat()).decode('ascii'))
+        runner.paused(dict(requestId='quote-xhr', networkId='quote-network', request=request))
+        return runner.paused(dict(requestId='quote-xhr', request=request,
+                                  responseStatusCode=200, responseHeaders=response_headers))
+
+    monkeypatch.setattr(quote_navigation, 'capture_run', run_to_quote_response)
+    configure_policy('bond_refresh', expected_version=1, enabled=True)
+    coordinator = SourceCoordinator(clock=lambda: ClockSample(NOW, 1000.0))
+    transport = GenericOfficialSourceTransport(coordinator)
+    capture = SandboxedQuoteCapture(None, transport=transport, profile_id=profile.profile_id,
+                                    cdp_factory=lambda binary, temporary_root: CDP())
+    monkeypatch.setattr(capture, '_profile_parent', lambda: strategy_disk.parent)
+
+    with pytest.raises(TransportRejected) as error:
+        transport.request_captured(profile.profile_id, quotation_date=DAY.isoformat(),
+            capture=lambda before_send: capture._browser(DAY, before_send), request_guard=lambda: None)
+
+    assert capture.last_failure['reason'] == 'QUOTE_SCHEMA_SECURITY'
+    states = SourceRefreshState.objects.filter(pk__in=(
+        'host:www.chinabond.com.cn:443', 'policy:bond_refresh:SOURCE05_ICBC', 'source:SOURCE05_ICBC',
+    ))
+    assert {state.scope: state.status for state in states} == {'host': 'READY', 'policy': 'READY', 'source': 'READY'}
+    assert {state.payload['retry_seconds'] for state in states} == {retry_seconds}
+    attempt = SourceRefreshAttempt.objects.get(profile_id=profile.profile_id)
+    assert (attempt.phase, attempt.outcome, str(error.value)) == ('COMPLETED', 'VALIDATION', 'VALIDATION')
+
+
+def test_blocked_policy_reason_is_visible_in_quote_diagnostics():
+    from pam.market.quote_diagnostics import classify_failure
+    from pam.market.source_policy import PolicyRejected
+
+    assert classify_failure(PolicyRejected('BLOCKED'))['reason'] == 'SOURCE05_BLOCKED'
+
+
 def test_all_registered_bank_quotes_publish_to_independent_sources(env):
     from pam.market.bond_quote_store import BondQuoteStore
     from pam.market.bond_reference_job import sync_scope
