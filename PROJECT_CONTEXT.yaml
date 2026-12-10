@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 176,
-      "summary": "v3.2.3：中债柜台报价按农、工、中、建、交、招串行采集；修复 HTTP 200 安全校验拒绝未写 WireResponse 导致 Retry-After 缺失并永久 BLOCKED 主机/策略的缺陷，诊断补充 SOURCE05_BLOCKED。",
+      "revision": 177,
+      "summary": "v3.2.4：中债柜台报价按农、工、中、建、交、招串行采集；修复 HTTP 200 安全校验拒绝未写 WireResponse 导致 Retry-After 缺失并永久 BLOCKED 主机/策略的缺陷，诊断补充 SOURCE05_BLOCKED。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -596,7 +596,7 @@
       "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "4c66e6f849b85bae583a9fbdc063240c0c4e54afa7e2f45f18c6ebf895368326"
+      "references": "20d49bace7febad0ddc200e773bbe71d8d85925bc8c8899da074e6789976622c"
     }
   }
 }
