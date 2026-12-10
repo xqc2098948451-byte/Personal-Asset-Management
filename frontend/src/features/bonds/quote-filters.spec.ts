@@ -93,7 +93,6 @@ describe('bond quote filtering and presentation', () => {
     expect(w.get('.quote-meta').text()).not.toContain('2026-10-19')
     await filterButton(w, '债券报价类型', '国债').trigger('click')
     expect(w.get('.quote-meta').text()).toContain('2026-10-19 至 2026-10-20')
-    expect(filterButton(w, '债券剩余期限', '10年以上')).toBeUndefined()
     await filterButton(w, '债券剩余期限', '7年以上至10年').trigger('click')
     expect(w.get('.quote-meta').text()).toContain('本页报价业务日 未提供')
     w.unmount()
@@ -121,6 +120,15 @@ describe('bond quote filtering and presentation', () => {
     const { w } = await view(result)
     await filterButton(w, '债券剩余期限', '期限未提供 / 未识别').trigger('click')
     expect(rows(w)).toHaveLength(1); expect(rows(w)[0]!.text()).toContain('TEST00'); w.unmount()
+  })
+  it('filters bonds with remaining maturity over 10 years', async () => {
+    const result = quotes(); result.data[0]!.remaining_maturity = '27年161天'; result.data[1]!.remaining_maturity = '18年136天'
+    const { w } = await view(result)
+    await filterButton(w, '债券剩余期限', '10年以上').trigger('click')
+    expect(rows(w)).toHaveLength(2)
+    expect(rows(w)[0]!.text()).toContain('TEST00')
+    expect(rows(w)[1]!.text()).toContain('TEST01')
+    w.unmount()
   })
   it('switches between DV01 and YTM headers, sorts before paging and resets to the first page', async () => {
     const result = quotes()

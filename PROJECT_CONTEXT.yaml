@@ -202,8 +202,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 207,
-      "summary": "v3.2.5：版本随六行债券指标同步修复递增；系统监控汇总六行报价来源，保留 0038 守卫与账户/公告复核。",
+      "revision": 208,
+      "summary": "v3.2.6：债券行情补充“10年以上”剩余期限筛选按钮；系统监控汇总六行报价来源，保留 0038 守卫与账户/公告复核。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -593,10 +593,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1db3d0d7e1b1b76b81d5c54e01c728fcb83f000577f46e84f19bba8a1d737f53",
-      "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
+      "frontend": "be96d65e05cc931f429cf6dd52103c6c971520f800f9e279ebf6590fc0cefe6a",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "465e018baea0d1e5b7ce6ab7c3de7e6ebe8772ccc20131efcad4ab86175d9ba2"
+      "references": "24a6f2d4b0682b16336ae69892994b813c458eecea8d72a3528514c43d85627f"
     }
   }
 }

@@ -12,7 +12,7 @@ const offset=ref(0), selectedType=ref('ALL'), selectedTerm=ref('ALL'), selectedS
 const termOptions = [{ value: 'ALL', name: '全部期限' }, { value: 'UP_TO_ONE', name: '1年及以内' },
   { value: 'ONE_TO_THREE', name: '1年以上至3年' }, { value: 'THREE_TO_FIVE', name: '3年以上至5年' },
   { value: 'FIVE_TO_SEVEN', name: '5年以上至7年' }, { value: 'SEVEN_TO_TEN', name: '7年以上至10年' },
-  { value: 'UNKNOWN', name: '期限未提供 / 未识别' }]
+  { value: 'OVER_TEN', name: '10年以上' }, { value: 'UNKNOWN', name: '期限未提供 / 未识别' }]
 const quoteValue=computed(()=>props.quotes.value.value)
 const filteredQuotes=computed(()=>filterQuotes(quoteValue.value?.data??[],selectedType.value,selectedTerm.value,selectedSort.value))
 const visibleQuotes=computed(()=>filteredQuotes.value.slice(offset.value,offset.value+pageSize))
