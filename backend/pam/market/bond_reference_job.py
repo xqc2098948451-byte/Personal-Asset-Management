@@ -37,7 +37,7 @@ def bank_code_inventory(entries):
     for bank,code in entries:
         if type(bank)is not str or re.fullmatch(r'[0-9]{4}',bank)is None:raise ValueError('BOND_REFERENCE_BANK_ID')
         pairs.add((bank,validate_code(code)))
-    if len(pairs)>2048:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
+    if len(pairs)>4096:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
     return dict(bank_codes=[list(v)for v in sorted(pairs)],reference_codes=sorted({code for _,code in pairs}))
 
 
@@ -93,28 +93,30 @@ def sync_scope(store,owners,*,as_of,owner_ids=None):
     """Read codes only. Existing personal quantities/costs are never read."""
     from pam.accounts.models import BondHolding
     from .models import BondQuoteSide
-    current=list(BondQuoteCurrent.objects.order_by('instrument_code','side').values_list('quote_id',flat=True)[:2049])
-    if len(current)>2048:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
-    adapter=BondContractAdapter(store,owners)
-    if current:
-        with accepted_quote_group(current):
-            # The queue owns exact current quote identities; stable reference
-            # per snapshot is idempotent across callback retry and restart.
-            snapshots={}
-            for identity,snapshot in BondQuoteSide.objects.filter(pk__in=current).values_list('pk','snapshot_id'):
-                snapshots.setdefault(snapshot,[]).append(identity)
-            for snapshot,identities in snapshots.items():
-                adapter.enrich_quote_snapshot(identities,protected_codes=(),reference=str(snapshot),as_of=as_of,collect=False)
+    current=list(BondQuoteCurrent.objects.order_by('instrument_code','side').values_list('quote_id',flat=True)[:8193])
+    if len(current)>8192:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
     holdings = BondHolding.objects.filter(archived_at__isnull=True)
     if owner_ids is not None:
         holdings = holdings.filter(owner_id__in=owner_ids)
     protected=tuple(holdings.values_list('instrument__bond_code',flat=True).distinct()[:1025])
     if len(protected)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
-    if protected:adapter.enrich_codes(protected,protected_codes=(),origin='PROTECTED',reference='ACTIVE_HOLDINGS_REFERENCE_V1',as_of=as_of,collect=False)
-    pairs = BondQuoteSide.objects.filter(pk__in=current).values_list('instrument_code', 'snapshot__source__identifier')
-    scoped = bank_code_inventory((quote_profile(source_id=source).trader_code, code) for code, source in pairs)
+    quote_rows = list(BondQuoteSide.objects.filter(pk__in=current).values_list(
+        'pk', 'snapshot_id', 'instrument_code', 'snapshot__source__identifier'))
+    scoped = bank_code_inventory((quote_profile(source_id=source).trader_code, code)
+                                 for _, _, code, source in quote_rows)
     codes=set(scoped['reference_codes'])|set(protected)
     if len(codes)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
+
+    adapter=BondContractAdapter(store,owners)
+    snapshots = {}
+    for identity, snapshot, _, _ in quote_rows:
+        snapshots.setdefault(snapshot, []).append(identity)
+    # The reference-code cap bounds each snapshot to 2048 current sides.
+    # Keep all its current sides together under the same queue reference.
+    for snapshot, identities in snapshots.items():
+        with accepted_quote_group(identities):
+            adapter.enrich_quote_snapshot(identities,protected_codes=(),reference=str(snapshot),as_of=as_of,collect=False)
+    if protected:adapter.enrich_codes(protected,protected_codes=(),origin='PROTECTED',reference='ACTIVE_HOLDINGS_REFERENCE_V1',as_of=as_of,collect=False)
     return tuple(sorted(codes))
 
 def collect_references(collector,context):

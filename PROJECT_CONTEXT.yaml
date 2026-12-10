@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 177,
-      "summary": "v3.2.4：中债柜台报价按农、工、中、建、交、招串行采集；修复 HTTP 200 安全校验拒绝未写 WireResponse 导致 Retry-After 缺失并永久 BLOCKED 主机/策略的缺陷，诊断补充 SOURCE05_BLOCKED。",
+      "revision": 178,
+      "summary": "v3.2.5：放宽六行合计 BondQuoteCurrent 引用同步上限至 8192（组合 4096），解除 JOB_ERROR 对指标计算阻断；保留 HTTP 200 安全拒绝回执防误阻断与 SOURCE05_BLOCKED。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -202,8 +202,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 206,
-      "summary": "v3.2.3：系统监控汇总六行报价来源。0038 保留原守卫标识，校验银行身份，补齐共享策略删除及 PostgreSQL 公告人工复核守卫。",
+      "revision": 207,
+      "summary": "v3.2.5：版本随六行债券指标同步修复递增；系统监控汇总六行报价来源，保留 0038 守卫与账户/公告复核。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -592,11 +592,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "1d5fea3f5b337b7fa96e192676fa8cb1d92be77aed1a62213abe59430598dcde",
+      "backend": "1db3d0d7e1b1b76b81d5c54e01c728fcb83f000577f46e84f19bba8a1d737f53",
       "frontend": "f8cf90b86ece3e4f143c52c1ca9e48c232f4ec9e300f08aa657f5828d3d1b3e3",
       "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "20d49bace7febad0ddc200e773bbe71d8d85925bc8c8899da074e6789976622c"
+      "references": "465e018baea0d1e5b7ce6ab7c3de7e6ebe8772ccc20131efcad4ab86175d9ba2"
     }
   }
 }

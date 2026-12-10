@@ -221,6 +221,25 @@ def test_all_registered_bank_quotes_publish_to_independent_sources(env):
     assert BondEnrichmentRequest.objects.filter(origin='ABC_QUOTE', code=BOND).count() == len(expected)
 
 
+def test_reference_scope_accepts_2430_current_quote_sides_across_six_banks(env, monkeypatch):
+    from pam.market.bond_reference_job import sync_scope
+    from pam.market.models import BondEnrichmentRequest, BondQuoteCurrent
+    from tests.collector import test_chinabond_abc_adapter as quote_fixtures
+
+    value = quote_fixtures.payload(405)
+    for row in value['cashBondList']:
+        row['buyDirtyPrice'] = ''
+    codes = tuple(row['bondCode'] for row in value['cashBondList'])
+    monkeypatch.setattr(quote_fixtures, 'payload', lambda _: value)
+
+    for profile in BANK_PROFILES.values():
+        quote_metadata_fixture(env, profile_id=profile.profile_id)
+
+    assert BondQuoteCurrent.objects.count() == 2430
+    assert sync_scope(env['store'], env['owners'], as_of=DAY, owner_ids=()) == codes
+    assert BondEnrichmentRequest.objects.filter(origin='ABC_QUOTE').count() == 2430
+
+
 def test_non_abc_quote_manifest_cannot_claim_another_bank(env):
     from django.db import IntegrityError, connection, transaction
     from pam.market.bond_quote_store import digest
