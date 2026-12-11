@@ -10,6 +10,8 @@
   the same switch and restores the old admission if verification fails.
   EnableRollingAnnouncementSplit admits the dividend and gold jobs in the same switch.
   EnableDailyBackup activates the prepared formal backup timer after release verification.
+  SyncAndroid forces an Android release. SkipAndroid takes precedence and deploys Web only.
+  With neither switch, frontend changes trigger Android publication after Web verification.
 #>
 [CmdletBinding()]
 param(
@@ -25,7 +27,12 @@ param(
     [switch]$EnableDailyBackup,
     [switch]$SkipCiCheck,
     [switch]$SkipIdleCheck,
-    [switch]$AllowDirty
+    [switch]$AllowDirty,
+    [switch]$SyncAndroid,
+    [switch]$SkipAndroid,
+    [ValidateRange(0, 2147483647)]
+    [int]$AndroidVersionCode = 0,
+    [string]$AndroidNotes
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,6 +81,36 @@ if (-not $SkipCiCheck) {
         if ($Run.status -ne 'completed' -or $Run.conclusion -ne 'success') {
             throw "CI check not green: $($Run.workflowName) status=$($Run.status) conclusion=$($Run.conclusion)"
         }
+    }
+}
+
+$PublishAndroid = $false
+$AndroidBaseRelease = 'unchecked'
+$AndroidSigningScript = 'D:\AI-Collaboration\secrets\pam-android-signing.ps1'
+if (-not $SkipAndroid) {
+    if ($SyncAndroid) {
+        $PublishAndroid = $true
+    } else {
+        $PreviousRelease = ssh tencent-pam 'if test -e /home/pamtest/pam-formal-current || test -L /home/pamtest/pam-formal-current; then readlink -e /home/pamtest/pam-formal-current; fi'
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to resolve the current formal release for Android sync.' }
+        if (-not $PreviousRelease) {
+            $AndroidBaseRelease = ''
+            $PublishAndroid = $true
+        } else {
+            if ($PreviousRelease -isnot [string] -or $PreviousRelease -cnotmatch '^/home/pamtest/pam-formal-releases/(?<release>(?<sha>[0-9a-f]{40})(?:\.candidate-[0-9a-f]{32})?)$') {
+                throw 'The current formal release path does not identify a commit for Android sync.'
+            }
+            $AndroidBaseRelease = $Matches['release']
+            $PreviousSha = $Matches['sha']
+            $FrontendChanges = git -C $RepoRoot diff --name-only $PreviousSha $Sha -- frontend/
+            if ($LASTEXITCODE -ne 0) {
+                throw "Failed to compare frontend changes from $PreviousSha. Fetch the deployed commit or select -SyncAndroid or -SkipAndroid."
+            }
+            $PublishAndroid = [bool]$FrontendChanges
+        }
+    }
+    if ($PublishAndroid -and -not (Test-Path -LiteralPath $AndroidSigningScript -PathType Leaf)) {
+        throw "Android signing script not found at $AndroidSigningScript. Use -SkipAndroid to deploy Web only."
     }
 }
 
@@ -128,6 +165,7 @@ SKIP_IDLE="__SKIP_IDLE__"
 ENABLE_ANNOUNCEMENT_SPLIT="__ANNOUNCEMENT_SPLIT__"
 ENABLE_ROLLING_ANNOUNCEMENT_SPLIT="__ROLLING_ANNOUNCEMENT_SPLIT__"
 ENABLE_DAILY_BACKUP="__DAILY_BACKUP__"
+ANDROID_BASE_RELEASE="__ANDROID_BASE_RELEASE__"
 WEB_SCHEDULER=(pam-formal-web.service pam-formal-scheduler.service)
 
 # Serialize link changes, verification and pruning across release attempts.
@@ -139,6 +177,10 @@ if [[ -L "${CURRENT}" ]]; then
   [[ -d "${PREV_REL}/backend" ]]
 elif [[ -e "${CURRENT}" ]]; then
   echo "The current path must be a release symlink." >&2
+  exit 1
+fi
+if [[ "${ANDROID_BASE_RELEASE}" != unchecked && "${PREV_REL##*/}" != "${ANDROID_BASE_RELEASE}" ]]; then
+  echo "The current release changed after the Android sync check. Retry the formal release." >&2
   exit 1
 fi
 
@@ -516,8 +558,25 @@ $RemoteScript = $RemoteTemplate.
     Replace('__SKIP_IDLE__', ([int]$SkipIdleCheck.IsPresent).ToString()).
     Replace('__ANNOUNCEMENT_SPLIT__', ([int]$EnableAnnouncementSplit.IsPresent).ToString()).
     Replace('__ROLLING_ANNOUNCEMENT_SPLIT__', ([int]$EnableRollingAnnouncementSplit.IsPresent).ToString()).
-    Replace('__DAILY_BACKUP__', ([int]$EnableDailyBackup.IsPresent).ToString())
+    Replace('__DAILY_BACKUP__', ([int]$EnableDailyBackup.IsPresent).ToString()).
+    Replace('__ANDROID_BASE_RELEASE__', $AndroidBaseRelease)
 
 $RemoteScript | ssh tencent-pam "tr -d '\r' | bash -s"
 if ($LASTEXITCODE -ne 0) { throw "Remote deploy failed with exit code $LASTEXITCODE." }
-Write-Host "Formal release $Version ($Sha) completed and verified."
+Write-Host "Formal Web release $Version ($Sha) completed and verified."
+
+if ($PublishAndroid) {
+    $AndroidArgs = @{
+        Version = $Version
+        AndroidVersionCode = $AndroidVersionCode
+        SigningScript = $AndroidSigningScript
+        Notes = $AndroidNotes
+        FrontendPath = $Frontend
+        ExpectedFormalSha = $Sha
+    }
+    try {
+        & (Join-Path $PSScriptRoot 'release_android.ps1') @AndroidArgs
+    } catch {
+        throw "Web release $Version was verified, but Android sync failed. Retry with -SyncAndroid. $($_.Exception.Message)"
+    }
+}

@@ -21,7 +21,7 @@
 | `backend/pam/core/security_audit.py` | 结构化安全审计事件白名单（新增写操作事件必须先登记到 `EVENTS`） |
 | `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `history` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
 | `frontend/src/views/` & `frontend/src/features/` | Vue 3 + TypeScript + Vite 前端（按领域拆分子模块） |
-| `ops/local/release_formal.ps1` | 正式发布脚本。核对 CI 和采集空闲，按标签构建、切换并验证，最后保留现役与上一发布目录 |
+| `ops/local/release_formal.ps1` / `release_android.ps1` | 正式发布脚本。核对 CI 和采集空闲，按标签构建、切换并验证；检测到 `frontend/` 变更时自动联动 `release_android.ps1` 同步编译签名 APK 与 `version.json`（可用 `-SkipAndroid` 跳过） |
 | `ops/server/formal/backup_daily.py` | 正式日备、服务器原生恢复及同轮独立副本回执 |
 | `ops/local/pull_formal_backup.py` | 取回正式日备密文至本机 D 盘并登记核验结果 |
 
@@ -101,5 +101,5 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 2. 更新 `PROJECT_CONTEXT.yaml`，以任务开始提交执行 `check --base`，并核对 24 KiB 上限。
 3. 按授权范围提交变更、创建同名版本标签，将对应版本合并到 `main`。
 4. 等待该版本提交的相关 GitHub Actions 通过。
-5. 执行 `ops/local/release_formal.ps1 -Version vX.Y.Z`。迁移通过 `-MigrateApps` 指定，首次启用已预置的日备定时器使用 `-EnableDailyBackup`。首次启用红利和黄金独立公告采集使用 `-EnableRollingAnnouncementSplit`。
-6. 核验 `/alive/`、正式发布提交、前端资源、四项核心服务和受影响的定时器。将现场结果补入 [开发状态](DEVELOPMENT_STATUS.md)。
+5. 执行 `ops/local/release_formal.ps1 -Version vX.Y.Z`。迁移通过 `-MigrateApps` 指定，首次启用已预置的日备定时器使用 `-EnableDailyBackup`。首次启用红利和黄金独立公告采集使用 `-EnableRollingAnnouncementSplit`。若目标提交含 `frontend/` 改动，脚本会自动串联 `ops/local/release_android.ps1` 同步发布签名 APK 并递增 `versionCode`（可显式传 `-SyncAndroid` / `-SkipAndroid`）。
+6. 核验 `/alive/`、正式发布提交、前端资源、四项核心服务、`version.json`（或通过 `codex-orchestrator` 的 `ops_verify_release` 核对 `androidSyncStatus == "synced"`）和受影响的定时器。将现场结果补入 [开发状态](DEVELOPMENT_STATUS.md)。

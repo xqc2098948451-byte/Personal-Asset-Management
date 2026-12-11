@@ -257,8 +257,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 162,
-      "summary": "MARKET_LATEST 按银行复验报价报文及归档来源，非农行写入意图要求 0038 守卫。保留既有备份模式前缀。",
+      "revision": 163,
+      "summary": "release_formal.ps1 新增前端差异检测并联动 release_android.ps1 自动递增 versionCode 同步发布签名 APK；保留 MARKET_LATEST 与 0038 守卫。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -303,8 +303,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 96,
-      "summary": "校验索引体积、引用和模块修订。",
+      "revision": 97,
+      "summary": "校验索引体积、引用和模块修订；新增 ops/tests/test_release_android.py 覆盖双端同步发布干跑与守卫。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -594,9 +594,9 @@
     "fingerprints_lf_sha256": {
       "backend": "1db3d0d7e1b1b76b81d5c54e01c728fcb83f000577f46e84f19bba8a1d737f53",
       "frontend": "be96d65e05cc931f429cf6dd52103c6c971520f800f9e279ebf6590fc0cefe6a",
-      "tooling": "1f4833192b8c76bc27d7a118b150532d98eaf4cc8e520bf06814ed54eeaf8073",
+      "tooling": "1d33ed8e036240af71f9567b04d1f253fee1b5cab065d71c15e9843d3ad48711",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "67dc0f902b6b91a772c32d9fb24d210df297c0cfffc8a4eb847135607740a8ef"
+      "references": "b5acf03ca21c076685c258afb00654d0fb113fbeea74af0051e39b5f8d8231e6"
     }
   }
 }
