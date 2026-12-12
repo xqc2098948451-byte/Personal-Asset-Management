@@ -13,11 +13,12 @@ from django.utils import timezone
 from pam.core.email_alerts import notify, record_service
 from pam.strategy.models import FmsaSnapshot
 
-SERIES = ('sp500', 'ndx100', 'csi_div_lowvol', 'sge_au9999_close',
-          'sp500_tr', 'ndx100_tr', 'csi_div_lowvol_tr')
+CORE_SERIES = ('sp500', 'ndx100', 'csi_div_lowvol', 'sge_au9999_close')
+TR_SERIES = ('sp500_tr', 'ndx100_tr', 'csi_div_lowvol_tr')
+SERIES = CORE_SERIES + TR_SERIES
 
 
-def rolling_signal(points):
+def rolling_signal(points, *, allow_short=False):
     values = {}
     for row in points:
         day = date.fromisoformat(row['date'])
@@ -26,11 +27,19 @@ def rolling_signal(points):
             raise ValueError('Invalid FMSA point')
         values[day] = price
     if len(values) < 252:
+        if allow_short:
+            ordered = sorted(values)
+            return dict(
+                date=ordered[-1].isoformat() if ordered else None,
+                available=False,
+                count=len(values),
+                reason='INCOMPLETE_WINDOW',
+            )
         raise ValueError('Incomplete rolling window')
     window = sorted(values)[-252:]
     high = max(values[day] for day in window)
     last = values[window[-1]]
-    return dict(date=window[-1].isoformat(), high=str(high), close=str(last), drawdown=str(last / high - 1))
+    return dict(date=window[-1].isoformat(), high=str(high), close=str(last), drawdown=str(last / high - 1), available=True)
 
 
 def _allowed_http_host(host: str) -> bool:
@@ -63,7 +72,7 @@ def sync_fmsa(*, transport=None, threshold=Decimal('0.20')):
                         series.startswith(('sp500', 'ndx100')) and body.get('currency', 'USD') != 'USD'):
                     raise ValueError('Unexpected FMSA series or currency')
                 rows = body['points'] if isinstance(body, dict) else body
-                signals[series] = rolling_signal(rows)
+                signals[series] = rolling_signal(rows, allow_short=(series in TR_SERIES))
             summary = client.get('/api/valuation/summary').raise_for_status().json()
             if not isinstance(summary, dict) or not summary or token in json.dumps(summary, allow_nan=False):
                 raise ValueError('Invalid valuation summary')
