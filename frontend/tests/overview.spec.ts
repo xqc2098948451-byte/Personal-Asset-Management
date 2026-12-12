@@ -26,6 +26,11 @@ for (const layout of overviewLayouts) {
     await expect(pageTitle).toHaveCSS('width', '1px')
     await expect(pageTitle).toHaveCSS('height', '1px')
     const trendBox = (await page.locator('.trend-panel').boundingBox())!
+    await expect(page.locator('.overview-kpi .category-badge.tone-neutral svg')).toHaveCount(4)
+    for (const key of ['equity', 'bond', 'gold', 'cash']) {
+      await expect(page.locator(`.allocation-card.tone-${key} .category-badge svg`)).toHaveCount(1)
+      await expect(page.locator(`.overview-breakdown .tone-${key} svg`)).toHaveCount(1)
+    }
     const allocationBox = (await page.locator('.allocation-panel').boundingBox())!
     const balances = page.locator('.overview-balances')
     expect(await balances.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(layout.columns)

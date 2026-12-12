@@ -17,7 +17,7 @@
 .overview-page .overview-kpi :is(h2, .kpi-label) { font-size: 13px; font-weight: 600; color: var(--muted); }
 .kpi-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kpi-label .category-badge { width: 30px; height: 30px; border-radius: 9px; }
-.kpi-label .category-badge svg { width: 16px; height: 16px; }
+.kpi-label .category-badge :deep(svg) { width: 16px; height: 16px; }
 .overview-kpi { min-width: 0; container-type: inline-size; }
 .overview-kpi .metric-line {
   display: flex;
@@ -110,7 +110,7 @@ html[data-theme="dark"] .trend-panel :deep(.trend-periods:not(.asset-trend-contr
 .allocation-arc circle { fill: none; stroke: var(--category-ink); stroke-width: 2.65; stroke-linecap: round; }
 .allocation-arc .allocation-track-circle { stroke: var(--category-background); }
 .overview-breakdown dt { display: flex; align-items: center; gap: 7px; font-weight: 600; }
-.overview-breakdown i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.overview-breakdown svg { color: var(--category-ink); flex: none; }
 .allocation-weight { font: 650 clamp(20px, 1.85vw, 28px)/1.1 var(--number); letter-spacing: -.02em; }
 .allocation-target { color: var(--muted); font-size: 11px; line-height: 1.45; }
 .overview-breakdown dl { margin: 8px 0 0; }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BrandMark from '../components/BrandMark.vue'
+import LineIcon from '../components/LineIcon.vue'
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
@@ -76,19 +78,18 @@ watch(() => route.fullPath, () => {
   moreOpen.value = false
 })
 
-const monitorIcon = 'M3 12h4l3-6 4 12 3-6h4'
 const navIcons = {
-  '/overview': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  '/equity': 'M3 4v16h18M6 15l5-5 4 3 6-7m-5 0h5v5',
-  '/bonds': 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 5h8m-8 4h8m-8 4h4',
-  '/gold': 'm3 17 3-9h12l3 9H3Zm3 0 2-4h8l2 4',
-  '/cash': 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm10 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM6 12h1m10 0h1',
-  '/strategy': 'M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6m4 4v6',
-  '/history': 'M6 3h8l5 5v13H6zM14 3v5h5M9 12h7m-7 4h7',
-  '/settings': monitorIcon,
-  '/admin/accounts': 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 20v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1',
-  '/admin/system': monitorIcon,
-}
+  '/overview': 'overview',
+  '/equity': 'equity',
+  '/bonds': 'bond',
+  '/gold': 'gold',
+  '/cash': 'cash',
+  '/strategy': 'strategy',
+  '/history': 'history',
+  '/settings': 'monitor',
+  '/admin/accounts': 'accounts',
+  '/admin/system': 'monitor',
+} as const
 const groups = computed(() => {
   const role = api.state.role
   if (role === 'ACCOUNT_ADMIN') return [{ label: '', items: adminNavigation }]
@@ -210,11 +211,7 @@ async function logout() {
       <header class="sidebar-header">
         <div class="brand sidebar-brand">
           <span class="brand-mark sidebar-mark" aria-hidden="true">
-            <svg class="brand-prism" viewBox="0 0 32 32" focusable="false">
-              <path fill="#BCD0FF" d="M16 2 17 19 3 24Z" />
-              <path fill="#7094F5" d="M16 2 29 24 17 19Z" />
-              <path fill="#4268D7" d="M3 24 17 19 29 24 16 30Z" />
-            </svg>
+            <BrandMark />
           </span>
           <span class="sidebar-brand-label">资产管理</span>
         </div>
@@ -224,7 +221,7 @@ async function logout() {
           <span v-if="group.label" class="nav-title">{{ group.label }}</span>
           <RouterLink v-for="item in group.items" :key="item.path" class="nav-item"
             :to="item.path" :title="item.label" :aria-label="item.label">
-            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
+            <LineIcon class="nav-icon" :name="navIcons[item.path]" />
             <span class="nav-label">{{ item.label }}</span>
           </RouterLink>
         </div>
@@ -233,17 +230,17 @@ async function logout() {
         <div class="sidebar-appearance">
           <button class="appearance-button nav-item" type="button" aria-label="深色模式" :aria-pressed="theme === 'dark'"
             :title="theme === 'dark' ? '切换为浅色' : '切换为深色'" @click="toggleTheme">
-            <span class="appearance-icon" aria-hidden="true">{{ theme === 'dark' ? '☾' : '☀' }}</span>
+            <LineIcon class="appearance-icon" :name="theme === 'dark' ? 'moon' : 'sun'" />
             <span class="nav-label">{{ theme === 'dark' ? '深色' : '浅色' }}</span>
           </button>
         </div>
         <button v-if="android" class="sidebar-action nav-item" type="button" title="检查更新" aria-label="检查更新"
           :disabled="checkingUpdate || signingOut" @click="checkForUpdate(true)">
-          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5" /></svg>
+          <LineIcon class="nav-icon" name="refresh" />
           <span class="nav-label">{{ checkingUpdate ? '正在检查更新…' : '检查更新' }}</span>
         </button>
         <button class="sidebar-account sidebar-action nav-item" type="button" :disabled="signingOut" title="退出登录" aria-label="退出登录" @click="logout">
-          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4" /></svg>
+          <LineIcon class="nav-icon" name="logout" />
           <span class="nav-label">{{ signingOut ? '正在退出…' : '退出登录' }}</span>
         </button>
       </footer>
@@ -261,14 +258,12 @@ async function logout() {
     </div>
     <nav class="mobile-nav" aria-label="移动导航">
       <RouterLink v-for="item in mobileTabs" :key="item.path" class="mobile-tab" :to="item.path">
-        <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
+        <LineIcon class="nav-icon" :name="navIcons[item.path]" />
         <span>{{ item.label }}</span>
       </RouterLink>
       <button class="mobile-tab" :class="{ 'mobile-tab-active': moreActive }" type="button"
         aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true">
-        <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false">
-          <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3" />
-        </svg>
+        <LineIcon class="nav-icon" name="more" />
         <span>更多</span>
       </button>
     </nav>
@@ -278,11 +273,11 @@ async function logout() {
       <button type="button" class="mobile-more-close" :disabled="signingOut" @click="closeMore">关闭</button>
       <div class="mobile-more-links">
         <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" :to="item.path" @click="closeMore">
-          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
+          <LineIcon class="nav-icon" :name="navIcons[item.path]" />
           {{ item.label }}
         </RouterLink>
         <button type="button" class="nav-item mobile-more-appearance" aria-label="深色模式" :aria-pressed="theme === 'dark'" @click="toggleTheme">
-          <span class="appearance-icon" aria-hidden="true">{{ theme === 'dark' ? '☾' : '☀' }}</span>
+          <LineIcon class="appearance-icon" :name="theme === 'dark' ? 'moon' : 'sun'" />
           <span>外观</span>
           <span class="mobile-more-theme-state">{{ theme === 'dark' ? '深色' : '浅色' }}</span>
         </button>

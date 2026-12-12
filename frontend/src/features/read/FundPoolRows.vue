@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LineIcon from '../../components/LineIcon.vue'
 import { computed, ref } from 'vue'
 import FundPoolTable from './FundPoolTable.vue'
 import NavReading from './NavReading.vue'
@@ -53,7 +54,7 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
           <details>
             <summary class="asset-list-summary">
               <span class="category-badge" :class="variant === 'gold' ? 'tone-gold' : 'tone-equity'" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" /></svg>
+                <LineIcon :name="variant === 'gold' ? 'gold' : 'equity'" />
               </span>
               <span class="asset-list-line">
                 <strong>{{ row.name }}</strong>

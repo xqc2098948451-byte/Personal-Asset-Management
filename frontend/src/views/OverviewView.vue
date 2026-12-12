@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MetricBadge from '../components/MetricBadge.vue'
+import LineIcon from '../components/LineIcon.vue'
 import { RouterLink } from 'vue-router'
 import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
@@ -113,10 +115,10 @@ const returnSummary = computed(() => {
 })
 useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value)
 const allocations = computed(() => data.value ? [
-  { key: 'equity', name: '股票', path: '/equity', color: 'var(--pam-equity, #547edb)', icon: 'M4 5v14h16M7 15l4-4 3 2 6-6m-4 0h4v4', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
-  { key: 'bond', name: '债券', path: '/bonds', color: 'var(--pam-bond, #2b9a83)', icon: 'M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h3', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },
-  { key: 'gold', name: '黄金', path: '/gold', color: 'var(--pam-gold, #c48a23)', icon: 'm3 17 3-8h12l3 8H3Zm4-8 1-3h8l1 3', marketValue: data.value.gold.value, weight: data.value.top_level_weights.gold },
-  { key: 'cash', name: '现金', path: '/cash', color: 'var(--pam-cash, #886bc4)', icon: 'M4 6h16v12H4zM7 9h.01M17 15h.01M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z', marketValue: data.value.cash_total.value, weight: data.value.top_level_weights.cash },
+  { key: 'equity' as const, name: '股票', path: '/equity', color: 'var(--pam-equity, #547edb)', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
+  { key: 'bond' as const, name: '债券', path: '/bonds', color: 'var(--pam-bond, #2b9a83)', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },
+  { key: 'gold' as const, name: '黄金', path: '/gold', color: 'var(--pam-gold, #c48a23)', marketValue: data.value.gold.value, weight: data.value.top_level_weights.gold },
+  { key: 'cash' as const, name: '现金', path: '/cash', color: 'var(--pam-cash, #886bc4)', marketValue: data.value.cash_total.value, weight: data.value.top_level_weights.cash },
 ] : [])
 const trendPeriod = ref<TrendPeriod>('6m')
 const trendCategory = ref<AssetCategory>('total_assets')
@@ -212,7 +214,7 @@ const path = computed(() => {
         </svg>
         <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time></div>
         <div class="common-card bento-card overview-kpi overview-net">
-          <h2>净资产</h2>
+          <h2 class="kpi-label"><MetricBadge name="scale" />净资产</h2>
           <p class="net-amount metric-line">
             <span class="metric-main"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small class="metric-secondary">元</small></span>
           </p>
@@ -221,7 +223,7 @@ const path = computed(() => {
         </div>
         <div class="bento-card overview-kpi" role="group" aria-label="总资产">
           <div class="kpi-label">
-            <span class="category-badge tone-equity" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" /></svg></span>
+            <MetricBadge name="vault" />
             总资产
           </div>
           <p class="metric-line">
@@ -232,7 +234,7 @@ const path = computed(() => {
         </div>
         <div class="bento-card overview-kpi">
           <div class="kpi-label">
-            <span class="category-badge tone-cash" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 6h16v12H4zM8 12h8m-3-3 3 3-3 3" /></svg></span>
+            <MetricBadge name="liability" />
             未偿本金
           </div>
           <p class="metric-line">
@@ -242,7 +244,7 @@ const path = computed(() => {
         </div>
         <div class="bento-card overview-kpi">
           <div class="kpi-label">
-            <span class="category-badge tone-bond" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 10h6V4H4zM14 10h6V4h-6zM4 20h6v-6H4zM14 20h6v-6h-6z" /></svg></span>
+            <MetricBadge name="shield" />
             战略配置基数
           </div>
           <p class="metric-line"><span class="metric-main"><strong data-metric-value>{{ money(data.strategic_base.value) }}</strong> <small class="metric-secondary">元</small></span></p>
@@ -271,7 +273,7 @@ const path = computed(() => {
                     <circle v-if="hasChartWeight(item.weight) && Number(item.weight.value) > 0" cx="28" cy="28" r="25" pathLength="100"
                       :stroke-dasharray="percent(item.weight.value) + ' 100'" />
                   </svg>
-                  <span class="category-badge"><svg viewBox="0 0 24 24" focusable="false"><path :d="item.icon" /></svg></span>
+                  <span class="category-badge"><LineIcon :name="item.key" /></span>
                 </span>
                 <span class="allocation-name">{{ item.name }}</span>
               </div>
@@ -302,7 +304,7 @@ const path = computed(() => {
           <h2 id="breakdown-heading">资产构成</h2>
           <dl>
             <div v-for="item in allocations" :key="item.key">
-              <dt><i aria-hidden="true" :style="{ backgroundColor: item.color }" />{{ item.name }}</dt>
+              <dt :class="'tone-' + item.key"><LineIcon :name="item.key" />{{ item.name }}</dt>
               <dd>{{ item.marketValue === null ? '未提供' : money(item.marketValue) + ' 元' }}</dd>
             </div>
           </dl>

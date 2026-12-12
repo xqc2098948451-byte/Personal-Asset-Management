@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandMark from '../components/BrandMark.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ApiError } from '../api/client'
@@ -63,7 +64,7 @@ async function submitPassword() {
 <template>
   <main class="login-entry password-entry">
     <section class="login-card bento-card" aria-labelledby="password-entry-title">
-      <span class="brand-mark login-mark" aria-hidden="true">资</span>
+      <span class="brand-mark login-mark" aria-hidden="true"><BrandMark :size="32" /></span>
       <h1 id="password-entry-title">{{ title }}</h1>
       <p v-if="completed" role="status">{{ reset ? '密码已重置，可以使用新密码登录。' : '账号已激活，可以使用刚设置的密码登录。' }}</p>
       <form v-else-if="token" @submit.prevent="submitPassword">

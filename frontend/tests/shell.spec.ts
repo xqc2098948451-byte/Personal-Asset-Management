@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { icons } from '../src/components/icons'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 import { assertViewport, installReads } from './read-support'
 
@@ -136,7 +137,10 @@ test('mobile tabs and the More sheet expose navigation and appearance', async ({
   await expect(sheet).toHaveClass(/\bbottom-sheet\b/)
   await expect(sheet.getByText('外观', { exact: true })).toBeVisible()
   await expect(sheet.getByRole('group', { name: '选择季节' })).toHaveCount(0)
-  await sheet.getByRole('button', { name: '深色模式' }).click()
+  const appearance = sheet.getByRole('button', { name: '深色模式' })
+  await expect(appearance.locator('svg path')).toHaveAttribute('d', icons.sun)
+  await appearance.click()
+  await expect(appearance.locator('svg path')).toHaveAttribute('d', icons.moon)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('[aria-hidden="true"].ambient-backdrop')).toHaveCSS('background-color', 'rgb(13, 16, 23)')
   await page.keyboard.press('Escape')
@@ -166,6 +170,18 @@ test('login switches from a desktop split to a mobile card and shows the APK ent
   await expect(form.getByRole('link', { name: '直接下载 APK' })).toHaveAttribute('href', /\/downloads\/pam-android-latest\.apk$/)
   await page.setViewportSize({ width: 320, height: 740 })
   await expect(panel).toBeHidden()
+  const hero = page.locator('.login-mobile-hero .ledger-mark')
+  await expect(hero).toBeVisible()
+  await expect(hero.locator('path').first()).toHaveCSS('fill', 'rgb(52, 75, 96)')
+  const toggle = page.getByRole('button', { name: '深色模式' })
+  const symbol = toggle.locator('[aria-hidden="true"]')
+  const mask = () => symbol.evaluate(el => decodeURIComponent(getComputedStyle(el).maskImage))
+  expect(await mask()).toContain(icons.sun)
+  await expect(toggle).toHaveCSS('color', 'rgb(35, 45, 50)')
+  await toggle.click()
+  expect(await mask()).toContain(icons.moon)
+  await expect(hero.locator('path').first()).toHaveCSS('fill', 'rgb(170, 199, 255)')
+  await toggle.click()
   const mobileForm = page.getByRole('region', { name: '欢迎登录' })
   await expect(mobileForm.getByLabel('账户')).toBeVisible()
   await expect(mobileForm.getByRole('button', { name: '登录', exact: true })).toBeVisible()

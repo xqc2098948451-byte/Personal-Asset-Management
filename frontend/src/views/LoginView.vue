@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, useId } from 'vue'
+import BrandMark from '../components/BrandMark.vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, ApiError } from '../api/client'
 import AndroidDownloadQr from '../components/AndroidDownloadQr.vue'
@@ -14,7 +15,6 @@ const downloadOpen = ref(false)
 const remember = ref(android)
 const legacySavedLoginKey = 'pam.saved_login'
 const savedUsernameKey = 'pam.saved_username'
-const markGradient = useId()
 
 function resize(event: MediaQueryListEvent) {
   mobile.value = event.matches
@@ -68,11 +68,7 @@ async function login() {
     <div class="login-visual">
       <div class="login-editorial">
         <div class="login-signature">
-          <svg class="brand-prism" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-            <path fill="#BCD0FF" d="M16 2 17 19 3 24Z" />
-            <path fill="#7094F5" d="M16 2 29 24 17 19Z" />
-            <path fill="#4268D7" d="M3 24 17 19 29 24 16 30Z" />
-          </svg>
+          <span class="brand-mark" aria-hidden="true"><BrandMark :size="28" /></span>
           <span lang="en">Personal Asset Management</span>
         </div>
         <p class="login-headline">理性配置<br />敬畏风险</p>
@@ -81,17 +77,7 @@ async function login() {
       </div>
     </div>
     <div class="login-mobile-hero">
-      <svg class="login-wealth-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient :id="markGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop stop-color="#2a66ff" />
-            <stop offset=".75" stop-color="#20c9f3" />
-            <stop offset="1" stop-color="#a5efff" />
-          </linearGradient>
-        </defs>
-        <path :fill="`url(#${markGradient})`"
-          d="M7 46 26 26 36 36 57 14V6L36 28 26 18 7 38ZM7 58h13V39L7 52Zm19 0h13V39l-3 3-10-10Zm18 0h13V20L44 34Z" />
-      </svg>
+      <BrandMark variant="hero" />
       <p class="login-mobile-brand">个人资产管理</p>
       <p class="login-mobile-tagline">理性配置 · 敬畏风险</p>
     </div>
@@ -100,11 +86,7 @@ async function login() {
         <header class="login-card-header">
           <div class="login-lockup">
             <span class="brand-mark login-mark" aria-hidden="true">
-              <svg class="brand-prism" viewBox="0 0 32 32" focusable="false">
-                <path fill="#BCD0FF" d="M16 2 17 19 3 24Z" />
-                <path fill="#7094F5" d="M16 2 29 24 17 19Z" />
-                <path fill="#4268D7" d="M3 24 17 19 29 24 16 30Z" />
-              </svg>
+              <BrandMark />
             </span>
             <h1 id="login-title">个人资产管理</h1>
           </div>

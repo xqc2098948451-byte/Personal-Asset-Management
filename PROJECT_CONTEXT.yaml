@@ -172,8 +172,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 53,
-      "summary": "定投扣款复用批量冻结的现金影响，核对现金锚点；现金页统一摘要顺序、容器卡片排版及停用弹窗释放，负债口径未改。",
+      "revision": 54,
+      "summary": "定投扣款复用批量冻结现金影响，核对现金锚点；现金页统一24px线性图标、摘要顺序与容器排版，负债口径未改。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -197,7 +197,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-07",
+        "as_of": "2026-12-13",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "frontend/src/features/cash/cashflow-form.spec.ts",
@@ -210,8 +210,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 213,
-      "summary": "暖纸浅色护眼主题（隔离深色），策略页拆分读写状态、吸顶导航与账号草稿隔离，资本卡3列+全宽待切分与边际缺口提示，<=900px窄侧栏、44px触控、安全区及Android LIFO返回栈/下载取消。未部署。",
+      "revision": 214,
+      "summary": "方案二暖纸资产账册品牌与图标体系：BrandMark/Web多端favicon、24px统一线性图标、Android自适应/单色/日夜启动图及轻量化浅色护眼主题。未部署。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,6 +263,7 @@
           "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
           "docs/evidence/formal-account-admin-release-20261125.json",
           "frontend/src/runtime.spec.ts",
+          "frontend/src/components/icons.spec.ts",
           "frontend/tests/strategy-layout.spec.ts",
           "docs/DEVELOPMENT_STATUS.md"
         ]
@@ -610,10 +611,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1c5a36fcdaf94b1ffc584361572172d1e822bd1423c9c6bb590cabf0a8380442",
-      "frontend": "568aceba554814b7eeee12ce77e8b1281e70cea018f61d0b2498cf28f7845f39",
+      "frontend": "748fcae1d24c2cd704ff86399803ea2f1cf25ac73f40cfbb248b26816bb49c5e",
       "tooling": "0a3cd76706fa47d82a1f1f2976008a5dc55334d87c7ef0a34e408c449fe2d5bf",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "796f08b91c113d7c9c35570bd7043e59f86df570a01d46c8e3a56afb1a883059"
+      "references": "6ba25a107db67253758ac0a3aa006c741713cf4724dfecea9b37deeea98c170e"
     }
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LineIcon from '../../components/LineIcon.vue'
 import { ref } from 'vue'
 import { bondBanks, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
 import type { Holding } from '../read/assets'
@@ -26,7 +27,7 @@ function toggle(id: string) {
     <li v-for="row in rows" :key="row.holding_id" class="holding-row bond-holding-row">
       <div class="holding-identity bond-identity">
         <span v-if="compactLayout" class="category-badge tone-bond" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h3" /></svg>
+          <LineIcon name="bond" />
         </span>
         <strong>{{ (row.asset_code && names?.get(row.asset_code)) || row.asset_code || '代码未提供' }}</strong>
         <small v-if="row.asset_code && names?.has(row.asset_code)">{{ row.asset_code }}</small>

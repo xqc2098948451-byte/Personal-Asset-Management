@@ -26,6 +26,15 @@ test('WU035 current cash facts, keyboard focus and responsive viewports', async 
   expect(errors).toEqual([])
 })
 
+test('cash and liability headings distinguish asset and neutral badges', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await installReads(page)
+  await page.goto('/cash')
+  await expect(page.locator('.tone-cash svg').first()).toBeVisible()
+  await page.getByRole('tab', { name: '偿债覆盖' }).click()
+  await expect(page.locator('.liability-panel .tone-neutral svg')).toBeVisible()
+})
+
 test('cash expense dialogs and liability coverage follow their account actions', async ({ page }) => {
   const cash = clone(wire.assets.cash)
   const item = { id: 'fixture-expense', name: '合成固定支出', amount_minor: 20000,

@@ -29,7 +29,6 @@ input[type="search"], input[type="text"], select, textarea {
 }
 input[readonly] { background: var(--pam-paper); }
 input[type=checkbox] { accent-color: var(--pam-accent); }
-.brand-mark { display: inline-grid; flex-shrink: 0; place-items: center; width: 34px; height: 34px; border: 1px solid var(--pam-ink); border-radius: var(--pam-control-radius); color: var(--pam-surface); background: var(--pam-ink); font-size: 19px; font-weight: 600; }
 .eyebrow { color: var(--pam-muted); letter-spacing: 1.5px; font-size: 10px; font-weight: 600; margin: 0 0 7px; }
 h1 { color: var(--pam-ink); font-size: 30px; line-height: 1.35; margin: 0 0 11px; font-weight: 750; letter-spacing: -.025em; }
 h2 { font-size: 17px; color: var(--pam-ink); font-weight: 650; }
@@ -42,6 +41,18 @@ h2 { font-size: 17px; color: var(--pam-ink); font-weight: 650; }
   border-radius: var(--pam-radius);
   box-shadow: var(--pam-card-shadow);
 }
+.brand-mark {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-control-radius);
+  background: var(--pam-paper);
+}
+.category-badge.tone-neutral { background: var(--pam-inset); color: var(--pam-navy); }
+[data-theme="dark"] .category-badge.tone-neutral { color: var(--pam-muted); }
 .category-badge {
   display: inline-grid;
   flex: none;
@@ -55,11 +66,6 @@ h2 { font-size: 17px; color: var(--pam-ink); font-weight: 650; }
 .category-badge svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 html:not([data-theme="dark"]) .tone-equity { --category-background: #E2ECF6; --category-ink: var(--pam-equity); }
 html:not([data-theme="dark"]) .tone-bond { --category-background: #E3F0E9; --category-ink: var(--pam-bond); }
@@ -196,7 +202,6 @@ tbody tr:hover { background: var(--pam-paper); }
 
 .metrics-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 @media(max-width:650px){.metrics-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.brand-mark { color: var(--pam-ink); background: var(--pam-surface); border-color: var(--pam-border); }
 .entry-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 12px; }
 .entry-toolbar .filter-choices { margin: 0 auto 0 0; }
 .entry-toolbar select { padding: 7px 10px; border: 1px solid var(--pam-border); color: inherit; background: var(--pam-surface); border-radius: var(--pam-control-radius); }
@@ -244,6 +249,25 @@ tbody tr:hover { background: var(--pam-paper); }
   padding-inline: 12px;
   border-radius: 999px;
   background: var(--pam-surface);
+}
+
+/* The session wrapper owns its decorative span. Match the shell's sun and moon. */
+.session-theme-toggle > span[aria-hidden="true"] {
+  width: 18px;
+  height: 18px;
+  font-size: 0;
+  background: currentColor;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'/></svg>") center / contain no-repeat;
+}
+.session-theme-toggle[aria-pressed="true"] > span[aria-hidden="true"] {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z'/></svg>");
+}
+@media (max-width: 650px) {
+  html:not([data-theme="dark"]) .session-entry-view:has(.login-entry-split) .session-theme-toggle.appearance-button {
+    background: var(--pam-surface);
+    border-color: var(--pam-border-soft);
+    color: var(--pam-ink);
+  }
 }
 
 /* Shared pill controls for secondary views. */
