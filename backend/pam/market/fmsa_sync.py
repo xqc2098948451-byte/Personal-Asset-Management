@@ -1,4 +1,5 @@
 ﻿"""Read-only FMSA ingestion. Never convert US price or total-return indices to CNY."""
+import ipaddress
 import json
 import math
 import os
@@ -32,13 +33,22 @@ def rolling_signal(points):
     return dict(date=window[-1].isoformat(), high=str(high), close=str(last), drawdown=str(last / high - 1))
 
 
+def _allowed_http_host(host: str) -> bool:
+    if host in ('localhost', '127.0.0.1', '::1'):
+        return True
+    try:
+        return ipaddress.ip_address(host) in ipaddress.ip_network('100.64.0.0/10')
+    except ValueError:
+        return False
+
+
 def sync_fmsa(*, transport=None, threshold=Decimal('0.20')):
     now = timezone.now()
     try:
         url = httpx.URL(os.environ['PAM_FMSA_BASE_URL'])
         token = os.environ['PAM_FMSA_TOKEN'].strip()
         if (not token or url.userinfo or url.query or url.fragment or not url.host or
-                url.scheme != 'https' and not (url.scheme == 'http' and url.host in ('localhost', '127.0.0.1', '::1'))):
+                url.scheme != 'https' and not (url.scheme == 'http' and _allowed_http_host(url.host))):
             raise ValueError('Invalid FMSA configuration')
         timeout = float(os.getenv('PAM_FMSA_TIMEOUT_SECONDS', '60'))
         if not math.isfinite(timeout) or timeout <= 0 or not 0 < threshold <= 1:
