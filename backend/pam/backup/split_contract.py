@@ -7,6 +7,9 @@ is part of PERSONAL. A future schema needs an explicit contract revision.
 """
 
 import re
+import warnings
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from sqlite3 import Connection as SQLiteConnection
 from uuid import UUID
 
@@ -251,6 +254,45 @@ def validate_scalars(tables, allowlist, models, component, *, strict_market=Fals
                         raise RestoreInvalid(f'{component} text field bound exceeded.')
         if rows != sorted(rows, key=canonical):
             raise RestoreInvalid(f'{component} row order is not canonical.')
+
+
+def snapshot_capabilities():
+    return {'daily_asset_snapshots': True}
+
+
+def validate_snapshot_capability(header, tables):
+    if 'capabilities' in header:
+        flags = header['capabilities']
+        if type(flags) is not dict or flags.keys() != {'daily_asset_snapshots'} or flags['daily_asset_snapshots'] is not True:
+            raise RestoreInvalid('Invalid daily_asset_snapshots capability.')
+        if type(tables) is not dict or DAILY_TABLE not in tables:
+            raise RestoreInvalid('Declared daily_asset_snapshots table is missing.')
+    elif type(tables) is dict and DAILY_TABLE not in tables:
+        warnings.warn('Legacy backup lacks daily_asset_snapshots; historical asset peaks are missing.',
+                      RuntimeWarning, stacklevel=2)
+        return
+    if type(tables) is not dict:
+        raise RestoreInvalid('Invalid daily_asset_snapshots payload.')
+    columns = TABLES[DAILY_TABLE]
+    rows = table_rows_for_validation(tables[DAILY_TABLE], columns, 0, 'daily_asset_snapshots')
+    ids, days = set(), set()
+    for row in rows:
+        try:
+            if type(row) is not list or len(row) != len(columns):
+                raise ValueError
+            pk, owner, day, *amounts, updated = row
+            if type(pk) is not int or type(owner) is not int or pk in ids or (owner, day) in days:
+                raise ValueError
+            if date.fromisoformat(day).isoformat() != day or 'T' not in updated and ' ' not in updated:
+                raise ValueError
+            datetime.fromisoformat(updated)
+            if any(value is not None and (type(value) is not str or not Decimal(value).is_finite())
+                   for value in amounts):
+                raise ValueError
+            ids.add(pk)
+            days.add((owner, day))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise RestoreInvalid('Corrupt daily_asset_snapshots row.') from exc
 
 
 def validate_tables(tables):

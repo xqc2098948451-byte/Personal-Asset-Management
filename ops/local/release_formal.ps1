@@ -2,7 +2,7 @@
 .SYNOPSIS
   Build and release a version of Personal-Asset-Management to tencent-pam.
 .DESCRIPTION
-  Use the commit of an existing local tag, or HEAD for a new version.
+  Use an existing version tag or an explicit full commit SHA.
   Check that commit's VERSION and CI, then build from its tracked files.
   Stage a fresh release, check collection is idle, and verify after switching.
   Keep the current and previous releases after successful verification.
@@ -32,6 +32,8 @@ param(
     [switch]$SkipAndroid,
     [ValidateRange(0, 2147483647)]
     [int]$AndroidVersionCode = 0,
+    [ValidatePattern('^[0-9a-f]{40}\z', Options = 'None')]
+    [string]$SourceSha,
     [string]$AndroidNotes
 )
 
@@ -45,24 +47,15 @@ if (-not $AllowDirty) {
     if ($Changes) { throw 'Working tree is dirty. Use -AllowDirty to build only the selected commit.' }
 }
 
-$TagRef = "refs/tags/$Version"
-git -C $RepoRoot show-ref --verify --quiet $TagRef
-$TagStatus = $LASTEXITCODE
-if ($TagStatus -eq 0) {
-    $Revision = $TagRef
-} elseif ($TagStatus -eq 1) {
-    $Revision = 'HEAD'
-} else {
-    throw "Failed to look up tag $Version."
-}
+$Revision = if ($SourceSha) { $SourceSha } else { "refs/tags/$Version" }
 $Sha = git -C $RepoRoot rev-parse --verify "${Revision}^{commit}"
-if ($LASTEXITCODE -ne 0 -or $Sha -cnotmatch '^[0-9a-f]{40}$') { throw "Failed to resolve $Revision." }
-
+if ($LASTEXITCODE -ne 0 -or $Sha -cnotmatch '^[0-9a-f]{40}$' -or ($SourceSha -and $Sha -cne $SourceSha)) {
+    throw "Cannot resolve $Revision. Supply an immutable source commit or an existing version tag."
+}
 $FileVersion = git -C $RepoRoot show "${Sha}:VERSION"
 if ($LASTEXITCODE -ne 0) { throw "Failed to read VERSION at $Sha." }
 $FileVersion = ($FileVersion -join "`n").Trim()
-# Tags created before VERSION adopted the v prefix keep their original bytes.
-if ($FileVersion -cne $Version -and ($TagStatus -ne 0 -or $FileVersion -cne $Version.Substring(1))) {
+if ($FileVersion -cne $Version -and ($SourceSha -or $FileVersion -cne $Version.Substring(1))) {
     throw "VERSION at $Sha must match $Version."
 }
 
@@ -101,12 +94,23 @@ if (-not $SkipAndroid) {
                 throw 'The current formal release path does not identify a commit for Android sync.'
             }
             $AndroidBaseRelease = $Matches['release']
-            $PreviousSha = $Matches['sha']
-            $FrontendChanges = git -C $RepoRoot diff --name-only $PreviousSha $Sha -- frontend/
-            if ($LASTEXITCODE -ne 0) {
-                throw "Failed to compare frontend changes from $PreviousSha. Fetch the deployed commit or select -SyncAndroid or -SkipAndroid."
+            # Only a successfully published APK advances the Android baseline.
+            $Metadata = ssh tencent-pam 'if test -f /home/pamtest/pam-formal/downloads/version.json; then cat /home/pamtest/pam-formal/downloads/version.json; fi'
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to read Android publication metadata.' }
+            $PreviousSha = if ($Metadata) { (($Metadata -join "`n") | ConvertFrom-Json).source_sha }
+            if ($null -eq $PreviousSha) {
+                # First publication or legacy metadata without a known source.
+                $PublishAndroid = $true
+            } else {
+                if ($PreviousSha -isnot [string] -or $PreviousSha -cnotmatch '^[0-9a-f]{40}\z') {
+                    throw 'Invalid Android source_sha. Select -SyncAndroid or -SkipAndroid.'
+                }
+                git -C $RepoRoot diff --quiet "${PreviousSha}^{commit}" $Sha -- frontend/
+                if ($LASTEXITCODE -notin 0, 1) {
+                    throw "Failed to compare frontend changes from $PreviousSha. Fetch the Android commit or select -SyncAndroid or -SkipAndroid."
+                }
+                $PublishAndroid = $LASTEXITCODE -eq 1
             }
-            $PublishAndroid = [bool]$FrontendChanges
         }
     }
     if ($PublishAndroid -and -not (Test-Path -LiteralPath $AndroidSigningScript -PathType Leaf)) {
@@ -306,6 +310,9 @@ USER_UNITS="${XDG_CONFIG_HOME:-${HOME}/.config}/systemd/user"
 BACKUP_TIMER=pam-formal-daily-backup.timer
 BACKUP_SERVICE=pam-formal-daily-backup.service
 BACKUP_NEEDS_ROLLBACK=0
+CAPITAL_TIMER=pam-formal-capital-services.timer
+CAPITAL_SERVICE=pam-formal-capital-services.service
+CAPITAL_NEEDS_ROLLBACK=0
 
 install_storage_guard() {
   GUARD_WAS_ACTIVE="$(systemctl --user is-active "${GUARD_TIMER}" || true)"
@@ -357,6 +364,11 @@ rollback_on_failure() {
   local status=$?
   if (( status == 0 || VERIFIED == 1 )); then return; fi
   if [[ "$(readlink -f -- "${CURRENT}" || true)" != "${REL}" ]]; then return; fi
+  if (( CAPITAL_NEEDS_ROLLBACK == 1 )); then
+    systemctl --user disable --now "${CAPITAL_TIMER}" 2>/dev/null || true
+    rm -f -- "${USER_UNITS}/${CAPITAL_TIMER}" "${USER_UNITS}/${CAPITAL_SERVICE}"
+    systemctl --user daemon-reload || true
+  fi
   if (( BACKUP_NEEDS_ROLLBACK == 1 )); then
     systemctl --user disable --now "${BACKUP_TIMER}" 2>/dev/null || true
     rm -f -- "${USER_UNITS}/${BACKUP_TIMER}" "${USER_UNITS}/${BACKUP_SERVICE}"
@@ -531,6 +543,20 @@ if [[ "${ENABLE_DAILY_BACKUP}" == 1 ]]; then
   fi
   systemctl --user is-active "${BACKUP_TIMER}"
 fi
+if [[ -f "${REL}/ops/server/formal/${CAPITAL_TIMER}" ]]; then
+  if [[ "$(systemctl --user is-enabled "${CAPITAL_TIMER}" 2>/dev/null || true)" != enabled ]]; then
+    for unit in "${CAPITAL_TIMER}" "${CAPITAL_SERVICE}"; do
+      [[ ! -e "${USER_UNITS}/${unit}" && ! -L "${USER_UNITS}/${unit}" ]]
+    done
+    CAPITAL_NEEDS_ROLLBACK=1
+    for unit in "${CAPITAL_TIMER}" "${CAPITAL_SERVICE}"; do
+      install -m 644 -T -- "${REL}/ops/server/formal/${unit}" "${USER_UNITS}/${unit}"
+    done
+    systemctl --user daemon-reload
+    systemctl --user enable --now "${CAPITAL_TIMER}"
+  fi
+  systemctl --user is-active "${CAPITAL_TIMER}"
+fi
 VERIFIED=1
 
 echo "=== Pruning superseded release directories ==="
@@ -571,7 +597,7 @@ if ($PublishAndroid) {
         AndroidVersionCode = $AndroidVersionCode
         SigningScript = $AndroidSigningScript
         Notes = $AndroidNotes
-        FrontendPath = $Frontend
+        SourceSha = $Sha
         ExpectedFormalSha = $Sha
     }
     try {

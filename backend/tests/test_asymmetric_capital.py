@@ -164,6 +164,9 @@ def test_reservation_is_bound_to_posted_income(v4_env, monkeypatch, alert):
 def test_service_queue(env, monkeypatch):
     from pam.api.system_health import _sources
     from pam.core.email_alerts import enqueue, deliver_due
+    from datetime import datetime, UTC
+    monkeypatch.setattr(timezone, 'now', lambda: datetime(2026, 9, 10, 21, tzinfo=UTC))
+    monkeypatch.setattr('pam.market.calendar_runtime.enabled', lambda: False)
     from pam.market.fmsa_sync import SERIES, sync_fmsa
     from pam.strategy.models import AlertDelivery, FmsaSnapshot
     from pam.market.source_policy import _state
@@ -199,12 +202,12 @@ def test_service_queue(env, monkeypatch):
     smtp = MagicMock()
     smtp.return_value.__enter__.return_value.send_message.return_value = {}
     monkeypatch.setattr('smtplib.SMTP_SSL', smtp)
-    assert deliver_due(now=now) == 9
-    assert deliver_due(now=now + timedelta(days=1)) == 3
+    assert deliver_due(now=now)['sent'] == 9
+    assert deliver_due(now=now + timedelta(days=1))['sent'] == 3
     assert smtp.call_count == 11
     smtp.side_effect = OSError()
     enqueue('qdii', now=now)
-    assert deliver_due(now=now) == 0
+    assert deliver_due(now=now)['sent'] == 0
     assert AlertDelivery.objects.get(rule_key='qdii:').error == 'SMTP_FAILURE'
     assert _state('source', 'email_alerts').payload['error'] == 'NETWORK'
     assert {'email_alerts', 'fmsa_sync'} <= {r['identifier'] for r in _sources()}
@@ -254,7 +257,7 @@ def test_goal_rearm_requires_current_confirmation(v4_env, monkeypatch):
         submit()
 
 
-def test_preset_api(v4_env, settings):
+def test_preset_api(v4_env, settings, monkeypatch):
     from django.test import Client
     settings.ALLOWED_HOSTS = ['testserver']
     browser = Client()
@@ -269,8 +272,14 @@ def test_preset_api(v4_env, settings):
     from pam.calculation.publication import calculate, publish
     assert browser.get('/api/v1/strategy/capital/').status_code == 404
     publish(calculate(capture(v4_env)), owners=v4_env['owners'])
+    monkeypatch.setattr('pam.strategy.api.read_generation', lambda: -1)
     response = browser.get('/api/v1/strategy/capital/')
     assert response.status_code == 200
+    from pam.calculation.models import CurrentAssessment
+    run = CurrentAssessment.objects.get(owner=v4_env['owner']).assessment.run
+    assert not response.json()['data']['current']
+    assert response.json()['run_id'] == str(run.pk)
+    assert response.json()['data_generation'] == run.data_generation
     assert response.json()['data']['report']['drawdown_threshold'] == '-0.25'
 
 
@@ -353,7 +362,8 @@ def test_disabled_mail_and_failure_retry(env, monkeypatch):
     now = timezone.now()
     item = enqueue('qdii', now=now)
     for i in range(5):
-        assert deliver_due(now=now + timedelta(minutes=10*i)) == 0
+        stats = deliver_due(now=now + timedelta(minutes=10*i))
+        assert stats['sent'] == 0 and stats['retry'] == int(i < 4) and stats['failed'] == int(i == 4)
     item.refresh_from_db()
     assert item.status == 'FAILED' and item.attempts == 5 and item.error == 'SMTP_FAILURE'
 
@@ -407,7 +417,7 @@ def test_round37(name, targets, equity, bonds, months, threshold):
     assert report()['tactical_frozen'] and report()['plan']['buy_minor']['equity'] > 0
 
 
-def test_legacy_equity_orders_above_us_cap_are_preserved_only_without_marker():
+def test_three_generations_of_equity_caps_and_shared_limits():
     from types import SimpleNamespace
     from pam.calculation.asymmetric_capital import capital_report
 
@@ -431,7 +441,17 @@ def test_legacy_equity_orders_above_us_cap_are_preserved_only_without_marker():
                               positions, constraints, None, True, dict(enabled=False))['plan']['equity_minor']
 
     assert orders() == dict(sp500=512, nasdaq100=2420, china_low_vol_dividend=2117)
+    state.update(history=None, fmsa=None)
+    assert orders() == dict(sp500=0, nasdaq100=0, china_low_vol_dividend=5050)
+    positions.clear()
+    allocation.equity.value = D(0)
+    constraints[0]['aggregation_codes'] = ['C']
+    constraints.append(dict(code='C', state='SUSPENDED'))
+    assert orders()['sp500'] > 0
     payload['capital_ruleset'] = 'ROUND_3_7'
+    assert orders()['sp500'] == 0
+    positions.append(SimpleNamespace(equity_bucket='sp500', value=D(10)))
+    allocation.equity.value = D(10)
     assert orders() == dict(sp500=0, nasdaq100=0, china_low_vol_dividend=5050)
 
 
@@ -489,6 +509,13 @@ def test_captured_alert_and_fmsa_are_replayable(v4_env, settings):
         preview(candidate=v3, base_generation=read_generation(), base_version=str(e['strategy'].pk), **auth)
     with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
         _check_tier_change(e['owner'].pk, v3, preset('AGGRESSIVE'))
+    for lower, upper in [('0.60', '0.70'), ('0.49', '0.61'), ('0.51', '0.60')]:
+        candidate = preset()
+        candidate['parameters']['allocation.equity.lower']['value'] = lower
+        candidate['parameters']['allocation.equity.upper']['value'] = upper
+        with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
+            _check_tier_change(e['owner'].pk, preset(), candidate)
+    _check_tier_change(e['owner'].pk, preset(), preset('CONSERVATIVE'))
     with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
         reactivate(version_id=str(e['strategy'].parent_version_id), base_version=str(e['strategy'].pk),
                    expected_generation=read_generation())
@@ -528,7 +555,7 @@ def test_invalid_history_cannot_reset_peak(monkeypatch, total, inflow):
     assert adapter.portfolio_history(1, DAY + timedelta(days=3), NOW) == dict(valid=False)
 
 
-def test_v4_unmarked_golden_replay(v4_env):
+def test_v4_three_generation_golden_replay(v4_env):
     from pam.calculation.assessment import calculate_manifest
     from tests.integration.test_calculation_closure import liability_capture
     captured = liability_capture(v4_env, cash='500', fixed=1000)
@@ -541,6 +568,22 @@ def test_v4_unmarked_golden_replay(v4_env):
     current = report()
     assert 'drawdown_alert' in current and 'us_equity_capped' in current['plan']
     del manifest['capital_ruleset']
+    assert report() == current
+    manifest['capital_ruleset'] = 'UNKNOWN'
+    with pytest.raises(ValueError, match='Unsupported capital ruleset'):
+        report()
+    del manifest['capital_ruleset']
+    state = manifest['capital_state']
+    state['history'] = dict(previous='1000', ratio='1', flow_minor=0)
+    state['fmsa'] = dict(signals={}, valuation={})
+    transitional = report()
+    assert transitional['portfolio_drawdown'] == '-0.5'
+    assert transitional['drawdown_alert'] and transitional['fmsa'] == state['fmsa']
+    state['history']['flow_minor'] = 50000
+    assert report()['portfolio_drawdown'] == '-1'
+    manifest['capital_ruleset'] = 'ROUND_3_7'
+    assert report()['portfolio_drawdown'] is None and report()['drawdown_alert']
+    del manifest['capital_ruleset'], state['history'], state['fmsa']
     legacy = report()
     # Frozen reference from f419b416 for the same synthetic v4 parameters.
     assert legacy == dict(
@@ -554,3 +597,154 @@ def test_v4_unmarked_golden_replay(v4_env):
                   q1_destinations=['MMF', 'SHORT_BOND'],
                   equity_minor=dict(sp500=0, nasdaq100=0, china_low_vol_dividend=5005),
                   barbell_minor=dict(short=5915, med=2275, long=910)))
+    expected = dict(legacy, tier='BALANCED', drawdown_mode='ALERT_ONLY', drawdown_alert=False,
+                    portfolio_drawdown=None, drawdown_threshold='-0.25', tactical_frozen=False,
+                    tier_upshift_allowed=True, strategic_dca_continues=True,
+                    plan=dict(legacy['plan'], us_equity_share=None, us_equity_capped=False))
+    assert current == expected
+    assert transitional == dict(expected, fmsa=dict(signals={}, valuation={}), portfolio_drawdown='-0.5',
+                                drawdown_alert=True, tactical_frozen=True, tier_upshift_allowed=False)
+
+
+def test_downshift_off_and_missing_evidence(v4_env):
+    from pam.calculation.publication import calculate, publish
+    from pam.strategy.service import _check_tier_change
+    from pam.strategy.models import CapitalState
+    from pam.strategy.errors import StrategyError
+
+    owner = v4_env['owner']
+    off = preset()
+    off['parameters']['goal.downshift_mode']['value'] = 'OFF'
+    _check_tier_change(owner.pk, preset(), preset('AGGRESSIVE'))
+    publish(calculate(capture(v4_env)), owners=v4_env['owners'])
+    state = CapitalState.objects.get(owner=owner)
+    _check_tier_change(owner.pk, preset(), off)
+    for phase in ('REARM_PENDING', 'DOWNSHIFT'):
+        state.phase = phase
+        state.save()
+        with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
+            _check_tier_change(owner.pk, preset(), off)
+    for phase, assessment in (('ACTIVE', None), ('ACTIVE', uuid4()), ('DOWNSHIFT', None)):
+        state.phase, state.assessment_id = phase, assessment
+        state.save()
+        with pytest.raises(StrategyError, match='CAPITAL_EVIDENCE_UNAVAILABLE'):
+            _check_tier_change(owner.pk, preset(), preset('AGGRESSIVE'))
+
+
+def test_history_loss_freezes_new_captures_only(v4_env):
+    from pam.calculation.publication import calculate, publish
+    from pam.history.models import DailyAssetSnapshot
+    from tests.integration.test_calculation_closure import liability_capture
+
+    first = liability_capture(v4_env, cash='500', fixed=1000)
+    def report(captured):
+        return json.loads(calculate(captured).financial_manifest)['capital']
+
+    assert not report(first)['drawdown_alert']
+    DailyAssetSnapshot.objects.create(owner=v4_env['owner'], business_date=NOW.date()-timedelta(days=1),
+                                      total_assets='1000')
+    def current():
+        return capture(v4_env, valuation_at=timezone.now(), financial_state_enabled=True,
+                       calculation_closure_enabled=True)
+
+    frozen = current()
+    assert report(frozen)['drawdown_alert']
+    publish(calculate(frozen), owners=v4_env['owners'])
+    rows = DailyAssetSnapshot.objects.filter(owner=v4_env['owner'])
+    rows.update(total_assets=None)
+    assert report(current())['drawdown_alert']
+    rows.delete()
+    assert report(current())['drawdown_alert']
+    assert not report(first)['drawdown_alert']
+
+
+def test_capital_health_and_worker_exit(env, monkeypatch):
+    from io import StringIO
+    from django.core.management import call_command, CommandError
+    from pam.api.system_health import _capital_services
+    from pam.core import email_alerts as mail
+    from pam.jobs.management.commands import run_capital_services as worker
+
+    def services():
+        return {item['identifier']: item for item in _capital_services()}
+
+    for key in ('PAM_EMAIL_ALERTS_ENABLED', 'PAM_FMSA_TOKEN', 'PAM_FMSA_BASE_URL'):
+        monkeypatch.delenv(key, raising=False)
+    assert {k: v['status'] for k, v in services().items()} == dict(email_alerts='DISABLED', fmsa_sync='DISABLED')
+    monkeypatch.setenv('PAM_EMAIL_ALERTS_ENABLED', '1')
+    monkeypatch.setenv('PAM_FMSA_BASE_URL', 'https://example.invalid')
+    assert all(row['status'] == 'NEVER_RUN' for row in services().values())
+    now = timezone.now()
+    mail.record_service('fmsa_sync', 'OK', now - timedelta(minutes=46))
+    mail.deliver_due(now=now)
+    assert services()['fmsa_sync']['status'] == 'STALE'
+    assert services()['email_alerts']['status'] == 'HEALTHY'
+    assert services()['email_alerts']['last_success_at'] is None
+    monkeypatch.setattr(mail, '_send', lambda batch: None)
+    mail.enqueue('survival', now=now)
+    assert mail.deliver_due(now=now)['sent'] == 1
+    item = mail.enqueue('qdii', now=now)
+    item.attempts = 4
+    item.save()
+    monkeypatch.setattr(mail, '_send', MagicMock(side_effect=OSError()))
+    output = StringIO()
+    with pytest.raises(CommandError, match='EMAIL_DELIVERY_FAILED'):
+        call_command('run_capital_services', stdout=output)
+    stats = json.loads(output.getvalue())['email_alerts']
+    assert stats == dict(sent=0, retry=0, failed=1, claimed=1, oldest_due=now.isoformat())
+    alert = services()['email_alerts']
+    assert alert['status'] == 'FAILED' and alert['last_success_at'] == now.isoformat()
+    assert alert['terminal_failures'] == 1
+    monkeypatch.setattr(worker, 'sync_fmsa', lambda: None)
+    output = StringIO()
+    with pytest.raises(CommandError, match='FMSA_REFRESH_FAILED'):
+        call_command('run_capital_services', '--auto-sync-fmsa', stdout=output)
+    assert json.loads(output.getvalue())['fmsa_sync'] == 'FAILED'
+    after = services()['email_alerts']
+    assert after['terminal_failures'] == 1 and after['last_success_at'] == now.isoformat()
+
+
+def test_claim_clock_token_and_bounds(env, monkeypatch):
+    from pam.core import email_alerts as mail
+    monkeypatch.setenv('PAM_EMAIL_ALERTS_ENABLED', '1')
+    monkeypatch.setattr(mail, 'MAX_DELIVERIES', 2)
+    now = timezone.now()
+    for i in range(3):
+        mail.enqueue('survival', str(i), now=now)
+    clock = [now]
+    monkeypatch.setattr(timezone, 'now', lambda: clock[0])
+    tokens = set()
+
+    def send(batch):
+        item = batch[0]
+        item.refresh_from_db()
+        assert item.due_at == clock[0] + timedelta(minutes=10)
+        tokens.add(item.error)
+        if len(tokens) == 1:
+            item.error = 'CLAIM:replacement'
+            item.save()
+        clock[0] += timedelta(minutes=2)
+
+    monkeypatch.setattr(mail, '_send', send)
+    stats = mail.deliver_due()
+    assert stats['claimed'] == 2 and stats['sent'] == 1 and len(tokens) == 2
+    assert mail.AlertDelivery.objects.filter(status='SENDING', error='CLAIM:replacement').exists()
+    assert mail.AlertDelivery.objects.filter(status='PENDING').count() == 1
+
+
+def test_v4_frozen_purchase_notices_override_baseline(v4_env, monkeypatch):
+    from tests.assessment_fixtures import fund
+    from tests.collector.test_purchase_constraints import publish as publish_constraints
+    from pam.calculation.publication import calculate
+
+    _, _, _, rows = publish_constraints(v4_env)
+    fact = next(row for row in rows if row.status == 'LIMITED')
+    fund(v4_env, code=fact.share_code)
+    monkeypatch.setattr('pam.accounts.purchase_notices.dca_notices',
+                        lambda *args: [dict(effect='SUSPENDED', channel='ALL')])
+    captured = capture(v4_env, constraint_ids=(fact.pk,))
+    monkeypatch.setattr('pam.accounts.purchase_notices.dca_notices', lambda *args: ())
+    constraints = json.loads(calculate(captured).rebalance_manifest)['execution_constraints']
+    assert constraints[0]['state'] == 'SUSPENDED'
+    assert constraints[0]['restriction'] == 'DCA_PURCHASE_SUSPENDED'
+    assert constraints[0]['purchase_channel'] == 'OTHER'

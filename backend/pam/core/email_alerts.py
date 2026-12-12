@@ -5,6 +5,7 @@ import smtplib
 import ssl
 from datetime import timedelta
 from email.message import EmailMessage
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from django.db import DatabaseError, transaction
@@ -36,11 +37,13 @@ def service_state(name):
 
 
 @transaction.atomic
-def record_service(name, outcome, now):
+def record_service(name, outcome, now, *, succeeded=None):
     row = service_state(name)
     row.generation += 1
     row.payload.update(last_attempt=now.isoformat(), error=outcome)
-    if outcome == 'OK':
+    if succeeded is None:
+        succeeded = outcome == 'OK'
+    if succeeded:
         row.payload['last_success'] = now.isoformat()
     row.save()
 
@@ -87,32 +90,42 @@ def _send(batch):
             raise RuntimeError('Delivery refused')
 
 
+MAX_DELIVERIES = 32
+
+
 def deliver_due(*, now=None):
-    now = now or timezone.now()
+    stats = dict(sent=0, retry=0, failed=0, oldest_due=None, claimed=0)
     if not enabled():
-        return 0
-    sent = 0
-    failed = False
-    while True:
+        return stats
+    while stats['claimed'] < MAX_DELIVERIES:
         with transaction.atomic():
             service_state('email_alerts')
-            due = AlertDelivery.objects.filter(status__in=['PENDING', 'SENDING'], due_at__lte=now).order_by('pk')
+            claimed_at = now or timezone.now()
+            due = AlertDelivery.objects.select_for_update().filter(
+                status__in=['PENDING', 'SENDING'], due_at__lte=claimed_at).order_by('due_at', 'pk')
             first = due.first()
             if not first:
                 break
-            batch = list(due.filter(rule_key__startswith='q1:')) if first.rule_key.startswith('q1:') else [first]
+            if not stats['claimed']:
+                stats['oldest_due'] = first.due_at.isoformat()
+            batch = [first]
+            if first.rule_key.startswith('q1:'):
+                batch = list(due.filter(rule_key__startswith='q1:')[:MAX_DELIVERIES - stats['claimed']])
+            # While SENDING the diagnostic field holds a transient ownership token.
+            token = 'CLAIM:' + uuid4().hex
             rows = AlertDelivery.objects.filter(pk__in=[item.pk for item in batch])
-            lease = now + timedelta(minutes=10)
-            rows.update(status='SENDING', due_at=lease, attempts=F('attempts') + 1)
-        claimed = rows.filter(status='SENDING', due_at=lease)
+            stats['claimed'] += rows.update(status='SENDING', due_at=claimed_at + timedelta(minutes=10),
+                                            error=token, attempts=F('attempts') + 1)
+        claimed = rows.filter(status='SENDING', error=token)
         try:
             _send(batch)
         except Exception:
-            failed = True
-            claimed.filter(attempts__gte=5).update(status='FAILED', error='SMTP_FAILURE')
-            claimed.filter(attempts__lt=5).update(status='PENDING', error='SMTP_FAILURE')
+            with transaction.atomic():
+                stats['failed'] += claimed.filter(attempts__gte=5).update(status='FAILED', error='SMTP_FAILURE')
+                stats['retry'] += claimed.filter(attempts__lt=5).update(
+                    status='PENDING', error='SMTP_FAILURE', due_at=(now or timezone.now()) + timedelta(minutes=10))
         else:
-            sent += claimed.update(status='SENT', sent_at=now, error='')
-    if failed or sent:
-        record_service('email_alerts', 'NETWORK' if failed else 'OK', now)
-    return sent
+            stats['sent'] += claimed.update(status='SENT', sent_at=now or timezone.now(), error='')
+    outcome = 'NETWORK' if stats['failed'] or stats['retry'] else 'OK'
+    record_service('email_alerts', outcome, now or timezone.now(), succeeded=stats['sent'] > 0)
+    return stats

@@ -161,18 +161,23 @@ def _verify_token(token, expected):
 
 
 def _check_tier_change(owner_id, old, new, *, lock=False):
-    from .presets import PRESETS, equity_tier
+    from decimal import Decimal
     from .models import CapitalState
     from pam.calculation.models import RiskAssessment
 
-    def target(config):
+    def exposure(config):
         params = config['parameters']
-        tier = equity_tier(*(params[f'allocation.equity.{side}']['value'] for side in ('lower', 'upper')))
-        return PRESETS[tier][0][0]
+        lower, upper = (Decimal(params[f'allocation.equity.{side}']['value']) for side in ('lower', 'upper'))
+        return (lower + upper) / 2, upper
+
+    def mode(config):
+        return config['parameters'].get('goal.downshift_mode', {}).get('value')
 
     # Leaving v4 removes the drawdown guard even for an equal or lower target.
-    if old['schema_version'] == new['schema_version'] and target(new) <= target(old):
-        return
+    if old['schema_version'] == new['schema_version']:
+        disabling = mode(new) == 'OFF' and mode(old) != 'OFF'
+        if not disabling and all(after <= before for after, before in zip(exposure(new), exposure(old))):
+            return
     states = CapitalState.objects.filter(owner_id=owner_id)
     state = (states.select_for_update() if lock else states).first()
     if not state:
@@ -180,7 +185,14 @@ def _check_tier_change(owner_id, old, new, *, lock=False):
     compact = RiskAssessment.objects.filter(
         run__owner_id=owner_id, pk=state.assessment_id,
     ).values_list('run__compact_manifest', flat=True).first()
-    if state.phase != 'ACTIVE' or (compact and json.loads(compact)['financial']['capital'].get('drawdown_alert')):
+    try:
+        capital = json.loads(compact)['financial']['capital']
+        alert = capital['drawdown_alert']
+        if type(alert) is not bool:
+            raise ValueError()
+    except (ValueError, TypeError, KeyError):
+        raise StrategyError('CAPITAL_EVIDENCE_UNAVAILABLE', 409) from None
+    if state.phase != 'ACTIVE' or alert:
         raise StrategyError('TIER_UPSHIFT_FROZEN', 409)
 
 

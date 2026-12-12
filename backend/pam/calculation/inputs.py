@@ -295,14 +295,15 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             raise ValueError('TRIAL_INPUT_GENERATION_CHANGED')
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
+        accounts = account_inputs(owner_id)
         if strategy.schema_version == 4:
             from .capital_state import capture_capital
             from .asymmetric_capital import ROUND_37
+            # Always mark new captures. Null history and FMSA also occur in v3.4.0.
             policy_manifest['capital_ruleset'] = ROUND_37
-            policy_manifest['capital_state'] = capture_capital(owner_id, valuation_date, valuation_at)
-        accounts = account_inputs(owner_id)
+            policy_manifest['capital_state'] = capture_capital(owner_id, valuation_date, valuation_at, accounts)
         from pam.accounts.cashflow import snapshot_cashflow
-        from pam.accounts.dca_deduction import capture_effects
+        from pam.accounts.dca_effects import capture_effects
         cashflow = (snapshot_cashflow(owner_id, valuation_date, valuation_at=valuation_at)
             if calculation_closure_enabled or financial_state_enabled else None)
         deductions = capture_effects(owner_id, accounts, valuation_date, valuation_at,

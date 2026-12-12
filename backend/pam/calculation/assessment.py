@@ -608,16 +608,44 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
             mode=YTMMode(mode) if name == 'ytm' and mode is not None else None,
             benchmark=benchmark_metric if name == 'ytm' else None)
     from .purchase_scope import POLICY as PURCHASE_SCOPE_POLICY, purchase_accounts
+    from pam.market.fund_disclosure_store import disclosure_index, select_current_constraint
+    from pam.market.purchase_rules import resolve_purchase
     constraints = []
+    baselines, disclosures = {}, []
+    for leaf in leaves:
+        if leaf['model'] == 'purchase_constraint':
+            baselines.setdefault(leaf['data']['share_code'], []).append(leaf)
+        elif leaf['model'] == 'fund_disclosure':
+            disclosures.append(leaf)
+    indexed = disclosure_index(disclosures, ctx.valuation_date)
+    capital = p.get('capital_state', {})
+    resolved = {}
     for kind, a in purchase_accounts(p['accounts'], ctx.valuation_date,
             include_plans=p.get('purchase_scope_policy') == PURCHASE_SCOPE_POLICY):
         code = a['entity']['fund_code']
-        matches = [l for l in leaves if l['model'] == 'purchase_constraint' and l['data']['share_code'] == code]
+        matches = baselines.get(code, ())
         fact = matches[0] if len(matches) == 1 else None
-        disclosures=[l for l in leaves if l['model']=='fund_disclosure']
-        if disclosures:
-            from pam.market.fund_disclosure_store import select_current_constraint
-            selected=select_current_constraint(code,on_date=ctx.valuation_date,baseline=fact,disclosures=disclosures)
+        decision = None
+        if 'notices' in capital:
+            if code not in resolved:
+                channels = capital['notices'].get(code) or {'OTHER': []}
+                events = [dict(row['data']['payload'], disclosure_identity=row['identity'],
+                               input_kind='purchase_constraint') for row in matches]
+                events.extend(indexed.get(code, ()))
+                decisions = [resolve_purchase(code, channel, ctx.valuation_date, events, notices,
+                             capital['spent_by_channel']) for channel, notices in channels.items()]
+                decision = decisions[0]
+                if len(decisions) != 1:
+                    decision['reason'] = 'CONFLICTING_PURCHASE_CHANNELS'
+                resolved[code] = decision
+            decision = resolved[code]
+            selected = decision['fact']
+            fact = next((row for row in matches if row['identity'] == selected.get('disclosure_identity')), None)
+            if selected.get('input_kind') == 'fund_disclosure':
+                fact = dict(model='fund_disclosure', identity=selected['disclosure_identity'], data=dict(
+                    selected, constraint_scope=selected.get('scope'), limit_text=selected.get('limit')))
+        elif disclosures:
+            selected = select_current_constraint(code, on_date=ctx.valuation_date, baseline=fact, indexed=indexed)
             if selected and selected.get('input_kind')=='fund_disclosure':
                 fact=dict(model='fund_disclosure',identity=selected['disclosure_identity'],data=dict(
                     status=selected['status'],effective_date=selected['effective_date'],source_date=selected['source_date'],
@@ -627,6 +655,11 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
         raw = fact['data']['status'] if fact else 'UNKNOWN'
         state = {'OPEN': ExecutionState.NORMAL, 'LIMITED': ExecutionState.CONSTRAINED,
             'SUSPENDED': ExecutionState.SUSPENDED}.get(raw)
+        if decision:
+            if decision['reason']:
+                state = ExecutionState.SUSPENDED if decision['reason'] == 'DCA_PURCHASE_SUSPENDED' else None
+            elif decision['boundaries'] and state == ExecutionState.NORMAL:
+                state = ExecutionState.CONSTRAINED
         scope = kind + '_' + a['data']['logical_entity_id'].replace('-', '')
         definition = RuleDefinition('purchase_execution', 'wu021.v1', RiskDomain.EXECUTION, scope,
             False, ('current', 'configuration'), 'execution_state', Applicability.APPLICABLE, None)
@@ -651,12 +684,15 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
             limit_unit=fact['data']['limit_unit'] if fact else None,
             threshold_inclusive=fact['data'].get('threshold_inclusive',fact['data'].get('payload',{}).get('threshold_inclusive')) if fact else None,
             aggregation_codes=fact['data'].get('aggregation_codes',fact['data'].get('payload',{}).get('aggregation_codes')) if fact else None))
+        if decision:
+            constraints[-1].update(purchase_channel=decision['channel'], boundaries=decision['boundaries'],
+                aggregation_codes=decision['codes'], restriction=decision['reason'])
     data = DataEvaluation(aggregate_data_status((status,
         DataStatus.FRESH if allocation.coverage_complete else DataStatus.MISSING)), ())
     risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)
     if v4:
-        from .asymmetric_capital import capital_report
-        with arithmetic() if 'capital_ruleset' in p else nullcontext():
+        from .asymmetric_capital import capital_generation, capital_report
+        with arithmetic() if capital_generation(p) else nullcontext():
             financial['capital'] = capital_report(p, parameter, floor, allocation, positions, constraints,
                 net.value if net is not None else None, status == DataStatus.FRESH, goal,
                 fmsa=p['capital_state'].get('fmsa'))

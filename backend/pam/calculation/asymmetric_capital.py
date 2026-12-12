@@ -7,6 +7,18 @@ from .bonds.market_metrics import add_months
 
 
 ROUND_37 = 'ROUND_3_7'
+TRANSITIONAL = 'V3_4_0'
+
+
+def capital_generation(p):
+    if 'capital_ruleset' in p:
+        if p['capital_ruleset'] != ROUND_37:
+            raise ValueError('Unsupported capital ruleset')
+        return ROUND_37
+    # v3.4.0 always captured both keys, including null values.
+    if {'history', 'fmsa'} <= p['capital_state'].keys():
+        return TRANSITIONAL
+    return None
 
 
 def minor(amount):
@@ -102,7 +114,7 @@ def captured_floor(positions, snapshot, day, bonds, parameter):
 
 
 def _legacy_remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
-    # Unmarked captures must replay the original first-match ordering exactly.
+    # Pre-v3.4.1 captures must replay the original first-match ordering exactly.
     buckets = dict(plan_buckets or {})
     buckets.update({a['entity'].get('fund_code'): a['entity']['bucket'] for a in accounts
                     if a['entity'].get('bucket')})
@@ -143,19 +155,29 @@ def _constraint_cap(fact):
     return cap - int(fact.get('threshold_inclusive') is False and exact == cap)
 
 
-def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
-    buckets = dict(plan_buckets or {})
-    buckets.update({a['entity'].get('fund_code'): a['entity']['bucket'] for a in accounts
-                    if a['entity'].get('bucket')})
+def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None, *, conflicts=None):
+    buckets = {}
+    for code, value in (plan_buckets or {}).items():
+        buckets[code] = set(value if isinstance(value, list) else [value]) - {None}
+    for row in accounts:
+        entity = row['entity']
+        if entity.get('bucket'):
+            buckets.setdefault(entity.get('fund_code'), set()).add(entity['bucket'])
     limits = {'sp500': 0, 'nasdaq100': 0}
     # Overlapping lists describe one pool, including transitive links.
-    links, caps = {}, {}
+    links, caps, residuals = {}, {}, {}
     for fact in constraints:
         code = fact['code']
         links.setdefault(code, set())
         for member in fact.get('aggregation_codes') or ():
             links[code].add(member)
             links.setdefault(member, set()).add(code)
+        if 'boundaries' in fact:
+            room = min((item['remaining_minor'] for item in fact['boundaries']), default=budget)
+            if fact['state'] not in ('NORMAL', 'CONSTRAINED') or fact.get('restriction'):
+                room = 0
+            residuals[code] = min(room, residuals.get(code, room))
+            continue
         cap = _constraint_cap(fact)
         if cap is not None:
             caps[code] = min(cap, caps.get(code, cap))
@@ -167,27 +189,35 @@ def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
             code = pending.pop()
             codes.add(code)
             pending.update(links.pop(code) - codes)
-        destinations = {buckets[k] for k in codes if k in buckets}
+        destinations = {bucket for k in codes for bucket in buckets.get(k, ())}
+        if len(destinations) > 1 and conflicts is not None:
+            conflicts.append(dict(reason='FUND_BUCKET_CONFLICT', codes=sorted(codes), buckets=sorted(destinations)))
         if len(destinations) != 1 or not destinations <= limits.keys():
             continue  # Ambiguous shared pool cannot safely fund either bucket.
         cap = min((caps[k] for k in codes if k in caps), default=None)
-        available = budget if cap is None else max(0, cap - sum(spent.get(k, 0) for k in codes))
-        limits[destinations.pop()] += available
+        remaining = [residuals[k] for k in codes if k in residuals]
+        if cap is not None:
+            remaining.append(max(0, cap - sum(spent.get(k, 0) for k in codes)))
+        limits[destinations.pop()] += min(remaining, default=budget)
     return limits
 
 
-def clean_fmsa(snapshot):
+def clean_fmsa(snapshot, evaluation_day, at):
+    from pam.market.fmsa_sync import signal_dates
     signals = {}
     for key, item in snapshot.signals.items():
         if not isinstance(item, dict) or item.get('available') is False:
             continue
         try:
-            day = date.fromisoformat(item.get('date'))
+            day = date.fromisoformat(item.get('data_date', item.get('date')))
+            if day > evaluation_day:
+                continue
+            dates = signal_dates(key, day, snapshot.fetched_at, at)
             loss = Decimal(str(item.get('drawdown')))
-        except (ArithmeticError, TypeError, ValueError):
+        except (ArithmeticError, KeyError, TypeError, ValueError):
             continue
         if loss.is_finite() and -1 <= loss <= 0 and loss.as_tuple().exponent >= -250:
-            signals[key] = dict(date=day.isoformat(), drawdown=format(loss, 'f'))
+            signals[key] = dict(date=day.isoformat(), drawdown=format(loss, 'f'), **dates)
     valuation = {k: str(v) if isinstance(v, float) else v for k, v in snapshot.valuation.items()
                  if type(v) in (int, float, str)}
     return dict(fetched_at=snapshot.fetched_at.isoformat(), signals=signals, valuation=valuation)
@@ -223,17 +253,19 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     state = p['capital_state']
     phase, confirm = downshift(state['phase'], parameter('goal.downshift_mode'), net,
         goal['target_assets'] if goal['enabled'] else None, parameter('goal.downshift_rearm_ratio'), fresh)
-    ruleset = p.get('capital_ruleset')
-    if 'capital_ruleset' in p and ruleset != ROUND_37:
-        raise ValueError('Unsupported capital ruleset')
+    ruleset = capital_generation(p)
     result = dict(floor=floor, phase=phase, can_confirm=confirm, plan=None,
                   tactical_reserved_minor=state['reserved_minor'], previous_phase=state['phase'])
-    if ruleset == ROUND_37:
+    if ruleset:
         tier = equity_tier(parameter('allocation.equity.lower'), parameter('allocation.equity.upper'))
         threshold = DRAWDOWN_THRESHOLDS[tier]
         history = state.get('history')
         drawdown = None
-        if history and history.get('valid', True) and allocation.coverage_complete:
+        if ruleset == TRANSITIONAL:
+            if history and allocation.coverage_complete and allocation.personal_total.value is not None:
+                adjusted = allocation.personal_total.value - Decimal(history['flow_minor']) / 100
+                drawdown = min(Decimal(0), Decimal(history['ratio']) * adjusted / Decimal(history['previous']) - 1)
+        elif history and history.get('valid', True) and allocation.coverage_complete:
             current = allocation.personal_total.value
             previous, ratio = Decimal(history['previous']), Decimal(history['ratio'])
             if current is not None and current > 0 and previous > 0 and ratio > 0:
@@ -241,7 +273,9 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
                 if adjusted > 0:
                     drawdown = min(Decimal(0), ratio * adjusted / previous - 1)
         # No history is a first observation. A broken chain cannot prove recovery.
-        alert = history is not None and (drawdown is None or drawdown <= threshold)
+        alert = drawdown is not None and drawdown <= threshold
+        if ruleset == ROUND_37 and history is not None and drawdown is None:
+            alert = True
         result.update(can_confirm=confirm and not alert, tier=tier, drawdown_mode='ALERT_ONLY',
                       drawdown_alert=alert, portfolio_drawdown=format(drawdown, 'f') if drawdown is not None else None,
                       drawdown_threshold=str(threshold), tactical_frozen=alert or phase != 'ACTIVE',
@@ -261,12 +295,15 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     equity = {key: sum(minor(pos.value) for pos in positions if pos.equity_bucket == key)
               for key in ('sp500', 'nasdaq100', 'china_low_vol_dividend')}
     budget = plan['buy_minor']['equity']
-    resolve_limits = remaining_limits if ruleset == ROUND_37 else _legacy_remaining_limits
-    limits = resolve_limits(p['accounts'], constraints if fresh else [], state['spent'], budget,
-                            state.get('plan_buckets'))
-    allocate = equity_increment if ruleset == ROUND_37 else allocate_increment
+    conflicts = []
+    inputs = (p['accounts'], constraints if fresh else [], state['spent'], budget, state.get('plan_buckets'))
+    limits = (remaining_limits(*inputs, conflicts=conflicts) if ruleset == ROUND_37
+              else _legacy_remaining_limits(*inputs))
+    if conflicts:
+        result['limit_conflicts'] = sorted(conflicts, key=lambda row: row['codes'])
+    allocate = equity_increment if ruleset else allocate_increment
     detail = allocate(budget, equity, bands('equity', equity), limits)
-    if ruleset == ROUND_37:
+    if ruleset:
         plan.update(us_equity_share=detail['us_equity_share'], us_equity_capped=detail['us_equity_capped'])
     plan['q1_destinations'] = ['MMF', 'SHORT_BOND']
     plan.update(equity_minor=detail['buy_minor'], q1_minor=detail['q1_minor'],
@@ -277,9 +314,10 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     barbell['short'] += bond - sum(barbell.values())
     plan['barbell_minor'] = barbell
     qdii_codes = {a['entity'].get('fund_code') for a in p['accounts'] if a['entity'].get('bucket') in limits}
-    qdii_codes.update(code for code, bucket in state.get('plan_buckets', {}).items() if bucket in limits)
+    qdii_codes.update(code for code, value in state.get('plan_buckets', {}).items()
+                      if any(bucket in limits for bucket in (value if isinstance(value, list) else [value])))
     result.update(plan=plan, resumed=any(limits.get(key, 0) and detail['buy_minor'][key]
                                         for key in state['queue']),
-                  anomaly=any(row['state'] in (None, 'SUSPENDED') for row in constraints
+                  anomaly=bool(conflicts) or any(row['state'] in (None, 'SUSPENDED') for row in constraints
                               if row['code'] in qdii_codes))
     return result

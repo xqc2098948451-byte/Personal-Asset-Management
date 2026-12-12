@@ -250,16 +250,17 @@ def _validate_tables(tables, user_id):
 
 
 def private_payload(user_id, tables):
-    payload = {'format': FORMAT, 'user_id': user_id, 'tables': tables}
+    payload = {'format': FORMAT, 'user_id': user_id, 'capabilities': contract.snapshot_capabilities(), 'tables': tables}
     validate_private_payload(payload, expected_user_id=user_id)
     return payload
 
 
 def validate_private_payload(payload, *, expected_user_id):
-    if (type(payload) is not dict or payload.keys() != {'format', 'user_id', 'tables'}
+    if (type(payload) is not dict or payload.keys() - {'capabilities'} != {'format', 'user_id', 'tables'}
             or payload.get('format') != FORMAT or not _valid_user_id(expected_user_id)
             or type(payload.get('user_id')) is not int or payload['user_id'] != expected_user_id):
         raise RestoreInvalid('Managed private archive account binding differs.')
+    contract.validate_snapshot_capability(payload, payload['tables'])
     return _validate_tables(payload['tables'], expected_user_id)
 
 

@@ -35,7 +35,7 @@ def _personal_package(tables, applied, schema_hash, source_hash, record, *, sour
     if len(raw) > contract.personal_byte_limit(source_backend):
         raise BackupInvalid('PERSONAL byte bound exceeded.')
     receipt = file_receipt(raw)
-    manifest = dict(format=contract.FORMAT, component='PERSONAL',
+    manifest = dict(format=contract.FORMAT, component='PERSONAL', capabilities=contract.snapshot_capabilities(),
         copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED',
         backup_id=str(record.pk), snapshot_id=str(record.pk),
         snapshot_at=record.snapshot_at.isoformat(), schema_version=1,

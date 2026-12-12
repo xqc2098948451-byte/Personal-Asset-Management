@@ -79,8 +79,9 @@ async function checkForUpdate(manual = false) {
   updateStatus.value = ''
   try {
     availableUpdate.value = await checkAndroidUpdate()
-    updateInstallError.value = ''
-    updateIntegrityFailed.value = false
+    updateIntegrityFailed.value = !!availableUpdate.value && !availableUpdate.value.sha256
+    updateInstallError.value = updateIntegrityFailed.value
+      ? '发布元数据缺少有效的 SHA-256 摘要，已禁用下载。请重新检查更新。' : ''
     installerOpened.value = false
     if (manual) {
       if (availableUpdate.value) closeMore()
@@ -124,10 +125,10 @@ async function installUpdate() {
         updateInstallError.value = '安装包与当前应用不匹配，请重新检查更新。'
         break
       case 'INSTALL_LAUNCH_FAILED':
-        updateInstallError.value = '无法打开系统安装界面，请重试或使用直接下载链接。'
+        updateInstallError.value = '无法打开系统安装界面，请重试。'
         break
       default:
-        updateInstallError.value = '暂时无法下载并安装更新，请重试或使用直接下载链接。'
+        updateInstallError.value = '暂时无法下载并安装更新，请重试。'
     }
   } finally {
     installingUpdate.value = false
@@ -267,7 +268,8 @@ async function logout() {
         <button v-if="updateIntegrityFailed" type="button" :disabled="checkingUpdate" @click="checkForUpdate(true)">
           {{ checkingUpdate ? '正在检查更新…' : '重新检查更新' }}
         </button>
-        <a v-if="!installingUpdate && !updateIntegrityFailed" :href="availableUpdate.downloadUrl">直接下载 APK</a>
+        <a v-if="availableUpdate.sha256 && availableUpdate.downloadUrl && !installingUpdate && !updateIntegrityFailed"
+          :href="availableUpdate.downloadUrl">直接下载 APK</a>
         <button v-if="availableUpdate.sha256 && !updateIntegrityFailed" class="update-install" type="button"
           :disabled="installingUpdate" @click="installUpdate">
           下载并安装

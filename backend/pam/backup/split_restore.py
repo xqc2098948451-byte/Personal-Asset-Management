@@ -89,6 +89,8 @@ def _load(record, package):
     fields = {'format', 'component', 'copy_scope', 'independent_copy', 'backup_id', 'snapshot_id',
         'snapshot_at', 'schema_version', 'migrations', 'schema_hash', 'source_snapshot_sha256',
         'personal_hash', 'row_counts', 'table_hashes', 'files'}
+    if type(manifest) is dict and 'capabilities' in manifest:
+        fields.add('capabilities')
     if type(manifest) is dict and manifest.get('source_backend') == 'postgresql':
         fields.add('source_backend')
     if (hashlib.sha256(raw).hexdigest() != record.manifest_sha256 or type(manifest) is not dict or
@@ -115,6 +117,7 @@ def _load(record, package):
     if not verify_payload(payload, format=contract.FORMAT, component='PERSONAL', snapshot_id=str(record.pk)):
         raise RestoreInvalid('Unsupported PERSONAL payload.')
     tables = payload['tables']
+    contract.validate_snapshot_capability(manifest, tables)
     from . import schema_compat as versions
 
     applied = {tuple(migration) for migration in manifest['migrations']}

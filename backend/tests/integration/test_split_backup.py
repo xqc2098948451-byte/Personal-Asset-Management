@@ -149,6 +149,9 @@ def test_daily_asset_peaks_round_trip(personal_env, tmp_path):
     packages.mkdir(mode=0o700)
     restores.mkdir(mode=0o700)
     record = api()(e['store'], packages, owner=e['owner'])
+    package = packages / record.package_name
+    manifest = json.loads((package / 'manifest.json').read_bytes())
+    assert manifest['capabilities'] == {'daily_asset_snapshots': True}
     receipt = restore_personal(record, packages, restores, 'daily', owner=e['owner'])
     assert receipt.status == 'PASS'
     with sqlite3.connect(restores / 'daily' / 'database.sqlite3') as restored:
@@ -156,6 +159,31 @@ def test_daily_asset_peaks_round_trip(personal_env, tmp_path):
                                 "AND business_date BETWEEN '2026-01-01' AND '2026-01-03' ORDER BY business_date",
                                 (e['owner'].pk,)).fetchall()
         assert rows == [('1000.001',), ('500.00',), (None,)]
+
+    from pam.backup import split_contract as contract
+    from pam.backup.bundle import file_receipt
+    from pam.backup.split_restore import _load
+
+    payload = json.loads((package / 'personal.json').read_bytes())
+    del payload['tables'][contract.DAILY_TABLE]
+    raw = contract.canonical(payload)
+    (package / 'personal.json').write_bytes(raw)
+    manifest['files']['personal.json'] = file_receipt(raw)
+    manifest['personal_hash'] = hashlib.sha256(raw).hexdigest()
+    for key in ('row_counts', 'table_hashes'):
+        del manifest[key][contract.DAILY_TABLE]
+
+    def load():
+        data = contract.canonical(manifest)
+        (package / 'manifest.json').write_bytes(data)
+        record.manifest_sha256 = hashlib.sha256(data).hexdigest()
+        return _load(record, package)
+
+    with pytest.raises(contract.RestoreInvalid, match='daily_asset_snapshots'):
+        load()
+    del manifest['capabilities']
+    with pytest.warns(RuntimeWarning, match='historical asset peaks'):
+        load()
 
 
 def test_unheld_dca_plan_survives_personal_backup_and_restore(personal_env, tmp_path):

@@ -61,3 +61,16 @@ systemctl --user list-timers pam-formal-log-retention.timer
 ```
 
 主机默认命名空间的 journal 由 root 单独配置。经主机变更授权后，在已审发布目录运行 `sudo sh ops/server/formal/install_journald_30d_retention.sh`。脚本在 `/etc/systemd/journald.conf.d/pam-retention.conf` 设置 `[Journal]` 的 `MaxRetentionSec=30day`。重复运行会保留相同配置并重启 `systemd-journald.service`。管理员可通过 `systemd-analyze cat-config systemd/journald.conf` 核对最终生效顺序及 `MaxRetentionSec`，并通过 `systemctl is-active systemd-journald.service` 核对服务状态。该设置适用于主机默认 journal 中的全部服务，journald 按归档文件清理。 [journald 配置参考](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html)
+
+## 资本服务
+
+正式发布验证末段安装并启用用户级 `pam-formal-capital-services.timer`。首次启动约 2 分钟后触发，此后每 15 分钟运行一次
+`manage.py run_capital_services --auto-sync-fmsa`，沿用正式 backend 和私有 web.env。
+未设置 PAM_FMSA_BASE_URL 和 PAM_FMSA_TOKEN 时跳过同步，仅配置其中一项会报告配置失败。
+邮件由 PAM_EMAIL_ALERTS_ENABLED 控制，启用时配置 PAM_SMTP_USER、PAM_SMTP_PASS 和 PAM_ALERT_TO。
+
+用 `systemctl --user status pam-formal-capital-services.timer` 核对排期，用
+`journalctl --user -u pam-formal-capital-services.service` 核对 JSON 统计。
+每轮最多认领 32 条，失败 10 分钟后重试，第五次失败进入 FAILED。终态失败或同步失败使命令非零退出。
+健康页按服务区分 DISABLED、NEVER_RUN、HEALTHY、STALE、FAILED。心跳超过 45 分钟视为过期。
+空队列正常轮询只更新心跳，最近投递成功时间与终态失败记录独立保留。

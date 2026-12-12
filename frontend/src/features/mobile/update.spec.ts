@@ -1,6 +1,9 @@
 import { App } from '@capacitor/app'
 import { Capacitor, CapacitorHttp } from '@capacitor/core'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import AppShell from '../../layouts/AppShell.vue'
 import { checkAndroidUpdate, downloadAndroidUpdate } from './update'
 
 vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn() } }))
@@ -43,11 +46,11 @@ it.each([[false, 'web'], [true, 'ios']])('skips native plugins on unsupported pl
   expect(request).not.toHaveBeenCalled()
 })
 
-it.each([{ versionCode: 10 }, '{"versionCode":10}'])('offers a newer build from the configured origin (%j)', async data => {
+it.each([{ versionCode: 10 }, '{"versionCode":10}'])('withholds the APK URL for unsigned metadata (%j)', async data => {
   request.mockResolvedValueOnce(reply(data))
 
   await expect(checkAndroidUpdate()).resolves.toEqual({
-    versionCode: 10, downloadUrl: 'https://pam.example.test:8443/downloads/pam-android-latest.apk',
+    versionCode: 10,
   })
   expect(request).toHaveBeenCalledWith(expect.objectContaining({
     url: 'https://pam.example.test:8443/downloads/version.json', method: 'GET', disableRedirects: true,
@@ -66,9 +69,9 @@ it('reads rich metadata while keeping the configured APK URL', async () => {
   })
 })
 
-it('ignores unusable optional values and preserves the legacy link', async () => {
+it('withholds the download link for malformed digests', async () => {
   request.mockResolvedValueOnce(reply({ versionCode: 10, versionName: '  ', sha256: '1234', notes: {}, publishedAt: 42 }))
-  await expect(checkAndroidUpdate()).resolves.toEqual({ versionCode: 10, downloadUrl })
+  await expect(checkAndroidUpdate()).resolves.toEqual({ versionCode: 10 })
 })
 
 it('forwards native progress and removes its listener when installation fails', async () => {
@@ -83,7 +86,7 @@ it('forwards native progress and removes its listener when installation fails', 
 
   await expect(downloadAndroidUpdate({ versionCode: 10, downloadUrl, sha256 }, report)).rejects.toThrow('SHA-256 mismatch')
   expect(plugin.addListener).toHaveBeenCalledWith('progress', expect.any(Function))
-  expect(plugin.downloadAndInstall).toHaveBeenCalledWith({ url: downloadUrl, sha256 })
+  expect(plugin.downloadAndInstall).toHaveBeenCalledWith({ url: downloadUrl, sha256, versionCode: 10 })
   expect(report).toHaveBeenCalledWith(progress)
   expect(remove).toHaveBeenCalledOnce()
 })
@@ -126,4 +129,28 @@ it('requires the same validated HTTPS origin as the native API client', async ()
   vi.stubEnv('VITE_API_ORIGIN', 'http://pam.example.test')
   await expect(checkAndroidUpdate()).rejects.toMatchObject({ code: 'INVALID_API_ORIGIN' })
   expect(request).not.toHaveBeenCalled()
+})
+
+it('blocks APK actions until a recheck supplies a digest', async () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', component: { render: () => null } }],
+  })
+  await router.push('/')
+  request.mockResolvedValueOnce(reply({ versionCode: 10 }))
+    .mockResolvedValueOnce(reply({ versionCode: 10, sha256 }))
+  const view = mount(AppShell, { attachTo: document.body, global: { plugins: [router] } })
+  try {
+    await flushPromises()
+    const dialog = view.get('[role="dialog"]')
+    expect(dialog.get('[role="alert"]').text()).toContain('发布元数据')
+    expect(dialog.find('a').exists()).toBe(false)
+    expect(dialog.find('.update-install').exists()).toBe(false)
+    await dialog.findAll('button').find(button => button.text() === '重新检查更新')!.trigger('click')
+    await flushPromises()
+    expect(dialog.find('[role="alert"]').exists()).toBe(false)
+    expect(dialog.find('.update-install').exists()).toBe(true)
+  } finally {
+    view.unmount()
+  }
 })

@@ -36,7 +36,14 @@ def test_daily_snapshot_private_archive_round_trip():
     with pytest.raises(RestoreInvalid, match='account ownership'):
         backup.private_payload(42, tables)
     del tables['history_dailyassetsnapshot']
-    assert backup.validate_private_payload(backup.private_payload(42, tables), expected_user_id=42) == []
+    with pytest.raises(RestoreInvalid, match='daily_asset_snapshots'):
+        backup.private_payload(42, tables)
+    payload['tables'].pop('history_dailyassetsnapshot')
+    with pytest.raises(RestoreInvalid, match='daily_asset_snapshots'):
+        backup.validate_private_payload(payload, expected_user_id=42)
+    assert payload.pop('capabilities') == {'daily_asset_snapshots': True}
+    with pytest.warns(RuntimeWarning, match='historical asset peaks'):
+        assert backup.validate_private_payload(payload, expected_user_id=42) == []
 
 
 def test_managed_import_restores_zero_balance_before_archive_confirmation():

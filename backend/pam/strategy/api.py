@@ -168,7 +168,8 @@ def capital_status(request):
                  and run.strategy_version_id == current_activation(request.user.pk).strategy_version_id
                  and MarketState.objects.filter(pk=1, data_generation=compact['market_generation'], integrity_ok=True).exists())
         return _response(request, dict(assessment_id=str(state.assessment_id), report=report,
-            phase=state.phase, current=valid, can_confirm=valid and state.can_confirm), strategy_version_id=run.strategy_version_id)
+            phase=state.phase, current=valid, can_confirm=valid and state.can_confirm), strategy_version_id=run.strategy_version_id,
+            run_id=str(run.pk), generation=run.data_generation)
 
 
 urlpatterns = [

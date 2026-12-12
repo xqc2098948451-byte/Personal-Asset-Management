@@ -2,6 +2,8 @@ package com.personalassetmanagement.app;
 
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
@@ -21,6 +23,10 @@ import java.net.URI;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.net.ssl.HttpsURLConnection;
@@ -30,16 +36,19 @@ public class AppUpdatePlugin extends Plugin {
     private static final String APK_PATH = "/downloads/pam-android-latest.apk";
     private static final String APK_TYPE = "application/vnd.android.package-archive";
     private static final String CACHE_PREFIX = "pam-update-";
+    private static final long MAX_APK_BYTES = 128L * 1024 * 1024;
+    private static final long DOWNLOAD_TIMEOUT_MS = TimeUnit.MINUTES.toMillis(5);
     private final AtomicBoolean updating = new AtomicBoolean();
 
     @PluginMethod
     public void downloadAndInstall(PluginCall call) {
         String source = call.getString("url", "");
         String sha256 = call.getString("sha256", "");
+        long targetVersion = call.getInt("versionCode", 0);
         final URL url;
         try {
             URI uri = URI.create(source);
-            if (!"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getRawUserInfo() != null
+            if (targetVersion <= 0 || !"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getRawUserInfo() != null
                 || !APK_PATH.equals(uri.getRawPath()) || uri.getRawQuery() != null || uri.getRawFragment() != null
                 || !sha256.matches("[0-9a-fA-F]{64}")) {
                 throw new IllegalArgumentException();
@@ -60,7 +69,7 @@ public class AppUpdatePlugin extends Plugin {
                 updating.set(false);
                 return;
             }
-            new Thread(() -> download(call, url, sha256), "pam-app-update").start();
+            new Thread(() -> download(call, url, sha256, targetVersion), "pam-app-update").start();
         });
     }
 
@@ -83,7 +92,7 @@ public class AppUpdatePlugin extends Plugin {
         return false;
     }
 
-    private void download(PluginCall call, URL url, String sha256) {
+    private void download(PluginCall call, URL url, String sha256, long targetVersion) {
         File apk = null;
         try {
             File directory = new File(getContext().getCacheDir(), "updates");
@@ -96,8 +105,7 @@ public class AppUpdatePlugin extends Plugin {
                 failDownload(call, apk, "The APK SHA-256 digest does not match.", "CHECKSUM_MISMATCH");
                 return;
             }
-            PackageInfo archive = getContext().getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
-            if (archive == null || !getContext().getPackageName().equals(archive.packageName)) {
+            if (!matchesInstalledApp(apk, targetVersion)) {
                 failDownload(call, apk, "The APK does not match this app.", "INVALID_APK");
                 return;
             }
@@ -107,6 +115,44 @@ public class AppUpdatePlugin extends Plugin {
         } catch (IOException | NoSuchAlgorithmException | RuntimeException error) {
             failDownload(call, apk, "Unable to download the update.", "DOWNLOAD_FAILED");
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean matchesInstalledApp(File apk, long targetVersion) throws NoSuchAlgorithmException {
+        PackageManager manager = getContext().getPackageManager();
+        String name = getContext().getPackageName();
+        boolean modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+        int flags = modern ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        try {
+            PackageInfo installed = manager.getPackageInfo(name, flags);
+            PackageInfo archive = manager.getPackageArchiveInfo(apk.getPath(), flags);
+            if (archive == null || !name.equals(archive.packageName)) return false;
+            long current = modern ? installed.getLongVersionCode() : installed.versionCode;
+            long candidate = modern ? archive.getLongVersionCode() : archive.versionCode;
+            if (candidate != targetVersion || candidate <= current) return false;
+            Set<String> trusted = signerDigests(installed);
+            return !trusted.isEmpty() && trusted.equals(signerDigests(archive));
+        } catch (PackageManager.NameNotFoundException | RuntimeException error) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Set<String> signerDigests(PackageInfo info) throws NoSuchAlgorithmException {
+        Set<String> digests = new HashSet<>();
+        Signature[] signers;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (info.signingInfo == null) return digests;
+            signers = info.signingInfo.getApkContentsSigners();
+        } else {
+            signers = info.signatures;
+        }
+        if (signers == null) return digests;
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        for (Signature signer : signers) {
+            digests.add(java.util.Base64.getEncoder().encodeToString(digest.digest(signer.toByteArray())));
+        }
+        return digests;
     }
 
     private void failDownload(PluginCall call, File apk, String message, String code) {
@@ -132,17 +178,26 @@ public class AppUpdatePlugin extends Plugin {
         connection.setReadTimeout(30_000);
         connection.setUseCaches(false);
         connection.setRequestProperty("Accept-Encoding", "identity");
+        long deadline = SystemClock.elapsedRealtime() + DOWNLOAD_TIMEOUT_MS;
+        ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
         try {
+            timer.schedule(connection::disconnect, DOWNLOAD_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 throw new IOException("Unexpected APK download response.");
             }
             long total = connection.getContentLengthLong();
+            if (total > MAX_APK_BYTES || total == 0 || SystemClock.elapsedRealtime() >= deadline) {
+                throw new IOException("Invalid APK size or download timeout.");
+            }
             long downloaded = 0;
             long nextProgress = 0;
             try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(apk)) {
                 byte[] buffer = new byte[64 * 1024];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
+                    if (count > MAX_APK_BYTES - downloaded || SystemClock.elapsedRealtime() >= deadline) {
+                        throw new IOException("APK download exceeded size or time limit.");
+                    }
                     output.write(buffer, 0, count);
                     digest.update(buffer, 0, count);
                     downloaded += count;
@@ -153,8 +208,12 @@ public class AppUpdatePlugin extends Plugin {
                     }
                 }
             }
+            if (downloaded == 0 || (total >= 0 && downloaded != total) || SystemClock.elapsedRealtime() >= deadline) {
+                throw new IOException("Incomplete or timed out APK download.");
+            }
             reportProgress(downloaded, total);
         } finally {
+            timer.shutdownNow();
             connection.disconnect();
         }
 

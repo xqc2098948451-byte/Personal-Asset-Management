@@ -28,5 +28,9 @@ def test_reserve_horizon_preserves_v4_guard_identity_and_backup_prefix():
     assert [g.function for g in old] == [g.function for g in new]
     assert [g.name for g, h in zip(old, new, strict=True) if g.body != h.body] == ['strategy_parameter_schema_guard']
     current = set(MigrationLoader(None).disk_migrations)
-    assert trusted_migrations([list(key) for key in sorted(current - {RESERVE_HORIZON})])
+    index = ('strategy', '0010_fmsa_fetched_index')
+    assert index in current
+    assert trusted_migrations([list(key) for key in sorted(current - {index})])
+    assert trusted_migrations([list(key) for key in sorted(current - {index, RESERVE_HORIZON})])
+    assert not trusted_migrations([list(key) for key in sorted(current - {RESERVE_HORIZON})])
     assert not trusted_migrations([list(key) for key in sorted(current - {('strategy', '0008_capital_state')})])

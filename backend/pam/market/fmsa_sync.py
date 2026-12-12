@@ -3,8 +3,9 @@ import ipaddress
 import json
 import math
 import os
-from datetime import date
+from datetime import date, time
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 import httpx
 from django.db import transaction
@@ -18,7 +19,39 @@ TR_SERIES = ('sp500_tr', 'ndx100_tr', 'csi_div_lowvol_tr')
 SERIES = CORE_SERIES + TR_SERIES
 
 
-def rolling_signal(points, *, allow_short=False):
+def signal_dates(series, day, fetched_at, as_of):
+    from .freshness import evaluate
+    from .trading_calendars import evaluate_calendar, get_calendar, to_freshness_calendar
+
+    market, close = {
+        'sp500': ('us_nyse', time(16)), 'ndx100': ('us_nasdaq', time(16)),
+        'nasdaq100': ('us_nasdaq', time(16)), 'csi_div_lowvol': ('cn_sse', time(15)),
+        'sge_au9999_close': ('cn_sge', time(15, 30)),
+    }[series.removesuffix('_tr')]
+    calendar = get_calendar(market, at=as_of)
+    zone = ZoneInfo('America/New_York' if market.startswith('us_') else 'Asia/Shanghai')
+    local = as_of.astimezone(zone)
+    fetched = fetched_at.astimezone(zone)
+    if day and day > min(local.date(), fetched.date()):
+        raise ValueError('Future FMSA business date')
+    closes = dict(calendar.early_closes) if calendar else {}
+    window = to_freshness_calendar(calendar, disclosure_time=closes.get(local.date(), close)) if calendar else None
+    result = evaluate(day, as_of, window, 0)
+    status, reason = result.status, result.reason
+    if status == 'FRESH':
+        for date_label in (day, local.date()):
+            decision = evaluate_calendar(calendar, date_label)
+            if decision.status == 'UNKNOWN' or (date_label == day and decision.status != 'OPEN'):
+                status, reason = 'STALE', decision.reason
+                break
+    if day == fetched.date() and fetched.time() < closes.get(day, close):
+        status, reason = 'STALE', 'BEFORE_MARKET_CLOSE'
+    return dict(data_date=day.isoformat() if day else None, fetched_at=fetched_at.isoformat(),
+                freshness=status, reason=reason)
+
+
+def rolling_signal(points, *, allow_short=False, series='sp500', as_of=None):
+    as_of = as_of or timezone.now()
     values = {}
     for row in points:
         day = date.fromisoformat(row['date'])
@@ -26,6 +59,7 @@ def rolling_signal(points, *, allow_short=False):
         if not price.is_finite() or price <= 0 or day in values:
             raise ValueError('Invalid FMSA point')
         values[day] = price
+    dates = signal_dates(series, max(values, default=None), as_of, as_of)
     if len(values) < 252:
         if allow_short:
             ordered = sorted(values)
@@ -33,13 +67,13 @@ def rolling_signal(points, *, allow_short=False):
                 date=ordered[-1].isoformat() if ordered else None,
                 available=False,
                 count=len(values),
-                reason='INCOMPLETE_WINDOW',
+                **dict(dates, freshness='MISSING', reason='INCOMPLETE_WINDOW'),
             )
         raise ValueError('Incomplete rolling window')
     window = sorted(values)[-252:]
     high = max(values[day] for day in window)
     last = values[window[-1]]
-    return dict(date=window[-1].isoformat(), high=str(high), close=str(last), drawdown=str(last / high - 1), available=True)
+    return dict(date=window[-1].isoformat(), high=str(high), close=str(last), drawdown=str(last / high - 1), available=True, **dates)
 
 
 def _allowed_http_host(host: str) -> bool:
@@ -72,7 +106,7 @@ def sync_fmsa(*, transport=None, threshold=Decimal('0.20')):
                         series.startswith(('sp500', 'ndx100')) and body.get('currency', 'USD') != 'USD'):
                     raise ValueError('Unexpected FMSA series or currency')
                 rows = body['points'] if isinstance(body, dict) else body
-                signals[series] = rolling_signal(rows, allow_short=(series in TR_SERIES))
+                signals[series] = rolling_signal(rows, series=series, as_of=now, allow_short=(series in TR_SERIES))
             summary = client.get('/api/valuation/summary').raise_for_status().json()
             if not isinstance(summary, dict) or not summary or token in json.dumps(summary, allow_nan=False):
                 raise ValueError('Invalid valuation summary')
@@ -84,6 +118,7 @@ def sync_fmsa(*, transport=None, threshold=Decimal('0.20')):
         snapshot = FmsaSnapshot.objects.create(fetched_at=now, signals=signals, valuation=summary)
         record_service('fmsa_sync', 'OK', now)
         for series, signal in signals.items():
-            if signal.get('available', True) and 'drawdown' in signal and Decimal(signal['drawdown']) <= -threshold:
+            if (signal['freshness'] == 'FRESH' and signal['available']
+                    and Decimal(signal['drawdown']) <= -threshold):
                 notify('drawdown', series, now=now)
     return snapshot

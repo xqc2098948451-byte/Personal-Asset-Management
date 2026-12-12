@@ -16,7 +16,8 @@ from pam.backup.schema_compat import (ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETT
 
 AFTER_SETTLEMENT = {('accounts', '0024_bond_holding_bank'), ('accounts', '0025_cash_archive_guard')}
 AFTER_OVERRIDE = {('market', '0038_chinabond_bank_guards')}
-AFTER_WEIGHTS = {('strategy', '0007_asymmetric'), ('strategy', '0008_capital_state'), ('strategy', '0009_reserve_horizon')}
+AFTER_WEIGHTS = {('strategy', '0007_asymmetric'), ('strategy', '0008_capital_state'), ('strategy', '0009_reserve_horizon'),
+                 ('strategy', '0010_fmsa_fetched_index')}
 AFTER_FINANCIAL_DATE_MIGRATION = AFTER_SETTLEMENT | {
     ASSET_REMOVAL_MIGRATION, DCA_DEDUCTIONS_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION,
 }
@@ -186,3 +187,16 @@ def test_strategy_weight_migration_only_allows_exact_strategy_suffixes():
     assert trusted_migrations(encode(current - {weights, WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION}))
     for ancestor in (WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION, ('strategy','0003_immutable_guards')):
         assert not trusted_migrations(encode(current - {ancestor}))
+
+
+def test_daily_snapshot_capability_is_strict():
+    import pytest
+    from pam.backup import split_contract as contract
+
+    header = {'capabilities': contract.snapshot_capabilities()}
+    for entry in (None, {}, {'columns': list(contract.TABLES[contract.DAILY_TABLE]), 'rows': [[1]]}):
+        with pytest.raises(contract.RestoreInvalid, match='daily_asset_snapshots'):
+            contract.validate_snapshot_capability(header, {contract.DAILY_TABLE: entry})
+    for invalid in (None, {}, {'daily_asset_snapshots': 1}, {'daily_asset_snapshots': False}):
+        with pytest.raises(contract.RestoreInvalid, match='capability'):
+            contract.validate_snapshot_capability({'capabilities': invalid}, {})

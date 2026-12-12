@@ -209,7 +209,9 @@ it('hides Web download entries on Android and offers a dismissible startup updat
 
   expect(shell.find('.sidebar-footer button[aria-label="下载 Android 应用"]').exists()).toBe(false)
   const update = shell.get('[role="dialog"][aria-label="发现 Android 更新"]')
-  expect(update.get('a').attributes('href')).toBe(origin + apkPath)
+  expect(update.find('a').exists()).toBe(false)
+  expect(update.get('[role="alert"]').text()).toContain('缺少有效的 SHA-256 摘要')
+  expect(update.text()).toContain('重新检查更新')
   expect(update.text()).not.toContain('下载并安装')
   await update.get('button').trigger('click')
   expect(shell.find('[role="dialog"]').exists()).toBe(false)
@@ -240,7 +242,7 @@ it('shows release notes and native progress and requires a fresh check after a c
   await flushPromises()
   expect(install.element.disabled).toBe(true)
   expect(sheet.get('progress').attributes('value')).toBeUndefined()
-  expect(appUpdatePlugin.downloadAndInstall).toHaveBeenCalledWith({ url: origin + apkPath, sha256 })
+  expect(appUpdatePlugin.downloadAndInstall).toHaveBeenCalledWith({ url: origin + apkPath, sha256, versionCode: 10 })
 
   appUpdatePlugin.addListener.mock.calls[0]![1]({ downloadedBytes: 25, totalBytes: 100 })
   await flushPromises()

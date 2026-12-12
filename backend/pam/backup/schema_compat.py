@@ -78,6 +78,8 @@ def trusted_migrations(value):
     strategy_prefixes = (set(), {operational}, *(suffix | {v4, operational} for suffix in strategy_prefixes))
     reserve = ('strategy', '0009_reserve_horizon')
     strategy_prefixes = (set(), *(suffix | {reserve} for suffix in strategy_prefixes))
+    fmsa_index = ('strategy', '0010_fmsa_fetched_index')
+    strategy_prefixes = (set(), *(suffix | {fmsa_index} for suffix in strategy_prefixes))
     return any(recorded == prefix - removed - strategy_removed for prefix in prefixes
         for removed in legacy_prefixes for strategy_removed in strategy_prefixes)
 

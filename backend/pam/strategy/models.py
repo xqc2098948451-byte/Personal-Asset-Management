@@ -201,6 +201,9 @@ class AlertDelivery(models.Model):
 
 
 class FmsaSnapshot(models.Model):
+    class Meta:
+        indexes = [models.Index(fields=['fetched_at', 'id'], name='fmsa_fetched_id_idx')]
+
     id = models.BigAutoField(primary_key=True)
     fetched_at = models.DateTimeField()
     signals = models.JSONField()

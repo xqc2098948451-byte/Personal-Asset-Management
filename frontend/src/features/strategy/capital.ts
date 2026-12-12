@@ -1,3 +1,4 @@
+import { sameRun } from '../read/contracts'
 import { bool, decimal, dictionary, integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
 
 const floor = (value:unknown) => record(value).state === 'UNKNOWN' ? { state:'UNKNOWN' as const } :
@@ -15,15 +16,20 @@ const plan = shape({
   q1_minor:dictionary(integer), unallocated_minor:integer,
   q1_destinations:v=>v == null ? [] : list(oneOf('MMF','SHORT_BOND'))(v),
 })
-const signal = shape({ drawdown:decimal, date:text })
+const signal = shape({
+  drawdown:decimal, data_date:text, fetched_at:nullable(text),
+  freshness:oneOf('FRESH','STALE','MISSING','CONFLICT','UNKNOWN'), reason:nullable(text),
+})
 function fmsa(value:unknown) {
   if (value == null) return null
   const snapshot = record(value)
   const signals = Object.entries(record(snapshot.signals ?? {})).flatMap(([name,raw])=>{
     if (!/^(sp500|ndx100|nasdaq100)/i.test(name) || !raw || typeof raw !== 'object' || Array.isArray(raw)) return []
     const item = record(raw)
-    if (item.available === false || item.drawdown == null || !item.date) return []
-    return [[name,signal(item)] as const]
+    if (item.available === false || item.drawdown == null || !(item.data_date ?? item.date)) return []
+    return [[name,signal({ ...item, data_date:item.data_date ?? item.date,
+      fetched_at:item.fetched_at ?? snapshot.fetched_at ?? null,
+      freshness:item.freshness ?? 'UNKNOWN', reason:item.reason ?? null })] as const]
   })
   const valuation = Object.entries(record(snapshot.valuation ?? {})).filter(([,item]) =>
     typeof item === 'number' || typeof item === 'string')
@@ -34,10 +40,15 @@ const decode = shape({
   report:shape({ floor, plan:nullable(plan), tactical_reserved_minor:integer,
     drawdown_alert:optionalFlag, portfolio_drawdown:optionalDecimal, drawdown_threshold:optionalDecimal,
     tactical_frozen:optionalFlag,
+    limit_conflicts:v=>v == null ? [] : list(shape({ reason:text, codes:list(text), buckets:list(text) }))(v),
     resumed:v=>v == null ? false : bool(v), anomaly:v=>v == null ? false : bool(v), fmsa }),
 })
-export function capitalStatus(raw:unknown, version:string) {
+export function capitalStatus(raw:unknown, version:string, expected?:Parameters<typeof sameRun>[0]) {
   const envelope = record(raw)
+  if (expected) sameRun(expected, {
+    run_id:text(envelope.run_id), strategy_version_id:text(envelope.strategy_version_id),
+    data_generation:integer(envelope.data_generation),
+  })
   if (envelope.strategy_version_id !== version) return invalid()
   const data = decode(envelope.data)
   if (!data.assessment_id) return invalid()

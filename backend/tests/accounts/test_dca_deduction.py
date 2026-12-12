@@ -341,7 +341,7 @@ def test_confirmed_fund_restrictions_skip_only_when_applicable(book, monkeypatch
     event = dict(share_code='021707', currency='CNY', channel='ALL_CHANNELS', source_date=DAY.isoformat(),
                  effective_date=DAY.isoformat(), revision='synthetic', status=status, limit=limit, threshold_inclusive=inclusive)
     monkeypatch.setattr('pam.market.fund_disclosure_store.current_events',
-                        lambda **_: [SimpleNamespace(payload={'events': [event]})])
+                        lambda **_: [SimpleNamespace(pk=1, observed_at=AT, payload={'events': [event]})])
     bind(book)
     refresh_deductions(owner.pk, at=AT)
     row = DCADeductionRecord.objects.get()

@@ -2,8 +2,8 @@
 .SYNOPSIS
   Build, sign and publish an Android release to tencent-pam.
 .DESCRIPTION
-  Build tracked frontend files from the version tag, or HEAD if no tag exists.
-  Formal releases pass their staged frontend and require that Web commit to
+  Build tracked frontend files from an explicit commit or the version tag.
+  Formal releases pass the verified SHA and require that Web commit to
   still be current when publishing. The signing script sets the ANDROID_KEY*
   environment variables read by Gradle. Configure Java and the Android SDK
   for Gradle on the release workstation.
@@ -21,7 +21,8 @@ param(
     [string]$Notes,
     [switch]$DryRun,
 
-    [string]$FrontendPath,
+    [ValidatePattern('^[0-9a-f]{40}\z', Options = 'None')]
+    [string]$SourceSha,
     [ValidatePattern('^[0-9a-f]{40}\z', Options = 'None')]
     [string]$ExpectedFormalSha
 )
@@ -39,6 +40,22 @@ if (-not [Uri]::TryCreate($ApiOrigin, [UriKind]::Absolute, [ref]$Origin) -or
 }
 $ApiOrigin = $Origin.GetLeftPart([UriPartial]::Authority)
 $VersionUrl = "$ApiOrigin/downloads/version.json"
+
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$Revision = if ($SourceSha) { $SourceSha } else { "refs/tags/$Version" }
+$Sha = git -C $RepoRoot rev-parse --verify "${Revision}^{commit}"
+if ($LASTEXITCODE -ne 0 -or $Sha -cnotmatch '^[0-9a-f]{40}$' -or ($SourceSha -and $Sha -cne $SourceSha)) {
+    throw "Cannot resolve $Revision. Supply an immutable source commit or an existing version tag."
+}
+$FileVersion = git -C $RepoRoot show "${Sha}:VERSION"
+if ($LASTEXITCODE -ne 0) { throw "Failed to read VERSION at $Sha." }
+$FileVersion = ($FileVersion -join "`n").Trim()
+if ($FileVersion -cne $Version -and ($SourceSha -or $FileVersion -cne $Version.Substring(1))) {
+    throw "VERSION at $Sha must match $Version."
+}
+if ($ExpectedFormalSha -and $Sha -cne $ExpectedFormalSha) {
+    throw 'Android source must match the verified Web commit.'
+}
 
 if ($DryRun) {
     Write-Host "Android DryRun for $Version"
@@ -71,36 +88,18 @@ if ($AndroidVersionCode -eq 0) {
     $AndroidVersionCode = [int]($LiveCode + 1)
 }
 
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$InstallDependencies = -not $FrontendPath
-if ($InstallDependencies) {
-    $WorkRoot = 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6'
-} else {
-    $FrontendPath = (Resolve-Path -LiteralPath $FrontendPath).Path
-    $WorkRoot = Split-Path -Parent $FrontendPath
-}
+$WorkRoot = 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6'
 $Attempt = [guid]::NewGuid().ToString('N')
 $Stage = Join-Path $WorkRoot "android-release-$Version-$Attempt"
 New-Item -ItemType Directory -Path $Stage | Out-Null
 
-if ($InstallDependencies) {
-    $TagRef = "refs/tags/$Version"
-    git -C $RepoRoot show-ref --verify --quiet $TagRef
-    if ($LASTEXITCODE -eq 0) {
-        $Revision = $TagRef
-    } elseif ($LASTEXITCODE -eq 1) {
-        $Revision = 'HEAD'
-    } else {
-        throw "Failed to look up tag $Version."
-    }
-    # Include the tracked backend JSON fixtures used by vue-tsc.
-    $Archive = Join-Path $Stage 'build-input.tar'
-    git -C $RepoRoot -c core.autocrlf=false archive --format=tar "--output=$Archive" $Revision -- frontend backend/pam/market/data backend/tests/fixtures
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to archive Android build inputs.' }
-    tar -xf $Archive -C $Stage
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to extract Android build inputs.' }
-    $FrontendPath = Join-Path $Stage 'frontend'
-}
+# Include the tracked backend JSON fixtures used by vue-tsc.
+$Archive = Join-Path $Stage 'build-input.tar'
+git -C $RepoRoot -c core.autocrlf=false archive --format=tar "--output=$Archive" $Sha -- frontend backend/pam/market/data backend/tests/fixtures
+if ($LASTEXITCODE -ne 0) { throw 'Failed to archive Android build inputs.' }
+tar -xf $Archive -C $Stage
+if ($LASTEXITCODE -ne 0) { throw 'Failed to extract Android build inputs.' }
+$FrontendPath = Join-Path $Stage 'frontend'
 
 $Android = Join-Path $FrontendPath 'android'
 $Apk = Join-Path $Android 'app\build\outputs\apk\release\app-release.apk'
@@ -130,10 +129,8 @@ try {
     }
     $env:VITE_API_ORIGIN = $ApiOrigin
     $env:CAPACITOR_WEB_DIR = 'dist'
-    if ($InstallDependencies) {
-        npm.cmd ci --engine-strict=false
-        if ($LASTEXITCODE -ne 0) { throw 'Android npm ci failed.' }
-    }
+    npm.cmd ci --engine-strict=false
+    if ($LASTEXITCODE -ne 0) { throw 'Android npm ci failed.' }
     npm.cmd run build
     if ($LASTEXITCODE -ne 0) { throw 'Android frontend build failed.' }
     npx.cmd cap sync android
@@ -190,6 +187,7 @@ $Metadata = [ordered]@{
     versionCode = $AndroidVersionCode
     versionName = $VersionName
     sha256 = $ApkHash
+    source_sha = $Sha
     publishedAt = [DateTime]::UtcNow.ToString('o')
 }
 if ($Notes) { $Metadata['notes'] = $Notes }
@@ -246,6 +244,8 @@ def verify(directory):
     row = json.loads((directory / metadata).read_bytes())
     if type(row["versionCode"]) is not int or row["versionCode"] != version_code:
         raise SystemExit("Unexpected Android versionCode in version.json.")
+    if row.get("source_sha") != "__SOURCE_SHA__":
+        raise SystemExit("Unexpected Android source SHA.")
     if row["versionName"] != version_name or row["sha256"] != apk_sha:
         raise SystemExit("Unexpected Android versionName or APK digest in version.json.")
 
@@ -298,6 +298,7 @@ print(f"Verified Android {version_name} ({version_code}) and SHA-256 {apk_sha}."
 PY
 '@
 $RemoteScript = $RemoteTemplate.
+    Replace('__SOURCE_SHA__', $Sha).
     Replace('__FORMAL_SHA__', $ExpectedFormalSha).
     Replace('__DOWNLOADS__', $Downloads).
     Replace('__STAGE__', $RemoteStage).

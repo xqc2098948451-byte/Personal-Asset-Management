@@ -11,11 +11,11 @@ export type AndroidReleaseMetadata = {
   publishedAt?: string
 }
 
-export type AndroidUpdate = AndroidReleaseMetadata & { downloadUrl: string }
+export type AndroidUpdate = AndroidReleaseMetadata & { downloadUrl?: string }
 export type AndroidUpdateProgress = { downloadedBytes: number; totalBytes?: number }
 
 interface AppUpdatePlugin {
-  downloadAndInstall(options: { url: string; sha256: string }): Promise<void>
+  downloadAndInstall(options: { url: string; sha256: string; versionCode: number }): Promise<void>
   addListener(event: 'progress', listener: (progress: AndroidUpdateProgress) => void): Promise<PluginListenerHandle>
 }
 
@@ -69,7 +69,8 @@ export async function checkAndroidUpdate(): Promise<AndroidUpdate | null> {
   if (status !== 200) throw new Error(`Android update metadata returned HTTP ${status}.`)
 
   const metadata = parseAndroidReleaseMetadata(typeof data === 'string' ? JSON.parse(data) : data)
-  return metadata.versionCode > installedBuild ? { ...metadata, downloadUrl: origin + androidApkPath } : null
+  if (metadata.versionCode <= installedBuild) return null
+  return metadata.sha256 ? { ...metadata, downloadUrl: origin + androidApkPath } : metadata
 }
 
 export async function downloadAndroidUpdate(update: AndroidUpdate, onProgress: (progress: AndroidUpdateProgress) => void) {
@@ -82,7 +83,7 @@ export async function downloadAndroidUpdate(update: AndroidUpdate, onProgress: (
 
   const listener = await AppUpdate.addListener('progress', onProgress)
   try {
-    await AppUpdate.downloadAndInstall({ url, sha256: update.sha256 })
+    await AppUpdate.downloadAndInstall({ url, sha256: update.sha256, versionCode: update.versionCode })
   } finally {
     await listener.remove().catch(() => {})
   }

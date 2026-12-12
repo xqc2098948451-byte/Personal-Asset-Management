@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll PAM formal capital services every 15 minutes
+
+[Timer]
+OnActiveSec=2min
+OnUnitActiveSec=15min
+Unit=pam-formal-capital-services.service
+
+[Install]
+WantedBy=timers.target

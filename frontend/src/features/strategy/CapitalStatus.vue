@@ -9,10 +9,11 @@ import { showMinor } from '../finance/contracts'
 import { capitalStatus } from './capital'
 import { ROOT, type Version } from './model'
 
-const props = defineProps<{ client: ReadTransport; version: Version | string; blocked?:boolean }>()
-const emit = defineEmits<{ recovered: [] }>()
-const status = ref<ReturnType<typeof capitalStatus>>()
+const props = defineProps<{ client: ReadTransport; version: Version | string; blocked?:boolean; captured?:ReturnType<typeof capitalStatus>; problem?:string }>()
+const emit = defineEmits<{ recovered: []; refresh: [] }>()
+const localStatus = ref<ReturnType<typeof capitalStatus>>()
 const busy = ref(false), error = ref(''), notice = ref('')
+const status = computed(()=>overview ? props.captured : localStatus.value)
 const report = computed(()=>status.value?.report)
 const floor = computed(()=>report.value?.floor)
 const plan = computed(()=>report.value?.plan)
@@ -24,13 +25,14 @@ const parameter = (key:string)=>typeof props.version === 'string' ? undefined : 
 const pct = (value:string)=>(Number(value)*100).toFixed(2)+'%'
 const url = ROOT + 'capital/'
 async function refresh() {
+  if (overview) return emit('refresh')
   if (busy.value) return
   busy.value = true
   error.value = ''
-  try { status.value = capitalStatus(await props.client.request(overview ? '/api/v1/strategy/capital/' : url),
+  try { localStatus.value = capitalStatus(await props.client.request(url),
     typeof props.version === 'string' ? props.version : props.version.id) }
   catch (e) {
-    status.value = undefined
+    localStatus.value = undefined
     if (overview && e instanceof ApiError && e.status === 404) return
     error.value = e instanceof ApiError && e.status === 404 ? '暂无对应评估，等待下一次发布。' : '资本状态读取失败，请刷新。'
   } finally { busy.value = false }
@@ -51,14 +53,16 @@ async function rearm() {
   } finally { busy.value = false }
   await refresh()
 }
-onMounted(refresh)
-useAutoRefresh(refresh,()=>busy.value)
+if (!overview) {
+  onMounted(refresh)
+  useAutoRefresh(refresh,()=>busy.value)
+}
 </script>
 
 <template>
-  <section v-if="!overview || status || error" class="bento-card capital" aria-label="资本状态">
+  <section v-if="!overview || status || problem" class="bento-card capital" aria-label="资本状态">
     <header><h2>资本状态</h2><button :disabled="busy" @click="refresh">刷新</button></header>
-    <p v-if="notice || error" role="status">{{ notice }} {{ error }}</p>
+    <p v-if="notice || error || problem" role="status">{{ notice }} {{ error || problem }}</p>
     <template v-if="status && report && floor">
       <p v-if="!status.current" role="status">上次评估已过期，仅供参考。</p>
       <p v-if="floor.state==='SHORTFALL'" role="alert" class="warning">生存底线缺口 {{ showMinor(floor.shortfall_minor) }} 元，仅提示，不阻止操作。</p>
@@ -96,13 +100,19 @@ useAutoRefresh(refresh,()=>busy.value)
             </p>
           </template>
           <p v-else>分配计划与 Q1 队列待核验</p>
+          <p v-for="conflict in report.limit_conflicts" :key="conflict.codes.join(',')" class="warning">
+            基金分类冲突，已冻结共享额度池 · {{ conflict.codes.join('、') }}
+          </p>
         </section>
         <section><h3>目标 G · {{ phases[status.phase] }}</h3>
           <p v-if="report.drawdown_threshold">组合回撤 {{ report.portfolio_drawdown ? pct(report.portfolio_drawdown) : '待核验' }} · 阈值 {{ pct(report.drawdown_threshold) }}</p>
           <button v-if="!overview && status.current && status.can_confirm && !report.drawdown_alert" :disabled="busy || blocked" @click="rearm">确认恢复</button>
         </section>
         <section v-if="report.fmsa"><h3>FMSA · 美股原币回撤</h3>
-          <p v-for="[name,item] in report.fmsa.signals" :key="name">{{ name }} {{ (Number(item.drawdown)*100).toFixed(2) }}% · {{ item.date }}</p>
+          <p v-for="[name,item] in report.fmsa.signals" :key="name">{{ name }} {{ (Number(item.drawdown)*100).toFixed(2) }}% · {{ item.data_date }}
+            <small v-if="item.fetched_at">采集于 {{ item.fetched_at }}</small>
+            <strong v-if="item.freshness !== 'FRESH'" class="warning">数据过期或未核验，仅供参考，不触发新告警 {{ item.reason }}</strong>
+          </p>
           <p v-if="!report.fmsa.signals.length">暂无可用美股回撤信号</p>
           <h3 v-if="report.fmsa.valuation.length">估值摘要</h3><p v-for="[name,item] in report.fmsa.valuation" :key="name">{{ name }} · {{ item }}</p>
         </section>

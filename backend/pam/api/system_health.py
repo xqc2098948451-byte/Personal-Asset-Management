@@ -173,6 +173,45 @@ def _maximum_source_dates(records, field):
     return dict(records.values('source_id').annotate(latest_date=Max(field)).values_list('source_id', 'latest_date'))
 
 
+def _capital_services():
+    from pam.core.email_alerts import enabled as email_enabled
+    from pam.jobs.capital_services import fmsa_configured
+    from pam.strategy.models import AlertDelivery
+
+    expected = {'fmsa_sync': fmsa_configured(), 'email_alerts': email_enabled()}
+    records = {row.identifier: row.payload for row in SourceRefreshState.objects.filter(
+        scope='source', identifier__in=expected)}
+    now = timezone.now()
+    for name, enabled in expected.items():
+        payload = records.get(name) or {}
+        outcome = payload.get('error') or None
+        try:
+            attempted = datetime.fromisoformat(payload['last_attempt']) if payload.get('last_attempt') else None
+            age = now - attempted if attempted else None
+        except (ValueError, TypeError):
+            attempted = age = None
+            outcome = 'INVALID_HEARTBEAT'
+        if not enabled:
+            status = 'DISABLED'
+        elif outcome == 'INVALID_HEARTBEAT':
+            status = 'FAILED'
+        elif attempted is None:
+            status = 'NEVER_RUN'
+        elif age > timedelta(minutes=45):
+            status = 'STALE'
+        elif outcome != 'OK' or age < timedelta(0):
+            status = 'FAILED'
+        else:
+            status = 'HEALTHY'
+        yield state(status, None if status == 'HEALTHY' else status, source_id=name, identifier=name,
+            version='V1', collection_source_id=None, enabled=enabled, enabled_reason=None,
+            evidence_kind='SourceRefreshState', evidence_scope='SOURCE_IDENTIFIER',
+            last_attempt_at=attempted, last_outcome=outcome, last_success_at=payload.get('last_success'),
+            terminal_failures=AlertDelivery.objects.filter(status='FAILED').count() if name == 'email_alerts' else 0,
+            error_category=None if outcome == 'OK' else outcome, validation_record=None,
+            schema_validation_status='UNKNOWN', last_success_data_date=None)
+
+
 def _sources():
     from .bonds import QUOTE_BANKS, bank_fields
 
@@ -267,18 +306,7 @@ def _sources():
                 validation_status=category(validation.validation_status), new_data_date=validation.new_data_date)
                 if validation else None),
             schema_validation_status=category(source.validation_status), last_success_data_date=day))
-    from pam.core.email_alerts import enabled as email_enabled
-    for row in SourceRefreshState.objects.filter(scope='source', identifier__in=('email_alerts', 'fmsa_sync')):
-        outcome = row.payload.get('error') or None
-        attempted = row.payload.get('last_attempt')
-        # Operational heartbeats must not advance the market's accepted data date.
-        result.append(state('HEALTHY' if outcome == 'OK' else 'DEGRADED' if outcome else 'UNKNOWN',
-            None if attempted else 'NEVER_RUN', source_id=row.identifier, identifier=row.identifier,
-            version='V1', collection_source_id=None, enabled=email_enabled() if row.identifier == 'email_alerts' else True,
-            enabled_reason=None, evidence_kind='SourceRefreshState', evidence_scope='SOURCE_IDENTIFIER',
-            last_attempt_at=datetime.fromisoformat(attempted) if attempted else None, last_outcome=outcome,
-            error_category=None if outcome == 'OK' else outcome, validation_record=None,
-            schema_validation_status='UNKNOWN', last_success_data_date=None))
+    result.extend(_capital_services())
     from pam.market import fund_product_summary_scope
     if fund_product_summary_scope.enabled():
         from .fund_product_summary_health import product_summary_health

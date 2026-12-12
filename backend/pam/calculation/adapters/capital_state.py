@@ -18,10 +18,10 @@ from ..context import arithmetic
 from ..models import CurrentAssessment
 
 
-def portfolio_history(owner_id, day, at):
+def portfolio_history(owner_id, day, at, *, has_state=None):
     # Chain daily returns net of external flows, retaining only the last peak ratio.
     rows = DailyAssetSnapshot.objects.filter(owner_id=owner_id, business_date__lt=day,
-        updated_at__lte=at, total_assets__isnull=False).order_by('business_date').values_list(
+        updated_at__lte=at).order_by('business_date').values_list(
             'business_date', 'total_assets')
     previous = None
     ratio = Decimal(1)
@@ -32,6 +32,8 @@ def portfolio_history(owner_id, day, at):
         flows[when] = flows.get(when, 0) + (-amount if kind == 'EXPENSE' else amount)
     pending = sorted(flows.items(), reverse=True)
     for when, total in rows:
+        if total is None:
+            return dict(valid=False)
         external = 0
         while pending and pending[-1][0] <= when:
             external += pending.pop()[1]
@@ -50,32 +52,60 @@ def portfolio_history(owner_id, day, at):
     if previous and previous > 0:
         return dict(previous=str(previous), ratio=str(ratio), flow_minor=sum(v for _, v in pending))
 
+    if has_state is None:
+        has_state = CapitalState.objects.filter(owner_id=owner_id).exists()
+    # Only true onboarding can use the first-observation exemption.
+    if has_state or DailyAssetSnapshot.objects.filter(owner_id=owner_id, business_date__lte=day).exists():
+        return dict(valid=False)
 
-def capture_capital(owner_id, day, at):
+
+def capture_capital(owner_id, day, at, accounts):
     from ..asymmetric_capital import clean_fmsa
     snapshot = FmsaSnapshot.objects.filter(fetched_at__lte=at).order_by('-fetched_at', '-pk').first()
     state = CapitalState.objects.filter(owner_id=owner_id).first()
     reserved = sum(split['tactical_minor'] for split in SavingsReservation.objects.filter(
         owner_id=owner_id).values_list('split', flat=True))
-    spent = {}
     from pam.accounts.dca_deduction import _status_at, STATUS, fund_bucket
-    buckets = {plan.fund.fund_code: fund_bucket(plan, plan.holding) for plan in
-               DCAPlan.objects.filter(owner_id=owner_id).select_related('holding', 'fund')}
+    from pam.accounts.purchase_notices import dca_notices
+    from pam.market.purchase_rules import purchase_channel
+
+    spent, by_channel, buckets, channels = {}, {}, {}, {}
+    plans = {str(plan.pk): plan for plan in DCAPlan.objects.filter(owner_id=owner_id).select_related('holding', 'fund')}
+    for row in accounts:
+        entity, data = row['entity'], row['data']
+        code = entity.get('fund_code')
+        if row['reference']['entity_type'] == 'holding_revision':
+            channels.setdefault(code, set())
+        elif (row['reference']['entity_type'] == 'dca_plan_revision' and data['active']
+              and data['amount_minor'] > 0 and max(data['as_of_date'], data['effective_date']) <= day.isoformat()):
+            plan = plans[entity['id']]
+            bucket = fund_bucket(plan, plan.holding)
+            if bucket:
+                buckets.setdefault(code, set()).add(bucket)
+            channels.setdefault(code, set()).add(purchase_channel(data.get('purchase_terms')))
+    notices = {code: {channel: list(dca_notices(code, channel, day, at))
+                      for channel in sorted(values or {'OTHER'})} for code, values in channels.items()}
+
+    def add(code, terms, amount):
+        totals = by_channel.setdefault(purchase_channel(terms), {})
+        totals[code] = totals.get(code, 0) + amount
+        spent[code] = spent.get(code, 0) + amount
+
     for row in DCADeductionRecord.objects.filter(plan__owner_id=owner_id, deduction_date=day,
-            created_at__lte=at).select_related('plan__fund'):
+            created_at__lte=at).select_related('plan__fund', 'plan_revision'):
         if _status_at(row, at) in (STATUS.PENDING_NAV, STATUS.CONFIRMED):
-            code = row.plan.fund.fund_code
-            spent[code] = spent.get(code, 0) + row.amount_minor
+            add(row.plan.fund.fund_code, row.plan_revision.purchase_terms, row.amount_minor)
     simulations = CashflowEvent.objects.filter(owner_id=owner_id, as_of_date=day, created_at__lte=at,
         kind='SIMULATED_INVESTMENT', plan__isnull=False).exclude(
             cashflowevent__kind='CANCEL_SIMULATION', cashflowevent__created_at__lte=at)
-    for code, amount in simulations.values_list('plan__fund__fund_code', 'amount_minor'):
-        spent[code] = spent.get(code, 0) + amount
+    for values in simulations.values_list('plan__fund__fund_code', 'plan_revision__purchase_terms', 'amount_minor'):
+        add(*values)
     with arithmetic():
-        history = portfolio_history(owner_id, day, at)
+        history = portfolio_history(owner_id, day, at, has_state=state is not None)
     return dict(phase=state.phase if state else 'ACTIVE', queue=state.queue if state else {},
-                reserved_minor=reserved, spent=spent, plan_buckets=buckets,
-                history=history, fmsa=clean_fmsa(snapshot) if snapshot else None)
+                reserved_minor=reserved, spent=spent, spent_by_channel=by_channel, notices=notices,
+                plan_buckets={code: sorted(values) for code, values in buckets.items()},
+                history=history, fmsa=clean_fmsa(snapshot, day, at) if snapshot else None)
 
 
 def publish_capital(owner_id, assessment_id, report):

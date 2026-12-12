@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 179,
-      "summary": "v3.2.5：放宽六行合计 BondQuoteCurrent 引用同步上限至 8192（组合 4096），解除 JOB_ERROR 对指标计算阻断；保留 HTTP 200 安全拒绝回执防误阻断与 SOURCE05_BLOCKED。 策略触发器新增9个月储备支持，采集规则未改。",
+      "revision": 180,
+      "summary": "六行合计引用上限8192、组合4096，保留SOURCE05_BLOCKED。申购约束按渠道、共享额度与公告归集，资本服务核对FMSA配置及时效。未部署。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -85,8 +85,8 @@
     },
     {
       "id": "holdings",
-      "revision": 56,
-      "summary": "v3.2.0：债券持仓绑定开户行 bank_code（默认 ABC），建仓与修订按开户行隔离。",
+      "revision": 57,
+      "summary": "债券按开户行隔离。定投现金与份额影响按估值时点批量冻结，保留手工修订锚点。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -126,8 +126,8 @@
     },
     {
       "id": "finance",
-      "revision": 55,
-      "summary": "债券估值按开户行匹配。v4新捕获标记ROUND_3_7，含75%美股上限、FMSA及回撤预警，无标记回放沿旧规则。聚合限额取严扣一次，回撤冻结禁止跨版与升档，失效净值链冻结。未部署。",
+      "revision": 56,
+      "summary": "R3.7保留75%美股上限，按标记区分过渡与历史回放，桶冲突局部冻结，FMSA时效及回撤依据受检。未部署。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -147,7 +147,8 @@
         "backend/pam/market/formal_calendar_seed.py",
         "docs/DEVELOPMENT_STATUS.md",
         "docs/research/backtests/runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md",
-        "backend/tests/test_asymmetric_capital.py"
+        "backend/tests/test_asymmetric_capital.py",
+        "backend/tests/test_batch2_capital.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -166,8 +167,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 51,
-      "summary": "v3.2.0：迁移 0024 为债券持仓增加开户行约束，现金与定投边界维持闭环。",
+      "revision": 52,
+      "summary": "定投扣款复用批量冻结的现金影响，核对现金锚点，负债口径未改。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -204,8 +205,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 210,
-      "summary": "总览只读展示资本计划与回撤告警。策略测试核对R3.7三档、9/9/8月储备、股票子项和杠铃，界面行为未改。",
+      "revision": 211,
+      "summary": "总览及策略展示资本状态。Android核对包名、签名、目标版本与摘要，限128MiB及5分钟，摘要无效仅提示重查。未部署。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -233,7 +234,9 @@
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
         "backend/pam/api/formal_collection_health.py",
         "frontend/src/features/read/FundAssetWorkspace.vue",
-        "frontend/src/features/strategy/strategy.spec.ts"
+        "frontend/src/features/strategy/strategy.spec.ts",
+        "frontend/android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java",
+        "frontend/src/features/mobile/update.spec.ts"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -260,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 165,
-      "summary": "个人及托管备份纳入账户日资产快照，旧包缺表兼容，现金归档确认前恢复零余额修订，保留strategy.0009迁移前缀校验。未部署。",
+      "revision": 166,
+      "summary": "个人与托管包声明daily_asset_snapshots，缺表或损坏拒绝，旧包缺表告警历史峰值缺失。兼容strategy.0010。发布锁定标签或SHA并核对VERSION，以Android已发布source_sha比较前端。未部署。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -289,7 +292,10 @@
         "ops/server/formal/pam-formal-collection.slice",
         "ops/server/pam-trial-backup-check.timer.in",
         "backend/tests/unit/test_trial_backup_outcome.py",
-        "backend/tests/integration/test_split_backup.py"
+        "backend/tests/integration/test_split_backup.py",
+        "ops/local/release_android.ps1",
+        "ops/local/release_formal.ps1",
+        "backend/pam/backup/managed_private.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -307,8 +313,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 99,
-      "summary": "修正R3.7实证路径，保留体积、引用与修订校验，索引工具未改。",
+      "revision": 100,
+      "summary": "同步批量定投、资本约束、快照兼容与Android发布索引，工具未改。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -593,14 +599,14 @@
       "jobs": "0002_execution_guards",
       "managed_accounts": "0002_account_admin_enhancements",
       "market": "0038_chinabond_bank_guards",
-      "strategy": "0009_reserve_horizon"
+      "strategy": "0010_fmsa_fetched_index"
     },
     "fingerprints_lf_sha256": {
-      "backend": "0a6363ea87bd8f80350342a61692bcc5cd819943e5c5845e0428300bb65aeeab",
-      "frontend": "977537397c41cad846afc181fb0f1b11d9c27f696edb92b49e1df210d19b661b",
-      "tooling": "1d33ed8e036240af71f9567b04d1f253fee1b5cab065d71c15e9843d3ad48711",
+      "backend": "01c22dc62fc5364093a43e5b35c4ec1a0b0263862d32bc59489f0ef2bb6cf4e3",
+      "frontend": "ab2580c469b9c0fd5d23cb7fbf3ed02c0946615af777ef6b7794d8425458a7aa",
+      "tooling": "0a3cd76706fa47d82a1f1f2976008a5dc55334d87c7ef0a34e408c449fe2d5bf",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "e1d20c6d25f454a5fe8b88964caf45b186128c208cce41ce7120f1702e602678"
+      "references": "701943b67ba975fced87c4ecce075415d86b9048d216cb91d3c08a42455fdcc8"
     }
   }
 }

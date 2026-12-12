@@ -231,7 +231,22 @@ def has_pending_announcements(disclosures, *, on_date):
         for payload, _, observed in records)
 
 
-def select_current_constraint(code, *, on_date, baseline=None, disclosures=()):
+def disclosure_index(disclosures, on_date):
+    records = list(_notice_records(disclosures))
+    resolutions = _notice_resolutions(records, on_date)
+    index = {}
+    for payload, identity, observed in records:
+        if payload.get('kind') == MONITOR_PAYLOAD_KIND:
+            continue
+        for event in payload.get('events', ()):
+            code = event['share_code']
+            if payload.get('parse_status') == 'PENDING' and _resolved_notice(payload, observed, resolutions, code):
+                continue
+            index.setdefault(code, []).append(dict(event, disclosure_identity=identity, input_kind='fund_disclosure'))
+    return index
+
+
+def select_current_constraint(code, *, on_date, baseline=None, disclosures=(), indexed=None):
     from .confirmed_funds import catalog
     if code not in catalog()['shares'] or catalog()['shares'][code]['currency'] != 'CNY': return None
     events = []
@@ -239,14 +254,7 @@ def select_current_constraint(code, *, on_date, baseline=None, disclosures=()):
         p = dict(baseline.payload if hasattr(baseline,'payload') else baseline['data']['payload'])
         p['disclosure_identity'] = str(baseline.pk) if hasattr(baseline,'pk') else baseline['identity']
         p['input_kind'] = 'purchase_constraint'; events.append(p)
-    records = list(_notice_records(disclosures))
-    resolutions = _notice_resolutions(records, on_date)
-    for payload, identity, observed in records:
-        if payload.get('kind') == MONITOR_PAYLOAD_KIND:
-            continue
-        if payload.get('parse_status') == 'PENDING' and _resolved_notice(payload, observed, resolutions, code):
-            continue
-        for e in payload.get('events',[]):
-            if e['share_code'] == code: events.append(dict(e,disclosure_identity=identity,input_kind='fund_disclosure'))
+    index = indexed if indexed is not None else disclosure_index(disclosures, on_date)
+    events.extend(index.get(code, ()))
     if not events: return None
     return select_constraint_events(events,code=code,currency='CNY',on_date=on_date)
