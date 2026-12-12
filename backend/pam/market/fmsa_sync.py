@@ -84,6 +84,6 @@ def sync_fmsa(*, transport=None, threshold=Decimal('0.20')):
         snapshot = FmsaSnapshot.objects.create(fetched_at=now, signals=signals, valuation=summary)
         record_service('fmsa_sync', 'OK', now)
         for series, signal in signals.items():
-            if Decimal(signal['drawdown']) <= -threshold:
+            if signal.get('available', True) and 'drawdown' in signal and Decimal(signal['drawdown']) <= -threshold:
                 notify('drawdown', series, now=now)
     return snapshot
