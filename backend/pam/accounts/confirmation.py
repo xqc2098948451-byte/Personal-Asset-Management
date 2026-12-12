@@ -8,6 +8,7 @@ from pam.core.clock import business_date
 
 from pam.authentication.owner import is_owner
 from pam.core.audit import record_audit
+from pam.core.errors import StaleGeneration
 from pam.core.references import EntityRef
 from pam.core.transactions import (bump_generation, check_read_generation, compare_generation, read_generation,
                                    read_transaction, run_short_write)
@@ -496,7 +497,13 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
             raise ConfirmationError("PREVIEW_CONSUMED", 409)
         # Recheck after waiting for the writer lock, preserving idempotent replay above.
         security.verify(preview_binding, binding, "account-preview-v1", optional={'facts_hash'})
-        compare_generation(base_generation)
+        try:
+            compare_generation(base_generation)
+        except StaleGeneration:
+            # A simulation posted since preview blocks archiving even after refreshing.
+            if purpose == ARCHIVE and normalized["module"] == "cash":
+                cash.require_reconciled_simulations(actor)
+            raise
         summary, _, carry_from, identities, old_holdings, old_plans = resolve(normalized, bases, actor, check_current=True)
         dated = None
         if 'fund_check_basis' in normalized:

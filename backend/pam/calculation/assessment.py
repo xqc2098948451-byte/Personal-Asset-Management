@@ -89,7 +89,11 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
     status_reason = p.get('data_status_reason')
     complete = {'equity', 'gold', 'bond', 'cash'} <= {c['module'] for c in p['confirmations']}
     parameters = p['strategy_configuration']['parameters']
+    v4 = p['strategy_configuration']['schema_version'] == 4
+    eligible_bonds = 0
     def group_enabled(group):
+        if v4 and group == 'rebalance':
+            return False
         entry = parameters.get('settings.' + group + '.enabled')
         return True if entry is None else entry['value']
     def parameter(key):
@@ -241,6 +245,11 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
                         with arithmetic():cash_amount=amount*face/100
                         metrics[key+'.cashflow.'+str(payment)]=make_metric(ctx,cash_amount,'CNY',qdates,refs,
                             inputs={'derived_snapshot':derived['identity'],'contractual_payment_date':str(payment),'unadjusted':True})
+            if v4:
+                from .asymmetric_capital import short_bond_minor
+                eligible_bonds += short_bond_minor(entity, leaves, ctx.valuation_date,
+                    parameter('survival.short_bond_max_days'), data['face_amount_minor'], value,
+                    payload['terms'] if ready else None)
             bond_results.append(dict(value=value,face=face,cost=decimal_scaled(data['total_cost_minor'],2),
                 refs=refs,dates=qdates,payload=payload,ready=ready,key=key,lots=data.get('purchase_lots')))
             positions.append(ValuedPosition(revision, 'bond', value, 'CNY', qdates, refs, value is not None,
@@ -320,11 +329,15 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
             coverage_minor = monthly_budget.get('coverage_monthly_minor', monthly_budget['total_minor'])
             positions+=(ValuedPosition(reference,'cash',decimal_scaled(coverage_minor,2),'CNY',dates,
                 (reference,),True,None,'FIXED_EXPENSE',None,calculation_context_hash=ctx.input_hash),)
+    floor = None
+    if v4:
+        from .asymmetric_capital import captured_floor
+        floor = captured_floor(positions, p.get('financial_state'), ctx.valuation_date, eligible_bonds, parameter)
     allocation = calculate_allocation(ctx, AllocationInput(AllocationStrategy(ctx.strategy_version_ref,
         parameter('cash.emergency.include_in_strategic_denominator')), tuple(positions), tuple(transit), complete,
         cash_configured=not closure or cashflow['state'] == 'READY'
             or bool(deductions and cashflow['state'] == 'UNSET' and physical_cash), cashflow_semantics=closure),
-        independent_cash=closure and reconciled_cash_policy)
+        independent_cash=closure and reconciled_cash_policy, floor=floor)
     for f in fields(allocation):
         value = getattr(allocation, f.name)
         if isinstance(value, CalculatedMetric):
@@ -430,6 +443,8 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
         rules.append(result)
         return result
     for name, metric in (*allocation.top_level_weights, *allocation.equity_bucket_weights):
+        if v4 and name == 'cash':
+            continue
         prefix = ('equity.' if name in ('sp500', 'nasdaq100', 'china_low_vol_dividend') else 'allocation.') + (
             'investment_cash' if name == 'cash' else name)
         active = name not in ('sp500', 'nasdaq100', 'china_low_vol_dividend') or allocation.equity.value != 0
@@ -638,11 +653,15 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
     data = DataEvaluation(aggregate_data_status((status,
         DataStatus.FRESH if allocation.coverage_complete else DataStatus.MISSING)), ())
     risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)
+    if v4:
+        from .asymmetric_capital import capital_report
+        financial['capital'] = capital_report(p, parameter, floor, allocation, positions, constraints,
+            net.value if net is not None else None, status == DataStatus.FRESH, goal)
     rebalance = json_text(dict(strategy_version_id=str(ctx.strategy_version_ref.id), context_hash=ctx.input_hash,
         enabled=group_enabled('rebalance'), cash_settings_enabled=group_enabled('cash'),
         deviations=deviations if group_enabled('rebalance') else [], execution_constraints=constraints, major_risks=[packed(r.definition.key)
             for r in risk.known_findings if r.status in ('RED', 'YELLOW')],
-        funding_order=['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS'], assessment_only=True,
+        funding_order=['NEW_CASH', 'COUPON_OR_MATURITY'] if v4 else ['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS'], assessment_only=True,
         cashflows_received=False, intended_attributions=packed(allocation.intended_attributions)))
     return AssessmentCalculation(capture.pk, ctx, capture.input_hash, tuple(sorted(metrics.items())), tuple(rules), risk,
         rebalance, json_text(packed(cashflow)), json_text(financial))

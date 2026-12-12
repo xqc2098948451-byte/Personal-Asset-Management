@@ -5,7 +5,9 @@ import { bondCollectionName } from './bond-collection'
 type Collectors = Pick<Health['collectors'], 'jobs' | 'lanes'>
 type Lane = NonNullable<Collectors['lanes']>[number]
 type Job = Collectors['jobs'][number]
-export type MonitorTaskRow = Lane & { job?: Job }
+type Service = Pick<Health['collectors']['sources'][number],
+  'identifier' | 'enabled' | 'status' | 'last_attempt_at' | 'last_outcome' | 'error_category'>
+export type MonitorTaskRow = Lane & { job?: Job; service?: Service }
 
 export const accountRefresh = 'formal-account-refresh'
 export const marketDataRetention = 'market-data-retention'
@@ -49,7 +51,7 @@ for (const [group, name, scope] of [
   )
 }
 
-export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
+export function formalTaskRows(lanes: Lane[], jobs: Job[], sources?: Service[] | null) {
   const byId = new Map(lanes.map(lane => [lane.lane, lane]))
   const byJob = new Map(jobs.map(job => [job.job_key, job]))
   const unconnected = new Set<string>()
@@ -77,5 +79,21 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
   for (const job of jobs) if (!namedJobs.has(job.job_key) && !known.has(job.job_key) && !representedLanes.has(collectionJobLane(job.job_key))) {
     rows.push(row({ lane: job.job_key, name: formalJobName(job.job_key), frequency: null, groups: [] }))
   }
+  if (sources) for (const service of serviceRows(sources)) {
+    if (!known.has(service.lane)) rows.push(service)
+  }
   return { rows, unconnected }
+}
+
+export function serviceRows(sources: Service[]): MonitorTaskRow[] {
+  return Object.entries({
+    fmsa_sync: 'FMSA 跨库行情与估值同步', email_alerts: '163 邮箱告警投递',
+  }).map(([lane,name]) => {
+    const service = sources.find(item => item.identifier === lane)
+    return { lane, name, service, frequency:null, groups:[], source_label:null, status:'UNKNOWN',
+      reason:null, round_checked:null, round_expected:null, succeeded_count:null, failed_count:null,
+      failed_items:null, parents_checked:null, parents_expected:null, round_requests:null,
+      checked_at:service?.last_attempt_at ?? null, scheduled_slot:null, business_date:null,
+      next_slot:null, today:null, source_checks:null }
+  })
 }

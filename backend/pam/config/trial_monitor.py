@@ -12,10 +12,11 @@ import sqlite3
 import ssl
 import subprocess
 import time
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 from pam.backup.bundle import file_hash
+from pam.core.sqlite_paths import sqlite_uri_path
 
 from .trial_lifecycle import SHANGHAI, atomic_private_json
 from .trial_profile import load_trial_profile, private_bytes, strict_json
@@ -151,7 +152,7 @@ def _read_postgresql_database(profile, *, now):
 
 @contextmanager
 def _open_sqlite_metadata(profile, deadline_exceeded):
-    uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
+    uri = 'file:' + sqlite_uri_path(profile.db_path) + '?mode=ro'
     with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
         connection.execute('PRAGMA query_only=ON')
         connection.set_progress_handler(deadline_exceeded, 1000)

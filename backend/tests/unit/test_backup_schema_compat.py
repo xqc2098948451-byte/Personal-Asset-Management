@@ -14,13 +14,32 @@ from pam.backup.schema_compat import (ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETT
     DIVIDEND_RETURN_MIGRATION, DIVIDEND_DATA_MIGRATION, CALENDAR_MIGRATION,
     GOLD_MIGRATION, PURCHASE_OVERRIDE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, trusted_migrations)
 
-AFTER_FINANCIAL_DATE_MIGRATION = {
+AFTER_SETTLEMENT = {('accounts', '0024_bond_holding_bank'), ('accounts', '0025_cash_archive_guard')}
+AFTER_OVERRIDE = {('market', '0038_chinabond_bank_guards')}
+AFTER_WEIGHTS = {('strategy', '0007_asymmetric'), ('strategy', '0008_capital_state')}
+AFTER_FINANCIAL_DATE_MIGRATION = AFTER_SETTLEMENT | {
     ASSET_REMOVAL_MIGRATION, DCA_DEDUCTIONS_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION,
 }
 
 
+def test_cash_archive_upgrade_preserves_pre_guard_personal_manifests():
+    from pam.backup.schema_compat import CASH_ARCHIVE_MIGRATION
+    from pam.backup.split_restore import _trusted_personal_migrations
+
+    current = set(MigrationLoader(None).disk_migrations)
+    bank = ('accounts', '0024_bond_holding_bank')
+    assert {bank, CASH_ARCHIVE_MIGRATION} <= current
+    for omitted in (set(), {CASH_ARCHIVE_MIGRATION}, {CASH_ARCHIVE_MIGRATION, bank}):
+        assert _trusted_personal_migrations(sorted(map(list, current - omitted)))
+    assert not _trusted_personal_migrations(sorted(map(list, current - {bank})))
+
+
 def test_cash_account_settlement_migration_only_allows_complete_accounts_suffix():
     current = set(MigrationLoader(None).disk_migrations)
+    assert AFTER_SETTLEMENT | AFTER_OVERRIDE | AFTER_WEIGHTS <= current
+    for ancestor in (CASH_ACCOUNT_SETTLEMENT_MIGRATION, PURCHASE_OVERRIDE_MIGRATION, STRATEGY_WEIGHTS_MIGRATION):
+        assert not trusted_migrations(sorted(map(list, current - {ancestor})))
+    current -= AFTER_SETTLEMENT
     assert CASH_ACCOUNT_SETTLEMENT_MIGRATION in current
     assert trusted_migrations(sorted(map(list, current - {CASH_ACCOUNT_SETTLEMENT_MIGRATION})))
     assert not trusted_migrations(sorted(map(list, current - {DCA_DEDUCTIONS_MIGRATION})))
@@ -43,6 +62,7 @@ def test_display_snapshots_preserve_previous_backup_graphs():
     previous = current - {DISPLAY_SNAPSHOT_MIGRATION}
     assert trusted_migrations(manifest(current))
     assert trusted_migrations(manifest(previous))
+    previous -= AFTER_OVERRIDE
     assert trusted_migrations(manifest(previous - {PURCHASE_OVERRIDE_MIGRATION, GOLD_MIGRATION}))
     required = ('core', '0002_api_mutation_receipt')
     assert required in previous
@@ -59,6 +79,7 @@ def test_daily_projection_preserves_previous_history_backup_graph():
 
 def test_purchase_override_migration_preserves_previous_market_schema():
     current = set(MigrationLoader(None).disk_migrations)
+    current -= AFTER_OVERRIDE
     assert PURCHASE_OVERRIDE_MIGRATION in current
     assert trusted_migrations(sorted(map(list, current - {PURCHASE_OVERRIDE_MIGRATION})))
     assert not trusted_migrations(sorted(map(list, current - {GOLD_MIGRATION})))
@@ -75,6 +96,7 @@ def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
     assert trusted_migrations(manifest(current))
     # New optional suffixes must be removed before their trusted ancestors.
     current -= AFTER_FINANCIAL_DATE_MIGRATION
+    current -= AFTER_OVERRIDE | AFTER_WEIGHTS
     current.remove(PURCHASE_OVERRIDE_MIGRATION)
     current -= {FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION, FUND_RETURN_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
         YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, YIELD_RUNTIME_MIGRATION, DAILY_REFERENCE_MIGRATION,
@@ -108,10 +130,10 @@ def test_new_migrations_do_not_authorize_missing_guards_or_fund_schema_holes():
         if DAILY_REFERENCE_MIGRATION in removed:
             removed = removed | {FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
         if MAINLAND_REFERENCE_MIGRATION in removed or INTRADAY_REFERENCE_MIGRATION in removed:
-            removed = removed | {PURCHASE_OVERRIDE_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,
+            removed = removed | AFTER_OVERRIDE | {PURCHASE_OVERRIDE_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,
                                  FUND_RETURN_MIGRATION, COLLECTION_MIGRATION, PRODUCT_SUMMARY_MIGRATION}
         if WEIGHTED_MODE_MIGRATION in removed:
-            removed = removed | {STRATEGY_WEIGHTS_MIGRATION}
+            removed = removed | AFTER_WEIGHTS | {STRATEGY_WEIGHTS_MIGRATION}
         assert trusted_migrations(manifest(current - removed))
     for required in (YIELD_MIGRATION, FUND_DISCLOSURE_MIGRATION, METRIC_MIGRATION, STRATEGY_V2_MIGRATION,
                      FUND_CHECK_MIGRATION, MAINLAND_REFERENCE_MIGRATION, WORKDAY_MIGRATION, FUND_FEE_MIGRATION, CASHFLOW_MIGRATION, CASH_DETAILS_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more')):
@@ -123,6 +145,7 @@ def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgr
     # No account records, keys, backup contents or database connections needed.
     old = json.loads((Path(__file__).parents[1] / 'fixtures' / 'backup-pre-cash-kind-migrations.json').read_text())
     current = set(MigrationLoader(None).disk_migrations)
+    current -= AFTER_OVERRIDE | AFTER_WEIGHTS
     assert set(map(tuple, old)) == current - AFTER_FINANCIAL_DATE_MIGRATION - {
         DAILY_ASSET_MIGRATION, DISPLAY_SNAPSHOT_MIGRATION, PURCHASE_OVERRIDE_MIGRATION,
         FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION,
@@ -155,6 +178,7 @@ def test_investment_suffix_rejects_a_hole_in_its_cash_or_lots_dependency():
 
 def test_strategy_weight_migration_only_allows_exact_strategy_suffixes():
     current = set(MigrationLoader(None).disk_migrations)
+    current -= AFTER_WEIGHTS
     weights = ('strategy', '0006_strategy_benchmark_weights')
     encode = lambda rows: [list(row) for row in sorted(rows)]
     assert trusted_migrations(encode(current - {weights}))

@@ -1,7 +1,8 @@
 """Conservative dated repayment coverage, integer minor units, no writes."""
 from datetime import date
 
-from pam.accounts.financial_state import normalize_financial_state, add_months
+from .adapters.accounts import normalize_financial_state
+from .bonds.market_metrics import add_months
 
 PREVIOUS_POLICY = 'LIABILITY_FORECAST_CONFIRMED_OVERDUE_SALARY_V1'
 POLICY = 'LIABILITY_FORECAST_RECONCILED_CASH_V2'
@@ -107,11 +108,12 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
                 received[key]=received.get(key,0)-paid
                 events.append((day,1,flow['amount_minor']-paid,None,None))
     results=[]
-    from itertools import groupby
-    for (day,priority),batch in groupby(sorted(events,key=lambda e:(e[0],e[1])),key=lambda e:(e[0],e[1])):
+    batches = {}
+    for event in events:
+        batches.setdefault(event[:2], []).append(event)
+    for (day, priority), batch in sorted(batches.items()):
         if first_unknown_month and day >= first_unknown_month:
             break
-        batch=list(batch)
         if priority!=0:
             balance+=sum(item[2] for item in batch)
             continue

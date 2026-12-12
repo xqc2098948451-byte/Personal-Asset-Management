@@ -86,6 +86,8 @@ TABLES = {
     'jobs_schedulerlease': tuple('id owner generation expires_at heartbeat_at'.split()),
     'jobs_systemsetting': tuple('key version value updated_at'.split()),
     'strategy_goaldefinition': tuple('id strategy_version_id enabled target_age age_reference_age age_reference_date target_date currency target_assets_minor monthly_living_expense_minor planning_return_scaled annual_contribution_minor'.split()),
+    'strategy_capitalstate': tuple('owner_id phase assessment_id can_confirm queue'.split()),
+    'strategy_savingsreservation': tuple('id owner_id event_key split'.split()),
     'strategy_strategyactivation': tuple('id strategy_version_id effective_at created_at previous_activation_id'.split()),
     'strategy_strategyparameter': tuple('id strategy_version_id key value_type unit canonical_value scaled_value'.split()),
     'strategy_strategyversion': tuple('id schema_version parent_version_id content_hash created_at effective_at change_summary source authority created_by_id preview_id idempotency_key request_hash published_generation'.split()),
@@ -112,7 +114,8 @@ _LEGACY_COLUMNS = {
     'accounts_dcaplan': (LEGACY_DCA_COLUMNS,),
     'accounts_cashpositionrevision': (LEGACY_CASH_REVISION_COLUMNS, CASH_DETAILS_REVISION_COLUMNS),
 }
-OPTIONAL_TABLES = frozenset({
+CAPITAL_TABLES = frozenset({'strategy_capitalstate', 'strategy_savingsreservation'})
+OPTIONAL_TABLES = CAPITAL_TABLES | frozenset({
     'accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck',
     'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution',
 })
@@ -169,6 +172,8 @@ def project_tables(database, allowlist, component, *, max_bytes=None, omit_sessi
     size = 0
     for table, columns in allowlist.items():
         actual = table_columns_in(database, table)
+        if not actual and table in CAPITAL_TABLES and ['strategy', '0008_capital_state'] not in migrations(database):
+            continue
         if component == 'PERSONAL':
             columns = next((older for older in _LEGACY_COLUMNS.get(table, ())
                             if actual == set(older)), columns)
@@ -245,7 +250,7 @@ def validate_tables(tables):
     optional = OPTIONAL_TABLES
     if (type(tables) is not dict or not set(TABLES) - optional <= set(tables) <= set(TABLES)
             or ('accounts_cashflowevent' not in tables
-                and (optional - {'accounts_financialstaterevision', 'accounts_investmentresolution'}).intersection(tables))):
+                and (optional - CAPITAL_TABLES - {'accounts_financialstaterevision', 'accounts_investmentresolution'}).intersection(tables))):
         raise RestoreInvalid('PERSONAL table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
     allowlist = {table: table_columns(tables, table) for table in TABLES if table in tables}

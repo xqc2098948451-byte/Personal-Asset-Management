@@ -143,9 +143,17 @@ def context(*, period, actor):
         "carry_forward_candidates": candidates, "data_generation": read_generation()}
 
 
+def require_reconciled_simulations(actor):
+    from .models import CashflowEvent
+    terminal = CashflowEvent.objects.filter(owner=actor, simulation_id=OuterRef("pk"),
+        kind__in=("RECONCILE_INVESTMENT", "CANCEL_SIMULATION"))
+    if CashflowEvent.objects.filter(owner=actor, kind="SIMULATED_INVESTMENT").filter(~Exists(terminal)).exists():
+        raise ConfirmationError("CASH_PENDING_RECONCILIATION_REQUIRED", 409)
+
+
 def resolve(candidate, bases, actor, *, check_current):
     from .confirmation import carry_source, latest_carry_id, resolve_single_revision_bases
-    from .models import CashPosition, CashPositionRevision, CashflowEvent
+    from .models import CashPosition, CashPositionRevision
     identities, old_revisions = resolve_single_revision_bases(candidate, bases, actor, CashPosition, CashPositionRevision,
         relation="position", identity_key="position_id", revision_key="cash_revision", check_current=check_current)
     changes, high, sources = [], [], {}
@@ -170,10 +178,7 @@ def resolve(candidate, bases, actor, *, check_current):
                 # Receipt replay uses the signed facts. Previews and new commits check the current ledger.
                 if day > business_date(utc_now()):
                     raise ConfirmationError("CASHFLOW_DATE_IN_FUTURE")
-                terminal = CashflowEvent.objects.filter(owner=actor, simulation_id=OuterRef("pk"),
-                    kind__in=("RECONCILE_INVESTMENT", "CANCEL_SIMULATION"))
-                if CashflowEvent.objects.filter(owner=actor, kind="SIMULATED_INVESTMENT").filter(~Exists(terminal)).exists():
-                    raise ConfirmationError("CASH_PENDING_RECONCILIATION_REQUIRED", 409)
+                require_reconciled_simulations(actor)
             fact = {**cash_fact(old), "module": "cash"}
             changes.append({"position_id": identity, "operation": operation, "old_revision": str(old.pk),
                 "old": {**fact, "archived": False}, "new": {**fact, "archived": True}})

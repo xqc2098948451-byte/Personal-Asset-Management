@@ -36,7 +36,7 @@ const currentHealth = computed(() => !health.error.value && display.current(heal
 const settingsCurrent = computed(() => !settings.error.value && display.current(settingsPath))
 const historical = computed(() => (!!healthData.value && !currentHealth.value) || (!!settingsData.value && !settingsCurrent.value))
 const busy = computed(() => health.busy.value || settings.busy.value)
-const taskList = computed(() => formalTaskRows(monitorLanes(healthData.value?.collectors), healthData.value?.collectors.jobs ?? []))
+const taskList = computed(() => formalTaskRows(monitorLanes(healthData.value?.collectors), healthData.value?.collectors.jobs ?? [], healthData.value?.collectors.sources))
 const inspectedAt = computed(() => healthData.value?.scheduler.observed_at ?? health.receivedAt.value)
 const inspectionDay = computed(() => inspectedAt.value ? when(inspectedAt.value).slice(0, 10) : null)
 const jobVersions = computed(() => new Map(settingsCurrent.value

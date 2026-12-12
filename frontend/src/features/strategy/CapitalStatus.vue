@@ -1,0 +1,102 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { ApiError, type ApiClient } from '../../api/client'
+import { record } from '../read/decode'
+import { useAutoRefresh } from '../read/auto-refresh'
+import { sendCommand } from '../commands/intent'
+import { showMinor } from '../finance/contracts'
+import { capitalStatus } from './capital'
+import { ROOT, type Version } from './model'
+
+const props = defineProps<{ client: ApiClient; version: Version; blocked?:boolean }>()
+const emit = defineEmits<{ recovered: [] }>()
+const status = ref<ReturnType<typeof capitalStatus>>()
+const busy = ref(false), error = ref(''), notice = ref('')
+const report = computed(()=>status.value?.report)
+const floor = computed(()=>report.value?.floor)
+const plan = computed(()=>report.value?.plan)
+const phases = { ACTIVE:'正常', DOWNSHIFT:'已降档', REARM_PENDING:'待确认恢复' }
+const labels:Record<string,string> = { equity:'股票', bond:'债券', gold:'黄金', sp500:'标普 500', ndx100:'纳斯达克 100',
+  nasdaq100:'纳斯达克 100', china_low_vol_dividend:'A股红利' }
+const parameter = (key:string)=>props.version.configuration.parameters[key]?.value
+const url = ROOT + 'capital/'
+async function refresh() {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try { status.value = capitalStatus(await props.client.request(url),props.version.id) }
+  catch (e) {
+    status.value = undefined
+    error.value = e instanceof ApiError && e.status === 404 ? '暂无对应评估，等待下一次发布。' : '资本状态读取失败，请刷新。'
+  } finally { busy.value = false }
+}
+async function rearm() {
+  const data = status.value
+  if (!data?.current || !data.can_confirm || props.blocked || busy.value || !window.confirm('确认恢复目标 G 降档前的正常状态？')) return
+  busy.value = true
+  try {
+    const result = record(await sendCommand(props.client, url+'command/', {
+      key:crypto.randomUUID(), body:{ action:'REARM', assessment_id:data.assessment_id },
+    }))
+    if (record(result.data).phase !== 'ACTIVE') throw new Error()
+    notice.value = '已确认恢复，等待新评估。'
+    emit('recovered')
+  } catch (e) {
+    notice.value = e instanceof ApiError && e.status === 409 ? '评估已过期，请核对最新状态。' : '恢复结果未确认，请核对最新状态。'
+  } finally { busy.value = false }
+  await refresh()
+}
+onMounted(refresh)
+useAutoRefresh(refresh,()=>busy.value)
+</script>
+
+<template>
+  <section class="bento-card capital" aria-label="资本状态">
+    <header><h2>资本状态</h2><button :disabled="busy" @click="refresh">刷新</button></header>
+    <p v-if="notice || error" role="status">{{ notice }} {{ error }}</p>
+    <template v-if="status && report && floor">
+      <p v-if="!status.current" role="status">上次评估已过期，仅供参考。</p>
+      <p v-if="floor.state==='SHORTFALL'" role="alert" class="warning">生存底线缺口 {{ showMinor(floor.shortfall_minor) }} 元，仅提示，不阻止操作。</p>
+      <div class="metrics">
+        <section>
+          <h3>生存底线 B(t) · {{ floor.state==='UNKNOWN' ? '待核验' : floor.state==='COVERED' ? '已覆盖' : '不足' }}</h3>
+          <template v-if="floor.state!=='UNKNOWN'">
+            <p>第一层现金（{{ parameter('survival.tier1_cash_months') }} 个月）目标 {{ showMinor(floor.tier1_minor) }} 元，缺口 {{ showMinor(floor.tier1_gap_minor) }} 元</p>
+            <p>第二层累计（{{ parameter('survival.tier2_total_months') }} 个月）目标 {{ showMinor(floor.tier2_minor) }} 元</p>
+            <p>已计现金 {{ showMinor(floor.cash_used_minor) }} 元 · 短债 {{ showMinor(floor.bond_used_minor) }} 元</p>
+          </template>
+        </section>
+        <section>
+          <h3>增量战略配置 · 元</h3>
+          <template v-if="plan">
+            <p><span v-for="(amount,key) in plan.buy_minor" :key="key">{{ labels[key] }} {{ showMinor(amount) }}　</span></p>
+            <p>未分配 {{ showMinor(plan.unallocated_minor) }} · 战术预留 {{ showMinor(report.tactical_reserved_minor) }}</p>
+            <p>Q1 队列 · <span v-if="!Object.keys(plan.q1_minor).length">无待分配资金</span>
+              <span v-for="(amount,key) in plan.q1_minor" :key="key">{{ labels[key] ?? key }} {{ showMinor(amount) }}　</span>
+              {{ report.resumed ? '已恢复分配' : '' }} {{ report.anomaly ? '申购状态异常' : '' }}</p>
+            <p v-if="Object.keys(plan.q1_minor).length && plan.q1_destinations.length">
+              暂存去向 · {{ plan.q1_destinations.map(key=>key==='MMF'?'货币基金':'短债').join(' / ') }}
+            </p>
+          </template>
+          <p v-else>分配计划与 Q1 队列待核验</p>
+        </section>
+        <section><h3>目标 G · {{ phases[status.phase] }}</h3>
+          <button v-if="status.current && status.can_confirm" :disabled="busy || blocked" @click="rearm">确认恢复</button>
+        </section>
+        <section v-if="report.fmsa"><h3>FMSA · 美股原币回撤</h3>
+          <p v-for="[name,item] in report.fmsa.signals" :key="name">{{ name }} {{ (Number(item.drawdown)*100).toFixed(2) }}% · {{ item.date }}</p>
+          <h3>估值摘要</h3><p v-for="[name,item] in report.fmsa.valuation" :key="name">{{ name }} · {{ item }}</p>
+        </section>
+      </div>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.capital { padding: 16px; margin-bottom: 14px; }
+header { display:flex; justify-content:space-between; align-items:center; }
+.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+h2,h3 { margin: 6px 0; font-size: 15px; }
+p { margin: 6px 0; color:var(--pam-muted); line-height:1.6; }
+.warning { padding: 8px 12px; color:var(--pam-danger); background:var(--pam-danger-soft); border-radius:var(--pam-control-radius); }
+</style>

@@ -1,10 +1,9 @@
 """UDR-015 captured cash facts and explicit missing configuration, without I/O."""
-from datetime import date, time, timedelta
-from uuid import UUID
+from datetime import date
 
-from pam.accounts.cashflow import project_cashflow
-from pam.core.clock import SHANGHAI
-from pam.core.references import RevisionRef
+from pam.core.references import RevisionRef, UUID
+from .adapters.accounts import project_cashflow
+from .adapters.market import closing_reference_current
 from .allocation import ValuedPosition
 from .context import InputDate, Reason, make_metric
 
@@ -24,22 +23,6 @@ def cash_bridge(snapshot, valuation_date, deductions, budget):
         in_transit_minor=int((projection['pending_investment'] or 0) * 100)
             + sum(fund['pending_minor'] for fund in deductions.get('funds', {}).values()),
         future_reserve_minor=(budget or {}).get('months', {}).get(valuation_date.isoformat()[:7], {}).get('remaining_minor'))
-
-
-def closing_reference_current(business_date, valuation_at):
-    from pam.market.trading_calendars import evaluate_calendar,get_calendar
-    from pam.core.values import require_utc
-    require_utc(valuation_at)
-    local = valuation_at.astimezone(SHANGHAI)
-    calendar = get_calendar('cn_interbank_bond')
-    if business_date is None or calendar is None or not calendar.coverage_start <= business_date <= local.date() <= calendar.coverage_end:
-        return False
-    if any(evaluate_calendar(calendar,business_date+timedelta(days=offset)).status=='UNKNOWN'
-            for offset in range((local.date()-business_date).days+1)):
-        return False
-    expected = max((day for day in calendar.trading_dates if day < local.date()
-        or day == local.date() and local.time() >= time(17,15)), default=None)
-    return business_date == expected
 
 
 def salary_received_in_cash_book(snapshot, valuation_date):

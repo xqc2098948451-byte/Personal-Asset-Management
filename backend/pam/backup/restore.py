@@ -168,7 +168,7 @@ def _verify_strategy_configurations(snapshot):
     """Rebuild each immutable strategy from its persisted parameters and goal."""
     from pam.core.values import DecimalValue, ValueUnit
     from pam.strategy.models import GoalDefinition
-    from pam.strategy.schema import (PARAMETER_REGISTRY, canonical_json, content_hash,
+    from pam.strategy.schema import (ALL_PARAMETERS, canonical_json, content_hash,
         normalize_candidate, normalize_parameter)
 
     snapshot.row_factory = sqlite3.Row
@@ -181,7 +181,7 @@ def _verify_strategy_configurations(snapshot):
                 raise RestoreInvalid('Strategy parameter is duplicated.')
             value = json.loads(row['canonical_value'])
             entry = normalize_parameter(key, dict(type=row['value_type'], unit=row['unit'], value=value))
-            spec = PARAMETER_REGISTRY[key]
+            spec = ALL_PARAMETERS[key]
             scaled = None
             if spec.type == 'decimal' and value is not None:
                 unit = ValueUnit.currency('CNY', minor_unit_scale=2) if spec.unit == 'currency' else ValueUnit(

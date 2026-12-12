@@ -49,13 +49,16 @@ export function crossFieldErrors(candidate: Candidate, invalid: Record<string, s
     }
   }
   for (const [group, title, buckets] of [
-    ['allocation', '顶层配置区间', ['equity', 'bond', 'gold', 'investment_cash']],
+    ['allocation', '顶层配置区间', ['equity', 'bond', 'gold', ...(candidate.schema_version === 4 ? [] : ['investment_cash'])]],
     ['equity', '股票子类区间', ['sp500', 'nasdaq100', 'china_low_vol_dividend']],
   ] as const) {
     const lowers = buckets.map(bucket => `${group}.${bucket}.lower`)
     const uppers = buckets.map(bucket => `${group}.${bucket}.upper`)
     for (let i = 0; i < lowers.length; i++) interval(lowers[i]!, uppers[i]!, true)
-    if (valid(...lowers, ...uppers)) {
+    if (valid(...lowers, ...uppers) && [...lowers, ...uppers].every(has)) {
+      if (candidate.schema_version === 4 && group === 'allocation' &&
+          [...lowers, ...uppers].reduce((sum,key)=>sum+scaled(key),0n) !== 2000000n)
+        add([...lowers, ...uppers], '股票、债券和黄金的区间中点须合计100%。')
       if (lowers.reduce((sum, key) => sum + scaled(key), 0n) > 1000000n)
         add(lowers, `${title}的下限合计超过100%，无法形成完整配置；请降低本组的一项或多项下限。`)
       if (uppers.reduce((sum, key) => sum + scaled(key), 0n) < 1000000n)
@@ -67,7 +70,7 @@ export function crossFieldErrors(candidate: Candidate, invalid: Record<string, s
     if (scaled('bond.duration.target') < scaled('bond.duration.lower') || scaled('bond.duration.target') > scaled('bond.duration.upper'))
       add(['bond.duration.target','bond.duration.lower','bond.duration.upper'],'目标久期须位于上下限范围内。')
   }
-  if (candidate.schema_version === 3) for (const group of ['curve','tenor']) {
+  if (candidate.schema_version >= 3) for (const group of ['curve','tenor']) {
     const keys=Object.keys(candidate.parameters).filter(key=>key.startsWith(`bond.benchmark.${group}.`))
     if (valid(...keys) && keys.every(has) && keys.reduce((sum,key)=>sum+scaled(key),0n)!==1000000n)
       add(keys,'本组权重须合计100%，不会自动归一。')
@@ -99,7 +102,16 @@ export function crossFieldErrors(candidate: Candidate, invalid: Record<string, s
     if (basis === 'CALENDAR_DAYS' && has(`${prefix}.calendar`))
       add([`${prefix}.calendar`], '自然日口径不使用交易日历，请清空交易日历版本，或选择交易日口径。')
   }
-  if (valid('rebalance.interval_months', 'rebalance.months')) {
+  if (candidate.schema_version === 4) {
+    for (const keys of [['asymmetric.strategic_share','asymmetric.tactical_share'],
+      ['bond.barbell.short_share','bond.barbell.med_share','bond.barbell.long_share']]) {
+      if (valid(...keys) && keys.every(has) && keys.reduce((sum,key)=>sum+scaled(key),0n) !== 1000000n)
+        add(keys,'本组份额须合计100%。')
+    }
+    const tiers = ['survival.tier1_cash_months', 'survival.tier2_total_months']
+    if (Number(value(tiers[0]!)) > Number(value(tiers[1]!))) add(tiers,'现金月数不能超过累计保障月数。')
+    if (value('asymmetric.tactical_derivatives_enabled')) add(['asymmetric.tactical_derivatives_enabled'],'第二阶段开放前须关闭衍生品。')
+  } else if (valid('rebalance.interval_months', 'rebalance.months')) {
     const every = value('rebalance.interval_months') as number
     const months = [...value('rebalance.months') as number[]].sort((a, b) => a - b)
     if (12 % every) add(['rebalance.interval_months'], '再平衡间隔须能整除12，请选择1、2、3、4、6或12个月。')

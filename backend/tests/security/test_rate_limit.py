@@ -136,6 +136,7 @@ def test_concurrent_failures_never_overshoot_account_threshold(owner, settings):
 
 @pytest.mark.django_db(transaction=True)
 def test_ip_cooldown_survives_fresh_processes_with_stable_key(owner, settings):
+    from pathlib import Path
     import json
     import os
     import subprocess
@@ -143,12 +144,14 @@ def test_ip_cooldown_survives_fresh_processes_with_stable_key(owner, settings):
     from django.db import connection
 
     code = (
-        "import django,json,sys; django.setup(); from django.test import Client; password=sys.stdin.read(); "
+        # Keep Django's HTTP and audit logs off the response channel.
+        "import django,json,sys; output=sys.stdout; sys.stdout=sys.stderr; django.setup(); "
+        "from django.test import Client; password=sys.stdin.read(); "
         "c=Client(enforce_csrf_checks=True); "
         "token=c.get('/auth/csrf/',HTTP_HOST='localhost').json()['csrfToken']; "
         "r=c.post('/auth/login/',{'username':'owner','password':password},"
         "content_type='application/json',HTTP_X_CSRFTOKEN=token,HTTP_HOST='localhost',REMOTE_ADDR='192.0.2.99'); "
-        "print(json.dumps({'status':r.status_code,'code':r.json().get('code')}))"
+        "print(json.dumps({'status':r.status_code,'code':r.json().get('code')}),file=output)"
     )
     environment = dict(os.environ, DJANGO_SETTINGS_MODULE="pam.config.settings",
                        PAM_DB_PATH=str(connection.settings_dict["NAME"]),
@@ -159,6 +162,7 @@ def test_ip_cooldown_survives_fresh_processes_with_stable_key(owner, settings):
         if not configured:
             child_environment.pop("PAM_SECRET_KEY")
         result = subprocess.run([sys.executable, "-c", code], input=password, env=child_environment,
+                                cwd=Path(__file__).resolve().parents[2],
                                 capture_output=True, text=True, timeout=15, check=True)
         return json.loads(result.stdout)
 

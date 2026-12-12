@@ -267,6 +267,18 @@ def _sources():
                 validation_status=category(validation.validation_status), new_data_date=validation.new_data_date)
                 if validation else None),
             schema_validation_status=category(source.validation_status), last_success_data_date=day))
+    from pam.core.email_alerts import enabled as email_enabled
+    for row in SourceRefreshState.objects.filter(scope='source', identifier__in=('email_alerts', 'fmsa_sync')):
+        outcome = row.payload.get('error') or None
+        attempted = row.payload.get('last_attempt')
+        # Operational heartbeats must not advance the market's accepted data date.
+        result.append(state('HEALTHY' if outcome == 'OK' else 'DEGRADED' if outcome else 'UNKNOWN',
+            None if attempted else 'NEVER_RUN', source_id=row.identifier, identifier=row.identifier,
+            version='V1', collection_source_id=None, enabled=email_enabled() if row.identifier == 'email_alerts' else True,
+            enabled_reason=None, evidence_kind='SourceRefreshState', evidence_scope='SOURCE_IDENTIFIER',
+            last_attempt_at=datetime.fromisoformat(attempted) if attempted else None, last_outcome=outcome,
+            error_category=None if outcome == 'OK' else outcome, validation_record=None,
+            schema_validation_status='UNKNOWN', last_success_data_date=None))
     from pam.market import fund_product_summary_scope
     if fund_product_summary_scope.enabled():
         from .fund_product_summary_health import product_summary_health

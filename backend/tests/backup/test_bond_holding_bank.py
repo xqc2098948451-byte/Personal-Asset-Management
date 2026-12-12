@@ -12,10 +12,10 @@ from tests.collector.test_retention_foundation import env, market_template
 
 
 def test_pre_bank_personal_manifest_with_exact_migration_prefix_is_trusted():
-    from pam.backup.schema_compat import CASH_ACCOUNT_SETTLEMENT_MIGRATION
+    from pam.backup.schema_compat import CASH_ACCOUNT_SETTLEMENT_MIGRATION, CASH_ARCHIVE_MIGRATION
 
     current = set(MigrationLoader(None).disk_migrations)
-    legacy = [list(key) for key in sorted(current - {_BOND_BANK_MIGRATION})]
+    legacy = [list(key) for key in sorted(current - {_BOND_BANK_MIGRATION, CASH_ARCHIVE_MIGRATION})]
     invalid = [list(key) for key in sorted(current - {CASH_ACCOUNT_SETTLEMENT_MIGRATION})]
     assert _trusted_personal_migrations(legacy)
     assert not _trusted_personal_migrations(list(reversed(legacy)))

@@ -8,6 +8,7 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { readEnvelope } from '../features/read/contracts'
 import { currentData } from '../features/risk/contracts'
 import { healthData, settingsData, readSystem } from '../features/settings/contracts'
+import { serviceRows } from '../features/settings/formal-task-catalog'
 import { monitorProblems, monitorLanes } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
 import type { MonitorProblem as Problem } from '../features/settings/problem-first'
@@ -60,7 +61,7 @@ const stopProblem = computed<Problem | null>(() => !healthCurrent.value && (h.va
 const problems = computed(() => todayProblems([...current.value.problems.filter(row => !(health.error.value && row.id === 'runtime-observation')),
   ...(stopProblem.value ? [stopProblem.value] : []), ...(calendarProblem.value ? [calendarProblem.value] : []), ...readFailures.value], currentHealth.value))
 // Recorded task identities and inspection times survive expiry. Current conclusions stay gated.
-const taskLanes = computed(() => monitorLanes(h.value?.collectors))
+const taskLanes = computed(() => h.value ? [...monitorLanes(h.value.collectors), ...serviceRows(h.value.collectors.sources).filter(row => row.service)] : [])
 const recordedDay = computed(() => taskLanes.value.find(lane => lane.today)?.today)
 const dayObservation = computed(() => healthCurrent.value ? recordedDay.value : null)
 const busy = computed(() => health.busy.value || settings.busy.value || risk.busy.value)

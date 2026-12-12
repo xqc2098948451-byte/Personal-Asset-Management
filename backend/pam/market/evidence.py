@@ -205,6 +205,11 @@ class BodyStore:
             self._read_bytes(identity)
             return identity
         temp = path.parent / (identity + "." + uuid4().hex + ".tmp")
+        # Preserve the recovery filename when the UUID suffix exceeds MAX_PATH.
+        if os.name == "nt" and len(str(temp.absolute())) >= 260:
+            absolute = str(temp.parent.resolve() / temp.name)
+            if not absolute.startswith("\\\\?\\"):
+                temp = Path("\\\\?\\UNC\\" + absolute[2:] if absolute.startswith("\\\\") else "\\\\?\\" + absolute)
         try:
             with temp.open("xb") as file:
                 file.write(body)

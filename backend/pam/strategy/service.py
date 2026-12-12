@@ -20,7 +20,7 @@ from pam.core.references import require_uuid
 from .errors import StrategyError
 
 from .models import GoalDefinition, StrategyActivation, StrategyParameter, StrategyVersion
-from .schema import (MONEY_UNIT, PARAMETER_REGISTRY, canonical_json, change_summary,
+from .schema import (MONEY_UNIT, ALL_PARAMETERS, canonical_json, change_summary,
                      content_hash as strategy_hash, normalize_candidate)
 
 PREVIEW_SECONDS = 600
@@ -193,7 +193,7 @@ def _effective_time(previous):
 
 def _write_parameters_and_goal(version, normalized):
     for key, entry in normalized["parameters"].items():
-        spec = PARAMETER_REGISTRY[key]
+        spec = ALL_PARAMETERS[key]
         scaled = (DecimalValue(entry["value"], ValueUnit(spec.unit, spec.scale)).to_scaled().integer
                   if spec.type == "decimal" and entry["value"] is not None else None)
         StrategyParameter.objects.create(strategy_version=version, key=key, value_type=spec.type,

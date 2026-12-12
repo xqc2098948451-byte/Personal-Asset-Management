@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ApiClient, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
+import balanced from '../../../tests/fixtures/strategy-v4.json'
+import { crossFieldErrors } from './validation'
+import { parseCandidate } from './model'
 import GoalSummary from './GoalSummary.vue'
 import StrategyView from '../../views/StrategyView.vue'
-import { parameterFields, goalFields, groupSwitchFields, benchmarkFields, displayValue, inputValue, parseInput } from './fields'
+import { allFields, parameterFields, goalFields, groupSwitchFields, displayValue, inputValue, parseInput } from './fields'
 import { parseVersion, createStrategyModel } from './model'
 import type { Version } from './model'
 
@@ -18,12 +21,20 @@ function setup() {
     const body = init.body ? JSON.parse(String(init.body)) : {}
     requests.push({ path: String(path), init, body })
     if (String(path) === '/auth/csrf/') return response({ csrfToken: 'synthetic-only' })
+    if (String(path).endsWith('/presets/')) {
+      const conservative = clone(balanced)
+      conservative.parameters['survival.tier2_total_months'].value = 8
+      const aggressive = clone(balanced)
+      aggressive.parameters['bond.barbell.long_share'].value = '0.55'
+      aggressive.parameters['bond.barbell.short_share'].value = '0.35'
+      return response({ data:{ default:'BALANCED', presets:{ CONSERVATIVE:conservative, BALANCED:balanced, AGGRESSIVE:aggressive } } })
+    }
     if (String(path).endsWith('/current/')) return response(current)
     if (String(path).includes('?')) return response(contract.history)
     if (String(path).endsWith('/preview/')) {
       const candidate = body.candidate as Version['configuration']
       const before = current.data.configuration
-      const changes = Object.entries({ ...parameterFields, ...groupSwitchFields, ...benchmarkFields }).flatMap(([name, spec]) => {
+      const changes = Object.entries(allFields).flatMap(([name, spec]) => {
         const old = before.parameters[name]?.value ?? (groupSwitchFields[name] ? true : null)
         const next = candidate.parameters[name]?.value ?? (groupSwitchFields[name] ? true : null)
         return JSON.stringify(old) === JSON.stringify(next) ? [] : [{ path: name, old, new: next, type: spec.type,
@@ -240,5 +251,56 @@ describe('preview and explicit append-only publication', () => {
     expect(view.find('#strategy-history').exists()).toBe(false)
     expect(view.find('[data-apply-strategy]').exists()).toBe(false)
     view.unmount()
+  })
+})
+
+describe('v4 strategy', () => {
+  it('round trips the server preset through preview and save, preserving the personal goal', async () => {
+    const app = setup(), model = createStrategyModel(app.client)
+    await model.load()
+    model.applyPreset(parseCandidate(balanced))
+    await model.applyChanges()
+    expect(model.state.error).toBe('')
+    expect(model.state.current?.configuration).toEqual({ ...balanced, goal: contract.current.data.configuration.goal })
+    expect(model.dirtyCount.value).toBe(0)
+    model.dispose()
+  })
+  it('switches presets explicitly and keeps custom controls editable', async () => {
+    const app = setup(), w = mount(StrategyView, { props:{ client:app.client } })
+    await flushPromises()
+    const select = w.get('select[aria-label="策略预设"]')
+    expect((select.element as HTMLSelectElement).value).toBe('BALANCED')
+    const apply = w.findAll('button').find(button=>button.text()==='应用预设')!
+    for (const id of ['CONSERVATIVE','BALANCED','AGGRESSIVE']) {
+      await select.setValue(id)
+      await apply.trigger('click')
+      await flushPromises()
+      const input = (key:string)=>w.get('[data-strategy-field="'+key+'"] input').element as HTMLInputElement
+      expect(input('survival.tier2_total_months').value).toBe(id==='CONSERVATIVE'?'8':'6')
+      expect(input('bond.barbell.long_share').value).toBe(id==='AGGRESSIVE'?'55':'40')
+    }
+    expect(w.find('[data-strategy-field^="rebalance."]').exists()).toBe(false)
+    expect(w.find('[data-strategy-field^="allocation.investment_cash."]').exists()).toBe(false)
+    expect(w.get('[data-strategy-field="asymmetric.tactical_derivatives_enabled"] select').attributes('disabled')).toBeDefined()
+    await w.get('[data-strategy-field="survival.tier2_total_months"] input').setValue('7')
+    expect((draftMemory.get('strategy') as {candidate:Version['configuration']}).candidate.parameters['survival.tier2_total_months']?.value).toBe(7)
+    w.unmount()
+  })
+  it('enforces exact shares, bounds, horizon order and the Phase 2 reservation', () => {
+    const candidate = parseCandidate(balanced)
+    expect(crossFieldErrors(candidate,{})).toEqual({})
+    expect(candidate.parameters['cash.emergency.include_in_strategic_denominator']?.value).toBe(false)
+    for (const [key,value] of Object.entries({ 'survival.tier2_total_months':5, 'survival.short_bond_max_days':366,
+      'goal.downshift_rearm_ratio':'1' })) {
+      const bad = clone(candidate)
+      bad.parameters[key]!.value = value
+      expect(()=>parseCandidate(bad)).toThrow()
+    }
+    for (const [key,value] of Object.entries({ 'allocation.equity.lower':'0.550001','bond.barbell.med_share':'0.100001',
+      'asymmetric.tactical_share':'0.06','survival.tier1_cash_months':7,'asymmetric.tactical_derivatives_enabled':true })) {
+      const bad = clone(candidate)
+      bad.parameters[key]!.value = value
+      expect(crossFieldErrors(bad,{})[key]).toBeTruthy()
+    }
   })
 })

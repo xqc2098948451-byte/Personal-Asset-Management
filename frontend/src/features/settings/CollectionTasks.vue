@@ -11,7 +11,7 @@ import PurchaseNoticeReview from './PurchaseNoticeReview.vue'
 import { laneWindow } from './today'
 
 type Lane = MonitorTaskRow
-type Check = NonNullable<Lane['source_checks']>[number] & Pick<Lane, 'job'>
+type Check = NonNullable<Lane['source_checks']>[number] & Pick<Lane, 'job' | 'service'>
 const props = defineProps<{
   lanes: Lane[]
   historical?: boolean
@@ -87,6 +87,10 @@ function resetFilters() {
   group.value = frequency.value = term.value = status.value = ''
 }
 function laneStatus(lane: Check) {
+  if (lane.service) {
+    if (lane.service.enabled === false) return '已停用'
+    return lane.service.status === 'HEALTHY' ? '成功' : lane.service.status === 'DEGRADED' ? '异常' : '待核验'
+  }
   if (props.unconnected?.has(lane.lane)) return '待接入'
   const job = lane.job
   if (job) {
@@ -145,6 +149,8 @@ function receipt(lane: Check) {
     source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
 }
 function output(lane: Check) {
+  if (lane.service) return [lane.service.error_category ?? lane.service.last_outcome,
+    lane.checked_at ? when(lane.checked_at) : '尚无回执'].filter(Boolean).join(' · ')
   if (lane.lane === 'abc-bond' && bondReceipts.value.length)
     return `最近回执 ${bondReceipts.value.length} / ${bondQuoteSources.length} 家银行`
   if (props.unconnected?.has(lane.lane)) return '尚无正式回执'

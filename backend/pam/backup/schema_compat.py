@@ -1,9 +1,11 @@
 """Only the exact pre-reference schema and current trusted schema are readable."""
 from django.db.migrations.loader import MigrationLoader
 from .restore import RestoreInvalid
-from pam.core.postgresql_guards import ASSET_REMOVAL_MIGRATION, BOND_BANK_GUARD_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION
+from pam.core.postgresql_guards import (ASSET_REMOVAL_MIGRATION, BOND_BANK_GUARD_MIGRATION,
+                                        CASH_ACCOUNT_SETTLEMENT_MIGRATION, CASH_ARCHIVE_MIGRATION)
 
 REFERENCE_MIGRATION=('market','0021_bond_reference_snapshot')
+BOND_BANK_MIGRATION=('accounts','0024_bond_holding_bank')
 DCA_MIGRATION=('accounts','0008_independent_dca_plan')
 CASH_DETAILS_MIGRATION=('accounts','0009_cash_details')
 CASH_KIND_MIGRATION=('accounts','0010_remove_cashposition_accounts_cash_kind_and_more')
@@ -63,14 +65,17 @@ def trusted_migrations(value):
     # Cash migrations form one chain: only remove suffixes, never leave a
     # dependent migration behind. The last good pre-0010 backup is still trusted.
     legacy_prefixes, removed_accounts = [set()], set()
-    for migration in (CASH_ACCOUNT_SETTLEMENT_MIGRATION, DCA_DEDUCTIONS_MIGRATION, ASSET_REMOVAL_MIGRATION, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
+    for migration in (CASH_ARCHIVE_MIGRATION, BOND_BANK_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION, DCA_DEDUCTIONS_MIGRATION, ASSET_REMOVAL_MIGRATION, FINANCIAL_DATE_MIGRATION, DATED_FUND_CHECK_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
             CASH_KIND_MIGRATION, CASH_DETAILS_MIGRATION, DCA_MIGRATION):
         if migration in current:
             removed_accounts.add(migration)
             legacy_prefixes.append(set(removed_accounts))
+    v4 = ('strategy', '0007_asymmetric')
     strategy_prefixes = (set(), {STRATEGY_WEIGHTS_MIGRATION} & current,
         {STRATEGY_WEIGHTS_MIGRATION, WEIGHTED_MODE_MIGRATION} & current,
         {STRATEGY_WEIGHTS_MIGRATION, WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION} & current)
+    operational = ('strategy', '0008_capital_state')
+    strategy_prefixes = (set(), {operational}, *(suffix | {v4, operational} for suffix in strategy_prefixes))
     return any(recorded == prefix - removed - strategy_removed for prefix in prefixes
         for removed in legacy_prefixes for strategy_removed in strategy_prefixes)
 

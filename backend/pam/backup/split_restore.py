@@ -4,7 +4,6 @@ Only the fixed INITIAL strategy is bootstrapped before its normal seed migration
 that migration validates it, then all remaining trusted migrations install their
 normal guards. Every other personal row is inserted with the full schema active.
 """
-from bisect import bisect_left
 from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
@@ -34,25 +33,15 @@ from .models import BackupRecord, RestoreTestRecord
 from .package import BackupInvalid, _write
 from .restore import (RestoreInvalid, _TARGET, _finish_restore, _restore_roots, _verify_history_links,
     _verify_strategy_configurations)
+from .schema_compat import BOND_BANK_MIGRATION as _BOND_BANK_MIGRATION
 
 
 _restore_database_bytes = ContextVar('restore_database_bytes', default=None)
-_BOND_BANK_MIGRATION = ('accounts', '0024_bond_holding_bank')
 
 
 def _trusted_personal_migrations(recorded):
-    from .schema_compat import CASH_ACCOUNT_SETTLEMENT_MIGRATION, trusted_migrations
-
-    if type(recorded) is not list or any(type(item) is not list or len(item) != 2
-            or any(type(value) is not str for value in item) for item in recorded):
-        return False
-    bank_migration = list(_BOND_BANK_MIGRATION)
-    if bank_migration in recorded:
-        return list(CASH_ACCOUNT_SETTLEMENT_MIGRATION) in recorded and trusted_migrations(recorded)
-    # Validate the original historical prefix with just the new bank migration
-    # inserted. Bootstrap still targets the exact, unmodified archive graph.
-    index = bisect_left(recorded, bank_migration)
-    return trusted_migrations([*recorded[:index], bank_migration, *recorded[index:]])
+    from .schema_compat import trusted_migrations
+    return trusted_migrations(recorded)
 
 
 @contextmanager
@@ -210,7 +199,8 @@ class _ForeignKeysOnSchemaEditor(DatabaseSchemaEditor):
         seed = getattr(self.connection, '_personal_initial_seed', None)
         current_constraints = {c.name for c in model._meta.constraints}
         remake = ('0004_strategy_group_switches' if 'strategy_version_schema_v1_v2' in current_constraints
-            else '0006_strategy_benchmark_weights' if 'strategy_version_schema_v1_v2_v3' in current_constraints else None)
+            else '0006_strategy_benchmark_weights' if 'strategy_version_schema_v1_v2_v3' in current_constraints
+            else '0007_asymmetric' if 'strategy_version_schema_v1_v2_v3_v4' in current_constraints else None)
         if (seed is None or model._meta.db_table != 'strategy_strategyversion' or remake is None):
             return super()._remake_table(model, *args, **kwargs)
         raw = self.connection.connection
@@ -218,6 +208,8 @@ class _ForeignKeysOnSchemaEditor(DatabaseSchemaEditor):
                 or raw.execute('PRAGMA foreign_keys').fetchone() != (1,)
                 or raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0003_immutable_guards'").fetchone() != (1,)
                 or raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name=?", (remake,)).fetchone()
+                or (remake == '0007_asymmetric' and not raw.execute(
+                    "SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0006_strategy_benchmark_weights'").fetchone())
                 or (remake == '0004_strategy_group_switches' and raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0005_weighted_benchmark_mode'").fetchone())
                 or (remake == '0006_strategy_benchmark_weights' and any(raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name=?", (required,)).fetchone() != (1,)
                     for required in ('0004_strategy_group_switches', '0005_weighted_benchmark_mode')))):

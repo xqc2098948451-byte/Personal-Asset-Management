@@ -140,6 +140,8 @@ const securityAudit = shape({ pending_accounts: optional(integer), disabled_acco
 const storageCounts = { database_bytes: nullable(integer), database_status: statuses, managed_body_count: integer, managed_body_bytes: integer }
 export const adminHealthData = shape({
   database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
+    sources: optional(list(shape({ identifier:identity, enabled:nullable(bool), status:statuses,
+      last_attempt_at:nullable(timestamp), last_outcome:nullable(category), error_category:nullable(category) }))),
     formal_reference_history: optional(list(shape(collectionCheck))) }),
   market_refresh: optional(marketRefresh), formal_runtime: optional(formalRuntime), formal_backup: optional(formalBackup),
   formal_business: optional(formalBusiness), storage: optional(shape(storageCounts)),

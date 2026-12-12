@@ -1,0 +1,344 @@
+﻿import gzip
+import json
+from datetime import date, timedelta
+from decimal import Decimal as D
+from uuid import uuid4
+from unittest.mock import MagicMock
+
+import httpx
+import pytest
+from django.utils import timezone
+
+from pam.calculation.asymmetric_capital import (allocate_increment, remaining_limits, short_bond_minor,
+    split_savings, survival_floor)
+from pam.calculation.goals import downshift
+from pam.strategy.presets import PRESETS, preset
+from pam.strategy.schema import PARAMETER_REGISTRY_V4, normalize_candidate
+from tests.collector.test_retention_foundation import env, market_template, NOW
+from tests.calculation.test_publication import publication_env, capture
+
+DAY = date(2026, 1, 1)
+
+
+@pytest.mark.parametrize('name', PRESETS)
+def test_preset(name):
+    value = preset(name)
+    assert normalize_candidate(value) == value
+    assert value['parameters'].keys() == PARAMETER_REGISTRY_V4.keys()
+    assert not any(k.startswith(('allocation.investment_cash', 'settings.rebalance', 'rebalance.'))
+                   for k in value['parameters'])
+    assert value['parameters']['cash.emergency.include_in_strategic_denominator']['value'] is False
+
+
+@pytest.mark.parametrize('key,value', [
+    ('survival.tier1_cash_months', 7), ('survival.tier2_total_months', 5),
+    ('survival.tier2_total_months', 9), ('survival.short_bond_max_days', 366),
+    ('asymmetric.tactical_derivatives_enabled', True), ('asymmetric.strategic_share', '0.9'),
+    ('bond.barbell.short_share', '0.2'), ('goal.downshift_rearm_ratio', '1'),
+    ('goal.downshift_mode', 'UNKNOWN'), ('allocation.gold.upper', '0.21')])
+def test_closed_v4(key, value):
+    candidate = preset()
+    candidate['parameters'][key]['value'] = value
+    with pytest.raises(ValueError):
+        normalize_candidate(candidate)
+
+
+def test_floor():
+    debts = [dict(first_due='2026-01-15', payment_minor=10, paid_count=0, count=3)]
+    result = survival_floor(220, 1000, 100, debts, DAY)
+    assert result['state'] == 'COVERED'
+    assert result['cash_used_minor'] == 220 and result['bond_used_minor'] == 410
+    gap = survival_floor(120, 1000, 100, debts, DAY)
+    assert gap['shortfall_minor'] == 100 and gap['warn_only']
+    assert survival_floor(900, 1000, 100, [], DAY)['cash_used_minor'] == 600
+    assert survival_floor(100, 0, 100, None, DAY)['state'] == 'UNKNOWN'
+
+
+@pytest.mark.parametrize('days,quote,expected', [(365, None, 9800), (366, None, 0),
+    (30, D('99.5'), 9950), (-1, D('99'), 0)])
+def test_short_bond(days, quote, expected):
+    assert short_bond_minor({'bond_code': 'x'}, [], DAY, 365, 10000, quote,
+                            {'maturity': str(DAY + timedelta(days=days))}) == expected
+
+
+def test_cash_only_plan():
+    assert split_savings(1100, 100) == dict(strategic_minor=950, tactical_minor=50, top_up_minor=100)
+    assert split_savings(1100, 100, paused=True)['strategic_minor'] == 1000
+    limits = remaining_limits([{'entity': dict(fund_code='A', bucket='sp500')}],
+        [dict(code='A', state='CONSTRAINED', limit_unit='CURRENCY_AMOUNT', limit_text='2',
+              aggregation_codes=['B'])], {'B': 50}, 300)
+    result = allocate_increment(300, dict(sp500=200, gold=500),
+        dict(sp500=(D('.4'), D('.6')), gold=(D('.4'), D('.6'))), limits)
+    assert result == dict(buy_minor=dict(sp500=150, gold=0), q1_minor=dict(sp500=150), unallocated_minor=0)
+
+
+def test_goal():
+    def step(phase, value, fresh=True):
+        return downshift(phase, 'AUTO', D(value), 100, D('.95'), fresh)
+    assert step('ACTIVE', 100) == ('DOWNSHIFT', False)
+    assert step('DOWNSHIFT', 95) == ('DOWNSHIFT', False)
+    assert step('DOWNSHIFT', 94, False) == ('DOWNSHIFT', False)
+    assert step('DOWNSHIFT', 94) == ('REARM_PENDING', True)
+    assert step('REARM_PENDING', 94) == ('REARM_PENDING', True)
+
+
+@pytest.fixture
+def v4_env(publication_env, settings):
+    from pam.core.transactions import read_generation
+    from pam.strategy.service import preview, create_version, configuration
+    e = publication_env
+    actor = e['owner']
+    actor.username = 'owner'
+    actor.save()
+    settings.PAM_AUTH_KEY_CONFIGURED = True
+    auth = dict(actor=actor, session_key=uuid4().hex)
+    data = preview(candidate=preset(), base_generation=read_generation(), base_version=str(e['strategy'].pk), **auth)
+    version = create_version(**{k: v for k, v in data.items() if k not in ('expires_at', 'change_summary')},
+                             idempotency_key=uuid4().hex, **auth).version
+    assert configuration(version) == preset()
+    e['strategy'] = version
+    return e
+
+
+def test_v4_create_and_publish(v4_env):
+    from pam.calculation.publication import calculate, publish
+    from pam.strategy.models import CapitalState
+    e = v4_env
+    actor = e['owner']
+    captured = capture(e)
+    result = calculate(captured)
+    published = publish(result, owners=e['owners'])
+    assert CapitalState.objects.get(owner=actor).assessment_id == published.assessment_id
+    assert publish(calculate(captured), owners=e['owners']).replayed
+    assert json.loads(result.financial_manifest)['capital']['floor']['state'] == 'UNKNOWN'
+    assert not json.loads(result.rebalance_manifest)['enabled']
+    from django.db import connection
+    from pam.backup.restore import _verify_strategy_configurations
+    import sqlite3
+    with sqlite3.connect(connection.settings_dict['NAME']) as db:
+        db.row_factory = sqlite3.Row
+        _verify_strategy_configurations(db)
+
+
+def test_reservation_is_bound_to_posted_income(v4_env, monkeypatch):
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.models import CashflowEvent
+    from pam.calculation.capital_state import command
+    from pam.calculation.publication import calculate, publish
+    from pam.core.transactions import read_generation, run_short_write
+    from pam.strategy.errors import StrategyError
+    from tests.database.test_cashflow_book import command as receipt
+    from tests.integration.test_calculation_closure import liability_capture
+    e = v4_env
+    owner = e['owner']
+    liability_capture(e, cash='500', fixed=1000)
+    record_cashflow(owner=owner, value=receipt('INCOME', '100', generation=read_generation(),
+        key='external', as_of_date=NOW.date().isoformat()))
+    event = CashflowEvent.objects.get(owner=owner, kind='INCOME')
+    captured = capture(e, valuation_at=timezone.now(), financial_state_enabled=True, calculation_closure_enabled=True)
+    result = calculate(captured)
+    metrics = dict(result.metrics)
+    assert metrics['allocation.personal_total'].value == D(600)
+    assert metrics['allocation.strategic_base'].value == D(390)
+    report = json.loads(result.financial_manifest)['capital']
+    assert report['floor']['cash_used_minor'] == 21000
+    assert sum(report['plan']['buy_minor'].values()) + sum(report['plan']['q1_minor'].values()) == 39000
+    published = publish(result, owners=e['owners'])
+    monkeypatch.setattr(timezone, 'localdate', lambda: NOW.date())
+    body = dict(action='RESERVE', assessment_id=str(published.assessment_id), event_id=str(event.pk), net_minor=10000)
+    for _ in range(2):
+        assert run_short_write(lambda: command(owner.pk, body)) == dict(
+            strategic_minor=9500, tactical_minor=500, top_up_minor=0)
+    with pytest.raises(StrategyError, match='EVENT_CONFLICT'):
+        run_short_write(lambda: command(owner.pk, dict(body, net_minor=9900)))
+
+
+def test_service_queue(env, monkeypatch):
+    from pam.api.system_health import _sources
+    from pam.core.email_alerts import enqueue, deliver_due
+    from pam.market.fmsa_sync import SERIES, sync_fmsa
+    from pam.strategy.models import AlertDelivery, FmsaSnapshot
+    from pam.market.source_policy import _state
+    for key in ('PAM_FMSA_TOKEN', 'PAM_SMTP_PASS'):
+        monkeypatch.setenv(key, uuid4().hex)
+    monkeypatch.setenv('PAM_FMSA_BASE_URL', 'https://example.invalid')
+    monkeypatch.setenv('PAM_EMAIL_ALERTS_ENABLED', 'true')
+    monkeypatch.setenv('PAM_SMTP_USER', 'sender@example.invalid')
+    monkeypatch.setenv('PAM_ALERT_TO', 'recipient@example.invalid')
+    calls = []
+    def reply(request):
+        assert request.method == 'GET' and request.headers['Accept-Encoding'] == 'gzip'
+        assert request.headers['Authorization'].startswith('Bearer ')
+        if request.url.path == '/api/valuation/summary':
+            return httpx.Response(200, json={'status': 'ok'})
+        calls.append(request.url.params['series'])
+        points = [dict(date=str(DAY + timedelta(days=i)), value=price)
+                  for i, price in enumerate([300] + [100] * 251 + [75])]
+        return httpx.Response(200, headers={'Content-Encoding': 'gzip'},
+                              content=gzip.compress(json.dumps({'points': points}).encode()))
+    result = sync_fmsa(transport=httpx.MockTransport(reply))
+    assert calls == list(SERIES)
+    assert result.signals['sp500']['drawdown'] == '-0.25'
+    assert _state('source', 'fmsa_sync').payload['error'] == 'OK'
+    assert sync_fmsa(transport=httpx.MockTransport(lambda _: httpx.Response(503))) is None
+    assert FmsaSnapshot.objects.count() == 1
+    now = timezone.now()
+    assert enqueue('survival', now=now)
+    assert not enqueue('survival', now=now + timedelta(hours=23))
+    assert enqueue('survival', now=now + timedelta(days=1))
+    enqueue('q1', 'one', now=now)
+    enqueue('q1', 'two', now=now)
+    smtp = MagicMock()
+    smtp.return_value.__enter__.return_value.send_message.return_value = {}
+    monkeypatch.setattr('smtplib.SMTP_SSL', smtp)
+    assert deliver_due(now=now) == 9
+    assert deliver_due(now=now + timedelta(days=1)) == 3
+    assert smtp.call_count == 11
+    smtp.side_effect = OSError()
+    enqueue('qdii', now=now)
+    assert deliver_due(now=now) == 0
+    assert AlertDelivery.objects.get(rule_key='qdii:').error == 'SMTP_FAILURE'
+    assert _state('source', 'email_alerts').payload['error'] == 'NETWORK'
+    assert {'email_alerts', 'fmsa_sync'} <= {r['identifier'] for r in _sources()}
+
+
+def test_guard_translation():
+    from pam.core.postgresql_guards import _compiled_guards
+    guards = _compiled_guards(True, True, True, True)
+    before = _compiled_guards(True, True, True)
+    assert [(g.trigger_name, g.function) for g in guards] == [(g.trigger_name, g.function) for g in before]
+    assert any(g.name == 'strategy_parameter_schema_guard' and 'survival.tier1_cash_months' in g.body for g in guards)
+
+
+def test_guard_inventory(env):
+    from django.db import connection
+    from pam.core.postgresql_guards import _source_guards
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT tbl_name,name,sql FROM sqlite_master WHERE type='trigger' ORDER BY rowid DESC")
+        rows = cursor.fetchall()
+    assert _source_guards(rows, asset_removal=True, cash_account_settlement=True, bond_bank=True, strategy_v4=True)
+
+
+def test_goal_rearm_requires_current_confirmation(v4_env, monkeypatch):
+    from pam.calculation.publication import calculate, publish
+    from pam.calculation.capital_state import command, publish_capital
+    from pam.core.transactions import run_short_write
+    from pam.strategy.errors import StrategyError
+    from pam.strategy.models import CapitalState
+    e = v4_env
+    owner = e['owner'].pk
+    published = publish(calculate(capture(e)), owners=e['owners'])
+    body = dict(action='REARM', assessment_id=str(published.assessment_id))
+    monkeypatch.setattr(timezone, 'localdate', lambda: NOW.date())
+    def submit():
+        return run_short_write(lambda: command(owner, body))
+    def transition(previous, phase, confirm):
+        report = dict(floor=dict(state='COVERED'), previous_phase=previous, phase=phase,
+                      can_confirm=confirm, plan=None)
+        run_short_write(lambda: publish_capital(owner, published.assessment_id, report))
+    transition('ACTIVE', 'DOWNSHIFT', False)
+    with pytest.raises(StrategyError, match='INVALID_PHASE'):
+        submit()
+    transition('DOWNSHIFT', 'REARM_PENDING', True)
+    assert submit() == {'phase': 'ACTIVE'}
+    assert not CapitalState.objects.get(owner_id=owner).can_confirm
+    with pytest.raises(StrategyError, match='STALE_ASSESSMENT'):
+        submit()
+
+
+def test_preset_api(v4_env, settings):
+    from django.test import Client
+    settings.ALLOWED_HOSTS = ['testserver']
+    browser = Client()
+    from time import time
+    browser.force_login(v4_env['owner'])
+    session = browser.session
+    session['_pam_started_at'] = session['_pam_last_seen'] = time()
+    session.save()
+    response = browser.get('/api/v1/strategies/presets/')
+    assert response.status_code == 200
+    assert response.json()['data'] == dict(default='BALANCED', presets={k: preset(k) for k in PRESETS})
+
+
+def test_fmsa_rejects_partial_and_foreign_units(env, monkeypatch):
+    from pam.market.fmsa_sync import rolling_signal, sync_fmsa
+    from pam.strategy.models import FmsaSnapshot
+    with pytest.raises(ValueError):
+        rolling_signal([dict(date=str(DAY), value=100)])
+    with pytest.raises(ValueError):
+        rolling_signal([dict(date=str(DAY), value=100)] * 252)
+    monkeypatch.setenv('PAM_FMSA_BASE_URL', 'https://example.invalid')
+    monkeypatch.setenv('PAM_FMSA_TOKEN', uuid4().hex)
+    transport = httpx.MockTransport(lambda _: httpx.Response(200, json={'currency': 'CNY', 'points': []}))
+    assert sync_fmsa(transport=transport) is None
+    assert not FmsaSnapshot.objects.exists()
+
+
+def test_raw_v4_guards(env):
+    from django.db import connection, IntegrityError, transaction
+    from pam.strategy.models import StrategyVersion
+    version = StrategyVersion.objects.create(content_hash='a' * 64, change_summary={'kind': 'USER_CHANGE', 'changes': []},
+        parent_version=StrategyVersion.objects.first(), source='USER_CHANGE', authority=None,
+        preview_id=uuid4(), idempotency_key='v4-guard', request_hash='b' * 64, published_generation=1,
+        effective_at=timezone.now())
+    assert version.schema_version == 4
+    for key, kind, unit, raw, scaled in [
+        ('survival.tier2_total_months', 'integer', 'months', '5', None),
+        ('survival.short_bond_max_days', 'integer', 'days', '366', None),
+        ('goal.downshift_rearm_ratio', 'decimal', 'fraction', '"1"', 1000000),
+        ('asymmetric.tactical_derivatives_enabled', 'boolean', 'boolean', 'true', None),
+        ('settings.rebalance.enabled', 'boolean', 'boolean', 'true', None),
+        ('allocation.investment_cash.lower', 'decimal', 'fraction', '"0"', 0),
+    ]:
+        with pytest.raises(IntegrityError), transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute('INSERT INTO strategy_strategyparameter '
+                '(id,strategy_version_id,key,value_type,unit,canonical_value,scaled_value) '
+                'VALUES (%s,%s,%s,%s,%s,%s,%s)', [uuid4().hex, version.pk.hex, key, kind, unit, raw, scaled])
+
+
+def test_warn_only_floor_and_q1_resume(v4_env, monkeypatch):
+    from pam.calculation.capital_state import publish_capital
+    from pam.calculation.publication import calculate, publish
+    from pam.core.transactions import run_short_write
+    from pam.strategy.models import AlertDelivery, CapitalState
+    from tests.integration.test_calculation_closure import liability_capture
+    monkeypatch.setenv('PAM_EMAIL_ALERTS_ENABLED', 'true')
+    e = v4_env
+    captured = liability_capture(e, cash='100', fixed=1000)
+    result = calculate(captured)
+    report = json.loads(result.financial_manifest)['capital']
+    assert report['floor']['shortfall_minor'] == 11000
+    assert report['floor']['warn_only']
+    assert dict(result.metrics)['allocation.strategic_base'].value == 0
+    published = publish(result, owners=e['owners'])
+    owner = e['owner'].pk
+    assert AlertDelivery.objects.filter(rule_key=f'survival:{owner}').count() == 1
+    report.update(resumed=True, anomaly=False)
+    run_short_write(lambda: publish_capital(owner, published.assessment_id, report))
+    assert CapitalState.objects.get(owner_id=owner).phase == 'ACTIVE'
+    digest = AlertDelivery.objects.get(rule_key=f'q1:{owner}')
+    assert digest.due_at > digest.created_at
+
+
+def test_allocation_lower_before_midpoint_and_suspended_queue():
+    result = allocate_increment(100, dict(sp500=300, gold=600),
+        dict(sp500=(D('.4'), D('.5')), gold=(D('.5'), D('.6'))), {'sp500': 0})
+    assert result == dict(buy_minor=dict(sp500=0, gold=0), q1_minor=dict(sp500=100), unallocated_minor=0)
+    assert split_savings(75, 100) == dict(strategic_minor=0, tactical_minor=0, top_up_minor=75)
+
+
+def test_disabled_mail_and_failure_retry(env, monkeypatch):
+    from pam.core.email_alerts import enqueue, deliver_due
+    from pam.strategy.models import AlertDelivery
+    monkeypatch.delenv('PAM_EMAIL_ALERTS_ENABLED', raising=False)
+    monkeypatch.delenv('PAM_SMTP_PASS', raising=False)
+    assert enqueue('qdii') is None
+    assert not AlertDelivery.objects.exists()
+    monkeypatch.setenv('PAM_EMAIL_ALERTS_ENABLED', '1')
+    monkeypatch.setattr('smtplib.SMTP_SSL', MagicMock(side_effect=OSError()))
+    now = timezone.now()
+    item = enqueue('qdii', now=now)
+    for i in range(5):
+        assert deliver_due(now=now + timedelta(minutes=10*i)) == 0
+    item.refresh_from_db()
+    assert item.status == 'FAILED' and item.attempts == 5 and item.error == 'SMTP_FAILURE'

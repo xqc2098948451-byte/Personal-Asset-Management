@@ -20,7 +20,8 @@ def controlled_strategy(e, *, equity=('0.4', '0.6'), cash=('0.4', '0.6')):
             value['parameters'][prefix + '.' + name]['value'] = number
     normalized = normalize_candidate(value)
     def save():
-        version = StrategyVersion.objects.create(parent_version=e['strategy'], content_hash=content_hash(normalized),
+        version = StrategyVersion.objects.create(parent_version=e['strategy'], schema_version=normalized['schema_version'],
+            content_hash=content_hash(normalized),
             effective_at=NOW, source='USER_CHANGE', preview_id=uuid4(), idempotency_key='synthetic-' + str(uuid4()),
             request_hash='3'*64, published_generation=bump_generation(), created_by=e['owner'],
             change_summary={'kind': 'USER_CHANGE', 'changes': []})

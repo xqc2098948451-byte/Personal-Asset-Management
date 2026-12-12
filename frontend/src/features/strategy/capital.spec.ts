@@ -1,0 +1,50 @@
+import { expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { ApiClient } from '../../api/client'
+import contract from '../../../tests/fixtures/strategy-contract.json'
+import balanced from '../../../tests/fixtures/strategy-v4.json'
+import { parseVersion, ROOT } from './model'
+import CapitalStatus from './CapitalStatus.vue'
+
+const version = parseVersion({ ...contract.current.data, schema_version:4, configuration:balanced })
+it('shows the warning and queue, confirms once with CSRF and refreshes the assessment', async () => {
+  const data = { assessment_id:'42', current:true, can_confirm:true, phase:'REARM_PENDING',
+    report:{ tactical_reserved_minor:100, floor:{ state:'SHORTFALL', tier1_minor:200, tier2_minor:600,
+      cash_used_minor:150, bond_used_minor:300, tier1_gap_minor:50, shortfall_minor:150 },
+      plan:{ buy_minor:{ equity:1,bond:2,gold:3 }, q1_minor:{ sp500:456 }, q1_destinations:['MMF','SHORT_BOND'], unallocated_minor:0 },
+      fmsa:{ signals:{ sp500:{ drawdown:'-0.125',date:'2026-10-10' } }, valuation:{ PE:23 } } } }
+  const confirm = vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValue(true)
+  const post = vi.fn()
+  const client = new ApiClient(async (path,init)=>{
+    if (path==='/auth/csrf/') return Response.json({ csrfToken:'synthetic-token' })
+    if (path===ROOT+'capital/command/') {
+      post(init)
+      Object.assign(data,{ current:false, can_confirm:false, phase:'ACTIVE' })
+      return Response.json({ data:{ phase:'ACTIVE' } })
+    }
+    expect(path).toBe(ROOT+'capital/')
+    return Response.json({ strategy_version_id:version.id,data })
+  })
+  const w = mount(CapitalStatus,{ props:{ client,version } })
+  try {
+    await flushPromises()
+    expect(w.get('[role="alert"]').text()).toContain('1.50')
+    expect(w.text()).toContain('标普 500 4.56')
+    expect(w.text()).toContain('货币基金 / 短债')
+    expect(w.text()).toContain('-12.50%')
+    expect(w.text()).toContain('PE · 23')
+    const button = w.findAll('button').find(b=>b.text()==='确认恢复')!
+    await button.trigger('click')
+    expect(post).not.toHaveBeenCalled()
+    await button.trigger('click')
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(1)
+    const init = post.mock.calls[0]![0]
+    expect(JSON.parse(init.body)).toEqual({ action:'REARM',assessment_id:'42' })
+    expect(init.method).toBe('POST')
+    expect(new Headers(init.headers).get('Idempotency-Key')).toBeTruthy()
+    expect(new Headers(init.headers).get('X-CSRFToken')).toBe('synthetic-token')
+    expect(w.text()).toContain('目标 G · 正常')
+    expect(w.findAll('button').some(b=>b.text()==='确认恢复')).toBe(false)
+  } finally { confirm.mockRestore(); w.unmount() }
+})

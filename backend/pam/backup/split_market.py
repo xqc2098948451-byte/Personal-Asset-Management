@@ -16,6 +16,7 @@ import time
 from django.db import connection, transaction
 from django.utils import timezone
 
+from pam.core.sqlite_paths import sqlite_uri_path
 from pam.market.body_intents import storage_lock
 from pam.config.trial_resource_policy import private_capacity_limit
 from pam.market.evidence import BodyStore
@@ -201,7 +202,7 @@ def _bounded_snapshot(source, destination, reserve):
     MEMORY journaling, so backup creates no unreserved disk rollback journal.
     """
     started = time.monotonic()
-    with closing(sqlite3.connect(f'file:{source.as_posix()}?mode=ro', uri=True, timeout=5)) as live:
+    with closing(sqlite3.connect(f'file:{sqlite_uri_path(source)}?mode=ro', uri=True, timeout=5)) as live:
         live.execute('BEGIN')
         live.execute('SELECT rootpage FROM sqlite_master LIMIT 1').fetchone()
         page_count = live.execute('PRAGMA page_count').fetchone()[0]
@@ -278,7 +279,7 @@ def _project_split(source, database, primary, market, capacity, profile):
     primary.snapshot_at = market.snapshot_at = timezone.now()
     # The copied SQLite image never changes. Immutable read mode avoids
     # creating unreserved WAL/SHM files when reading a copied WAL header.
-    with closing(sqlite3.connect(f'file:{database.as_posix()}?mode=ro&immutable=1', uri=True)) as snapshot:
+    with closing(sqlite3.connect(f'file:{sqlite_uri_path(database)}?mode=ro&immutable=1', uri=True)) as snapshot:
         snapshot.execute('PRAGMA query_only=ON')
         raw, manifest = split_export._personal_from_snapshot(snapshot, database, primary)
         tables = json.loads(raw)['tables']

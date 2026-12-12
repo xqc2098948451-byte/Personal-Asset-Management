@@ -1,7 +1,7 @@
 """Shared cash dependency checks for archived holdings and offline restore."""
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
-from uuid import UUID
+from pam.core.references import UUID
 
 ARCHIVED_CASH_POLICY = 'LIABILITY_FORECAST_RECONCILED_CASH_V2'
 

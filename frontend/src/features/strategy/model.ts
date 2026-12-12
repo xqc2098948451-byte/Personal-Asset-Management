@@ -3,22 +3,22 @@ import { record as object } from '../read/decode'
 import { ApiClient, ApiError, draftMemory } from '../../api/client'
 import { copyDraft as copy, sendCommand } from '../commands/intent'
 import type { CommandIntent } from '../commands/intent'
-import { parameterFields, goalFields, groupSwitchFields, benchmarkFields, legacyWeights } from './fields'
+import { allFields, versionFields, goalFields, groupSwitchFields, benchmarkFields, legacyWeights } from './fields'
 import type { FieldSpec, Value } from './fields'
 import { crossFieldErrors, fieldValueHint } from './validation'
 
 export interface Entry { type: string; unit: string; value: Value }
-export interface Candidate { schema_version: 1 | 2 | 3; parameters: Record<string, Entry>; goal: Record<string, Value> }
+export interface Candidate { schema_version: 1 | 2 | 3 | 4; parameters: Record<string, Entry>; goal: Record<string, Value> }
 export interface Change { path: string; old: Value; new: Value; type: string; unit: string }
 export interface Version {
-  id: string; schema_version: 1 | 2 | 3; content_hash: string; created_at: string; effective_at: string; parent_version: string | null
+  id: string; schema_version: 1 | 2 | 3 | 4; content_hash: string; created_at: string; effective_at: string; parent_version: string | null
   configuration: Candidate; source: string; change_summary: { kind: string; changes?: Change[] }
 }
 interface Preview {
   preview_id: string; content_hash: string; candidate: Candidate; base_version: string
   base_generation: number; expires_at: number; challenge: string; change_summary: { kind: string; changes: Change[] }
 }
-const ROOT = '/api/v1/strategies/'
+export const ROOT = '/api/v1/strategies/'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const HASH = /^[0-9a-f]{64}$/
 function assert(condition: unknown): asserts condition { if (!condition) throw new ApiError(0, 'INVALID_RESPONSE') }
@@ -72,9 +72,9 @@ function validValue(value: unknown, spec: FieldSpec) {
   if (spec.type === 'identifier') assert(/^[a-z][a-z0-9_]{0,63}$/.test(value))
 }
 export function parseCandidate(value: unknown): Candidate {
-  const data = object(value); exact(data, ['schema_version', 'parameters', 'goal']); assert(typeof data.schema_version === 'number' && [1,2,3].includes(data.schema_version))
+  const data = object(value); exact(data, ['schema_version', 'parameters', 'goal']); assert(typeof data.schema_version === 'number' && [1,2,3,4].includes(data.schema_version))
   const parameters = object(data.parameters), goal = object(data.goal)
-  const specs = { ...parameterFields, ...(data.schema_version !== 1 ? groupSwitchFields : {}), ...(data.schema_version === 3 ? benchmarkFields : {}) }
+  const specs = versionFields(data.schema_version)
   exact(parameters, Object.keys(specs)); exact(goal, Object.keys(goalFields))
   for (const [key, spec] of Object.entries(specs)) {
     const entry = object(parameters[key]); exact(entry, ['type', 'unit', 'value'])
@@ -89,7 +89,7 @@ export function parseCandidate(value: unknown): Candidate {
 function sameCandidate(a: Candidate, b: Candidate, sortLists = false) {
   const equal = (left: Value, right: Value) => JSON.stringify(left) === JSON.stringify(right)
   const order = (value: Value) => Array.isArray(value) ? [...value].sort((a, b) => a < b ? -1 : a > b ? 1 : 0) : value
-  return [...Object.keys(parameterFields), ...Object.keys(groupSwitchFields), ...Object.keys(benchmarkFields)].every(name => {
+  return Object.keys(allFields).every(name => {
     const left = groupSwitchFields[name] ? a.parameters[name]?.value ?? true : a.parameters[name]?.value ?? null
     const right = groupSwitchFields[name] ? b.parameters[name]?.value ?? true : b.parameters[name]?.value ?? null
     return equal(sortLists ? order(left) as Value : left, sortLists ? order(right) as Value : right)
@@ -98,7 +98,7 @@ function sameCandidate(a: Candidate, b: Candidate, sortLists = false) {
 }
 export function parseVersion(value: unknown): Version {
   const data = object(value)
-  assert(typeof data.id === 'string' && UUID.test(data.id) && (typeof data.schema_version === 'number' && [1,2,3].includes(data.schema_version))
+  assert(typeof data.id === 'string' && UUID.test(data.id) && (typeof data.schema_version === 'number' && [1,2,3,4].includes(data.schema_version))
     && typeof data.content_hash === 'string' && HASH.test(data.content_hash))
   utcTimestamp(data.created_at); utcTimestamp(data.effective_at)
   assert(data.parent_version === null || typeof data.parent_version === 'string' && UUID.test(data.parent_version))
@@ -116,7 +116,7 @@ function parsePreview(value: unknown, before: Candidate, requested: Candidate): 
   const candidate = parseCandidate(data.candidate), expected = new Map<string, { old: Value; new: Value; spec: FieldSpec }>()
   assert(sameCandidate(candidate, parseCandidate(requested), true))
   const equal = (a: Value, b: Value) => JSON.stringify(a) === JSON.stringify(b)
-  for (const [name, spec] of Object.entries({ ...parameterFields, ...groupSwitchFields, ...benchmarkFields })) {
+  for (const [name, spec] of Object.entries(allFields)) {
     const old = groupSwitchFields[name] ? before.parameters[name]?.value ?? true : before.parameters[name]?.value ?? null
     const next = groupSwitchFields[name] ? candidate.parameters[name]?.value ?? true : candidate.parameters[name]?.value ?? null
     if (!equal(old, next)) expected.set(name, { old, new: next, spec })
@@ -165,7 +165,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     recovery: originalIntent !== null, recoveryReady: false })
   function differences(before: Candidate, after: Candidate) {
     const changed: string[] = []
-    for (const name of [...Object.keys(parameterFields), ...Object.keys(groupSwitchFields), ...Object.keys(benchmarkFields)]) {
+    for (const name of Object.keys(allFields)) {
       const old = groupSwitchFields[name] ? before.parameters[name]?.value ?? true : before.parameters[name]?.value ?? null
       const next = groupSwitchFields[name] ? after.parameters[name]?.value ?? true : after.parameters[name]?.value ?? null
       if (benchmarkFields[name] && !before.parameters[name] && next === legacyWeights[name]) continue
@@ -193,7 +193,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   function validateDraft() {
     if (!state.draft) return
     const invalid = {...state.conflicts, ...Object.fromEntries(Object.entries(state.fieldErrors).filter(([, message]) => !!message))}
-    for (const [name, spec] of Object.entries({ ...parameterFields, ...(state.draft.schema_version === 3 ? benchmarkFields : {}) })) {
+    for (const [name, spec] of Object.entries(versionFields(state.draft.schema_version))) {
       try { validValue(state.draft.parameters[name]!.value, spec) }
       catch { if (!invalid[name]) invalid[name] = fieldValueHint(spec) }
     }
@@ -226,25 +226,29 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     const unknownBase = !state.current && retained && retained.base_version !== version.id
     if(state.recovery && !state.draft) state.draft=local ?? copy(originalIntent?.body.candidate ?? version.configuration)
     if (!state.recovery) {
-      const next = copy(version.configuration)
+      let next = copy(version.configuration)
       const keep = local && (preserve || !state.draft && retained)
       if (keep && paths.length) {
-        if(local.schema_version === 3 && next.schema_version !== 3) {
+        if (local.schema_version !== next.schema_version && (local.schema_version === 4 || next.schema_version === 4)) {
+          next = copy(local)
+          if (unknownBase || (state.current && state.current.id !== version.id))
+            state.conflicts.schema = '其他窗口已切换策略版本，请重新选择预设或放弃草稿。'
+        } else if(local.schema_version === 3 && next.schema_version !== 3) {
           next.schema_version = 3
           for(const name of Object.keys(groupSwitchFields)) next.parameters[name] ??= {type:'boolean',unit:'boolean',value:true}
           for(const [name,value] of Object.entries(legacyWeights)) next.parameters[name] ??= {type:'decimal',unit:'fraction',value}
         }
-        const readValue = (c:Candidate,path:string) => path.startsWith('goal.') ? c.goal[path.slice(5)] : c.parameters[path]?.value ?? (groupSwitchFields[path] ? true : benchmarkFields[path] ? legacyWeights[path] : null)
+        const readValue = (c:Candidate,path:string) => path.startsWith('goal.') && !allFields[path] ? c.goal[path.slice(5)] : c.parameters[path]?.value ?? (groupSwitchFields[path] ? true : benchmarkFields[path] ? legacyWeights[path] : null)
         for(const path of paths) {
           const remote = readValue(version.configuration,path), desired = readValue(local,path)
           if(JSON.stringify(remote)===JSON.stringify(desired)) delete state.conflicts[path]
           if(JSON.stringify(remote)!==JSON.stringify(desired) && (unknownBase || JSON.stringify(remote)!==JSON.stringify(readValue(previous,path))))
             state.conflicts[path]='其他窗口已修改此项，请重新输入要保留的值。'
-          if(path.startsWith('goal.')) next.goal[path.slice(5)]=local.goal[path.slice(5)]!
-          else next.parameters[path]=copy(local.parameters[path]!)
+          if(path.startsWith('goal.') && !allFields[path]) next.goal[path.slice(5)]=local.goal[path.slice(5)]!
+          else if (local.parameters[path]) next.parameters[path]=copy(local.parameters[path]!)
         }
       }
-      for(const path of Object.keys(state.conflicts)) if(!paths.includes(path)) delete state.conflicts[path]
+      for(const path of Object.keys(state.conflicts)) if(path !== 'schema' && !paths.includes(path)) delete state.conflicts[path]
       state.draft = next
       if(retained && !state.current && paths.length) state.notice = '当前内存草稿已保留；冲突项需要重新输入。'
     }
@@ -280,7 +284,8 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     catch (error) { state.error = errorText(error) } finally { state.pending = false }
   }
   function setParameter(name: string, value: Value) {
-    if (state.recovery || !state.draft || !(parameterFields[name] || benchmarkFields[name])) return
+    if (state.recovery || !state.draft || groupSwitchFields[name]) return
+    if (!state.draft.parameters[name] && !(state.draft.schema_version < 3 && benchmarkFields[name])) return
     if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); remember(); schedule() }
     if (JSON.stringify(state.draft.parameters[name]?.value) === JSON.stringify(value)) return
     invalidate(); promote(); state.draft.parameters[name]!.value = value; remember(); schedule()
@@ -299,7 +304,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (validationAttempted) validateDraft()
   }
   function promote() {
-    if (!state.draft || state.draft.schema_version === 3) return
+    if (!state.draft || state.draft.schema_version >= 3) return
     state.draft.schema_version = 3
     for (const name of Object.keys(groupSwitchFields))
       state.draft.parameters[name] ??= { type: 'boolean', unit: 'boolean', value: true }
@@ -307,10 +312,21 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       state.draft.parameters[name] = { type: 'decimal', unit: 'fraction', value }
   }
   function setGroup(name: string, enabled: boolean) {
-    if (state.recovery || !state.draft || !groupSwitchFields[name]) return
+    if (state.recovery || !state.draft || !groupSwitchFields[name] || (state.draft.schema_version === 4 && !state.draft.parameters[name])) return
     if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); remember(); schedule() }
     if (state.draft.parameters[name]?.value === enabled) return
     invalidate(); promote(); state.draft.parameters[name]!.value = enabled; remember(); schedule()
+  }
+  function applyPreset(preset: Candidate) {
+    if (!state.draft || state.pending || state.recovery || preset.schema_version !== 4) return
+    const next = parseCandidate(preset)
+    next.goal = copy(state.draft.goal)
+    invalidate()
+    state.draft = next
+    state.fieldErrors = Object.fromEntries(Object.entries(state.fieldErrors).filter(([path]) =>
+      path.startsWith('goal.') && !allFields[path]))
+    state.conflicts = {}; state.error = ''; state.notice = ''
+    validateDraft(); remember(); schedule()
   }
   function discardDraft() {
     if (state.pending || state.recovery || !state.current) return
@@ -401,5 +417,5 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     await sendOriginal()
   }
   return { state, dirtyCount, changedPaths, load, loadHistory, showVersion, setParameter, setGoal, setGroup, fieldError,
-    previewChanges, save, applyChanges, discardDraft, retryOriginal, dispose }
+    previewChanges, save, applyChanges, applyPreset, discardDraft, retryOriginal, dispose }
 }

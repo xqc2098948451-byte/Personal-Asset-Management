@@ -1,4 +1,4 @@
-"""Four concrete append-only strategy tables, protected at ORM and SQLite boundaries."""
+"""Immutable strategies and owner-scoped capital operations."""
 
 import json
 import re
@@ -11,13 +11,13 @@ from django.db import models
 from pam.core.models import BusinessDateField, ImmutableModel, UTCDateTimeField
 from pam.core.references import EntityRef, require_uuid
 from pam.core.values import INT64_MAX, ScaledInteger, ValueUnit, utc_now
-from .schema import (GOAL_REGISTRY, MONEY_UNIT, PARAMETER_REGISTRY, canonical_json,
+from .schema import (GOAL_REGISTRY, MONEY_UNIT, ALL_PARAMETERS, canonical_json,
                      normalize_goal, normalize_parameter)
 
 
 class StrategyVersion(ImmutableModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
-    schema_version = models.PositiveSmallIntegerField(default=3)
+    schema_version = models.PositiveSmallIntegerField(default=4)
     parent_version = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="children")
     content_hash = models.CharField(max_length=64)
     created_at = UTCDateTimeField(default=utc_now, editable=False)
@@ -34,7 +34,7 @@ class StrategyVersion(ImmutableModel):
     class Meta:
         ordering = ["-created_at", "-id"]
         constraints = [
-            models.CheckConstraint(condition=models.Q(schema_version__in=(1, 2, 3)), name="strategy_version_schema_v1_v2_v3"),
+            models.CheckConstraint(condition=models.Q(schema_version__in=(1, 2, 3, 4)), name="strategy_version_schema_v1_v2_v3_v4"),
             models.CheckConstraint(condition=models.Q(published_generation__gte=0, published_generation__lte=INT64_MAX), name="strategy_generation_bounds"),
             models.CheckConstraint(condition=(models.Q(source="INITIAL", parent_version__isnull=True,
                 preview_id__isnull=True, idempotency_key__isnull=True, request_hash__isnull=True, authority="PRODUCT_BASELINE_V1")
@@ -91,7 +91,7 @@ class StrategyParameter(ImmutableModel):
             normalized = normalize_parameter(self.key, self.typed_value)
             if canonical_json(normalized["value"]) != self.canonical_value:
                 raise ValueError("Noncanonical value.")
-            spec = PARAMETER_REGISTRY[self.key]
+            spec = ALL_PARAMETERS[self.key]
             expected = None
             if spec.type == "decimal" and normalized["value"] is not None:
                 from pam.core.values import DecimalValue
@@ -169,3 +169,39 @@ class StrategyActivation(ImmutableModel):
                     raise ValueError("Invalid activation chain.")
         except (ValueError, TypeError) as exc:
             raise ValidationError("Invalid strategy activation.") from exc
+
+
+class CapitalState(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, primary_key=True, on_delete=models.PROTECT)
+    phase = models.CharField(max_length=20, default='ACTIVE')
+    assessment_id = models.UUIDField(null=True)
+    can_confirm = models.BooleanField(default=False)
+    queue = models.JSONField(default=dict)
+
+
+class SavingsReservation(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    event_key = models.CharField(max_length=128)
+    split = models.JSONField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('owner', 'event_key'), name='unique_savings_event')]
+
+
+class AlertDelivery(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    rule_key = models.CharField(max_length=180, db_index=True)
+    created_at = models.DateTimeField()
+    due_at = models.DateTimeField(db_index=True)
+    status = models.CharField(max_length=12, default='PENDING')
+    attempts = models.PositiveIntegerField(default=0)
+    error = models.CharField(max_length=64, blank=True)
+    sent_at = models.DateTimeField(null=True)
+
+
+class FmsaSnapshot(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    fetched_at = models.DateTimeField()
+    signals = models.JSONField()
+    valuation = models.JSONField()

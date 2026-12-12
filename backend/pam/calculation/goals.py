@@ -231,3 +231,18 @@ def assess_goal(context: CalculationContext, allocation: AllocationResult, goal:
         status = "AHEAD" if projected_display > target_display else "BEHIND" if projected_display < target_display else "ON_TRACK"
     return GoalAssessment(current, target, completion, coverage, time, projected_metric, status, reason,
                           tuple(points), "YEAR_END_CONTINUOUS_PLANNING_APPROXIMATION", goal)
+
+
+def downshift(phase, mode, net_assets, target, ratio, fresh):
+    """Return the next phase and whether this valuation permits confirmation."""
+    if mode == 'OFF':
+        return 'ACTIVE', False
+    if target is None or net_assets is None or not fresh:
+        return phase, False
+    if net_assets >= target and mode == 'AUTO':
+        return 'DOWNSHIFT', False
+    if phase != 'ACTIVE':
+        if net_assets < target * ratio:
+            return 'REARM_PENDING', True
+        return 'DOWNSHIFT', False
+    return phase, False

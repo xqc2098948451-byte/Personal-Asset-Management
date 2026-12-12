@@ -295,6 +295,9 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             raise ValueError('TRIAL_INPUT_GENERATION_CHANGED')
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
+        if strategy.schema_version == 4:
+            from .capital_state import capture_capital
+            policy_manifest['capital_state'] = capture_capital(owner_id, valuation_date, valuation_at)
         accounts = account_inputs(owner_id)
         from pam.accounts.cashflow import snapshot_cashflow
         from pam.accounts.dca_deduction import capture_effects

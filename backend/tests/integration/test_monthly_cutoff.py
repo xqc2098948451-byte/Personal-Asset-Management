@@ -150,7 +150,8 @@ def test_new_strategy_version_and_its_run_cannot_replace_cutoff_strategy(history
     e = history_env
     parent = e['strategy']
     late = datetime(2026, 11, 2, tzinfo=timezone.utc)
-    newer = StrategyVersion.objects.create(parent_version=parent, content_hash=parent.content_hash,
+    newer = StrategyVersion.objects.create(parent_version=parent, schema_version=parent.schema_version,
+        content_hash=parent.content_hash,
         created_at=late, effective_at=late, change_summary={'kind': 'USER_CHANGE', 'changes': []},
         source='USER_CHANGE', created_by=e['owner'], preview_id=uuid4(), idempotency_key=str(uuid4()), request_hash='3'*64)
     for parameter in parent.parameters.all():

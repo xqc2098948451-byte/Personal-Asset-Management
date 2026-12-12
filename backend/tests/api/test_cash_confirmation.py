@@ -620,11 +620,15 @@ def test_authenticated_nonowner_store_fails_closed_for_cash(strategy_browser):
 
 
 @pytest.mark.parametrize("collision", ["equity", "gold", "bond"])
-def test_cash_archive_routes_reject_before_dispatch_even_for_uuid_collision(strategy_browser, collision):
+def test_cash_archive_routes_reject_before_dispatch_even_for_uuid_collision(strategy_browser, strategy_owner, collision):
+    from pam.accounts.cashflow import record_cashflow
     from pam.accounts.models import Holding, BondHolding
+    from tests.database.test_cashflow_book import command
+    record_cashflow(owner=strategy_owner, value=command())
     value = candidate()
     identity = value["changes"][0]["position_id"]
     other = bond_candidate() if collision == "bond" else fund_candidate(collision, dca=False)
+    other["funding_source"] = {"kind": "HISTORICAL"}
     other["changes"][0]["holding_id"] = identity
     original, _ = accept(strategy_browser, other, key="other-module")
     accepted, _ = accept(strategy_browser, value, key="cash")
@@ -739,13 +743,13 @@ def test_cash_archive_rechecks_owner_simulations_in_commit_and_keeps_replay(norm
     from tests.database.test_cashflow_book import command
 
     cash, _ = accept(strategy_browser, candidate(amount="0"), key="cash-to-archive")
+    event_route = "/api/v1/cash/events/"
+    assert post(strategy_browser, event_route, command(generation=read_generation())).status_code == 201
     plan_value = fund_candidate(code="017641")
-    plan_value.update(period="2026-11", as_of="2026-11-03")
+    plan_value.update(period="2026-11", as_of="2026-11-03", funding_source={"kind": "HISTORICAL"})
     plan_value["dca_changes"][0]["purchase_terms"] = dict(schema_version=1, channel="MANAGER_OWN_DIRECT", fee_amount="0")
     plan, _ = accept(strategy_browser, plan_value, key="archive-test-plan")
     plan_id = plan["dca_plans"][0]["plan_id"]
-    event_route = "/api/v1/cash/events/"
-    assert post(strategy_browser, event_route, command(generation=read_generation())).status_code == 201
     assert post(strategy_browser, event_route, command("SIMULATION_PLAN", None,
         generation=read_generation(), key="cash-archive-plan", plan_id=plan_id)).status_code == 201
     value, bases, route = archive_request(cash["cash_positions"][0])

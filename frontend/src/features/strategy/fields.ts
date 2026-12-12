@@ -90,7 +90,7 @@ export const goalFields: Record<string, FieldSpec> = {
   annual_contribution: spec('decimal', 'currency', '年度投入假设', '目标', { scale: 2, minimum: 0 }),
 }
 export const choiceLabels: Record<string, string> = {
-  CNY: '人民币', MARKET_MEDIAN: '已停用的旧模式', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '禁用', TRADING_DAYS: '交易日',
+  OFF: '关闭', MANUAL: '手动', AUTO: '自动', CNY: '人民币', MARKET_MEDIAN: '已停用的旧模式', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '禁用', TRADING_DAYS: '交易日',
   CALENDAR_DAYS: '自然日', DISCLOSURE_CADENCE: '披露周期', GOVERNMENT: '国债', LOCAL_GOVERNMENT: '地方政府债',
   CHINA_DEVELOPMENT_BANK: '国家开发银行债', AGRICULTURAL_DEVELOPMENT_BANK: '农业发展银行债', EXPORT_IMPORT_BANK: '进出口银行债',
 }
@@ -138,4 +138,26 @@ export function parseInput(text: string, field: FieldSpec): Value {
     return field.type === 'integer' ? values[0]! : values
   }
   return text
+}
+
+const share = (label: string, group: string) => spec('decimal', 'fraction', label, group, { ...fraction, nullable: false })
+export const v4Fields: Record<string, FieldSpec> = {
+  'survival.tier1_cash_months': spec('integer', 'months', '第一层现金', '生存底线', { nullable:false, minimum:1, maximum:8 }),
+  'survival.tier2_total_months': spec('integer', 'months', '第二层累计保障（6–8）', '生存底线', { nullable:false, minimum:6, maximum:8 }),
+  'survival.short_bond_max_days': spec('integer', 'days', '短债剩余期限上限', '生存底线', { nullable:false, minimum:1, maximum:365 }),
+  'asymmetric.strategic_share': share('战略份额', '资金分配'),
+  'asymmetric.tactical_share': share('战术份额', '资金分配'),
+  'asymmetric.tactical_derivatives_enabled': spec('boolean','boolean','战术衍生品（第二阶段预留）','资金分配',{ nullable:false }),
+  'bond.barbell.short_share': share('短债', '杠铃配置'),
+  'bond.barbell.med_share': share('中期债', '杠铃配置'),
+  'bond.barbell.long_share': share('长债', '杠铃配置'),
+  'goal.downshift_mode': spec('enum','mode','降档方式','目标降档',{ nullable:false, choices:['OFF','MANUAL','AUTO'] }),
+  'goal.downshift_rearm_ratio': { ...share('恢复阈值', '目标降档'), minimum:1, maximum:999999 },
+}
+export const allFields = { ...parameterFields, ...groupSwitchFields, ...benchmarkFields, ...v4Fields }
+const currentFields = Object.fromEntries(Object.entries(allFields).filter(([key]) =>
+  !['rebalance.', 'settings.rebalance.', 'allocation.investment_cash.'].some(prefix => key.startsWith(prefix))))
+export function versionFields(version: number) {
+  return version === 4 ? currentFields : { ...parameterFields, ...(version >= 2 ? groupSwitchFields : {}),
+    ...(version === 3 ? benchmarkFields : {}) }
 }

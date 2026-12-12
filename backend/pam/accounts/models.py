@@ -117,8 +117,14 @@ class AccountConfirmation(ImmutableModel):
             require_uuid(self.id)
             require_uuid(self.preview_id)
             module_period(self.module, self.period)
-            if self.module == "cash" and self.purpose == "HOLDING_ARCHIVE_V1" and self.source_kind != "USER_MANUAL":
-                raise ValueError("Cash archive requires a manual confirmation.")
+            if self.module == "cash" and self.purpose == "HOLDING_ARCHIVE_V1":
+                # The signed commit selects the specific position after inserting this header.
+                successors = CashPositionRevision.objects.filter(previous_revision_id=models.OuterRef("pk"))
+                eligible = CashPositionRevision.objects.filter(
+                    position__owner_id=self.owner_id, amount_minor=0, as_of_date__lte=self.as_of_date,
+                ).exclude(operation="ARCHIVE").exclude(cash_kind="FIXED_EXPENSE").filter(~models.Exists(successors))
+                if self.source_kind != "USER_MANUAL" or not eligible.exists():
+                    raise ValueError("Cash archive requires an eligible position and manual confirmation.")
             if not HASH.fullmatch(self.content_hash) or not HASH.fullmatch(self.request_hash) or not KEY.fullmatch(self.idempotency_key):
                 raise ValueError()
             if self.source_kind not in {"USER_MANUAL", "USER_CARRY_FORWARD_CONFIRMATION"} or (

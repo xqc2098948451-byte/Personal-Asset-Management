@@ -8,7 +8,7 @@ from datetime import date
 from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
 from hashlib import sha256
 import json
-from uuid import UUID
+from pam.core.references import UUID
 
 from .bond_quote_inputs import captured_sell_quote
 
@@ -87,6 +87,9 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
             or any(UUID(row['run_id']).hex!=run or row['context_hash']!=batch['context_hash'] for row in metrics.values())):
             raise ValueError('MIXED_BATCH')
         day=date.fromisoformat(valuation_date)
+        config=capture['strategy_configuration'];parameters=config['parameters']
+        v4 = config.get('schema_version') == 4
+        eligible = 0
         accounts=capture['accounts'];leaves=capture['market'];selected=capture['selected_observation_ids']
         if len(accounts)>1024 or len(leaves)>20000 or len(metrics)>10000:raise ValueError('AUDIT_BOUND')
         confirmed={r['module'] for r in capture['confirmations']}
@@ -123,6 +126,15 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
                     prefix='bond.'+ref['id']
                     check(prefix+'.market_value',value);check(prefix+'.unrealized_pl',profit)
                     check(prefix+'.unrealized_return',profit/cost if profit is not None and cost else None,'fraction')
+                    if v4:
+                        from .asymmetric_capital import short_bond_minor
+                        terms = [leaf['data']['payload'].get('terms') for leaf in leaves
+                                 if quote and leaf['model'] == 'bond_metric_snapshot'
+                                 and leaf['data']['quote_id'] == quote['identity']
+                                 and leaf['data']['payload']['status'] == 'READY']
+                        eligible += short_bond_minor(entity, leaves, day,
+                            parameters['survival.short_bond_max_days']['value'], data['face_amount_minor'],
+                            value, terms[0] if len(terms) == 1 else None)
                     bonds.append((value,face,cost))
                 elif kind=='cash_position_revision' and data['cash_kind']=='FIXED_EXPENSE':
                     fixed.append(number(data['amount_minor'])/100)
@@ -152,15 +164,17 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
             pending_allocation=pending if cash_complete and cash_ready else None
             check('allocation.cash_total',cash_allocation);check('allocation.pending_investment',pending_allocation)
             monthly=total(fixed) if fixed and cash_complete else None
-            from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY, RECURRING_POLICY, recurring_budget
+            from .adapters.accounts import expense_policies, recurring_items
+            expense_policy_v1, recurring_policy = expense_policies()
             expense_policy = capture.get('expense_budget_policy')
-            if expense_policy in (EXPENSE_POLICY, RECURRING_POLICY):
+            if expense_policy in (expense_policy_v1, recurring_policy):
                 configured=(capture.get('financial_state') or {}).get('payload',{}).get('expense_budget')
-                if expense_policy == RECURRING_POLICY and configured and configured['month'] <= valuation_date[:7]:
+                if expense_policy == recurring_policy and configured and configured['month'] <= valuation_date[:7]:
                     fx = capture['fx_rate']
                     rate = None
                     if fx is not None:
-                        from pam.market.fx_rates import KEY, PAIR, SOURCE
+                        from .adapters.market import expense_fx_source
+                        identifier, version, key, pair = expense_fx_source()
 
                         source = next((leaf for leaf in leaves if leaf['model'] == 'observation'
                             and leaf['identity'] == fx['observation_id']), None)
@@ -168,16 +182,16 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
                             raise ValueError('MISSING_CAPTURED_FX')
                         observed = source['data']
                         payload = observed['payload']
-                        if (source['source_identity']['identifier'] != SOURCE.identifier
-                                or source['source_identity']['version'] != SOURCE.version
-                                or observed['semantic_key'] != KEY or fx['pair'] != PAIR
+                        if (source['source_identity']['identifier'] != identifier
+                                or source['source_identity']['version'] != version
+                                or observed['semantic_key'] != key or fx['pair'] != pair
                                 or fx['rate'] != payload['rate'] or fx['published_at'] != payload['published_at']
                                 or fx['as_of_date'] != observed['as_of_date'] or fx['as_of_date'] > valuation_date
                                 or fx['stale'] is not (fx['as_of_date'] < valuation_date)):
                             raise ValueError('CAPTURED_FX_MISMATCH')
                         rate = number(fx['rate'])
                     expense_totals = {'MONTHLY': ZERO, 'ANNUAL': ZERO}
-                    for item in recurring_budget(configured)['items']:
+                    for item in recurring_items(configured):
                         amount = number(item['amount_minor'])
                         if item['currency'] == 'USD' and rate is not None:
                             amount = (number(item['original_amount_minor']) * rate).to_integral_value(rounding=ROUND_HALF_UP)
@@ -194,17 +208,33 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
             check('allocation.monthly_fixed_expense',monthly,'CNY_PER_MONTH')
             for module,value in amounts.items():check('allocation.'+module,value)
             personal=total([*amounts.values(),cash_allocation,pending_allocation])
-            config=capture['strategy_configuration'];parameters=config['parameters']
             include=parameters.get('cash.emergency.include_in_strategic_denominator',{}).get('value')
             base=(total([*amounts.values(),pending_allocation,cash_allocation if include else ZERO])
                 if type(include) is bool and cash_allocation is not None else None)
+            cash_numerator=total([pending_allocation,cash_allocation if include else ZERO]) if type(include) is bool and cash_allocation is not None else None
+            if v4:
+                from .asymmetric_capital import survival_floor, minor
+                state = (capture.get('financial_state') or {}).get('payload', {})
+                floor = survival_floor(None if cash_allocation is None else minor(cash_allocation), eligible,
+                    None if monthly is None else minor(monthly),
+                    state.get('liabilities') if state.get('liabilities_confirmed') else None, day,
+                    parameters['survival.tier1_cash_months']['value'], parameters['survival.tier2_total_months']['value'])
+                if floor['state'] == 'UNKNOWN' or personal is None:
+                    base = None
+                elif not include:
+                    amounts['bond'] -= Decimal(floor['bond_used_minor']) / 100
+                    cash_numerator = cash_allocation + pending_allocation - Decimal(floor['cash_used_minor']) / 100
+                    base = total([*amounts.values(), cash_numerator])
             check('allocation.personal_total',personal);check('allocation.strategic_base',base)
             for module,value in amounts.items():
                 check('weight.'+module,value/base if value is not None and base else None,'fraction')
-            cash_numerator=total([pending_allocation,cash_allocation if include else ZERO]) if type(include) is bool and cash_allocation is not None else None
             check('weight.cash',cash_numerator/base if cash_numerator is not None and base else None,'fraction')
             check('goal.cash_coverage_months',cash_allocation/monthly if cash_allocation is not None and monthly and monthly>0 else None,'months')
             goal=config['goal'];enabled=goal.get('enabled') is True
+            if v4 and capture.get('financial_state_policy'):
+                from .liabilities import outstanding_principal
+                principal = outstanding_principal(state or None)
+                personal = None if personal is None or principal is None else personal - Decimal(principal) / 100
             check('goal.current_assets',personal if enabled else None)
             target=number(goal['target_assets']) if goal.get('target_assets') is not None else None
             check('goal.completion',personal/target if enabled and personal is not None and target and target>0 else None,'fraction')

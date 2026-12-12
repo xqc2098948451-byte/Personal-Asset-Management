@@ -1,0 +1,452 @@
+{
+  "schema_version": 4,
+  "parameters": {
+    "allocation.bond.lower": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.2"
+    },
+    "allocation.bond.lower_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "allocation.bond.upper": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.3"
+    },
+    "allocation.bond.upper_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "allocation.equity.lower": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.55"
+    },
+    "allocation.equity.lower_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "allocation.equity.upper": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.65"
+    },
+    "allocation.equity.upper_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "allocation.gold.lower": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.1"
+    },
+    "allocation.gold.lower_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "allocation.gold.upper": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.2"
+    },
+    "allocation.gold.upper_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "asymmetric.strategic_share": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.95"
+    },
+    "asymmetric.tactical_derivatives_enabled": {
+      "type": "boolean",
+      "unit": "boolean",
+      "value": false
+    },
+    "asymmetric.tactical_share": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.05"
+    },
+    "bond.barbell.long_share": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.4"
+    },
+    "bond.barbell.med_share": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.1"
+    },
+    "bond.barbell.short_share": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.5"
+    },
+    "bond.benchmark.curve.CYCC000": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.5"
+    },
+    "bond.benchmark.curve.CYCC021": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.2"
+    },
+    "bond.benchmark.curve.CYCC023": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.1"
+    },
+    "bond.benchmark.curve.CYCC024": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.1"
+    },
+    "bond.benchmark.curve.CYCC84A": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.1"
+    },
+    "bond.benchmark.tenor.12": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.25"
+    },
+    "bond.benchmark.tenor.120": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.02"
+    },
+    "bond.benchmark.tenor.24": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.25"
+    },
+    "bond.benchmark.tenor.3": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.1"
+    },
+    "bond.benchmark.tenor.36": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.15"
+    },
+    "bond.benchmark.tenor.6": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.15"
+    },
+    "bond.benchmark.tenor.60": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.05"
+    },
+    "bond.benchmark.tenor.84": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.03"
+    },
+    "bond.duration.lower": {
+      "type": "decimal",
+      "unit": "years",
+      "value": null
+    },
+    "bond.duration.lower_tolerance": {
+      "type": "decimal",
+      "unit": "years",
+      "value": null
+    },
+    "bond.duration.target": {
+      "type": "decimal",
+      "unit": "years",
+      "value": null
+    },
+    "bond.duration.upper": {
+      "type": "decimal",
+      "unit": "years",
+      "value": null
+    },
+    "bond.duration.upper_tolerance": {
+      "type": "decimal",
+      "unit": "years",
+      "value": null
+    },
+    "bond.ytm.lower": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "bond.ytm.lower_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "bond.ytm.mode": {
+      "type": "enum",
+      "unit": "mode",
+      "value": "WEIGHTED_BENCHMARK"
+    },
+    "bond.ytm.reference.bond_types": {
+      "type": "enum_list",
+      "unit": "bond_type",
+      "value": null
+    },
+    "bond.ytm.reference.currency": {
+      "type": "currency",
+      "unit": "currency_code",
+      "value": null
+    },
+    "bond.ytm.reference.maturity_lower": {
+      "type": "decimal",
+      "unit": "years",
+      "value": null
+    },
+    "bond.ytm.reference.maturity_upper": {
+      "type": "decimal",
+      "unit": "years",
+      "value": null
+    },
+    "bond.ytm.reference.minimum_sample_size": {
+      "type": "integer",
+      "unit": "count",
+      "value": null
+    },
+    "bond.ytm.upper": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "bond.ytm.upper_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "cash.emergency.include_in_strategic_denominator": {
+      "type": "boolean",
+      "unit": "boolean",
+      "value": false
+    },
+    "equity.china_low_vol_dividend.lower": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.2"
+    },
+    "equity.china_low_vol_dividend.lower_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "equity.china_low_vol_dividend.upper": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.3"
+    },
+    "equity.china_low_vol_dividend.upper_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "equity.nasdaq100.lower": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.2"
+    },
+    "equity.nasdaq100.lower_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "equity.nasdaq100.upper": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.3"
+    },
+    "equity.nasdaq100.upper_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "equity.sp500.lower": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.45"
+    },
+    "equity.sp500.lower_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "equity.sp500.upper": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.55"
+    },
+    "equity.sp500.upper_tolerance": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": null
+    },
+    "freshness.abc_quote.basis": {
+      "type": "enum",
+      "unit": "freshness_basis",
+      "value": "CALENDAR_DAYS"
+    },
+    "freshness.abc_quote.calendar": {
+      "type": "identifier",
+      "unit": "calendar_id",
+      "value": null
+    },
+    "freshness.abc_quote.max_age": {
+      "type": "integer",
+      "unit": "days",
+      "value": 3
+    },
+    "freshness.cash.basis": {
+      "type": "enum",
+      "unit": "freshness_basis",
+      "value": "CALENDAR_DAYS"
+    },
+    "freshness.cash.calendar": {
+      "type": "identifier",
+      "unit": "calendar_id",
+      "value": null
+    },
+    "freshness.cash.max_age": {
+      "type": "integer",
+      "unit": "days",
+      "value": 31
+    },
+    "freshness.equity_market.basis": {
+      "type": "enum",
+      "unit": "freshness_basis",
+      "value": "CALENDAR_DAYS"
+    },
+    "freshness.equity_market.calendar": {
+      "type": "identifier",
+      "unit": "calendar_id",
+      "value": null
+    },
+    "freshness.equity_market.max_age": {
+      "type": "integer",
+      "unit": "days",
+      "value": 3
+    },
+    "freshness.gold_market.basis": {
+      "type": "enum",
+      "unit": "freshness_basis",
+      "value": "CALENDAR_DAYS"
+    },
+    "freshness.gold_market.calendar": {
+      "type": "identifier",
+      "unit": "calendar_id",
+      "value": null
+    },
+    "freshness.gold_market.max_age": {
+      "type": "integer",
+      "unit": "days",
+      "value": 3
+    },
+    "freshness.manual_holdings.basis": {
+      "type": "enum",
+      "unit": "freshness_basis",
+      "value": "CALENDAR_DAYS"
+    },
+    "freshness.manual_holdings.calendar": {
+      "type": "identifier",
+      "unit": "calendar_id",
+      "value": null
+    },
+    "freshness.manual_holdings.max_age": {
+      "type": "integer",
+      "unit": "days",
+      "value": 31
+    },
+    "freshness.qdii_nav.basis": {
+      "type": "enum",
+      "unit": "freshness_basis",
+      "value": "DISCLOSURE_CADENCE"
+    },
+    "freshness.qdii_nav.calendar": {
+      "type": "identifier",
+      "unit": "calendar_id",
+      "value": null
+    },
+    "freshness.qdii_nav.disclosure_reference": {
+      "type": "identifier",
+      "unit": "disclosure_rule_id",
+      "value": null
+    },
+    "freshness.qdii_nav.max_age": {
+      "type": "integer",
+      "unit": "days",
+      "value": null
+    },
+    "goal.downshift_mode": {
+      "type": "enum",
+      "unit": "mode",
+      "value": "AUTO"
+    },
+    "goal.downshift_rearm_ratio": {
+      "type": "decimal",
+      "unit": "fraction",
+      "value": "0.95"
+    },
+    "settings.allocation.enabled": {
+      "type": "boolean",
+      "unit": "boolean",
+      "value": true
+    },
+    "settings.bond.enabled": {
+      "type": "boolean",
+      "unit": "boolean",
+      "value": true
+    },
+    "settings.cash.enabled": {
+      "type": "boolean",
+      "unit": "boolean",
+      "value": true
+    },
+    "settings.equity.enabled": {
+      "type": "boolean",
+      "unit": "boolean",
+      "value": true
+    },
+    "survival.short_bond_max_days": {
+      "type": "integer",
+      "unit": "days",
+      "value": 365
+    },
+    "survival.tier1_cash_months": {
+      "type": "integer",
+      "unit": "months",
+      "value": 2
+    },
+    "survival.tier2_total_months": {
+      "type": "integer",
+      "unit": "months",
+      "value": 6
+    }
+  },
+  "goal": {
+    "enabled": false,
+    "target_age": null,
+    "age_reference_age": null,
+    "age_reference_date": null,
+    "target_date": null,
+    "currency": "CNY",
+    "target_assets": null,
+    "monthly_living_expense": null,
+    "planning_return": null,
+    "annual_contribution": null
+  }
+}

@@ -170,7 +170,7 @@ def _weights(values, denominator):
         return [None] * len(values), Reason.NUMERIC_RANGE
 
 
-def calculate_allocation(context: CalculationContext, inputs: AllocationInput, *, independent_cash=False) -> AllocationResult:
+def calculate_allocation(context: CalculationContext, inputs: AllocationInput, *, independent_cash=False, floor=None) -> AllocationResult:
     if not isinstance(inputs, AllocationInput):
         raise TypeError("AllocationInput required.")
     if inputs.strategy.strategy_version_ref != context.strategy_version_ref:
@@ -238,7 +238,8 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput, *
             reason = reason or numeric_reason
 
     def metric(value, unit="CNY", problem=None):
-        return make_metric(context, value, unit, dates, refs, inputs=inputs, reason=problem)
+        return make_metric(context, value, unit, dates, refs,
+            inputs=inputs if floor is None else {'allocation': inputs, 'survival': floor}, reason=problem)
 
     # A missing unrelated asset cannot invalidate reliable Emergency Cash coverage.
     # A category cannot report a known subset as its complete category total.
@@ -262,6 +263,7 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput, *
         tuple(d for p in cash_members for d in p.input_dates),
         tuple(r for p in cash_members for r in (p.revision_ref, *p.provenance)),
         inputs={"categories": cash_keys, "positions": cash_members, "complete": inputs.complete}, reason=cash_issue)
+    strategic_bonds = totals["bond"]
     personal = base = cash_numerator = None
     if reason is None:
         personal, numeric_reason = evaluate_decimal(lambda: sum((v for k, v in totals.items() if k != "FIXED_EXPENSE"), ZERO))
@@ -269,14 +271,18 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput, *
         cash_numerator, numeric_reason = evaluate_decimal(lambda: totals["INVESTMENT"] + totals["PENDING_ALLOCATION"] + totals["PENDING_INVESTMENT"] +
             (totals["EMERGENCY"] if inputs.strategy.include_emergency_in_strategic_denominator else ZERO))
         reason = reason or numeric_reason
+        if floor and floor['state'] != 'UNKNOWN' and not inputs.strategy.include_emergency_in_strategic_denominator:
+            cash_numerator += totals["EMERGENCY"] - Decimal(floor['cash_used_minor']) / 100
+            strategic_bonds -= Decimal(floor['bond_used_minor']) / 100
         if cash_numerator is not None:
-            base, numeric_reason = evaluate_decimal(lambda: totals["equity"] + totals["bond"] + totals["gold"] + cash_numerator)
+            base, numeric_reason = evaluate_decimal(lambda: totals["equity"] + strategic_bonds + totals["gold"] + cash_numerator)
             reason = reason or numeric_reason
     total_metric = metric(personal if reason is None else None, problem=reason)
-    base_metric = metric(base if reason is None else None, problem=reason)
+    base_issue = reason or (Reason.INPUT_MISSING if floor and floor['state'] == 'UNKNOWN' else None)
+    base_metric = metric(base if base_issue is None else None, problem=base_issue)
     reason = reason or total_metric.not_evaluated_reason or base_metric.not_evaluated_reason
     weight_reason = reason or (Reason.ZERO_STRATEGIC_BASE if base == 0 else None)
-    values = [totals["equity"], totals["bond"], totals["gold"], cash_numerator]
+    values = [totals["equity"], strategic_bonds, totals["gold"], cash_numerator]
     if weight_reason:
         top_weights = [None] * 4
     else:

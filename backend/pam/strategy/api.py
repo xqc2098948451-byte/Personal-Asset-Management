@@ -1,4 +1,4 @@
-"""Frozen five-route contract; reuse the established owner, CSRF and error envelope."""
+"""Versioned strategy routes; reuse the established owner, CSRF and error envelope."""
 
 from functools import wraps
 import json
@@ -60,7 +60,7 @@ def _nonfinite(value):
     raise ValueError("Non-finite JSON value.")
 
 
-def _body(request, keys):
+def _body(request, keys, *, reserve_keys=None):
     if request.content_type != "application/json":
         raise StrategyError("INVALID_CONTENT_TYPE", 415)
     try:
@@ -69,6 +69,8 @@ def _body(request, keys):
         body = json.loads(request.body, object_pairs_hook=_unique_object, parse_constant=_nonfinite)
     except (ValueError, UnicodeError, RecursionError, RequestDataTooBig):
         raise StrategyError("INVALID_REQUEST") from None
+    if reserve_keys and isinstance(body, dict) and body.get('action') == 'RESERVE':
+        keys = keys | reserve_keys
     if not isinstance(body, dict) or set(body) != set(keys):
         raise StrategyError("INVALID_REQUEST")
     return body
@@ -132,7 +134,45 @@ def strategy_detail(request, version_id):
         return _response(request, serialize_version(version), strategy_version_id=version.pk, generation=read_generation())
 
 
+@endpoint("GET")
+def strategy_presets(request):
+    from .presets import PRESETS, preset
+    return _response(request, dict(default='BALANCED', presets={key: preset(key) for key in PRESETS}))
+
+
+@endpoint("POST")
+def capital_command(request):
+    from pam.calculation.capital_state import command
+    from pam.core.transactions import run_short_write
+    body = _body(request, {'action', 'assessment_id'}, reserve_keys={'event_id', 'net_minor'})
+    return _response(request, run_short_write(lambda: command(request.user.pk, body)))
+
+
+@endpoint("GET")
+def capital_status(request):
+    from pam.calculation.models import CurrentAssessment
+    from pam.market.models import MarketState
+    from django.utils import timezone
+    from .models import CapitalState
+    with read_transaction():
+        state = CapitalState.objects.filter(owner_id=request.user.pk).first()
+        current = CurrentAssessment.objects.select_related('assessment__run').filter(owner_id=request.user.pk).first()
+        if not state or not current or current.assessment_id != state.assessment_id:
+            raise StrategyError('NOT_FOUND', 404)
+        run = current.assessment.run
+        compact = json.loads(run.compact_manifest)
+        report = compact['financial']['capital']
+        valid = (run.data_generation == read_generation() and run.valuation_date == timezone.localdate()
+                 and run.strategy_version_id == current_activation(request.user.pk).strategy_version_id
+                 and MarketState.objects.filter(pk=1, data_generation=compact['market_generation'], integrity_ok=True).exists())
+        return _response(request, dict(assessment_id=str(state.assessment_id), report=report,
+            phase=state.phase, current=valid, can_confirm=valid and state.can_confirm), strategy_version_id=run.strategy_version_id)
+
+
 urlpatterns = [
+    path("capital/", capital_status, name="capital-status"),
+    path("capital/command/", capital_command, name="capital-command"),
+    path("presets/", strategy_presets, name="strategy-presets"),
     path("", strategies, name="strategies"),
     path("preview/", strategy_preview, name="strategy-preview"),
     path("current/", strategy_current, name="strategy-current"),

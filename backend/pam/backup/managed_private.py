@@ -80,6 +80,8 @@ _OWNER_PATHS = {
     'history_monthlysnapshotitem': 'snapshot__owner_id',
     'history_reportamendment': 'owner_id',
     'history_snapshotamendment': 'owner_id',
+    'strategy_capitalstate': 'owner_id',
+    'strategy_savingsreservation': 'owner_id',
     'strategy_goaldefinition': 'strategy_version__created_by_id',
     'strategy_strategyparameter': 'strategy_version__created_by_id',
     _STRATEGY: 'created_by_id',
@@ -192,6 +194,8 @@ def _import_order(tables, user_id):
 
 
 def _validate_tables(tables, user_id):
+    if type(tables) is dict and tables.keys() == _COLUMNS.keys() - contract.CAPITAL_TABLES:
+        tables = {**empty_tables(), **tables}
     if type(tables) is not dict or tables.keys() != _COLUMNS.keys():
         raise RestoreInvalid('Managed private archive table allowlist differs.')
     total = 0
@@ -472,6 +476,8 @@ def restore_private_backup(path, *, identity_path, expected_user_id, username, p
         inventory['managed_accounts_managedaccountevent'].objects.create(account=restored, action='RESTORE_CANDIDATE')
         _insert_rows(order, inventory)
         supplied = payload['tables']
+        if supplied.keys() == _COLUMNS.keys() - contract.CAPITAL_TABLES:
+            supplied = {**empty_tables(), **supplied}
         restored_tables = _scoped_tables(connection, user.pk)
         if supplied['accounts_cashflowevent']['columns'] == list(contract.LEGACY_CASHFLOW_COLUMNS):
             current = restored_tables['accounts_cashflowevent']

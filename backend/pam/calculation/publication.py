@@ -60,7 +60,8 @@ def _validate(calculation):
         raise ValueError('AGGREGATE_INTEGRITY_MISMATCH')
     rebalance = json.loads(calculation.rebalance_manifest)
     if (rebalance['context_hash'] != ctx.input_hash or rebalance['strategy_version_id'] != str(ctx.strategy_version_ref.id)
-            or rebalance['funding_order'] != ['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS']
+            or rebalance['funding_order'] != (['NEW_CASH', 'COUPON_OR_MATURITY'] if capture.strategy_version.schema_version == 4
+                else ['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS'])
             or rebalance['assessment_only'] is not True):
         raise ValueError('REBALANCE_CONTEXT_MISMATCH')
     # Input hashes identify dependencies, not their calculated values or the
@@ -187,6 +188,10 @@ def publish(calculation, *, owners, job_context=None):
         assessment = RiskAssessment.objects.create(run=run, **assessment_row)
         append_findings(assessment, calculation.rules, payloads=finding_payloads)
         append_resolutions(previous, assessment)
+        capital = json.loads(calculation.financial_manifest).get('capital')
+        if capital:
+            from .capital_state import publish_capital
+            publish_capital(capture.owner_id, assessment.pk, capital)
         CurrentAssessment.objects.update_or_create(owner_id=capture.owner_id, defaults={'assessment': assessment})
         if job_context is not None:
             _check_context(job_context)
