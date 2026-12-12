@@ -1,0 +1,256 @@
+{
+  "run": "20261212-224749-round3_8-duration-ytm-tolerance",
+  "sha256": {
+    "round3.py": "2969ee45b6913a4931771d80d40ff9563f9ae0f6aeb5bfb2f3f17c7fa27adb03",
+    "round3_report.py": "004f300731aa7ccc59046ea3d51b4f5f3a0ce29d2746d8fd7b812967a6dc8a32",
+    "round2.py": "f32236631ca13d3ca315f6ec27e8c92331584bedf349857fbaaab2f1fddef098",
+    "round2_6.py": "c9fcdb3b913e268d5fd115d4767fbbf73a8fb2afd9637e3d175018b49b9655ec",
+    "round2_7.py": "1b0b62c755bfb4eb1d56ec86a9164b2f9fed1c2df8ad903135bdaccd279d6d52",
+    "interval_runner.py": "e805dec60891d34ad7613d57d363f452e166dfcd407cc7ad66455e8744867756",
+    "simulator.py": "46cd600a2148c068221c93ef5afe770fa228b712506f1c6413fe4fa520e70108",
+    "long_horizon_data.json": "9210b0b2335adc87f295490329f4773d3ae7332d62a2056a2620328a206740ed",
+    "market_data.json": "10be77cb9abe14a77d28b65ba9837a6e9385879c35f7c395054132ed0c242282",
+    "round3_3.py": "32d50840b0eb121effaa83463dd10d9b300a495293d8ae034760b55baa9d60d0",
+    "config.json": "298d8df78d448c6b28b1e0c48bdf66bd0b92a26f61f43a7eb9360393b5e10555",
+    "round3_4.py": "aa5b38f59143147f0a9e28e148a8463ff9a732dc8f53727ac3e0415c4543313a",
+    "round3_5.py": "227efa04e93eb4e3094b8d33c18b2f628de86ae2ae394b938632d3aaf044effe",
+    "round3_7.py": "3aa1f7451882cb154f3700e5d25e16c1672c4640f173de6c9901350f1acd341d",
+    "round3_7_report.py": "2b15458c81a657828918ee991fae623ad48b267c1872bd274e233777af97dc6c",
+    "round3_8.py": "1c01c936c3e620271e668a165fdde06247aa594fb5fcc5b68b2b7ba1ec8da856",
+    "round3_8_report.py": "184f89928cceb1128926353831d148c000f2a2ec23661fbaf2e90f1ee79dce01",
+    "CYCC000-20261102.json": "384fb48f9478149d595cfe4296e90519692410b63dae6ecd1129fd0a85ef9e95",
+    "CYCC000-20261102.manifest.json": "1b59130683fbbac3e84fe68a1cc5966aca67df77fd95df45adbad5ea68790508",
+    "CYCC021-20261102.json": "9cfae0be3afd9752ac0b71b4da1d56b9c1970178581da01fcfeba08025bbc0df",
+    "CYCC021-20261102.manifest.json": "55c3f00be9333c25ade94753ca8bbbd03cbb9fed87b6ec2b21937d2a6c3bb636",
+    "CYCC023-20261102.json": "f4a09d71ee8d955b091faaa90615ad7f5d3829153262aa42c1aac6d25057cd92",
+    "CYCC023-20261102.manifest.json": "12cc69dfe461165a7ed8d8679db4dbe6985fe5b5549fd360d905549a5a628b2d",
+    "CYCC024-20261102.json": "35dde182e2036106081a610691dda4a4b3f59621b15ecada02e5b4bd9b7f971e",
+    "CYCC024-20261102.manifest.json": "70fbdc4a0a620f56a2f431407364c4d7562935056ac2d9299205401944fc0130",
+    "CYCC84A-20261102.json": "5f552f1419b2e227683711689c1464a106772b160bf5f3d70509bbf5b8b64b6f",
+    "CYCC84A-20261102.manifest.json": "eb2aeeff543e0b5c0ad53ec7c9ddf0339b8b1ec28083c0963057f7d92632ffd7"
+  },
+  "designs": [
+    [
+      "Conservative",
+      30,
+      [
+        30,
+        40,
+        30
+      ],
+      "Short",
+      9
+    ],
+    [
+      "Balanced",
+      55,
+      [
+        25,
+        40,
+        35
+      ],
+      "Short",
+      9
+    ],
+    [
+      "Aggressive",
+      80,
+      [
+        25,
+        40,
+        35
+      ],
+      "Long",
+      8
+    ]
+  ],
+  "profiles": {
+    "Short": [
+      0.65,
+      0.25,
+      0.1
+    ],
+    "Medium": [
+      0.5,
+      0.35,
+      0.15
+    ],
+    "Long": [
+      0.35,
+      0.35,
+      0.3
+    ]
+  },
+  "windows": [
+    "W1_2002_2017",
+    "W2_2006_2021",
+    "W3_2011_2026",
+    "R2_2014_2026_Bull_ETF",
+    "R3_2020_2026_RateShock"
+  ],
+  "stress_windows": [
+    "R2_2014_2026_Bull_ETF",
+    "R3_2020_2026_RateShock"
+  ],
+  "cases": [
+    "base",
+    "joint",
+    "fx",
+    "S2"
+  ],
+  "settings": {
+    "100_300": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 400,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0,
+      "bucket_limits": [
+        100,
+        300
+      ]
+    },
+    "100_500": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 600,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0,
+      "bucket_limits": [
+        100,
+        500
+      ]
+    },
+    "300_1000": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 1300,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0,
+      "bucket_limits": [
+        300,
+        1000
+      ]
+    }
+  },
+  "reserve_override": "last field of each design",
+  "us_cap": 0.75,
+  "parked": 0.05,
+  "parked_rate": 0.02,
+  "rate_duration": [
+    0.5,
+    4.0,
+    7.5
+  ],
+  "spread_duration": [
+    0.0,
+    4.0,
+    7.5
+  ],
+  "shock_date": "2022-01-04",
+  "joint": [
+    0.015,
+    0.01
+  ],
+  "fx": -0.15,
+  "income_stop": [
+    [
+      2022,
+      1
+    ],
+    [
+      2022,
+      2
+    ],
+    [
+      2022,
+      3
+    ],
+    [
+      2022,
+      4
+    ],
+    [
+      2022,
+      5
+    ],
+    [
+      2022,
+      6
+    ]
+  ],
+  "short_haircut": 0.02,
+  "emergency_extra": 10000,
+  "curve_date": "2026-11-02",
+  "ytm_model": "static curve scenarios only",
+  "realized_ytm_available": false,
+  "band_pp": 5,
+  "tolerance_percentile": 99,
+  "tolerance_step_pp": 0.5
+}

@@ -242,14 +242,14 @@
     {
       "id": "strategy-autosave-defaults",
       "status": "IMPLEMENTED",
-      "summary": "900ms自动预览保存，无效保留原配置，未知仅幂等重试。旧版保守股债金现金20–30/50–60/0–10/10–20%，股票45–55/10–20/30–40%，容忍2/3pp，久期2年（1–3±.25），YTM容忍.2pp。工资减固定开支和剩余定投，缺输入未知。v4新捕获R3.7限美股75%，无标记沿旧规则。聚合取严扣一次，净值链失效冻结，冻结禁跨版或升档。",
+      "summary": "900ms自动预览保存，无效保留原配置，未知仅幂等重试。旧版默认不变。v4预设用R3.8稳态容忍、总债久期与战略债期限权重，YTM按指定双侧0.25pp。收入先补底线再95/5，冻结时不留战术份额。工资减固定开支和剩余定投，缺输入未知。v4新捕获R3.7限美股75%，无标记沿旧规则。聚合取严扣一次，净值链失效冻结，冻结禁跨版或升档。",
       "refs": [
         "backend/pam/strategy/schema.py",
         "frontend/src/features/strategy/model.ts",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/nine-pages-v12-20261121.json",
-        "docs/research/backtests/runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md"
+        "docs/research/backtests/runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md"
       ]
     },
     {

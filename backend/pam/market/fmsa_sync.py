@@ -112,7 +112,6 @@ def sync_fmsa(*, transport=None, threshold=Decimal('0.20')):
                 raise ValueError('Invalid valuation summary')
     except Exception as exc:
         record_service('fmsa_sync', 'NETWORK' if isinstance(exc, httpx.HTTPError) else 'VALIDATION', now)
-        notify('fmsa', now=now)
         return None
     with transaction.atomic():
         snapshot = FmsaSnapshot.objects.create(fetched_at=now, signals=signals, valuation=summary)

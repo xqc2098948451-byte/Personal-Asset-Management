@@ -7,7 +7,7 @@ import { crossFieldErrors } from './validation'
 import { parseCandidate } from './model'
 import GoalSummary from './GoalSummary.vue'
 import StrategyView from '../../views/StrategyView.vue'
-import { allFields, parameterFields, goalFields, groupSwitchFields, displayValue, inputValue, parseInput } from './fields'
+import { allFields, benchmarkFields, parameterFields, goalFields, groupSwitchFields, displayValue, inputValue, parseInput } from './fields'
 import { parseVersion, createStrategyModel } from './model'
 import type { Version } from './model'
 
@@ -141,6 +141,26 @@ describe('complete immutable strategy DTO and exact units', () => {
     }
     check(parameterFields, contract.parameters); check(goalFields, contract.goal)
     expect(Object.keys(parameterFields)).toHaveLength(65); expect(Object.keys(goalFields)).toHaveLength(10)
+  })
+  it('round-trips Round 3.8 balanced inputs without rounding benchmark weights', () => {
+    const candidate = parseCandidate(clone(balanced))
+    const values = {
+      'bond.duration.target':'1.8982', 'bond.duration.lower':'1.8', 'bond.duration.upper':'1.97',
+      'bond.duration.lower_tolerance':'0.03', 'bond.duration.upper_tolerance':'0.06',
+      'bond.ytm.lower_tolerance':'0.0025', 'bond.ytm.upper_tolerance':'0.0025',
+      'allocation.equity.lower_tolerance':'0.015', 'equity.nasdaq100.upper_tolerance':'0.115',
+      'bond.benchmark.tenor.3':'0', 'bond.benchmark.tenor.6':'0.645951',
+      'bond.benchmark.tenor.12':'0.004049', 'bond.benchmark.tenor.24':'0',
+      'bond.benchmark.tenor.36':'0.106248', 'bond.benchmark.tenor.60':'0.143752',
+      'bond.benchmark.tenor.84':'0.06441', 'bond.benchmark.tenor.120':'0.03559',
+    }
+    for (const [key,value] of Object.entries(values)) {
+      const field = parameterFields[key] ?? benchmarkFields[key]!
+      const parsed = parseInput(inputValue(value, field), field)
+      expect(parsed).toBe(value)
+      candidate.parameters[key]!.value = parsed
+    }
+    expect(crossFieldErrors(parseCandidate(candidate),{})).toEqual({})
   })
   it('uses exact fraction and percentage-point display without changing DTO decimals', () => {
     expect(displayValue('0.55', parameterFields['allocation.equity.lower']!)).toBe('55%')

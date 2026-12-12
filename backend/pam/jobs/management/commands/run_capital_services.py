@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from pam.core.email_alerts import deliver_due
 from pam.jobs.capital_services import fmsa_configured
-from pam.market.fmsa_sync import sync_fmsa
+from pam.jobs.capital_services import refresh_fmsa
 
 
 class Command(BaseCommand):
@@ -17,7 +17,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         sync = options['sync_fmsa'] or (options['auto_sync_fmsa'] and fmsa_configured())
-        failed = sync and sync_fmsa() is None
+        failed = sync and refresh_fmsa() is None
         stats = deliver_due()
         self.stdout.write(json.dumps(dict(email_alerts=stats,
             fmsa_sync='FAILED' if failed else 'OK' if sync else 'SKIPPED')))

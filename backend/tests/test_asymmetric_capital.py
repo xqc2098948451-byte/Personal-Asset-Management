@@ -24,6 +24,14 @@ DAY = date(2026, 1, 1)
 def test_preset(name):
     value = preset(name)
     assert normalize_candidate(value) == value
+    params = {k: v['value'] for k, v in value['parameters'].items()}
+    assert sum(D(v) for k, v in params.items() if k.startswith('bond.benchmark.tenor.')) == 1
+    assert params['bond.benchmark.tenor.6'] == ('0.34782' if name == 'AGGRESSIVE' else '0.645951')
+    assert params['bond.duration.target'] == dict(CONSERVATIVE='1.9538', BALANCED='1.8982', AGGRESSIVE='3.0067')[name]
+    for side in ('lower', 'upper'):
+        assert params[f'bond.ytm.{side}_tolerance'] == '0.0025'
+    assert params['allocation.equity.lower_tolerance'] == dict(
+        CONSERVATIVE='0.005', BALANCED='0.015', AGGRESSIVE='0.045')[name]
     assert value['parameters'].keys() == PARAMETER_REGISTRY_V4.keys()
     assert not any(k.startswith(('allocation.investment_cash', 'settings.rebalance', 'rebalance.'))
                    for k in value['parameters'])
@@ -153,10 +161,16 @@ def test_reservation_is_bound_to_posted_income(v4_env, monkeypatch, alert):
     assert sum(report['plan']['buy_minor'].values()) + sum(report['plan']['q1_minor'].values()) == 36000
     published = publish(result, owners=e['owners'])
     monkeypatch.setattr(timezone, 'localdate', lambda: NOW.date())
+    from pam.calculation.capital_state import snapshot
+    _, data = snapshot(owner.pk)
+    assert data['current'] and data['downshift_mode'] == 'AUTO'
+    assert data['pending_savings'] == [dict(event_key=str(event.pk), kind='INCOME', label=event.label,
+                                           as_of_date=event.as_of_date.isoformat(), amount_minor=10000)]
     body = dict(action='RESERVE', assessment_id=str(published.assessment_id), event_id=str(event.pk), net_minor=10000)
     for _ in range(2):
         assert run_short_write(lambda: command(owner.pk, body)) == dict(
             strategic_minor=10000 if alert else 9500, tactical_minor=0 if alert else 500, top_up_minor=0)
+    assert snapshot(owner.pk)[1]['pending_savings'] == []
     with pytest.raises(StrategyError, match='EVENT_CONFLICT'):
         run_short_write(lambda: command(owner.pk, dict(body, net_minor=9900)))
 
@@ -191,7 +205,9 @@ def test_service_queue(env, monkeypatch):
     assert calls == list(SERIES)
     assert result.signals['sp500']['drawdown'] == '-0.25'
     assert _state('source', 'fmsa_sync').payload['error'] == 'OK'
-    assert sync_fmsa(transport=httpx.MockTransport(lambda _: httpx.Response(503))) is None
+    from pam.jobs.capital_services import refresh_fmsa
+    assert refresh_fmsa(transport=httpx.MockTransport(lambda _: httpx.Response(503))) is None
+    assert AlertDelivery.objects.filter(rule_key='fmsa:system').count() == 1
     assert FmsaSnapshot.objects.count() == 1
     now = timezone.now()
     assert enqueue('survival', now=now)
@@ -317,6 +333,46 @@ def test_raw_v4_guards(env):
             cursor.execute('INSERT INTO strategy_strategyparameter '
                 '(id,strategy_version_id,key,value_type,unit,canonical_value,scaled_value) '
                 'VALUES (%s,%s,%s,%s,%s,%s,%s)', [uuid4().hex, version.pk.hex, key, kind, unit, raw, scaled])
+
+
+def test_publication_alert_switch_window_and_savepoint(v4_env, monkeypatch):
+    from django.db import IntegrityError
+    from pam.calculation.capital_state import publish_capital
+    from pam.core.transactions import run_short_write
+    from pam.strategy.models import AlertDelivery, CapitalState
+
+    owner = v4_env['owner'].pk
+    report = dict(previous_phase='ACTIVE', phase='DOWNSHIFT', can_confirm=False, plan=None,
+                  floor={'state': 'SHORTFALL'}, drawdown_alert=True, anomaly=True, resumed=True)
+    now = timezone.now()
+    monkeypatch.setattr(timezone, 'now', lambda: now)
+
+    assessment_id = uuid4()
+
+    def publish():
+        run_short_write(lambda: publish_capital(owner, assessment_id, report))
+        report['previous_phase'] = report['phase']
+
+    monkeypatch.setenv('PAM_EMAIL_ALERTS_ENABLED', '0')
+    publish()
+    assert not AlertDelivery.objects.exists()
+    monkeypatch.setenv('PAM_EMAIL_ALERTS_ENABLED', '1')
+    publish()
+    now += timedelta(hours=23)
+    publish()
+    keys = AlertDelivery.objects.values_list('rule_key', flat=True)
+    assert sorted(keys.all()) == [f'{rule}:{owner}' for rule in ('downshift', 'drawdown', 'q1', 'qdii', 'survival')]
+    now += timedelta(hours=1)
+    report.update(phase='REARM_PENDING', anomaly=False, plan={'q1_minor': {'sp500': 1}})
+    with monkeypatch.context() as patch:
+        patch.setattr(AlertDelivery.objects, 'create', MagicMock(side_effect=IntegrityError()))
+        publish()
+    assert CapitalState.objects.get(owner_id=owner).phase == 'REARM_PENDING'
+    assert keys.count() == 5
+    publish()
+    assert keys.count() == 9
+    assert list(keys).count(f'qdii:{owner}') == 1
+    assert f'rearm_pending:{owner}' in keys
 
 
 def test_warn_only_floor_and_q1_resume(v4_env, monkeypatch):
@@ -663,7 +719,6 @@ def test_capital_health_and_worker_exit(env, monkeypatch):
     from django.core.management import call_command, CommandError
     from pam.api.system_health import _capital_services
     from pam.core import email_alerts as mail
-    from pam.jobs.management.commands import run_capital_services as worker
 
     def services():
         return {item['identifier']: item for item in _capital_services()}
@@ -695,7 +750,7 @@ def test_capital_health_and_worker_exit(env, monkeypatch):
     alert = services()['email_alerts']
     assert alert['status'] == 'FAILED' and alert['last_success_at'] == now.isoformat()
     assert alert['terminal_failures'] == 1
-    monkeypatch.setattr(worker, 'sync_fmsa', lambda: None)
+    monkeypatch.setattr('pam.jobs.capital_services.sync_fmsa', lambda: None)
     output = StringIO()
     with pytest.raises(CommandError, match='FMSA_REFRESH_FAILED'):
         call_command('run_capital_services', '--auto-sync-fmsa', stdout=output)

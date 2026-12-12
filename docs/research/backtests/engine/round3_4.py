@@ -1,5 +1,5 @@
 """Round 3.4 paired joint calibration. Run round3_4_report.py to publish."""
-import ast
+import json
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from functools import lru_cache
@@ -10,18 +10,16 @@ from simulator import Policy, simulate
 from round3 import CORE, LOCAL, STOP, fx_shock, scenario, series
 from round3_3 import TARGETS, MIXES, LIMITS, PROFILES, FIELDS, stressed, inputs
 
-SOURCE = ROOT.parents[2]/'backend/pam/strategy/presets.py'
+# Keep the historical control independent of subsequent production preset changes.
+SOURCE = ROOT/'runs/20261212-174439-round3_4-joint-stress/config.json'
 PRIOR = ROOT/'runs/20261212-171944-round3_3-subbuckets-duration/config.json'
 BASES = (2, 3, 5, 7, 11, 13, 17)
 THRESHOLD = .01
 
 
 def production():
-    tree = ast.parse(SOURCE.read_text(encoding='utf-8-sig'))
-    raw = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
-               and n.targets[0].id == 'PRESETS')
-    return {t: (tuple(x/100 for x in a), tuple(x/100 for x in b), m)
-            for t in TARGETS for a, b, m in [raw[t.upper()]]}
+    raw = json.loads(SOURCE.read_text(encoding='utf8'))['production']
+    return {t: (tuple(a), tuple(b), m) for t, (a, b, m) in raw.items()}
 
 
 PROD = production()

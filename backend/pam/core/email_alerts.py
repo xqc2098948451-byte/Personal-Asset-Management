@@ -68,12 +68,15 @@ def enqueue(rule, scope='', *, now=None):
     return AlertDelivery.objects.create(rule_key=key, created_at=now, due_at=due)
 
 
-def notify(rule, scope='', *, now=None):
+def safe_enqueue(rule, scope='', *, now=None):
     # The savepoint in enqueue isolates failures even during publication.
     try:
         return enqueue(rule, scope, now=now)
     except DatabaseError:
         logging.getLogger(__name__).warning('ALERT_ENQUEUE_FAILED')
+
+
+notify = safe_enqueue
 
 
 def _send(batch):

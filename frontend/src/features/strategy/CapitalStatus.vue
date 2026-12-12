@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import type { ReadTransport } from '../read/resource'
 import { ApiError } from '../../api/client'
-import { record } from '../read/decode'
+import { integer, record } from '../read/decode'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { sendCommand } from '../commands/intent'
 import { showMinor } from '../finance/contracts'
@@ -37,19 +37,32 @@ async function refresh() {
     error.value = e instanceof ApiError && e.status === 404 ? '暂无对应评估，等待下一次发布。' : '资本状态读取失败，请刷新。'
   } finally { busy.value = false }
 }
-async function rearm() {
+type Saving = ReturnType<typeof capitalStatus>['pending_savings'][number]
+async function execute(action:'REARM'|'PAUSE'|'RESERVE', event?:Saving) {
   const data = status.value
-  if (!data?.current || !data.can_confirm || props.blocked || busy.value || !window.confirm('确认恢复目标 G 降档前的正常状态？')) return
+  if (overview || !data?.current || props.blocked || busy.value) return
+  if (action==='REARM' && (!data.can_confirm || !window.confirm('确认恢复目标 G 降档前的正常状态？'))) return
+  if (action==='PAUSE' && (data.downshift_mode!=='MANUAL' || data.phase!=='ACTIVE')) return
+  if (action==='RESERVE' && !event) return
   busy.value = true
   try {
     const result = record(await sendCommand(props.client, url+'command/', {
-      key:crypto.randomUUID(), body:{ action:'REARM', assessment_id:data.assessment_id },
+      key:crypto.randomUUID(), body:{ action, assessment_id:data.assessment_id,
+        ...(event ? { event_id:event.event_key, net_minor:event.amount_minor } : {}) },
     }))
-    if (record(result.data).phase !== 'ACTIVE') throw new Error()
-    notice.value = '已确认恢复，等待新评估。'
+    const response = record(result.data)
+    if (event) {
+      const top = integer(response.top_up_minor), strategic = integer(response.strategic_minor)
+      const tactical = integer(response.tactical_minor)
+      if (top + strategic + tactical !== event.amount_minor) throw new Error()
+      notice.value = `已切分（元）· 补足底线 ${showMinor(top)} · 战略 ${showMinor(strategic)} · 战术 ${showMinor(tactical)}`
+    } else {
+      if (response.phase !== (action==='REARM' ? 'ACTIVE' : 'DOWNSHIFT')) throw new Error()
+      notice.value = action==='REARM' ? '已确认恢复，等待新评估。' : '已手动降档，等待新评估。'
+    }
     emit('recovered')
   } catch (e) {
-    notice.value = e instanceof ApiError && e.status === 409 ? '评估已过期，请核对最新状态。' : '恢复结果未确认，请核对最新状态。'
+    notice.value = e instanceof ApiError && e.status === 409 ? '评估已过期或状态冲突，请核对最新状态。' : '操作结果未确认，请核对最新状态。'
   } finally { busy.value = false }
   await refresh()
 }
@@ -106,15 +119,17 @@ if (!overview) {
         </section>
         <section><h3>目标 G · {{ phases[status.phase] }}</h3>
           <p v-if="report.drawdown_threshold">组合回撤 {{ report.portfolio_drawdown ? pct(report.portfolio_drawdown) : '待核验' }} · 阈值 {{ pct(report.drawdown_threshold) }}</p>
-          <button v-if="!overview && status.current && status.can_confirm && !report.drawdown_alert" :disabled="busy || blocked" @click="rearm">确认恢复</button>
+          <button v-if="!overview && status.current && status.can_confirm && !report.drawdown_alert" :disabled="busy || blocked" @click="execute('REARM')">确认恢复</button>
+          <button v-if="!overview && status.current && status.downshift_mode==='MANUAL' && status.phase==='ACTIVE'"
+            :disabled="busy || blocked" @click="execute('PAUSE')">手动降档</button>
         </section>
-        <section v-if="report.fmsa"><h3>FMSA · 美股原币回撤</h3>
-          <p v-for="[name,item] in report.fmsa.signals" :key="name">{{ name }} {{ (Number(item.drawdown)*100).toFixed(2) }}% · {{ item.data_date }}
-            <small v-if="item.fetched_at">采集于 {{ item.fetched_at }}</small>
-            <strong v-if="item.freshness !== 'FRESH'" class="warning">数据过期或未核验，仅供参考，不触发新告警 {{ item.reason }}</strong>
+        <section v-if="!overview && status.current && status.pending_savings.length">
+          <h3>待切分收入</h3>
+          <p>优先补足生存底线，战术冻结期间余额全部用于战略配置。</p>
+          <p v-for="event in status.pending_savings" :key="event.event_key">
+            {{ event.as_of_date }} · {{ event.kind==='SALARY' ? '工资' : '收入' }} {{ event.label }} · {{ showMinor(event.amount_minor) }} 元
+            <button :disabled="busy || blocked || floor.state==='UNKNOWN'" @click="execute('RESERVE', event)">执行 95/5 切分</button>
           </p>
-          <p v-if="!report.fmsa.signals.length">暂无可用美股回撤信号</p>
-          <h3 v-if="report.fmsa.valuation.length">估值摘要</h3><p v-for="[name,item] in report.fmsa.valuation" :key="name">{{ name }} · {{ item }}</p>
         </section>
       </div>
     </template>

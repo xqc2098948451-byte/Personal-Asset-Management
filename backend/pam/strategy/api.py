@@ -150,25 +150,10 @@ def capital_command(request):
 
 @endpoint("GET")
 def capital_status(request):
-    from pam.calculation.models import CurrentAssessment
-    from pam.market.models import MarketState
-    from django.utils import timezone
-    from .models import CapitalState
+    from pam.calculation.capital_state import snapshot
     with read_transaction():
-        state = CapitalState.objects.filter(owner_id=request.user.pk).first()
-        current = CurrentAssessment.objects.select_related('assessment__run').filter(owner_id=request.user.pk).first()
-        if not state or not current or current.assessment_id != state.assessment_id:
-            raise StrategyError('NOT_FOUND', 404)
-        run = current.assessment.run
-        compact = json.loads(run.compact_manifest)
-        report = compact.get('financial', {}).get('capital')
-        if report is None:
-            raise StrategyError('NOT_FOUND', 404)
-        valid = (run.data_generation == read_generation() and run.valuation_date == timezone.localdate()
-                 and run.strategy_version_id == current_activation(request.user.pk).strategy_version_id
-                 and MarketState.objects.filter(pk=1, data_generation=compact['market_generation'], integrity_ok=True).exists())
-        return _response(request, dict(assessment_id=str(state.assessment_id), report=report,
-            phase=state.phase, current=valid, can_confirm=valid and state.can_confirm), strategy_version_id=run.strategy_version_id,
+        run, data = snapshot(request.user.pk)
+        return _response(request, data, strategy_version_id=run.strategy_version_id,
             run_id=str(run.pk), generation=run.data_generation)
 
 

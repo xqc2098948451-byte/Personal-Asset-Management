@@ -67,7 +67,7 @@ def flows(month, liquid, short, s, stop):
     return liquid+cash, short+refill, s.savings, s.savings-cash-refill, 0.
 
 
-def ledger(series, p, s, capped, stop, alerts):
+def ledger(series, p, s, capped, stop, alerts, observe=None):
     rows, years = series
     liquid = 2*s.monthly_expense
     short = (s.reserve_months-2)*s.monthly_expense
@@ -129,6 +129,8 @@ def ledger(series, p, s, capped, stop, alerts):
                 trims += 1
         if equity:
             us_max = max(us_max, us/equity)
+        if observe is not None:
+            observe(i, tuple(u*x for u, x in zip(units, px)), short, tuple(queue))
         worth = liquid+short+parked+sum(queue)+equity+units[3]*px[3]+units[4]*px[4]
         nav *= (worth-external)/previous
         previous = worth

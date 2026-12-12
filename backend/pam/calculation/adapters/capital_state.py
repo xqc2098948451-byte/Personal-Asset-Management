@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from pam.accounts.models import CashflowEvent, DCADeductionRecord, DCAPlan
 from pam.market.models import MarketState
-from pam.core.email_alerts import notify
+from pam.core.email_alerts import safe_enqueue
 from pam.core.transactions import bump_generation, read_generation
 from pam.strategy.errors import StrategyError
 from pam.strategy.models import CapitalState, FmsaSnapshot, SavingsReservation
@@ -112,23 +112,53 @@ def publish_capital(owner_id, assessment_id, report):
     state, _ = CapitalState.objects.select_for_update().get_or_create(owner_id=owner_id)
     if state.phase != report['previous_phase']:
         raise ValueError('STALE_CAPITAL_PHASE')
-    alerts = []
-    if report['floor']['state'] == 'SHORTFALL':
-        alerts.append('survival')
-    if report['phase'] != state.phase and report['phase'] != 'ACTIVE':
-        alerts.append(report['phase'].lower())
     state.phase = report['phase']
     state.can_confirm = report['can_confirm']
     state.assessment_id = assessment_id
     if report['plan'] is not None:
         state.queue = report['plan']['q1_minor']
-        if report['resumed']:
-            alerts.append('q1')
-        if report['anomaly'] or state.queue:
-            alerts.append('qdii')
     state.save()
-    for rule in alerts:
-        notify(rule, str(owner_id))
+    triggers = {
+        'survival': report['floor'].get('state') == 'SHORTFALL',
+        'drawdown': report.get('drawdown_alert') is True,
+        'downshift': state.phase == 'DOWNSHIFT',
+        'rearm_pending': state.phase == 'REARM_PENDING',
+        'qdii': report.get('anomaly') is True,
+        'q1': report.get('resumed') is True,
+    }
+    for rule, triggered in triggers.items():
+        if triggered:
+            safe_enqueue(rule, str(owner_id))
+
+
+def _eligible_events(owner_id, activation, run):
+    return CashflowEvent.objects.filter(owner_id=owner_id, kind__in=('SALARY', 'INCOME'),
+        created_at__gt=activation.effective_at, created_at__lte=run.valuation_at,
+        as_of_date__lte=run.valuation_date, amount_minor__gt=0)
+
+
+def snapshot(owner_id):
+    state = CapitalState.objects.filter(owner_id=owner_id).first()
+    current = CurrentAssessment.objects.select_related('assessment__run').filter(owner_id=owner_id).first()
+    if not state or not current or current.assessment_id != state.assessment_id:
+        raise StrategyError('NOT_FOUND', 404)
+    run = current.assessment.run
+    compact = json.loads(run.compact_manifest)
+    report = compact.get('financial', {}).get('capital')
+    if report is None:
+        raise StrategyError('NOT_FOUND', 404)
+    activation = current_activation(owner_id)
+    valid = (run.data_generation == read_generation() and run.valuation_date == timezone.localdate()
+             and run.strategy_version_id == activation.strategy_version_id
+             and MarketState.objects.filter(pk=1, data_generation=compact['market_generation'], integrity_ok=True).exists())
+    params = json.loads(run.input_manifest)['strategy_configuration']['parameters']
+    reserved = set(SavingsReservation.objects.filter(owner_id=owner_id).values_list('event_key', flat=True))
+    events = _eligible_events(owner_id, activation, run).order_by('as_of_date', 'created_at', 'pk')
+    pending = [dict(event_key=str(e.pk), as_of_date=e.as_of_date.isoformat(), kind=e.kind,
+                    label=e.label, amount_minor=e.amount_minor) for e in events if str(e.pk) not in reserved]
+    return run, dict(assessment_id=str(state.assessment_id), report=report, phase=state.phase,
+                     current=valid, can_confirm=valid and state.can_confirm,
+                     downshift_mode=params['goal.downshift_mode']['value'], pending_savings=pending)
 
 
 def command(owner_id, body):
@@ -164,9 +194,7 @@ def command(owner_id, body):
     elif action == 'PAUSE' and params['goal.downshift_mode']['value'] == 'MANUAL':
         state.phase = 'DOWNSHIFT'
     elif action == 'RESERVE':
-        event = CashflowEvent.objects.filter(pk=key, owner_id=owner_id, kind__in=('SALARY', 'INCOME'),
-            created_at__gt=activation.effective_at, created_at__lte=run.valuation_at,
-            as_of_date__lte=run.valuation_date, amount_minor__gte=amount).first()
+        event = _eligible_events(owner_id, activation, run).filter(pk=key, amount_minor__gte=amount).first()
         report = json.loads(run.compact_manifest)['financial']['capital']
         floor = report['floor']
         if not event or floor['state'] == 'UNKNOWN':

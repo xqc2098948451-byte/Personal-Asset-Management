@@ -1,5 +1,5 @@
 import { sameRun } from '../read/contracts'
-import { bool, decimal, dictionary, integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+import { bool, day, decimal, dictionary, integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
 
 const floor = (value:unknown) => record(value).state === 'UNKNOWN' ? { state:'UNKNOWN' as const } :
   shape({ state:oneOf('SHORTFALL','COVERED'), tier1_minor:integer, tier2_minor:integer,
@@ -35,7 +35,13 @@ function fmsa(value:unknown) {
     typeof item === 'number' || typeof item === 'string')
   return { signals, valuation }
 }
+const saving = shape({
+  event_key:v=>text(v) || invalid(), as_of_date:day, kind:oneOf('SALARY','INCOME'),
+  label:nullable(text), amount_minor:v=>integer(v) || invalid(),
+})
 const decode = shape({
+  downshift_mode:v=>v == null ? null : oneOf('AUTO','MANUAL','OFF')(v),
+  pending_savings:v=>v == null ? [] : list(saving)(v),
   assessment_id:text, current:bool, can_confirm:bool, phase:oneOf('ACTIVE','DOWNSHIFT','REARM_PENDING'),
   report:shape({ floor, plan:nullable(plan), tactical_reserved_minor:integer,
     drawdown_alert:optionalFlag, portfolio_drawdown:optionalDecimal, drawdown_threshold:optionalDecimal,

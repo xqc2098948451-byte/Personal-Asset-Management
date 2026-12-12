@@ -14,3 +14,4 @@
 |Round 3.5 非对称 QDII 日额度|[20261212-181047-round3_5-asymmetric-qdii-caps](runs/20261212-181047-round3_5-asymmetric-qdii-caps/report.md)|基准 720 组，压力 864 组，各 36 样本|联合压力通过 84/135，生产 9/9|
 |Round 3.6 战术现金与储备缺口|[20261212-181854-round3_6-bullets-and-gap](runs/20261212-181854-round3_6-bullets-and-gap/report.md)|28350 条模拟，7 个配对样本|联合压力通过 474/558，S2 零缺口最低 9 个月|
 |Round 3.7 纯战略区间与美股上限|[20261212-184551-round3_7-strategic-ranges-us-cap](runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md)|43560 条路径，四组配对|联合压力通过 231/330，进取档 8 个月仍缺 1.50%|
+|Round 3.8 久期与越界容忍度|[20261212-224749-round3_8-duration-ytm-tolerance](runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md)|99 条路径，三档逐日回放|久期代理与分阶段容忍度，YTM 仅固定截面试算|

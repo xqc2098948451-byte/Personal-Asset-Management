@@ -31,8 +31,8 @@ it('shows the warning and queue, confirms once with CSRF and refreshes the asses
     expect(w.get('[role="alert"]').text()).toContain('1.50')
     expect(w.text()).toContain('标普 500 4.56')
     expect(w.text()).toContain('货币基金 / 短债')
-    expect(w.text()).toContain('-12.50%')
-    expect(w.text()).toContain('PE · 23')
+    expect(w.text()).not.toMatch(/FMSA|-12.50%/)
+    expect(w.text()).not.toContain('PE · 23')
     const button = w.findAll('button').find(b=>b.text()==='确认恢复')!
     await button.trigger('click')
     expect(post).not.toHaveBeenCalled()
@@ -47,4 +47,38 @@ it('shows the warning and queue, confirms once with CSRF and refreshes the asses
     expect(w.text()).toContain('目标 G · 正常')
     expect(w.findAll('button').some(b=>b.text()==='确认恢复')).toBe(false)
   } finally { confirm.mockRestore(); w.unmount() }
+})
+
+it.each(['PAUSE','RESERVE'])('posts %s only for a current, unblocked strategy', async action=>{
+  const event = { event_key:'receipt', amount_minor:10000, kind:'SALARY', label:'月薪', as_of_date:'2026-10-10' }
+  const data = { assessment_id:'42', current:true, can_confirm:false, phase:'ACTIVE',
+    downshift_mode:'MANUAL', pending_savings:[event], report:{ tactical_reserved_minor:0, plan:null,
+      floor:{ state:'COVERED', tier1_minor:200, tier2_minor:600, cash_used_minor:600,
+        bond_used_minor:0, tier1_gap_minor:0, shortfall_minor:0 } } }
+  const post = vi.fn()
+  const client = new ApiClient(async (path,init)=>{
+    if (path==='/auth/csrf/') return Response.json({ csrfToken:'synthetic-token' })
+    if (path===ROOT+'capital/command/') {
+      post(JSON.parse(String(init?.body)))
+      data.current = false
+      return Response.json({ data:action==='PAUSE' ? { phase:'DOWNSHIFT' } :
+        { top_up_minor:0, strategic_minor:9500, tactical_minor:500 } })
+    }
+    return Response.json({ strategy_version_id:version.id,data })
+  })
+  const w = mount(CapitalStatus,{ props:{ client,version,blocked:true } })
+  try {
+    await flushPromises()
+    expect(w.text()).toContain('月薪')
+    const label = action==='PAUSE' ? '手动降档' : '执行 95/5 切分'
+    const button = w.findAll('button').find(b=>b.text()===label)!
+    expect(button.attributes('disabled')).toBeDefined()
+    await w.setProps({ blocked:false })
+    await button.trigger('click')
+    await flushPromises()
+    expect(post).toHaveBeenCalledWith({ action, assessment_id:'42',
+      ...(action==='RESERVE' ? { event_id:'receipt', net_minor:10000 } : {}) })
+    expect(w.findAll('button').map(b=>b.text())).toEqual(['刷新'])
+    expect(w.text()).toContain(action==='PAUSE' ? '已手动降档' : '战略 95.00')
+  } finally { w.unmount() }
 })

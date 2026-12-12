@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 180,
-      "summary": "六行合计引用上限8192、组合4096，保留SOURCE05_BLOCKED。申购约束按渠道、共享额度与公告归集，资本服务核对FMSA配置及时效。未部署。",
+      "revision": 181,
+      "summary": "六行合计引用上限8192、组合4096，保留SOURCE05_BLOCKED。申购约束按渠道、共享额度与公告归集，资本服务核对FMSA配置及时效，同步失败按系统入队。未部署。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -53,7 +53,8 @@
         "backend/pam/jobs/management/commands/check_formal_release_idle.py",
         "backend/tests/jobs/test_staggered_schedule.py",
         "docs/superpowers/plans/2026-12-01-announcement-isolation.md",
-        "docs/DEVELOPMENT_STATUS.md"
+        "docs/DEVELOPMENT_STATUS.md",
+        "backend/pam/jobs/capital_services.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -126,8 +127,8 @@
     },
     {
       "id": "finance",
-      "revision": 56,
-      "summary": "R3.7保留75%美股上限，按标记区分过渡与历史回放，桶冲突局部冻结，FMSA时效及回撤依据受检。未部署。",
+      "revision": 57,
+      "summary": "R3.8三档预设采用稳态容忍、总债久期、哑铃期限权重及YTM双侧0.25pp。发布按账号入队六类告警，24小时去重。保留75%美股上限与旧回放。未部署。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -148,7 +149,11 @@
         "docs/DEVELOPMENT_STATUS.md",
         "docs/research/backtests/runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md",
         "backend/tests/test_asymmetric_capital.py",
-        "backend/tests/test_batch2_capital.py"
+        "backend/tests/test_batch2_capital.py",
+        "backend/pam/strategy/presets.py",
+        "backend/pam/calculation/adapters/capital_state.py",
+        "backend/pam/core/email_alerts.py",
+        "docs/research/backtests/runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -205,8 +210,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 211,
-      "summary": "总览及策略展示资本状态。Android核对包名、签名、目标版本与摘要，限128MiB及5分钟，摘要无效仅提示重查。未部署。",
+      "revision": 212,
+      "summary": "资本卡移除FMSA原始信号，策略页按有效评估提供手动降档和收入切分，总览只读。Android核对包名、签名、目标版本与摘要，限128MiB及5分钟，摘要无效仅提示重查。未部署。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -236,7 +241,8 @@
         "frontend/src/features/read/FundAssetWorkspace.vue",
         "frontend/src/features/strategy/strategy.spec.ts",
         "frontend/android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java",
-        "frontend/src/features/mobile/update.spec.ts"
+        "frontend/src/features/mobile/update.spec.ts",
+        "frontend/src/features/strategy/CapitalStatus.vue"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -313,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 100,
-      "summary": "同步批量定投、资本约束、快照兼容与Android发布索引，工具未改。",
+      "revision": 101,
+      "summary": "复核R3.8预设、资本告警与收入切分索引，工具未改。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -602,11 +608,11 @@
       "strategy": "0010_fmsa_fetched_index"
     },
     "fingerprints_lf_sha256": {
-      "backend": "01c22dc62fc5364093a43e5b35c4ec1a0b0263862d32bc59489f0ef2bb6cf4e3",
-      "frontend": "ab2580c469b9c0fd5d23cb7fbf3ed02c0946615af777ef6b7794d8425458a7aa",
+      "backend": "1c5a36fcdaf94b1ffc584361572172d1e822bd1423c9c6bb590cabf0a8380442",
+      "frontend": "c4f482ab9becba74f9ca418fa7d9259467a6752522ec82b77659e7333019f5f9",
       "tooling": "0a3cd76706fa47d82a1f1f2976008a5dc55334d87c7ef0a34e408c449fe2d5bf",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "701943b67ba975fced87c4ecce075415d86b9048d216cb91d3c08a42455fdcc8"
+      "references": "16e6f0ae1e46b0e7d712dcfd7c15d564ad2efa521b5f294a3d583e6d0c1d4040"
     }
   }
 }

@@ -115,11 +115,9 @@ it('shows the read-only capital plan and skips incomplete US series', async () =
   await flushPromises()
   const card = w.get('.capital').text()
   for (const label of ['组合回撤告警','-26.00%','战略定投继续','标普 500 1.00','纳斯达克 100 2.00',
-    'A股红利 3.00','短债 2.50','中期债 1.00','长债 0.50','75%','ndx100 -12.00%']) expect(card).toContain(label)
+    'A股红利 3.00','短债 2.50','中期债 1.00','长债 0.50','75%']) expect(card).toContain(label)
   expect(card).toContain('已冻结共享额度池')
-  expect(card).toContain('不触发新告警')
-  expect(card).toContain('2026-10-09')
-  expect(card).toContain('2026-10-12T22:00:00Z')
+  expect(card).not.toMatch(/FMSA|ndx100 -12.00%|不触发新告警|2026-10-12T22:00:00Z/)
   expect(card).not.toMatch(/sp500_tr|missing/)
   expect(w.get('.capital').findAll('button').map(b=>b.text())).toEqual(['刷新'])
   w.unmount()
