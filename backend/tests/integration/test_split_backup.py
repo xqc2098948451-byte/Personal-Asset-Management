@@ -136,6 +136,28 @@ def test_export_holds_existing_backup_protection_and_releases_lease(personal_env
     assert BackupLease.objects.get(pk=1).active is False
 
 
+def test_daily_asset_peaks_round_trip(personal_env, tmp_path):
+    from datetime import date
+    from pam.history.models import DailyAssetSnapshot
+    from pam.backup.split_restore import restore_personal
+
+    e = personal_env
+    for day, amount in enumerate(('1000.001', '500.00', None), 1):
+        DailyAssetSnapshot.objects.update_or_create(owner=e['owner'], business_date=date(2026, 1, day),
+                                                    defaults=dict(total_assets=amount))
+    packages, restores = tmp_path / 'packages', tmp_path / 'restores'
+    packages.mkdir(mode=0o700)
+    restores.mkdir(mode=0o700)
+    record = api()(e['store'], packages, owner=e['owner'])
+    receipt = restore_personal(record, packages, restores, 'daily', owner=e['owner'])
+    assert receipt.status == 'PASS'
+    with sqlite3.connect(restores / 'daily' / 'database.sqlite3') as restored:
+        rows = restored.execute("SELECT total_assets FROM history_dailyassetsnapshot WHERE owner_id=? "
+                                "AND business_date BETWEEN '2026-01-01' AND '2026-01-03' ORDER BY business_date",
+                                (e['owner'].pk,)).fetchall()
+        assert rows == [('1000.001',), ('500.00',), (None,)]
+
+
 def test_unheld_dca_plan_survives_personal_backup_and_restore(personal_env, tmp_path):
     from pam.accounts.models import DCAPlan, DCAPlanRevision, FundInstrument
     from pam.backup.split_restore import restore_personal
@@ -176,7 +198,7 @@ def test_personal_restore_keeps_asset_removal_and_settlement_chains(personal_env
     from copy import deepcopy
     from pam.accounts.cashflow import record_cashflow
     from pam.accounts.confirmation import ARCHIVE, serialize_confirmation
-    from pam.accounts.investment_settlement import build_candidate, sale_destination_receipt
+    from pam.accounts.investment_settlement import build_candidate, cash_account_receipt
     from pam.accounts.models import InvestmentSettlement
     from pam.backup.restore import RestoreInvalid
     from pam.backup.split_contract import projection, validate_tables
@@ -201,21 +223,22 @@ def test_personal_restore_keeps_asset_removal_and_settlement_chains(personal_env
     position_id = first['position_id']
     archived = confirm({**cash_request, 'changes': [{'operation': 'ARCHIVE', 'position_id': position_id}]},
         'archive-cash-confirm', {position_id: {'cash_revision': first['revision_id']}}, ARCHIVE)['cash_positions'][0]
-    fund_request = fund_candidate('gold', code='REMOVE001')
+    record_cashflow(owner=owner, value=command(amount='10000', generation=read_generation()))
+    fund_request = dict(fund_candidate('gold', code='REMOVE001'), funding_source={'kind': 'HISTORICAL'})
     plan = confirm(fund_request, 'remove-plan-create')['dca_plans'][0]
     plan_id = plan['plan_id']
     removed = confirm({**fund_request, 'changes': [], 'dca_changes': [{'operation': 'REMOVE', 'plan_id': plan_id}]},
         'remove-plan-confirm', {plan_id: {'holding_revision': None, 'dca_revision': plan['revision_id']}})['dca_plans'][0]
 
     target = confirm(cash_candidate(amount='80'), 'close-target-create')['cash_positions'][0]
-    close = confirm(fund_candidate('equity', code='FULLCLOSE001', dca=False), 'close-holding-create')['holdings'][0]
-    record_cashflow(owner=owner, value=command(amount='10000', generation=read_generation()))
+    holding = dict(fund_candidate('equity', code='FULLCLOSE001', dca=False), funding_source={'kind': 'HISTORICAL'})
+    close = confirm(holding, 'close-holding-create')['holdings'][0]
     sale, sale_bases = build_candidate(dict(module='equity', holding_id=close['holding_id'], instrument_code=None,
         bucket=None, kind=sale_kind, quantity=None if sale_kind == 'CLOSE' else {
             'value': '1', 'unit': 'fund_units', 'scale': 6}, amount=money('123.09'), as_of='2026-11-03',
         base_generation=read_generation(), cash_position_id=target['position_id']), owner)
     accepted_sale = confirm(sale, 'close-holding-confirm', sale_bases)
-    receipt = sale_destination_receipt(InvestmentSettlement.objects.get(confirmation_id=accepted_sale['id']))
+    receipt = cash_account_receipt(InvestmentSettlement.objects.get(confirmation_id=accepted_sale['id']))
     sale_receipt = receipt['full_close' if sale_kind == 'CLOSE' else 'reduction']
 
     packages, restores = tmp_path / 'packages', tmp_path / 'restores'

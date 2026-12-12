@@ -16,7 +16,7 @@ from pam.backup.schema_compat import (ASSET_REMOVAL_MIGRATION, CASH_ACCOUNT_SETT
 
 AFTER_SETTLEMENT = {('accounts', '0024_bond_holding_bank'), ('accounts', '0025_cash_archive_guard')}
 AFTER_OVERRIDE = {('market', '0038_chinabond_bank_guards')}
-AFTER_WEIGHTS = {('strategy', '0007_asymmetric'), ('strategy', '0008_capital_state')}
+AFTER_WEIGHTS = {('strategy', '0007_asymmetric'), ('strategy', '0008_capital_state'), ('strategy', '0009_reserve_horizon')}
 AFTER_FINANCIAL_DATE_MIGRATION = AFTER_SETTLEMENT | {
     ASSET_REMOVAL_MIGRATION, DCA_DEDUCTIONS_MIGRATION, CASH_ACCOUNT_SETTLEMENT_MIGRATION,
 }

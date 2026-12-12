@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ApiClient, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
-import balanced from '../../../tests/fixtures/strategy-v4.json'
+import template from '../../../tests/fixtures/strategy-v4.json'
 import { crossFieldErrors } from './validation'
 import { parseCandidate } from './model'
 import GoalSummary from './GoalSummary.vue'
@@ -12,6 +12,21 @@ import { parseVersion, createStrategyModel } from './model'
 import type { Version } from './model'
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+const bands = ['allocation.equity', 'allocation.bond', 'allocation.gold',
+  'equity.sp500', 'equity.nasdaq100', 'equity.china_low_vol_dividend'] as const
+const terms = ['short', 'med', 'long'] as const
+function preset(months: number, targets: number[], barbell: number[]) {
+  const candidate = clone(template)
+  const params = candidate.parameters
+  params['survival.tier2_total_months'].value = months
+  bands.forEach((key, i) => {
+    params[`${key}.lower`].value = String((targets[i]! - 5) / 100)
+    params[`${key}.upper`].value = String((targets[i]! + 5) / 100)
+  })
+  terms.forEach((term, i) => { params[`bond.barbell.${term}_share`].value = String(barbell[i]! / 100) })
+  return candidate
+}
+const balanced = preset(9, [55, 35, 10, 25, 40, 35], [65, 25, 10])
 const response = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status })
 function setup() {
   let current = { ...clone(contract.current), data: clone(contract.current.data) as Version }
@@ -22,11 +37,8 @@ function setup() {
     requests.push({ path: String(path), init, body })
     if (String(path) === '/auth/csrf/') return response({ csrfToken: 'synthetic-only' })
     if (String(path).endsWith('/presets/')) {
-      const conservative = clone(balanced)
-      conservative.parameters['survival.tier2_total_months'].value = 9
-      const aggressive = clone(balanced)
-      aggressive.parameters['bond.barbell.long_share'].value = '0.55'
-      aggressive.parameters['bond.barbell.short_share'].value = '0.35'
+      const conservative = preset(9, [30, 60, 10, 30, 40, 30], [65, 25, 10])
+      const aggressive = preset(8, [80, 10, 10, 25, 40, 35], [35, 35, 30])
       return response({ data:{ default:'BALANCED', presets:{ CONSERVATIVE:conservative, BALANCED:balanced, AGGRESSIVE:aggressive } } })
     }
     if (String(path).endsWith('/current/')) return response(current)
@@ -276,8 +288,13 @@ describe('v4 strategy', () => {
       await apply.trigger('click')
       await flushPromises()
       const input = (key:string)=>w.get('[data-strategy-field="'+key+'"] input').element as HTMLInputElement
-      expect(input('survival.tier2_total_months').value).toBe(id==='CONSERVATIVE'?'9':'6')
-      expect(input('bond.barbell.long_share').value).toBe(id==='AGGRESSIVE'?'55':'40')
+      expect(input('survival.tier2_total_months').value).toBe(id === 'AGGRESSIVE' ? '8' : '9')
+      const centers = bands.map(key => (Number(input(key + '.lower').value) + Number(input(key + '.upper').value)) / 2)
+      expect(centers.slice(0, 3)).toEqual(id === 'CONSERVATIVE' ? [30, 60, 10]
+        : id === 'BALANCED' ? [55, 35, 10] : [80, 10, 10])
+      expect(centers.slice(3)).toEqual(id === 'CONSERVATIVE' ? [30, 40, 30] : [25, 40, 35])
+      expect(terms.map(term => Number(input('bond.barbell.' + term + '_share').value)))
+        .toEqual(id === 'AGGRESSIVE' ? [35, 35, 30] : [65, 25, 10])
     }
     expect(w.find('[data-strategy-field^="rebalance."]').exists()).toBe(false)
     expect(w.find('[data-strategy-field^="allocation.investment_cash."]').exists()).toBe(false)
@@ -297,7 +314,7 @@ describe('v4 strategy', () => {
       expect(()=>parseCandidate(bad)).toThrow()
     }
     for (const [key,value] of Object.entries({ 'allocation.equity.lower':'0.550001','bond.barbell.med_share':'0.100001',
-      'asymmetric.tactical_share':'0.06','survival.tier1_cash_months':7,'asymmetric.tactical_derivatives_enabled':true })) {
+      'asymmetric.tactical_share':'0.06','survival.tier1_cash_months':10,'asymmetric.tactical_derivatives_enabled':true })) {
       const bad = clone(candidate)
       bad.parameters[key]!.value = value
       expect(crossFieldErrors(bad,{})[key]).toBeTruthy()

@@ -35,11 +35,17 @@ def portfolio_history(owner_id, day, at):
         external = 0
         while pending and pending[-1][0] <= when:
             external += pending.pop()[1]
-        total = Decimal(total)
-        if previous and previous > 0:
-            ratio = min(Decimal(1), ratio * (total - Decimal(external) / 100) / previous)
-        if total <= 0 or ratio <= 0:
-            ratio = Decimal(1)
+        try:
+            total = Decimal(total)
+            if not total.is_finite() or total <= 0:
+                return dict(valid=False)
+            if previous is not None:
+                adjusted = total - Decimal(external) / 100
+                if adjusted <= 0:
+                    return dict(valid=False)
+                ratio = min(Decimal(1), ratio * adjusted / previous)
+        except ArithmeticError:
+            return dict(valid=False)
         previous = total
     if previous and previous > 0:
         return dict(previous=str(previous), ratio=str(ratio), flow_minor=sum(v for _, v in pending))

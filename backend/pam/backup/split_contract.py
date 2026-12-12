@@ -68,6 +68,7 @@ TABLES = {
     'core_systemstate': tuple('id data_generation schema_version created_at'.split()),
     'django_content_type': tuple('id app_label model'.split()),
     'django_session': tuple('session_key session_data expire_date'.split()),
+    'history_dailyassetsnapshot': tuple('id owner_id business_date total_assets net_worth debt_principal equity bond gold cash updated_at'.split()),
     'history_historicalevidencerelease': tuple('id evidence_id reason created_at'.split()),
     'history_historicalreplayevidence': tuple('id owner_id snapshot_id run_id authorization_reference dependency_manifest manifest_hash pin_groups created_at'.split()),
     'history_historicalreport': tuple('id owner_id report_kind report_start_period report_end_period report_version created_at coverage_status payload payload_hash input_manifest input_root manifest_hash selection_hash schema_version canonicalization_version hash_algorithm_version'.split()),
@@ -115,7 +116,9 @@ _LEGACY_COLUMNS = {
     'accounts_cashpositionrevision': (LEGACY_CASH_REVISION_COLUMNS, CASH_DETAILS_REVISION_COLUMNS),
 }
 CAPITAL_TABLES = frozenset({'strategy_capitalstate', 'strategy_savingsreservation'})
+DAILY_TABLE = 'history_dailyassetsnapshot'
 OPTIONAL_TABLES = CAPITAL_TABLES | frozenset({
+    DAILY_TABLE,
     'accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck',
     'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution',
 })
@@ -172,6 +175,10 @@ def project_tables(database, allowlist, component, *, max_bytes=None, omit_sessi
     size = 0
     for table, columns in allowlist.items():
         actual = table_columns_in(database, table)
+        if not actual and table == DAILY_TABLE:
+            from .schema_compat import DAILY_ASSET_MIGRATION
+            if list(DAILY_ASSET_MIGRATION) not in migrations(database):
+                continue
         if not actual and table in CAPITAL_TABLES and ['strategy', '0008_capital_state'] not in migrations(database):
             continue
         if component == 'PERSONAL':
@@ -250,7 +257,7 @@ def validate_tables(tables):
     optional = OPTIONAL_TABLES
     if (type(tables) is not dict or not set(TABLES) - optional <= set(tables) <= set(TABLES)
             or ('accounts_cashflowevent' not in tables
-                and (optional - CAPITAL_TABLES - {'accounts_financialstaterevision', 'accounts_investmentresolution'}).intersection(tables))):
+                and (optional - CAPITAL_TABLES - {DAILY_TABLE, 'accounts_financialstaterevision', 'accounts_investmentresolution'}).intersection(tables))):
         raise RestoreInvalid('PERSONAL table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
     allowlist = {table: table_columns(tables, table) for table in TABLES if table in tables}

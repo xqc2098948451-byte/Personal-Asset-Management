@@ -6,6 +6,9 @@ from pam.strategy.presets import DRAWDOWN_THRESHOLDS, US_EQUITY_CAP, equity_tier
 from .bonds.market_metrics import add_months
 
 
+ROUND_37 = 'ROUND_3_7'
+
+
 def minor(amount):
     return int((amount * 100).to_integral_value(rounding=ROUND_HALF_UP))
 
@@ -98,7 +101,8 @@ def captured_floor(positions, snapshot, day, bonds, parameter):
         parameter('survival.tier1_cash_months'), parameter('survival.tier2_total_months'))
 
 
-def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
+def _legacy_remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
+    # Unmarked captures must replay the original first-match ordering exactly.
     buckets = dict(plan_buckets or {})
     buckets.update({a['entity'].get('fund_code'): a['entity']['bucket'] for a in accounts
                     if a['entity'].get('bucket')})
@@ -123,6 +127,52 @@ def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
             if fact.get('threshold_inclusive') is False and exact == cap:
                 cap -= 1
             limits[bucket] += max(0, cap - sum(spent.get(key, 0) for key in group))
+    return limits
+
+
+def _constraint_cap(fact):
+    if fact['state'] == 'NORMAL':
+        return None  # Unlimited
+    if fact['state'] != 'CONSTRAINED' or fact.get('limit_unit') != 'CURRENCY_AMOUNT':
+        return 0
+    try:
+        exact = Decimal(fact.get('limit_text')) * 100
+        cap = int(exact)
+    except (ArithmeticError, TypeError, ValueError):
+        return 0
+    return cap - int(fact.get('threshold_inclusive') is False and exact == cap)
+
+
+def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
+    buckets = dict(plan_buckets or {})
+    buckets.update({a['entity'].get('fund_code'): a['entity']['bucket'] for a in accounts
+                    if a['entity'].get('bucket')})
+    limits = {'sp500': 0, 'nasdaq100': 0}
+    # Overlapping lists describe one pool, including transitive links.
+    links, caps = {}, {}
+    for fact in constraints:
+        code = fact['code']
+        links.setdefault(code, set())
+        for member in fact.get('aggregation_codes') or ():
+            links[code].add(member)
+            links.setdefault(member, set()).add(code)
+        cap = _constraint_cap(fact)
+        if cap is not None:
+            caps[code] = min(cap, caps.get(code, cap))
+
+    while links:
+        pending = {next(iter(links))}
+        codes = set()
+        while pending:
+            code = pending.pop()
+            codes.add(code)
+            pending.update(links.pop(code) - codes)
+        destinations = {buckets[k] for k in codes if k in buckets}
+        if len(destinations) != 1 or not destinations <= limits.keys():
+            continue  # Ambiguous shared pool cannot safely fund either bucket.
+        cap = min((caps[k] for k in codes if k in caps), default=None)
+        available = budget if cap is None else max(0, cap - sum(spent.get(k, 0) for k in codes))
+        limits[destinations.pop()] += available
     return limits
 
 
@@ -173,22 +223,31 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     state = p['capital_state']
     phase, confirm = downshift(state['phase'], parameter('goal.downshift_mode'), net,
         goal['target_assets'] if goal['enabled'] else None, parameter('goal.downshift_rearm_ratio'), fresh)
-    tier = equity_tier(parameter('allocation.equity.lower'), parameter('allocation.equity.upper'))
-    threshold = DRAWDOWN_THRESHOLDS[tier]
-    history = state.get('history')
-    drawdown = None
-    if history and allocation.coverage_complete and allocation.personal_total.value is not None:
-        adjusted = allocation.personal_total.value - Decimal(history['flow_minor']) / 100
-        drawdown = min(Decimal(0), Decimal(history['ratio']) * adjusted / Decimal(history['previous']) - 1)
-    alert = drawdown is not None and drawdown <= threshold
-    result = dict(floor=floor, phase=phase, can_confirm=confirm and not alert, plan=None,
-                  tier=tier, drawdown_mode='ALERT_ONLY', drawdown_alert=alert,
-                  portfolio_drawdown=format(drawdown, 'f') if drawdown is not None else None,
-                  drawdown_threshold=str(threshold), tactical_frozen=alert or phase != 'ACTIVE',
-                  tier_upshift_allowed=not alert and phase == 'ACTIVE', strategic_dca_continues=True,
+    ruleset = p.get('capital_ruleset')
+    if 'capital_ruleset' in p and ruleset != ROUND_37:
+        raise ValueError('Unsupported capital ruleset')
+    result = dict(floor=floor, phase=phase, can_confirm=confirm, plan=None,
                   tactical_reserved_minor=state['reserved_minor'], previous_phase=state['phase'])
-    if fmsa is not None:
-        result['fmsa'] = fmsa
+    if ruleset == ROUND_37:
+        tier = equity_tier(parameter('allocation.equity.lower'), parameter('allocation.equity.upper'))
+        threshold = DRAWDOWN_THRESHOLDS[tier]
+        history = state.get('history')
+        drawdown = None
+        if history and history.get('valid', True) and allocation.coverage_complete:
+            current = allocation.personal_total.value
+            previous, ratio = Decimal(history['previous']), Decimal(history['ratio'])
+            if current is not None and current > 0 and previous > 0 and ratio > 0:
+                adjusted = current - Decimal(history['flow_minor']) / 100
+                if adjusted > 0:
+                    drawdown = min(Decimal(0), ratio * adjusted / previous - 1)
+        # No history is a first observation. A broken chain cannot prove recovery.
+        alert = history is not None and (drawdown is None or drawdown <= threshold)
+        result.update(can_confirm=confirm and not alert, tier=tier, drawdown_mode='ALERT_ONLY',
+                      drawdown_alert=alert, portfolio_drawdown=format(drawdown, 'f') if drawdown is not None else None,
+                      drawdown_threshold=str(threshold), tactical_frozen=alert or phase != 'ACTIVE',
+                      tier_upshift_allowed=not alert and phase == 'ACTIVE', strategic_dca_continues=True)
+        if fmsa is not None:
+            result['fmsa'] = fmsa
     if (not allocation.coverage_complete or floor['state'] == 'UNKNOWN'
             or allocation.cash_total.value is None or not parameter('settings.allocation.enabled')):
         return result
@@ -202,12 +261,15 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     equity = {key: sum(minor(pos.value) for pos in positions if pos.equity_bucket == key)
               for key in ('sp500', 'nasdaq100', 'china_low_vol_dividend')}
     budget = plan['buy_minor']['equity']
-    limits = remaining_limits(p['accounts'], constraints if fresh else [], state['spent'], budget,
-                              state.get('plan_buckets'))
-    detail = equity_increment(budget, equity, bands('equity', equity), limits)
+    resolve_limits = remaining_limits if ruleset == ROUND_37 else _legacy_remaining_limits
+    limits = resolve_limits(p['accounts'], constraints if fresh else [], state['spent'], budget,
+                            state.get('plan_buckets'))
+    allocate = equity_increment if ruleset == ROUND_37 else allocate_increment
+    detail = allocate(budget, equity, bands('equity', equity), limits)
+    if ruleset == ROUND_37:
+        plan.update(us_equity_share=detail['us_equity_share'], us_equity_capped=detail['us_equity_capped'])
     plan['q1_destinations'] = ['MMF', 'SHORT_BOND']
-    plan.update(us_equity_share=detail['us_equity_share'], us_equity_capped=detail['us_equity_capped'],
-                equity_minor=detail['buy_minor'], q1_minor=detail['q1_minor'],
+    plan.update(equity_minor=detail['buy_minor'], q1_minor=detail['q1_minor'],
                 unallocated_minor=plan['unallocated_minor'] + detail['unallocated_minor'])
     plan['buy_minor']['equity'] = sum(detail['buy_minor'].values())
     bond = plan['buy_minor']['bond']

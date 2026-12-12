@@ -71,6 +71,7 @@ _OWNER_PATHS = {
     'calculation_valuationrun': 'owner_id',
     'core_apimutationreceipt': 'owner_id',
     'core_coreaudit': 'actor_id',
+    contract.DAILY_TABLE: 'owner_id',
     'history_historicalevidencerelease': 'evidence__owner_id',
     'history_historicalreplayevidence': 'owner_id',
     'history_historicalreport': 'owner_id',
@@ -156,12 +157,19 @@ def _import_order(tables, user_id):
     confirmations = sorted((key for key in tree if key[0] == _CONFIRMATION),
                            key=lambda key: tree[key]['published_generation'])
     prior_confirmations = dict(zip(confirmations[1:], confirmations))
+    # An archive confirmation requires its previous zero balance to exist.
+    archive_dependencies = defaultdict(set)
+    for (table, _), row in tree.items():
+        if table == 'accounts_cashpositionrevision' and row.get('operation') == 'ARCHIVE':
+            archive_dependencies[row['confirmation_id']].add((table, row['previous_revision_id']))
     future = defaultdict(list)
     waiting = {}
     for key, row in tree.items():
         table, _ = key
         dependencies = set(_logical_dependencies(table, row))
         dependencies.update((parent, row[column]) for column, parent in relations[table] if row.get(column) is not None)
+        if table == _CONFIRMATION:
+            dependencies.update(archive_dependencies.get(row['id'], ()))
         if key in prior_confirmations:
             dependencies.add(prior_confirmations[key])
         if table == 'accounts_cashflowevent' and row['actual_revision_id']:
@@ -193,9 +201,15 @@ def _import_order(tables, user_id):
     return order
 
 
+def _upgrade_legacy_tables(tables):
+    if type(tables) is dict and _COLUMNS.keys() - tables.keys() in (
+            {contract.DAILY_TABLE}, contract.CAPITAL_TABLES, contract.CAPITAL_TABLES | {contract.DAILY_TABLE}):
+        return {**empty_tables(), **tables}
+    return tables
+
+
 def _validate_tables(tables, user_id):
-    if type(tables) is dict and tables.keys() == _COLUMNS.keys() - contract.CAPITAL_TABLES:
-        tables = {**empty_tables(), **tables}
+    tables = _upgrade_legacy_tables(tables)
     if type(tables) is not dict or tables.keys() != _COLUMNS.keys():
         raise RestoreInvalid('Managed private archive table allowlist differs.')
     total = 0
@@ -475,9 +489,7 @@ def restore_private_backup(path, *, identity_path, expected_user_id, username, p
                                           activation_expires_at=None, activated_at=datetime.now(timezone.utc))
         inventory['managed_accounts_managedaccountevent'].objects.create(account=restored, action='RESTORE_CANDIDATE')
         _insert_rows(order, inventory)
-        supplied = payload['tables']
-        if supplied.keys() == _COLUMNS.keys() - contract.CAPITAL_TABLES:
-            supplied = {**empty_tables(), **supplied}
+        supplied = _upgrade_legacy_tables(payload['tables'])
         restored_tables = _scoped_tables(connection, user.pk)
         if supplied['accounts_cashflowevent']['columns'] == list(contract.LEGACY_CASHFLOW_COLUMNS):
             current = restored_tables['accounts_cashflowevent']
@@ -488,6 +500,9 @@ def restore_private_backup(path, *, identity_path, expected_user_id, username, p
         if restored_tables != supplied:
             raise RestoreInvalid('Managed private restored rows differ from the supplied archive.')
         with connection.cursor() as cursor:
+            if supplied[contract.DAILY_TABLE]['rows']:
+                cursor.execute("SELECT setval(pg_get_serial_sequence('public.history_dailyassetsnapshot', 'id'), "
+                               "MAX(id), true) FROM public.history_dailyassetsnapshot")
             # Explicit ID insertion must not allow a later invite to reuse that ID.
             cursor.execute("SELECT setval(pg_get_serial_sequence('public.auth_user', 'id'), %s, true)", [user.pk])
     return user.pk

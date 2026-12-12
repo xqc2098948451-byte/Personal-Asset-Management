@@ -1,4 +1,5 @@
 import io
+from datetime import date
 import json
 import os
 import subprocess
@@ -19,6 +20,44 @@ def test_private_archive_rejects_authentication_and_shared_tables():
         changed = dict(payload, tables={**payload['tables'], extra_table: {'columns': [], 'rows': []}})
         with pytest.raises(RestoreInvalid, match='table allowlist'):
             backup.validate_private_payload(changed, expected_user_id=42)
+
+
+def test_daily_snapshot_private_archive_round_trip():
+    from pam.backup import managed_private as backup
+    from pam.backup.restore import RestoreInvalid
+
+    tables = backup.empty_tables()
+    daily = tables['history_dailyassetsnapshot']
+    daily['rows'] = [[1, 42, '2026-01-01', '1000.001', None, None, None, None, None, None, '2026-01-01 01:00:00']]
+    payload = json.loads(json.dumps(backup.private_payload(42, tables)))
+    assert backup.validate_private_payload(payload, expected_user_id=42) == [
+        ('history_dailyassetsnapshot', dict(zip(daily['columns'], daily['rows'][0], strict=True)))]
+    daily['rows'][0][1] = 43
+    with pytest.raises(RestoreInvalid, match='account ownership'):
+        backup.private_payload(42, tables)
+    del tables['history_dailyassetsnapshot']
+    assert backup.validate_private_payload(backup.private_payload(42, tables), expected_user_id=42) == []
+
+
+def test_managed_import_restores_zero_balance_before_archive_confirmation():
+    from pam.backup import managed_private as backup
+
+    tables = backup.empty_tables()
+
+    def add(table, **values):
+        entry = tables[table]
+        entry['rows'].append([values.get(column) for column in entry['columns']])
+
+    add('accounts_cashposition', id='cash', owner_id=42)
+    add('accounts_accountconfirmation', id='open', owner_id=42, published_generation=1)
+    add('accounts_accountconfirmation', id='close', owner_id=42, published_generation=2)
+    add('accounts_cashpositionrevision', revision_id='first', position_id='cash', confirmation_id='open',
+        operation='CREATE', amount_minor=0)
+    add('accounts_cashpositionrevision', revision_id='last', previous_revision_id='first', position_id='cash',
+        confirmation_id='close', operation='ARCHIVE', amount_minor=0)
+    order = backup._import_order(tables, 42)
+    ids = [row.get('revision_id', row.get('id')) for _, row in order]
+    assert ids.index('first') < ids.index('close') < ids.index('last')
 
 
 def test_private_archive_accepts_pre_settlement_cashflow_columns():
@@ -163,7 +202,9 @@ def _native_source(package_root, identity_path, age_executable):
         create_identity_backup,
         create_shared_market_backup,
     )
-    from pam.core.transactions import run_short_write
+    from pam.accounts.cashflow import record_cashflow
+    from pam.core.transactions import read_generation, run_short_write
+    from pam.history.models import DailyAssetSnapshot
     from pam.history.snapshots import capture_snapshot
     from pam.managed_accounts.models import ManagedAccount
     from pam.market.evidence import BodyStore
@@ -171,6 +212,7 @@ def _native_source(package_root, identity_path, age_executable):
     from pam.market.retention import OwnerRegistry
     from tests.account_fixtures import candidate as fund_candidate
     from tests.cash_fixtures import candidate as cash_candidate
+    from tests.database.test_cashflow_book import command
 
     assert not get_user_model().objects.exists(), 'Use a newly initialized synthetic database.'
     users = get_user_model().objects
@@ -192,9 +234,12 @@ def _native_source(package_root, identity_path, age_executable):
         assert response.status_code == 200
         client = _formal_login(name, _SOURCE_PASSWORD)
         _formal_book(client, cash_candidate(amount=cash), 'synthetic-cash')
-        _formal_book(client, fund_candidate(code=fund), 'synthetic-fund')
+        record_cashflow(owner=users.get(pk=user_id), value=command(amount=cash, generation=read_generation(),
+            key=f'synthetic-baseline-{number}', as_of_date='2026-09-30'))
+        _formal_book(client, dict(fund_candidate(code=fund), funding_source={'kind': 'HISTORICAL'}), 'synthetic-fund')
         strategy = _formal_strategy(client)
         run = _formal_calculate(user_id)
+        DailyAssetSnapshot.objects.create(owner_id=user_id, business_date=date(2025, 1, 1), total_assets=cash)
         history = capture_snapshot(owner_id=user_id, period='2026-09', owners=OwnerRegistry()).snapshot
         results.append({'user_id': user_id, 'name': name, 'cash': cash, 'fund': fund, 'run_id': str(run.run_id),
                         'strategy_id': strategy, 'history_id': str(history.pk)})
@@ -251,7 +296,7 @@ def _native_target(package_path, identity, age_executable, database_name):
     from pam.authentication.models import LoginAttempt
     from pam.backup.managed_private import restore_private_backup
     from pam.backup.restore import RestoreInvalid
-    from pam.history.models import MonthlySnapshot
+    from pam.history.models import DailyAssetSnapshot, MonthlySnapshot
     from pam.history.snapshots import validate_snapshot_integrity
     from pam.managed_accounts.models import ManagedAccount, ManagedAccountEvent
 
@@ -287,6 +332,7 @@ def _native_target(package_path, identity, age_executable, database_name):
     client = _formal_login(package['name'], _RESTORED_PASSWORD)
     strategy = client.get('/api/v1/strategies/current/', secure=True).json()['strategy_version_id']
     assert strategy == package['strategy_id']
+    assert DailyAssetSnapshot.objects.get(owner_id=account.pk, business_date=date(2025, 1, 1)).total_assets == package['cash']
     history = MonthlySnapshot.objects.get(owner_id=account.pk, pk=package['history_id'])
     assert validate_snapshot_integrity(history, owner_id=account.pk)
     response = client.get('/api/v1/cash/', secure=True)

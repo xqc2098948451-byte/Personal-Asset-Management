@@ -387,16 +387,52 @@ def test_round37(name, targets, equity, bonds, months, threshold):
                                  equity=zero, bond=zero, gold=zero)
     floor = survival_floor(0, 0, 0, [], DAY)
     def report():
-        return capital_report(dict(capital_state=state, accounts=[]), parameter, floor, allocation,
-                              [], [], None, True, dict(enabled=False))
+        payload = dict(capital_ruleset='ROUND_3_7', capital_state=state, accounts=[])
+        return capital_report(payload, parameter, floor, allocation, [], [], None, True, dict(enabled=False))
     result = report()
     assert result['tier'] == name and result['drawdown_threshold'] == threshold
     assert result['drawdown_alert'] and result['tactical_frozen'] and not result['tier_upshift_allowed']
     assert result['plan']['buy_minor']['equity'] > 0
     amount.value += D('0.01')
     assert not report()['drawdown_alert']
+    amount.value = D(50)
+    state['history']['flow_minor'] = 5000
+    for history in (state['history'], dict(valid=False), dict(previous='0', ratio='1', flow_minor=0)):
+        state['history'] = history
+        invalid = report()
+        assert invalid['portfolio_drawdown'] is None
+        assert invalid['drawdown_alert'] and invalid['tactical_frozen'] and not invalid['tier_upshift_allowed']
+    state['history'] = None
     state['phase'] = 'DOWNSHIFT'
     assert report()['tactical_frozen'] and report()['plan']['buy_minor']['equity'] > 0
+
+
+def test_legacy_equity_orders_above_us_cap_are_preserved_only_without_marker():
+    from types import SimpleNamespace
+    from pam.calculation.asymmetric_capital import capital_report
+
+    params = preset()['parameters']
+
+    def parameter(key):
+        item = params[key]
+        return D(item['value']) if item['type'] == 'decimal' else item['value']
+
+    state = dict(phase='ACTIVE', reserved_minor=0, spent={}, queue={},
+                 plan_buckets={'A': 'sp500', 'B': 'nasdaq100'})
+    payload = dict(capital_state=state, accounts=[])
+    allocation = SimpleNamespace(coverage_complete=True, personal_total=SimpleNamespace(value=D(110)),
+        cash_total=SimpleNamespace(value=D(100)), equity=SimpleNamespace(value=D(10)),
+        bond=SimpleNamespace(value=D(0)), gold=SimpleNamespace(value=D(0)))
+    positions = [SimpleNamespace(equity_bucket='sp500', value=D(10))]
+    constraints = [dict(code=code, state='NORMAL') for code in ('A', 'B')]
+
+    def orders():
+        return capital_report(payload, parameter, survival_floor(0, 0, 0, [], DAY), allocation,
+                              positions, constraints, None, True, dict(enabled=False))['plan']['equity_minor']
+
+    assert orders() == dict(sp500=512, nasdaq100=2420, china_low_vol_dividend=2117)
+    payload['capital_ruleset'] = 'ROUND_3_7'
+    assert orders() == dict(sp500=0, nasdaq100=0, china_low_vol_dividend=5050)
 
 
 def test_cap_excludes_queued_cash_and_never_forces_sales():
@@ -422,8 +458,9 @@ def test_captured_alert_and_fmsa_are_replayable(v4_env, settings):
     from pam.history.models import DailyAssetSnapshot
     from pam.strategy.models import FmsaSnapshot
     from pam.strategy.errors import StrategyError
-    from pam.strategy.service import preview
+    from pam.strategy.service import preview, create_version, reactivate, _check_tier_change
     from pam.core.transactions import read_generation
+    from tests.unit.test_strategy_schema import configured_candidate
     from tests.integration.test_calculation_closure import liability_capture
     e = v4_env
     liability_capture(e, cash='500', fixed=1000)
@@ -434,6 +471,9 @@ def test_captured_alert_and_fmsa_are_replayable(v4_env, settings):
     FmsaSnapshot.objects.create(fetched_at=at, signals=dict(sp500=dict(date=str(NOW.date()), drawdown='-0.1'),
         ndx100_tr=dict(available=False), sp500_tr=dict(date=str(NOW.date()))), valuation=dict(PE=20.5, raw={}))
     captured = capture(e, valuation_at=at, financial_state_enabled=True, calculation_closure_enabled=True)
+    auth = dict(actor=e['owner'], session_key=uuid4().hex)
+    v3 = configured_candidate()
+    binding = preview(candidate=v3, base_generation=read_generation(), base_version=str(e['strategy'].pk), **auth)
     FmsaSnapshot.objects.create(fetched_at=at, signals={}, valuation={})
     result = calculate(captured)
     report = json.loads(result.financial_manifest)['capital']
@@ -441,6 +481,76 @@ def test_captured_alert_and_fmsa_are_replayable(v4_env, settings):
     assert list(report['fmsa']['signals']) == ['sp500']
     assert report['fmsa']['valuation'] == {'PE': '20.5'}
     publish(result, owners=e['owners'])
+    # Block both legs of v4 -> v3 -> v4, including a preview issued before the freeze.
+    with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
+        create_version(**{k: v for k, v in binding.items() if k not in ('expires_at', 'change_summary')},
+                       idempotency_key=uuid4().hex, **auth)
+    with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
+        preview(candidate=v3, base_generation=read_generation(), base_version=str(e['strategy'].pk), **auth)
+    with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
+        _check_tier_change(e['owner'].pk, v3, preset('AGGRESSIVE'))
+    with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
+        reactivate(version_id=str(e['strategy'].parent_version_id), base_version=str(e['strategy'].pk),
+                   expected_generation=read_generation())
     with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
         preview(candidate=preset('AGGRESSIVE'), base_generation=read_generation(),
                 base_version=str(e['strategy'].pk), actor=e['owner'], session_key=uuid4().hex)
+
+
+def test_group_caps_are_permutation_invariant():
+    from itertools import permutations
+    facts = [
+        dict(code='A', state='NORMAL', aggregation_codes=['B', 'A']),
+        dict(code='B', state='CONSTRAINED', aggregation_codes=['C'], limit_unit='CURRENCY_AMOUNT',
+             limit_text='3', threshold_inclusive=False),
+        dict(code='C', state='CONSTRAINED', aggregation_codes=['B'], limit_unit='CURRENCY_AMOUNT', limit_text='5'),
+        dict(code='D', state='CONSTRAINED', limit_unit='CURRENCY_AMOUNT', limit_text='1.009'),
+    ]
+    buckets = dict(A='sp500', B='sp500', C='sp500', D='nasdaq100')
+    for order in permutations(facts):
+        spent = dict(A=50, B=10, C=20, D=10)
+        assert remaining_limits([], order, spent, 1000, buckets) == dict(sp500=219, nasdaq100=90)
+        blocked = (*order, dict(code='B', state='SUSPENDED'))
+        assert remaining_limits([], blocked, spent, 1000, buckets) == dict(sp500=0, nasdaq100=90)
+        assert remaining_limits([], order, spent, 1000, dict(buckets, C='nasdaq100'))['sp500'] == 0
+
+
+@pytest.mark.parametrize('total,inflow', [('50', 5000), ('0', 0), ('-1', 0), ('50', 5100)])
+def test_invalid_history_cannot_reset_peak(monkeypatch, total, inflow):
+    from pam.calculation.adapters import capital_state as adapter
+    rows = MagicMock()
+    flows = MagicMock()
+    rows.order_by.return_value.values_list.return_value = [
+        (DAY, '100'), (DAY + timedelta(days=1), total), (DAY + timedelta(days=2), '200')]
+    flows.values_list.return_value = [(DAY + timedelta(days=1), 'SALARY', inflow)]
+    monkeypatch.setattr(adapter.DailyAssetSnapshot.objects, 'filter', lambda **kwargs: rows)
+    monkeypatch.setattr(adapter.CashflowEvent.objects, 'filter', lambda **kwargs: flows)
+    assert adapter.portfolio_history(1, DAY + timedelta(days=3), NOW) == dict(valid=False)
+
+
+def test_v4_unmarked_golden_replay(v4_env):
+    from pam.calculation.assessment import calculate_manifest
+    from tests.integration.test_calculation_closure import liability_capture
+    captured = liability_capture(v4_env, cash='500', fixed=1000)
+    manifest = json.loads(captured.manifest)
+    assert manifest['capital_ruleset'] == 'ROUND_3_7'
+
+    def report():
+        return json.loads(calculate_manifest(captured, manifest).financial_manifest)['capital']
+
+    current = report()
+    assert 'drawdown_alert' in current and 'us_equity_capped' in current['plan']
+    del manifest['capital_ruleset']
+    legacy = report()
+    # Frozen reference from f419b416 for the same synthetic v4 parameters.
+    assert legacy == dict(
+        floor=dict(state='COVERED', tier1_minor=17000, tier2_minor=24000, tier1_gap_minor=0,
+                   cash_used_minor=24000, bond_used_minor=0, eligible_bond_minor=0,
+                   shortfall_minor=0, warn_only=True),
+        phase='ACTIVE', can_confirm=False, previous_phase='ACTIVE', tactical_reserved_minor=0,
+        resumed=False, anomaly=False,
+        plan=dict(buy_minor=dict(equity=5005, bond=9100, gold=2600),
+                  q1_minor=dict(sp500=3575, nasdaq100=5720), unallocated_minor=0,
+                  q1_destinations=['MMF', 'SHORT_BOND'],
+                  equity_minor=dict(sp500=0, nasdaq100=0, china_low_vol_dividend=5005),
+                  barbell_minor=dict(short=5915, med=2275, long=910)))

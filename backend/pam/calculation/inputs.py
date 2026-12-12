@@ -297,6 +297,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         config = configuration(strategy)
         if strategy.schema_version == 4:
             from .capital_state import capture_capital
+            from .asymmetric_capital import ROUND_37
+            policy_manifest['capital_ruleset'] = ROUND_37
             policy_manifest['capital_state'] = capture_capital(owner_id, valuation_date, valuation_at)
         accounts = account_inputs(owner_id)
         from pam.accounts.cashflow import snapshot_cashflow

@@ -137,6 +137,8 @@ def _load(record, package):
         presence = [column in tables.get(table, {}).get('columns', []) for column in columns]
         if any(present != (migration in applied) for present in (presence or [table in tables])):
             raise RestoreInvalid(f'PERSONAL {label}/schema differs.')
+    if contract.DAILY_TABLE in tables and versions.DAILY_ASSET_MIGRATION not in applied:
+        raise RestoreInvalid('PERSONAL daily snapshot schema differs.')
     contract.validate_tables(tables)
     verify_table_bindings(manifest, tables, 'PERSONAL table hash/count binding differs.')
     return manifest, tables
@@ -336,13 +338,17 @@ def _import_rows(database, tables, seed_rows):
     if database.execute('SELECT id FROM core_systemstate').fetchone()[0] != state['id']:
         raise RestoreInvalid('PERSONAL system state identity differs.')
     pending = []
+    cash_revisions = {}
     archives = []
     has_bond_bank = 'bank_code' in contract.table_columns_in(database, 'accounts_bondholding')
     for table in contract.TABLES:
-        if table in ('core_systemstate', 'accounts_accountconfirmation', 'auth_user'):
+        if table in ('core_systemstate', 'accounts_accountconfirmation', 'auth_user', 'accounts_cashposition'):
             continue
         for row in _records(tables, table):
             if row in seed_rows.get(table, ()):
+                continue
+            if table == 'accounts_cashpositionrevision':
+                cash_revisions.setdefault(row['confirmation_id'], []).append(row)
                 continue
             if table == 'accounts_bondholding' and has_bond_bank:
                 row.setdefault('bank_code', 'ABC')
@@ -351,9 +357,10 @@ def _import_rows(database, tables, seed_rows):
                 row['archived_at'] = None
             pending.append((table, row))
     # Confirmation generation is an insertion event, not a final-state import.
-    # Users must exist before these events, all other rows use the FK scheduler.
-    for row in _records(tables, 'auth_user'):
-        _insert(database, 'auth_user', row)
+    # The archive guard needs the prior zero balance at confirmation time.
+    for table in ('auth_user', 'accounts_cashposition'):
+        for row in _records(tables, table):
+            _insert(database, table, row)
     confirmations = sorted(_records(tables, 'accounts_accountconfirmation'), key=lambda r: r['published_generation'])
     last_generation = 0
     for row in confirmations:
@@ -362,7 +369,11 @@ def _import_rows(database, tables, seed_rows):
             raise RestoreInvalid('PERSONAL confirmation event generations differ.')
         database.execute('UPDATE core_systemstate SET data_generation=?', (generation,))
         _insert(database, 'accounts_accountconfirmation', row)
+        for revision in cash_revisions.pop(row['id'], ()):
+            _insert(database, 'accounts_cashpositionrevision', revision)
         last_generation = generation
+    if cash_revisions:
+        raise RestoreInvalid('PERSONAL cash revision lacks a confirmation.')
     import_rows(database, pending, sqlite_dependencies(database, dict.fromkeys(table for table, _ in pending)),
         'PERSONAL event dependencies cannot be resolved.', extra_dependencies=_correction_dependencies)
     for table, identity, archived_at in archives:
@@ -475,6 +486,10 @@ def restore_personal(personal, package_root, restore_root, target_name, *, owner
         if not package.is_dir() or package.is_symlink():
             raise RestoreInvalid('PERSONAL package directory is unsafe.')
         manifest, tables = _load(record, package)
+        # Older exporters omitted this table even after the migration.
+        from .schema_compat import DAILY_ASSET_MIGRATION
+        if list(DAILY_ASSET_MIGRATION) in manifest['migrations']:
+            tables.setdefault(contract.DAILY_TABLE, dict(columns=list(contract.TABLES[contract.DAILY_TABLE]), rows=[]))
         if shutil.disk_usage(root).free < manifest['files']['personal.json']['size'] * 4 + 16*1024*1024:
             raise RestoreInvalid('Insufficient PERSONAL restore capacity.')
         staging = root / f'.restore-staging-{target_name}-{attempt.pk.hex}'

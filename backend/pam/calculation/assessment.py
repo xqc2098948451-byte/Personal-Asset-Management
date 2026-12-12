@@ -1,4 +1,5 @@
 """Assemble existing pure calculators/rules from one immutable captured manifest."""
+from contextlib import nullcontext
 from dataclasses import dataclass, fields, replace
 from datetime import date
 from decimal import Decimal, DecimalException
@@ -655,7 +656,7 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
     risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)
     if v4:
         from .asymmetric_capital import capital_report
-        with arithmetic():
+        with arithmetic() if 'capital_ruleset' in p else nullcontext():
             financial['capital'] = capital_report(p, parameter, floor, allocation, positions, constraints,
                 net.value if net is not None else None, status == DataStatus.FRESH, goal,
                 fmsa=p['capital_state'].get('fmsa'))
