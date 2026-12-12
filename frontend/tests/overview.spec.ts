@@ -2,11 +2,13 @@ import { expect, test } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import { clone, wire } from './fixtures/read'
 
-// Measured in the approved interactive overview, in CSS pixels at device scale 1.
+// Measure the visible panels. The trend heading itself is visually hidden.
 const overviewLayouts = [
-  { width: 941, height: 871, contentX: 200, trendY: 220, allocationX: 628 },
-  { width: 1440, height: 1000, contentX: 247, trendY: 238, allocationX: 923 },
-  { width: 390, height: 844, contentX: 62, trendY: 258, allocationX: 62 },
+  { width: 941, height: 871, columns: 2 },
+  { width: 1440, height: 1000, columns: 4 },
+  { width: 390, height: 844, columns: 1 },
+  { width: 651, height: 390, columns: 2 },
+  { width: 900, height: 450, columns: 2 },
 ]
 
 for (const layout of overviewLayouts) {
@@ -23,18 +25,35 @@ for (const layout of overviewLayouts) {
     const pageTitle = page.getByRole('heading', { name: '资产总览', level: 1 })
     await expect(pageTitle).toHaveCSS('width', '1px')
     await expect(pageTitle).toHaveCSS('height', '1px')
-    const trendBox = (await trend.boundingBox())!
-    const allocationBox = (await heading('战略配置').boundingBox())!
-    expect(Math.abs(trendBox.x - layout.contentX)).toBeLessThan(3)
-    expect(Math.abs(trendBox.y - layout.trendY)).toBeLessThan(16)
-    expect(Math.abs(allocationBox.x - layout.allocationX)).toBeLessThan(3)
-
+    const trendBox = (await page.locator('.trend-panel').boundingBox())!
+    const allocationBox = (await page.locator('.allocation-panel').boundingBox())!
+    const balances = page.locator('.overview-balances')
+    expect(await balances.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(layout.columns)
+    const net = (await page.locator('.overview-net').boundingBox())!
+    const secondary = (await page.locator('.overview-kpi').nth(1).boundingBox())!
+    if (layout.columns < 4) {
+      expect(secondary.y).toBeGreaterThanOrEqual(net.y + net.height)
+      expect(Math.abs(net.width - (await balances.boundingBox())!.width)).toBeLessThan(34)
+      if (layout.width > 650) {
+        const compact = layout.width <= 900 || (layout.width > layout.height && layout.height <= 540)
+        await expect(page.locator('.sidebar')).toHaveCSS('width', compact ? '51px' : '176px')
+      }
+    } else {
+      expect(secondary.y).toBe(net.y)
+    }
+    for (const amount of await page.locator('.overview-kpi .metric-main').all()) {
+      await expect(amount).toHaveCSS('align-items', 'baseline')
+      await expect(amount).toHaveCSS('white-space', 'nowrap')
+      await expect(amount).toHaveCSS('font-variant-numeric', 'tabular-nums')
+      expect(await amount.evaluate(el => el.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true)
+    }
     const chart = page.getByRole('img', { name: /资产走势/ })
     await expect(chart).toBeVisible()
     const chartBox = (await chart.boundingBox())!
     expect(Math.abs(chartBox.height - 204)).toBeLessThan(3)
-    if (layout.width === 390) {
-      expect(allocationBox.y).toBeGreaterThanOrEqual(chartBox.y + chartBox.height)
+    if (layout.columns < 4) {
+      expect(trendBox.y).toBeGreaterThanOrEqual(allocationBox.y + allocationBox.height)
+      expect(trendBox.x).toBe(allocationBox.x)
     } else {
       expect(Math.abs(trendBox.y - allocationBox.y)).toBeLessThan(10)
     }
@@ -42,9 +61,9 @@ for (const layout of overviewLayouts) {
     const goal = (await heading('长期目标进度').boundingBox())!
     expect(attention.y).toBeGreaterThan(allocationBox.y + allocationBox.height)
     expect(goal.y).toBeGreaterThan(attention.y)
-    if (layout.width > 390) expect(goal.y).toBeLessThan(layout.height)
+    if (layout.columns === 4) expect(goal.y).toBeLessThan(layout.height)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(layout.width)
-    await expect(page.getByRole('button', { name: '近 6 月' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: /近\s*6\s*月/ })).toHaveAttribute('aria-pressed', 'true')
     await page.screenshot({ path: info.outputPath(`overview-${layout.width}.png`), animations: 'disabled' })
   })
 }
@@ -91,4 +110,27 @@ test('overview keeps stale asset data without showing risk assessment details', 
   await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
   await expect(page.getByRole('region', { name: '资产与偿债提示' })).toBeVisible()
   await expect(page.locator('.metric-value .data-status')).toHaveCount(0)
+})
+
+test.describe('touch navigation', () => {
+  test.use({ hasTouch: true })
+  for (const width of [390, 800]) {
+    test('restores overview scroll at ' + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 450 })
+      await installReads(page)
+      await page.goto('/overview')
+      await expect(page.locator('.overview-net')).toBeVisible()
+      const nav = page.locator(width > 650 ? '.sidebar' : '.mobile-nav')
+      const link = nav.locator('a[href="/equity"]')
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      const scroll = page.locator(width > 650 ? '.workspace' : 'html')
+      await scroll.evaluate(el => { el.scrollTop = 280 })
+      await link.click()
+      await expect(page).toHaveURL(/\/equity$/)
+      await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(0)
+      await page.goBack()
+      await expect(page.locator('.overview-net')).toBeVisible()
+      await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(280)
+    })
+  }
 })

@@ -37,16 +37,15 @@ const metrics = computed(() => {
 <template>
   <div class="read-page asset-page investment-page asset-bento-page">
     <InvestmentDate :date="value?.valuation_date" />
+    <section class="fund-metrics" v-if="data && !hideSummary" :aria-label="name + '持仓摘要'">
+      <MetricGrid :items="metrics" />
+    </section>
     <MarketReferenceCards class="bento-card asset-card" :group="module" :transport="client" />
     <slot name="overview" />
-    <AssetTabs v-model="tab" :items="fundTabs" />
-    <slot v-if="module === 'gold'" name="pool" />
-    <ManualControls ref="manual" contextual :module="module" :transport="client" :assessment="value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
+    <AssetTabs v-model="tab" :items="fundTabs" />
+    <ManualControls ref="manual" contextual :module="module" :transport="client" :assessment="value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
     <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
-      <section v-if="data && !hideSummary" :aria-label="name + '持仓摘要'">
-        <MetricGrid :items="metrics" />
-      </section>
       <section class="common-card bento-card asset-card">
         <div class="entry-toolbar"><slot v-if="data" name="holding-filters" /><button type="button" class="add-entry" :aria-label="!data || module === 'gold' ? '添加持仓' : undefined" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
         <p v-if="!data" class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
@@ -69,6 +68,6 @@ const metrics = computed(() => {
       <div v-if="riskError && plans?.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
       <FundChecks :module="module" section="dca" :view="checkView" @retry="refreshChecks" />
     </div>
-    <slot v-if="module === 'equity'" name="pool" />
+    <slot name="pool" />
   </div>
 </template>

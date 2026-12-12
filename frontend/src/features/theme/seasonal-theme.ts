@@ -1,5 +1,6 @@
 import { readonly, ref } from 'vue'
 
+// Legacy module name. Only the saved light/dark preference controls the palette.
 export type Theme = 'light' | 'dark'
 
 const themeKey = 'pam-theme'

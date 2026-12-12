@@ -47,6 +47,7 @@
 .read-page .status-badge { white-space: nowrap; }
 .read-page [data-state="RED"], .read-page [data-state="FAILED"], .read-page [data-state="DEGRADED"] { background: var(--pam-danger-soft); color: var(--pam-danger); border-color: var(--pam-danger-border); }
 .read-page [data-state="YELLOW"], .read-page [data-state="RUNNING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
+html:not([data-theme="dark"]) .status-badge[data-state="PARTIAL"],
 .read-page [data-state="PARTIAL"] { background: var(--pam-partial-soft); color: var(--pam-partial); border-color: var(--pam-partial-border); }
 .fact-list { display: grid; grid-template-columns: minmax(100px, 160px) minmax(0, 1fr); gap: 8px 20px; font-size: 12px; }
 .fact-list dt { color: var(--pam-muted); }
@@ -64,21 +65,23 @@
 @media (max-width: 760px) { .metric-grid { grid-template-columns: 1fr; } .dual-status { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .metric-grid.compact { grid-template-columns: 1fr; } }
 
+html[data-theme="dark"] {
+  --account-surface: color-mix(in srgb, var(--pam-surface) 84%, transparent);
+  --account-blur: blur(6px);
+}
 .formal-operations, .admin-monitor .collection-tasks.collection-card, .admin-monitor .backup-section.backup-card,
 .account-admin :is(.list-tools, .account-empty, .account-table) {
   border: 1px solid var(--pam-border-soft);
   border-radius: var(--pam-radius);
-  background: var(--pam-surface);
-  background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-  backdrop-filter: blur(6px);
+  background: var(--account-surface, var(--pam-surface));
+  backdrop-filter: var(--account-blur, none);
 }
 @media (max-width: 650px) {
   .account-admin tbody tr {
     border: 1px solid var(--pam-border-soft);
     border-radius: var(--pam-radius);
-    background: var(--pam-surface);
-    background: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-    backdrop-filter: blur(6px);
+    background: var(--account-surface, var(--pam-surface));
+    backdrop-filter: var(--account-blur, none);
   }
 }
 

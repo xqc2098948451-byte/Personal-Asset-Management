@@ -33,7 +33,7 @@ async function reads(page:Parameters<typeof installReads>[0]){
 
 const workspaceViewports = [
   { width: 941, height: 871, contentLeft: 200 },
-  { width: 390, height: 844, contentLeft: 62 },
+  { width: 390, height: 844, contentLeft: 12 },
   { width: 1440, height: 1000, contentLeft: 247 },
 ]
 
@@ -52,15 +52,16 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
     for (const { width, height, contentLeft } of viewports) {
       await page.setViewportSize({ width, height })
       const mobile = width === 390
-      const anchor = route === 'equity' ? heading('股票分类占比与目标')
-        : route === 'strategy' ? heading('资产配置目标')
-        : route === 'history' ? heading('月度报告')
-        : route === 'settings' ? heading('采集任务') : main.getByRole('tablist')
+      const anchor = route === 'equity' ? main.locator('.equity-allocation')
+        : route === 'strategy' ? main.locator('.strategy-content:visible')
+        : route === 'history' ? heading('历史报告')
+        : route === 'settings' ? main.getByRole('region', { name: '采集任务' }) : main.getByRole('tablist')
       await expect(anchor).toBeVisible()
       await expect.poll(async () => Math.abs((await anchor.boundingBox())!.x - contentLeft),
         { message: `${route} at ${width}px` }).toBeLessThan(5)
       const box = (await anchor.boundingBox())!
-      expect(box.y).toBeLessThan(height / 2)
+      expect(box.y + box.height).toBeGreaterThan(0)
+      expect(box.y).toBeLessThan(height)
 
       if (route === 'equity' || route === 'gold') {
         const reference = main.getByRole('region', { name: '参考行情' })
@@ -70,22 +71,28 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
         await expect(reference.locator('details[open]')).toHaveCount(0)
         const firstQuote = (await quotes.first().boundingBox())!
         const secondQuote = (await quotes.last().boundingBox())!
-        expect(Math.abs(firstQuote.y - secondQuote.y)).toBeLessThan(3)
+        if (mobile && route === 'equity') expect(secondQuote.y).toBeGreaterThan(firstQuote.y + firstQuote.height)
+        else expect(Math.abs(firstQuote.y - secondQuote.y)).toBeLessThan(3)
+        if (route === 'equity') await expect(anchor.getByRole('heading', { name: '股票分类占比与目标' })).toBeVisible()
         expect((await reference.boundingBox())!.y).toBeLessThan(box.y)
       }
       if (route === 'bonds') {
-        const maturity = (await heading('期限结构').boundingBox())!
-        const risk = (await heading('风险贡献').boundingBox())!
-        if (mobile) expect(risk.y).toBeGreaterThan(maturity.y + maturity.height)
-        else expect(Math.abs(risk.y - maturity.y)).toBeLessThan(3)
+        const composition = main.getByRole('region', { name: '期限结构与风险贡献' })
+        await expect(composition).toBeVisible()
+        const maturity = (await composition.locator('.bond-maturity').boundingBox())!
+        const risk = (await composition.locator('.bond-risk').boundingBox())!
+        expect(risk.y).toBeGreaterThan(maturity.y + maturity.height)
+        expect(risk.x).toBeCloseTo(maturity.x, 0)
       }
       if (route === 'cash') {
         const cashBalance = main.getByText('可用现金余额', { exact: true })
         await expect(cashBalance).toBeVisible()
         expect((await cashBalance.boundingBox())!.y).toBeLessThan(box.y)
-        await expect(heading(/^(当月|本月)固定支出$/)).toBeInViewport()
+        await expect(heading('固定支出')).toBeInViewport()
       }
       if (route === 'strategy' || route === 'history') {
+        if (route === 'strategy') await expect(heading('资产配置目标')).toBeVisible()
+        else await expect(main.getByRole('button', { name: '月度报告', exact: true })).toHaveAttribute('aria-pressed', 'true')
         const table = main.getByRole('table').first()
         await expect(table).toBeVisible()
         expect((await table.boundingBox())!.y).toBeGreaterThanOrEqual(box.y)
@@ -103,19 +110,20 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
         const frequency = tasks.getByRole('combobox', { name: '频率' })
         const search = tasks.getByRole('searchbox')
         const controls = await Promise.all([group, frequency, search].map(control => control.boundingBox()))
-        for (const [index, target] of [139, 204, 214].entries()) {
-          expect(Math.abs(controls[index]!.width - target)).toBeLessThan(4)
-        }
-        if (width === 941 || width === 1044) {
-          expect(controls[2]!.y).toBeGreaterThan(controls[0]!.y + controls[0]!.height)
-          expect((await table.boundingBox())!.y).toBeCloseTo(304, -1)
-        }
+        const [groupBox, frequencyBox, searchBox] = controls
+        expect(groupBox!.y).toBeCloseTo(frequencyBox!.y, 0)
+        expect(searchBox!.y + searchBox!.height).toBeLessThan(groupBox!.y)
+        expect((await table.boundingBox())!.y).toBeGreaterThan(groupBox!.y + groupBox!.height)
         if (mobile) {
-          expect((await table.boundingBox())!.y).toBeCloseTo(454, -1)
-          expect((await table.locator('thead').boundingBox())!.height).toBeCloseTo(60, -1)
-          expect((await table.locator('thead th').first().boundingBox())!.width).toBeCloseTo(168, -1)
+          expect(groupBox!.width).toBeCloseTo(frequencyBox!.width, 0)
+          expect(searchBox!.width).toBeCloseTo(groupBox!.width + frequencyBox!.width + 8, 0)
+          await expect(table.locator('thead')).toHaveCSS('clip-path', 'inset(50%)')
+        } else {
+          expect(groupBox!.width).toBe(125)
+          expect(frequencyBox!.width).toBe(178)
+          expect(searchBox!.width).toBe(230)
         }
-        const action = tasks.getByRole('button', { name: /查看.*详情/ })
+        const action = tasks.getByRole('button', { name: '查看合成基金净值详情' })
         await action.click()
         const details = page.getByRole('dialog', { name: '合成基金净值' })
         await expect(details).toBeVisible()
@@ -157,13 +165,14 @@ test('asset pages preserve selection and layout across background reads without 
 test('quote metrics fit desktop and keep sort and filters through refresh and sidebar collapse',async({page},info)=>{
  await reads(page);await page.clock.install();await page.goto('/bonds')
  await page.getByRole('tab',{name:'行情',exact:true}).click()
- await page.getByLabel('债券报价类型',{exact:true}).selectOption('TREASURY')
+ const treasury=page.getByRole('group',{name:'债券报价类型'}).getByRole('button',{name:'国债',exact:true})
+ await treasury.click()
  await page.getByRole('button',{name:'按 DV01 升序排序'}).click()
  const table=page.locator('.quotes-table');await expect(table).toBeVisible()
  expect(await table.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
  const first=await table.locator('tbody tr').first().textContent()
  await page.clock.fastForward(61_000)
- await expect(page.getByLabel('债券报价类型',{exact:true})).toHaveValue('TREASURY')
+ await expect(treasury).toHaveAttribute('aria-pressed','true')
  await expect(table.locator('tbody tr').first()).toHaveText(first)
  await page.locator('.brand').click();await expect(page.locator('.app-shell')).toHaveClass(/sidebar-collapsed/)
  await expect(page.getByRole('tab',{name:'行情',exact:true})).toHaveAttribute('aria-selected','true')

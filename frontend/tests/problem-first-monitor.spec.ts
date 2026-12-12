@@ -172,3 +172,27 @@ test('backup overdue and unknown inspections remain distinct from historical suc
   await page.reload()
   await expect(labels).toHaveText(['已有本机备份', '本机恢复已验证', '尚未交付'])
 })
+
+test.describe('edge-to-edge monitor', () => {
+  test.use({ hasTouch: true, viewport: { width: 740, height: 320 } })
+  test('keeps the close control inside safe insets while issues scroll', async ({ page }) => {
+    await installReads(page, fixtures())
+    await page.goto('/settings')
+    await page.addStyleTag({ content: ':root { --safe-area-inset-top: 28px; --safe-area-inset-right: 32px; --safe-area-inset-bottom: 16px; --safe-area-inset-left: 20px; }' })
+    const open = page.locator('[data-open-problems]')
+    await open.click()
+    const dialog = page.locator('[data-current-problems]')
+    const close = dialog.getByRole('button', { name: '关闭异常详情' })
+    const before = (await close.boundingBox())!
+    expect(before.height).toBeGreaterThanOrEqual(44)
+    expect(before.y).toBeGreaterThanOrEqual(28)
+    expect(before.x + before.width).toBeLessThanOrEqual(740 - 32)
+    await expect(dialog).toHaveCSS('padding', '52px 56px 40px 44px')
+    const body = dialog.locator('.issue-body')
+    await body.locator('summary').first().click()
+    expect(await body.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop })).toBeGreaterThan(0)
+    expect(await close.boundingBox()).toEqual(before)
+    await page.keyboard.press('Escape')
+    await expect(open).toBeFocused()
+  })
+})

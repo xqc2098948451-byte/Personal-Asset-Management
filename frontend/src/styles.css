@@ -1,10 +1,10 @@
 @import './theme.css';
 
 :root {
-  --pam-safe-top: env(safe-area-inset-top, 0px);
-  --pam-safe-right: env(safe-area-inset-right, 0px);
-  --pam-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --pam-safe-left: env(safe-area-inset-left, 0px);
+  --pam-safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --pam-safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --pam-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --pam-safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
   font-family: var(--pam-font);
   font-variant-numeric: tabular-nums;
   color: var(--pam-text);
@@ -61,10 +61,10 @@ h2 { font-size: 17px; color: var(--pam-ink); font-weight: 650; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.tone-equity { --category-background: #eaf0ff; --category-ink: #325cb3; }
-.tone-bond { --category-background: #e2f5ef; --category-ink: #1d725f; }
-.tone-gold { --category-background: #fff2d8; --category-ink: #8a570e; }
-.tone-cash { --category-background: #f0eafb; --category-ink: #6946a4; }
+html:not([data-theme="dark"]) .tone-equity { --category-background: #E2ECF6; --category-ink: var(--pam-equity); }
+html:not([data-theme="dark"]) .tone-bond { --category-background: #E3F0E9; --category-ink: var(--pam-bond); }
+html:not([data-theme="dark"]) .tone-gold { --category-background: #F8EED6; --category-ink: var(--pam-gold); }
+html:not([data-theme="dark"]) .tone-cash { --category-background: #EEE8F5; --category-ink: var(--pam-cash); }
 [data-theme="dark"] .tone-equity { --category-background: #202f52; --category-ink: #a9bfff; }
 [data-theme="dark"] .tone-bond { --category-background: #183630; --category-ink: #91dcc7; }
 [data-theme="dark"] .tone-gold { --category-background: #382b19; --category-ink: #f0c57f; }
@@ -262,4 +262,83 @@ tbody tr:hover { background: var(--pam-paper); }
   background: var(--pam-accent-soft);
   color: var(--pam-link);
   outline-color: var(--pam-focus);
+}
+
+html:not([data-theme="dark"]) :is(.asset-tabs, .trend-periods, .task-status, .strategy-tabs,
+  .history-controls[role="group"], .index-choices, .gold-groups, .flow-filters) {
+  background: var(--pam-segment-track);
+  border-color: var(--pam-border-soft);
+}
+html:not([data-theme="dark"]) :is(.asset-tabs, .trend-periods, .task-status, .strategy-tabs,
+  .history-controls[role="group"], .index-choices, .gold-groups, .flow-filters)
+  > button:is([aria-pressed=true], [aria-selected=true]) {
+  background: var(--pam-segment-active);
+  color: var(--pam-segment-active-text);
+  border-color: var(--pam-segment-active);
+}
+html:not([data-theme="dark"]) :is(.asset-tabs, .trend-periods, .task-status, .strategy-tabs,
+  .history-controls[role="group"], .index-choices, .gold-groups, .flow-filters)
+  > button:is([aria-pressed=true], [aria-selected=true]):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pam-on-accent);
+  outline: 2px solid var(--pam-focus);
+  outline-offset: 2px;
+}
+
+html:not([data-theme="dark"]) .segmented-options[role="radiogroup"] { background: var(--pam-segment-track); }
+html:not([data-theme="dark"]) .segmented-options[role="radiogroup"] input:checked + span {
+  background: var(--pam-segment-active);
+  color: var(--pam-segment-active-text);
+  border-color: var(--pam-segment-active);
+}
+html:not([data-theme="dark"]) .segmented-options[role="radiogroup"] input:focus-visible + span {
+  outline: 2px solid var(--pam-focus);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 2px var(--pam-on-accent);
+}
+
+html:not([data-theme="dark"]) :focus-visible,
+html:not([data-theme="dark"]) button:enabled:focus-visible {
+  outline: 2px solid var(--pam-focus);
+  outline-offset: 2px;
+}
+html:not([data-theme="dark"]) :is(input, select, textarea):enabled:not([readonly], [type=checkbox],
+  [type=radio], [type=range], [type=file], [type=button], [type=submit]) {
+  background-color: var(--pam-input-bg);
+  border: 1px solid var(--pam-border);
+}
+html:not([data-theme="dark"]) :is(input, select, textarea):enabled:not([readonly], [aria-invalid=true]):hover {
+  border-color: var(--pam-control-border-hover);
+}
+html:not([data-theme="dark"]) :is(input, select, textarea):enabled[aria-invalid=true] { border-color: var(--pam-danger); }
+html:not([data-theme="dark"]) :is(input, select, textarea):enabled:focus {
+  outline: 2px solid var(--pam-focus);
+  outline-offset: 2px;
+}
+
+html:not([data-theme="dark"]) table thead th {
+  background: var(--pam-inset);
+  border-block: 1px solid var(--pam-border-soft);
+}
+html:not([data-theme="dark"]) tbody tr { background: var(--pam-surface); }
+@media (min-width: 651px) {
+  html:not([data-theme="dark"]) tbody tr:nth-child(even) { background: var(--pam-surface-alt); }
+  html:not([data-theme="dark"]) tbody tr:hover { background: #E6EDF2; }
+}
+html:not([data-theme="dark"]) tbody tr:is([aria-selected=true], .is-selected, .selected) {
+  background: var(--pam-accent-soft);
+  box-shadow: inset 2px 0 var(--pam-accent-border);
+}
+
+@media (pointer: coarse) {
+  body :is(input:not([type]), input[type="text"], input[type="number"], select, .el-input__wrapper, .field-control input, .field-control select) {
+    min-height: 44px !important;
+  }
+  body :is(button, [role="tab"], [role="button"], .nav-item, summary) {
+    min-height: 44px !important;
+    min-width: 44px;
+  }
+}
+
+:is(input, textarea, select, [aria-invalid=true], [role=alert], .field-error) {
+  scroll-margin-bottom: calc(96px + var(--pam-safe-bottom));
 }

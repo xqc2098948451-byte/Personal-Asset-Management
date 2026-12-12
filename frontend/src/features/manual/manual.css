@@ -8,7 +8,7 @@
 .manual-form-panel legend { font-weight: 650; }
 .manual-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 20px; }
 .manual-cash-fields { align-items: start; }
-.manual-fields p, .manual-fields h3, .manual-fields details { grid-column: 1 / -1; }
+.manual-fields p, .manual-fields h3, .manual-fields details, .manual-fields .bond-topup-bank { grid-column: 1 / -1; }
 .manual-fields label:has(> input[type=checkbox]),
 .compact-entry-drawer label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: 8px; }
 .manual-fields input[type=checkbox], .compact-entry-drawer input[type=checkbox] { margin: 0; }
@@ -57,16 +57,16 @@ button.manual-primary {
   min-height: 0;
   background: var(--pam-surface);
   padding: var(--asset-form-padding);
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-bottom: 24px;
   overscroll-behavior: contain;
 }
 .manual-drawer.bond-edit-drawer .el-drawer__body {
   padding: clamp(12px, 3vw, 18px);
-  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  padding-bottom: 18px;
 }
 .compact-entry-drawer .manual-draft-card { background: transparent; border: 0; margin: 12px 0; padding: 0; }
 .compact-entry-drawer .manual-date { margin: 8px 0; }
-.entry-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.entry-dates { display: grid; align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .bond-edit-dates { max-width: 494px; margin-inline: auto; }
 :is(.bond-edit-dates, .cash-confirmation-dates) > .manual-date { max-width: none; min-width: 0; margin: 0; }
 .cash-confirmation-dates { gap: 13px 20px; margin-top: 12px; }
@@ -96,10 +96,10 @@ button.manual-primary {
   margin: 0 0 0 auto;
   width: var(--asset-form-width);
   max-width: none;
-  height: 100dvh;
+  height: var(--pam-vvh, 100dvh);
   max-height: none;
   padding: var(--asset-form-padding);
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-bottom: 24px;
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--pam-surface);
@@ -170,4 +170,27 @@ button.manual-primary {
   .asset-form-fields { grid-template-columns: minmax(0, 1fr); }
   .asset-form-modal,
   .asset-form-modal.el-drawer.rtl { max-height: min(85dvh, calc(100dvh - 88px)); }
+}
+
+.asset-form-sheet, .manual-drawer.el-drawer:not(.asset-form-modal) {
+  max-height: var(--pam-vvh, 100dvh);
+  padding-top: calc(12px + var(--pam-safe-top));
+  padding-inline: var(--pam-safe-left) var(--pam-safe-right);
+  padding-bottom: var(--pam-safe-bottom);
+}
+.asset-form-sheet {
+  padding-inline: calc(var(--asset-form-padding) + var(--pam-safe-left)) calc(var(--asset-form-padding) + var(--pam-safe-right));
+  padding-bottom: calc(24px + var(--pam-safe-bottom));
+}
+.asset-form-modal, .asset-form-modal.el-drawer.rtl, .manual-high-impact.el-dialog {
+  max-height: min(85dvh, calc(var(--pam-vvh, 100dvh) - var(--pam-safe-top) - var(--pam-safe-bottom) - 24px));
+  overflow-y: auto;
+}
+.asset-form-sheet .asset-form-actions, .manual-preview-actions {
+  max-height: calc(var(--pam-vvh, 100dvh) * .4);
+  overflow-y: auto;
+  padding-block: 8px;
+  position: sticky;
+  bottom: 0;
+  background: var(--pam-surface);
 }

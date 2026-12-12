@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onActivated, onDeactivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElDrawer } from 'element-plus/es/components/drawer/index.mjs'
+import { registerOverlay } from '../mobile/android'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
@@ -11,7 +12,13 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ close: []; closed: [] }>()
 const backdrop = ref<HTMLElement>(), dialog = ref<HTMLElement>()
 const background = new Map<HTMLElement, string | null>()
-let opener: HTMLElement | null = null
+let layer: ReturnType<typeof registerOverlay> | undefined
+const active = ref(true)
+watch(() => active.value && props.modelValue, open => {
+  if (props.mode !== 'drawer') return
+  if (open) layer = registerOverlay(() => props.beforeClose ? props.beforeClose(close) : close())
+  else { layer?.remove(); layer = undefined }
+}, { immediate: true, flush: 'sync' })
 let pointerStartedOutside = false
 
 function close() { if (!props.busy) emit('close') }
@@ -27,22 +34,20 @@ function focusable() {
       && element.getAttribute('type') !== 'hidden')
 }
 function trapFocus(event: FocusEvent) {
-  if (dialog.value?.isConnected && !dialog.value.contains(event.target as Node)) (focusable()[0] ?? dialog.value).focus()
+  if (layer?.active() && dialog.value?.isConnected && !dialog.value.contains(event.target as Node)) (focusable()[0] ?? dialog.value).focus()
 }
 function handleKey(event: KeyboardEvent) {
-  if (!dialog.value?.isConnected) return
-  if (event.key === 'Escape') {
-    event.preventDefault(); event.stopPropagation(); close(); return
-  }
+  if (!layer?.active() || !dialog.value?.isConnected) return
   if (event.key !== 'Tab') return
   const fields = focusable(), first = fields[0], last = fields.at(-1), active = document.activeElement as HTMLElement
   if (!first) { event.preventDefault(); dialog.value.focus() }
   else if (event.shiftKey && (active === first || !fields.includes(active))) { event.preventDefault(); last?.focus() }
   else if (!event.shiftKey && (active === last || !fields.includes(active))) { event.preventDefault(); first.focus() }
 }
-onMounted(() => {
-  if (props.mode !== 'sheet') return
-  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+function activate() {
+  active.value = true
+  if (props.mode !== 'sheet' || layer) return
+  layer = registerOverlay(close)
   for (let branch = backdrop.value; branch?.parentElement; branch = branch.parentElement) {
     for (const sibling of branch.parentElement.children) {
       if (sibling !== branch && sibling instanceof HTMLElement) {
@@ -55,14 +60,16 @@ onMounted(() => {
   document.addEventListener('keydown', handleKey, true)
   document.addEventListener('focusin', trapFocus, true)
   void nextTick(() => {
-    if (!dialog.value?.isConnected) return
+    if (!layer?.active() || !dialog.value?.isConnected) return
     const fields = focusable()
     const initial = props.initialFocus && dialog.value.querySelector<HTMLElement>(props.initialFocus)
     const target = initial && fields.includes(initial) ? initial : fields[0] ?? dialog.value
     target.focus()
   })
-})
-onBeforeUnmount(() => {
+}
+function deactivate() {
+  active.value = false
+  pointerStartedOutside = false
   if (props.mode !== 'sheet') return
   document.removeEventListener('keydown', handleKey, true)
   document.removeEventListener('focusin', trapFocus, true)
@@ -70,16 +77,22 @@ onBeforeUnmount(() => {
     if (value === null) element.removeAttribute('inert')
     else element.setAttribute('inert', value)
   }
-  if (opener?.isConnected) opener.focus()
-})
+  background.clear()
+  layer?.remove()
+  layer = undefined
+}
+onMounted(activate)
+onActivated(activate)
+onDeactivated(deactivate)
+onBeforeUnmount(deactivate)
 </script>
 
 <template>
-  <ElDrawer v-if="mode === 'drawer'" v-bind="$attrs" :model-value="modelValue" :title="title"
-    :before-close="beforeClose" @close="emit('close')" @closed="emit('closed')"><slot /></ElDrawer>
+  <ElDrawer v-if="active && mode === 'drawer'" v-bind="$attrs" :model-value="modelValue" :title="title"
+    :close-on-press-escape="false" :before-close="beforeClose" @close="emit('close')" @closed="emit('closed')"><slot /></ElDrawer>
   <div v-else-if="mode === 'sheet'" ref="backdrop" :class="backdropClass"
     @mousedown="pointerStartedOutside = $event.target === $event.currentTarget" @click.self="backdropClick">
     <section ref="dialog" v-bind="$attrs" role="dialog" aria-modal="true" :aria-label="title" tabindex="-1"><slot /></section>
   </div>
-  <component :is="as" v-else v-bind="$attrs"><slot /></component>
+  <component :is="as" v-else-if="mode === 'inline'" v-bind="$attrs"><slot /></component>
 </template>

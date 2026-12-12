@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
@@ -28,7 +29,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.net.ssl.HttpsURLConnection;
 
 @CapacitorPlugin(name = "AppUpdate")
@@ -38,7 +39,21 @@ public class AppUpdatePlugin extends Plugin {
     private static final String CACHE_PREFIX = "pam-update-";
     private static final long MAX_APK_BYTES = 128L * 1024 * 1024;
     private static final long DOWNLOAD_TIMEOUT_MS = TimeUnit.MINUTES.toMillis(5);
-    private final AtomicBoolean updating = new AtomicBoolean();
+    private enum Phase { IDLE, DOWNLOADING, CANCELLED, VERIFYING, INSTALLING }
+    private final AtomicReference<Phase> phase = new AtomicReference<>(Phase.IDLE);
+    private volatile HttpsURLConnection activeConnection;
+
+    @PluginMethod
+    public void cancelDownload(PluginCall call) {
+        HttpsURLConnection connection = activeConnection;
+        // Only the worker releases the lock, after closing streams and removing the partial APK.
+        boolean cancelled = phase.compareAndSet(Phase.DOWNLOADING, Phase.CANCELLED)
+            || phase.compareAndSet(Phase.VERIFYING, Phase.CANCELLED);
+        if (cancelled && connection != null) {
+            new Thread(connection::disconnect, "pam-update-cancel").start();
+        }
+        call.resolve();
+    }
 
     @PluginMethod
     public void downloadAndInstall(PluginCall call) {
@@ -59,14 +74,14 @@ public class AppUpdatePlugin extends Plugin {
             return;
         }
 
-        if (!updating.compareAndSet(false, true)) {
+        if (!phase.compareAndSet(Phase.IDLE, Phase.DOWNLOADING)) {
             call.reject("An update is already running.", "UPDATE_IN_PROGRESS");
             return;
         }
 
         getBridge().executeOnMainThread(() -> {
             if (!canInstall(call)) {
-                updating.set(false);
+                phase.set(Phase.IDLE);
                 return;
             }
             new Thread(() -> download(call, url, sha256, targetVersion), "pam-app-update").start();
@@ -94,6 +109,9 @@ public class AppUpdatePlugin extends Plugin {
 
     private void download(PluginCall call, URL url, String sha256, long targetVersion) {
         File apk = null;
+        boolean handedOff = false;
+        String message = "Unable to download the update.";
+        String code = "DOWNLOAD_FAILED";
         try {
             File directory = new File(getContext().getCacheDir(), "updates");
             if (!directory.isDirectory() && !directory.mkdirs()) {
@@ -102,18 +120,30 @@ public class AppUpdatePlugin extends Plugin {
             removeExpiredDownloads(directory);
             apk = File.createTempFile(CACHE_PREFIX, ".apk", directory);
             if (!downloadApk(url, apk).equalsIgnoreCase(sha256)) {
-                failDownload(call, apk, "The APK SHA-256 digest does not match.", "CHECKSUM_MISMATCH");
+                message = "The APK SHA-256 digest does not match.";
+                code = "CHECKSUM_MISMATCH";
                 return;
             }
             if (!matchesInstalledApp(apk, targetVersion)) {
-                failDownload(call, apk, "The APK does not match this app.", "INVALID_APK");
+                message = "The APK does not match this app.";
+                code = "INVALID_APK";
                 return;
             }
 
             File verifiedApk = apk;
             getBridge().executeOnMainThread(() -> launchInstaller(call, verifiedApk));
+            handedOff = true;
         } catch (IOException | NoSuchAlgorithmException | RuntimeException error) {
-            failDownload(call, apk, "Unable to download the update.", "DOWNLOAD_FAILED");
+            // The worker owns the temporary file until the installer callback is queued.
+        } finally {
+            if (!handedOff) {
+                removeTemporaryApk(apk);
+                if (phase.getAndSet(Phase.IDLE) == Phase.CANCELLED) {
+                    call.reject("Download cancelled.", "DOWNLOAD_CANCELLED");
+                } else {
+                    call.reject(message, code);
+                }
+            }
         }
     }
 
@@ -155,10 +185,14 @@ public class AppUpdatePlugin extends Plugin {
         return digests;
     }
 
-    private void failDownload(PluginCall call, File apk, String message, String code) {
-        if (apk != null) apk.delete();
-        updating.set(false);
-        call.reject(message, code);
+    private static void removeTemporaryApk(File apk) {
+        if (apk == null) return;
+        try {
+            Files.deleteIfExists(apk.toPath());
+        } catch (IOException | SecurityException error) {
+            // Keep the cache sweep as a fallback if the filesystem refuses removal.
+            android.util.Log.w("AppUpdate", "Unable to remove temporary APK.");
+        }
     }
 
     private static void removeExpiredDownloads(File directory) {
@@ -181,6 +215,8 @@ public class AppUpdatePlugin extends Plugin {
         long deadline = SystemClock.elapsedRealtime() + DOWNLOAD_TIMEOUT_MS;
         ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
         try {
+            activeConnection = connection;
+            if (phase.get() == Phase.CANCELLED) throw new IOException("Cancelled");
             timer.schedule(connection::disconnect, DOWNLOAD_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 throw new IOException("Unexpected APK download response.");
@@ -195,7 +231,7 @@ public class AppUpdatePlugin extends Plugin {
                 byte[] buffer = new byte[64 * 1024];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
-                    if (count > MAX_APK_BYTES - downloaded || SystemClock.elapsedRealtime() >= deadline) {
+                    if (phase.get() == Phase.CANCELLED || count > MAX_APK_BYTES - downloaded || SystemClock.elapsedRealtime() >= deadline) {
                         throw new IOException("APK download exceeded size or time limit.");
                     }
                     output.write(buffer, 0, count);
@@ -203,7 +239,7 @@ public class AppUpdatePlugin extends Plugin {
                     downloaded += count;
                     long now = SystemClock.elapsedRealtime();
                     if (now >= nextProgress) {
-                        reportProgress(downloaded, total);
+                        reportProgress(downloaded, total, "downloading");
                         nextProgress = now + 250;
                     }
                 }
@@ -211,8 +247,10 @@ public class AppUpdatePlugin extends Plugin {
             if (downloaded == 0 || (total >= 0 && downloaded != total) || SystemClock.elapsedRealtime() >= deadline) {
                 throw new IOException("Incomplete or timed out APK download.");
             }
-            reportProgress(downloaded, total);
+            if (!phase.compareAndSet(Phase.DOWNLOADING, Phase.VERIFYING)) throw new IOException("Cancelled");
+            reportProgress(downloaded, total, "verifying");
         } finally {
+            activeConnection = null;
             timer.shutdownNow();
             connection.disconnect();
         }
@@ -225,8 +263,9 @@ public class AppUpdatePlugin extends Plugin {
         return hex.toString();
     }
 
-    private void reportProgress(long downloaded, long total) {
+    private void reportProgress(long downloaded, long total, String stage) {
         JSObject progress = new JSObject();
+        progress.put("phase", stage);
         progress.put("downloadedBytes", downloaded);
         if (total > 0) progress.put("totalBytes", total);
         getBridge().executeOnMainThread(() -> notifyListeners("progress", progress));
@@ -235,6 +274,10 @@ public class AppUpdatePlugin extends Plugin {
     private void launchInstaller(PluginCall call, File apk) {
         boolean launched = false;
         try {
+            if (!phase.compareAndSet(Phase.VERIFYING, Phase.INSTALLING)) {
+                call.reject("Download cancelled.", "DOWNLOAD_CANCELLED");
+                return;
+            }
             if (!canInstall(call)) return;
             Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
             Intent install = new Intent(Intent.ACTION_VIEW)
@@ -246,8 +289,8 @@ public class AppUpdatePlugin extends Plugin {
         } catch (RuntimeException error) {
             call.reject("Unable to launch the Android package installer.", "INSTALL_LAUNCH_FAILED");
         } finally {
-            if (!launched) apk.delete();
-            updating.set(false);
+            if (!launched) removeTemporaryApk(apk);
+            phase.set(Phase.IDLE);
         }
     }
 }

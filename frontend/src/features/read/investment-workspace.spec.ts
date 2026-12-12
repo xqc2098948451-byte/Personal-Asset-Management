@@ -69,6 +69,10 @@ it('orders bond risk shares and uses the same maturity keys for bars and pills',
   const risk = w.findAll('.risk-breakdown > div')
   expect(risk.map(row => row.get('strong').text())).toEqual(['LONG', holding.asset_code, 'UNKNOWN'])
   expect(risk[0]!.text()).toContain('81.81 %')
+  const nameToggle = risk[0]!.get('.risk-name')
+  expect(nameToggle.attributes('aria-expanded')).toBe('false')
+  await nameToggle.trigger('click')
+  expect(nameToggle.attributes('aria-expanded')).toBe('true')
   for (const [row, band, label] of [[risk[0]!, 'FIVE_TO_SEVEN', '5–7年'], [risk[1]!, 'UP_TO_ONE', '1年及以内']] as const) {
     expect(row.attributes('data-band')).toBe(band)
     expect(row.get('.maturity-pill').text()).toBe(label)

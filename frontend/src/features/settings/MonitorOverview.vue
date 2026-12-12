@@ -12,6 +12,7 @@ const props = defineProps<{
   databaseLabel: string
   problems: Problem[]
   unavailable: boolean
+  initialLoading?: boolean
   busy: boolean
   problemNote: string
   summary: string
@@ -68,6 +69,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
     <small v-if="formal && staleMessage" class="monitor-stale" role="status" data-snapshot-stale
       :title="staleTitle">{{ staleMessage }}</small>
     <span class="monitor-sr">{{ summary }}</span>
+    <p v-if="initialLoading" role="status" class="read-notice">正在读取监控资料…</p>
     <slot />
     <dialog ref="issueDrawer" class="monitor-issues" id="monitor-problems" data-current-problems
       aria-label="当前运行问题" @click.self="dismissIssueBackdrop">
@@ -75,36 +77,38 @@ function dismissIssueBackdrop(event: MouseEvent) {
         <h2>需处理事项</h2>
         <button class="drawer-close" type="button" aria-label="关闭异常详情" autofocus @click="issueDrawer?.close()">×</button>
       </header>
-      <p class="read-note" data-monitor-day>{{ problemNote }}</p>
-      <p v-if="!problems.length" class="read-empty">{{ busy ? '正在读取监控资料…' : unavailable ? '尚未取得完整监控资料，请重新读取。' : '当前没有需要关注的问题。' }}</p>
-      <div v-for="category in groups" :key="category.kind" class="monitor-category">
-        <h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
-        <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" :formal="formal">
-          <template #failure-details>
-            <p v-if="problem.errorSummary" class="problem-error-summary"><strong>错误摘要</strong> {{ problem.errorSummary }}</p>
-            <section v-if="problem.failure?.groups.length" class="problem-failures" aria-label="待处理明细">
-              <h4>待处理明细</h4>
-              <ul>
-                <li v-for="group in problem.failure.groups" :key="groupKey(problem.id, group.reason)">
-                  <strong>{{ group.label }} · {{ group.codes.length }} 项</strong>
-                  <p>受影响代码 <template v-for="(code, index) in (expandedCodes.has(groupKey(problem.id, group.reason)) ? group.codes : group.codes.slice(0, codeLimit))" :key="code">
-                    {{ index ? '、' : '' }}<span>{{ code }}<template v-if="group.details.get(code)">（{{ group.details.get(code) }}）</template></span>
-                  </template></p>
-                  <button v-if="group.codes.length > codeLimit" type="button"
-                    :aria-expanded="expandedCodes.has(groupKey(problem.id, group.reason))"
-                    @click="toggleCodes(groupKey(problem.id, group.reason))">
-                    {{ expandedCodes.has(groupKey(problem.id, group.reason)) ? '收起代码' : `展开全部 ${group.codes.length} 个代码` }}
-                  </button>
-                  <p>{{ group.impact }}{{ group.retry }}</p>
-                </li>
-              </ul>
-            </section>
-          </template>
-          <slot name="problem-evidence" :problem="problem" />
-        </MonitorProblem>
+      <div class="issue-body">
+        <p class="read-note" data-monitor-day>{{ problemNote }}</p>
+        <p v-if="!problems.length && !initialLoading" class="read-empty">{{ unavailable ? '尚未取得完整监控资料，请重新读取。' : '当前没有需要关注的问题。' }}</p>
+        <div v-for="category in groups" :key="category.kind" class="monitor-category">
+          <h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
+          <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" :formal="formal">
+            <template #failure-details>
+              <p v-if="problem.errorSummary" class="problem-error-summary"><strong>错误摘要</strong> {{ problem.errorSummary }}</p>
+              <section v-if="problem.failure?.groups.length" class="problem-failures" aria-label="待处理明细">
+                <h4>待处理明细</h4>
+                <ul>
+                  <li v-for="group in problem.failure.groups" :key="groupKey(problem.id, group.reason)">
+                    <strong>{{ group.label }} · {{ group.codes.length }} 项</strong>
+                    <p>受影响代码 <template v-for="(code, index) in (expandedCodes.has(groupKey(problem.id, group.reason)) ? group.codes : group.codes.slice(0, codeLimit))" :key="code">
+                      {{ index ? '、' : '' }}<span>{{ code }}<template v-if="group.details.get(code)">（{{ group.details.get(code) }}）</template></span>
+                    </template></p>
+                    <button v-if="group.codes.length > codeLimit" type="button"
+                      :aria-expanded="expandedCodes.has(groupKey(problem.id, group.reason))"
+                      @click="toggleCodes(groupKey(problem.id, group.reason))">
+                      {{ expandedCodes.has(groupKey(problem.id, group.reason)) ? '收起代码' : `展开全部 ${group.codes.length} 个代码` }}
+                    </button>
+                    <p>{{ group.impact }}{{ group.retry }}</p>
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <slot name="problem-evidence" :problem="problem" />
+          </MonitorProblem>
+        </div>
+        <button v-if="unavailable || problems.length" type="button" data-monitor-refresh :disabled="busy"
+          @click="$emit('recheck')">{{ busy ? '正在读取' : '重新读取' }}</button>
       </div>
-      <button v-if="unavailable || problems.length" type="button" data-monitor-refresh :disabled="busy"
-        @click="$emit('recheck')">{{ busy ? '正在读取' : '重新读取' }}</button>
     </dialog>
   </section>
 </template>
@@ -188,6 +192,20 @@ function dismissIssueBackdrop(event: MouseEvent) {
   .monitor-stats:not(.monitor-readings) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monitor-stats strong { font-size: 14px; }
   .monitor-summary > .monitor-stale { margin-bottom: 0; }
-  .monitor-issues { padding:16px; }
+  .monitor-issues { --dialog-space: 16px; }
+}
+
+.monitor-issues[open] {
+  display: flex;
+  flex-direction: column;
+  height: var(--pam-vvh, 100dvh);
+  padding: calc(var(--dialog-space, 24px) + var(--pam-safe-top)) calc(var(--dialog-space, 24px) + var(--pam-safe-right))
+    calc(var(--dialog-space, 24px) + var(--pam-safe-bottom)) calc(var(--dialog-space, 24px) + var(--pam-safe-left));
+  overflow: hidden;
+}
+.issue-heading { position: sticky; top: 0; flex: none; background: var(--pam-surface); }
+.issue-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (pointer: coarse) {
+  .issue-heading button, .problem-failures button, .issue-count, .monitor-recheck { min-width: 44px; min-height: 44px; }
 }
 </style>

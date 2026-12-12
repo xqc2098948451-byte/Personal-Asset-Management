@@ -113,10 +113,10 @@ const returnSummary = computed(() => {
 })
 useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value)
 const allocations = computed(() => data.value ? [
-  { key: 'equity', name: '股票', path: '/equity', color: '#547edb', icon: 'M4 5v14h16M7 15l4-4 3 2 6-6m-4 0h4v4', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
-  { key: 'bond', name: '债券', path: '/bonds', color: '#2b9a83', icon: 'M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h3', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },
-  { key: 'gold', name: '黄金', path: '/gold', color: '#c48a23', icon: 'm3 17 3-8h12l3 8H3Zm4-8 1-3h8l1 3', marketValue: data.value.gold.value, weight: data.value.top_level_weights.gold },
-  { key: 'cash', name: '现金', path: '/cash', color: '#886bc4', icon: 'M4 6h16v12H4zM7 9h.01M17 15h.01M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z', marketValue: data.value.cash_total.value, weight: data.value.top_level_weights.cash },
+  { key: 'equity', name: '股票', path: '/equity', color: 'var(--pam-equity, #547edb)', icon: 'M4 5v14h16M7 15l4-4 3 2 6-6m-4 0h4v4', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
+  { key: 'bond', name: '债券', path: '/bonds', color: 'var(--pam-bond, #2b9a83)', icon: 'M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h3', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },
+  { key: 'gold', name: '黄金', path: '/gold', color: 'var(--pam-gold, #c48a23)', icon: 'm3 17 3-8h12l3 8H3Zm4-8 1-3h8l1 3', marketValue: data.value.gold.value, weight: data.value.top_level_weights.gold },
+  { key: 'cash', name: '现金', path: '/cash', color: 'var(--pam-cash, #886bc4)', icon: 'M4 6h16v12H4zM7 9h.01M17 15h.01M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z', marketValue: data.value.cash_total.value, weight: data.value.top_level_weights.cash },
 ] : [])
 const trendPeriod = ref<TrendPeriod>('6m')
 const trendCategory = ref<AssetCategory>('total_assets')
@@ -215,8 +215,8 @@ const path = computed(() => {
           <h2>净资产</h2>
           <p class="net-amount metric-line">
             <span class="metric-main"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small class="metric-secondary">元</small></span>
-            <MetricDelta :value="data.previous_day_delta?.net_worth" :date="data.previous_day_delta?.business_date" />
           </p>
+          <MetricDelta :value="data.previous_day_delta?.net_worth" :date="data.previous_day_delta?.business_date" />
           <p v-if="data.net_assets?.value === null" class="metric-note">无法可靠评估：{{ reason(data.net_assets.not_evaluated_reason) }}</p>
         </div>
         <div class="bento-card overview-kpi" role="group" aria-label="总资产">
@@ -226,8 +226,8 @@ const path = computed(() => {
           </div>
           <p class="metric-line">
             <span class="metric-main"><strong data-metric-value>{{ money(data.personal_total.value) }}</strong> <small class="metric-secondary">元</small></span>
-            <MetricDelta :value="data.previous_day_delta?.total_assets" :date="data.previous_day_delta?.business_date" />
           </p>
+          <MetricDelta :value="data.previous_day_delta?.total_assets" :date="data.previous_day_delta?.business_date" />
           <p v-if="data.personal_total.value === null" class="metric-note">无法可靠评估：{{ reason(data.personal_total.not_evaluated_reason) }}</p>
         </div>
         <div class="bento-card overview-kpi">
@@ -237,8 +237,8 @@ const path = computed(() => {
           </div>
           <p class="metric-line">
             <span class="metric-main"><strong data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</strong> <small class="metric-secondary">元</small></span>
-            <MetricDelta :value="data.previous_day_delta?.debt_principal" :date="data.previous_day_delta?.business_date" />
           </p>
+          <MetricDelta :value="data.previous_day_delta?.debt_principal" :date="data.previous_day_delta?.business_date" />
         </div>
         <div class="bento-card overview-kpi">
           <div class="kpi-label">
@@ -250,13 +250,8 @@ const path = computed(() => {
         </div>
       </section>
       <div class="overview-mobile-tools">
-        <nav class="asset-chips" aria-label="资产工作台">
-          <RouterLink v-for="item in allocations" :key="item.key" :to="item.path" :class="'tone-' + item.key">
-            <span class="category-badge" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="item.icon" /></svg></span>
-            {{ item.name }}
-          </RouterLink>
-        </nav>
         <nav class="hero-actions" aria-label="快捷操作">
+          <RouterLink to="/cash">现金</RouterLink>
           <RouterLink to="/strategy">计算参数</RouterLink>
           <RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink>
         </nav>

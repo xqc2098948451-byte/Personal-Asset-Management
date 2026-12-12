@@ -130,7 +130,7 @@ function cashCategory(event: Event) {
     </template>
     <template v-else-if="'quantity' in change">
       <label v-if="change.operation === 'CREATE'">债券代码<input :value="change.bond_code" aria-label="债券代码" placeholder="如 019749" required maxlength="32" @input="editBondCode"></label>
-      <label>开户行<select :value="change.bank_code ?? defaultBondBank" aria-label="开户行" :disabled="change.operation === 'REVISE'" @change="editBondBank">
+      <label :class="{ 'bond-topup-bank': entry?.kind === 'BOND_TOPUP' }">开户行<select :value="change.bank_code ?? defaultBondBank" aria-label="开户行" :disabled="change.operation === 'REVISE'" @change="editBondBank">
         <option v-for="bank in bondBankOptions" :key="bank.value" :value="bank.value">{{ bank.name }}</option>
       </select></label>
       <label v-if="entry?.kind === 'BOND_TRADE' || entry?.kind === 'BOND_TOPUP'">本次买入结算日<input v-model="entry.settlementDate" type="date" aria-label="本次买入结算日" :max="asOf" :aria-invalid="!!errors.settlementDate" required @input="emit('edited')"></label>

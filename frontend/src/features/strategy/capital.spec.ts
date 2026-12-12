@@ -66,19 +66,28 @@ it.each(['PAUSE','RESERVE'])('posts %s only for a current, unblocked strategy', 
     }
     return Response.json({ strategy_version_id:version.id,data })
   })
+  const confirm = vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValue(true)
   const w = mount(CapitalStatus,{ props:{ client,version,blocked:true } })
   try {
     await flushPromises()
     expect(w.text()).toContain('月薪')
-    const label = action==='PAUSE' ? '手动降档' : '执行 95/5 切分'
+    // Covered after posting, but removing this receipt leaves tier one unfunded.
+    expect(w.get('.capital-pending-panel').text()).toContain('扣除本笔后按边际底线重算：先补缺口，余款')
+    const label = action==='PAUSE' ? '手动降档' : '按当前规则切分'
     const button = w.findAll('button').find(b=>b.text()===label)!
     expect(button.attributes('disabled')).toBeDefined()
+    expect(w.get('.capital-core-grid').element.children).toHaveLength(3)
+    expect(w.get('.capital-pending-panel').text()).toContain('待切分收入 · 1 笔')
     await w.setProps({ blocked:false })
+    if (action === 'PAUSE') {
+      await button.trigger('click')
+      expect(post).not.toHaveBeenCalled()
+    }
     await button.trigger('click')
     await flushPromises()
     expect(post).toHaveBeenCalledWith({ action, assessment_id:'42',
       ...(action==='RESERVE' ? { event_id:'receipt', net_minor:10000 } : {}) })
     expect(w.findAll('button').map(b=>b.text())).toEqual(['刷新'])
     expect(w.text()).toContain(action==='PAUSE' ? '已手动降档' : '战略 95.00')
-  } finally { w.unmount() }
+  } finally { confirm.mockRestore(); w.unmount() }
 })

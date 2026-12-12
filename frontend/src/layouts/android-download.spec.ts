@@ -8,7 +8,7 @@ import LoginView from '../views/LoginView.vue'
 import AppShell from './AppShell.vue'
 
 vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn() } }))
-const appUpdatePlugin = vi.hoisted(() => ({ addListener: vi.fn(), downloadAndInstall: vi.fn() }))
+const appUpdatePlugin = vi.hoisted(() => ({ addListener: vi.fn(), cancelDownload: vi.fn(), downloadAndInstall: vi.fn() }))
 vi.mock('@capacitor/core', async (importOriginal) => ({
   ...await importOriginal<typeof import('@capacitor/core')>(),
   Capacitor: { isNativePlatform: vi.fn(), getPlatform: vi.fn() },
@@ -49,6 +49,7 @@ beforeEach(() => {
   vi.mocked(Capacitor.getPlatform).mockReturnValue('web')
   vi.mocked(App.getInfo).mockResolvedValue({ id: 'com.personalassetmanagement.app', name: 'PAM', version: '1.0', build: '9' })
   vi.mocked(CapacitorHttp.request).mockReset().mockResolvedValue(reply(9))
+  appUpdatePlugin.cancelDownload.mockReset().mockResolvedValue(undefined)
   appUpdatePlugin.addListener.mockReset()
   appUpdatePlugin.downloadAndInstall.mockReset()
 })
@@ -237,6 +238,7 @@ it('shows release notes and native progress and requires a fresh check after a c
   expect(sheet.text()).toContain('修复详情')
   expect(sheet.text()).toContain('SHA-256 abababababab')
   const install = sheet.get<HTMLButtonElement>('button.update-install')
+  expect(install.classes()).toContain('action-primary')
   expect(install.text()).toBe('下载并安装')
   await install.trigger('click')
   await flushPromises()
@@ -285,6 +287,7 @@ it('keeps the direct link after a permission prompt and reports when the install
   await install.trigger('click')
   await flushPromises()
   expect(sheet.find('[role="alert"]').exists()).toBe(false)
+  expect(sheet.find('.update-install, a').exists()).toBe(false)
   expect(sheet.get('[role="status"]').text()).toContain('已打开系统安装界面')
   expect(remove).toHaveBeenCalledTimes(2)
 })
@@ -313,4 +316,75 @@ it('keeps startup errors quiet and reports manual results in the More sheet', as
   await flushPromises()
   expect(view.find('[role="dialog"][aria-label="更多"]').exists()).toBe(false)
   expect(view.get('[role="dialog"][aria-label="发现 Android 更新"]').text()).toContain('11')
+})
+
+it('reports unknown length in MB and waits for native cancellation before allowing retry', async () => {
+  useAndroid()
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(10, { sha256: 'ab'.repeat(32) }))
+  const remove = vi.fn().mockResolvedValue(undefined)
+  appUpdatePlugin.addListener.mockResolvedValueOnce({ remove })
+  let reject!: (error: unknown) => void
+  appUpdatePlugin.downloadAndInstall.mockReturnValueOnce(new Promise<void>((_, fail) => { reject = fail }))
+  const view = await mountView(AppShell)
+  await flushPromises()
+  await view.get('.update-install').trigger('click')
+  await flushPromises()
+  appUpdatePlugin.addListener.mock.calls[0]![1]({ downloadedBytes: 1572864 })
+  await flushPromises()
+  expect(view.get('.update-progress').text()).toContain('1.50 MB')
+  expect(view.get('progress').attributes('value')).toBeUndefined()
+  await view.get('.update-actions button').trigger('click')
+  expect(appUpdatePlugin.cancelDownload).toHaveBeenCalledOnce()
+  expect(view.get<HTMLButtonElement>('.update-install').element.disabled).toBe(true)
+  reject({ code: 'DOWNLOAD_CANCELLED' })
+  await flushPromises()
+  expect(remove).toHaveBeenCalledOnce()
+  expect(view.text()).toContain('已取消下载')
+  expect(view.get<HTMLButtonElement>('.update-install').element.disabled).toBe(false)
+})
+
+it.each(['unmount', 'account', 'logout'])('detaches an active download on %s', async reason => {
+  useAndroid()
+  const original = { ...api.state }
+  api.state.authenticated = true
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(10, { sha256: 'ab'.repeat(32) }))
+  const remove = vi.fn().mockResolvedValue(undefined)
+  appUpdatePlugin.addListener.mockResolvedValueOnce({ remove })
+  let finish!: () => void
+  appUpdatePlugin.downloadAndInstall.mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve }))
+  const view = await mountView(AppShell)
+  try {
+    await flushPromises()
+    await view.get('.update-install').trigger('click')
+    await flushPromises()
+    if (reason === 'unmount') view.unmount()
+    else if (reason === 'account') api.state.accountId = 987
+    else api.state.authenticated = false
+    expect(appUpdatePlugin.cancelDownload).toHaveBeenCalledOnce()
+    expect(remove).toHaveBeenCalledOnce()
+    finish()
+    await flushPromises()
+    if (reason !== 'unmount') expect(view.text()).not.toContain('已打开系统安装界面')
+  } finally { Object.assign(api.state, original) }
+})
+
+it('allows retry when the native cancellation call fails', async () => {
+  useAndroid()
+  vi.mocked(CapacitorHttp.request).mockResolvedValueOnce(reply(10, { sha256: 'ab'.repeat(32) }))
+  appUpdatePlugin.addListener.mockResolvedValueOnce({ remove: vi.fn().mockResolvedValue(undefined) })
+  appUpdatePlugin.cancelDownload.mockRejectedValueOnce(new Error('bridge unavailable'))
+  let finish!: () => void
+  appUpdatePlugin.downloadAndInstall.mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve }))
+  const view = await mountView(AppShell)
+  await flushPromises()
+  await view.get('.update-install').trigger('click')
+  await flushPromises()
+  const cancel = view.get('.update-actions button')
+  await cancel.trigger('click')
+  await flushPromises()
+  expect(view.text()).toContain('暂时无法取消')
+  await cancel.trigger('click')
+  expect(appUpdatePlugin.cancelDownload).toHaveBeenCalledTimes(2)
+  finish()
+  await flushPromises()
 })

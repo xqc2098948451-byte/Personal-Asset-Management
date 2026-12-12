@@ -5,12 +5,14 @@ import { reportMoney } from '../features/history/presentation'
 
 const palettes = {
   light: {
-    series: ['#2559ff', '#1f9d72', '#d68d17', '#7f63dc', '#626770'],
-    label: '#626770', axis: '#d8d6cf', grid: '#e5e2dc', tooltip: '#fbfaf7', tooltipText: '#363b42',
+    series: ['#2863A3', '#237562', '#986318', '#73539B', '#556679'],
+    label: '#555F62', axis: '#737B7C', grid: '#DDD9CF', tooltip: '#FFFDF8', tooltipText: '#232D32',
+    tooltipBorder: '#D5D1C6', axisPointer: '#5276A0',
   },
   dark: {
     series: ['#9dbcf5', '#87cdb6', '#efbc77', '#c7afea', '#a7b3c1'],
     label: '#b0bac5', axis: '#647285', grid: '#354150', tooltip: '#1a222e', tooltipText: '#f0eee7',
+    tooltipBorder: '#647285', axisPointer: '#647285',
   },
 }
 
@@ -20,7 +22,7 @@ export type AssetTrendChartData = ChartData & { assetTrend: { deltas: (string | 
 type StyledChart = ChartData & Partial<Pick<PeriodChartData, 'appearance'> & Pick<AssetTrendChartData, 'assetTrend'>>
 
 export const periodChartColors = {
-  light: ['#4a6b8a', '#3d7a6e', '#b5884a', '#7a8694'],
+  light: ['#2863A3', '#237562', '#986318', '#556679'],
   dark: ['#8aa7c1', '#76a99c', '#c6a273', '#a3aab3'],
 } as const
 
@@ -34,7 +36,7 @@ function sharedOptions(chart: StyledChart, theme: Theme) {
     textStyle: { color: palette.label, fontFamily: 'Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif' },
     tooltip: { renderMode: 'richText' as const,
       valueFormatter: (value: string | number) => fixedDecimal(String(value), 2),
-      backgroundColor: palette.tooltip, borderColor: palette.axis, textStyle: { color: palette.tooltipText } },
+      backgroundColor: palette.tooltip, borderColor: palette.tooltipBorder, textStyle: { color: palette.tooltipText } },
   }
 }
 
@@ -42,7 +44,7 @@ function cartesianOptions(chart: StyledChart, theme: Theme) {
   const palette = palettes[theme], shared = sharedOptions(chart, theme)
   const isPeriodReport = chart.appearance === 'period-report'
   return { ...shared,
-    tooltip: { ...shared.tooltip, trigger: 'axis' as const, axisPointer: { lineStyle: { color: palette.axis } } },
+    tooltip: { ...shared.tooltip, trigger: 'axis' as const, axisPointer: { lineStyle: { color: palette.axisPointer } } },
     legend: { data: chart.series.map(series => series.name), bottom: 0, textStyle: { color: palette.label } },
     grid: isPeriodReport ? { left: 52, right: 18, top: 26, bottom: 48 } : { left: 60, right: 28, top: 24, bottom: 64 },
     xAxis: { type: 'category' as const, data: [...chart.dates],
@@ -85,7 +87,7 @@ export function chartOptions(chart: StyledChart, theme: Theme = 'light') {
     series: chart.series.map(series => ({ name: series.name, type: 'line' as const,
       data: [...series.values], connectNulls: false, showSymbol: !trend || chart.dates.length < 40,
       ...(trend && { lineStyle: { width: 2 }, symbol: 'circle', symbolSize: 5 }),
-      ...(trend?.overview && { areaStyle: { opacity: 0.10 } }),
+      ...(trend?.overview && { areaStyle: { opacity: theme === 'dark' ? 0.10 : 0.12 } }),
     })),
   }
 }

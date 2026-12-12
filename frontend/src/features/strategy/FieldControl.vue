@@ -53,6 +53,10 @@ function multi(event: Event) {
 </template>
 
 <style scoped>
+.strategy-field, .field-help, input, select {
+  scroll-margin-top: calc(124px + var(--pam-safe-top));
+  scroll-margin-bottom: calc(96px + var(--pam-safe-bottom));
+}
 .strategy-field { position: relative; min-width: 0; }
 label { display: block; margin-bottom: 5px; color: var(--pam-muted); font-size: 12px; }
 :is(input, select) {
@@ -73,4 +77,5 @@ label { display: block; margin-bottom: 5px; color: var(--pam-muted); font-size: 
 .field-error { color: var(--pam-danger); }
 .visually-hidden { position: absolute; left: 0; top: 0; clip-path: inset(50%); }
 @media (max-width: 650px) { :is(input, select) { min-height: 42px; font-size: 16px; } }
+@media (pointer: coarse) { .strategy-field :is(input, select) { min-height: 44px; } }
 </style>

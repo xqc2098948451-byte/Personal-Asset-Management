@@ -44,11 +44,12 @@
 .cash-caption { margin: 5px 0 9px; color: var(--pam-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .cash-caption summary { color: var(--pam-link); cursor: pointer; }
 .cash-caption p { margin: 4px 0 0; }
-@media(max-width:650px) {
+.cash-page, .liability-panel { container-type:inline-size; }
+@container (max-width:800px) {
   .cash-metrics dd { font-size: 17px; }
   .expense-status { white-space: normal; }
   .liability-panel :deep([aria-label="负债偿还覆盖表"]) { overflow: visible; }
-  .liability-panel :deep(.payment-table) { display: block; }
+  .liability-panel :deep(.payment-table) { display: block; min-width:0; }
   .liability-panel :deep(.payment-table thead) {
     position: absolute;
     width: 1px;
@@ -78,3 +79,7 @@
 .liability-panel > .cash-bar { margin-bottom: 12px; }
 .liability-panel > .liability-editor { margin-top: 16px; }
 @media (max-width:650px) { .cash-dateline { margin-bottom: 12px; } }
+
+@media (pointer: coarse) {
+  .cash-page :is(.cash-row-edit, .account-edit, .expense-edit) { min-height: 44px; min-width: 44px; }
+}

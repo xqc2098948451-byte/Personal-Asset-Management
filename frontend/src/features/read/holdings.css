@@ -128,3 +128,7 @@
   .fund-holding-row > .holding-mobile-toggle, .bond-holding-row > .holding-footer { grid-area: 2 / 1; }
   :is(.fund-holding-row, .bond-holding-row) > .holding-actions { grid-area: 2 / 2; }
 }
+
+@media (pointer: coarse) {
+  .holding-actions button, .holding-footer .holding-details-toggle { min-height: 44px; min-width: 44px; }
+}

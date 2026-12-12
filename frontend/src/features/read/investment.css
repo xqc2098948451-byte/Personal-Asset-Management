@@ -164,11 +164,17 @@
   font-variant-numeric: tabular-nums;
 }
 .bond-composition [data-band="UP_TO_ONE"] { --band-color: #10b981; }
+html:not([data-theme="dark"]) .bond-composition [data-band="UP_TO_ONE"] { --band-color: #237562; }
 .bond-composition [data-band="ONE_TO_THREE"] { --band-color: #2563eb; }
+html:not([data-theme="dark"]) .bond-composition [data-band="ONE_TO_THREE"] { --band-color: #2863A3; }
 .bond-composition [data-band="THREE_TO_FIVE"] { --band-color: #6366f1; }
+html:not([data-theme="dark"]) .bond-composition [data-band="THREE_TO_FIVE"] { --band-color: #73539B; }
 .bond-composition [data-band="FIVE_TO_SEVEN"] { --band-color: #f59e0b; }
+html:not([data-theme="dark"]) .bond-composition [data-band="FIVE_TO_SEVEN"] { --band-color: #986318; }
 .bond-composition [data-band="SEVEN_TO_TEN"] { --band-color: #0891b2; }
+html:not([data-theme="dark"]) .bond-composition [data-band="SEVEN_TO_TEN"] { --band-color: #15718A; }
 .bond-composition [data-band="OVER_TEN"] { --band-color: #db2777; }
+html:not([data-theme="dark"]) .bond-composition [data-band="OVER_TEN"] { --band-color: #A43D69; }
 .bond-composition .analysis-heading {
   display: flex;
   flex-wrap: wrap;

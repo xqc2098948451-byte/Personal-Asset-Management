@@ -31,7 +31,7 @@ function fee(row: Dca): string {
   return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
 }
 </script>
-<template><div class="entry-toolbar dca-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><div v-if="rows.length" class="dca-filters">
+<template><div class="dca-container"><div class="entry-toolbar dca-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><div v-if="rows.length" class="dca-filters">
   <div class="read-actions filter-choices" role="group" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
   <div class="read-actions filter-choices" role="group" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
   </div><slot name="actions" /></div>
@@ -65,7 +65,7 @@ function fee(row: Dca): string {
     </table>
   </div>
   <p v-if="rows.length" class="read-note">定投金额为计划金额，实际成交以确认记录为准。</p>
-</template>
+</div></template>
 <style scoped>
 .dca-scroll.table-scroll table.dca-table { min-width: 440px; }
 .dca-table .dca-frequency-column, .dca-table .dca-amount-column { min-width: 0; }
@@ -85,7 +85,8 @@ function fee(row: Dca): string {
 .plan-status { display:inline-flex; align-items:center; gap:6px; color:var(--pam-muted); font-size:12px; white-space:nowrap; }
 .plan-status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
 .plan-status.active { color:var(--pam-success); }
-@media (max-width: 650px) {
+.dca-container { container-type:inline-size; min-width:0; }
+@container (max-width: 740px) {
   .dca-scroll.table-scroll { overflow: visible; }
   .read-page .dca-scroll.table-scroll .dca-table { display: block; min-width: 0; }
   .dca-table-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

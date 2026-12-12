@@ -86,8 +86,8 @@
     },
     {
       "id": "holdings",
-      "revision": 57,
-      "summary": "债券按开户行隔离。定投现金与份额影响按估值时点批量冻结，保留手工修订锚点。",
+      "revision": 58,
+      "summary": "债券按开户行隔离。定投现金与份额影响按估值时点批量冻结，保留手工修订锚点；抽屉支持安全区、键盘避让与停用弹层清理。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -172,8 +172,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 52,
-      "summary": "定投扣款复用批量冻结的现金影响，核对现金锚点，负债口径未改。",
+      "revision": 53,
+      "summary": "定投扣款复用批量冻结的现金影响，核对现金锚点；现金页统一摘要顺序、容器卡片排版及停用弹窗释放，负债口径未改。",
       "source_paths": [
         "frontend/src/features/cash/",
         "frontend/src/views/CashView.vue",
@@ -210,8 +210,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 212,
-      "summary": "资本卡移除FMSA原始信号，策略页按有效评估提供手动降档和收入切分，总览只读。Android核对包名、签名、目标版本与摘要，限128MiB及5分钟，摘要无效仅提示重查。未部署。",
+      "revision": 213,
+      "summary": "暖纸浅色护眼主题（隔离深色），策略页拆分读写状态、吸顶导航与账号草稿隔离，资本卡3列+全宽待切分与边际缺口提示，<=900px窄侧栏、44px触控、安全区及Android LIFO返回栈/下载取消。未部署。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -250,7 +250,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-09",
+        "as_of": "2026-12-13",
         "refs": [
           "backend/tests/api/test_system_contracts.py",
           "backend/tests/api/test_history_contracts.py",
@@ -263,6 +263,7 @@
           "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
           "docs/evidence/formal-account-admin-release-20261125.json",
           "frontend/src/runtime.spec.ts",
+          "frontend/tests/strategy-layout.spec.ts",
           "docs/DEVELOPMENT_STATUS.md"
         ]
       }
@@ -609,10 +610,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1c5a36fcdaf94b1ffc584361572172d1e822bd1423c9c6bb590cabf0a8380442",
-      "frontend": "c4f482ab9becba74f9ca418fa7d9259467a6752522ec82b77659e7333019f5f9",
+      "frontend": "568aceba554814b7eeee12ce77e8b1281e70cea018f61d0b2498cf28f7845f39",
       "tooling": "0a3cd76706fa47d82a1f1f2976008a5dc55334d87c7ef0a34e408c449fe2d5bf",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "16e6f0ae1e46b0e7d712dcfd7c15d564ad2efa521b5f294a3d583e6d0c1d4040"
+      "references": "796f08b91c113d7c9c35570bd7043e59f86df570a01d46c8e3a56afb1a883059"
     }
   }
 }

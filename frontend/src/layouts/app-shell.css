@@ -4,7 +4,7 @@
   z-index: 1;
   display: grid;
   grid-template-columns: 192px minmax(0, 1fr);
-  height: 100dvh;
+  height: var(--pam-vvh, 100dvh);
   overflow: hidden;
   transition: grid-template-columns 200ms ease;
   color: var(--pam-ink);
@@ -12,7 +12,7 @@
   line-height: 1.55;
 }
 
-.app-shell.sidebar-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
+.app-shell.sidebar-collapsed { grid-template-columns: 51px minmax(0, 1fr); }
 .android-shell {
   padding: var(--pam-safe-top) var(--pam-safe-right) var(--pam-safe-bottom) var(--pam-safe-left);
 }
@@ -83,6 +83,11 @@
   border-color: var(--pam-accent-soft);
   font-weight: 700;
 }
+html:not([data-theme="dark"]) .nav-item[aria-current="page"] {
+  background: var(--pam-accent-soft);
+  color: var(--pam-link);
+  box-shadow: inset 2px 0 var(--pam-accent-border);
+}
 .nav-item:focus-visible { outline-offset: -2px; }
 .nav-label { white-space: nowrap; }
 .nav-icon { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
@@ -96,7 +101,7 @@
 .sidebar-action, .sidebar-appearance .appearance-button { width: 100%; text-align: left; }
 .appearance-icon { display: inline-grid; flex: 0 0 18px; place-items: center; font-size: 16px; line-height: 1; }
 
-.sidebar-collapsed .sidebar { padding-inline: 10px; }
+.sidebar-collapsed .sidebar { padding-inline: 3px; }
 .sidebar-collapsed .sidebar-header { justify-content: center; }
 .sidebar-collapsed :is(.sidebar-brand-label, .nav-label, .nav-title) { display: none; }
 .sidebar-collapsed .nav-item { justify-content: center; padding-inline: 4px; }
@@ -120,6 +125,7 @@
   border-radius: 999px;
   background: var(--pam-border);
 }
+.mobile-more-close { display: block; margin-left: auto; min-width: 44px; min-height: 44px; }
 .mobile-more-links { display: grid; gap: 4px; }
 .mobile-more-links .nav-item { min-height: 44px; }
 .mobile-more-appearance { width: 100%; text-align: left; }
@@ -143,7 +149,9 @@
     max(16px, var(--pam-safe-bottom)) max(16px, var(--pam-safe-left));
 }
 .android-dialog-backdrop :deep(.android-dialog) {
-  width: min(100%, 360px);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px);
   max-height: 100%;
   overflow-y: auto;
   padding: 16px;
@@ -153,11 +161,13 @@
   box-shadow: var(--pam-dialog-shadow);
 }
 .android-dialog h2 { margin: 0; }
+.update-details { overflow-y: auto; overscroll-behavior: contain; min-height: 2em; }
+.update-progress, .update-actions { flex: none; }
 .update-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .update-progress { margin-top: 12px; }
 .update-progress progress { width: 100%; accent-color: var(--pam-link); }
 .update-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; }
-.update-actions a { color: var(--pam-link); }
+.update-actions a { margin-right: auto; font-size: 13px; color: var(--pam-muted); display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (max-width: 1100px) {
   .app-shell { grid-template-columns: 176px minmax(0, 1fr); }
@@ -213,3 +223,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { .app-shell { transition: none; } }
+
+.mobile-more-backdrop { bottom: auto; height: var(--pam-vvh, 100dvh); }
+@media (pointer: coarse) {
+  .sidebar .nav-item { min-height: 44px; }
+}
+@media (max-height: 440px) {
+  .sidebar { gap: 8px; padding-block: 8px; }
+  .update-actions { gap: 6px; margin-top: 6px; }
+}

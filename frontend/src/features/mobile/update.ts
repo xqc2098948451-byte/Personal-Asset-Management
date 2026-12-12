@@ -12,9 +12,10 @@ export type AndroidReleaseMetadata = {
 }
 
 export type AndroidUpdate = AndroidReleaseMetadata & { downloadUrl?: string }
-export type AndroidUpdateProgress = { downloadedBytes: number; totalBytes?: number }
+export type AndroidUpdateProgress = { phase?: 'downloading' | 'verifying'; downloadedBytes: number; totalBytes?: number }
 
 interface AppUpdatePlugin {
+  cancelDownload(): Promise<void>
   downloadAndInstall(options: { url: string; sha256: string; versionCode: number }): Promise<void>
   addListener(event: 'progress', listener: (progress: AndroidUpdateProgress) => void): Promise<PluginListenerHandle>
 }
@@ -73,7 +74,14 @@ export async function checkAndroidUpdate(): Promise<AndroidUpdate | null> {
   return metadata.sha256 ? { ...metadata, downloadUrl: origin + androidApkPath } : metadata
 }
 
-export async function downloadAndroidUpdate(update: AndroidUpdate, onProgress: (progress: AndroidUpdateProgress) => void) {
+export async function cancelAndroidDownload() {
+  await AppUpdate.cancelDownload()
+}
+
+export async function downloadAndroidUpdate(
+  update: AndroidUpdate, onProgress: (progress: AndroidUpdateProgress) => void,
+  signal?: AbortSignal, onCancelFailure?: () => void,
+) {
   if (!isAndroid()) throw new Error('Android updates require the native app.')
 
   const url = nativeApiOrigin() + androidApkPath
@@ -81,10 +89,30 @@ export async function downloadAndroidUpdate(update: AndroidUpdate, onProgress: (
     throw new Error('Android updates require a trusted URL and SHA-256 digest.')
   }
 
-  const listener = await AppUpdate.addListener('progress', onProgress)
-  try {
-    await AppUpdate.downloadAndInstall({ url, sha256: update.sha256, versionCode: update.versionCode })
-  } finally {
-    await listener.remove().catch(() => {})
+  const listener = await AppUpdate.addListener('progress', progress => {
+    if (!signal?.aborted) onProgress(progress)
+  })
+  let removal: Promise<void> | undefined
+  const remove = () => removal ??= listener.remove().catch(() => {})
+  const abort = () => {
+    void remove()
+    void cancelAndroidDownload().catch(() => onCancelFailure?.())
   }
+  const checkCancelled = () => {
+    if (signal?.aborted) throw Object.assign(new Error('Cancelled'), { code: 'DOWNLOAD_CANCELLED' })
+  }
+  try {
+    checkCancelled()
+    signal?.addEventListener('abort', abort, { once: true })
+    await AppUpdate.downloadAndInstall({ url, sha256: update.sha256, versionCode: update.versionCode })
+    checkCancelled()
+  } finally {
+    signal?.removeEventListener('abort', abort)
+    await remove()
+  }
+}
+
+export function downloadSize(bytes: number) {
+  return bytes < 1024 * 1024 ? (bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB')
+    : (bytes / (1024 * 1024)).toFixed(2) + ' MB'
 }

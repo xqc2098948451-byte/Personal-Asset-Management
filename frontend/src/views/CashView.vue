@@ -51,7 +51,8 @@ const value = page.value
 const data = computed(() => value.value?.cash.data)
 useAutoRefresh(refreshBudget, () => page.busy.value || expenseList.busy.value)
 const activeTab = ref('accounts'), calibrating = ref(false)
-const compactLayout = useCompactAssetLayout()
+const cashPage = ref<HTMLElement|null>(null)
+const compactLayout = useCompactAssetLayout(cashPage, 800)
 const liabilitiesVisited = ref(false)
 watch(activeTab, tab => { if (tab === 'liabilities') liabilitiesVisited.value = true }, { flush: 'sync' })
 const expenseEditor = ref<InstanceType<typeof ExpenseBudgetEditor> | null>(null)
@@ -131,10 +132,8 @@ function openCalibration() {
 </script>
 
 <template>
-  <div class="read-page cash-page asset-bento-page">
+  <div ref="cashPage" class="read-page cash-page asset-bento-page">
     <h1 class="sr-only">现金</h1>
-    <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
-    <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
     <dl class="cash-metrics asset-kpis">
       <div class="bento-card" data-budget-available><dt>可用现金余额</dt><dd class="metric-line"><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
@@ -148,7 +147,9 @@ function openCalibration() {
       </dd></div>
       <div class="bento-card"><dt>本月剩余定投预计支出</dt><dd class="metric-line"><span>{{ minor(budget?.remaining_dca_minor) }}</span> <small>元</small></dd></div>
     </dl>
+    <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <AssetTabs v-model="activeTab" :items="tabs" />
+    <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
     <div v-show="activeTab === 'accounts'" class="asset-panel" data-panel="accounts" role="tabpanel">
       <section class="bento-card asset-card cash-section" aria-label="现金账户">
         <div class="cash-bar">
@@ -200,7 +201,7 @@ function openCalibration() {
           </div>
         </div>
         <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="refreshAfterSave(undefined, $event)" />
-        <p v-if="expenseList.error.value" class="read-note" role="status">当前支出明细读取失败。<button type="button" @click="expenseList.refresh()">重试读取固定支出</button></p>
+        <p v-if="expenseList.error.value" class="read-note panel-error" role="status">当前支出明细读取失败。<button type="button" @click="expenseList.refresh()">重试读取固定支出</button></p>
         <section v-for="group in expenseGroups" :key="group.title" class="expense-group" :aria-label="group.title">
           <h3>{{ group.title }}</h3>
           <p v-if="!group.items.length && !expenseList.busy.value" class="cash-caption">{{ group.empty }}</p>

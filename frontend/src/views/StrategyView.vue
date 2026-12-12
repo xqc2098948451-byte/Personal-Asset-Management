@@ -13,7 +13,7 @@ import GoalSummary from '../features/strategy/GoalSummary.vue'
 import FieldControl from '../features/strategy/FieldControl.vue'
 import { parseMinor, showMinor } from '../features/finance/contracts'
 import FinancialState from '../features/finance/FinancialState.vue'
-import { displayValue, allFields, v4Fields, parameterFields, goalFields, benchmarkFields, legacyWeights, conservativeDefaults, curveLabels, tenorLabels } from '../features/strategy/fields'
+import { displayValue, allFields, v4Fields, parameterFields, goalFields, legacyWeights, conservativeDefaults, curveLabels, tenorLabels } from '../features/strategy/fields'
 import type { Value } from '../features/strategy/fields'
 import { createStrategyModel, parseCandidate, ROOT } from '../features/strategy/model'
 const props = defineProps<{ client?: ApiClient }>()
@@ -51,15 +51,20 @@ const v4 = computed(() => state.draft?.schema_version === 4)
 const presetNames = { CONSERVATIVE:'保守', BALANCED:'均衡', AGGRESSIVE:'进取' }
 const preset = ref<keyof typeof presetNames>('BALANCED')
 const loadingPreset = ref(false)
+const activePresetLabel = computed(() => presetNames[preset.value])
+const presetFeedback = ref('')
 const presetError = ref('')
+watch(preset, () => { presetFeedback.value = ''; presetError.value = '' })
 const fieldNames = (prefix:string) => Object.keys(v4Fields).filter(key=>key.startsWith(prefix))
 async function usePreset(group?: 'allocation'|'bond') {
-  if (loadingPreset.value || state.pending || state.recovery) return
+  if (!model.active() || loadingPreset.value || state.pending || state.recovery) return
   loadingPreset.value = true
   presetError.value = ''
+  presetFeedback.value = ''
   const draft = JSON.stringify(state.draft)
   try {
     const data = record(record(await client.request(ROOT+'presets/')).data)
+    if (!model.active()) return
     const candidate = parseCandidate(record(data.presets)[preset.value])
     if (candidate.schema_version !== 4 || state.pending || state.recovery || draft !== JSON.stringify(state.draft))
       throw new Error()
@@ -68,8 +73,9 @@ async function usePreset(group?: 'allocation'|'bond') {
       if (group === 'bond' ? key.startsWith('bond.') : /^(allocation|equity|cash|survival|asymmetric)\./.test(key))
         model.setParameter(key,entry.value)
     }
-  } catch { presetError.value = '未应用预设，请检查当前草稿后重试。' }
-  finally { loadingPreset.value = false }
+    presetFeedback.value = activePresetLabel.value + '预设已填入' + (group === 'bond' ? '债券组' : group ? '配置组' : '全部参数（保留长期目标）')
+  } catch (error) { if (model.active(error)) presetError.value = '未应用预设，请检查当前草稿后重试。' }
+  finally { if (model.active()) loadingPreset.value = false }
 }
 const rows = computed(()=>({ allocation:{equity:'股票',bond:'债券',gold:'黄金',...(v4.value ? {} : {investment_cash:'投资现金'})}, equity:{sp500:'标普 500',nasdaq100:'纳斯达克 100',china_low_vol_dividend:'A股红利'} }))
 const columns = { lower:'目标下限（%）',upper:'目标上限（%）',lower_tolerance:'下限容忍（百分点）',upper_tolerance:'上限容忍（百分点）' }
@@ -87,13 +93,21 @@ const durationSummary = computed(() => {
   return lower === null && upper === null ? '目标 ' + target : `目标 ${target} · ${lower ?? '—'}–${upper ?? '—'} 年`
 })
 const bondGroups = computed(()=>[
-  ...(v4.value ? [{id:'barbell', title:'债券杠铃配置', names:fieldNames('bond.barbell.'), summary:'合计须为 100%'}] : []),
+  ...(v4.value ? [{id:'barbell', title:'债券杠铃配置', names:fieldNames('bond.barbell.'), summary:subtotal('bond.barbell.')}] : []),
   {id:'duration',title:'久期设置',names:durationFields,summary:durationSummary.value},
   {id:'yield',title:'收益率设置',names:ytmFields.value,summary:displayValue(mode.value,parameterFields['bond.ytm.mode']!)},
-  {id:'curve',title:'五类债券权重',names:Object.keys(curveLabels).map(k=>`bond.benchmark.curve.${k}`),summary:`合计 ${total('curve')}%`},
-  {id:'tenor',title:'期限点权重',names:Object.keys(tenorLabels).map(k=>`bond.benchmark.tenor.${k}`),summary:`合计 ${total('tenor')}%`},
+  {id:'curve',title:'五类债券权重',names:Object.keys(curveLabels).map(k=>`bond.benchmark.curve.${k}`),summary:subtotal('bond.benchmark.curve.')},
+  {id:'tenor',title:'期限点权重',names:Object.keys(tenorLabels).map(k=>`bond.benchmark.tenor.${k}`),summary:subtotal('bond.benchmark.tenor.')},
 ])
-function total(group:string) { return Object.keys(benchmarkFields).filter(k=>k.startsWith(`bond.benchmark.${group}.`)).reduce((sum,k)=>sum+Math.round(Number(value(k))*1000000),0)/10000 }
+const expanded = ref<Record<string,boolean>>({})
+const dense = (id:string) => id === 'curve' || id === 'tenor'
+const invalid = (names:string[]) => names.some(name => errors.value[name])
+function subtotal(prefix:string) {
+  const names = Object.keys(specs).filter(k => k.startsWith(prefix))
+  if (names.some(k => state.fieldErrors[k] || value(k) === null)) return '合计待核验'
+  const sum = names.reduce((n,k) => n + Math.round(Number(value(k))*1e6),0)
+  return `合计 ${sum/10000}% · 距 100% 差额 ${(1e6-sum)/10000} 个百分点`
+}
 function reset(group:'allocation'|'bond') {
   if (v4.value) return usePreset(group)
   for (const [name,v] of Object.entries(conservativeDefaults)) if (group==='bond' ? name.startsWith('bond.') : !name.startsWith('bond.')) model.setParameter(name,v)
@@ -109,14 +123,32 @@ function change(name:string,v:Value) {
   }
 }
 async function focusField(path:string) {
-  if(path.startsWith('bond.'))tab.value='bond'
+  if(path.startsWith('bond.') || path==='settings.bond.enabled')tab.value='bond'
   else if(path.startsWith('goal.'))tab.value='goals'
   else tab.value='allocation'
   await nextTick()
   const field=form.value?.querySelector<HTMLElement>(`[data-strategy-field="${path}"]`)
+  if (!field) {
+    form.value?.querySelector<HTMLElement>(`[data-switch="${path}"]`)?.focus()
+    return
+  }
+  field?.scrollIntoView?.({block:'center'})
   field?.querySelector<HTMLElement>('input,select')?.focus()
 }
-const status = computed(()=>state.recovery?'保存结果待确认':state.pending?'保存中…':Object.keys(errors.value).length?'需检查输入':model.dirtyCount.value?'填写中…':state.saved?'已自动保存':'参数已应用')
+const errorPaths = computed(() => Object.keys(errors.value))
+let previousError = ''
+function nextError() {
+  const paths = errorPaths.value
+  previousError = paths[(paths.indexOf(previousError)+1)%paths.length]!
+  return focusField(previousError)
+}
+const status = computed(() => {
+  if (state.saveState === 'confirm_pending') return '保存结果待确认'
+  if (state.loadState === 'error') return '读取失败' + (model.dirtyCount.value ? ' · 未保存' : '')
+  if (state.loadState !== 'loaded') return '正在读取参数…' + (model.dirtyCount.value ? ' · 未保存' : '')
+  return { saving:'保存中…', dirty:'填写中… · 未保存', saved:'已自动保存',
+    error:errorPaths.value.length ? '需检查输入 · 未保存' : '保存失败', clean:'参数已应用' }[state.saveState]
+})
 onMounted(()=>model.load())
 onBeforeUnmount(()=>model.dispose())
 useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0||state.recovery||!!state.error||!!Object.keys(errors.value).length)
@@ -125,14 +157,11 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
 <template>
   <section class="strategy-page">
     <h1 class="visually-hidden">计算参数</h1>
-    <div class="strategy-status" role="status"><span>{{ tab==='income' ? incomeStatus : status }}</span><small v-if="state.current && tab!=='income'" data-current-version :title="state.current.id">当前生效 · <time :datetime="state.activationDate.slice(0, 10)">{{ state.activationDate.slice(0, 10) }}</time></small></div>
     <div v-if="state.error" class="error-message" role="alert">{{ state.error }} <button :disabled="state.pending" @click="model.load(true)">查询当前参数</button></div>
     <p v-if="state.notice" class="session-message">{{ state.notice }}</p>
     <div v-if="state.recovery" class="strategy-recovery bento-card"><p>上次保存结果待确认，草稿和原请求已保留。</p><button :disabled="state.pending" @click="model.load(true)">查询当前版本</button><button :disabled="state.pending||!state.recoveryReady" @click="model.retryOriginal()">按原请求重试</button></div>
-    <CapitalStatus v-if="state.current?.schema_version === 4" :key="state.current.id" :client="client" :version="state.current" :blocked="state.pending || !!model.dirtyCount.value || state.recovery" @recovered="model.load(true)" />
-    <nav class="strategy-tabs"  aria-label="参数分类"><button v-for="(title,key) in tabs" :key="key" type="button" :data-strategy-tab="key" :class="{active:tab===key}" :aria-pressed="tab===key" @click="tab=key">{{ title }}</button></nav>
-    <div v-if="state.draft" ref="form">
-      <div v-show="tab==='allocation'" class="section-head strategy-recovery bento-card">
+    <CapitalStatus v-if="state.current?.schema_version === 4" :key="state.current.id" :client="client" :version="state.current" :blocked="state.pending || !!model.dirtyCount.value || state.recovery || !!state.error || !!errorPaths.length" @recovered="model.load(true)" />
+    <div v-if="state.draft" class="section-head strategy-recovery preset-bar bento-card">
         <label>策略预设 v4
           <select v-model="preset" :disabled="loadingPreset" aria-label="策略预设">
             <option v-for="(label,id) in presetNames" :key="id" :value="id">{{ label }}</option>
@@ -140,11 +169,19 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
         </label>
         <small>应用后保留长期目标金额与假设，其余参数按预设替换并自动保存，可继续修改。</small>
         <button :disabled="loadingPreset || state.pending || state.recovery" @click="usePreset()">应用预设</button>
+        <span v-if="loadingPreset || presetFeedback" role="status">{{ loadingPreset ? '正在读取预设…' : presetFeedback }}</span>
         <span v-if="presetError" role="alert">{{ presetError }}</span>
-      </div>
+    </div>
+    <div class="strategy-sticky">
+      <nav class="strategy-tabs" aria-label="参数分类"><button v-for="(title,key) in tabs" :key="key" type="button" :data-strategy-tab="key" :class="{active:tab===key}" :aria-pressed="tab===key" @click="tab=key">{{ title }}</button></nav>
+      <div class="strategy-status" role="status"><span>{{ status }}</span><span v-if="tab==='income'">{{ incomeStatus }}</span>
+        <button v-if="errorPaths.length" class="field-error" @click="nextError">{{ errorPaths.length }} 项错误 · 定位下一项</button>
+        <small v-if="state.current && tab!=='income'" data-current-version :title="state.current.id">当前生效 · <time :datetime="state.activationDate.slice(0, 10)">{{ state.activationDate.slice(0, 10) }}</time></small></div>
+    </div>
+    <div v-if="state.draft" ref="form">
       <button v-if="state.conflicts.schema" @click="model.discardDraft()">放弃草稿</button>
       <div v-show="tab==='allocation'" class="strategy-content bento-card">
-        <div class="section-head"><h2>配置目标</h2><button :disabled="state.recovery" data-reset-group="allocation" @click="reset('allocation')">{{ v4 ? '按所选预设恢复本组' : '恢复本组默认' }}</button></div>
+        <div class="section-head"><h2>配置目标</h2><button :disabled="state.recovery || loadingPreset || state.pending" data-reset-group="allocation" @click="reset('allocation')">{{ v4 ? `按${activePresetLabel}预设恢复配置组` : '恢复本组默认' }}</button></div>
         <section v-if="v4" class="goal-assumptions">
           <h3 class="settings-heading">生存底线 B(t)</h3>
           <div class="fields">
@@ -163,24 +200,25 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
         </section>
         <p v-if="v4">股票、债券和黄金的目标按各区间中点计算，合计须为 100%。</p>
         <section v-for="(buckets,group) in rows" :key="group" class="allocation-group">
-          <div class="section-head"><h3>{{ groups[group] }}</h3><label><input type="checkbox" :checked="enabled(group)" :disabled="state.recovery" @change="model.setGroup(`settings.${group}.enabled`,($event.target as HTMLInputElement).checked)">启用</label></div>
+          <div class="section-head"><h3>{{ groups[group] }}</h3><label><input type="checkbox" :data-switch="`settings.${group}.enabled`" :checked="enabled(group)" :disabled="state.recovery" @change="model.setGroup(`settings.${group}.enabled`,($event.target as HTMLInputElement).checked)">启用</label></div>
           <div class="table-scroll" tabindex="0" :aria-label="group === 'allocation' ? '资产配置比例及容忍' : '股票配置比例及容忍'"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">类别</th><th v-for="(title,part) in columns" :key="part" scope="col" role="columnheader">{{ title }}</th></tr></thead><tbody role="rowgroup"><tr v-for="(label,bucket) in buckets" :key="bucket" role="row"><th scope="row" role="rowheader">{{ label }}</th><td v-for="(title,part) in columns" :key="part" role="cell"><span class="allocation-field-label" aria-hidden="true">{{ title }}</span><FieldControl :name="`${group}.${bucket}.${part}`" :spec="specs[`${group}.${bucket}.${part}`]!" :value="value(`${group}.${bucket}.${part}`)" :error="errors[`${group}.${bucket}.${part}`]" :disabled="state.recovery||!enabled(group)" hide-label @change="change(`${group}.${bucket}.${part}`,$event)" @error="model.fieldError(`${group}.${bucket}.${part}`,$event)" /></td></tr></tbody></table></div>
         </section>
-        <div class="allocation-options"><section v-for="group in (v4 ? ['cash'] : ['cash','rebalance'])" :key="group" class="allocation-option common-card"><div class="section-head"><h3>{{ groups[group as keyof typeof groups] }}</h3><label><input type="checkbox" :checked="enabled(group)" :disabled="state.recovery" @change="model.setGroup(`settings.${group}.enabled`,($event.target as HTMLInputElement).checked)">启用</label></div><div class="fields"><FieldControl v-for="[name,spec] in Object.entries(parameterFields).filter(([name])=>name.startsWith(group==='cash'?'cash.':'rebalance.'))" :key="name" :name="name" :spec="spec" :value="value(name)" :disabled="state.recovery||!enabled(group)" :error="errors[name]" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></section>
+        <div class="allocation-options"><section v-for="group in (v4 ? ['cash'] : ['cash','rebalance'])" :key="group" class="allocation-option common-card"><div class="section-head"><h3>{{ groups[group as keyof typeof groups] }}</h3><label><input type="checkbox" :data-switch="`settings.${group}.enabled`" :checked="enabled(group)" :disabled="state.recovery" @change="model.setGroup(`settings.${group}.enabled`,($event.target as HTMLInputElement).checked)">启用</label></div><div class="fields"><FieldControl v-for="[name,spec] in Object.entries(parameterFields).filter(([name])=>name.startsWith(group==='cash'?'cash.':'rebalance.'))" :key="name" :name="name" :spec="spec" :value="value(name)" :disabled="state.recovery||!enabled(group)" :error="errors[name]" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></section>
         </div>
       </div>
       <div v-show="tab==='bond'" class="strategy-content bento-card">
-        <div class="section-head"><h2>债券控制</h2><label><input type="checkbox" :checked="enabled('bond')" :disabled="state.recovery" @change="model.setGroup('settings.bond.enabled',($event.target as HTMLInputElement).checked)">启用</label><button :disabled="state.recovery" data-reset-group="bond" @click="reset('bond')">{{ v4 ? '按所选预设恢复本组' : '恢复本组默认' }}</button></div>
-        <section v-for="group in bondGroups" v-show="!['curve','tenor'].includes(group.id)||mode==='WEIGHTED_BENCHMARK'" :key="group.id" class="bond-settings" :data-bond-group="group.id">
+        <div class="section-head"><h2>债券控制</h2><label><input type="checkbox" data-switch="settings.bond.enabled" :checked="enabled('bond')" :disabled="state.recovery" @change="model.setGroup('settings.bond.enabled',($event.target as HTMLInputElement).checked)">启用</label><button :disabled="state.recovery || loadingPreset || state.pending" data-reset-group="bond" @click="reset('bond')">{{ v4 ? `按${activePresetLabel}预设恢复债券组` : '恢复本组默认' }}</button></div>
+        <section v-for="group in bondGroups" v-show="!dense(group.id)||invalid(group.names)||mode==='WEIGHTED_BENCHMARK'" :key="group.id" class="bond-settings" :data-bond-group="group.id">
           <header class="settings-heading">
-            <h3>{{ group.title }}</h3><span>{{ group.summary }}</span>
+            <h3>{{ group.title }}</h3><span class="bond-summary">{{ group.summary }}</span>
+            <button v-if="dense(group.id)" :aria-expanded="!!expanded[group.id] || invalid(group.names)" :disabled="invalid(group.names)" @click="expanded[group.id]=!expanded[group.id]">{{ expanded[group.id] || invalid(group.names) ? '收起' : '展开' }}</button>
             <span v-if="group.names.some(name=>errors[name])" class="field-error">需检查输入</span>
           </header>
           <p v-if="group.id === 'duration'" class="duration-hint">理想目标仅作债券页参考；下限和上限用于总览达标判定；容忍度为超出区间后的警告缓冲。</p>
-          <div class="fields"><FieldControl v-for="name in group.names" :key="name" :name="name" :spec="specs[name]!" :value="value(name)" :error="errors[name]" :disabled="state.recovery||!enabled('bond')" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></section>
+          <div v-show="!dense(group.id)||expanded[group.id]||invalid(group.names)" class="fields"><FieldControl v-for="name in group.names" :key="name" :name="name" :spec="specs[name]!" :value="value(name)" :error="errors[name]" :disabled="state.recovery||!enabled('bond')" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></section>
       </div>
       <section v-show="tab==='goals'" class="strategy-content bento-card">
-        <div class="section-head"><h2>长期目标</h2><label><input type="checkbox" :checked="state.draft.goal.enabled===true" :disabled="state.recovery" @change="model.setGoal('enabled',($event.target as HTMLInputElement).checked)">启用</label></div>
+        <div class="section-head"><h2>长期目标</h2><label><input type="checkbox" data-switch="goal.enabled" :checked="state.draft.goal.enabled===true" :disabled="state.recovery" @change="model.setGoal('enabled',($event.target as HTMLInputElement).checked)">启用</label></div>
         <section v-if="v4" class="goal-assumptions">
           <h3 class="settings-heading">目标 G 降档与恢复</h3>
           <div class="fields">

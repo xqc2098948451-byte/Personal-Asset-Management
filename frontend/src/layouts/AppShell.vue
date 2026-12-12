@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
 import CommandDrawer from '../features/commands/CommandDrawer.vue'
-import { isAndroid } from '../features/mobile/android'
+import { isAndroid, trackViewport } from '../features/mobile/android'
 import {
-  androidReleaseVersion, checkAndroidUpdate, downloadAndroidUpdate, type AndroidUpdate, type AndroidUpdateProgress,
+  androidReleaseVersion, cancelAndroidDownload, downloadSize, checkAndroidUpdate, downloadAndroidUpdate, type AndroidUpdate, type AndroidUpdateProgress,
 } from '../features/mobile/update'
 import { theme, toggleTheme } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
@@ -14,6 +14,9 @@ const error = ref('')
 const desktopCollapsed = ref(localStorage.getItem('pam-sidebar-collapsed') === 'true')
 const route = useRoute()
 const viewport = window.matchMedia?.('(max-width: 650px)')
+const rail = window.matchMedia?.('(max-width: 900px), (orientation: landscape) and (max-height: 540px)')
+const compactRail = ref(rail?.matches ?? false)
+function syncRail() { compactRail.value = !!rail?.matches }
 const moreOpen = ref(false)
 const android = isAndroid()
 const availableUpdate = ref<AndroidUpdate | null>(null)
@@ -24,6 +27,29 @@ const installerOpened = ref(false)
 const updateProgress = ref<AndroidUpdateProgress | null>(null)
 const updateInstallError = ref('')
 const updateIntegrityFailed = ref(false)
+let download: AbortController | undefined
+const cancelling = ref(false)
+function cancelFailed(controller: AbortController) {
+  if (download !== controller) return
+  cancelling.value = false
+  updateInstallError.value = '暂时无法取消，请稍后重试。'
+}
+function cancelDownload() {
+  const controller = download
+  if (!controller) return
+  cancelling.value = true
+  if (controller.signal.aborted) void cancelAndroidDownload().catch(() => cancelFailed(controller))
+  else controller.abort()
+}
+function detachDownload() {
+  const previous = download
+  download = undefined
+  previous?.abort()
+  installingUpdate.value = false
+  cancelling.value = false
+  updateProgress.value = null
+}
+watch(() => [api.state.sessionEpoch, api.state.accountId, api.state.authenticated], detachDownload, { flush: 'sync' })
 const updatePercentage = computed(() => {
   const progress = updateProgress.value
   if (!progress?.totalBytes) return undefined
@@ -33,11 +59,19 @@ const updatePercentage = computed(() => {
 function resize(event: MediaQueryListEvent) {
   if (!event.matches) moreOpen.value = false
 }
+let stopViewport: (() => void) | undefined
 onMounted(() => {
+  stopViewport = trackViewport()
+  rail?.addEventListener('change', syncRail)
   viewport?.addEventListener('change', resize)
   if (android) void checkForUpdate()
 })
-onUnmounted(() => viewport?.removeEventListener('change', resize))
+onBeforeUnmount(() => {
+  detachDownload()
+  stopViewport?.()
+  rail?.removeEventListener('change', syncRail)
+  viewport?.removeEventListener('change', resize)
+})
 watch(() => route.fullPath, () => {
   moreOpen.value = false
 })
@@ -107,12 +141,21 @@ async function installUpdate() {
   installerOpened.value = false
   updateProgress.value = null
   updateInstallError.value = ''
+  const controller = new AbortController()
+  download = controller
   try {
-    await downloadAndroidUpdate(update, progress => { updateProgress.value = progress })
+    await downloadAndroidUpdate(update, progress => {
+      if (download === controller) updateProgress.value = progress
+    }, controller.signal, () => cancelFailed(controller))
+    if (download !== controller) return
     installerOpened.value = true
   } catch (cause) {
+    if (download !== controller) return
     const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : undefined
     switch (code) {
+      case 'DOWNLOAD_CANCELLED':
+        updateInstallError.value = '已取消下载。'
+        break
       case 'INSTALL_PERMISSION_REQUIRED':
         updateInstallError.value = '请在系统设置中允许本应用安装未知应用，返回后重试。'
         break
@@ -131,11 +174,16 @@ async function installUpdate() {
         updateInstallError.value = '暂时无法下载并安装更新，请重试。'
     }
   } finally {
-    installingUpdate.value = false
+    if (download === controller) {
+      download = undefined
+      cancelling.value = false
+      installingUpdate.value = false
+    }
   }
 }
 
 function toggleSidebar() {
+  if (compactRail.value) return
   desktopCollapsed.value = !desktopCollapsed.value
   localStorage.setItem('pam-sidebar-collapsed', String(desktopCollapsed.value))
 }
@@ -153,11 +201,11 @@ async function logout() {
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'sidebar-collapsed': desktopCollapsed, 'android-shell': android }">
+  <div class="app-shell" :class="{ 'sidebar-collapsed': compactRail || desktopCollapsed, 'android-shell': android }">
     <a class="skip-link" href="#main-content">跳到页面内容</a>
-    <aside class="sidebar" tabindex="0"
-      :aria-label="desktopCollapsed ? '侧栏，按回车或空格展开' : '侧栏，按回车或空格收起'"
-      :title="desktopCollapsed ? '点击空白处展开侧边栏' : '点击空白处收起侧边栏'"
+    <aside class="sidebar" :tabindex="compactRail ? -1 : 0"
+      :aria-label="compactRail ? '导航' : desktopCollapsed ? '侧栏，按回车或空格展开' : '侧栏，按回车或空格收起'"
+      :title="compactRail ? '导航' : desktopCollapsed ? '点击空白处展开侧边栏' : '点击空白处收起侧边栏'"
       @click="onSidebarClick" @keydown.self.enter.prevent="toggleSidebar" @keydown.self.space.prevent="toggleSidebar">
       <header class="sidebar-header">
         <div class="brand sidebar-brand">
@@ -200,7 +248,7 @@ async function logout() {
         </button>
       </footer>
     </aside>
-    <div class="workspace" :class="{ 'overview-workspace': route.path === '/overview' }">
+    <div class="workspace" data-route-scroll :class="{ 'overview-workspace': route.path === '/overview' }">
       <p v-if="error && !moreOpen" role="alert" class="error-message">{{ error }}</p>
       <p v-if="updateStatus && !moreOpen" role="status" class="update-status workspace-update-status">{{ updateStatus }}</p>
       <main id="main-content" tabindex="-1">
@@ -227,6 +275,7 @@ async function logout() {
     <CommandDrawer v-if="moreOpen" mode="sheet" title="更多" backdrop-class="mobile-more-backdrop"
       class="bottom-sheet mobile-more-sheet" :busy="signingOut" @close="closeMore">
       <div class="mobile-more-handle" aria-hidden="true"></div>
+      <button type="button" class="mobile-more-close" :disabled="signingOut" @click="closeMore">关闭</button>
       <div class="mobile-more-links">
         <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" :to="item.path" @click="closeMore">
           <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path :d="navIcons[item.path]" /></svg>
@@ -252,25 +301,31 @@ async function logout() {
     <CommandDrawer v-else-if="availableUpdate && !signingOut" mode="sheet" title="发现 Android 更新"
       backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" :busy="installingUpdate" @close="closeUpdate">
       <h2>发现 Android 更新</h2>
-      <p>安装包版本 {{ androidReleaseVersion(availableUpdate) }}</p>
-      <p v-if="availableUpdate.notes" class="update-notes">{{ availableUpdate.notes }}</p>
-      <p v-if="availableUpdate.sha256" class="update-status">SHA-256 <code>{{ availableUpdate.sha256.slice(0, 12) }}…</code></p>
+      <div class="update-details" tabindex="0" aria-label="版本说明">
+        <p>安装包版本 {{ androidReleaseVersion(availableUpdate) }}</p>
+        <p v-if="availableUpdate.notes" class="update-notes">{{ availableUpdate.notes }}</p>
+        <p v-if="availableUpdate.sha256" class="update-status">SHA-256 <code>{{ availableUpdate.sha256.slice(0, 12) }}…</code></p>
+      </div>
       <div v-if="installingUpdate" class="update-progress">
         <progress max="100" :value="updatePercentage" aria-label="安装包下载进度" />
         <p class="update-status" role="status">
-          {{ updatePercentage === 100 ? '正在校验安装包…' : updatePercentage === undefined ? '正在下载安装包…' : `已下载 ${updatePercentage}%` }}
+          {{ updateProgress?.phase === 'verifying' ? '正在校验安装包' : cancelling ? '正在取消' : '正在下载' }}
+          {{ downloadSize(updateProgress?.downloadedBytes ?? 0) }}
+          <template v-if="updateProgress?.totalBytes"> / {{ downloadSize(updateProgress.totalBytes) }}（{{ updatePercentage }}%）</template>
         </p>
       </div>
       <p v-if="installerOpened" class="update-status" role="status">已打开系统安装界面，请按提示完成更新。</p>
       <p v-if="updateInstallError" class="error-message" role="alert">{{ updateInstallError }}</p>
       <div class="update-actions">
-        <button type="button" :disabled="installingUpdate" @click="closeUpdate">稍后再说</button>
+        <button v-if="installingUpdate" type="button" :disabled="cancelling || updateProgress?.phase === 'verifying'"
+          @click="cancelDownload">取消下载</button>
+        <button v-else type="button" @click="closeUpdate">{{ installerOpened ? '关闭' : '稍后再说' }}</button>
         <button v-if="updateIntegrityFailed" type="button" :disabled="checkingUpdate" @click="checkForUpdate(true)">
           {{ checkingUpdate ? '正在检查更新…' : '重新检查更新' }}
         </button>
-        <a v-if="availableUpdate.sha256 && availableUpdate.downloadUrl && !installingUpdate && !updateIntegrityFailed"
+        <a v-if="!installerOpened && availableUpdate.sha256 && availableUpdate.downloadUrl && !installingUpdate && !updateIntegrityFailed"
           :href="availableUpdate.downloadUrl">直接下载 APK</a>
-        <button v-if="availableUpdate.sha256 && !updateIntegrityFailed" class="update-install" type="button"
+        <button v-if="!installerOpened && availableUpdate.sha256 && !updateIntegrityFailed" class="update-install action-primary" type="button"
           :disabled="installingUpdate" @click="installUpdate">
           下载并安装
         </button>

@@ -2,14 +2,14 @@ import { expect, test } from '@playwright/test'
 import { installReads } from './read-support'
 import contract from './fixtures/strategy-contract.json' with { type: 'json' }
 
-test('strategy panels stay transparent while fields and summaries use the translucent inset', async ({ page }) => {
+test('strategy panels, fields and summaries use their theme surfaces', async ({ page }) => {
   await installReads(page, {
     '/api/v1/strategies/current/': contract.current,
     '/api/v1/finance/state/': { data: null, business_date: '2026-10-26', data_generation: 0, expense_evidence: [] },
   })
   await page.goto('/strategy')
   const panels = page.locator('.strategy-content')
-  const insetColor = /(?:\/\s*|,\s*)0\.25\)$/
+  const translucent = /(?:\/\s*|,\s*)0\.25\)$/
   await expect(panels).toHaveCount(4)
   for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') await page.getByTitle('切换为深色', { exact: true }).click()
@@ -17,10 +17,14 @@ test('strategy panels stay transparent while fields and summaries use the transl
     for (const tab of ['allocation', 'bond', 'goals', 'income'] as const) {
       await page.locator(`[data-strategy-tab="${tab}"]`).click()
       const panel = page.locator('.strategy-content:visible')
-      await expect(panel).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      const surface = theme === 'light' ? 'rgb(252, 250, 245)' : 'rgb(17, 24, 39)'
+      const insetColor = theme === 'light'
+        ? (tab === 'allocation' || tab === 'bond' ? 'rgb(255, 253, 248)' : 'rgb(247, 245, 239)')
+        : tab === 'income' ? translucent : tab === 'goals' ? 'rgb(23, 31, 48)' : surface
+      await expect(panel).toHaveCSS('background-color', surface)
       await expect(panel).toHaveCSS('border-top-width', '1px')
-      await expect(panel).toHaveCSS('border-left-width', '0px')
-      await expect(panel).toHaveCSS('padding', '20px 0px')
+      await expect(panel).toHaveCSS('border-left-width', '1px')
+      await expect(panel).toHaveCSS('padding', '22px')
       const inset = { allocation: '.strategy-field input', bond: '.strategy-field select', goals: '.goal-summary', income: '.income-summary' }[tab]
       await expect(panel.locator(inset).first()).toHaveCSS('background-color', insetColor)
       await expect(panel.locator(inset).first()).toHaveCSS('border-top-width', '1px')

@@ -143,15 +143,17 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
 
 <template>
   <div class="read-page admin-monitor">
-    <MonitorOverview :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+    <MonitorOverview :initial-loading="busy && !health.receivedAt.value && !settings.receivedAt.value" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
       :scheduler-generation="currentHealth?.scheduler.generation"
       :database-label="databaseLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summary"
       :stale-message="historical ? '部分状态待更新 · 上次记录仅供参考' : undefined"
       :problem-note="currentHealth ? '正式环境 · 最近读取 ' + when(health.receivedAt.value) : '当前运行状态待重新读取'"
       formal @recheck="refresh">
-      <ResourceFeedback :busy="health.busy.value" :error="health.error.value" :has-value="!!healthData"
+      <ResourceFeedback hide-loading source="健康检查"
+        :stale-at="!display.current(healthPath) ? display.metadata.get(healthPath)?.generated_at : undefined" :busy="health.busy.value" :error="health.error.value" :has-value="!!healthData"
         :received-at="health.receivedAt.value" @retry="health.refresh" />
-      <ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
+      <ResourceFeedback hide-loading source="配置"
+        :stale-at="!display.current(settingsPath) ? display.metadata.get(settingsPath)?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
     <FormalOperations :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />

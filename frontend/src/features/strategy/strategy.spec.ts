@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs'
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { ApiClient, draftMemory } from '../../api/client'
+import { ApiClient, ApiError, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
 import template from '../../../tests/fixtures/strategy-v4.json'
 import { crossFieldErrors } from './validation'
@@ -82,6 +84,44 @@ function setup() {
 }
 
 beforeEach(() => { draftMemory.clear() })
+
+describe('strategy workspace feedback', () => {
+  it('never reports a read as a write or a failed load as applied', async () => {
+    const app = setup()
+    app.fetcher.mockRejectedValueOnce(new TypeError('offline'))
+    const w = mount(StrategyView, { props: { client:app.client } })
+    await nextTick()
+    expect(w.get('.strategy-status').text()).toContain('正在读取')
+    expect(w.text()).not.toContain('保存中')
+    await flushPromises()
+    expect(w.get('.strategy-status').text()).toContain('读取失败')
+    expect(w.text()).not.toMatch(/保存中|参数已应用|保存结果未知/)
+    await w.get('.error-message button').trigger('click')
+    await flushPromises()
+    expect(w.get('.strategy-status').text()).toContain('参数已应用')
+    w.unmount()
+  })
+
+  it('keeps the preset visible across tabs and opens invalid weights for navigation', async () => {
+    const app = setup(), w = mount(StrategyView, { props:{client:app.client} })
+    await flushPromises()
+    await w.findAll('button').find(b => b.text() === '应用预设')!.trigger('click')
+    await flushPromises()
+    await w.get('[data-strategy-tab="bond"]').trigger('click')
+    expect(w.get('[aria-label="策略预设"]').isVisible()).toBe(true)
+    expect(w.get('[data-reset-group="bond"]').text()).toBe('按均衡预设恢复债券组')
+    expect(w.get('[data-bond-group="barbell"]').text()).toContain('距 100% 差额 0')
+    const curve = w.get('[data-bond-group="curve"]')
+    expect(curve.get('button').attributes('aria-expanded')).toBe('false')
+    await curve.get('button').trigger('click')
+    await curve.get('input').setValue('bad')
+    expect(curve.get('button').attributes('disabled')).toBeDefined()
+    await w.get('[data-strategy-tab="goals"]').trigger('click')
+    await w.get('.strategy-sticky .field-error').trigger('click')
+    expect(curve.get('input').isVisible()).toBe(true)
+    w.unmount()
+  })
+})
 
 describe('UDR015 current cash configuration wording', () => {
   it('shows the active date with the full version ID available on hover', async () => {
@@ -218,7 +258,13 @@ describe('preview and explicit append-only publication', () => {
     expect(model.state.lastReadAt).toBe(new Date(time).toISOString())
     const readAt = model.state.lastReadAt
     test.fetcher.mockRejectedValueOnce(new TypeError('Controlled offline response'))
-    time += 60000; await model.load(true)
+    time += 60000
+    const refresh = model.load(true)
+    expect(model.state.loadState).toBe('loading')
+    expect(model.state.saveState).toBe('clean')
+    await refresh
+    expect(model.state.loadState).toBe('error')
+    expect(model.state.saveState).toBe('clean')
     expect(model.state.current).toEqual(original); expect(model.state.lastReadAt).toBe(readAt)
     expect(model.state.error).toContain('网络请求未完成')
     expect(test.requests.filter(r => r.init.method === 'POST')).toHaveLength(0)
@@ -340,4 +386,75 @@ describe('v4 strategy', () => {
       expect(crossFieldErrors(bad,{})[key]).toBeTruthy()
     }
   })
+})
+
+it.each(['dispose', 'switch'])('ignores a late strategy read after %s', async reason => {
+  const { client } = setup()
+  const model = createStrategyModel(client)
+  const request = vi.spyOn(client, 'request')
+  const loading = model.load()
+  if (reason === 'dispose') model.dispose()
+  else client.state.sessionEpoch++
+  const replacement = { account: 'new' }
+  draftMemory.set('strategy', replacement)
+  await loading
+  expect(model.state.current).toBeNull()
+  expect(model.state.loadState).toBe('loading')
+  expect(request).toHaveBeenCalledTimes(1)
+  expect(draftMemory.get('strategy')).toBe(replacement)
+})
+
+it('does not recover an account change as a strategy version conflict', async () => {
+  const { client } = setup()
+  const onSaved = vi.fn()
+  const model = createStrategyModel(client, { onSaved })
+  await model.load()
+  await model.previewChanges()
+  model.state.confirmed = true
+  const request = vi.spyOn(client, 'request').mockRejectedValueOnce(new ApiError(409, 'ACCOUNT_SESSION_CHANGED'))
+  await model.save()
+  expect(request).toHaveBeenCalledOnce()
+  expect(onSaved).not.toHaveBeenCalled()
+  expect(draftMemory.size).toBe(0)
+  expect(model.state.recovery).toBe(false)
+})
+
+it('keeps form controls at least 44px tall for coarse pointers', () => {
+  const styles = readFileSync('src/styles.css', 'utf8')
+  const fieldSource = readFileSync('src/features/strategy/FieldControl.vue', 'utf8')
+  const incomeSource = readFileSync('src/features/finance/IncomeAssumptions.vue', 'utf8')
+  for (const [source, selectors] of [
+    [styles, ['input:not([type])', 'input[type="text"]', 'input[type="number"]', 'select', '.el-input__wrapper', '.field-control input', '.field-control select']],
+    [fieldSource, ['.strategy-field :is(input, select)']],
+    [incomeSource, ['.income-fields input', '.income-fields :deep(select)']],
+  ] as const) {
+    const rule = source.match(/@media \(pointer: coarse\)\s*\{([^}]+)}/)?.[1]
+    expect(rule).toMatch(/min-height:\s*44px/)
+    for (const selector of selectors) expect(rule).toContain(selector)
+  }
+})
+
+it.each(['unmount', 'account', 'logout'])('ignores successful writes arriving after %s', async reason => {
+  const { client } = setup()
+  const onSaved = vi.fn()
+  const model = createStrategyModel(client, { onSaved })
+  await model.load()
+  await model.previewChanges()
+  model.state.confirmed = true
+  const request = vi.spyOn(client, 'request')
+  const saving = model.save()
+  if (reason === 'unmount') model.dispose()
+  else if (reason === 'account') client.state.accountId = 42
+  else client.state.authenticated = false
+  if (reason !== 'unmount') expect(draftMemory.size).toBe(0)
+  const replacement = { account: 'replacement' }
+  draftMemory.set('strategy', replacement)
+  draftMemory.set('strategy-original-intent', replacement)
+  await saving
+  expect(request.mock.calls.filter(([path]) => path.includes('current/'))).toHaveLength(0)
+  expect(onSaved).not.toHaveBeenCalled()
+  expect(model.state.saved).toBeNull()
+  expect(model.state.saving).toBe(true)
+  expect(draftMemory.get('strategy')).toBe(replacement)
+  expect(draftMemory.get('strategy-original-intent')).toBe(replacement)
 })

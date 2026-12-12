@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouterHistory } from 'vue-router'
 import { api, ApiClient } from '../api/client'
@@ -71,6 +71,8 @@ export function createAppRouter(history?: RouterHistory, client: ApiClient = api
     ] },
     { path: '/:pathMatch(.*)*', redirect: '/overview' },
   ] })
+  if (!history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+  installRouteScroll(router)
   router.beforeEach(async to => {
     if (isTokenRoute(to.name) && (to.hash || Object.keys(to.query).length)) {
       tokens[to.name] = tokenFromHash(to.hash)
@@ -96,4 +98,73 @@ export function createAppRouter(history?: RouterHistory, client: ApiClient = api
     document.title = `${typeof to.meta.title === 'string' ? to.meta.title : '登录'} · 个人资产管理`
   })
   return router
+}
+
+export function installRouteScroll(router: ReturnType<typeof createRouter>) {
+  const history = router.options.history
+  const saved = new Map<number, { path: string; offset: number }>()
+  let index = Number(history.state.position ?? 0)
+  let pop: number | undefined
+  let pending: (() => void) | undefined
+  history.listen((_to, _from, info) => { pop = index + info.delta })
+  router.afterEach((to, from, failure) => {
+    const restoring = pop !== undefined
+    const target = Number(history.state.position ?? pop ?? index + 1)
+    pop = undefined
+    if (failure) return
+    pending?.()
+    const page = document.scrollingElement ?? document.documentElement
+    const workspace = () => document.querySelector<HTMLElement>('[data-route-scroll]')
+    const scroller = () => window.innerWidth > 650 ? workspace() ?? page : page
+    const previous = scroller()
+    if (from.meta.requiresSession && !to.meta.requiresSession) saved.clear()
+    else saved.set(index, { path: from.path, offset: previous.scrollTop || (previous === page ? window.scrollY : 0) })
+    index = target
+    if (!restoring) saved.delete(target)
+    const entry = restoring ? saved.get(index) : undefined
+    const offset = entry?.path === to.path ? entry.offset : 0
+    void nextTick(() => {
+      if (router.currentRoute.value !== to) return
+      const events = ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown']
+      let observer: ResizeObserver | undefined
+      let timeout: number | undefined
+      let stopped = false
+      let lastOwner: Element | undefined
+      let lastTop = 0
+      function onScroll(event: Event) {
+        // Ignore scroll events queued by our own clamped assignments.
+        if ((event.target === lastOwner || event.target === document || event.target === window)
+          && lastOwner?.scrollTop !== lastTop) stop()
+      }
+      function stop() {
+        stopped = true
+        observer?.disconnect()
+        window.removeEventListener('scroll', onScroll, true)
+        window.clearTimeout(timeout)
+        for (const event of events) window.removeEventListener(event, stop, true)
+        if (pending === stop) pending = undefined
+      }
+      function restore() {
+        if (stopped) return
+        const owner = scroller()
+        const panel = workspace()
+        if (panel && panel !== owner) panel.scrollTop = 0
+        if (owner !== page) page.scrollTop = 0
+        owner.scrollTop = offset
+        lastOwner = owner
+        lastTop = owner.scrollTop
+        if (Math.abs(lastTop - offset) < 1) stop()
+      }
+      const main = workspace()?.querySelector('main')
+      if (main && offset && typeof ResizeObserver !== 'undefined') {
+        pending = stop
+        observer = new ResizeObserver(restore)
+        observer.observe(main)
+        window.addEventListener('scroll', onScroll, true)
+        for (const event of events) window.addEventListener(event, stop, true)
+        timeout = window.setTimeout(stop, 2000)
+      }
+      restore()
+    })
+  })
 }

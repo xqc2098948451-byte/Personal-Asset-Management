@@ -1,9 +1,13 @@
 .asset-bento-page {
+  container-name: asset;
+  container-type: inline-size;
   --asset-card-gap: 14px;
   --asset-card-padding: clamp(12px, 1.55vw, 22px);
 }
 .asset-bento-page .asset-panel { display: grid; gap: var(--asset-card-gap); min-width: 0; }
 .asset-bento-page .asset-card { padding: var(--asset-card-padding); margin-block: 0; }
+.asset-bento-page > .bond-metrics,
+.asset-bento-page > .fund-metrics,
 .asset-bento-page > .asset-card,
 .asset-bento-page > [role="tabpanel"] { margin-block-end: var(--asset-card-gap); }
 .asset-bento-page .asset-tabs { margin-block-end: var(--asset-card-gap); }
@@ -69,4 +73,41 @@ details[open] > .asset-list-summary .asset-list-line:last-child > :last-child::a
 @media (max-width: 650px) {
   .asset-bento-page { --asset-card-gap: 10px; }
   .asset-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.asset-bento-page:has([data-panel="pool"] :is(.error-message,.panel-error,[role="alert"])) [data-tab="pool"][aria-selected="false"]::after,
+.asset-bento-page:has([data-panel="dca"] :is(.error-message,.panel-error,[role="alert"])) [data-tab="dca"][aria-selected="false"]::after,
+.asset-bento-page:has([data-panel="holdings"] :is(.error-message,.panel-error,[role="alert"])) [data-tab="holdings"][aria-selected="false"]::after,
+.asset-bento-page:has([data-panel="quotes"] :is(.error-message,.panel-error,[role="alert"])) [data-tab="quotes"][aria-selected="false"]::after,
+.asset-bento-page:has([data-panel="trial"] :is(.error-message,.panel-error,[role="alert"])) [data-tab="trial"][aria-selected="false"]::after,
+.asset-bento-page:has([data-panel="accounts"] :is(.error-message,.panel-error,[role="alert"])) [data-tab="accounts"][aria-selected="false"]::after,
+.asset-bento-page:has([data-panel="liabilities"] :is(.error-message,.panel-error,[role="alert"])) [data-tab="liabilities"][aria-selected="false"]::after {
+  content: "!";
+  display:inline-grid;
+  place-items:center;
+  margin-inline-start:4px;
+  width:1.3em;
+  border-radius:50%;
+  background:var(--pam-danger);
+  color:var(--pam-surface);
+  font-weight:700;
+}
+.asset-bento-page .table-scroll {
+  background:linear-gradient(to left,var(--pam-border-soft),transparent 12px) right / 16px 100% no-repeat;
+}
+.asset-bento-page .table-scroll :is(.quotes-table,.dca-table,.unified-pool-table,.gold-pool-table,.expense-table,.flow-payment-table,.payment-table) tr > :first-child {
+  position:sticky;
+  left:0;
+  background:var(--pam-surface);
+}
+
+@container asset (max-width: 900px) {
+  .asset-bento-page .asset-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container asset (max-width: 360px) {
+  .asset-bento-page .asset-kpis { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (pointer: coarse) {
+  .asset-bento-page :is(.asset-tabs, .asset-card-list, .asset-list-toolbar) button { min-height: 44px; min-width: 44px; }
 }

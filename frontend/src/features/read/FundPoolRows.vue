@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import FundPoolTable from './FundPoolTable.vue'
 import NavReading from './NavReading.vue'
 import PurchaseStatusCell from './PurchaseStatusCell.vue'
@@ -18,7 +18,8 @@ const props = defineProps<{
   pagination?: TableProps['pagination']
 }>()
 const emit = defineEmits<{ sort: [column: 'fee' | 'comparison']; page: [offset: number] }>()
-const compact = useCompactAssetLayout()
+const frame = ref<HTMLElement|null>(null)
+const compact = useCompactAssetLayout(frame, props.variant === 'gold' ? 940 : 840)
 const labels = { us: '基金池份额', dividend: 'A股红利指数场外份额', gold: '黄金基金池明细' }
 const sortColumns = computed(() => [
   { key: 'fee' as const, sortLabel: '综合费率', order: props.feeSort },
@@ -34,6 +35,7 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
 </script>
 
 <template>
+  <div ref="frame" class="pool-container">
   <div v-if="!compact" class="bento-card pool-table-frame">
     <FundPoolTable v-bind="props" @sort="emit('sort', $event)" @page="emit('page', $event)">
       <template v-if="$slots.pagination" #pagination><slot name="pagination" /></template>
@@ -82,9 +84,15 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
       </div>
     </slot>
   </template>
+  </div>
 </template>
 
 <style scoped>
+.pool-container { container-type:inline-size; min-width:0; }
+@container (max-width: 940px) {
+  .asset-list-toolbar { display:flex; gap:6px; flex-wrap:wrap; }
+  .asset-card-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); }
+}
 .pool-table-frame { padding: 0 10px; box-shadow: none; }
 .asset-list-card .positive { color: var(--pam-success); }
 .asset-list-card .negative { color: var(--pam-danger); }

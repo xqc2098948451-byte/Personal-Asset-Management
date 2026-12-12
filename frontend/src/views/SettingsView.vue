@@ -102,16 +102,19 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
 </script>
 <template>
   <div class="read-page settings-page monitor-page">
-    <MonitorOverview :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+    <MonitorOverview :initial-loading="busy && !health.receivedAt.value && !settings.receivedAt.value && !risk.receivedAt.value" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
       :database-label="dbLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summaryTitle"
       :stale-message="stale ? '部分快照待更新 · 上次记录仅供参考' : undefined"
       :stale-title="!healthCurrent ? '健康快照上次生成 ' + when(display.metadata.get('/api/v1/system/health/')?.generated_at) : undefined"
       :problem-note="dayObservation ? dayObservation.date + '（北京时间） · 评估 ' + when(dayObservation.evaluated_at) : '当天窗口依据尚未取得'"
       @recheck="recheck">
       <p v-if="h?.runtime_observation?.stop_requested || h?.runtime_observation?.status === 'STOP_REQUIRED'" class="stop-notice" role="alert">{{ stopLabel }}。</p>
-      <div class="monitor-feedback" aria-label="系统健康读取反馈"><ResourceFeedback :busy="health.busy.value" :error="health.error.value" :has-value="!!h" :received-at="health.receivedAt.value" @retry="health.refresh" /></div>
-      <div aria-label="允许设置读取反馈"><ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
-      <ResourceFeedback :busy="risk.busy.value" :error="risk.error.value" :has-value="!!risk.value.value" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
+      <div class="monitor-feedback" aria-label="系统健康读取反馈"><ResourceFeedback hide-loading source="健康检查"
+        :stale-at="!display.current('/api/v1/system/health/') ? display.metadata.get('/api/v1/system/health/')?.generated_at : undefined" :busy="health.busy.value" :error="health.error.value" :has-value="!!h" :received-at="health.receivedAt.value" @retry="health.refresh" /></div>
+      <div aria-label="允许设置读取反馈"><ResourceFeedback hide-loading source="配置"
+        :stale-at="!display.current('/api/v1/system/settings/') ? display.metadata.get('/api/v1/system/settings/')?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
+      <ResourceFeedback hide-loading source="估值依据"
+        :stale-at="!display.current('/api/v1/risk/') ? display.metadata.get('/api/v1/risk/')?.generated_at : undefined" :busy="risk.busy.value" :error="risk.error.value" :has-value="!!risk.value.value" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
       <template #problem-evidence="{ problem }">
         <ProblemEvidence v-if="currentHealth" :h="currentHealth" :problem="problem" />
       </template>

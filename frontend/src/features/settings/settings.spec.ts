@@ -395,9 +395,11 @@ describe('WU038 typed system health/settings', () => {
       return fixture.request<T>(path)
     } }
     const w = mount(SettingsView, { props: { transport } }); await nextTick()
+    expect(w.findAll('[data-monitor-summary] .read-notice')).toHaveLength(1)
     expect(w.text()).toContain('正在读取'); done(wire.assets.health); await flushPromises()
     fail = true; await w.get('[data-monitor-refresh]').trigger('click'); await flushPromises()
     expect(w.text()).toContain('保留上次成功视图')
+    expect(w.get('[aria-label="系统健康读取反馈"]').text()).toMatch(/健康检查.*上次成功：\d\d-\d\d/)
     expect(w.get('.monitor-stats').text()).toContain('上次可读取')
     expect(w.get('[data-backup]').text()).toContain('待核实')
     w.unmount()

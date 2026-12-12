@@ -1,4 +1,4 @@
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { record as object } from '../read/decode'
 import { ApiClient, ApiError, draftMemory } from '../../api/client'
 import { copyDraft as copy, sendCommand } from '../commands/intent'
@@ -159,8 +159,19 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   let originalIntent = copy(draftMemory.get('strategy-original-intent') ?? null) as OriginalIntent | null
   const state = reactive({ current: null as Version | null, draft: null as Candidate | null,
     generation: 0, activationDate: '', lastReadAt: '', history: [] as Version[], detail: null as Version | null,
-    count: 0, offset: 0, pending: false, preview: null as Preview | null, confirmed: false,
-    saved: null as Version | null, error: '', notice: '', fieldErrors: {} as Record<string, string>,
+    count: 0, offset: 0, loadState: 'idle' as 'idle'|'loading'|'loaded'|'error',
+    saving: false, readError: '', saveError: '',
+    get pending(): boolean { return this.saving || this.loadState === 'loading' },
+    get error(): string { return [this.readError, this.saveError].filter(Boolean).join(' ') },
+    get saveState(): 'clean'|'dirty'|'saving'|'saved'|'error'|'confirm_pending' {
+      if (this.saving) return 'saving'
+      if (this.recovery) return 'confirm_pending'
+      if (this.saveError || Object.keys(this.validationErrors).length || Object.values(this.fieldErrors).some(Boolean)) return 'error'
+      if (dirtyCount.value) return 'dirty'
+      return this.saved ? 'saved' : 'clean'
+    },
+    preview: null as Preview | null, confirmed: false,
+    saved: null as Version | null, notice: '', fieldErrors: {} as Record<string, string>,
     validationErrors: {} as Record<string, string>, conflicts: {} as Record<string, string>,
     recovery: originalIntent !== null, recoveryReady: false })
   function differences(before: Candidate, after: Candidate) {
@@ -181,15 +192,36 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   let validationAttempted = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let disposed = false
+  const { sessionEpoch, accountId } = client.state
+  let ownedDraft = draftMemory.get('strategy')
+  let ownedIntent = draftMemory.get('strategy-original-intent')
+  function active(error?: unknown) {
+    if (disposed) return false
+    if (client.state.sessionEpoch === sessionEpoch && client.state.accountId === accountId &&
+        client.state.authenticated !== false && !(error instanceof ApiError && error.code === 'ACCOUNT_SESSION_CHANGED')) return true
+    dispose()
+    // A replacement model may already have written its own entries.
+    if (ownedDraft && draftMemory.get('strategy') === ownedDraft) draftMemory.delete('strategy')
+    if (ownedIntent && draftMemory.get('strategy-original-intent') === ownedIntent) draftMemory.delete('strategy-original-intent')
+    return false
+  }
+  const stopSessionWatch = watch(
+    () => [client.state.sessionEpoch, client.state.accountId, client.state.authenticated],
+    () => { active() }, { flush: 'sync' },
+  )
+  function rememberIntent(intent: OriginalIntent) {
+    ownedIntent = copy(intent)
+    draftMemory.set('strategy-original-intent', ownedIntent)
+  }
   function schedule() {
     clearTimeout(timer)
-    if (disposed || state.recovery || !dirtyCount.value) return
+    if (!active() || state.readError || state.recovery || !dirtyCount.value) return
     timer = setTimeout(async () => {
-      if (state.pending || state.recovery || disposed) return
+      if (state.pending || state.recovery || !active()) return
       await applyChanges()
     }, 900)
   }
-  function dispose() { disposed = true; clearTimeout(timer) }
+  function dispose() { disposed = true; stopSessionWatch(); clearTimeout(timer) }
   function validateDraft() {
     if (!state.draft) return
     const invalid = {...state.conflicts, ...Object.fromEntries(Object.entries(state.fieldErrors).filter(([, message]) => !!message))}
@@ -202,11 +234,13 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       catch { if (!invalid['goal.' + name]) invalid['goal.' + name] = fieldValueHint(spec) }
     }
     state.validationErrors = crossFieldErrors(state.draft, invalid)
-    if (state.error.startsWith('配置校验未通过')) state.error = Object.keys(state.validationErrors).length
+    if (state.saveError.startsWith('配置校验未通过')) state.saveError = Object.keys(state.validationErrors).length
       ? `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。` : ''
   }
   const remember = () => {
-    if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id, conflicts:state.conflicts, fieldErrors:state.fieldErrors }))
+    if (!active() || !state.draft || !state.current) return
+    ownedDraft = copy({ candidate: state.draft, base_version: state.current.id, conflicts: state.conflicts, fieldErrors: state.fieldErrors })
+    draftMemory.set('strategy', ownedDraft)
   }
   const invalidate = () => { previewRevision++; state.preview = null; state.confirmed = false; state.saved = null; signature = ''; idempotencyKey = '' }
   const clearIntent = () => {
@@ -214,6 +248,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   async function currentRead(preserve: boolean) {
     const envelope = object(await client.request(ROOT + 'current/')), version = parseVersion(envelope.data)
+    if (!active()) return
     assert(envelope.strategy_version_id === version.id)
     const currentGeneration = generation(envelope.data_generation), activation = object(envelope.activation)
     assert(activation.strategy_version_id === version.id); utcTimestamp(activation.effective_at)
@@ -259,31 +294,63 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   async function historyRead(offset: number) {
     const envelope = object(await client.request(ROOT + `?limit=20&offset=${offset}`))
+    if (!active()) return
     assert(Array.isArray(envelope.data)); const versions = envelope.data.map(parseVersion)
     const pagination = object(envelope.pagination); generation(pagination.count)
     assert(pagination.offset === offset && pagination.limit === 20)
     state.history = versions; state.offset = offset; state.count = Number(pagination.count)
   }
+  async function readStrategy(request: () => Promise<void>) {
+    if (!active()) return
+    state.loadState = 'loading'
+    state.readError = ''
+    try {
+      await request()
+      if (!active()) return
+      state.loadState = 'loaded'
+    } catch (error) {
+      if (!active(error)) return
+      state.loadState = 'error'
+      state.readError = error instanceof ApiError ? '策略读取失败，请重新查询。' : '网络请求未完成，请重新查询策略。'
+    } finally {
+      if (!state.error && !state.recovery) schedule()
+    }
+  }
+  async function refreshAfterWrite() {
+    if (!active()) return
+    state.saving = false
+    await readStrategy(() => currentRead(true))
+  }
   async function load(preserve = false, offset = 0) {
+    if (!active()) return
     if (state.pending) return
-    state.pending = true; state.error = ''; state.recoveryReady = false; invalidate()
-    try { await currentRead(preserve); await historyRead(offset); state.recoveryReady = state.recovery }
-    catch (error) { state.error = errorText(error) }
-    finally { state.pending = false; if(!state.error && !state.recovery) schedule() }
+    state.saveError = ''; state.recoveryReady = false; invalidate()
+    await readStrategy(async () => {
+      await currentRead(preserve)
+      if (!active()) return
+      await historyRead(offset)
+      if (!active()) return
+      state.recoveryReady = state.recovery
+    })
   }
   async function loadHistory(offset: number) {
+    if (!active()) return
     if (state.pending || !Number.isSafeInteger(offset) || offset < 0) return
-    state.pending = true
-    try { await historyRead(offset) } catch (error) { state.error = errorText(error) }
-    finally { state.pending = false }
+    await readStrategy(() => historyRead(offset))
   }
   async function showVersion(id: string) {
+    if (!active()) return
     if (state.pending || !UUID.test(id)) return
-    state.pending = true; state.detail = null
-    try { const data = parseVersion(object(await client.request(ROOT + id + '/')).data); assert(data.id === id); state.detail = data }
-    catch (error) { state.error = errorText(error) } finally { state.pending = false }
+    state.detail = null
+    await readStrategy(async () => {
+      const data = parseVersion(object(await client.request(ROOT + id + '/')).data)
+      if (!active()) return
+      assert(data.id === id)
+      state.detail = data
+    })
   }
   function setParameter(name: string, value: Value) {
+    if (!active()) return
     if (state.recovery || !state.draft || groupSwitchFields[name]) return
     if (!state.draft.parameters[name] && !(state.draft.schema_version < 3 && benchmarkFields[name])) return
     if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); remember(); schedule() }
@@ -292,6 +359,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (validationAttempted) validateDraft()
   }
   function setGoal(name: string, value: Value) {
+    if (!active()) return
     if (state.recovery || !state.draft || !goalFields[name]) return
     if(state.conflicts['goal.'+name]) { delete state.conflicts['goal.'+name]; validateDraft(); remember(); schedule() }
     if (JSON.stringify(state.draft.goal[name]) === JSON.stringify(value)) return
@@ -299,6 +367,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (validationAttempted) validateDraft()
   }
   function fieldError(name: string, message: string) {
+    if (!active()) return
     if ((state.fieldErrors[name] ?? '') === message) return
     invalidate(); state.fieldErrors[name] = message; remember(); schedule()
     if (validationAttempted) validateDraft()
@@ -312,12 +381,14 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       state.draft.parameters[name] = { type: 'decimal', unit: 'fraction', value }
   }
   function setGroup(name: string, enabled: boolean) {
+    if (!active()) return
     if (state.recovery || !state.draft || !groupSwitchFields[name] || (state.draft.schema_version === 4 && !state.draft.parameters[name])) return
     if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); remember(); schedule() }
     if (state.draft.parameters[name]?.value === enabled) return
     invalidate(); promote(); state.draft.parameters[name]!.value = enabled; remember(); schedule()
   }
   function applyPreset(preset: Candidate) {
+    if (!active()) return
     if (!state.draft || state.pending || state.recovery || preset.schema_version !== 4) return
     const next = parseCandidate(preset)
     next.goal = copy(state.draft.goal)
@@ -325,58 +396,65 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     state.draft = next
     state.fieldErrors = Object.fromEntries(Object.entries(state.fieldErrors).filter(([path]) =>
       path.startsWith('goal.') && !allFields[path]))
-    state.conflicts = {}; state.error = ''; state.notice = ''
+    state.conflicts = {}; state.saveError = ''; state.notice = ''
     validateDraft(); remember(); schedule()
   }
   function discardDraft() {
+    if (!active()) return
     if (state.pending || state.recovery || !state.current) return
     invalidate(); state.draft = copy(state.current.configuration)
-    state.fieldErrors = {}; state.validationErrors = {}; state.conflicts = {}; state.error = ''; state.notice = ''
+    state.fieldErrors = {}; state.validationErrors = {}; state.conflicts = {}; state.saveError = ''; state.notice = ''
     validationAttempted = false
     draftMemory.delete('strategy')
   }
   async function applyChanges() {
+    if (!active()) return
     if (state.pending || state.recovery || !state.current || !state.draft ||
         !dirtyCount.value) return
     await previewChanges()
+    if (!active()) return
     if (state.preview && !state.error && !state.recovery) {
       state.confirmed = true
       await save()
     }
   }
   async function previewChanges() {
-    if (disposed || state.recovery || state.pending || !state.current || !state.draft) return
+    if (!active() || state.recovery || state.pending || !state.current || !state.draft) return
     invalidate(); validationAttempted = true; validateDraft()
     if (Object.keys(state.validationErrors).length) {
-      state.error = `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。`
+      state.saveError = `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。`
       remember(); return
     }
-    state.pending = true; state.error = ''; state.notice = ''
+    state.saving = true; state.saveError = ''; state.notice = ''
     const revision = previewRevision
     const requested = copy(state.draft), captured = JSON.stringify(requested), base = state.current.id, baseGeneration = state.generation, before = copy(state.current.configuration)
     try {
       const envelope = object(await client.request(ROOT + 'preview/', { method: 'POST',
         body: { candidate: copy(requested), base_version: base, base_generation: baseGeneration } }))
-      if (disposed || revision !== previewRevision) return
+      if (!active() || revision !== previewRevision) return
       const preview = parsePreview(envelope.data, before, requested)
       assert(preview.base_version === base && preview.base_generation === baseGeneration)
       if (JSON.stringify(state.draft) !== captured) { state.notice = '草稿已改变，请重新预览。'; return }
       state.preview = preview; signature = captured; idempotencyKey = key(); remember()
     } catch (error) {
-      if (disposed || revision !== previewRevision) return
-      state.error = errorText(error)
+      if (!active(error) || revision !== previewRevision) return
+      state.saveError = errorText(error)
       if (error instanceof ApiError && error.status === 409) {
-        try { await currentRead(true) } catch { /* Preserve the draft and original failure. */ }
+        await refreshAfterWrite()
       }
-    } finally { state.pending = false; if (!state.preview && !state.error) schedule() }
+    } finally {
+      if (active()) { state.saving = false; if (!state.preview && !state.error) schedule() }
+    }
   }
   async function sendOriginal() {
+    if (!active()) return
     assert(originalIntent)
     const operation = copy(originalIntent)
-    state.pending = true; state.error = ''; state.saved = null
+    state.saving = true; state.saveError = ''; state.saved = null
     state.recoveryReady = false
     try {
       const envelope = object(await sendCommand(client, ROOT, operation))
+      if (!active()) return
       const saved = parseVersion(envelope.data)
       assert(saved.content_hash === operation.body.content_hash && saved.parent_version === operation.body.base_version
         && sameCandidate(saved.configuration, operation.body.candidate))
@@ -385,37 +463,43 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       invalidate(); state.saved = saved; state.current = saved
       if (!newerDraft) { draftMemory.delete('strategy'); state.draft = copy(saved.configuration) }
       options.onSaved?.(operation.body.base_generation)
-      try { await currentRead(true); if (!dirtyCount.value && !Object.values(state.fieldErrors).some(Boolean)) draftMemory.delete('strategy') }
-      catch { state.notice = '版本已保存，列表刷新未完成；可查询当前版本。' }
+      await refreshAfterWrite()
+      if (!active()) return
+      if (state.readError) state.notice = '版本已保存，列表刷新未完成；可查询当前版本。'
+      else if (!dirtyCount.value && !Object.values(state.fieldErrors).some(Boolean)) draftMemory.delete('strategy')
     } catch (error) {
-      invalidate(); state.error = errorText(error); remember()
+      if (!active(error)) return
+      invalidate(); state.saveError = errorText(error); remember()
       const unknown = !(error instanceof ApiError) || error.status === 0 || error.status >= 500 || error.code === 'INVALID_RESPONSE'
       if (unknown) {
-        state.recovery = true; draftMemory.set('strategy-original-intent', copy(operation))
-        state.error += ' 保存结果未知；原请求已保留，请先查询当前版本，再决定按原请求重发。'
+        state.recovery = true; rememberIntent(operation)
+        state.saveError += ' 保存结果未知；原请求已保留，请先查询当前版本，再决定按原请求重发。'
       } else clearIntent()
       if (error instanceof ApiError && error.status === 409) {
-        try { await currentRead(true) } catch { /* No write retry and no draft overwrite. */ }
+        await refreshAfterWrite()
       }
-    } finally { state.pending = false; if (!state.error) schedule() }
+    } finally {
+      if (active()) { state.saving = false; if (!state.error) schedule() }
+    }
   }
   async function save() {
-    if (disposed || state.recovery || state.pending || !state.preview || !state.confirmed || !state.draft) return
+    if (!active() || state.recovery || state.pending || !state.preview || !state.confirmed || !state.draft) return
     validateDraft()
     if (Object.keys(state.validationErrors).length) { invalidate(); remember(); return }
     if (JSON.stringify(state.draft) !== signature || now() >= state.preview.expires_at * 1000) {
-      invalidate(); state.error = '内容或预览已失效，请重新预览。'; remember(); return
+      invalidate(); state.saveError = '内容或预览已失效，请重新预览。'; remember(); return
     }
     const preview = copy(state.preview)
     originalIntent = { key: idempotencyKey, body: { candidate: preview.candidate, base_version: preview.base_version,
       base_generation: preview.base_generation, preview_id: preview.preview_id, content_hash: preview.content_hash, challenge: preview.challenge } }
-    draftMemory.set('strategy-original-intent', copy(originalIntent))
+    rememberIntent(originalIntent)
     await sendOriginal()
   }
   async function retryOriginal() {
+    if (!active()) return
     if (state.pending || !state.recovery || !state.recoveryReady || !originalIntent) return
     await sendOriginal()
   }
   return { state, dirtyCount, changedPaths, load, loadHistory, showVersion, setParameter, setGoal, setGroup, fieldError,
-    previewChanges, save, applyChanges, applyPreset, discardDraft, retryOriginal, dispose }
+    previewChanges, save, applyChanges, applyPreset, discardDraft, retryOriginal, dispose, active }
 }

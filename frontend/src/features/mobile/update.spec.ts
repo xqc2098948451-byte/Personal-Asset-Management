@@ -1,3 +1,4 @@
+import nativeSource from '../../../android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java?raw'
 import { App } from '@capacitor/app'
 import { Capacitor, CapacitorHttp } from '@capacitor/core'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -7,7 +8,7 @@ import AppShell from '../../layouts/AppShell.vue'
 import { checkAndroidUpdate, downloadAndroidUpdate } from './update'
 
 vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn() } }))
-const plugin = vi.hoisted(() => ({ addListener: vi.fn(), downloadAndInstall: vi.fn() }))
+const plugin = vi.hoisted(() => ({ cancelDownload: vi.fn(), addListener: vi.fn(), downloadAndInstall: vi.fn() }))
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: vi.fn(), getPlatform: vi.fn() },
   CapacitorHttp: { request: vi.fn() },
@@ -153,4 +154,31 @@ it('blocks APK actions until a recheck supplies a digest', async () => {
   } finally {
     view.unmount()
   }
+})
+
+it('cancels an active native download and ignores late progress and success', async () => {
+  const controller = new AbortController(), report = vi.fn()
+  const remove = vi.fn().mockResolvedValue(undefined)
+  plugin.addListener.mockResolvedValue({ remove })
+  plugin.cancelDownload.mockResolvedValue(undefined)
+  let finish!: () => void
+  plugin.downloadAndInstall.mockReturnValue(new Promise<void>(resolve => { finish = resolve }))
+  const operation = downloadAndroidUpdate({ versionCode: 10, downloadUrl, sha256 }, report, controller.signal)
+  await flushPromises()
+  controller.abort()
+  expect(plugin.cancelDownload).toHaveBeenCalledOnce()
+  expect(remove).toHaveBeenCalledOnce()
+  plugin.addListener.mock.calls[0]![1]({ downloadedBytes: 100 })
+  expect(report).not.toHaveBeenCalled()
+  finish()
+  await expect(operation).rejects.toMatchObject({ code: 'DOWNLOAD_CANCELLED' })
+  expect(remove).toHaveBeenCalledOnce()
+})
+
+it('keeps APK cleanup on both sides of the native installer handoff', () => {
+  expect(nativeSource).toMatch(/finally \{\s*if \(!handedOff\) \{\s*removeTemporaryApk\(apk\)/)
+  expect(nativeSource).toContain('Files.deleteIfExists(apk.toPath())')
+  expect(nativeSource).toContain('phase.compareAndSet(Phase.VERIFYING, Phase.CANCELLED)')
+  expect(nativeSource).toContain('phase.compareAndSet(Phase.VERIFYING, Phase.INSTALLING)')
+  expect(nativeSource).toMatch(/finally \{\s*if \(!launched\) removeTemporaryApk\(apk\)/)
 })

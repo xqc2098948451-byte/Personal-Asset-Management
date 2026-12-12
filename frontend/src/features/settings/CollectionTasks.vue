@@ -234,73 +234,75 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
       </tbody></table></div>
     <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
     <dialog ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
-      <template v-if="selected">
-        <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
+      <header v-if="selected" class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
-        <p class="schedule">{{ scheduleLabel(selected) }} · 北京时间</p>
-        <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
-        <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
-          <div v-if="selected.source_checks" class="check-heading">
-            <h3>{{ check.name }}</h3>
-            <span class="outcome" :data-outcome="laneStatus(check)">{{ laneStatus(check) }}</span>
-          </div>
-          <p class="result-hint" :data-failed="['异常', '失败'].includes(laneStatus(check))">{{ output(check) }}<template v-if="check.reason"> · {{ operationalReason(check.reason) }}</template></p>
-          <dl class="task-facts">
-            <dt>计划窗口</dt><dd>{{ laneWindow(check) }}
-              <small v-if="check.today?.window_start">{{ drawerTime(check.today.window_start) }}<template v-if="check.today.window_end"> 至 {{ drawerTime(check.today.window_end) }}</template></small>
-              <small v-if="check.today?.reason && check.today.reason !== check.reason">{{ operationalReason(check.today.reason) }}</small>
-            </dd>
-            <dt>最近实际检查</dt><dd>{{ drawerTime(check.checked_at) }}</dd>
-            <template v-if="check.succeeded_count != null && check.scheduled_slot">
-              <dt>最近实际轮次</dt><dd>{{ drawerTime(check.scheduled_slot) }}<small>本轮已检查 {{ check.round_checked ?? '—' }} / {{ check.round_expected ?? '—' }} 份额</small></dd>
-            </template>
-            <template v-else-if="check.scheduled_slot && !check.today?.window_start">
-              <dt>最近计划轮次</dt><dd>{{ drawerTime(check.scheduled_slot) }}</dd>
-            </template>
-            <template v-if="check.job">
-              <dt>最近成功</dt><dd>{{ drawerTime(check.job.last_success_at) }}</dd>
-              <template v-if="jobVersions?.has(check.job.job_key)"><dt>配置版本</dt><dd>v{{ jobVersions.get(check.job.job_key) }}</dd></template>
-            </template>
-            <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
-            <template v-if="check.round_requests != null"><dt>本轮外部请求</dt><dd>{{ check.round_requests }} 次</dd></template>
-            <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
-            <template v-if="check.lane === 'yield-curve' && !unconnected?.has(check.lane) && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
-            <dt>下一计划</dt><dd>{{ drawerTime(check.today?.next_start ?? check.next_slot) }}</dd>
-            <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ drawerTime(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
-          </dl>
-          <section v-if="check.lane === 'abc-bond' && bondReceipts.length" class="failed-shares" aria-label="银行报价回执">
-            <h3>各行最近回执</h3>
-            <ul>
-              <li v-for="report in bondReceipts" :key="report.source_id">
-                <strong>{{ operationalLabel(report.source_id) }}</strong> · {{ operationalLabel(report.last_outcome) }}
-                <small>{{ drawerTime(report.checked_at ?? report.captured_at) }}</small>
-                <small v-if="report.counts">请求 {{ report.counts.requested }} · 收到 {{ report.counts.received }} · 发布 {{ report.counts.published }} · 失败 {{ report.counts.failed }}</small>
-              </li>
-            </ul>
+      <div class="task-body">
+        <template v-if="selected">
+          <p class="schedule">{{ scheduleLabel(selected) }} · 北京时间</p>
+          <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
+          <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
+            <div v-if="selected.source_checks" class="check-heading">
+              <h3>{{ check.name }}</h3>
+              <span class="outcome" :data-outcome="laneStatus(check)">{{ laneStatus(check) }}</span>
+            </div>
+            <p class="result-hint" :data-failed="['异常', '失败'].includes(laneStatus(check))">{{ output(check) }}<template v-if="check.reason"> · {{ operationalReason(check.reason) }}</template></p>
+            <dl class="task-facts">
+              <dt>计划窗口</dt><dd>{{ laneWindow(check) }}
+                <small v-if="check.today?.window_start">{{ drawerTime(check.today.window_start) }}<template v-if="check.today.window_end"> 至 {{ drawerTime(check.today.window_end) }}</template></small>
+                <small v-if="check.today?.reason && check.today.reason !== check.reason">{{ operationalReason(check.today.reason) }}</small>
+              </dd>
+              <dt>最近实际检查</dt><dd>{{ drawerTime(check.checked_at) }}</dd>
+              <template v-if="check.succeeded_count != null && check.scheduled_slot">
+                <dt>最近实际轮次</dt><dd>{{ drawerTime(check.scheduled_slot) }}<small>本轮已检查 {{ check.round_checked ?? '—' }} / {{ check.round_expected ?? '—' }} 份额</small></dd>
+              </template>
+              <template v-else-if="check.scheduled_slot && !check.today?.window_start">
+                <dt>最近计划轮次</dt><dd>{{ drawerTime(check.scheduled_slot) }}</dd>
+              </template>
+              <template v-if="check.job">
+                <dt>最近成功</dt><dd>{{ drawerTime(check.job.last_success_at) }}</dd>
+                <template v-if="jobVersions?.has(check.job.job_key)"><dt>配置版本</dt><dd>v{{ jobVersions.get(check.job.job_key) }}</dd></template>
+              </template>
+              <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
+              <template v-if="check.round_requests != null"><dt>本轮外部请求</dt><dd>{{ check.round_requests }} 次</dd></template>
+              <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
+              <template v-if="check.lane === 'yield-curve' && !unconnected?.has(check.lane) && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
+              <dt>下一计划</dt><dd>{{ drawerTime(check.today?.next_start ?? check.next_slot) }}</dd>
+              <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ drawerTime(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
+            </dl>
+            <section v-if="check.lane === 'abc-bond' && bondReceipts.length" class="failed-shares" aria-label="银行报价回执">
+              <h3>各行最近回执</h3>
+              <ul>
+                <li v-for="report in bondReceipts" :key="report.source_id">
+                  <strong>{{ operationalLabel(report.source_id) }}</strong> · {{ operationalLabel(report.last_outcome) }}
+                  <small>{{ drawerTime(report.checked_at ?? report.captured_at) }}</small>
+                  <small v-if="report.counts">请求 {{ report.counts.requested }} · 收到 {{ report.counts.received }} · 发布 {{ report.counts.published }} · 失败 {{ report.counts.failed }}</small>
+                </li>
+              </ul>
+            </section>
+            <section v-if="check.failed_items?.length" class="failed-shares" aria-label="失败份额">
+              <h3>失败份额</h3>
+              <ul>
+                <li v-for="item in check.failed_items" :key="item.code">
+                  <strong class="number">{{ item.code }}</strong> · {{ operationalReason(item.reason) }}
+                  <small v-if="item.checked_at">{{ drawerTime(item.checked_at) }}</small>
+                </li>
+              </ul>
+            </section>
+            <PurchaseNoticeReview v-if="reviewPool(check)" :pool="reviewPool(check)!"
+              @committed="emit('purchaseReviewCommitted')" />
+            <details v-if="drawerReasons.get(check.lane)?.length" class="task-evidence">
+              <summary>技术依据</summary>
+              <ul><li v-for="code in drawerReasons.get(check.lane)" :key="code"><code>{{ code }}</code></li></ul>
+            </details>
           </section>
-          <section v-if="check.failed_items?.length" class="failed-shares" aria-label="失败份额">
-            <h3>失败份额</h3>
-            <ul>
-              <li v-for="item in check.failed_items" :key="item.code">
-                <strong class="number">{{ item.code }}</strong> · {{ operationalReason(item.reason) }}
-                <small v-if="item.checked_at">{{ drawerTime(item.checked_at) }}</small>
-              </li>
-            </ul>
-          </section>
-          <PurchaseNoticeReview v-if="reviewPool(check)" :pool="reviewPool(check)!"
-            @committed="emit('purchaseReviewCommitted')" />
-          <details v-if="drawerReasons.get(check.lane)?.length" class="task-evidence">
-            <summary>技术依据</summary>
-            <ul><li v-for="code in drawerReasons.get(check.lane)" :key="code"><code>{{ code }}</code></li></ul>
-          </details>
-        </section>
-        <p v-if="selectedHistory" class="snapshot-note">
-          正式库历史回执<template v-if="selectedHistory.source_label"> · {{ selectedHistory.source_label }}</template> · {{ modes[selectedHistory.status] }} · {{ drawerTime(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
-        </p>
-        <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
-      </template>
-      <slot name="calendar-details" :active="selected?.lane === 'calendar'" />
+          <p v-if="selectedHistory" class="snapshot-note">
+            正式库历史回执<template v-if="selectedHistory.source_label"> · {{ selectedHistory.source_label }}</template> · {{ modes[selectedHistory.status] }} · {{ drawerTime(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
+          </p>
+          <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
+        </template>
+        <slot name="calendar-details" :active="selected?.lane === 'calendar'" />
+      </div>
     </dialog>
   </section>
 </template>
@@ -398,5 +400,19 @@ dialog::backdrop { background: var(--pam-backdrop); }
   .mobile-label { display: inline; color: var(--pam-muted); }
   .task-action { grid-column: 1 / -1; justify-self: end; }
   .detail { min-height: 36px; padding: 4px 8px; }
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  height: var(--pam-vvh, 100dvh);
+  padding: calc(var(--dialog-space, 24px) + var(--pam-safe-top)) calc(var(--dialog-space, 24px) + var(--pam-safe-right))
+    calc(var(--dialog-space, 24px) + var(--pam-safe-bottom)) calc(var(--dialog-space, 24px) + var(--pam-safe-left));
+  overflow: hidden;
+}
+.drawer-heading { position: sticky; top: 0; flex: none; background: var(--pam-surface); }
+.task-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (pointer: coarse) {
+  .drawer-heading button, .task-action .detail { min-width: 44px; min-height: 44px; }
 }
 </style>

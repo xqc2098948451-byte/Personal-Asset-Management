@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useId, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, useId, watch } from 'vue'
 import CommandDrawer from '../commands/CommandDrawer.vue'
 import { api, draftMemory, unresolvedMutations } from '../../api/client'
 import CashAccountSelect from '../cash/CashAccountSelect.vue'
@@ -43,6 +43,14 @@ const previewElement = ref<HTMLElement | null>(null)
 let startedOnBackdrop: boolean | null = null
 let dismissedPreview: ConfirmationPreview | null = null
 let returnFocus: HTMLElement | null = null
+let active = true
+function deactivate() {
+  active = false
+  returnFocus = null
+}
+onActivated(() => { active = true })
+onDeactivated(deactivate)
+onBeforeUnmount(deactivate)
 const canAutoSave = computed(() => !props.archiveHoldingId && props.initialAction?.kind !== 'dca-remove')
 const state = computed(() => session.value?.state)
 const cashAccount = ref<string | null>(null), buyBusy = ref(false)
@@ -190,7 +198,7 @@ function isBackdrop(event: MouseEvent) {
 }
 function startBackdrop(event: MouseEvent) { startedOnBackdrop = isBackdrop(event) }
 watch(() => props.modelValue, open => {
-  if (open) returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  if (active && open) returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
 }, { immediate: true })
 function restoreFocus() {
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
@@ -469,7 +477,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
 <template>
   <div @mousedown="startBackdrop" @click="saveOnBackdrop">
   <CommandDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
-    :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashModal, 'bond-edit-drawer': bondEditDates }" :close-on-click-modal="false" :close-on-press-escape="!busy"
+    :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashModal, 'bond-edit-drawer': bondEditDates }" :close-on-click-modal="false" :busy="busy"
     :before-close="done => { if (!busy) done() }"
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
     <slot name="actions" :disabled="busy || !!pendingBuy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />

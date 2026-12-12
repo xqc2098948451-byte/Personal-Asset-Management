@@ -1,15 +1,25 @@
 <script setup lang="ts">
+import { onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import { registerOverlay } from '../mobile/android'
 import { ElDialog } from 'element-plus/es/components/dialog/index.mjs'
 import ChangePreview from './ChangePreview.vue'
 import type { ConfirmationPreview } from './types'
-defineProps<{ modelValue: boolean; preview: ConfirmationPreview; labels?: Record<string, string> }>()
+const props = defineProps<{ modelValue: boolean; preview: ConfirmationPreview; labels?: Record<string, string> }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
+const active = ref(true)
+function deactivate() { active.value = false }
+onActivated(() => { active.value = true })
+onDeactivated(deactivate)
+onBeforeUnmount(deactivate)
+watch(() => active.value && props.modelValue, (open, _, cleanup) => {
+  if (open) cleanup(registerOverlay(() => emit('cancel')).remove)
+}, { immediate: true, flush: 'sync' })
 const reasons: Record<string, string> = { ARCHIVE: '归档当前记录并保留历史', UNITS_ZERO: '已持有份额归零',
   FACE_AMOUNT_ZERO: '债券面额归零', TOTAL_COST_CHANGE_REVIEW_REQUIRED: '总成本修改', CASH_AMOUNT_CHANGE_REVIEW_REQUIRED: '现金金额修改' }
 </script>
 
 <template>
-  <ElDialog :model-value="modelValue" title="高影响修改：请再次确认" width="min(740px, 96vw)"
+  <ElDialog v-if="active" :close-on-press-escape="false" :model-value="modelValue" title="高影响修改：请再次确认" width="min(740px, 96vw)"
     :show-close="false" @close="emit('cancel')" class="manual-high-impact">
     <template v-if="preview.fund_check?.mode === 'HISTORICAL'">
       <p>保存 {{ preview.candidate.as_of }} 的历史校对证据。当前持仓继续使用较新的确认。</p>
