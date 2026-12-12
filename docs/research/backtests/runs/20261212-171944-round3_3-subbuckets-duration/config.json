@@ -1,0 +1,333 @@
+{
+  "run": "20261212-171944-round3_3-subbuckets-duration",
+  "mode": "A",
+  "seed": 31032,
+  "samples": 36,
+  "targets": {
+    "Conservative": [
+      0.25,
+      0.65,
+      0.1
+    ],
+    "Balanced": [
+      0.5,
+      0.4,
+      0.1
+    ],
+    "Aggressive": [
+      0.7,
+      0.2,
+      0.1
+    ]
+  },
+  "mixes": {
+    "Mix_LowQDII": [
+      0.35,
+      0.15,
+      0.5
+    ],
+    "Mix_Balanced": [
+      0.45,
+      0.2,
+      0.35
+    ],
+    "Mix_UserHigh": [
+      0.5,
+      0.25,
+      0.25
+    ]
+  },
+  "scenarios": {
+    "100": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 100,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0
+    },
+    "300": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 300,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0
+    },
+    "1000": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 1000,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0
+    }
+  },
+  "queue_yield": 0.02,
+  "A_daily_weights": [
+    0.5,
+    0.25,
+    0.25
+  ],
+  "B_mix": "Mix_Balanced",
+  "B_limit": 1000,
+  "B_quarterly_weights": {
+    "Short": [
+      0.65,
+      0.25,
+      0.1
+    ],
+    "Medium": [
+      0.5,
+      0.35,
+      0.15
+    ],
+    "Long": [
+      0.35,
+      0.35,
+      0.3
+    ]
+  },
+  "turnover_cost": 0.0005,
+  "shock_date": "2022-01-04",
+  "rate_spread_shocks": [
+    0.015,
+    0.01
+  ],
+  "rate_durations": [
+    0.5,
+    4.0,
+    7.5
+  ],
+  "spread_durations": [
+    0.0,
+    4.0,
+    7.5
+  ],
+  "sensitivity": {
+    "Short": {
+      "rate_duration": 2.075,
+      "spread_duration": 1.75,
+      "rate_loss": 0.031125,
+      "spread_loss": 0.0175,
+      "joint_loss": 0.048625
+    },
+    "Medium": {
+      "rate_duration": 2.775,
+      "spread_duration": 2.525,
+      "rate_loss": 0.041624999999999995,
+      "spread_loss": 0.025249999999999998,
+      "joint_loss": 0.06687499999999999
+    },
+    "Long": {
+      "rate_duration": 3.8249999999999997,
+      "spread_duration": 3.65,
+      "rate_loss": 0.057374999999999995,
+      "spread_loss": 0.0365,
+      "joint_loss": 0.09387499999999999
+    }
+  },
+  "max_paired_dd_increment": 0.01,
+  "duration_band": 0.25,
+  "recommendations": {
+    "Conservative": {
+      "equity": {
+        "100": {
+          "mix": "Mix_UserHigh",
+          "cleared": 144,
+          "mean_cagr": 0.04766434165747249
+        },
+        "300": {
+          "mix": "Mix_UserHigh",
+          "cleared": 144,
+          "mean_cagr": 0.053009441004263996
+        },
+        "1000": {
+          "mix": "Mix_UserHigh",
+          "cleared": 144,
+          "mean_cagr": 0.05514578331883002
+        }
+      },
+      "profile": "Medium",
+      "worst_dd_increment": {
+        "Short": 0.0013613772948462,
+        "Medium": 0.009794974877135654,
+        "Long": 0.03348202199302874
+      },
+      "bond": {
+        "duration": {
+          "target": 2.775,
+          "lower": 2.525,
+          "upper": 3.025
+        },
+        "benchmark": {
+          "tenor": {
+            "6M": 0.5,
+            "3Y": 0.175,
+            "5Y": 0.175,
+            "7Y": 0.125,
+            "10Y": 0.024999999999999998
+          }
+        }
+      }
+    },
+    "Balanced": {
+      "equity": {
+        "100": {
+          "mix": "Mix_LowQDII",
+          "cleared": 144,
+          "mean_cagr": 0.06043651119961227
+        },
+        "300": {
+          "mix": "Mix_UserHigh",
+          "cleared": 144,
+          "mean_cagr": 0.07077795484110092
+        },
+        "1000": {
+          "mix": "Mix_UserHigh",
+          "cleared": 144,
+          "mean_cagr": 0.07738235358260931
+        }
+      },
+      "profile": "Medium",
+      "worst_dd_increment": {
+        "Short": 0.00029681853368779265,
+        "Medium": 0.009044883736404163,
+        "Long": 0.02586046642149914
+      },
+      "bond": {
+        "duration": {
+          "target": 2.775,
+          "lower": 2.525,
+          "upper": 3.025
+        },
+        "benchmark": {
+          "tenor": {
+            "6M": 0.5,
+            "3Y": 0.175,
+            "5Y": 0.175,
+            "7Y": 0.125,
+            "10Y": 0.024999999999999998
+          }
+        }
+      }
+    },
+    "Aggressive": {
+      "equity": {
+        "100": {
+          "mix": "Mix_LowQDII",
+          "cleared": 121,
+          "mean_cagr": 0.06760833294968605
+        },
+        "300": {
+          "mix": "Mix_UserHigh",
+          "cleared": 144,
+          "mean_cagr": 0.08308617322899498
+        },
+        "1000": {
+          "mix": "Mix_UserHigh",
+          "cleared": 144,
+          "mean_cagr": 0.09265527122904024
+        }
+      },
+      "profile": "Long",
+      "worst_dd_increment": {
+        "Short": 0.0,
+        "Medium": 0.0,
+        "Long": 0.0
+      },
+      "bond": {
+        "duration": {
+          "target": 3.825,
+          "lower": 3.575,
+          "upper": 4.075
+        },
+        "benchmark": {
+          "tenor": {
+            "6M": 0.35,
+            "3Y": 0.175,
+            "5Y": 0.175,
+            "7Y": 0.25,
+            "10Y": 0.049999999999999996
+          }
+        }
+      }
+    }
+  },
+  "sha256": {
+    "round3.py": "2969ee45b6913a4931771d80d40ff9563f9ae0f6aeb5bfb2f3f17c7fa27adb03",
+    "round3_report.py": "004f300731aa7ccc59046ea3d51b4f5f3a0ce29d2746d8fd7b812967a6dc8a32",
+    "round2.py": "f32236631ca13d3ca315f6ec27e8c92331584bedf349857fbaaab2f1fddef098",
+    "round2_6.py": "c9fcdb3b913e268d5fd115d4767fbbf73a8fb2afd9637e3d175018b49b9655ec",
+    "round2_7.py": "1b0b62c755bfb4eb1d56ec86a9164b2f9fed1c2df8ad903135bdaccd279d6d52",
+    "interval_runner.py": "e805dec60891d34ad7613d57d363f452e166dfcd407cc7ad66455e8744867756",
+    "simulator.py": "7220141303a4d96aff7e860a55e990098602b9bb3515e4338a059528ab4245ea",
+    "long_horizon_data.json": "9210b0b2335adc87f295490329f4773d3ae7332d62a2056a2620328a206740ed",
+    "market_data.json": "10be77cb9abe14a77d28b65ba9837a6e9385879c35f7c395054132ed0c242282",
+    "round3_3.py": "32d50840b0eb121effaa83463dd10d9b300a495293d8ae034760b55baa9d60d0",
+    "round3_3_report.py": "bd48b810b681a3faf881265d1121879138028f6a70b53b51dbe149f11b8a830f"
+  }
+}

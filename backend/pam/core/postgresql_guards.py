@@ -464,6 +464,7 @@ def bond_bank_source():
     return {name: _normal_source(sql) for name, sql in guards.items()}
 
 
+RESERVE_HORIZON = ('strategy', '0009_reserve_horizon')
 STRATEGY_V4 = ('strategy', '0007_asymmetric')
 STRATEGY_GUARDS = frozenset({'strategy_parameter_schema_guard', 'strategy_group_switch_guard',
                              'strategy_benchmark_weight_guard'})
@@ -481,6 +482,19 @@ def strategy_v4_source():
     transform = import_module('pam.strategy.migrations.0007_asymmetric').v4_guards
     return {name: _normal_source(sql) for name, sql in transform(
         {name: sql for _, name, sql in _sealed_source()}).items()}
+
+
+def reserve_guard():
+    sql = strategy_v4_source()['strategy_parameter_schema_guard']
+    old = "NEW.canonical_value IN ('6','7','8')"
+    if sql.count(old) != 1:
+        raise ValueError('Unexpected reserve guard')
+    return sql.replace(old, "NEW.canonical_value IN ('6','7','8','9')")
+
+
+def _has_reserve_guard(rows):
+    return any(name == 'strategy_parameter_schema_guard' and _normal_source(sql) == reserve_guard()
+               for _, name, sql in rows)
 
 
 def _has_strategy_v4(rows):
@@ -511,7 +525,7 @@ def _has_cash_archive_guard(rows):
 
 
 def _source_guards(source_triggers=None, *, asset_removal=False, cash_account_settlement=False,
-                   bond_bank=False, strategy_v4=None, cash_archive=None):
+                   bond_bank=False, strategy_v4=None, cash_archive=None, reserve9=None):
     if strategy_v4 is None and source_triggers is not None:
         strategy_v4 = _has_strategy_v4(source_triggers)
     if cash_archive is None and source_triggers is not None:
@@ -530,6 +544,10 @@ def _source_guards(source_triggers=None, *, asset_removal=False, cash_account_se
         replacements = {**replacements, CASH_ARCHIVE_GUARD: cash_archive_source()}
     if strategy_v4:
         replacements = {**replacements, **strategy_v4_source()}
+        if reserve9 is None and source_triggers is not None:
+            reserve9 = _has_reserve_guard(source_triggers)
+        if reserve9:
+            replacements['strategy_parameter_schema_guard'] = reserve_guard()
     expected = tuple((table, name, replacements.get(name, sql)) for table, name, sql in expected)
     if bond_bank:
         expected = tuple(sorted((*expected, *_bond_bank_additions())))
@@ -770,9 +788,9 @@ def _compile(table, name, statement, *, native_bond_quote=True):
 
 @lru_cache(maxsize=8)
 def _compiled_guards(asset_removal=False, cash_account_settlement=False, bond_bank=False, strategy_v4=False,
-                     cash_archive=False):
+                     cash_archive=False, reserve9=False):
     return tuple(_compile(*row) for row in _source_guards(asset_removal=asset_removal,
-        cash_account_settlement=cash_account_settlement, bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive))
+        cash_account_settlement=cash_account_settlement, bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive, reserve9=reserve9))
 
 
 @lru_cache(maxsize=1)
@@ -846,6 +864,8 @@ def install_postgresql_guards(connection, source_triggers=None):
                    else _has_strategy_v4(source_triggers))
     cash_archive = (_migration_recorded(connection, CASH_ARCHIVE_MIGRATION) if source_triggers is None
                     else _has_cash_archive_guard(source_triggers))
+    reserve9 = (_migration_recorded(connection, RESERVE_HORIZON) if source_triggers is None else
+                _has_reserve_guard(source_triggers))
     # Fresh rehearsals install from the frozen source before copying migration history.
     if source_triggers is None:
         asset_removal = _asset_removal_migrated(connection)
@@ -862,12 +882,12 @@ def install_postgresql_guards(connection, source_triggers=None):
         bond_bank = any(trigger == name and _normal_source(sql) == bond_bank_source()[name]
                         for _, trigger, sql in source_triggers)
     _source_guards(source_triggers, asset_removal=asset_removal, cash_account_settlement=cash_account_settlement,
-                   bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive)
-    guards = _compiled_guards(asset_removal, cash_account_settlement, bond_bank, strategy_v4, cash_archive)
+                   bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive, reserve9=reserve9)
+    guards = _compiled_guards(asset_removal, cash_account_settlement, bond_bank, strategy_v4, cash_archive, reserve9)
     with transaction.atomic(using=connection.alias):
         _install_guards(connection, guards, _functions(guards), GUARD_DEPENDENCIES)
         return verify_postgresql_guards(connection, asset_removal=asset_removal,
-            cash_account_settlement=cash_account_settlement, bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive)
+            cash_account_settlement=cash_account_settlement, bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive, reserve9=reserve9)
 
 
 def _install_guards(connection, guards, functions, dependencies, new_tables=None):
@@ -989,7 +1009,7 @@ def switch_bond_bank_guards(connection):
 
 
 def verify_postgresql_guards(connection, source_triggers=None, *, financial_correction=True, asset_removal=None,
-                             cash_account_settlement=None, bond_bank=None, strategy_v4=None, cash_archive=None):
+                             cash_account_settlement=None, bond_bank=None, strategy_v4=None, cash_archive=None, reserve9=None):
     """Verify exact trigger activation, functions and helper definitions through PostgreSQL catalogs."""
     if connection.vendor != "postgresql":
         raise ValueError("Rehearsal guards require PostgreSQL")
@@ -998,13 +1018,15 @@ def verify_postgresql_guards(connection, source_triggers=None, *, financial_corr
         cash_archive = _migration_recorded(connection, CASH_ARCHIVE_MIGRATION)
     if strategy_v4 is None:
         strategy_v4 = _migration_recorded(connection, STRATEGY_V4)
+    if reserve9 is None:
+        reserve9 = _migration_recorded(connection, RESERVE_HORIZON)
     if cash_account_settlement is None:
         cash_account_settlement = _migration_recorded(connection, CASH_ACCOUNT_SETTLEMENT_MIGRATION)
     if bond_bank is None:
         bond_bank = _migration_recorded(connection, BOND_BANK_GUARD_MIGRATION)
     _source_guards(source_triggers, asset_removal=asset_removal, cash_account_settlement=cash_account_settlement,
-                   bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive)
-    guards = _compiled_guards(asset_removal, cash_account_settlement, bond_bank, strategy_v4, cash_archive)
+                   bond_bank=bond_bank, strategy_v4=strategy_v4, cash_archive=cash_archive, reserve9=reserve9)
+    guards = _compiled_guards(asset_removal, cash_account_settlement, bond_bank, strategy_v4, cash_archive, reserve9)
     if not financial_correction:
         guards = tuple(_legacy_financial_guard() if g.name == "accounts_financial_state_chain" else g for g in guards)
     with connection.cursor() as cursor:

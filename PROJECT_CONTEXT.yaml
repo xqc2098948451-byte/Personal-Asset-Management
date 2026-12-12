@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 178,
-      "summary": "v3.2.5：放宽六行合计 BondQuoteCurrent 引用同步上限至 8192（组合 4096），解除 JOB_ERROR 对指标计算阻断；保留 HTTP 200 安全拒绝回执防误阻断与 SOURCE05_BLOCKED。",
+      "revision": 179,
+      "summary": "v3.2.5：放宽六行合计 BondQuoteCurrent 引用同步上限至 8192（组合 4096），解除 JOB_ERROR 对指标计算阻断；保留 HTTP 200 安全拒绝回执防误阻断与 SOURCE05_BLOCKED。 策略触发器新增9个月储备支持，采集规则未改。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -126,8 +126,8 @@
     },
     {
       "id": "finance",
-      "revision": 53,
-      "summary": "v3.2.0：债券估值按持仓开户行严格匹配对应银行报价，不跨行替代。",
+      "revision": 54,
+      "summary": "v3.2.0：债券估值按持仓开户行严格匹配对应银行报价，不跨行替代。 R3.7三档与75%美股上限、组合回撤冻结升档及战术预留、FMSA快照已接入，未部署。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -145,7 +145,8 @@
         "backend/pam/calculation/bonds/cost_xirr.py",
         "backend/tests/calculation/test_rollover_recommendations.py",
         "backend/pam/market/formal_calendar_seed.py",
-        "docs/DEVELOPMENT_STATUS.md"
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/round37.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -202,8 +203,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 208,
-      "summary": "v3.2.6：债券行情补充“10年以上”剩余期限筛选按钮；系统监控汇总六行报价来源，保留 0038 守卫与账户/公告复核。",
+      "revision": 209,
+      "summary": "v3.2.6：债券行情补充“10年以上”剩余期限筛选按钮；系统监控汇总六行报价来源，保留 0038 守卫与账户/公告复核。 总览只读展示资本计划、债股明细与回撤告警，保留原策略接口。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -257,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 163,
-      "summary": "release_formal.ps1 新增前端差异检测并联动 release_android.ps1 自动递增 versionCode 同步发布签名 APK；保留 MARKET_LATEST 与 0038 守卫。",
+      "revision": 164,
+      "summary": "release_formal.ps1 新增前端差异检测并联动 release_android.ps1 自动递增 versionCode 同步发布签名 APK；保留 MARKET_LATEST 与 0038 守卫。 兼容strategy.0009储备上限及旧备份前缀。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -303,8 +304,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 97,
-      "summary": "校验索引体积、引用和模块修订；新增 ops/tests/test_release_android.py 覆盖双端同步发布干跑与守卫。",
+      "revision": 98,
+      "summary": "校验索引体积、引用和模块修订；新增 ops/tests/test_release_android.py 覆盖双端同步发布干跑与守卫。 金融索引补充R3.7依据，工具未改。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -580,7 +581,7 @@
       "vue-router": "4.6.4"
     },
     "migrations": {
-      "accounts": "0024_bond_holding_bank",
+      "accounts": "0025_cash_archive_guard",
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
@@ -589,14 +590,14 @@
       "jobs": "0002_execution_guards",
       "managed_accounts": "0002_account_admin_enhancements",
       "market": "0038_chinabond_bank_guards",
-      "strategy": "0006_strategy_benchmark_weights"
+      "strategy": "0009_reserve_horizon"
     },
     "fingerprints_lf_sha256": {
-      "backend": "1db3d0d7e1b1b76b81d5c54e01c728fcb83f000577f46e84f19bba8a1d737f53",
-      "frontend": "be96d65e05cc931f429cf6dd52103c6c971520f800f9e279ebf6590fc0cefe6a",
+      "backend": "30fdd2554bb0a9b2dae9c3a38afa3c89d8e2d3dae77d59ee6c3b4df3772afe8f",
+      "frontend": "5223bd889400232115dca2d03541d9cb16b63b1a6fdfe4e3d39d50315e23d84f",
       "tooling": "1d33ed8e036240af71f9567b04d1f253fee1b5cab065d71c15e9843d3ad48711",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "b5acf03ca21c076685c258afb00654d0fb113fbeea74af0051e39b5f8d8231e6"
+      "references": "49bd0b33bae895b124fd6a11d387434b5eafd164a27543570b12296819f2f9bd"
     }
   }
 }

@@ -23,7 +23,7 @@ function setup() {
     if (String(path) === '/auth/csrf/') return response({ csrfToken: 'synthetic-only' })
     if (String(path).endsWith('/presets/')) {
       const conservative = clone(balanced)
-      conservative.parameters['survival.tier2_total_months'].value = 8
+      conservative.parameters['survival.tier2_total_months'].value = 9
       const aggressive = clone(balanced)
       aggressive.parameters['bond.barbell.long_share'].value = '0.55'
       aggressive.parameters['bond.barbell.short_share'].value = '0.35'
@@ -276,7 +276,7 @@ describe('v4 strategy', () => {
       await apply.trigger('click')
       await flushPromises()
       const input = (key:string)=>w.get('[data-strategy-field="'+key+'"] input').element as HTMLInputElement
-      expect(input('survival.tier2_total_months').value).toBe(id==='CONSERVATIVE'?'8':'6')
+      expect(input('survival.tier2_total_months').value).toBe(id==='CONSERVATIVE'?'9':'6')
       expect(input('bond.barbell.long_share').value).toBe(id==='AGGRESSIVE'?'55':'40')
     }
     expect(w.find('[data-strategy-field^="rebalance."]').exists()).toBe(false)

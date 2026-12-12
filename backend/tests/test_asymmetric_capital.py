@@ -31,8 +31,8 @@ def test_preset(name):
 
 
 @pytest.mark.parametrize('key,value', [
-    ('survival.tier1_cash_months', 7), ('survival.tier2_total_months', 5),
-    ('survival.tier2_total_months', 9), ('survival.short_bond_max_days', 366),
+    ('survival.tier1_cash_months', 9), ('survival.tier2_total_months', 5),
+    ('survival.tier2_total_months', 10), ('survival.short_bond_max_days', 366),
     ('asymmetric.tactical_derivatives_enabled', True), ('asymmetric.strategic_share', '0.9'),
     ('bond.barbell.short_share', '0.2'), ('goal.downshift_rearm_ratio', '1'),
     ('goal.downshift_mode', 'UNKNOWN'), ('allocation.gold.upper', '0.21')])
@@ -120,7 +120,8 @@ def test_v4_create_and_publish(v4_env):
         _verify_strategy_configurations(db)
 
 
-def test_reservation_is_bound_to_posted_income(v4_env, monkeypatch):
+@pytest.mark.parametrize('alert', [False, True])
+def test_reservation_is_bound_to_posted_income(v4_env, monkeypatch, alert):
     from pam.accounts.cashflow import record_cashflow
     from pam.accounts.models import CashflowEvent
     from pam.calculation.capital_state import command
@@ -135,20 +136,27 @@ def test_reservation_is_bound_to_posted_income(v4_env, monkeypatch):
     record_cashflow(owner=owner, value=receipt('INCOME', '100', generation=read_generation(),
         key='external', as_of_date=NOW.date().isoformat()))
     event = CashflowEvent.objects.get(owner=owner, kind='INCOME')
+    if alert:
+        from pam.history.models import DailyAssetSnapshot
+        DailyAssetSnapshot.objects.create(owner=owner, business_date=NOW.date() - timedelta(days=1),
+                                          total_assets='800')
     captured = capture(e, valuation_at=timezone.now(), financial_state_enabled=True, calculation_closure_enabled=True)
     result = calculate(captured)
     metrics = dict(result.metrics)
     assert metrics['allocation.personal_total'].value == D(600)
-    assert metrics['allocation.strategic_base'].value == D(390)
+    assert metrics['allocation.strategic_base'].value == D(360)
     report = json.loads(result.financial_manifest)['capital']
-    assert report['floor']['cash_used_minor'] == 21000
-    assert sum(report['plan']['buy_minor'].values()) + sum(report['plan']['q1_minor'].values()) == 39000
+    assert report['floor']['cash_used_minor'] == 24000
+    assert report['drawdown_alert'] is alert
+    if alert:
+        assert D(report['portfolio_drawdown']) == D('-0.375')
+    assert sum(report['plan']['buy_minor'].values()) + sum(report['plan']['q1_minor'].values()) == 36000
     published = publish(result, owners=e['owners'])
     monkeypatch.setattr(timezone, 'localdate', lambda: NOW.date())
     body = dict(action='RESERVE', assessment_id=str(published.assessment_id), event_id=str(event.pk), net_minor=10000)
     for _ in range(2):
         assert run_short_write(lambda: command(owner.pk, body)) == dict(
-            strategic_minor=9500, tactical_minor=500, top_up_minor=0)
+            strategic_minor=10000 if alert else 9500, tactical_minor=0 if alert else 500, top_up_minor=0)
     with pytest.raises(StrategyError, match='EVENT_CONFLICT'):
         run_short_write(lambda: command(owner.pk, dict(body, net_minor=9900)))
 
@@ -258,6 +266,12 @@ def test_preset_api(v4_env, settings):
     response = browser.get('/api/v1/strategies/presets/')
     assert response.status_code == 200
     assert response.json()['data'] == dict(default='BALANCED', presets={k: preset(k) for k in PRESETS})
+    from pam.calculation.publication import calculate, publish
+    assert browser.get('/api/v1/strategy/capital/').status_code == 404
+    publish(calculate(capture(v4_env)), owners=v4_env['owners'])
+    response = browser.get('/api/v1/strategy/capital/')
+    assert response.status_code == 200
+    assert response.json()['data']['report']['drawdown_threshold'] == '-0.25'
 
 
 def test_fmsa_rejects_partial_and_foreign_units(env, monkeypatch):
@@ -307,7 +321,7 @@ def test_warn_only_floor_and_q1_resume(v4_env, monkeypatch):
     captured = liability_capture(e, cash='100', fixed=1000)
     result = calculate(captured)
     report = json.loads(result.financial_manifest)['capital']
-    assert report['floor']['shortfall_minor'] == 11000
+    assert report['floor']['shortfall_minor'] == 14000
     assert report['floor']['warn_only']
     assert dict(result.metrics)['allocation.strategic_base'].value == 0
     published = publish(result, owners=e['owners'])
@@ -342,3 +356,91 @@ def test_disabled_mail_and_failure_retry(env, monkeypatch):
         assert deliver_due(now=now + timedelta(minutes=10*i)) == 0
     item.refresh_from_db()
     assert item.status == 'FAILED' and item.attempts == 5 and item.error == 'SMTP_FAILURE'
+
+
+@pytest.mark.parametrize('name,targets,equity,bonds,months,threshold', [
+    ('CONSERVATIVE', (30, 60, 10), (30, 40, 30), (65, 25, 10), 9, '-0.20'),
+    ('BALANCED', (55, 35, 10), (25, 40, 35), (65, 25, 10), 9, '-0.25'),
+    ('AGGRESSIVE', (80, 10, 10), (25, 40, 35), (35, 35, 30), 8, '-0.35'),
+])
+def test_round37(name, targets, equity, bonds, months, threshold):
+    from types import SimpleNamespace
+    from pam.calculation.asymmetric_capital import capital_report
+    params = preset(name)['parameters']
+
+    def parameter(key):
+        item = params[key]
+        return D(item['value']) if item['type'] == 'decimal' else item['value']
+
+    assert parameter('survival.tier2_total_months') == months
+    for group, keys, weights in [('allocation', ('equity', 'bond', 'gold'), targets),
+            ('equity', ('sp500', 'nasdaq100', 'china_low_vol_dividend'), equity)]:
+        for key, weight in zip(keys, weights, strict=True):
+            assert parameter(f'{group}.{key}.lower') * 100 == weight - 5
+            assert parameter(f'{group}.{key}.upper') * 100 == weight + 5
+    assert [parameter(f'bond.barbell.{k}_share') * 100 for k in ('short', 'med', 'long')] == list(bonds)
+    state = dict(phase='ACTIVE', reserved_minor=0, spent={}, queue={},
+                 history=dict(previous='100', ratio='1', flow_minor=0))
+    amount = SimpleNamespace(value=100 * (1 + D(threshold)))
+    zero = SimpleNamespace(value=D(0))
+    allocation = SimpleNamespace(coverage_complete=True, personal_total=amount, cash_total=amount,
+                                 equity=zero, bond=zero, gold=zero)
+    floor = survival_floor(0, 0, 0, [], DAY)
+    def report():
+        return capital_report(dict(capital_state=state, accounts=[]), parameter, floor, allocation,
+                              [], [], None, True, dict(enabled=False))
+    result = report()
+    assert result['tier'] == name and result['drawdown_threshold'] == threshold
+    assert result['drawdown_alert'] and result['tactical_frozen'] and not result['tier_upshift_allowed']
+    assert result['plan']['buy_minor']['equity'] > 0
+    amount.value += D('0.01')
+    assert not report()['drawdown_alert']
+    state['phase'] = 'DOWNSHIFT'
+    assert report()['tactical_frozen'] and report()['plan']['buy_minor']['equity'] > 0
+
+
+def test_cap_excludes_queued_cash_and_never_forces_sales():
+    from pam.calculation.asymmetric_capital import equity_increment
+    bands = dict(sp500=(D('.50'), D('.60')), nasdaq100=(D('.30'), D('.40')),
+                 china_low_vol_dividend=(D('.05'), D('.15')))
+    for current in (0, 74, 75, 90):
+        holdings = dict(sp500=30 if current else 0, nasdaq100=max(0, current - 30),
+                        china_low_vol_dividend=100 - current if current else 0)
+        result = equity_increment(101, holdings, bands, dict(sp500=18, nasdaq100=101))
+        buys = result['buy_minor']
+        assert buys['sp500'] <= 18
+        assert sum(buys.values()) + sum(result['q1_minor'].values()) + result['unallocated_minor'] == 101
+        if current >= 75:
+            assert buys['china_low_vol_dividend'] == 101 and not result['q1_minor']
+        else:
+            assert current + buys['sp500'] + buys['nasdaq100'] <= D('.75') * (sum(holdings.values()) + sum(buys.values()))
+        assert result['us_equity_capped']
+
+
+def test_captured_alert_and_fmsa_are_replayable(v4_env, settings):
+    from pam.calculation.publication import calculate, publish
+    from pam.history.models import DailyAssetSnapshot
+    from pam.strategy.models import FmsaSnapshot
+    from pam.strategy.errors import StrategyError
+    from pam.strategy.service import preview
+    from pam.core.transactions import read_generation
+    from tests.integration.test_calculation_closure import liability_capture
+    e = v4_env
+    liability_capture(e, cash='500', fixed=1000)
+    DailyAssetSnapshot.objects.create(owner=e['owner'], business_date=NOW.date() - timedelta(days=1),
+                                      total_assets='1000')
+    at = timezone.now()
+    FmsaSnapshot.objects.create(fetched_at=at - timedelta(seconds=1), signals={}, valuation={})
+    FmsaSnapshot.objects.create(fetched_at=at, signals=dict(sp500=dict(date=str(NOW.date()), drawdown='-0.1'),
+        ndx100_tr=dict(available=False), sp500_tr=dict(date=str(NOW.date()))), valuation=dict(PE=20.5, raw={}))
+    captured = capture(e, valuation_at=at, financial_state_enabled=True, calculation_closure_enabled=True)
+    FmsaSnapshot.objects.create(fetched_at=at, signals={}, valuation={})
+    result = calculate(captured)
+    report = json.loads(result.financial_manifest)['capital']
+    assert report['drawdown_alert'] and report['tactical_frozen']
+    assert list(report['fmsa']['signals']) == ['sp500']
+    assert report['fmsa']['valuation'] == {'PE': '20.5'}
+    publish(result, owners=e['owners'])
+    with pytest.raises(StrategyError, match='TIER_UPSHIFT_FROZEN'):
+        preview(candidate=preset('AGGRESSIVE'), base_generation=read_generation(),
+                base_version=str(e['strategy'].pk), actor=e['owner'], session_key=uuid4().hex)

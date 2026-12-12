@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ApiError, type ApiClient } from '../../api/client'
+import type { ReadTransport } from '../read/resource'
+import { ApiError } from '../../api/client'
 import { record } from '../read/decode'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { sendCommand } from '../commands/intent'
@@ -8,7 +9,7 @@ import { showMinor } from '../finance/contracts'
 import { capitalStatus } from './capital'
 import { ROOT, type Version } from './model'
 
-const props = defineProps<{ client: ApiClient; version: Version; blocked?:boolean }>()
+const props = defineProps<{ client: ReadTransport; version: Version | string; blocked?:boolean }>()
 const emit = defineEmits<{ recovered: [] }>()
 const status = ref<ReturnType<typeof capitalStatus>>()
 const busy = ref(false), error = ref(''), notice = ref('')
@@ -17,16 +18,20 @@ const floor = computed(()=>report.value?.floor)
 const plan = computed(()=>report.value?.plan)
 const phases = { ACTIVE:'正常', DOWNSHIFT:'已降档', REARM_PENDING:'待确认恢复' }
 const labels:Record<string,string> = { equity:'股票', bond:'债券', gold:'黄金', sp500:'标普 500', ndx100:'纳斯达克 100',
-  nasdaq100:'纳斯达克 100', china_low_vol_dividend:'A股红利' }
-const parameter = (key:string)=>props.version.configuration.parameters[key]?.value
+  nasdaq100:'纳斯达克 100', china_low_vol_dividend:'A股红利', short:'短债', med:'中期债', long:'长债' }
+const overview = typeof props.version === 'string'
+const parameter = (key:string)=>typeof props.version === 'string' ? undefined : props.version.configuration.parameters[key]?.value
+const pct = (value:string)=>(Number(value)*100).toFixed(2)+'%'
 const url = ROOT + 'capital/'
 async function refresh() {
   if (busy.value) return
   busy.value = true
   error.value = ''
-  try { status.value = capitalStatus(await props.client.request(url),props.version.id) }
+  try { status.value = capitalStatus(await props.client.request(overview ? '/api/v1/strategy/capital/' : url),
+    typeof props.version === 'string' ? props.version : props.version.id) }
   catch (e) {
     status.value = undefined
+    if (overview && e instanceof ApiError && e.status === 404) return
     error.value = e instanceof ApiError && e.status === 404 ? '暂无对应评估，等待下一次发布。' : '资本状态读取失败，请刷新。'
   } finally { busy.value = false }
 }
@@ -51,18 +56,24 @@ useAutoRefresh(refresh,()=>busy.value)
 </script>
 
 <template>
-  <section class="bento-card capital" aria-label="资本状态">
+  <section v-if="!overview || status || error" class="bento-card capital" aria-label="资本状态">
     <header><h2>资本状态</h2><button :disabled="busy" @click="refresh">刷新</button></header>
     <p v-if="notice || error" role="status">{{ notice }} {{ error }}</p>
     <template v-if="status && report && floor">
       <p v-if="!status.current" role="status">上次评估已过期，仅供参考。</p>
       <p v-if="floor.state==='SHORTFALL'" role="alert" class="warning">生存底线缺口 {{ showMinor(floor.shortfall_minor) }} 元，仅提示，不阻止操作。</p>
+      <p v-if="report.drawdown_alert" role="alert" class="warning">
+        <strong>组合回撤告警</strong> <span v-if="report.portfolio_drawdown">{{ pct(report.portfolio_drawdown) }}</span>
+        <span v-if="report.drawdown_threshold">（阈值 {{ pct(report.drawdown_threshold) }}）</span>
+        · 冻结战术操作，禁止升档，战略定投继续
+      </p>
+      <p v-else-if="report.tactical_frozen || status.phase!=='ACTIVE'">战术操作已冻结，战略定投继续</p>
       <div class="metrics">
         <section>
           <h3>生存底线 B(t) · {{ floor.state==='UNKNOWN' ? '待核验' : floor.state==='COVERED' ? '已覆盖' : '不足' }}</h3>
           <template v-if="floor.state!=='UNKNOWN'">
-            <p>第一层现金（{{ parameter('survival.tier1_cash_months') }} 个月）目标 {{ showMinor(floor.tier1_minor) }} 元，缺口 {{ showMinor(floor.tier1_gap_minor) }} 元</p>
-            <p>第二层累计（{{ parameter('survival.tier2_total_months') }} 个月）目标 {{ showMinor(floor.tier2_minor) }} 元</p>
+            <p>第一层现金<span v-if="!overview">（{{ parameter('survival.tier1_cash_months') }} 个月）</span>目标 {{ showMinor(floor.tier1_minor) }} 元，缺口 {{ showMinor(floor.tier1_gap_minor) }} 元</p>
+            <p>第二层累计<span v-if="!overview">（{{ parameter('survival.tier2_total_months') }} 个月）</span>目标 {{ showMinor(floor.tier2_minor) }} 元</p>
             <p>已计现金 {{ showMinor(floor.cash_used_minor) }} 元 · 短债 {{ showMinor(floor.bond_used_minor) }} 元</p>
           </template>
         </section>
@@ -70,6 +81,12 @@ useAutoRefresh(refresh,()=>busy.value)
           <h3>增量战略配置 · 元</h3>
           <template v-if="plan">
             <p><span v-for="(amount,key) in plan.buy_minor" :key="key">{{ labels[key] }} {{ showMinor(amount) }}　</span></p>
+            <p v-if="plan.equity_minor">股票明细 · <span v-for="(amount,key) in plan.equity_minor" :key="key">{{ labels[key] }} {{ showMinor(amount) }}　</span></p>
+            <p v-if="plan.barbell_minor">债券明细 · <span v-for="(amount,key) in plan.barbell_minor" :key="key">{{ labels[key] }} {{ showMinor(amount) }}　</span></p>
+            <p v-if="plan.us_equity_share || plan.us_equity_capped">
+              <span v-if="plan.us_equity_share">当前美股占股票 {{ pct(plan.us_equity_share) }} </span>
+              <strong v-if="plan.us_equity_capped">已按美股合计 75% 上限调整</strong>
+            </p>
             <p>未分配 {{ showMinor(plan.unallocated_minor) }} · 战术预留 {{ showMinor(report.tactical_reserved_minor) }}</p>
             <p>Q1 队列 · <span v-if="!Object.keys(plan.q1_minor).length">无待分配资金</span>
               <span v-for="(amount,key) in plan.q1_minor" :key="key">{{ labels[key] ?? key }} {{ showMinor(amount) }}　</span>
@@ -81,11 +98,13 @@ useAutoRefresh(refresh,()=>busy.value)
           <p v-else>分配计划与 Q1 队列待核验</p>
         </section>
         <section><h3>目标 G · {{ phases[status.phase] }}</h3>
-          <button v-if="status.current && status.can_confirm" :disabled="busy || blocked" @click="rearm">确认恢复</button>
+          <p v-if="report.drawdown_threshold">组合回撤 {{ report.portfolio_drawdown ? pct(report.portfolio_drawdown) : '待核验' }} · 阈值 {{ pct(report.drawdown_threshold) }}</p>
+          <button v-if="!overview && status.current && status.can_confirm && !report.drawdown_alert" :disabled="busy || blocked" @click="rearm">确认恢复</button>
         </section>
         <section v-if="report.fmsa"><h3>FMSA · 美股原币回撤</h3>
           <p v-for="[name,item] in report.fmsa.signals" :key="name">{{ name }} {{ (Number(item.drawdown)*100).toFixed(2) }}% · {{ item.date }}</p>
-          <h3>估值摘要</h3><p v-for="[name,item] in report.fmsa.valuation" :key="name">{{ name }} · {{ item }}</p>
+          <p v-if="!report.fmsa.signals.length">暂无可用美股回撤信号</p>
+          <h3 v-if="report.fmsa.valuation.length">估值摘要</h3><p v-for="[name,item] in report.fmsa.valuation" :key="name">{{ name }} · {{ item }}</p>
         </section>
       </div>
     </template>

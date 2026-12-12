@@ -29,6 +29,7 @@ class Scenario:
     annual_fees: tuple = (0.,) * 5
     quota_schedule: tuple = ()  # ascending (effective date, tuple of provider caps)
     short_haircut: float = 0.
+    bucket_limits: tuple | None = None  # sp500, ndx100. Overrides shared quota and schedule.
 
 
 def quota(day, scenario):
@@ -76,6 +77,13 @@ def simulate(rows, p, s=Scenario(), trace=None, expenses=None, *, diagnostics=Fa
     """rows = sorted (date, prices). Optional extraordinary cash calls by date."""
     if not rows or s.initial <= 0 or min(s.savings, s.monthly_expense, s.daily_limit) < 0:
         raise ValueError("Invalid scenario")
+    caps = s.bucket_limits
+    if caps is not None and (not isinstance(caps, tuple) or len(caps) != 2 or
+                             not all(isinstance(c, (int, float)) and 0 <= c < float('inf')
+                                     for c in caps)):
+        raise ValueError("Invalid bucket limits")
+    # Both buckets debit slot zero in shared mode.
+    slot = (0, 0) if caps is None else (0, 1)
     if s.queue not in ('idle_zero_cash', 'queue_mmf_shortbond', 'queue_overflow_dividend'):
         raise ValueError(s.queue)
     if not 0 <= s.short_haircut < 1 or s.reserve_months < 2 or s.lag not in (0, 1) or (s.lag and p.tp is not None):
@@ -87,8 +95,8 @@ def simulate(rows, p, s=Scenario(), trace=None, expenses=None, *, diagnostics=Fa
     for rates in (s.buy_fees, s.annual_fees):
         if len(rates) != 5 or not all(0 <= r < 1 for r in rates):
             raise ValueError("Invalid asset fees")
-    for k, (start, caps) in enumerate(s.quota_schedule):
-        if (k and start <= s.quota_schedule[k-1][0]) or not all(0 <= c < float('inf') for c in caps):
+    for k, (start, providers) in enumerate(s.quota_schedule):
+        if (k and start <= s.quota_schedule[k-1][0]) or not all(0 <= c < float('inf') for c in providers):
             raise ValueError("Invalid quota schedule")
     charged = [(j, 1-r/YEAR_DAYS) for j,r in enumerate(s.annual_fees) if r]
     backlog = None
@@ -254,12 +262,12 @@ def simulate(rows, p, s=Scenario(), trace=None, expenses=None, *, diagnostics=Fa
 
         if not i and diagnostics and s.entry_months == 1:
             backlog = additions[:2] or [0., 0.]
-        limit = quota(day, s)
-        remaining = limit
+        remaining = list(caps) if caps is not None else [quota(day, s)]
+        limit = sum(remaining)
         daily_fees = 0.
         for j, amount in enumerate(earmark):
             if j < 2:
-                amount = min(amount, remaining)
+                amount = min(amount, remaining[slot[j]])
                 if s.queue == 'queue_overflow_dividend':
                     excess = earmark[j] - (amount if amount >= MIN_ORDER else 0.)
                     earmark[j] -= excess
@@ -268,7 +276,7 @@ def simulate(rows, p, s=Scenario(), trace=None, expenses=None, *, diagnostics=Fa
             if amount < MIN_ORDER:
                 continue
             if j < 2:
-                remaining -= amount
+                remaining[slot[j]] -= amount
                 if backlog is not None:
                     backlog[j] = max(0., backlog[j]-amount)
             earmark[j] -= amount
@@ -280,7 +288,7 @@ def simulate(rows, p, s=Scenario(), trace=None, expenses=None, *, diagnostics=Fa
             completion = i+1
             completion_calendar = (day-rows[0][0]).days+1
             backlog = None
-        strategic_used = limit-remaining
+        strategic_used = limit-sum(remaining)
         signals = []
         for j, dd in enumerate(drawdowns):
             if p.tp is not None and lots[j]:
@@ -306,34 +314,37 @@ def simulate(rows, p, s=Scenario(), trace=None, expenses=None, *, diagnostics=Fa
             # Only yesterday's orders can fill. Settlement and cooldown start at fill.
             for j, amount in deferred:
                 if j < 2:
-                    amount = min(amount, remaining)
+                    amount = min(amount, remaining[slot[j]])
                 if amount < MIN_ORDER:
                     continue
                 if j < 2:
-                    remaining -= amount
+                    remaining[slot[j]] -= amount
                 fill(j, amount)
             deferred = []
             for j, add in enumerate(additions):
                 earmark[j] += add
-        used = limit-remaining
+        used = limit-sum(remaining)
         budget = cash
         projected = tv[:] if signals else tv
         if s.lag:
-            remaining = quota(rows[i+1][0], s) if i+1 < len(rows) else limit
-            for queued in earmark[:2]:
-                if min(queued, remaining) >= MIN_ORDER:
-                    remaining -= min(queued, remaining)
+            # Reserve next close's strategic orders before sizing deferred trades.
+            remaining = (list(caps) if caps is not None else
+                         [quota(rows[i+1][0], s) if i+1 < len(rows) else limit])
+            for j, queued in enumerate(earmark[:2]):
+                amount = min(queued, remaining[slot[j]])
+                if amount >= MIN_ORDER:
+                    remaining[slot[j]] -= amount
         for _, j in sorted(signals):
             if ordinal-cooldown[j] < p.cooldown_days:
                 continue
             pool = sum(projected)+budget+receivable
             room = (pool*p.single_asset_cap-projected[j])/(1-s.buy_fees[j]*(1-p.single_asset_cap))
             amount = min(budget*p.alpha, room, budget-pool*p.tact_cash_floor,
-                         remaining if j < 2 else budget)
+                         remaining[slot[j]] if j < 2 else budget)
             if amount < MIN_ORDER:
                 continue
             if j < 2:
-                remaining -= amount
+                remaining[slot[j]] -= amount
             budget -= amount
             projected[j] += amount*(1-s.buy_fees[j])
             if s.lag:
@@ -342,7 +353,7 @@ def simulate(rows, p, s=Scenario(), trace=None, expenses=None, *, diagnostics=Fa
             fill(j, amount)
 
         if not s.lag:
-            used = limit-remaining
+            used = limit-sum(remaining)
         if diagnostics and initial_tactical:
             if cash < .1*initial_tactical:
                 if depleted is None:

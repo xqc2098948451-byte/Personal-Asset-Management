@@ -143,7 +143,7 @@ export function parseInput(text: string, field: FieldSpec): Value {
 const share = (label: string, group: string) => spec('decimal', 'fraction', label, group, { ...fraction, nullable: false })
 export const v4Fields: Record<string, FieldSpec> = {
   'survival.tier1_cash_months': spec('integer', 'months', '第一层现金', '生存底线', { nullable:false, minimum:1, maximum:8 }),
-  'survival.tier2_total_months': spec('integer', 'months', '第二层累计保障（6–8）', '生存底线', { nullable:false, minimum:6, maximum:8 }),
+  'survival.tier2_total_months': spec('integer', 'months', '第二层累计保障（6–9）', '生存底线', { nullable:false, minimum:6, maximum:9 }),
   'survival.short_bond_max_days': spec('integer', 'days', '短债剩余期限上限', '生存底线', { nullable:false, minimum:1, maximum:365 }),
   'asymmetric.strategic_share': share('战略份额', '资金分配'),
   'asymmetric.tactical_share': share('战术份额', '资金分配'),

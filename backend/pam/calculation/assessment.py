@@ -655,8 +655,10 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
     risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)
     if v4:
         from .asymmetric_capital import capital_report
-        financial['capital'] = capital_report(p, parameter, floor, allocation, positions, constraints,
-            net.value if net is not None else None, status == DataStatus.FRESH, goal)
+        with arithmetic():
+            financial['capital'] = capital_report(p, parameter, floor, allocation, positions, constraints,
+                net.value if net is not None else None, status == DataStatus.FRESH, goal,
+                fmsa=p['capital_state'].get('fmsa'))
     rebalance = json_text(dict(strategy_version_id=str(ctx.strategy_version_ref.id), context_hash=ctx.input_hash,
         enabled=group_enabled('rebalance'), cash_settings_enabled=group_enabled('cash'),
         deviations=deviations if group_enabled('rebalance') else [], execution_constraints=constraints, major_risks=[packed(r.definition.key)

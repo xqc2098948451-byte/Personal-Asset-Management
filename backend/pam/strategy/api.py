@@ -161,7 +161,9 @@ def capital_status(request):
             raise StrategyError('NOT_FOUND', 404)
         run = current.assessment.run
         compact = json.loads(run.compact_manifest)
-        report = compact['financial']['capital']
+        report = compact.get('financial', {}).get('capital')
+        if report is None:
+            raise StrategyError('NOT_FOUND', 404)
         valid = (run.data_generation == read_generation() and run.valuation_date == timezone.localdate()
                  and run.strategy_version_id == current_activation(request.user.pk).strategy_version_id
                  and MarketState.objects.filter(pk=1, data_generation=compact['market_generation'], integrity_ok=True).exists())

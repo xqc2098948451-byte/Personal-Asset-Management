@@ -5,6 +5,7 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import { assetTrend, preLaunchMonths, trendEnd, trendPeriods, windowStart, type TrendPeriod } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
+import CapitalStatus from '../features/strategy/CapitalStatus.vue'
 import ChartPanel from '../components/ChartPanel.vue'
 import TrendChart from '../components/TrendChart.vue'
 import AssetTrendControls from '../components/AssetTrendControls.vue'
@@ -280,6 +281,7 @@ const path = computed(() => {
           <p v-if="monthlyFallback.length && state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
         </section>
       </div>
+      <CapitalStatus :key="state.overview.run_id" :client="client" :version="state.overview.strategy_version_id" />
       <div class="overview-bottom">
         <section class="bento-card overview-breakdown" aria-labelledby="breakdown-heading">
           <h2 id="breakdown-heading">资产构成</h2>

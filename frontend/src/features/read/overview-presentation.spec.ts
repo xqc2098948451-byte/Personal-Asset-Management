@@ -1,5 +1,6 @@
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { ApiError } from '../../api/client'
 import OverviewView from '../../views/OverviewView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
@@ -20,7 +21,9 @@ describe('overview attention and compact presentation', () => {
     w.unmount()
   })
   it('presents the balance, trend and allocation, four attention items and goal in reading order', async () => {
-    const w = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
+    const transport = fixtureTransport({ '/api/v1/strategy/capital/':new ApiError(404, 'NOT_FOUND') })
+    const w = mount(OverviewView, { props: { transport }, global: { stubs } }); await flushPromises()
+    expect(w.find('.capital').exists()).toBe(false)
     const sections = w.findAll('h2, .attention-card').map(node => node.attributes('aria-label') ?? node.text())
     expect(sections).toEqual(['净资产', '战略配置', '资产走势', '资产构成', '资产与偿债提示', '长期目标进度'])
     expect(w.get('.attention-card').findAll('article h3').map(node => node.text())).toEqual(['资产配置', '债券久期', '收益', '偿债覆盖'])

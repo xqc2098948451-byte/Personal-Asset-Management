@@ -76,6 +76,8 @@ def trusted_migrations(value):
         {STRATEGY_WEIGHTS_MIGRATION, WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION} & current)
     operational = ('strategy', '0008_capital_state')
     strategy_prefixes = (set(), {operational}, *(suffix | {v4, operational} for suffix in strategy_prefixes))
+    reserve = ('strategy', '0009_reserve_horizon')
+    strategy_prefixes = (set(), *(suffix | {reserve} for suffix in strategy_prefixes))
     return any(recorded == prefix - removed - strategy_removed for prefix in prefixes
         for removed in legacy_prefixes for strategy_removed in strategy_prefixes)
 

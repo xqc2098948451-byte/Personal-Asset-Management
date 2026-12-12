@@ -1,0 +1,1348 @@
+{
+  "run": "20261212-181854-round3_6-bullets-and-gap",
+  "mode": "A",
+  "seed": 31032,
+  "bases": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17
+  ],
+  "sample_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "windows": [
+    "W1_2002_2017",
+    "W2_2006_2021",
+    "W3_2011_2026",
+    "R2_2014_2026_Bull_ETF",
+    "R3_2020_2026_RateShock"
+  ],
+  "stress_windows": [
+    "R2_2014_2026_Bull_ETF",
+    "R3_2020_2026_RateShock"
+  ],
+  "profiles": {
+    "Short": [
+      0.65,
+      0.25,
+      0.1
+    ],
+    "Medium": [
+      0.5,
+      0.35,
+      0.15
+    ],
+    "Long": [
+      0.35,
+      0.35,
+      0.3
+    ]
+  },
+  "arms": {
+    "Balanced": [
+      "Short",
+      "Medium"
+    ],
+    "Aggressive": [
+      "Medium",
+      "Long"
+    ]
+  },
+  "equity_weights": [
+    0.3,
+    0.4,
+    0.3
+  ],
+  "bucket_limits": {
+    "100_300": [
+      100,
+      300
+    ],
+    "100_500": [
+      100,
+      500
+    ],
+    "300_1000": [
+      300,
+      1000
+    ]
+  },
+  "scenarios": {
+    "100_300": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 400,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0,
+      "bucket_limits": [
+        100,
+        300
+      ]
+    },
+    "100_500": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 600,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0,
+      "bucket_limits": [
+        100,
+        500
+      ]
+    },
+    "300_1000": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 1300,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0,
+      "bucket_limits": [
+        300,
+        1000
+      ]
+    }
+  },
+  "templates": {
+    "Balanced": {
+      "1": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.054471435546875,
+        "alpha": 0.14282070822537216,
+        "cooldown_days": 8,
+        "dd_trigger": -0.1464767231340683,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5450950320084942,
+        "tact_cash_floor": 0.020167630415871027,
+        "lookback_trading_days": 312,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "2": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.044471435546875,
+        "alpha": 0.16282070822537215,
+        "cooldown_days": 10,
+        "dd_trigger": -0.1407624374197826,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5632768501903124,
+        "tact_cash_floor": 0.02785993810817872,
+        "lookback_trading_days": 334,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "3": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.064471435546875,
+        "alpha": 0.12948737489203882,
+        "cooldown_days": 5,
+        "dd_trigger": -0.13504815170549686,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5814586683721306,
+        "tact_cash_floor": 0.03555224580048641,
+        "lookback_trading_days": 357,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "4": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.039471435546875,
+        "alpha": 0.1494873748920388,
+        "cooldown_days": 6,
+        "dd_trigger": -0.12933386599121113,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5996404865539487,
+        "tact_cash_floor": 0.0432445534927941,
+        "lookback_trading_days": 379,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "5": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.059471435546875,
+        "alpha": 0.1694873748920388,
+        "cooldown_days": 7,
+        "dd_trigger": -0.12361958027692543,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6178223047357669,
+        "tact_cash_floor": 0.0509368611851018,
+        "lookback_trading_days": 401,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "6": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.049471435546875,
+        "alpha": 0.13615404155870547,
+        "cooldown_days": 9,
+        "dd_trigger": -0.15708896803202746,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6360041229175851,
+        "tact_cash_floor": 0.058629168877409495,
+        "lookback_trading_days": 424,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "7": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.069471435546875,
+        "alpha": 0.15615404155870546,
+        "cooldown_days": 10,
+        "dd_trigger": -0.15137468231774176,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6541859410994033,
+        "tact_cash_floor": 0.06632147656971718,
+        "lookback_trading_days": 446,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      }
+    },
+    "Aggressive": {
+      "1": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08058929443359375,
+        "alpha": 0.20662415959626748,
+        "cooldown_days": 6,
+        "dd_trigger": -0.1064767231340683,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6450950320084943,
+        "tact_cash_floor": 0.020167630415871027,
+        "lookback_trading_days": 312,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "2": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06808929443359375,
+        "alpha": 0.22995749292960085,
+        "cooldown_days": 7,
+        "dd_trigger": -0.10076243741978258,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6632768501903124,
+        "tact_cash_floor": 0.02785993810817872,
+        "lookback_trading_days": 334,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "3": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09308929443359375,
+        "alpha": 0.19106860404071196,
+        "cooldown_days": 3,
+        "dd_trigger": -0.09504815170549687,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6814586683721305,
+        "tact_cash_floor": 0.03555224580048641,
+        "lookback_trading_days": 357,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "4": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06183929443359375,
+        "alpha": 0.21440193737404528,
+        "cooldown_days": 4,
+        "dd_trigger": -0.08933386599121114,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6996404865539487,
+        "tact_cash_floor": 0.0432445534927941,
+        "lookback_trading_days": 379,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "5": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08683929443359376,
+        "alpha": 0.2377352707073786,
+        "cooldown_days": 5,
+        "dd_trigger": -0.08361958027692543,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7178223047357669,
+        "tact_cash_floor": 0.0509368611851018,
+        "lookback_trading_days": 401,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "6": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.07433929443359374,
+        "alpha": 0.19884638181848974,
+        "cooldown_days": 6,
+        "dd_trigger": -0.11708896803202747,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7360041229175852,
+        "tact_cash_floor": 0.058629168877409495,
+        "lookback_trading_days": 424,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "7": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09933929443359375,
+        "alpha": 0.22217971515182305,
+        "cooldown_days": 7,
+        "dd_trigger": -0.11137468231774175,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7541859410994033,
+        "tact_cash_floor": 0.06632147656971718,
+        "lookback_trading_days": 446,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      }
+    }
+  },
+  "overrides": {
+    "Balanced": {
+      "E50M6": {
+        "reserve_months": 6,
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ]
+      },
+      "E50M8": {
+        "reserve_months": 8,
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ]
+      },
+      "E50M9": {
+        "reserve_months": 9,
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ]
+      },
+      "S5F0A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S5F0A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S5F0A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S5F0A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S5F0A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S5F0A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S5F5A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S5F5A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S5F5A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S5F5A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S5F5A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S5F5A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S5F10A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S5F10A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S5F10A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S5F10A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S5F10A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S5F10A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S8F0A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S8F0A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S8F0A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S8F0A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S8F0A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S8F0A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S8F5A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S8F5A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S8F5A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S8F5A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S8F5A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S8F5A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S8F10A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S8F10A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S8F10A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S8F10A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S8F10A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S8F10A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.08,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S10F0A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S10F0A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S10F0A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S10F0A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S10F0A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S10F0A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S10F5A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S10F5A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S10F5A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S10F5A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S10F5A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S10F5A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.05,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      },
+      "S10F10A10C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.1,
+        "cooldown_days": 5
+      },
+      "S10F10A10C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.1,
+        "cooldown_days": 10
+      },
+      "S10F10A15C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.15,
+        "cooldown_days": 5
+      },
+      "S10F10A15C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.15,
+        "cooldown_days": 10
+      },
+      "S10F10A20C5": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.2,
+        "cooldown_days": 5
+      },
+      "S10F10A20C10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.1,
+        "alpha": 0.2,
+        "cooldown_days": 10
+      }
+    },
+    "Aggressive": {
+      "E70M6": {
+        "reserve_months": 6,
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ]
+      },
+      "E70M5": {
+        "reserve_months": 5,
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ]
+      },
+      "E70M4": {
+        "reserve_months": 4,
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ]
+      },
+      "E75M6": {
+        "reserve_months": 6,
+        "targets": [
+          0.75,
+          0.15,
+          0.1
+        ],
+        "lower": [
+          0.7,
+          0.1,
+          0.05
+        ]
+      },
+      "E75M5": {
+        "reserve_months": 5,
+        "targets": [
+          0.75,
+          0.15,
+          0.1
+        ],
+        "lower": [
+          0.7,
+          0.1,
+          0.05
+        ]
+      },
+      "E75M4": {
+        "reserve_months": 4,
+        "targets": [
+          0.75,
+          0.15,
+          0.1
+        ],
+        "lower": [
+          0.7,
+          0.1,
+          0.05
+        ]
+      },
+      "E80M6": {
+        "reserve_months": 6,
+        "targets": [
+          0.8,
+          0.1,
+          0.1
+        ],
+        "lower": [
+          0.75,
+          0.05,
+          0.05
+        ]
+      },
+      "E80M5": {
+        "reserve_months": 5,
+        "targets": [
+          0.8,
+          0.1,
+          0.1
+        ],
+        "lower": [
+          0.75,
+          0.05,
+          0.05
+        ]
+      },
+      "E80M4": {
+        "reserve_months": 4,
+        "targets": [
+          0.8,
+          0.1,
+          0.1
+        ],
+        "lower": [
+          0.75,
+          0.05,
+          0.05
+        ]
+      },
+      "S5A20D8": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.08
+      },
+      "S5A20D10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.1
+      },
+      "S5A20D12": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.12
+      },
+      "S5A30D8": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.08
+      },
+      "S5A30D10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.1
+      },
+      "S5A30D12": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.12
+      },
+      "S5A40D8": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.08
+      },
+      "S5A40D10": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.1
+      },
+      "S5A40D12": {
+        "reserve_months": 6,
+        "tact_split": 0.05,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.12
+      },
+      "S10A20D8": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.08
+      },
+      "S10A20D10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.1
+      },
+      "S10A20D12": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.12
+      },
+      "S10A30D8": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.08
+      },
+      "S10A30D10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.1
+      },
+      "S10A30D12": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.12
+      },
+      "S10A40D8": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.08
+      },
+      "S10A40D10": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.1
+      },
+      "S10A40D12": {
+        "reserve_months": 6,
+        "tact_split": 0.1,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.12
+      },
+      "S15A20D8": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.08
+      },
+      "S15A20D10": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.1
+      },
+      "S15A20D12": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.2,
+        "dd_trigger": -0.12
+      },
+      "S15A30D8": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.08
+      },
+      "S15A30D10": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.1
+      },
+      "S15A30D12": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.3,
+        "dd_trigger": -0.12
+      },
+      "S15A40D8": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.08
+      },
+      "S15A40D10": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.1
+      },
+      "S15A40D12": {
+        "reserve_months": 6,
+        "tact_split": 0.15,
+        "tact_cash_floor": 0.0,
+        "alpha": 0.4,
+        "dd_trigger": -0.12
+      }
+    }
+  },
+  "turnover_cost": 0.0005,
+  "shock_date": "2022-01-04",
+  "rate_spread": [
+    0.015,
+    0.01
+  ],
+  "rate_duration": [
+    0.5,
+    4.0,
+    7.5
+  ],
+  "spread_duration": [
+    0.0,
+    4.0,
+    7.5
+  ],
+  "max_paired_dd_increment": 0.01,
+  "income_stop": [
+    [
+      2022,
+      1
+    ],
+    [
+      2022,
+      2
+    ],
+    [
+      2022,
+      3
+    ],
+    [
+      2022,
+      4
+    ],
+    [
+      2022,
+      5
+    ],
+    [
+      2022,
+      6
+    ]
+  ],
+  "emergency_month": [
+    2022,
+    3
+  ],
+  "emergency_cny": 10000,
+  "short_haircut": 0.02,
+  "prior": "runs\\20261212-181047-round3_5-asymmetric-qdii-caps\\raw.csv",
+  "sha256": {
+    "round3.py": "2969ee45b6913a4931771d80d40ff9563f9ae0f6aeb5bfb2f3f17c7fa27adb03",
+    "round3_report.py": "004f300731aa7ccc59046ea3d51b4f5f3a0ce29d2746d8fd7b812967a6dc8a32",
+    "round2.py": "f32236631ca13d3ca315f6ec27e8c92331584bedf349857fbaaab2f1fddef098",
+    "round2_6.py": "c9fcdb3b913e268d5fd115d4767fbbf73a8fb2afd9637e3d175018b49b9655ec",
+    "round2_7.py": "1b0b62c755bfb4eb1d56ec86a9164b2f9fed1c2df8ad903135bdaccd279d6d52",
+    "interval_runner.py": "e805dec60891d34ad7613d57d363f452e166dfcd407cc7ad66455e8744867756",
+    "simulator.py": "46cd600a2148c068221c93ef5afe770fa228b712506f1c6413fe4fa520e70108",
+    "long_horizon_data.json": "9210b0b2335adc87f295490329f4773d3ae7332d62a2056a2620328a206740ed",
+    "market_data.json": "10be77cb9abe14a77d28b65ba9837a6e9385879c35f7c395054132ed0c242282",
+    "round3_3.py": "32d50840b0eb121effaa83463dd10d9b300a495293d8ae034760b55baa9d60d0",
+    "presets.py": "76c0c0fb283ff2bf163411d30a02c6214e35baa234f4cb8f59348b0eef8886a5",
+    "round3_4.py": "cfdaecd398307a1abeda1e16bfd0bc75614a8739dc61df226119f3a8111e90c1",
+    "round3_5.py": "227efa04e93eb4e3094b8d33c18b2f628de86ae2ae394b938632d3aaf044effe",
+    "round3_6.py": "bf454bd63eb6087cb74a9cbc74beb40fd0fcaa8846f58397b0b4aab6c4af7b18",
+    "prior_raw": "84f0566294598b6e4568ee17a585be865e8a6bbead200531367e6aaa2c159fe6",
+    "round3_6_report.py": "46a14012a7126021e26986b7bf2fa1890bd319453f4fe74b453274323ec984f7"
+  }
+}

@@ -2,6 +2,7 @@
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
+from pam.strategy.presets import DRAWDOWN_THRESHOLDS, US_EQUITY_CAP, equity_tier
 from .bonds.market_metrics import add_months
 
 
@@ -125,13 +126,69 @@ def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None):
     return limits
 
 
-def capital_report(p, parameter, floor, allocation, positions, constraints, net, fresh, goal):
+def clean_fmsa(snapshot):
+    signals = {}
+    for key, item in snapshot.signals.items():
+        if not isinstance(item, dict) or item.get('available') is False:
+            continue
+        try:
+            day = date.fromisoformat(item.get('date'))
+            loss = Decimal(str(item.get('drawdown')))
+        except (ArithmeticError, TypeError, ValueError):
+            continue
+        if loss.is_finite() and -1 <= loss <= 0 and loss.as_tuple().exponent >= -250:
+            signals[key] = dict(date=day.isoformat(), drawdown=format(loss, 'f'))
+    valuation = {k: str(v) if isinstance(v, float) else v for k, v in snapshot.valuation.items()
+                 if type(v) in (int, float, str)}
+    return dict(fetched_at=snapshot.fetched_at.isoformat(), signals=signals, valuation=valuation)
+
+
+def equity_increment(budget, holdings, bands, limits):
+    us = ('sp500', 'nasdaq100')
+    domestic = 'china_low_vol_dividend'
+    total = sum(holdings.values())
+    current = sum(holdings[k] for k in us)
+    capped = bool(total and current >= total * US_EQUITY_CAP)
+    detail = allocate_increment(budget, holdings, bands, limits)
+    buys = detail['buy_minor']
+    if capped:
+        buys.update(sp500=0, nasdaq100=0, china_low_vol_dividend=budget)
+        detail.update(q1_minor={}, unallocated_minor=0)
+    else:
+        # Queued cash is outside the invested denominator. Redirect only executable excess.
+        requested = sum(buys[k] for k in us)
+        room = int((total + sum(buys.values())) * US_EQUITY_CAP) - current
+        if requested > room:
+            capped = True
+            buys['sp500'] = buys['sp500'] * room // requested
+            buys['nasdaq100'] = room - buys['sp500']
+            buys[domestic] += requested - room
+    detail.update(us_equity_share=format(Decimal(current) / total, 'f') if total else None,
+                  us_equity_capped=capped)
+    return detail
+
+
+def capital_report(p, parameter, floor, allocation, positions, constraints, net, fresh, goal, fmsa=None):
     from .goals import downshift
     state = p['capital_state']
     phase, confirm = downshift(state['phase'], parameter('goal.downshift_mode'), net,
         goal['target_assets'] if goal['enabled'] else None, parameter('goal.downshift_rearm_ratio'), fresh)
-    result = dict(floor=floor, phase=phase, can_confirm=confirm, plan=None,
+    tier = equity_tier(parameter('allocation.equity.lower'), parameter('allocation.equity.upper'))
+    threshold = DRAWDOWN_THRESHOLDS[tier]
+    history = state.get('history')
+    drawdown = None
+    if history and allocation.coverage_complete and allocation.personal_total.value is not None:
+        adjusted = allocation.personal_total.value - Decimal(history['flow_minor']) / 100
+        drawdown = min(Decimal(0), Decimal(history['ratio']) * adjusted / Decimal(history['previous']) - 1)
+    alert = drawdown is not None and drawdown <= threshold
+    result = dict(floor=floor, phase=phase, can_confirm=confirm and not alert, plan=None,
+                  tier=tier, drawdown_mode='ALERT_ONLY', drawdown_alert=alert,
+                  portfolio_drawdown=format(drawdown, 'f') if drawdown is not None else None,
+                  drawdown_threshold=str(threshold), tactical_frozen=alert or phase != 'ACTIVE',
+                  tier_upshift_allowed=not alert and phase == 'ACTIVE', strategic_dca_continues=True,
                   tactical_reserved_minor=state['reserved_minor'], previous_phase=state['phase'])
+    if fmsa is not None:
+        result['fmsa'] = fmsa
     if (not allocation.coverage_complete or floor['state'] == 'UNKNOWN'
             or allocation.cash_total.value is None or not parameter('settings.allocation.enabled')):
         return result
@@ -147,9 +204,10 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     budget = plan['buy_minor']['equity']
     limits = remaining_limits(p['accounts'], constraints if fresh else [], state['spent'], budget,
                               state.get('plan_buckets'))
-    detail = allocate_increment(budget, equity, bands('equity', equity), limits)
+    detail = equity_increment(budget, equity, bands('equity', equity), limits)
     plan['q1_destinations'] = ['MMF', 'SHORT_BOND']
-    plan.update(equity_minor=detail['buy_minor'], q1_minor=detail['q1_minor'],
+    plan.update(us_equity_share=detail['us_equity_share'], us_equity_capped=detail['us_equity_capped'],
+                equity_minor=detail['buy_minor'], q1_minor=detail['q1_minor'],
                 unallocated_minor=plan['unallocated_minor'] + detail['unallocated_minor'])
     plan['buy_minor']['equity'] = sum(detail['buy_minor'].values())
     bond = plan['buy_minor']['bond']

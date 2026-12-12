@@ -1,0 +1,3501 @@
+{
+  "run": "20261212-174439-round3_4-joint-stress",
+  "mode": "A",
+  "seed": 31032,
+  "bases": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17
+  ],
+  "samples": 36,
+  "targets": {
+    "Conservative": [
+      0.25,
+      0.65,
+      0.1
+    ],
+    "Balanced": [
+      0.5,
+      0.4,
+      0.1
+    ],
+    "Aggressive": [
+      0.7,
+      0.2,
+      0.1
+    ]
+  },
+  "mixes": {
+    "Mix_LowQDII": [
+      0.35,
+      0.15,
+      0.5
+    ],
+    "Mix_Balanced": [
+      0.45,
+      0.2,
+      0.35
+    ],
+    "Mix_UserHigh": [
+      0.5,
+      0.25,
+      0.25
+    ]
+  },
+  "profiles": {
+    "Short": [
+      0.65,
+      0.25,
+      0.1
+    ],
+    "Medium": [
+      0.5,
+      0.35,
+      0.15
+    ],
+    "Long": [
+      0.35,
+      0.35,
+      0.3
+    ]
+  },
+  "production": {
+    "Conservative": [
+      [
+        0.4,
+        0.45,
+        0.15
+      ],
+      [
+        0.65,
+        0.1,
+        0.25
+      ],
+      8
+    ],
+    "Balanced": [
+      [
+        0.6,
+        0.25,
+        0.15
+      ],
+      [
+        0.5,
+        0.1,
+        0.4
+      ],
+      6
+    ],
+    "Aggressive": [
+      [
+        0.75,
+        0.15,
+        0.1
+      ],
+      [
+        0.35,
+        0.1,
+        0.55
+      ],
+      6
+    ]
+  },
+  "prior": "20261212-171944-round3_3-subbuckets-duration",
+  "scenarios": {
+    "100": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 100,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0
+    },
+    "300": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 300,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0
+    },
+    "1000": {
+      "initial": 500000,
+      "savings": 2500,
+      "monthly_expense": 5000,
+      "daily_limit": 1000,
+      "goal": 3000000,
+      "rearm": true,
+      "income_stop": [],
+      "reserve_months": 6,
+      "queue": "queue_mmf_shortbond",
+      "lag": 0,
+      "entry_months": 1,
+      "buy_fees": [
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012,
+        0.0012
+      ],
+      "annual_fees": [
+        0.0065,
+        0.0065,
+        0,
+        0,
+        0
+      ],
+      "quota_schedule": [],
+      "short_haircut": 0.0
+    }
+  },
+  "tactical_templates": {
+    "Conservative": {
+      "1": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0422357177734375,
+        "alpha": 0.09521380548358144,
+        "cooldown_days": 15,
+        "dd_trigger": -0.15971508470110243,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4450950320084942,
+        "tact_cash_floor": 0.03025144562380654,
+        "lookback_trading_days": 312,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "2": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0372357177734375,
+        "alpha": 0.10854713881691476,
+        "cooldown_days": 17,
+        "dd_trigger": -0.15114365612967387,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.46327685019031234,
+        "tact_cash_floor": 0.041789907162268075,
+        "lookback_trading_days": 334,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "3": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0472357177734375,
+        "alpha": 0.08632491659469255,
+        "cooldown_days": 10,
+        "dd_trigger": -0.14257222755824528,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4814586683721306,
+        "tact_cash_floor": 0.053328368700729614,
+        "lookback_trading_days": 357,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "4": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0347357177734375,
+        "alpha": 0.09965824992802588,
+        "cooldown_days": 12,
+        "dd_trigger": -0.13400079898681672,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.49964048655394877,
+        "tact_cash_floor": 0.06486683023919115,
+        "lookback_trading_days": 379,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "5": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0447357177734375,
+        "alpha": 0.1129915832613592,
+        "cooldown_days": 14,
+        "dd_trigger": -0.12542937041538815,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5178223047357668,
+        "tact_cash_floor": 0.0764052917776527,
+        "lookback_trading_days": 401,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "6": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0397357177734375,
+        "alpha": 0.09076936103913699,
+        "cooldown_days": 16,
+        "dd_trigger": -0.17563345204804123,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5360041229175851,
+        "tact_cash_floor": 0.08794375331611425,
+        "lookback_trading_days": 424,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "7": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0497357177734375,
+        "alpha": 0.10410269437247031,
+        "cooldown_days": 18,
+        "dd_trigger": -0.16706202347661264,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5541859410994033,
+        "tact_cash_floor": 0.09948221485457578,
+        "lookback_trading_days": 446,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "8": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0302044677734375,
+        "alpha": 0.11743602770580365,
+        "cooldown_days": 11,
+        "dd_trigger": -0.15849059490518408,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5723677592812215,
+        "tact_cash_floor": 0.11102067639303731,
+        "lookback_trading_days": 468,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "9": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0402044677734375,
+        "alpha": 0.08336195363172959,
+        "cooldown_days": 13,
+        "dd_trigger": -0.1499191663337555,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5905495774630397,
+        "tact_cash_floor": 0.12255913793149885,
+        "lookback_trading_days": 490,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "10": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0352044677734375,
+        "alpha": 0.09669528696506291,
+        "cooldown_days": 14,
+        "dd_trigger": -0.14134773776232692,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4103842882068413,
+        "tact_cash_floor": 0.1340975994699604,
+        "lookback_trading_days": 135,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "11": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0452044677734375,
+        "alpha": 0.11002862029839625,
+        "cooldown_days": 16,
+        "dd_trigger": -0.13277630919089836,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4285661063886595,
+        "tact_cash_floor": 0.14563606100842194,
+        "lookback_trading_days": 157,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "12": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0327044677734375,
+        "alpha": 0.08780639807617403,
+        "cooldown_days": 18,
+        "dd_trigger": -0.1242048806194698,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.44674792457047763,
+        "tact_cash_floor": 0.008062096511380502,
+        "lookback_trading_days": 180,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "13": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0427044677734375,
+        "alpha": 0.10113973140950736,
+        "cooldown_days": 11,
+        "dd_trigger": -0.17440896225212285,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.46492974275229587,
+        "tact_cash_floor": 0.019600558049842037,
+        "lookback_trading_days": 202,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "14": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0377044677734375,
+        "alpha": 0.11447306474284069,
+        "cooldown_days": 13,
+        "dd_trigger": -0.16583753368069426,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.483111560934114,
+        "tact_cash_floor": 0.031139019588303576,
+        "lookback_trading_days": 224,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "15": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0477044677734375,
+        "alpha": 0.09225084252061848,
+        "cooldown_days": 15,
+        "dd_trigger": -0.1572661051092657,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5012933791159323,
+        "tact_cash_floor": 0.04267748112676511,
+        "lookback_trading_days": 247,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "16": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0314544677734375,
+        "alpha": 0.1055841758539518,
+        "cooldown_days": 16,
+        "dd_trigger": -0.1486946765378371,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5194751972977504,
+        "tact_cash_floor": 0.05421594266522665,
+        "lookback_trading_days": 269,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "17": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0414544677734375,
+        "alpha": 0.11891750918728512,
+        "cooldown_days": 18,
+        "dd_trigger": -0.14012324796640857,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5376570154795686,
+        "tact_cash_floor": 0.0657544042036882,
+        "lookback_trading_days": 291,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "18": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0364544677734375,
+        "alpha": 0.08089281782926044,
+        "cooldown_days": 10,
+        "dd_trigger": -0.13155181939498,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5558388336613868,
+        "tact_cash_floor": 0.07729286574214975,
+        "lookback_trading_days": 313,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "19": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0464544677734375,
+        "alpha": 0.09422615116259378,
+        "cooldown_days": 12,
+        "dd_trigger": -0.12298039082355143,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5740206518432049,
+        "tact_cash_floor": 0.0888313272806113,
+        "lookback_trading_days": 336,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "20": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0339544677734375,
+        "alpha": 0.1075594844959271,
+        "cooldown_days": 13,
+        "dd_trigger": -0.17318447245620447,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5922024700250232,
+        "tact_cash_floor": 0.10036978881907282,
+        "lookback_trading_days": 358,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "21": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0439544677734375,
+        "alpha": 0.08533726227370489,
+        "cooldown_days": 15,
+        "dd_trigger": -0.1646130438847759,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4120371807688248,
+        "tact_cash_floor": 0.11190825035753436,
+        "lookback_trading_days": 380,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "22": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0389544677734375,
+        "alpha": 0.09867059560703823,
+        "cooldown_days": 17,
+        "dd_trigger": -0.15604161531334731,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4302189989506429,
+        "tact_cash_floor": 0.12344671189599592,
+        "lookback_trading_days": 403,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "23": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0489544677734375,
+        "alpha": 0.11200392894037155,
+        "cooldown_days": 10,
+        "dd_trigger": -0.14747018674191875,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.44840081713246116,
+        "tact_cash_floor": 0.13498517343445746,
+        "lookback_trading_days": 425,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "24": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0308294677734375,
+        "alpha": 0.08978170671814933,
+        "cooldown_days": 12,
+        "dd_trigger": -0.13889875817049022,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.46658263531427935,
+        "tact_cash_floor": 0.14652363497291898,
+        "lookback_trading_days": 447,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "25": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0408294677734375,
+        "alpha": 0.10311504005148267,
+        "cooldown_days": 14,
+        "dd_trigger": -0.13032732959906163,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4847644534960975,
+        "tact_cash_floor": 0.008949670475877542,
+        "lookback_trading_days": 470,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "26": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0358294677734375,
+        "alpha": 0.11644837338481599,
+        "cooldown_days": 15,
+        "dd_trigger": -0.12175590102763305,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5029462716779157,
+        "tact_cash_floor": 0.020488132014339088,
+        "lookback_trading_days": 492,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "27": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0458294677734375,
+        "alpha": 0.08237429931074193,
+        "cooldown_days": 17,
+        "dd_trigger": -0.17195998266028611,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5211280898597339,
+        "tact_cash_floor": 0.032026593552800624,
+        "lookback_trading_days": 136,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "28": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0333294677734375,
+        "alpha": 0.09570763264407527,
+        "cooldown_days": 10,
+        "dd_trigger": -0.16338855408885752,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5393099080415521,
+        "tact_cash_floor": 0.04356505509126216,
+        "lookback_trading_days": 159,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "29": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0433294677734375,
+        "alpha": 0.10904096597740859,
+        "cooldown_days": 12,
+        "dd_trigger": -0.15481712551742896,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5574917262233703,
+        "tact_cash_floor": 0.055103516629723695,
+        "lookback_trading_days": 181,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "30": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0383294677734375,
+        "alpha": 0.08681874375518638,
+        "cooldown_days": 14,
+        "dd_trigger": -0.1462456969460004,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5756735444051884,
+        "tact_cash_floor": 0.06664197816818523,
+        "lookback_trading_days": 203,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "31": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0483294677734375,
+        "alpha": 0.1001520770885197,
+        "cooldown_days": 16,
+        "dd_trigger": -0.13767426837457183,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5938553625870067,
+        "tact_cash_floor": 0.07818043970664677,
+        "lookback_trading_days": 226,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "32": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0320794677734375,
+        "alpha": 0.11348541042185303,
+        "cooldown_days": 18,
+        "dd_trigger": -0.12910283980314324,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4136900733308082,
+        "tact_cash_floor": 0.08971890124510833,
+        "lookback_trading_days": 248,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "33": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0420794677734375,
+        "alpha": 0.09126318819963082,
+        "cooldown_days": 11,
+        "dd_trigger": -0.12053141123171468,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.43187189151262645,
+        "tact_cash_floor": 0.10125736278356985,
+        "lookback_trading_days": 270,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "34": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0370794677734375,
+        "alpha": 0.10459652153296414,
+        "cooldown_days": 13,
+        "dd_trigger": -0.17913199432209367,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.4500537096944446,
+        "tact_cash_floor": 0.11279582432203139,
+        "lookback_trading_days": 292,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "35": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0470794677734375,
+        "alpha": 0.11792985486629748,
+        "cooldown_days": 14,
+        "dd_trigger": -0.1705605657506651,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.46823552787626277,
+        "tact_cash_floor": 0.12433428586049294,
+        "lookback_trading_days": 315,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "36": {
+        "targets": [
+          0.25,
+          0.65,
+          0.1
+        ],
+        "lower": [
+          0.2,
+          0.6,
+          0.05
+        ],
+        "tact_split": 0.0345794677734375,
+        "alpha": 0.08385578079222342,
+        "cooldown_days": 16,
+        "dd_trigger": -0.16198913717923655,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.48641734605808096,
+        "tact_cash_floor": 0.1358727473989545,
+        "lookback_trading_days": 337,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      }
+    },
+    "Balanced": {
+      "1": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.054471435546875,
+        "alpha": 0.14282070822537216,
+        "cooldown_days": 8,
+        "dd_trigger": -0.1464767231340683,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5450950320084942,
+        "tact_cash_floor": 0.020167630415871027,
+        "lookback_trading_days": 312,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "2": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.044471435546875,
+        "alpha": 0.16282070822537215,
+        "cooldown_days": 10,
+        "dd_trigger": -0.1407624374197826,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5632768501903124,
+        "tact_cash_floor": 0.02785993810817872,
+        "lookback_trading_days": 334,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "3": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.064471435546875,
+        "alpha": 0.12948737489203882,
+        "cooldown_days": 5,
+        "dd_trigger": -0.13504815170549686,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5814586683721306,
+        "tact_cash_floor": 0.03555224580048641,
+        "lookback_trading_days": 357,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "4": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.039471435546875,
+        "alpha": 0.1494873748920388,
+        "cooldown_days": 6,
+        "dd_trigger": -0.12933386599121113,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5996404865539487,
+        "tact_cash_floor": 0.0432445534927941,
+        "lookback_trading_days": 379,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "5": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.059471435546875,
+        "alpha": 0.1694873748920388,
+        "cooldown_days": 7,
+        "dd_trigger": -0.12361958027692543,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6178223047357669,
+        "tact_cash_floor": 0.0509368611851018,
+        "lookback_trading_days": 401,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "6": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.049471435546875,
+        "alpha": 0.13615404155870547,
+        "cooldown_days": 9,
+        "dd_trigger": -0.15708896803202746,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6360041229175851,
+        "tact_cash_floor": 0.058629168877409495,
+        "lookback_trading_days": 424,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "7": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.069471435546875,
+        "alpha": 0.15615404155870546,
+        "cooldown_days": 10,
+        "dd_trigger": -0.15137468231774176,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6541859410994033,
+        "tact_cash_floor": 0.06632147656971718,
+        "lookback_trading_days": 446,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "8": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.030408935546875,
+        "alpha": 0.17615404155870545,
+        "cooldown_days": 5,
+        "dd_trigger": -0.14566039660345603,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6723677592812214,
+        "tact_cash_floor": 0.07401378426202487,
+        "lookback_trading_days": 468,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "9": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.050408935546875,
+        "alpha": 0.12504293044759437,
+        "cooldown_days": 7,
+        "dd_trigger": -0.13994611088917033,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6905495774630397,
+        "tact_cash_floor": 0.08170609195433258,
+        "lookback_trading_days": 490,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "10": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.040408935546875,
+        "alpha": 0.14504293044759436,
+        "cooldown_days": 8,
+        "dd_trigger": -0.1342318251748846,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5103842882068413,
+        "tact_cash_floor": 0.08939839964664027,
+        "lookback_trading_days": 135,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "11": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.060408935546875,
+        "alpha": 0.16504293044759435,
+        "cooldown_days": 9,
+        "dd_trigger": -0.1285175394605989,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5285661063886595,
+        "tact_cash_floor": 0.09709070733894797,
+        "lookback_trading_days": 157,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "12": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.035408935546875,
+        "alpha": 0.13170959711426103,
+        "cooldown_days": 10,
+        "dd_trigger": -0.12280325374631319,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5467479245704776,
+        "tact_cash_floor": 0.005374731007587,
+        "lookback_trading_days": 180,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "13": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.055408935546875,
+        "alpha": 0.15170959711426105,
+        "cooldown_days": 6,
+        "dd_trigger": -0.15627264150141523,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5649297427522959,
+        "tact_cash_floor": 0.013067038699894694,
+        "lookback_trading_days": 202,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "14": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.045408935546875,
+        "alpha": 0.171709597114261,
+        "cooldown_days": 7,
+        "dd_trigger": -0.1505583557871295,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.583111560934114,
+        "tact_cash_floor": 0.020759346392202387,
+        "lookback_trading_days": 224,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "15": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.065408935546875,
+        "alpha": 0.1383762637809277,
+        "cooldown_days": 8,
+        "dd_trigger": -0.1448440700728438,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6012933791159323,
+        "tact_cash_floor": 0.028451654084510072,
+        "lookback_trading_days": 247,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "16": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.032908935546875,
+        "alpha": 0.1583762637809277,
+        "cooldown_days": 9,
+        "dd_trigger": -0.13912978435855808,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6194751972977504,
+        "tact_cash_floor": 0.03614396177681777,
+        "lookback_trading_days": 269,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "17": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.052908935546875,
+        "alpha": 0.17837626378092772,
+        "cooldown_days": 10,
+        "dd_trigger": -0.13341549864427238,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6376570154795685,
+        "tact_cash_floor": 0.043836269469125465,
+        "lookback_trading_days": 291,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "18": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.042908935546875,
+        "alpha": 0.12133922674389068,
+        "cooldown_days": 5,
+        "dd_trigger": -0.12770121292998668,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6558388336613867,
+        "tact_cash_floor": 0.051528577161433164,
+        "lookback_trading_days": 313,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "19": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.062908935546875,
+        "alpha": 0.14133922674389066,
+        "cooldown_days": 6,
+        "dd_trigger": -0.12198692721570094,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6740206518432049,
+        "tact_cash_floor": 0.059220884853740864,
+        "lookback_trading_days": 336,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "20": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.037908935546875,
+        "alpha": 0.16133922674389065,
+        "cooldown_days": 7,
+        "dd_trigger": -0.15545631497080298,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6922024700250232,
+        "tact_cash_floor": 0.06691319254604855,
+        "lookback_trading_days": 358,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "21": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.057908935546875,
+        "alpha": 0.12800589341055735,
+        "cooldown_days": 8,
+        "dd_trigger": -0.14974202925651728,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5120371807688248,
+        "tact_cash_floor": 0.07460550023835624,
+        "lookback_trading_days": 380,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "22": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.047908935546875,
+        "alpha": 0.14800589341055734,
+        "cooldown_days": 9,
+        "dd_trigger": -0.14402774354223155,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.530218998950643,
+        "tact_cash_floor": 0.08229780793066394,
+        "lookback_trading_days": 403,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "23": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.067908935546875,
+        "alpha": 0.16800589341055733,
+        "cooldown_days": 5,
+        "dd_trigger": -0.13831345782794585,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5484008171324611,
+        "tact_cash_floor": 0.08999011562297163,
+        "lookback_trading_days": 425,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "24": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.031658935546875,
+        "alpha": 0.134672560077224,
+        "cooldown_days": 6,
+        "dd_trigger": -0.13259917211366012,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5665826353142793,
+        "tact_cash_floor": 0.09768242331527933,
+        "lookback_trading_days": 447,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "25": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.051658935546875,
+        "alpha": 0.154672560077224,
+        "cooldown_days": 7,
+        "dd_trigger": -0.12688488639937442,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5847644534960975,
+        "tact_cash_floor": 0.005966446983918362,
+        "lookback_trading_days": 470,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "26": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.041658935546875,
+        "alpha": 0.17467256007722398,
+        "cooldown_days": 8,
+        "dd_trigger": -0.1211706006850887,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6029462716779157,
+        "tact_cash_floor": 0.013658754676226056,
+        "lookback_trading_days": 492,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "27": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.061658935546875,
+        "alpha": 0.12356144896611289,
+        "cooldown_days": 10,
+        "dd_trigger": -0.15463998844019072,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6211280898597339,
+        "tact_cash_floor": 0.02135106236853375,
+        "lookback_trading_days": 136,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "28": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.036658935546875,
+        "alpha": 0.1435614489661129,
+        "cooldown_days": 5,
+        "dd_trigger": -0.14892570272590502,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6393099080415521,
+        "tact_cash_floor": 0.02904337006084144,
+        "lookback_trading_days": 159,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "29": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.056658935546875,
+        "alpha": 0.1635614489661129,
+        "cooldown_days": 6,
+        "dd_trigger": -0.14321141701161932,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6574917262233703,
+        "tact_cash_floor": 0.03673567775314913,
+        "lookback_trading_days": 181,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "30": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.046658935546875,
+        "alpha": 0.13022811563277956,
+        "cooldown_days": 8,
+        "dd_trigger": -0.1374971312973336,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6756735444051885,
+        "tact_cash_floor": 0.04442798544545682,
+        "lookback_trading_days": 203,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "31": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.066658935546875,
+        "alpha": 0.15022811563277955,
+        "cooldown_days": 9,
+        "dd_trigger": -0.1317828455830479,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6938553625870065,
+        "tact_cash_floor": 0.05212029313776451,
+        "lookback_trading_days": 226,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "32": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.034158935546875,
+        "alpha": 0.17022811563277954,
+        "cooldown_days": 10,
+        "dd_trigger": -0.12606855986876217,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5136900733308082,
+        "tact_cash_floor": 0.05981260083007221,
+        "lookback_trading_days": 248,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "33": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.054158935546875,
+        "alpha": 0.13689478229944624,
+        "cooldown_days": 5,
+        "dd_trigger": -0.12035427415447647,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5318718915126265,
+        "tact_cash_floor": 0.0675049085223799,
+        "lookback_trading_days": 270,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "34": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.044158935546875,
+        "alpha": 0.15689478229944623,
+        "cooldown_days": 7,
+        "dd_trigger": -0.15942132954806246,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5500537096944446,
+        "tact_cash_floor": 0.07519721621468758,
+        "lookback_trading_days": 292,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "35": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.064158935546875,
+        "alpha": 0.1768947822994462,
+        "cooldown_days": 8,
+        "dd_trigger": -0.15370704383377676,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5682355278762627,
+        "tact_cash_floor": 0.08288952390699528,
+        "lookback_trading_days": 315,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "36": {
+        "targets": [
+          0.5,
+          0.4,
+          0.1
+        ],
+        "lower": [
+          0.45,
+          0.35,
+          0.05
+        ],
+        "tact_split": 0.039158935546875,
+        "alpha": 0.1257836711883351,
+        "cooldown_days": 9,
+        "dd_trigger": -0.14799275811949103,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.5864173460580809,
+        "tact_cash_floor": 0.09058183159930298,
+        "lookback_trading_days": 337,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      }
+    },
+    "Aggressive": {
+      "1": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08058929443359375,
+        "alpha": 0.20662415959626748,
+        "cooldown_days": 6,
+        "dd_trigger": -0.1064767231340683,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6450950320084943,
+        "tact_cash_floor": 0.020167630415871027,
+        "lookback_trading_days": 312,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "2": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06808929443359375,
+        "alpha": 0.22995749292960085,
+        "cooldown_days": 7,
+        "dd_trigger": -0.10076243741978258,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6632768501903124,
+        "tact_cash_floor": 0.02785993810817872,
+        "lookback_trading_days": 334,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "3": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09308929443359375,
+        "alpha": 0.19106860404071196,
+        "cooldown_days": 3,
+        "dd_trigger": -0.09504815170549687,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6814586683721305,
+        "tact_cash_floor": 0.03555224580048641,
+        "lookback_trading_days": 357,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "4": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06183929443359375,
+        "alpha": 0.21440193737404528,
+        "cooldown_days": 4,
+        "dd_trigger": -0.08933386599121114,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6996404865539487,
+        "tact_cash_floor": 0.0432445534927941,
+        "lookback_trading_days": 379,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "5": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08683929443359376,
+        "alpha": 0.2377352707073786,
+        "cooldown_days": 5,
+        "dd_trigger": -0.08361958027692543,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7178223047357669,
+        "tact_cash_floor": 0.0509368611851018,
+        "lookback_trading_days": 401,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "6": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.07433929443359374,
+        "alpha": 0.19884638181848974,
+        "cooldown_days": 6,
+        "dd_trigger": -0.11708896803202747,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7360041229175852,
+        "tact_cash_floor": 0.058629168877409495,
+        "lookback_trading_days": 424,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "7": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09933929443359375,
+        "alpha": 0.22217971515182305,
+        "cooldown_days": 7,
+        "dd_trigger": -0.11137468231774175,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7541859410994033,
+        "tact_cash_floor": 0.06632147656971718,
+        "lookback_trading_days": 446,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "8": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.05051116943359375,
+        "alpha": 0.24551304848515637,
+        "cooldown_days": 3,
+        "dd_trigger": -0.10566039660345604,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7723677592812215,
+        "tact_cash_floor": 0.07401378426202487,
+        "lookback_trading_days": 468,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "9": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.07551116943359375,
+        "alpha": 0.18588341885552676,
+        "cooldown_days": 4,
+        "dd_trigger": -0.09994611088917033,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7905495774630397,
+        "tact_cash_floor": 0.08170609195433258,
+        "lookback_trading_days": 490,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "10": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06301116943359375,
+        "alpha": 0.20921675218886007,
+        "cooldown_days": 5,
+        "dd_trigger": -0.09423182517488461,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6103842882068413,
+        "tact_cash_floor": 0.08939839964664027,
+        "lookback_trading_days": 135,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "11": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08801116943359374,
+        "alpha": 0.23255008552219344,
+        "cooldown_days": 6,
+        "dd_trigger": -0.0885175394605989,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6285661063886595,
+        "tact_cash_floor": 0.09709070733894797,
+        "lookback_trading_days": 157,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "12": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.05676116943359375,
+        "alpha": 0.19366119663330456,
+        "cooldown_days": 7,
+        "dd_trigger": -0.0828032537463132,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6467479245704777,
+        "tact_cash_floor": 0.005374731007587,
+        "lookback_trading_days": 180,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "13": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08176116943359375,
+        "alpha": 0.21699452996663787,
+        "cooldown_days": 3,
+        "dd_trigger": -0.11627264150141522,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6649297427522959,
+        "tact_cash_floor": 0.013067038699894694,
+        "lookback_trading_days": 202,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "14": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06926116943359376,
+        "alpha": 0.2403278632999712,
+        "cooldown_days": 4,
+        "dd_trigger": -0.11055835578712951,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.683111560934114,
+        "tact_cash_floor": 0.020759346392202387,
+        "lookback_trading_days": 224,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "15": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09426116943359375,
+        "alpha": 0.2014389744110823,
+        "cooldown_days": 5,
+        "dd_trigger": -0.1048440700728438,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7012933791159323,
+        "tact_cash_floor": 0.028451654084510072,
+        "lookback_trading_days": 247,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "16": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.05363616943359375,
+        "alpha": 0.22477230774441564,
+        "cooldown_days": 6,
+        "dd_trigger": -0.09912978435855808,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7194751972977503,
+        "tact_cash_floor": 0.03614396177681777,
+        "lookback_trading_days": 269,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "17": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.07863616943359375,
+        "alpha": 0.248105641077749,
+        "cooldown_days": 7,
+        "dd_trigger": -0.09341549864427239,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7376570154795685,
+        "tact_cash_floor": 0.043836269469125465,
+        "lookback_trading_days": 291,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "18": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06613616943359375,
+        "alpha": 0.18156243120120577,
+        "cooldown_days": 3,
+        "dd_trigger": -0.08770121292998667,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7558388336613868,
+        "tact_cash_floor": 0.051528577161433164,
+        "lookback_trading_days": 313,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "19": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09113616943359375,
+        "alpha": 0.20489576453453912,
+        "cooldown_days": 4,
+        "dd_trigger": -0.08198692721570094,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7740206518432049,
+        "tact_cash_floor": 0.059220884853740864,
+        "lookback_trading_days": 336,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "20": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.05988616943359375,
+        "alpha": 0.22822909786787243,
+        "cooldown_days": 5,
+        "dd_trigger": -0.11545631497080298,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7922024700250232,
+        "tact_cash_floor": 0.06691319254604855,
+        "lookback_trading_days": 358,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "21": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08488616943359376,
+        "alpha": 0.18934020897898357,
+        "cooldown_days": 6,
+        "dd_trigger": -0.10974202925651727,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6120371807688249,
+        "tact_cash_floor": 0.07460550023835624,
+        "lookback_trading_days": 380,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "22": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.07238616943359374,
+        "alpha": 0.2126735423123169,
+        "cooldown_days": 7,
+        "dd_trigger": -0.10402774354223154,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6302189989506429,
+        "tact_cash_floor": 0.08229780793066394,
+        "lookback_trading_days": 403,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "23": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09738616943359375,
+        "alpha": 0.2360068756456502,
+        "cooldown_days": 3,
+        "dd_trigger": -0.09831345782794586,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6484008171324612,
+        "tact_cash_floor": 0.08999011562297163,
+        "lookback_trading_days": 425,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "24": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.05207366943359375,
+        "alpha": 0.19711798675676132,
+        "cooldown_days": 4,
+        "dd_trigger": -0.09259917211366013,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6665826353142793,
+        "tact_cash_floor": 0.09768242331527933,
+        "lookback_trading_days": 447,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "25": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.07707366943359376,
+        "alpha": 0.2204513200900947,
+        "cooldown_days": 5,
+        "dd_trigger": -0.08688488639937442,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6847644534960975,
+        "tact_cash_floor": 0.005966446983918362,
+        "lookback_trading_days": 470,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "26": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06457366943359374,
+        "alpha": 0.243784653423428,
+        "cooldown_days": 6,
+        "dd_trigger": -0.0811706006850887,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7029462716779158,
+        "tact_cash_floor": 0.013658754676226056,
+        "lookback_trading_days": 492,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "27": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08957366943359375,
+        "alpha": 0.1841550237937984,
+        "cooldown_days": 7,
+        "dd_trigger": -0.11463998844019073,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7211280898597339,
+        "tact_cash_floor": 0.02135106236853375,
+        "lookback_trading_days": 136,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "28": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.05832366943359375,
+        "alpha": 0.2074883571271317,
+        "cooldown_days": 3,
+        "dd_trigger": -0.10892570272590502,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.739309908041552,
+        "tact_cash_floor": 0.02904337006084144,
+        "lookback_trading_days": 159,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "29": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08332366943359375,
+        "alpha": 0.23082169046046502,
+        "cooldown_days": 4,
+        "dd_trigger": -0.10321141701161932,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7574917262233702,
+        "tact_cash_floor": 0.03673567775314913,
+        "lookback_trading_days": 181,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "30": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.07082366943359375,
+        "alpha": 0.19193280157157616,
+        "cooldown_days": 5,
+        "dd_trigger": -0.0974971312973336,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7756735444051884,
+        "tact_cash_floor": 0.04442798544545682,
+        "lookback_trading_days": 203,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "31": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09582366943359374,
+        "alpha": 0.21526613490490948,
+        "cooldown_days": 6,
+        "dd_trigger": -0.09178284558304789,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.7938553625870065,
+        "tact_cash_floor": 0.05212029313776451,
+        "lookback_trading_days": 226,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "32": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.05519866943359375,
+        "alpha": 0.2385994682382428,
+        "cooldown_days": 7,
+        "dd_trigger": -0.08606855986876218,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6136900733308083,
+        "tact_cash_floor": 0.05981260083007221,
+        "lookback_trading_days": 248,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "33": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.08019866943359374,
+        "alpha": 0.1997105793493539,
+        "cooldown_days": 3,
+        "dd_trigger": -0.08035427415447646,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6318718915126265,
+        "tact_cash_floor": 0.0675049085223799,
+        "lookback_trading_days": 270,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "34": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06769866943359375,
+        "alpha": 0.22304391268268722,
+        "cooldown_days": 4,
+        "dd_trigger": -0.11942132954806245,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6500537096944445,
+        "tact_cash_floor": 0.07519721621468758,
+        "lookback_trading_days": 292,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "35": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.09269866943359376,
+        "alpha": 0.2463772460160206,
+        "cooldown_days": 5,
+        "dd_trigger": -0.11370704383377675,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6682355278762628,
+        "tact_cash_floor": 0.08288952390699528,
+        "lookback_trading_days": 315,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "36": {
+        "targets": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "lower": [
+          0.65,
+          0.15,
+          0.05
+        ],
+        "tact_split": 0.06144866943359375,
+        "alpha": 0.18674761638639098,
+        "cooldown_days": 6,
+        "dd_trigger": -0.10799275811949104,
+        "tp": null,
+        "backflow": 0.0,
+        "single_asset_cap": 0.6864173460580809,
+        "tact_cash_floor": 0.09058183159930298,
+        "lookback_trading_days": 337,
+        "equity_weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      }
+    }
+  },
+  "turnover_cost": 0.0005,
+  "shock_date": "2022-01-04",
+  "rate_spread": [
+    0.015,
+    0.01
+  ],
+  "rate_duration": [
+    0.5,
+    4.0,
+    7.5
+  ],
+  "spread_duration": [
+    0.0,
+    4.0,
+    7.5
+  ],
+  "fx": -0.15,
+  "income_stop": [
+    [
+      2022,
+      1
+    ],
+    [
+      2022,
+      2
+    ],
+    [
+      2022,
+      3
+    ],
+    [
+      2022,
+      4
+    ],
+    [
+      2022,
+      5
+    ],
+    [
+      2022,
+      6
+    ]
+  ],
+  "emergency_cny": 10000,
+  "short_haircut": 0.02,
+  "max_paired_dd_increment": 0.01,
+  "recommendations": [
+    {
+      "tier": "Conservative",
+      "limit": 100,
+      "eligible": 6,
+      "Joint": {
+        "mix": "Mix_UserHigh",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.04532206798151874,
+        "drawdown": 0.1319602257265923,
+        "joint_dd": [
+          0.006765794712476625,
+          0.0006156804892650802
+        ],
+        "passes": true,
+        "fx_dd": 0.010053905904094051,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_UserHigh",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.04532206798151874,
+        "drawdown": 0.1319602257265923,
+        "joint_dd": [
+          0.006765794712476625,
+          0.0006156804892650802
+        ],
+        "passes": true,
+        "fx_dd": 0.010053905904094051,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Conservative",
+        "cleared": 180,
+        "cagr": 0.05358295602044207,
+        "drawdown": 0.16763432538424872,
+        "joint_dd": [
+          0.0012699130778732193,
+          0.0006656163169872498
+        ],
+        "passes": true,
+        "fx_dd": 0.01634454039099925,
+        "unpaid": 600.0000000000009
+      }
+    },
+    {
+      "tier": "Conservative",
+      "limit": 300,
+      "eligible": 5,
+      "Joint": {
+        "mix": "Mix_UserHigh",
+        "profile": "Short",
+        "cleared": 180,
+        "cagr": 0.048189631073757865,
+        "drawdown": 0.14150485307216829,
+        "joint_dd": [
+          0.0013892884487924917,
+          -0.00019749869067425818
+        ],
+        "passes": true,
+        "fx_dd": 0.012223278409003113,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_UserHigh",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.04940370317715041,
+        "drawdown": 0.1414616307990752,
+        "joint_dd": [
+          0.011123293511497712,
+          0.0059199961497168885
+        ],
+        "passes": false,
+        "fx_dd": 0.018248743893899577,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Conservative",
+        "cleared": 180,
+        "cagr": 0.062172126888091414,
+        "drawdown": 0.18794945986624953,
+        "joint_dd": [
+          0.0,
+          0.0002291952368274064
+        ],
+        "passes": true,
+        "fx_dd": 0.029224102463629054,
+        "unpaid": 600.0000000000009
+      }
+    },
+    {
+      "tier": "Conservative",
+      "limit": 1000,
+      "eligible": 4,
+      "Joint": {
+        "mix": "Mix_UserHigh",
+        "profile": "Short",
+        "cleared": 180,
+        "cagr": 0.05013622057500251,
+        "drawdown": 0.14218285332127967,
+        "joint_dd": [
+          0.0013693464287800605,
+          6.534424867610245e-05
+        ],
+        "passes": true,
+        "fx_dd": 0.015501282696695984,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_UserHigh",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.05135391904965978,
+        "drawdown": 0.14204354591035828,
+        "joint_dd": [
+          0.012977946448406219,
+          0.012578831325143258
+        ],
+        "passes": false,
+        "fx_dd": 0.021666094958595283,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Conservative",
+        "cleared": 180,
+        "cagr": 0.06565258464546346,
+        "drawdown": 0.1913008208435082,
+        "joint_dd": [
+          0.0,
+          -0.00031737738126469406
+        ],
+        "passes": true,
+        "fx_dd": 0.030552978292479382,
+        "unpaid": 600.0000000000009
+      }
+    },
+    {
+      "tier": "Balanced",
+      "limit": 100,
+      "eligible": 8,
+      "Joint": {
+        "mix": "Mix_LowQDII",
+        "profile": "Long",
+        "cleared": 180,
+        "cagr": 0.055672895740538644,
+        "drawdown": 0.24812765576731827,
+        "joint_dd": [
+          0.0,
+          0.00745396923687125
+        ],
+        "passes": true,
+        "fx_dd": 0.0034651175439855963,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_LowQDII",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.054865358186711635,
+        "drawdown": 0.25024661910918555,
+        "joint_dd": [
+          0.0,
+          0.0001017120639952851
+        ],
+        "passes": true,
+        "fx_dd": 0.0,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Balanced",
+        "cleared": 144,
+        "cagr": 0.05756293345762942,
+        "drawdown": 0.19559885255070475,
+        "joint_dd": [
+          0.0011721719689495869,
+          0.00039234967267398613
+        ],
+        "passes": true,
+        "fx_dd": 0.010200769807825527,
+        "unpaid": 10400.0
+      }
+    },
+    {
+      "tier": "Balanced",
+      "limit": 300,
+      "eligible": 6,
+      "Joint": {
+        "mix": "Mix_UserHigh",
+        "profile": "Long",
+        "cleared": 180,
+        "cagr": 0.06889490159131798,
+        "drawdown": 0.21286972623614092,
+        "joint_dd": [
+          0.0007659466380480207,
+          0.007920557284308904
+        ],
+        "passes": true,
+        "fx_dd": 0.03708624988995268,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_UserHigh",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.06816215181798188,
+        "drawdown": 0.2155930126309896,
+        "joint_dd": [
+          0.0,
+          -0.0002268792731292546
+        ],
+        "passes": true,
+        "fx_dd": 0.020944720357466418,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Balanced",
+        "cleared": 180,
+        "cagr": 0.07796771974569991,
+        "drawdown": 0.24078272511686238,
+        "joint_dd": [
+          0.0,
+          0.00026671313294646115
+        ],
+        "passes": true,
+        "fx_dd": 0.028925701865638476,
+        "unpaid": 10400.0
+      }
+    },
+    {
+      "tier": "Balanced",
+      "limit": 1000,
+      "eligible": 5,
+      "Joint": {
+        "mix": "Mix_UserHigh",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.07178071136229427,
+        "drawdown": 0.22440490644955557,
+        "joint_dd": [
+          0.0,
+          0.006840204965340935
+        ],
+        "passes": true,
+        "fx_dd": 0.04270459380813907,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_UserHigh",
+        "profile": "Medium",
+        "cleared": 180,
+        "cagr": 0.07178071136229427,
+        "drawdown": 0.22440490644955557,
+        "joint_dd": [
+          0.0,
+          0.006840204965340935
+        ],
+        "passes": true,
+        "fx_dd": 0.04270459380813907,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Balanced",
+        "cleared": 180,
+        "cagr": 0.08188506230011176,
+        "drawdown": 0.25345961734920663,
+        "joint_dd": [
+          0.0,
+          0.006496898245817839
+        ],
+        "passes": true,
+        "fx_dd": 0.05904021639743107,
+        "unpaid": 10400.0
+      }
+    },
+    {
+      "tier": "Aggressive",
+      "limit": 100,
+      "eligible": 8,
+      "Joint": {
+        "mix": "Mix_LowQDII",
+        "profile": "Medium",
+        "cleared": 144,
+        "cagr": 0.060814066371191064,
+        "drawdown": 0.30301163804383374,
+        "joint_dd": [
+          0.0,
+          0.005225991985072065
+        ],
+        "passes": true,
+        "fx_dd": 0.010494986218352098,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_LowQDII",
+        "profile": "Long",
+        "cleared": 144,
+        "cagr": 0.0611615334720574,
+        "drawdown": 0.3020164985963705,
+        "joint_dd": [
+          0.0,
+          0.011420565926024695
+        ],
+        "passes": false,
+        "fx_dd": 0.016001408454170973,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Aggressive",
+        "cleared": 0,
+        "cagr": 0.05613269954918223,
+        "drawdown": 0.22450055643654684,
+        "joint_dd": [
+          0.0,
+          0.00031461072103106114
+        ],
+        "passes": true,
+        "fx_dd": 0.0,
+        "unpaid": 10400.0
+      }
+    },
+    {
+      "tier": "Aggressive",
+      "limit": 300,
+      "eligible": 9,
+      "Joint": {
+        "mix": "Mix_UserHigh",
+        "profile": "Long",
+        "cleared": 180,
+        "cagr": 0.08087863347479804,
+        "drawdown": 0.270789165938302,
+        "joint_dd": [
+          0.0,
+          -0.00013005137549010337
+        ],
+        "passes": true,
+        "fx_dd": 0.020950726219570892,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_UserHigh",
+        "profile": "Long",
+        "cleared": 180,
+        "cagr": 0.08087863347479804,
+        "drawdown": 0.270789165938302,
+        "joint_dd": [
+          0.0,
+          -0.00013005137549010337
+        ],
+        "passes": true,
+        "fx_dd": 0.020950726219570892,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Aggressive",
+        "cleared": 180,
+        "cagr": 0.08317540484521149,
+        "drawdown": 0.28204704534217684,
+        "joint_dd": [
+          0.0,
+          -2.3618274639036763e-05
+        ],
+        "passes": true,
+        "fx_dd": 0.027801214845223687,
+        "unpaid": 10400.0
+      }
+    },
+    {
+      "tier": "Aggressive",
+      "limit": 1000,
+      "eligible": 8,
+      "Joint": {
+        "mix": "Mix_UserHigh",
+        "profile": "Long",
+        "cleared": 180,
+        "cagr": 0.08612351858251714,
+        "drawdown": 0.2868292086876119,
+        "joint_dd": [
+          0.0,
+          -0.0002235520445700856
+        ],
+        "passes": true,
+        "fx_dd": 0.04899071570275304,
+        "unpaid": 10400.0
+      },
+      "Round3_3": {
+        "mix": "Mix_UserHigh",
+        "profile": "Long",
+        "cleared": 180,
+        "cagr": 0.08612351858251714,
+        "drawdown": 0.2868292086876119,
+        "joint_dd": [
+          0.0,
+          -0.0002235520445700856
+        ],
+        "passes": true,
+        "fx_dd": 0.04899071570275304,
+        "unpaid": 10400.0
+      },
+      "Production": {
+        "mix": "Mix_UserHigh",
+        "profile": "Prod_Aggressive",
+        "cleared": 180,
+        "cagr": 0.08965512289287184,
+        "drawdown": 0.300111610139648,
+        "joint_dd": [
+          0.0,
+          -0.00012840867795976818
+        ],
+        "passes": true,
+        "fx_dd": 0.05720687001661606,
+        "unpaid": 10400.0
+      }
+    }
+  ],
+  "sha256": {
+    "round3.py": "2969ee45b6913a4931771d80d40ff9563f9ae0f6aeb5bfb2f3f17c7fa27adb03",
+    "round3_report.py": "004f300731aa7ccc59046ea3d51b4f5f3a0ce29d2746d8fd7b812967a6dc8a32",
+    "round2.py": "f32236631ca13d3ca315f6ec27e8c92331584bedf349857fbaaab2f1fddef098",
+    "round2_6.py": "c9fcdb3b913e268d5fd115d4767fbbf73a8fb2afd9637e3d175018b49b9655ec",
+    "round2_7.py": "1b0b62c755bfb4eb1d56ec86a9164b2f9fed1c2df8ad903135bdaccd279d6d52",
+    "interval_runner.py": "e805dec60891d34ad7613d57d363f452e166dfcd407cc7ad66455e8744867756",
+    "simulator.py": "7220141303a4d96aff7e860a55e990098602b9bb3515e4338a059528ab4245ea",
+    "long_horizon_data.json": "9210b0b2335adc87f295490329f4773d3ae7332d62a2056a2620328a206740ed",
+    "market_data.json": "10be77cb9abe14a77d28b65ba9837a6e9385879c35f7c395054132ed0c242282",
+    "round3_3.py": "32d50840b0eb121effaa83463dd10d9b300a495293d8ae034760b55baa9d60d0",
+    "presets.py": "76c0c0fb283ff2bf163411d30a02c6214e35baa234f4cb8f59348b0eef8886a5",
+    "round3_4.py": "cfdaecd398307a1abeda1e16bfd0bc75614a8739dc61df226119f3a8111e90c1",
+    "compare_runs.py": "60d15c8a73e5f2e8701577fb59d050ff688a98ddd00d1a14611da81304708226",
+    "prior_config": "9048289efdcee7bc639664828ff85f1195628bab46d88b92557674bc54ec3a4a",
+    "round3_4_report.py": "27e8806f76d3e1a2e35dfb601c4b5ae8f441cd6f6b666121b5028a484b558a01"
+  }
+}

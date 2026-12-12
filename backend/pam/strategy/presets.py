@@ -4,16 +4,27 @@ from decimal import Decimal
 from .schema import (BENCHMARK_CURVES, BENCHMARK_TENORS, EQUITY_BUCKETS, FRESHNESS_SCOPES,
                      GOAL_REGISTRY, PARAMETER_REGISTRY_V4, TOP_LEVEL, normalize_candidate)
 
-# Equity/bond/gold targets, short/medium/long bond weights, total reserve months.
+# Equity/bond/gold targets, equity buckets, short/medium/long bond weights, total reserve months.
 PRESETS = {
-    'CONSERVATIVE': ((40, 45, 15), (65, 10, 25), 8),
-    'BALANCED': ((60, 25, 15), (50, 10, 40), 6),
-    'AGGRESSIVE': ((75, 15, 10), (35, 10, 55), 6),
+    'CONSERVATIVE': ((30, 60, 10), (30, 40, 30), (65, 25, 10), 9),
+    'BALANCED': ((55, 35, 10), (25, 40, 35), (65, 25, 10), 9),
+    'AGGRESSIVE': ((80, 10, 10), (25, 40, 35), (35, 35, 30), 8),
+}
+
+US_EQUITY_CAP = Decimal('0.75')
+DRAWDOWN_THRESHOLDS = {
+    'CONSERVATIVE': Decimal('-0.20'), 'BALANCED': Decimal('-0.25'), 'AGGRESSIVE': Decimal('-0.35'),
 }
 
 
+def equity_tier(lower, upper):
+    # v4 stores bands, not a preset ID. Resolve legacy/custom bands by nearest target.
+    midpoint = (Decimal(lower) + Decimal(upper)) * 50
+    return min(PRESETS, key=lambda name: abs(PRESETS[name][0][0] - midpoint))
+
+
 def preset(name='BALANCED'):
-    targets, barbell, months = PRESETS[name]
+    targets, equity, barbell, months = PRESETS[name]
     values = {key: True for key in PARAMETER_REGISTRY_V4 if key.startswith('settings.')}
     values.update({
         'cash.emergency.include_in_strategic_denominator': False,
@@ -23,7 +34,7 @@ def preset(name='BALANCED'):
         'goal.downshift_mode': 'AUTO', 'goal.downshift_rearm_ratio': '0.95',
         'bond.ytm.mode': 'WEIGHTED_BENCHMARK',
     })
-    for group, keys, weights in [('allocation', TOP_LEVEL[:3], targets), ('equity', EQUITY_BUCKETS, (50, 25, 25))]:
+    for group, keys, weights in [('allocation', TOP_LEVEL[:3], targets), ('equity', EQUITY_BUCKETS, equity)]:
         for key, weight in zip(keys, weights, strict=True):
             for side, offset in [('lower', -5), ('upper', 5)]:
                 values[f'{group}.{key}.{side}'] = str(Decimal(weight + offset) / 100)

@@ -85,7 +85,7 @@ PARAMETER_REGISTRY_V4 = MappingProxyType({
     **{key: spec for key, spec in PARAMETER_REGISTRY_V3.items()
        if not key.startswith(('rebalance.', 'allocation.investment_cash.', 'settings.rebalance.'))},
     'survival.tier1_cash_months': ParameterSpec('integer', 'months', nullable=False, minimum=1, maximum=8),
-    'survival.tier2_total_months': ParameterSpec('integer', 'months', nullable=False, minimum=6, maximum=8),
+    'survival.tier2_total_months': ParameterSpec('integer', 'months', nullable=False, minimum=6, maximum=9),
     'survival.short_bond_max_days': ParameterSpec('integer', 'days', nullable=False, minimum=1, maximum=365),
     'asymmetric.strategic_share': _WEIGHT,
     'asymmetric.tactical_share': _WEIGHT,

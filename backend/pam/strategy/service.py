@@ -160,6 +160,30 @@ def _verify_token(token, expected):
         raise StrategyError("INVALID_PREVIEW") from None
 
 
+def _check_tier_change(owner_id, old, new):
+    if old['schema_version'] != 4 or new['schema_version'] != 4:
+        return
+    from .presets import PRESETS, equity_tier
+    from .models import CapitalState
+    from pam.calculation.models import CurrentAssessment
+
+    def target(config):
+        params = config['parameters']
+        tier = equity_tier(*(params[f'allocation.equity.{side}']['value'] for side in ('lower', 'upper')))
+        return PRESETS[tier][0][0]
+
+    if target(new) <= target(old):
+        return
+    state = CapitalState.objects.filter(owner_id=owner_id).first()
+    if not state:
+        return
+    compact = CurrentAssessment.objects.filter(
+        owner_id=owner_id, assessment_id=state.assessment_id,
+    ).values_list('assessment__run__compact_manifest', flat=True).first()
+    if state.phase != 'ACTIVE' or (compact and json.loads(compact)['financial']['capital'].get('drawdown_alert')):
+        raise StrategyError('TIER_UPSHIFT_FROZEN', 409)
+
+
 def preview(*, candidate, base_version, base_generation, actor, session_key):
     normalized = _candidate(candidate)
     version_id = _base(base_version, base_generation)
@@ -172,6 +196,7 @@ def preview(*, candidate, base_version, base_generation, actor, session_key):
         from pam.core.errors import StaleGeneration
         raise StaleGeneration()
     old = configuration(activation.strategy_version)
+    _check_tier_change(actor.pk, old, normalized)
     if read_generation() != base_generation:
         from pam.core.errors import StaleGeneration
         raise StaleGeneration()
@@ -235,7 +260,8 @@ def create_version(*, candidate, base_version, base_generation, preview_id, cont
         parent = visible_versions(actor.pk).get(pk=version_id)
     except StrategyVersion.DoesNotExist:
         raise StrategyError("STALE_VERSION", 409) from None
-    summary = change_summary(configuration(parent), normalized)
+    original = configuration(parent)
+    summary = change_summary(original, normalized)
 
     def mutate():
         if formal and not is_owner(actor):
@@ -252,6 +278,7 @@ def create_version(*, candidate, base_version, base_generation, preview_id, cont
         previous = current_activation(actor.pk)
         if previous.strategy_version_id != version_id:
             raise StrategyError("STALE_VERSION", 409)
+        _check_tier_change(actor.pk, original, normalized)
         # Same bounded CAS primitive used by publish(); replay must precede the bump.
         generation = bump_generation(base_generation)
         timestamp = _effective_time(previous)

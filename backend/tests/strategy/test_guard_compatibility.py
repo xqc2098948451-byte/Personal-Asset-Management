@@ -16,3 +16,17 @@ def test_strategy_v4_survives_cash_archive_upgrade():
     assert combined[CASH_ARCHIVE_GUARD] == cash[CASH_ARCHIVE_GUARD]
     assert combined[CASH_ARCHIVE_GUARD].function == strategy[CASH_ARCHIVE_GUARD].function
     assert combined[CASH_ARCHIVE_GUARD].body != strategy[CASH_ARCHIVE_GUARD].body
+
+
+def test_reserve_horizon_preserves_v4_guard_identity_and_backup_prefix():
+    from django.db.migrations.loader import MigrationLoader
+    from pam.backup.schema_compat import trusted_migrations
+    from pam.core.postgresql_guards import RESERVE_HORIZON, _compiled_guards
+
+    old = _compiled_guards(strategy_v4=True)
+    new = _compiled_guards(strategy_v4=True, reserve9=True)
+    assert [g.function for g in old] == [g.function for g in new]
+    assert [g.name for g, h in zip(old, new, strict=True) if g.body != h.body] == ['strategy_parameter_schema_guard']
+    current = set(MigrationLoader(None).disk_migrations)
+    assert trusted_migrations([list(key) for key in sorted(current - {RESERVE_HORIZON})])
+    assert not trusted_migrations([list(key) for key in sorted(current - {('strategy', '0008_capital_state')})])

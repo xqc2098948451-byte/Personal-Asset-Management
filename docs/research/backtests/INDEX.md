@@ -9,3 +9,8 @@
 |Round 2.7 美股 QDII 费用与公司数量（平衡档）|[20261212-105614-round2_7-qdii-cost-providers](runs/20261212-105614-round2_7-qdii-cost-providers/report.md)|2 × (2 × 4 + 7) × 36，低费 A/C 平衡点 4.8028 个月|A 相对 A_LowFee 0/12，B 相对 Ref_1000 0/12|
 |Round 3.1 三档校准与高点入场|[20261212-111313-round3_1-three-tiers-matrix](runs/20261212-111313-round3_1-three-tiers-matrix/report.md)|核心 30 × 3 × 36，高点 12 × 2 × 36|A-Pure100 16/30，B-Pure100 2/30，B-A 2/30，P1-P0 8/12|
 |Round 3.2 杠铃、汇率、生存与滚动验证|[20261212-111313-round3_2-stress-barbell-wf](runs/20261212-111313-round3_2-stress-barbell-wf/report.md)|压力 30 组，滚动 19 窗 × 3 档，每组 36 样本|joint-base 0/18，dividend_lv-dividend 3/3，A-Pure100 14/57（滚动全样本）|
+|Round 3.3 权益子桶与久期|[20261212-171944-round3_3-subbuckets-duration](runs/20261212-171944-round3_3-subbuckets-duration/report.md)|权益 108 组，联合压力 18 组，危机 3 组，各 36 样本|2008 年杠铃相对现金收益改善 9/9，回撤改善 0/9|
+|Round 3.4 联合校准与压力测试|[20261212-174439-round3_4-joint-stress](runs/20261212-174439-round3_4-joint-stress/report.md)|基准 450 组，压力 540 组，各 36 样本|联合−3.3 9/45，联合−生产 5/45|
+|Round 3.5 非对称 QDII 日额度|[20261212-181047-round3_5-asymmetric-qdii-caps](runs/20261212-181047-round3_5-asymmetric-qdii-caps/report.md)|基准 720 组，压力 864 组，各 36 样本|联合压力通过 84/135，生产 9/9|
+|Round 3.6 战术现金与储备缺口|[20261212-181854-round3_6-bullets-and-gap](runs/20261212-181854-round3_6-bullets-and-gap/report.md)|28350 条模拟，7 个配对样本|联合压力通过 474/558，S2 零缺口最低 9 个月|
+|Round 3.7 纯战略区间与美股上限|[20261212-184551-round3_7-strategic-ranges-us-cap](runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md)|43560 条路径，四组配对|联合压力通过 231/330，进取档 8 个月仍缺 1.50%|

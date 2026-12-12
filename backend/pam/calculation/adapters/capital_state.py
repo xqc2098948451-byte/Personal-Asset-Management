@@ -10,13 +10,44 @@ from pam.market.models import MarketState
 from pam.core.email_alerts import notify
 from pam.core.transactions import bump_generation, read_generation
 from pam.strategy.errors import StrategyError
-from pam.strategy.models import CapitalState, SavingsReservation
+from pam.strategy.models import CapitalState, FmsaSnapshot, SavingsReservation
+from pam.history.models import DailyAssetSnapshot
 from pam.strategy.service import current_activation
 from ..asymmetric_capital import split_savings
+from ..context import arithmetic
 from ..models import CurrentAssessment
 
 
+def portfolio_history(owner_id, day, at):
+    # Chain daily returns net of external flows, retaining only the last peak ratio.
+    rows = DailyAssetSnapshot.objects.filter(owner_id=owner_id, business_date__lt=day,
+        updated_at__lte=at, total_assets__isnull=False).order_by('business_date').values_list(
+            'business_date', 'total_assets')
+    previous = None
+    ratio = Decimal(1)
+    flows = {}
+    for when, kind, amount in CashflowEvent.objects.filter(owner_id=owner_id, created_at__lte=at,
+            as_of_date__lte=day, kind__in=('SALARY', 'INCOME', 'EXPENSE')).values_list(
+                'as_of_date', 'kind', 'amount_minor'):
+        flows[when] = flows.get(when, 0) + (-amount if kind == 'EXPENSE' else amount)
+    pending = sorted(flows.items(), reverse=True)
+    for when, total in rows:
+        external = 0
+        while pending and pending[-1][0] <= when:
+            external += pending.pop()[1]
+        total = Decimal(total)
+        if previous and previous > 0:
+            ratio = min(Decimal(1), ratio * (total - Decimal(external) / 100) / previous)
+        if total <= 0 or ratio <= 0:
+            ratio = Decimal(1)
+        previous = total
+    if previous and previous > 0:
+        return dict(previous=str(previous), ratio=str(ratio), flow_minor=sum(v for _, v in pending))
+
+
 def capture_capital(owner_id, day, at):
+    from ..asymmetric_capital import clean_fmsa
+    snapshot = FmsaSnapshot.objects.filter(fetched_at__lte=at).order_by('-fetched_at', '-pk').first()
     state = CapitalState.objects.filter(owner_id=owner_id).first()
     reserved = sum(split['tactical_minor'] for split in SavingsReservation.objects.filter(
         owner_id=owner_id).values_list('split', flat=True))
@@ -34,8 +65,11 @@ def capture_capital(owner_id, day, at):
             cashflowevent__kind='CANCEL_SIMULATION', cashflowevent__created_at__lte=at)
     for code, amount in simulations.values_list('plan__fund__fund_code', 'amount_minor'):
         spent[code] = spent.get(code, 0) + amount
+    with arithmetic():
+        history = portfolio_history(owner_id, day, at)
     return dict(phase=state.phase if state else 'ACTIVE', queue=state.queue if state else {},
-                reserved_minor=reserved, spent=spent, plan_buckets=buckets)
+                reserved_minor=reserved, spent=spent, plan_buckets=buckets,
+                history=history, fmsa=clean_fmsa(snapshot) if snapshot else None)
 
 
 def publish_capital(owner_id, assessment_id, report):
@@ -97,7 +131,8 @@ def command(owner_id, body):
         event = CashflowEvent.objects.filter(pk=key, owner_id=owner_id, kind__in=('SALARY', 'INCOME'),
             created_at__gt=activation.effective_at, created_at__lte=run.valuation_at,
             as_of_date__lte=run.valuation_date, amount_minor__gte=amount).first()
-        floor = json.loads(run.compact_manifest)['financial']['capital']['floor']
+        report = json.loads(run.compact_manifest)['financial']['capital']
+        floor = report['floor']
         if not event or floor['state'] == 'UNKNOWN':
             raise StrategyError('INVALID_SAVINGS_EVENT', 409)
         # The posted receipt is already included in available cash. Reconstruct its marginal coverage.
@@ -107,7 +142,7 @@ def command(owner_id, body):
         before = max(0, int(Decimal(cash_metric.value) * 100) - amount)
         gap = max(0, floor['tier1_minor'] - before, floor['tier2_minor'] - before - floor['eligible_bond_minor'])
         split = split_savings(amount, gap, Decimal(params['asymmetric.tactical_share']['value']),
-                              state.phase != 'ACTIVE')
+                              state.phase != 'ACTIVE' or report.get('drawdown_alert', False))
         SavingsReservation.objects.create(owner_id=owner_id, event_key=key, split=split)
         bump_generation(run.data_generation)
         return split
