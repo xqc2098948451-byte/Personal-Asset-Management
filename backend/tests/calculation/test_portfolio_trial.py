@@ -127,3 +127,36 @@ def test_zero_lot_fix_is_explicit_for_new_holding_policy_and_keeps_legacy_behavi
     dict(months=601),dict(sells=[dict(code='T',units='2')])])
 def test_invalid_or_oversold_trials_are_rejected(changes):
     with pytest.raises(ValueError):trial_portfolio(data(),request(**(dict(mode='RIDE')|changes)))
+
+
+@pytest.mark.parametrize('units', ['0.000001', '0.000099', '0.100001', '0.999999'])
+def test_trades_require_exact_face_minor(units):
+    with pytest.raises(ValueError, match='FACE_BELOW_MINOR_UNIT'):
+        trial_portfolio(data(), request('ADD', buys=[dict(code='T', units=units, total='')]))
+    with pytest.raises(ValueError, match='FACE_BELOW_MINOR_UNIT'):
+        trial_portfolio(data(), request('RIDE', sells=[dict(code='T', units=units)], buys=[]))
+
+
+@pytest.mark.parametrize('units,remaining,cost,buy', [
+    ('0.000100', '99.99', '100.49', False),
+    ('1', '0', '0', False),
+    ('0.3333', '66.67', '67.00', True),
+    ('1', '0', '0', True),
+])
+def test_sell_conserves_lots(monkeypatch, units, remaining, cost, buy):
+    from pam.calculation.bonds import portfolio_trial as trial
+    sample = data()
+    sample['holdings'][0]['lots'] = [lot('40', '39.99'), lot('60', '60.51')]
+    metrics = trial.portfolio_metrics
+    def check(rows, *args):
+        for row in rows:
+            assert sum(D(item['face_amount']['value']) for item in row['lots']) == row['face']
+            expected = D('100.5') if row['face'] == 100 else D(cost) + (10 if buy else 0)
+            assert sum(D(item['total_cost']['value']) for item in row['lots']) == expected
+        return metrics(rows, *args)
+    monkeypatch.setattr(trial, 'portfolio_metrics', check)
+    buys = [dict(code='T', units='0.1', total='10')] if buy else []
+    result = trial_portfolio(sample, request('RIDE', sells=[dict(code='T', units=units)], buys=buys))
+    assert result['after']['market_value'] == (D(remaining) + (10 if buy else 0)) * D('.995')
+    assert result['after']['cost'] == D(cost) + (10 if buy else 0)
+    assert sample['holdings'][0]['face'] == 100

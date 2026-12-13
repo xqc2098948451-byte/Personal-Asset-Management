@@ -4,12 +4,11 @@ import json
 from django.core.management.base import BaseCommand, CommandError
 
 from pam.core.email_alerts import deliver_due
-from pam.jobs.capital_services import fmsa_configured
-from pam.jobs.capital_services import refresh_fmsa
+from pam.jobs.capital_services import fmsa_configured, refresh_failure, refresh_fmsa
 
 
 class Command(BaseCommand):
-    help = 'Deliver pending alerts, optionally refresh the FMSA snapshot first.'
+    help = 'Deliver pending alerts before optional FMSA synchronization.'
 
     def add_arguments(self, parser):
         parser.add_argument('--sync-fmsa', action='store_true')
@@ -17,10 +16,10 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         sync = options['sync_fmsa'] or (options['auto_sync_fmsa'] and fmsa_configured())
-        failed = sync and refresh_fmsa() is None
         stats = deliver_due()
+        failed = refresh_failure(refresh_fmsa) if sync else None
         self.stdout.write(json.dumps(dict(email_alerts=stats,
-            fmsa_sync='FAILED' if failed else 'OK' if sync else 'SKIPPED')))
+            fmsa_error=failed, fmsa_sync='FAILED' if failed else 'OK' if sync else 'SKIPPED')))
         errors = []
         if failed:
             errors.append('FMSA_REFRESH_FAILED')

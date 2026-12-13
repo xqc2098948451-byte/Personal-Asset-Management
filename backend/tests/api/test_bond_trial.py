@@ -42,6 +42,21 @@ def test_trial_post_is_owner_csrf_read_only_and_binds_context(strategy_owner,str
     assert scenario['curve_basis'] == 'PREVIOUS_CLOSE_SHAPE'
     assert scenario['curve_date'] == sample['curve_date'].isoformat()
     assert read_generation()==before
+    for units, buys, cost in [
+        ('0.000001', [], None), ('0.999999', [], None),
+        ('0.000100', [], '100.49'), ('1', [], '0'),
+        ('0.5', [dict(code='T', units='0.1', total='10')], '60.25'),
+    ]:
+        trial = request('RIDE', sells=[dict(code='T', units=units)], buys=buys)
+        response = post(strategy_browser, '/api/v1/bonds/trial/', dict(body, trial=trial), 'sell-' + units)
+        if cost is None:
+            assert response.status_code == 400 and response.json()['code'] == 'INVALID_BOND_TRIAL'
+        else:
+            assert response.status_code == 200, response.content
+            after = response.json()['data']['after']
+            assert Decimal(after['cost']) == Decimal(cost)
+            assert Decimal(after['market_value']) == (1 - Decimal(units) + Decimal('0.1') * len(buys)) * Decimal('99.5')
+    assert read_generation() == before
     body['trial']['buys'][0]['code']='UNKNOWN'
     rejected=post(strategy_browser,'/api/v1/bonds/trial/',body,'unknown-quote')
     assert rejected.status_code==400 and rejected.json()['code']=='QUOTE_OR_TERMS_MISSING'
@@ -211,3 +226,147 @@ def test_materialization_detects_real_holding_revision_ahead_of_capture(all_sour
 
 from tests.integration.test_all_source_market_backup import all_sources,env,market_template,history_env
 from tests.calculation.test_publication import publication_env
+
+
+from tests.jobs.test_formal_account_runtime import _holding, managed_users  # noqa: F401
+
+
+def test_business_inputs_drive_publication(managed_users, monkeypatch, settings, tmp_path):
+    from datetime import UTC
+    import pytest
+    from django.utils import timezone
+    from uuid import uuid4
+    from django.db.models import F
+    from pam.accounts.models import (AccountConfirmation, CashPosition, CashPositionRevision,
+        DCACashBinding, DCADeductionRecord, DCAPlan, DCAPlanRevision, BondInstrument, BondHolding, BondHoldingRevision)
+    from pam.calculation.models import CalculatedMetric, InputCapture, ValuationRun
+    from pam.core.transactions import bump_generation, read_generation, run_short_write
+    from pam.jobs import formal_runtime as formal
+    from pam.jobs.models import JobDefinition, SystemSetting
+    from pam.jobs.scheduler import begin_run, finish_run
+    from pam.market.contracts import NAV
+    from pam.market.evidence import BodyStore, archive
+    from pam.market.fund_live_nav import resolve_live_nav_contract
+    from pam.market.models import MarketState
+    from pam.market.observations import accept
+    from pam.market.registry import register_source
+    from pam.market.retention import Policy, configure_policy
+    from pam.market.yield_store import publish_bundle
+    from pam.strategy.models import FmsaSnapshot
+    from pam.strategy.presets import preset
+    from pam.strategy.service import create_version, current_activation, preview
+    from tests.integration.test_all_source_market_backup import quote_metadata_fixture
+    from tests.market.test_yield_store import actual_bundle, CAPTURED
+
+    now = datetime(2026, 12, 1, 15, 59, 39, tzinfo=UTC)
+    monkeypatch.setattr(timezone, 'now', lambda: now)
+    day = now.date()
+    owner, other = managed_users('investor-a'), managed_users('investor-b')
+    settings.PAM_AUTH_KEY_CONFIGURED = True
+    configure_policy(Policy(version='UDR004-v1'))
+    store = BodyStore(tmp_path / 'bodies')
+    runtime = formal.FormalSchedulerRuntime()
+    handler = formal.ManagedAccountRefresh(account_limit=1)
+    key = formal.VALUATION_KEY + str(owner.pk)
+
+    def counts():
+        return (InputCapture.objects.count(), ValuationRun.objects.count(), CalculatedMetric.objects.count())
+
+    def refresh(expected='SUCCEEDED'):
+        nonlocal now
+        now += timedelta(seconds=1)
+        before = counts()
+        context = begin_run(definition.pk, now, runtime.token)
+        status, value = handler._value(owner.pk, context, key)
+        assert status == expected
+        run_short_write(lambda: formal._write_setting(key, value))
+        finish_run(context, succeeded=True)
+        tracked = SystemSetting.objects.get(pk=key).value
+        assert tracked['generation'] == read_generation()
+        assert tracked['market_generation'] == MarketState.objects.get(pk=1).data_generation
+        if expected == 'UNCHANGED':
+            assert counts() == before
+        else:
+            assert counts()[:2] == (before[0]+1, before[1]+1)
+            assert counts()[2] > before[2]
+
+    def confirmation(module):
+        return AccountConfirmation.objects.create(owner=owner, module=module, period=day.isoformat()[:7],
+            as_of_date=day, confirmed_at=now, source_kind='USER_MANUAL', content_hash='1'*64,
+            preview_id=uuid4(), idempotency_key=module, request_hash='2'*64,
+            published_generation=bump_generation(), purpose='MANUAL_CONFIRMATION_V1')
+
+    try:
+        runtime.prepare()
+        definition = JobDefinition.objects.get(job_key=formal.JOB_KEY)
+        refresh()
+        from pam.calculation.inputs import capture_inputs
+        stale = formal.managed_input_config(owner.pk, at=now)
+        MarketState.objects.filter(pk=1).update(data_generation=F('data_generation')+1)
+        with pytest.raises(ValueError, match='TRIAL_INPUT_GENERATION_CHANGED'):
+            capture_inputs(**stale, owners=handler.owners)
+        refresh('UNCHANGED')
+        stale = formal.managed_input_config(owner.pk, at=now)
+        _holding(other, '017641')
+        with pytest.raises(ValueError, match='TRIAL_INPUT_GENERATION_CHANGED'):
+            capture_inputs(**stale, owners=handler.owners)
+        refresh('UNCHANGED')
+        holding, confirmed = _holding(owner, '017641')
+        refresh()
+        contract = resolve_live_nav_contract('017641')
+        source = register_source(contract.spec)
+        raw = archive(source, store, b'synthetic NAV', fetched_at=now, as_of_date=day,
+            mime_type=contract.spec.mime_types[0], request_path=contract.spec.paths[0], parser_version=contract.parser)
+        accept(source, raw, NAV('017641', contract.share_class, contract.currency, day, Decimal('1.24')), observed_on=day)
+        refresh()
+        publish_bundle(*actual_bundle(), captured_at=CAPTURED)
+        refresh()
+        cash = CashPosition.objects.create(owner=owner, cash_kind='INVESTMENT')
+        CashPositionRevision.objects.create(position=cash, confirmation=run_short_write(lambda: confirmation('cash')),
+            logical_entity_type='cash_position', logical_entity_id=cash.pk, created_at=now, as_of_date=day,
+            source_timezone='Asia/Shanghai', amount_minor=100000, currency='CNY', cash_kind='INVESTMENT', operation='CREATE')
+        refresh()
+        plan = DCAPlan.objects.create(owner=owner, module='equity', fund=holding.fund, holding=holding)
+        revision = DCAPlanRevision.objects.create(plan=plan, confirmation=confirmed, logical_entity_type='dca_plan',
+            logical_entity_id=plan.pk, as_of_date=day, created_at=confirmed.confirmed_at, source_timezone='Asia/Shanghai',
+            amount_minor=10000, frequency_kind='DAILY', active=True, effective_date=day,
+            purchase_terms={'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0'})
+        refresh()
+        DCACashBinding.objects.create(plan=plan, cash_position=cash, bound_at=now)
+        refresh()
+        assert DCADeductionRecord.objects.filter(plan=plan, deduction_date=day).exists()
+        auth = dict(actor=owner, session_key=uuid4().hex)
+        data = preview(candidate=preset(), base_generation=read_generation(),
+            base_version=str(current_activation(owner.pk).strategy_version_id), **auth)
+        create_version(**{k: v for k, v in data.items() if k not in ('expires_at', 'change_summary')},
+                       idempotency_key=uuid4().hex, **auth)
+        refresh()
+        refresh('UNCHANGED')
+        FmsaSnapshot.objects.create(fetched_at=now, signals={}, valuation={})
+        refresh()
+        refresh('UNCHANGED')
+        quote = quote_metadata_fixture(dict(store=store, owners=handler.owners))
+        instrument = BondInstrument.objects.create(bond_code=quote.snapshot.sides.first().instrument_code)
+        bond = BondHolding.objects.create(owner=owner, instrument=instrument)
+        BondHoldingRevision.objects.create(holding=bond, confirmation=run_short_write(lambda: confirmation('bond')),
+            logical_entity_type='bond_holding', logical_entity_id=bond.pk, created_at=now, as_of_date=day,
+            source_timezone='Asia/Shanghai', face_amount_minor=10000, quantity_basis='DIRECT_FACE_AMOUNT',
+            total_cost_minor=10000, operation='CREATE')
+        refresh()
+        quote_metadata_fixture(dict(store=store, owners=handler.owners), day=date(2026, 10, 29), sell='99.01')
+        refresh()
+        refresh('UNCHANGED')
+        now = now.replace(hour=16, minute=0, second=0)
+        refresh()
+        refresh('UNCHANGED')
+        # An eligible binding crosses tomorrow's cutoff even without a global bump.
+        from pam.accounts.dca_deduction import cutoff
+        from pam.jobs.lease import acquire
+        now = cutoff(day + timedelta(days=1)) - timedelta(seconds=2)
+        runtime.token = acquire('cutoff-regression')
+        refresh('UNCHANGED')
+        refresh()
+        assert DCADeductionRecord.objects.filter(plan=plan, deduction_date=day + timedelta(days=1)).exists()
+        refresh('UNCHANGED')
+    finally:
+        runtime.close()

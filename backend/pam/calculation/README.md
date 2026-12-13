@@ -57,6 +57,13 @@ are sorted and packed as canonical `date:value` strings within the node budget.
 
 Every metric carries value/null, unit, as_of_date, full input_dates, provenance,
 EVALUATED/NOT_EVALUATED, stable typed reason, context, input_manifest and input_hash.
+For persisted metrics, `input_hash` authenticates the stored canonical text as
+required by split restore and the run summary. New rows reference the immutable
+run context by `context_hash` and retain the calculator digest in `original_hash`.
+Use `row.resolved_input_manifest()` for the verified full calculator input on
+both legacy and reference rows. The current assessment view continues to expose
+the original calculator digest.
+
 Field provenance is the canonical unique union of the explicit strategy version
 and that field's actual dependency/source refs, including all actual dated input
 refs. Unrelated run-wide account/market

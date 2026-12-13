@@ -10,6 +10,8 @@
   the same switch and restores the old admission if verification fails.
   EnableRollingAnnouncementSplit admits the dividend and gold jobs in the same switch.
   EnableDailyBackup activates the prepared formal backup timer after release verification.
+  New and enabled timers require preflight before cutover. Only applied migrations
+  authorize a schema refresh for catalog drift or mismatched column privileges.
   SyncAndroid forces an Android release. SkipAndroid takes precedence and deploys Web only.
   With neither switch, frontend changes trigger Android publication after Web verification.
 #>
@@ -224,6 +226,8 @@ check_idle() {
 }
 
 IRREVERSIBLE="${STAGE}/irreversible-migration"
+MIGRATED="${STAGE}/applied-migration"
+test ! -e "${MIGRATED}"
 if [[ -n "${MIGRATE_APPS}" ]]; then
   check_idle
   if grep -q '=' "${BOOT_FILE}"; then
@@ -236,7 +240,7 @@ if [[ -n "${MIGRATE_APPS}" ]]; then
     (
       cd "${REL}/backend"
       PAM_FORMAL_PG_USER=pam_formal_bootstrap PAM_FORMAL_PG_PASSWORD="${BOOT_PASS}" \
-        "${PY}" -B - "${app}" "${IRREVERSIBLE}" <<'PY'
+        "${PY}" -B - "${app}" "${IRREVERSIBLE}" "${MIGRATED}" <<'PY'
 import sys
 from pathlib import Path
 
@@ -247,7 +251,7 @@ from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 
-app, irreversible = sys.argv[1:]
+app, irreversible, migrated = sys.argv[1:]
 executor = MigrationExecutor(connection)
 targets = executor.loader.graph.leaf_nodes(app)
 if not targets:
@@ -259,10 +263,46 @@ if any(not operation.reversible for migration, _ in plan for operation in migrat
     # A failed non-atomic migration may have applied some operations.
     Path(irreversible).touch()
 call_command("migrate", app, interactive=False)
+if plan:
+    Path(migrated).touch()
 PY
     )
   done
   unset BOOT_PASS
+fi
+
+# Check the candidate before switching services. Only an applied migration
+# authorizes a single bootstrap refresh, never a routine backup or idle release.
+BACKUP_TIMER=pam-formal-daily-backup.timer
+backup_state="$(systemctl --user show "${BACKUP_TIMER}" --property=UnitFileState --value)"
+if [[ "${ENABLE_DAILY_BACKUP}" == 1 || "${backup_state}" == enabled || "${backup_state}" == enabled-runtime ]]; then
+  (
+    cd "${REL}"
+    backup_preflight() {
+      "${PY}" -B -m ops.server.formal_native_backup preflight &&
+        "${PY}" -B -m ops.server.formal.backup_daily check-schema
+    }
+    if ! receipt="$(backup_preflight 2>&1)"; then
+      printf '%s\n' "${receipt}" >&2
+      [[ -n "${MIGRATE_APPS}" && -f "${MIGRATED}" ]] || exit 1
+      "${PY}" -B - "${receipt}" <<'PY'
+import json
+import sys
+
+checks = [json.loads(line) for line in sys.argv[1].splitlines()]
+if len(checks) == 2 and checks[0].get("status") == "PRECHECK_PASSED":
+    checks = checks[1:]
+if (len(checks) != 1 or checks[0].get("status") != "PRECHECK_REFUSED"
+        or checks[0].get("reason") not in (
+            "FORMAL_SOURCE_COLUMN_PRIVILEGES_MISMATCH", "FORMAL_BACKUP_SOURCE_SCHEMA_CHANGED")):
+    sys.exit("Backup readiness failed outside the authorized schema refresh scope.")
+PY
+      "${PY}" -B -m ops.server.formal.backup_daily refresh-schema
+      backup_preflight
+    else
+      printf '%s\n' "${receipt}"
+    fi
+  )
 fi
 
 # Use the canonical directory if it is unused. A repeated SHA keeps its
@@ -307,7 +347,6 @@ GUARD_NEEDS_ROLLBACK=0
 GUARD_TIMER=pam-formal-storage-guard.timer
 GUARD_SERVICE=pam-formal-storage-guard.service
 USER_UNITS="${XDG_CONFIG_HOME:-${HOME}/.config}/systemd/user"
-BACKUP_TIMER=pam-formal-daily-backup.timer
 BACKUP_SERVICE=pam-formal-daily-backup.service
 BACKUP_NEEDS_ROLLBACK=0
 CAPITAL_TIMER=pam-formal-capital-services.timer
@@ -533,7 +572,6 @@ if [[ "${ENABLE_DAILY_BACKUP}" == 1 ]]; then
     for unit in "${BACKUP_TIMER}" "${BACKUP_SERVICE}"; do
       [[ ! -e "${USER_UNITS}/${unit}" && ! -L "${USER_UNITS}/${unit}" ]]
     done
-    (cd "${REL}" && "${PY}" -B -m ops.server.formal_native_backup preflight)
     BACKUP_NEEDS_ROLLBACK=1
     for unit in "${BACKUP_TIMER}" "${BACKUP_SERVICE}"; do
       install -m 644 -T -- "${REL}/ops/server/formal/${unit}" "${USER_UNITS}/${unit}"

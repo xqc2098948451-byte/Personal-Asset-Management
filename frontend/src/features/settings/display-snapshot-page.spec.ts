@@ -43,13 +43,13 @@ describe('independent monitor safety refresh', () => {
     try {
       await flushPromises()
       expect(wrapper.get('[title="第 4 代"]').text()).toBe('运行中')
-      await vi.advanceTimersByTimeAsync(10_000)
+      await vi.advanceTimersByTimeAsync(30_000)
       expect(reads).toBe(2)
       expect(wrapper.get('[title="第 4 代"]').text()).toBe('运行中')
       expect(wrapper.get('[data-current-problems]').text()).not.toContain('调度与租约需核对')
       await vi.advanceTimersByTimeAsync(8_000)
       expect(wrapper.get('[title="第 4 代"]').text()).toBe('运行中')
-      await vi.advanceTimersByTimeAsync(2_000)
+      await vi.advanceTimersByTimeAsync(22_000)
       expect(wrapper.get('[title="第 4 代"]').text()).toBe('待核验')
     } finally { wrapper.unmount() }
   })
@@ -172,7 +172,7 @@ describe('independent monitor safety refresh', () => {
       await flushPromises()
       await vi.advanceTimersByTimeAsync(30_001)
       await flushPromises()
-      expect(count).toBe(4)
+      expect(count).toBe(2)
     } finally { wrapper.unmount() }
   })
 })

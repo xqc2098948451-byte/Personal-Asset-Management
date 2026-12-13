@@ -60,7 +60,7 @@ def portfolio_history(owner_id, day, at, *, has_state=None):
 
 
 def capture_capital(owner_id, day, at, accounts):
-    from ..asymmetric_capital import clean_fmsa
+    from .capital_inputs import clean_fmsa
     snapshot = FmsaSnapshot.objects.filter(fetched_at__lte=at).order_by('-fetched_at', '-pk').first()
     state = CapitalState.objects.filter(owner_id=owner_id).first()
     reserved = sum(split['tactical_minor'] for split in SavingsReservation.objects.filter(

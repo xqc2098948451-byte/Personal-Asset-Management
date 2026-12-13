@@ -153,13 +153,17 @@ def _incremental(root: Path, document: dict, base: str) -> list[str]:
     return errors
 
 
+def _encode(document):
+    return (json.dumps(document, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
+
+
 def check(root: Path, document: dict, base: str | None = None) -> list[str]:
     """Validate context. No writes, product imports, connections or execution."""
     errors = []
     try:
         if type(document.get('schema_version')) is not int or document['schema_version'] != 1 or not REQUIRED <= document.keys():
             return ['SCHEMA:version/required sections']
-        if len(json.dumps(document, ensure_ascii=False, indent=2).encode('utf-8')) + 1 > MAX_BYTES:
+        if len(_encode(document)) > MAX_BYTES:
             errors.append('SIZE_BUDGET:24KiB')
         for key in ('project', 'authority', 'delivery', 'maintenance', 'generated'):
             if not isinstance(document[key], dict) or not document[key]:
@@ -244,10 +248,13 @@ def main() -> int:
         document = load_document(path)
         if args.command == 'generate':
             document['generated'] = generate(root, document)
-            content = json.dumps(document, ensure_ascii=False, indent=2) + '\n'
-            if len(content.encode('utf-8')) > MAX_BYTES:
+            content = _encode(document)
+            if len(content) > MAX_BYTES:
                 raise ValueError('SIZE_BUDGET:24KiB')
-            path.write_bytes(content.encode('utf-8'))
+            path.write_bytes(content)
+        size = path.stat().st_size
+        if size * 10 >= MAX_BYTES * 9:
+            print(f'WARNING: {INDEX} uses {size}/{MAX_BYTES} bytes (>=90%)', file=sys.stderr)
         errors = check(root, document, args.base)
     except (ValueError, OSError, json.JSONDecodeError, KeyError) as error:
         errors = [str(error)]

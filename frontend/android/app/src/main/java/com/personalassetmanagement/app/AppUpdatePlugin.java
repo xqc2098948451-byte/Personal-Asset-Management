@@ -43,6 +43,34 @@ public class AppUpdatePlugin extends Plugin {
     private final AtomicReference<Phase> phase = new AtomicReference<>(Phase.IDLE);
     private volatile HttpsURLConnection activeConnection;
 
+    // Main-thread only. Only a successful startActivity transfers ownership.
+    private File installerApk;
+    private boolean permissionOpened;
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        if (installerApk != null) {
+            File finished = installerApk;
+            installerApk = null;
+            removeTemporaryApk(finished);
+            phase.set(Phase.IDLE);
+            notifyListeners("installerReturned", new JSObject());
+        }
+        if (permissionOpened) {
+            permissionOpened = false;
+            phase.set(Phase.IDLE);
+            JSObject result = new JSObject();
+            try {
+                result.put("granted", Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                    || getContext().getPackageManager().canRequestPackageInstalls());
+            } catch (RuntimeException error) {
+                // An unavailable permission check is not proof of denial.
+            }
+            notifyListeners("permissionReturned", result);
+        }
+    }
+
     @PluginMethod
     public void cancelDownload(PluginCall call) {
         HttpsURLConnection connection = activeConnection;
@@ -81,7 +109,7 @@ public class AppUpdatePlugin extends Plugin {
 
         getBridge().executeOnMainThread(() -> {
             if (!canInstall(call)) {
-                phase.set(Phase.IDLE);
+                if (!permissionOpened) phase.set(Phase.IDLE);
                 return;
             }
             new Thread(() -> download(call, url, sha256, targetVersion), "pam-app-update").start();
@@ -100,6 +128,7 @@ public class AppUpdatePlugin extends Plugin {
             }
             Uri packageUri = Uri.fromParts("package", getContext().getPackageName(), null);
             getActivity().startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageUri));
+            permissionOpened = true;
             call.reject("Allow this app to install updates, then retry.", "INSTALL_PERMISSION_REQUIRED");
         } catch (RuntimeException error) {
             call.reject("Unable to check installation permission.", "INSTALL_LAUNCH_FAILED");
@@ -268,7 +297,7 @@ public class AppUpdatePlugin extends Plugin {
         progress.put("phase", stage);
         progress.put("downloadedBytes", downloaded);
         if (total > 0) progress.put("totalBytes", total);
-        getBridge().executeOnMainThread(() -> notifyListeners("progress", progress));
+        getActivity().runOnUiThread(() -> notifyListeners("progress", progress));
     }
 
     private void launchInstaller(PluginCall call, File apk) {
@@ -283,14 +312,16 @@ public class AppUpdatePlugin extends Plugin {
             Intent install = new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, APK_TYPE)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            reportProgress(apk.length(), apk.length(), "installing");
             getActivity().startActivity(install);
+            installerApk = apk;
             launched = true;
             call.resolve();
         } catch (RuntimeException error) {
             call.reject("Unable to launch the Android package installer.", "INSTALL_LAUNCH_FAILED");
         } finally {
             if (!launched) removeTemporaryApk(apk);
-            phase.set(Phase.IDLE);
+            if (!launched && !permissionOpened) phase.set(Phase.IDLE);
         }
     }
 }

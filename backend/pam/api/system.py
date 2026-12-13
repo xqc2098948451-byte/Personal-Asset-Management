@@ -88,7 +88,7 @@ def system_get(reader, component, *, account_scoped=False):
                 from .calendars import calendar_metadata
                 with operational_read():
                     return no_store_response(request, calendar_metadata._display_reader(None, {}))
-            from .display_snapshot_response import cached_response
+            from .display_snapshot_response import cached_response, health_response
             cached = cached_response(request, {}) if account_scoped or not formal else None
             if cached is not None:
                 return cached
@@ -96,10 +96,12 @@ def system_get(reader, component, *, account_scoped=False):
                 started = monotonic()
                 body, cache_hit = _read_cached_formal_health(refresh='refresh' in query)
                 # Request metadata stays outside the shared observation and its TTL.
-                return envelope_response(request, body, SYSTEM_READ_SCHEMA_VERSION, api_health={
-                    'elapsed_ms': round((monotonic() - started) * 1000, 2), 'cache_hit': cache_hit})
+                return health_response(request, dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION,
+                    api_health={'elapsed_ms': round((monotonic() - started) * 1000, 2), 'cache_hit': cache_hit}))
             with operational_read():
                 body = public_value(reader(request.user.pk))
+            if reader is _health:
+                return health_response(request, dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION))
             return envelope_response(request, body, SYSTEM_READ_SCHEMA_VERSION)
         except AssetReadError:
             return error(request, 'INVALID_REQUEST', 'System request rejected.', 400)
@@ -122,7 +124,9 @@ def _read_cached_formal_health(*, refresh):
     with _formal_health_lock:
         if not refresh and _formal_health_cache is not None:
             expires, body = _formal_health_cache
-            if monotonic() < expires:
+            # Only the unbound formal observation is safe to share. A trial
+            # profile with a live stop file must be sampled on every request.
+            if monotonic() < expires and body.get('runtime_observation', {}).get('stop_requested') is None:
                 return body, True
         _formal_health_cache = None
         with operational_read():

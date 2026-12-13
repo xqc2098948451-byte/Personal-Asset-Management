@@ -1,5 +1,5 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import HistoryView from '../../views/HistoryView.vue'
 import ChartPanel from '../../components/ChartPanel.vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
@@ -384,6 +384,29 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     const w = mountPage(); await monthly(w)
     for (const text of ['历史配置偏离', '新增资金', '票息或自然到期资金', '已有资产', '尚未纳入现金流', '只作评估']) expect(w.text()).toContain(text)
     expect(w.text()).not.toContain('历史再平衡：见具体说明'); w.unmount()
+  })
+  it('coalesces rapid edits and flushes the final value on unmount', async () => {
+    const page = mountPage()
+    await monthly(page)
+    vi.useFakeTimers()
+    try {
+      const input = page.get('[name="correction-reason"]')
+      await input.setValue('first')
+      vi.advanceTimersByTime(200)
+      await input.setValue('second')
+      vi.advanceTimersByTime(299)
+      expect(draftMemory.has('history-edit-drafts')).toBe(false)
+      vi.advanceTimersByTime(1)
+      expect(draftMemory.has('history-edit-drafts')).toBe(true)
+      await input.setValue('last')
+    } finally {
+      page.unmount()
+      vi.useRealTimers()
+    }
+    const restored = mountPage()
+    await flushPromises()
+    expect(restored.get<HTMLTextAreaElement>('[name="correction-reason"]').element.value).toBe('last')
+    restored.unmount()
   })
   it('restores edited snapshot sources and reason after session expiry, revalidates the original, and obtains a new preview', async () => {
     const firstClient = transport(), first = mountPage(firstClient); await monthly(first); await fillSnapshot(first)

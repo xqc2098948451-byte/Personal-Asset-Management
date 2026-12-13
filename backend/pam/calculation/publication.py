@@ -86,7 +86,19 @@ def _prepare(calculation, capture):
     identity = uuid4()
     manifest = json.loads(capture.manifest)
     risk = calculation.risk
-    compact = json_text(dict(version='wu021-compact-v1', run_id=str(identity),
+    metric_rows, assessment_row = assessment_outputs(calculation, capture.strategy_version_id)
+    # Split restore verifies the digest of the actual stored text. Keep the
+    # calculator digest in the reference and in the public view.
+    for row in metric_rows:
+        payload = json.loads(row['input_manifest'])
+        if json_text(payload.pop('context')) != capture.context_manifest:
+            raise ValueError('METRIC_CONTEXT_MISMATCH')
+        row['input_manifest'] = json_text(dict(payload, context_hash=capture.context_hash,
+                                               original_hash=row['input_hash']))
+        row['input_hash'] = digest(row['input_manifest'])
+    stored_hashes = {row['metric_key']: row['input_hash'] for row in metric_rows}
+    compact = json_text(dict(original_metric_hashes={name: m.input_hash for name, m in calculation.metrics},
+            version='wu021-compact-v1', run_id=str(identity),
             strategy_version_id=str(capture.strategy_version_id), valuation_date=capture.valuation_date.isoformat(),
             calculator=dict(name=calculation.context.calculator_name, version=calculation.context.calculator_version),
             component_versions={'pure_calculation': 'wu-008.v1', 'risk_evaluator': 'wu-009.v2',
@@ -104,11 +116,10 @@ def _prepare(calculation, capture):
             summary=dict(investment_risk_status=risk.investment_risk_status, data_status=risk.data_evaluation.data_status,
                 aggregate_reason=risk.reason,
                 aggregate_hash=risk.input_hash, metrics={name:dict(value=packed(m.value), state=m.state,
-                    reason=m.not_evaluated_reason, unit=m.unit, input_hash=m.input_hash) for name, m in calculation.metrics}),
+                    reason=m.not_evaluated_reason, unit=m.unit, input_hash=stored_hashes[name]) for name, m in calculation.metrics}),
             context_hash=capture.context_hash, input_hash=capture.input_hash,
             market_generation=manifest['market_generation'], windows=manifest['windows'],
             cashflow=json.loads(calculation.cashflow_manifest), financial=json.loads(calculation.financial_manifest)))
-    metric_rows, assessment_row = assessment_outputs(calculation, capture.strategy_version_id)
     return identity, manifest, compact, digest(compact), metric_rows, assessment_row, tuple(packed(r) for r in calculation.rules)
 
 
@@ -242,10 +253,14 @@ class CurrentAssessmentView:
         a, run = pointer.assessment, pointer.assessment.run
         compact = json.loads(run.compact_manifest)
         current = list(a.findings.filter(lifecycle='CURRENT').values('rule_id', 'rule_version', 'module', 'scope', 'status', 'payload'))
+        metrics = list(run.metrics.values('metric_key', 'value', 'unit', 'state', 'not_evaluated_reason', 'as_of_date',
+                'input_dates', 'provenance', 'input_hash', 'context_hash', 'calculator_version'))
+        if 'original_metric_hashes' in compact:
+            for row in metrics:
+                row['input_hash'] = compact['original_metric_hashes'][row['metric_key']]
         return dict(run_id=str(run.pk), strategy_version_id=str(run.strategy_version_id),
             valuation_date=run.valuation_date.isoformat(), valuation_date_vector=compact['date_vector'],
-            metrics=list(run.metrics.values('metric_key', 'value', 'unit', 'state', 'not_evaluated_reason', 'as_of_date',
-                'input_dates', 'provenance', 'input_hash', 'context_hash', 'calculator_version')),
+            metrics=metrics,
             risk_evaluation=dict(investment_risk_status=a.investment_risk_status, worst_known_risk=a.worst_known_risk,
                 strategy_version_ref=json.loads(run.context_manifest)['strategy_version_ref'],
                 data_evaluation=a.data_evaluation, evaluation_coverage=a.coverage,

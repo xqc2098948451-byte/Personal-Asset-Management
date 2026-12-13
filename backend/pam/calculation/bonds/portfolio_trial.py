@@ -113,6 +113,13 @@ def _terminal(holdings,data,end,shift,multiplier):
 
 
 @budgeted
+def _face_minor(amount):
+    minor = amount * 100
+    if minor % 1:
+        raise ValueError('FACE_BELOW_MINOR_UNIT')
+    return int(minor.to_integral_exact())
+
+
 def trial_portfolio(data,request):
     if type(request) is not dict or set(request)!={'mode','buys','sells','months','shift_bp','spread_multiplier','extra_cash'}:
         raise ValueError('TRIAL_FIELDS_DIFFER')
@@ -141,13 +148,15 @@ def trial_portfolio(data,request):
                 raise ValueError('SALE_FIELDS_OR_DUPLICATE')
             seen.add(sale['code']);row=by_code.get(sale['code'])
             face=exact(sale['units'],maximum=D('1e9'))*100
+            sold_minor = _face_minor(face)
             if not row or face<=0 or face>row['face']:raise ValueError('OVERSELL')
             from pam.accounts.investment_settlement import resize_purchase_lots, remaining_cost
             old_cost=sum(int(D(l['total_cost']['value'])*100) for l in row['lots'])
-            after=row['face']-face
-            cost=remaining_cost(old_cost,int(row['face']*100),int(after*100))
-            row['lots']=resize_purchase_lots(row['lots'],int(row['face']*100),int(after*100),cost)
-            row['face']=after
+            old_minor = _face_minor(row['face'])
+            new_minor = old_minor - sold_minor
+            cost=remaining_cost(old_cost,old_minor,new_minor)
+            row['lots']=resize_purchase_lots(row['lots'],old_minor,new_minor,cost)
+            row['face']=D(new_minor)/100
             proceeds+=face/100*data['instruments'][sale['code']]['sell']
         seen=set()
         for buy in request['buys']:
@@ -157,9 +166,9 @@ def trial_portfolio(data,request):
             if code not in data['instruments']:raise ValueError('QUOTE_OR_TERMS_MISSING')
             face=exact(buy['units'],maximum=D('1e9'))*100
             if face<=0:raise ValueError('BUY_QUANTITY_NONPOSITIVE')
+            _face_minor(face)
             cost=exact(buy['total'],scale=2) if buy['total'] else (face/100*data['instruments'][code]['buy']).quantize(D('.01'),rounding='ROUND_HALF_UP')
             if cost<=0:raise ValueError('BUY_TOTAL_NONPOSITIVE')
-            if (face*100)%1:raise ValueError('FACE_BELOW_MINOR_UNIT')
             if code not in by_code:
                 by_code[code]=dict(code=code,face=ZERO,lots=[]);holdings.append(by_code[code])
             row=by_code[code];row['face']+=face;row['lots'].append(_lot(face,cost,data['as_of']));paid+=cost

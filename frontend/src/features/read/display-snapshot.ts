@@ -20,6 +20,8 @@ export function snapshotMetadata(value: unknown): DisplaySnapshot | null {
 }
 export function snapshotCurrent(s: DisplaySnapshot | null, now: number, legacyUntil = Infinity): boolean {
   return s === null ? legacyUntil > now : s.state === 'CURRENT' && Date.parse(s.valid_until) > now
+    && ((s.safety_checked_at === undefined && s.safety_valid_until === undefined)
+      || (Date.parse(s.safety_checked_at ?? '') <= now && now < Date.parse(s.safety_valid_until ?? '')))
 }
 export function useReadClock() {
   const now = ref(Date.now())

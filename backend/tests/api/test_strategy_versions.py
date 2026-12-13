@@ -54,7 +54,7 @@ def test_owner_full_version_reads_stable_pages_and_safe_metadata(strategy_browse
     assert all(key not in serialized for key in ("challenge", "session", "idempotency_key", "request_hash", "SECRET_KEY"))
     page = browser.get("/api/v1/strategies/?limit=1&offset=0").json()
     assert page["data"][0]["id"] == version["id"]
-    assert page["pagination"] == {"limit": 1, "offset": 0, "count": 1}
+    assert page["pagination"] == {"limit": 1, "offset": 0, "count": 1, "has_more": False, "next_cursor": None}
 
 
 @pytest.mark.parametrize("route", ["/api/v1/strategies/preview/", "/api/v1/strategies/"])
@@ -182,3 +182,28 @@ def test_v3_weights_and_independent_duration_publish_once_and_leave_old_snapshot
     assert data['configuration']['parameters']['bond.benchmark.curve.CYCC000']['value'] == '0.5'
     assert post(browser, '/api/v1/strategies/', body, 'v3-configurable-weights').json()['data']['id'] == data['id']
     assert browser.get('/api/v1/strategies/' + old['strategy_version_id'] + '/').json()['data'] == old['data']
+
+
+def test_cursor_pages_break_timestamp_ties_by_descending_uuid(strategy_browser, monkeypatch):
+    from pam.strategy.models import StrategyVersion
+
+    route = "/api/v1/strategies/"
+    browser = strategy_browser
+    initial = StrategyVersion.objects.get()
+    field = StrategyVersion._meta.get_field("created_at")
+    monkeypatch.setattr(field, "pre_save", lambda instance, add: initial.created_at)
+    created = post(browser, route, write_body(browser), "cursor-tie")
+    assert created.status_code == 201, created.content
+    assert StrategyVersion.objects.filter(created_at=initial.created_at).count() == 2
+    first = browser.get(route, {"limit": 1}).json()
+    cursor = first["pagination"]["next_cursor"]
+    assert first["pagination"]["has_more"] and cursor
+    assert browser.get(route, {"limit": 1, "offset": 0}).json()["pagination"] == first["pagination"]
+    last = browser.get(route, {"limit": 1, "cursor": cursor}).json()
+    assert last["pagination"] == {"limit": 1, "offset": None, "count": 2, "has_more": False, "next_cursor": None}
+    assert [first["data"][0]["id"], last["data"][0]["id"]] == sorted(
+        [str(initial.pk), created.json()["data"]["id"]], reverse=True)
+    for query in ({"cursor": cursor, "offset": 0}, {"cursor": [cursor, cursor]},
+                  {"cursor": cursor + "="}, {"cursor": ""}, {"cursor": "!"}, {"cursor": "A" * 92}):
+        response = browser.get(route, query)
+        assert response.status_code == 400 and response.json()["code"] == "INVALID_REQUEST"

@@ -135,3 +135,123 @@ def test_public_parser_scope_does_not_initialize_django_or_a_database():
     script=f"import sys;sys.path.insert(0,{str(root)!r});from pam.market.fund_return_contracts import share_scope;assert len(share_scope())==55;assert 'django.db.models' not in sys.modules"
     result=subprocess.run([sys.executable,'-I','-c',script],capture_output=True,timeout=10)
     assert result.returncode==0,result.stderr.decode(errors='replace')[-1200:]
+
+
+@pytest.mark.parametrize('headers,reason', [
+    (['USD', 'Date'], 'HEADER_ORDER'), (['日期', '欧元', '美元'], 'HEADER_ORDER'),
+    (['Date', 'EUR'], 'CURRENCY'), (['Date', 'USD', '美元'], 'HEADER_AMBIGUOUS'),
+    (['Date', '日期', 'USD'], 'HEADER_AMBIGUOUS'), (['Year', 'USD'], 'HEADER_MISSING'),
+    (['日期', '美元（1美元）'], 'UNIT'), (['Date', 'USD/CNY'], 'UNIT'),
+    (['Date', 'CNY/1000 USD'], 'UNIT'),
+])
+def test_fx_rejects_unknown_layout(headers, reason):
+    head = ''.join(f'<th>{h}</th>' for h in headers)
+    body = f'<table><tr>{head}</tr><tr><td>2026-06-30</td><td>681.09</td></tr></table>'
+    with pytest.raises(ValueError, match='FUND_RETURN_FX_' + reason):
+        parse_fx_endpoint(body.encode(), '2026-06-30')
+
+
+def test_fx_table_scope_and_unit():
+    body = ('<table><tr><td>日期</td><td><b>美元</b>（人民币元/100美元）</td><td>欧元</td></tr>'
+            '<tr><td>2026-06-29</td><td>681.09</td><td>777</td></tr></table>').encode()
+    other = b'<table><tr><td>2026-06-30</td><td>777</td></tr></table>'
+    assert parse_fx_endpoint(other + body, '2026-06-30')['cny_per_usd'] == '6.8109'
+    with pytest.raises(ValueError, match='ENDPOINT_AMBIGUOUS'):
+        parse_fx_endpoint(body + body, '2026-06-30')
+    with pytest.raises(ValueError, match='FX_UNIT'):
+        parse_fx_endpoint(body.replace(b'681.09', b'6.8109'), '2026-06-30')
+    with pytest.raises(ValueError, match='TABLE_INVALID'):
+        parse_fx_endpoint(body.replace(b'<td>777</td>', b''), '2026-06-30')
+
+
+def test_fx_merged_or_repeated_headers_cannot_shift_rate():
+    head = '<tr><th>Date</th><th>USD</th></tr>'
+    row = '<tr><td>2026-06-30</td><td>681.09</td></tr>'
+    for header, reason in [(head + head, 'ENDPOINT_AMBIGUOUS'),
+                           (head.replace('<th>', '<th colspan="2">'), 'TABLE_INVALID')]:
+        with pytest.raises(ValueError, match=reason):
+            parse_fx_endpoint(f'<table>{header}{row}</table>'.encode(), '2026-06-30')
+
+
+@pytest.mark.parametrize('section,period,title,label', [
+    ('3.2', '2026Q3', '2026年第3季度报告', '过去三个月'),
+    ('2.2', '2025Y', '2025年年度报告', '过去一年'),
+])
+def test_coordinate_report_split_headers_and_currency(section, period, title, label):
+    import json
+    from pam.market.fund_return_pdf_worker import PageLayout
+    from pam.market.fund_return_parsers import _decode_pdf
+
+    def values(nav, diff):
+        return [label, nav, '0.77%', '1.12%', '0.78%', diff, '-0.01%']
+
+    pages = [
+        [['017641 019305 ' + title], [section + '.1基金份额净值增长率'], ['指数人民币A'],
+         ['阶', '净值', '标准差', '基准']],
+        [[title + '12'], ['段', '增长率', '①', '收益率'], values('1.08%', '-0.04%'),
+         ['指数人民币C阶段净值增长率'], values('1.01%', '-0.11%'),
+         ['指数美元A'], ['阶段', '净值增长率'], values('2.20%', '1.08%'), [section + '.2走势图']],
+    ]
+    raw = ''
+    hints = []
+    for page in pages:
+        layout = PageLayout()
+        for line, cells in enumerate(page):
+            for col in reversed(range(len(cells))):
+                raw += cells[col] + ' '
+                layout.visit(cells[col], [1, 0, 0, 1, 20, 10], [1, 0, 0, 1, col*50, 700-line*20+col%2], None, 10)
+        raw += '\n\f\n'
+        hints.append(layout.rows())
+    def decode():
+        return _decode_pdf(b'PAM-PDF/1\n' + json.dumps(dict(version=1, text=raw, pages=hints)).encode())
+    text = decode()
+    assert text == raw
+    rows = parse_domestic_report('017641', period, text, include_benchmark=True)
+    assert [(row['nav_return_pct'], row['benchmark_return_pct']) for row in rows] == [('1.08', '1.12'), ('1.01', '1.12')]
+    hints[1][2][1] = '9.99%'
+    assert type(decode()) is str
+    hints[0] = [['x'] * 129]
+    assert type(decode()) is str
+
+
+def test_pdf_ambiguous_coordinates_fall_back_to_original_table():
+    from pam.market.fund_return_pdf_worker import PageLayout
+    from pam.market.fund_return_parsers import _decode_pdf
+    layout = PageLayout()
+    for value in ('1%', '2%'):
+        layout.visit(value, [1, 0, 0, 1, 0, 0], [1, 0, 0, 1, 50, 50], None, 10)
+    assert layout.rows() is None
+    raw = '017641 019305 2026年第3季度报告 3.2.1基金份额净值增长率'
+    raw += table('人民币A', '过去三个月1.08%0.77%1.12%0.78%-0.04%-0.01%') + '3.2.2'
+    assert parse_domestic_report('017641', '2026Q3', _decode_pdf(raw.encode()))[0]['nav_return_pct'] == '1.08'
+
+
+def test_pdf_worker_round_trip_reorders_real_text_runs():
+    import io
+    from pypdf import PdfWriter
+    from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
+    from pam.market.fund_return_parsers import _decode_pdf
+    from pam.market import fund_return_pdf_worker
+    import subprocess
+    import sys
+
+    doc = PdfWriter()
+    page = doc.add_blank_page(600, 800)
+    font = DictionaryObject({NameObject(key): NameObject(value) for key, value in (
+        ('/Type', '/Font'), ('/Subtype', '/Type0'), ('/BaseFont', '/SimSun'), ('/Encoding', '/Identity-H'))})
+    page[NameObject('/Resources')] = DictionaryObject({
+        NameObject('/Font'): DictionaryObject({NameObject('/F1'): doc._add_object(font)})})
+    content = DecodedStreamObject()
+    lines = [['017641 019305 2026年第3季度报告'], ['3.2.1基金份额净值增长率'], ['人民币A阶段'],
+             ['过去三个月', '1.08%', '0.77%', '1.12%', '0.78%', '-0.04%', '-0.01%'], ['3.2.2走势图']]
+    commands = [f'BT /F1 10 Tf {20 + x*75} {700 - y*20} Td <{cell.encode("utf-16-be").hex()}> Tj ET'
+                for y, line in enumerate(lines) for x, cell in reversed(list(enumerate(line)))]
+    content.set_data('\n'.join(commands).encode())
+    page[NameObject('/Contents')] = doc._add_object(content)
+    buf = io.BytesIO()
+    doc.write(buf)
+    output = subprocess.check_output([sys.executable, '-I', '-B', fund_return_pdf_worker.__file__, '--layout'],
+                                     input=buf.getvalue(), timeout=20)
+    text = _decode_pdf(output)
+    assert text.index('-0.01%') < text.index('过去三个月')
+    assert parse_domestic_report('017641', '2026Q3', text)[0]['nav_return_pct'] == '1.08'

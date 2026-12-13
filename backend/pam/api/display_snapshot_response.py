@@ -43,6 +43,43 @@ def bind_public(data, ctx, kind):
     return data
 
 
+def health_response(request, body):
+    """Only omit collectors after an explicit, account-bound content match."""
+    data = body['data']
+    headers = {'Cache-Control': 'private, no-store', 'Vary': 'Cookie, X-PAM-Collectors'}
+    if 'collectors' in data and not request.GET:
+        token = digest([request.user.pk, request.path, data['collectors']])
+        headers['X-PAM-Collectors'] = token
+        if request.headers.get('X-PAM-Collectors') == token:
+            data = {k: v for k, v in data.items() if k != 'collectors'}
+            body = {**body, 'data': data, 'collectors_ref': token}
+
+    metadata = body.get('display_snapshot')
+    if metadata:
+        # Weak equivalence excludes only the new live check window. A 304
+        # carries both instants, never a client-generated extension.
+        stable = dict(metadata)
+        for key in ('safety_checked_at', 'safety_valid_until'):
+            headers['X-PAM-' + key.replace('_', '-')] = stable.pop(key)
+        projection = {**body, 'display_snapshot': stable}
+        if 'X-PAM-Collectors' in headers:
+            projection.update(data={k: v for k, v in data.items() if k != 'collectors'},
+                              collectors_ref=headers['X-PAM-Collectors'])
+        etag = 'W/"' + digest([request.user.pk, request.path, projection]) + '"'
+        headers['ETag'] = etag
+        observation = data.get('runtime_observation') or {}
+        now = timezone.now()
+        if (request.headers.get('If-None-Match') == etag and metadata['state'] == 'CURRENT'
+                and observation.get('stop_requested') is False
+                and observation.get('status') not in ('STOP_REQUIRED', 'STOP_REQUESTED')
+                and not observation.get('reason') and observation.get('valid_until')
+                and datetime.fromisoformat(metadata['safety_checked_at']) <= now
+                and now < datetime.fromisoformat(metadata['valid_until'])
+                and now < datetime.fromisoformat(metadata['safety_valid_until'])):
+            return HttpResponse(status=304, headers=headers)
+    return json_response(request, body, headers=headers)
+
+
 def cached_response(request, query, *, daily_scope=None, require_current=False):
     if not enabled():
         return None
@@ -116,6 +153,8 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
         with read_transaction():
             add_daily_assets(body, request.user.pk, daily_scope)
     body['display_snapshot'] = metadata
+    if spec.path == '/api/v1/system/health/':
+        return health_response(request, body)
     # Scope, query, account bindings and stale/error state are all hashed. Never
     # hash request_id or emit 304 for an expired/failed projection.
     etag = '"' + digest([request.user.pk, request.path, query, body]) + '"'

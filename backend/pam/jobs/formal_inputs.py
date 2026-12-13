@@ -100,7 +100,55 @@ def holding_sell_quotes(keys, *, at, day):
     return dict(rows)
 
 
-def managed_input_config(owner_id, *, at):
+def _business_inputs(config, accounts, strategy):
+    """Read implicit capture inputs on the same snapshot as the explicit IDs."""
+    from pam.accounts.cashflow import snapshot_cashflow
+    from pam.accounts.dca_deduction import cutoff, _status_at
+    from pam.accounts.dca_effects import capture_effects
+    from pam.accounts.dca_schedule import capture_budget, consumed_accrual_days
+    from pam.accounts.financial_state import add_months, snapshot_financial_state
+    from pam.accounts.models import DCACashBinding, DCADeductionRecord, HoldingRevision, BondHoldingRevision
+    from pam.calculation.inputs import confirmation_inputs, _leaf
+    from pam.market.fx_rates import captured_fx_rate
+    from pam.market.models import Observation
+    from pam.strategy.models import FmsaSnapshot
+
+    owner, day, at = config['owner_id'], config['valuation_date'], config['valuation_at']
+    generation = config['expected_generation']
+    cashflow = snapshot_cashflow(owner, day, valuation_at=at)
+    events = cashflow['events']
+    state = snapshot_financial_state(owner, day, at)
+    debts = state['payload']['liabilities'] if state else []
+    horizon = max([day] + [date.fromisoformat(d['schedule']['rows'][-1]['date']) if 'schedule' in d
+        else add_months(date.fromisoformat(d['first_due']), d['count']-1) for d in debts])
+    consumed = consumed_accrual_days(owner, events=events, captured_at=at, through=day)
+    bindings = list(DCACashBinding.objects.filter(plan__owner_id=owner, cash_position__owner_id=owner,
+        bound_at__lte=at).order_by('pk').values_list('plan_id', 'cash_position_id', 'bound_at'))
+    records = DCADeductionRecord.objects.filter(plan__owner_id=owner, deduction_date__lte=day,
+        created_at__lte=at).order_by('pk')
+    # The latest confirmation alone does not identify all eligible archive roots.
+    archives = [list(model.objects.filter(holding__owner_id=owner, holding__archived_at__isnull=False,
+        operation='ARCHIVE', as_of_date__lte=day, created_at__lte=at,
+        confirmation__published_generation__lte=generation).order_by('pk').values_list('pk', flat=True))
+        for model in (HoldingRevision, BondHoldingRevision)] if events else []
+    facts = dict(strategy_hash=strategy.content_hash, accounts=accounts, archives=archives,
+        confirmations=confirmation_inputs(owner, bond_cutoff=(day, at, generation)),
+        financial_state=state, cashflow=cashflow, fx=captured_fx_rate(day, captured_by=at),
+        bindings=bindings, cutoff_reached=bool(bindings) and at >= cutoff(day),
+        deductions=[(r.pk, _status_at(r, at)) for r in records],
+        effects=capture_effects(owner, accounts, day, at, cashflow=cashflow),
+        budget=capture_budget(owner, day, captured_at=at, events=events, end=horizon, consumed=consumed),
+        conflicts=[row.pk for row in Observation.objects.filter(pk__in=config['observation_ids']).order_by('pk')
+                   if _leaf(row, 'observation')['conflicted']])
+    if strategy.schema_version == 4:
+        from pam.calculation.capital_state import capture_capital
+        facts['capital'] = capture_capital(owner, day, at, accounts)
+        facts['fmsa_id'] = FmsaSnapshot.objects.filter(fetched_at__lte=at).order_by(
+            '-fetched_at', '-pk').values_list('pk', flat=True).first()
+    return facts
+
+
+def managed_input_config(owner_id, *, at, with_business_inputs=False):
     from pam.calculation.inputs import account_inputs
     from pam.calculation.purchase_scope import purchase_input_ids
     from pam.market.bond_metric_store import current_metrics
@@ -142,9 +190,12 @@ def managed_input_config(owner_id, *, at):
         '-business_date', '-captured_at', '-id').values_list('id', flat=True).first()
     status = aggregate_data_status(tuple(DataStatus(row.status) for row in freshness)).value
     reason = next(row.reason for row in freshness if row.status == status)
-    return dict(owner_id=owner_id, strategy_version_id=strategy.pk, valuation_date=day, valuation_at=at,
+    config = dict(owner_id=owner_id, strategy_version_id=strategy.pk, valuation_date=day, valuation_at=at,
         observation_ids=observations, bond_quote_ids=tuple(quotes), bond_metric_ids=metrics,
         bond_metrics_enabled=True, data_status=status, data_status_reason=reason,
         execution_policy=EXECUTION_PROMPT_POLICY, expected_generation=generation, expected_market_generation=market_generation,
         calculation_closure_enabled=True, yield_benchmark_id=benchmark, financial_state_enabled=True,
         active_nav_only=True, **purchase_input_ids(accounts, at))
+    if with_business_inputs:
+        return config, _business_inputs(config, accounts, strategy)
+    return config

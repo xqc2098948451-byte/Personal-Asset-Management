@@ -34,10 +34,8 @@ def authenticate_attempt(request, username, password, current):
             username = managed.normalized_username(username)
         except managed.AccountRejected:
             username = ''
-    with transaction.atomic():
-        lock_transaction_writes()
-        # Keep only useful IP records. Never prune an active cooldown, even with long overrides.
-        expired_ip_buckets(current).delete()
+
+    def dimensions_for_login():
         dimensions = [("ip", source_key, settings.PAM_LOGIN_IP_LIMIT)]
         if formal:
             from pam.managed_accounts.models import ManagedAccount
@@ -48,6 +46,25 @@ def authenticate_attempt(request, username, password, current):
                 dimensions.insert(0, ('account', identifier, settings.PAM_LOGIN_ACCOUNT_LIMIT))
         else:
             dimensions.insert(0, ('account', 'owner', settings.PAM_LOGIN_ACCOUNT_LIMIT))
+        return dimensions
+
+    # Reject existing cooldowns cheaply. Re-read both identity and counters
+    # under the writer after verification, since another attempt may win.
+    for dimension, identifier, _ in dimensions_for_login():
+        until = LoginAttempt.objects.filter(dimension=dimension, identifier=identifier,
+            cooldown_until__gt=current).values_list('cooldown_until', flat=True).first()
+        if until is not None:
+            return None, None, math.ceil((until - current).total_seconds())
+    user = authenticate(request=request, username=username, password=password)
+
+    with transaction.atomic():
+        lock_transaction_writes()
+        # Keep only useful IP records. Never prune an active cooldown, even with long overrides.
+        expired_ip_buckets(current).delete()
+        dimensions = dimensions_for_login()
+        if user is not None and not type(user).objects.filter(
+                pk=user.pk, username=username, password=user.password, is_active=True).exists():
+            user = None
         buckets = []
         for dimension, identifier, limit in dimensions:
             bucket, _ = LoginAttempt.objects.get_or_create(
@@ -64,8 +81,6 @@ def authenticate_attempt(request, username, password, current):
                 bucket.save(update_fields=["failures", "cooldown_until"])
             buckets.append((bucket, limit))
 
-        # Keep Argon2 inside the writer boundary so concurrent attempts cannot pass a stale threshold.
-        user = authenticate(request=request, username=username, password=password)
         role = None
         if user is not None:
             if formal:
@@ -76,13 +91,13 @@ def authenticate_attempt(request, username, password, current):
                 role = "OWNER"
         accepted = role is not None
         for bucket, limit in buckets:
-            bucket.last_attempt_at = current
+            bucket.last_attempt_at = max(current, bucket.last_attempt_at)
             if accepted:
                 bucket.failures = 0
                 bucket.cooldown_until = None
             else:
                 bucket.failures = min(limit, bucket.failures + 1)
                 if bucket.failures >= limit:
-                    bucket.cooldown_until = current + timedelta(seconds=settings.PAM_LOGIN_COOLDOWN_SECONDS)
+                    bucket.cooldown_until = bucket.last_attempt_at + timedelta(seconds=settings.PAM_LOGIN_COOLDOWN_SECONDS)
             bucket.save(update_fields=["failures", "last_attempt_at", "cooldown_until"])
         return (user, role, 0) if accepted else (None, None, 0)

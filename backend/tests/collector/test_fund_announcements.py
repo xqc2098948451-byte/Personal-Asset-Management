@@ -574,3 +574,20 @@ def test_bosera_1643804_only_affects_holiday_calendar():
 ])
 def test_bosera_1643804_rejects_unverified_or_mixed_rules(old, new):
     assert bosera_notice(BOSERA_BODY.replace(old, new, 1))['disposition'] == 'PENDING'
+
+
+def test_bosera_calendar_registration_is_year_and_title_bound(monkeypatch):
+    from pam.market.purchase_monitor_parser import parse_notice
+    from pam.market.purchase_notices.calendars import CALENDARS, HolidayCalendar
+    from pam.market.purchase_notices.common import _normalized_heading
+
+    title = BOSERA_TITLE.replace('2026', '2027')
+    body = BOSERA_BODY.replace('2026', '2027').replace(BOSERA_TABLE, '1月8日')
+    kwargs = dict(title=title, parent='050025', shares={'050025': 'A', '006075': 'C', '018738': 'E'},
+                  published_on='2027-12-09')
+    assert parse_notice(body, **kwargs)['disposition'] == 'PENDING'
+    monkeypatch.setitem(CALENDARS, ('050025', _normalized_heading(title)), HolidayCalendar(2027, ((1, 8),)))
+    assert parse_notice(body, **kwargs)['reason'] == 'FOREIGN_HOLIDAY_CALENDAR_ONLY'
+    assert parse_notice(body.replace('1月8日', '1月9日'), **kwargs)['disposition'] == 'PENDING'
+    kwargs['published_on'] = '2026-12-09'
+    assert parse_notice(body.replace('2027年12月', '2026年12月'), **kwargs)['reason'] == 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED'

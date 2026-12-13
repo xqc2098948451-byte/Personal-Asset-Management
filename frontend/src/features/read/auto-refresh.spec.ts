@@ -78,6 +78,20 @@ describe('automatic page reads', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
     window.dispatchEvent(new Event('online')); await flushPromises(); expect(reads()).toBe(3)
   })
+  it('backs off through focus bursts and resets after success', async () => {
+    const refresh = vi.fn().mockRejectedValueOnce(new Error()).mockRejectedValueOnce(new Error()).mockResolvedValue(undefined)
+    mounted.push(mount(defineComponent({ setup() {
+      useAutoRefresh(refresh, () => false, 30_000)
+      return () => h('div')
+    } })))
+    await vi.advanceTimersByTimeAsync(60_000)
+    window.dispatchEvent(new Event('focus'))
+    expect(refresh).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(149_999)
+    expect(refresh).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(30_001)
+    expect(refresh).toHaveBeenCalledTimes(4)
+  })
   it('does not overlap pending reads or read after logout/unmount', async () => {
     let resolve!: (v: unknown) => void
     const { wrapper, reads } = setup(() => new Promise(r => { resolve = r })); await flushPromises()

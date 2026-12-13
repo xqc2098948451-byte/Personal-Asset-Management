@@ -25,6 +25,73 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def test_formal_backup_release_gate(self):
+        import shutil
+        import subprocess
+        bash = shutil.which('bash')
+        if sys.platform == 'win32':
+            bash = r'C:\Program Files\Git\bin\bash.exe'
+        if not bash or not Path(bash).exists():
+            self.skipTest('Requires bash for the remote release fragment')
+        script = (SRC.parents[1] / 'local/release_formal.ps1').read_text(encoding='utf8')
+        gate = script[script.index('BACKUP_TIMER='):script.index('# Use the canonical directory')]
+        self.assertLess(script.index('call_command("migrate"'), script.index('if plan:\n    Path(migrated).touch()'))
+        self.assertLess(script.index('Path(migrated).touch()'), script.index(gate))
+        stub = r'''
+set -euo pipefail
+REL=.
+PY=simulate
+MIGRATE_APPS=accounts
+MIGRATED=missing
+if [[ "$1" == 1 ]]; then MIGRATED=applied; fi
+ENABLE_DAILY_BACKUP="$2"
+state="$3"
+reason="$4"
+systemctl() { echo "$state"; }
+simulate() {
+    if [[ "$2" == - ]]; then python -B - "$3"; return; fi
+    echo "$4" >> calls
+    case "$4" in
+        preflight)
+            if [[ "$reason" == column || "$reason" == persistent || "$reason" == unrelated ]]; then
+                printf '{"status":"PRECHECK_REFUSED","reason":"%s"}\n' "$failure"
+                return 1
+            fi
+            echo '{"status":"PRECHECK_PASSED"}' ;;
+        check-schema)
+            if [[ "$reason" == schema ]]; then
+                echo '{"status":"PRECHECK_REFUSED","reason":"FORMAL_BACKUP_SOURCE_SCHEMA_CHANGED"}'
+                return 1
+            fi ;;
+        refresh-schema)
+            if [[ "$reason" != persistent ]]; then reason=ok; fi ;;
+        *) exit 99 ;;
+    esac
+}
+failure=FORMAL_SOURCE_COLUMN_PRIVILEGES_MISMATCH
+if [[ "$reason" == unrelated ]]; then failure=FORMAL_SOURCE_CLUSTER_MISMATCH; fi
+'''
+        ready = ['preflight', 'check-schema']
+        for applied, enable, state, reason, success, expected in [
+            (0, 0, 'disabled', 'ok', True, []),
+            (0, 1, 'disabled', 'ok', True, ready),
+            (0, 0, 'enabled', 'ok', True, ready),
+            (0, 0, 'enabled', 'column', False, ['preflight']),
+            (0, 0, 'enabled-runtime', 'schema', False, ready),
+            (1, 0, 'enabled', 'unrelated', False, ['preflight']),
+            (1, 0, 'enabled', 'column', True, ['preflight', 'refresh-schema', *ready]),
+            (1, 1, 'enabled', 'schema', True, [*ready, 'refresh-schema', *ready]),
+            (1, 0, 'enabled', 'persistent', False, ['preflight', 'refresh-schema', 'preflight']),
+        ]:
+            with self.subTest(reason=reason, applied=applied), tempfile.TemporaryDirectory() as root:
+                (Path(root) / 'applied').touch()
+                calls = Path(root) / 'calls'
+                calls.touch()
+                result = subprocess.run([bash, '-c', stub+gate, 'test', str(applied), str(enable), state, reason],
+                                        cwd=root, text=True, capture_output=True)
+                self.assertEqual(result.returncode == 0, success, result.stderr)
+                self.assertEqual(calls.read_text().splitlines(), expected)
+
     def test_weekly_unit_reads_bound_bridge_runtime_and_preserves_other_fields(self):
         unit = b'[Service]\nRuntimeMaxSec=1900s\nTimeoutStopSec=30s\n'
         bridge = b'WEEKLY_UNIT_RUNTIME_MAX_SECONDS = 3960\n'

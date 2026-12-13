@@ -4,6 +4,7 @@ These are primitives, not a scheduler/job. Future owners must register complete
 protection in the same transaction as their business publication.
 """
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 from uuid import UUID, uuid4
@@ -255,6 +256,39 @@ class RetentionService:
     def __init__(self, store, owners):
         self.store, self.owners = store, owners
         self._active_prunes = {}
+        self._metadata = ContextVar('retention_metadata', default=None)
+
+    @contextmanager
+    def sweep(self):
+        """Share validation only within a single invocation, including its rechecks."""
+        token = self._metadata.set({})
+        try:
+            yield
+        finally:
+            self._metadata.reset(token)
+
+    def _metadata_error(self, protection_generation, core_generation):
+        # Both owner and scope inserts advance protection_generation. Never
+        # cache pins, leases, candidate eligibility or destructive decisions.
+        cache = self._metadata.get()
+        key = (protection_generation, core_generation)
+        if cache is not None and key in cache:
+            return cache[key]
+        reason = None
+        for owner in ProtectionOwner.objects.all():
+            if self.owners.resolve(owner.name, "__protection_scope__") is None:
+                reason = "UNKNOWN_OWNER"
+        for scope in ActiveScope.objects.all():
+            try:
+                SemanticKey.deserialize(scope.semantic_key)
+                if not scope.reference or self.owners.resolve(scope.owner_id, scope.reference) is None:
+                    raise ValueError()
+            except ValueError:
+                reason = "UNKNOWN_REFERENCE"
+        if cache is not None:
+            cache.clear()
+            cache[key] = reason
+        return reason
 
     def _base(self, identity, category, now):
         require_utc(now)
@@ -280,16 +314,7 @@ class RetentionService:
                     raise ValueError("Policy version mismatch.")
             except (ValueError, TypeError, AttributeError):
                 reason = "INVALID_POLICY"
-            for owner in ProtectionOwner.objects.all():
-                if self.owners.resolve(owner.name, "__protection_scope__") is None:
-                    reason = "UNKNOWN_OWNER"
-            for scope in ActiveScope.objects.all():
-                try:
-                    SemanticKey.deserialize(scope.semantic_key)
-                    if not scope.reference or self.owners.resolve(scope.owner_id, scope.reference) is None:
-                        raise ValueError()
-                except ValueError:
-                    reason = "UNKNOWN_REFERENCE"
+            reason = self._metadata_error(state.protection_generation, core_generation) or reason
         return Candidate(str(identity), category, now, reason == "ELIGIBLE", reason,
             state.policy_id if state else None, state.data_generation if state else -1,
             state.protection_generation if state else -1, core_generation), policy

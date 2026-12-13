@@ -67,7 +67,7 @@ export class ApiClient {
   private lastUsername: string | null = null
   private lastAccountId: number | null = null
   private reads = new Map<string, Promise<unknown>>()
-  private conditional = new Map<string, { etag: string; value: unknown; size: number }>()
+  private conditional = new Map<string, { etag: string | null; collectors: string | null; value: unknown; size: number }>()
   private readEpoch = 0
   /** Decoded display caches must also invalidate reads taken during a write. */
   get readVersion(): string { return `${this.state.sessionEpoch}:${this.readEpoch}` }
@@ -137,7 +137,9 @@ export class ApiClient {
       && !/\/(?:history|auth|admin)\//.test(path)
       && !/\/(?:state|context|command-context|calibration-context|trial)\//.test(path)
     const prior = mayCache ? this.conditional.get(cacheKey) : undefined
-    if (prior) headers['If-None-Match'] = prior.etag
+    const health = path === '/api/v1/system/health/'
+    if (prior?.etag) headers['If-None-Match'] = prior.etag
+    if (prior?.collectors) headers['X-PAM-Collectors'] = prior.collectors
     let timedOut = false
     const read = async () => {
       const body = method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined
@@ -147,7 +149,24 @@ export class ApiClient {
           cache: 'no-store', redirect: 'error', signal: controller?.signal, body })
       if (response.status === 304) {
         if (!prior || timedOut || version !== this.readVersion) throw new ApiError(304, 'INVALID_RESPONSE')
-        return structuredClone(prior.value) as T
+        const cached = structuredClone(prior.value)
+        if (health) {
+          const meta = record(record(cached).display_snapshot)
+          const observation = record(record(record(cached).data).runtime_observation)
+          const checked = response.headers.get('X-PAM-Safety-Checked-At') ?? ''
+          const until = response.headers.get('X-PAM-Safety-Valid-Until') ?? ''
+          const now = Date.now()
+          if (!prior.etag || response.headers.get('ETag') !== prior.etag || meta.state !== 'CURRENT'
+              || observation.stop_requested !== false || observation.status === 'STOP_REQUIRED'
+              || observation.status === 'STOP_REQUESTED' || observation.reason
+              || !(Date.parse(String(meta.valid_until)) > now && Date.parse(checked) <= now && now < Date.parse(until)
+                && Date.parse(until) - Date.parse(checked) <= 15_000)) {
+            this.conditional.delete(cacheKey)
+            throw new ApiError(304, 'INVALID_RESPONSE')
+          }
+          Object.assign(meta, { safety_checked_at: checked, safety_valid_until: until })
+        }
+        return cached as T
       }
       let value: unknown
       try { value = await response.json() } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
@@ -178,12 +197,25 @@ export class ApiClient {
         throw new ApiError(response.status, code, requestId, optionalRecord(error.details) ?? optionalRecord(responseBody.details))
       }
       if (accountId !== null && session !== this.state.sessionEpoch) throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
+      const collectors = health ? response.headers.get('X-PAM-Collectors') : null
+      const payload = record(value)
+      if (health && payload.collectors_ref !== undefined) {
+        const previous = record(record(prior?.value).data).collectors
+        if (!collectors || collectors !== prior?.collectors || collectors !== payload.collectors_ref
+            || !previous || version !== this.readVersion) {
+          this.conditional.delete(cacheKey)
+          throw new ApiError(0, 'INVALID_RESPONSE')
+        }
+        record(payload.data).collectors = structuredClone(previous)
+        delete payload.collectors_ref
+      }
       const etag = response.headers.get('ETag')
-      if (mayCache && etag && etag.length <= 128 && record(value).display_snapshot
+      if (mayCache && (!etag || etag.length <= 128)
+          && ((etag && payload.display_snapshot) || (collectors && /^[a-f0-9]{64}$/.test(collectors) && record(payload.data).collectors))
           && version === this.readVersion && !timedOut) {
         const size = JSON.stringify(value).length * 2
         this.conditional.delete(cacheKey)
-        if (size <= 8 * 1024 * 1024) this.conditional.set(cacheKey, { etag, value: structuredClone(value), size })
+        if (size <= 8 * 1024 * 1024) this.conditional.set(cacheKey, { etag, collectors, value: structuredClone(value), size })
         while (this.conditional.size > 80 || [...this.conditional.values()].reduce((sum, entry) => sum + entry.size, 0) > 8 * 1024 * 1024) {
           this.conditional.delete(this.conditional.keys().next().value!)
         }

@@ -10,7 +10,7 @@ from django.db.models.functions import Cast, Concat, Replace
 from django.utils import timezone
 
 from pam.authentication import managed_accounts
-from pam.core.transactions import run_short_write
+from pam.core.transactions import read_transaction, run_short_write
 from pam.market.retention import OwnerRegistry
 
 from .cash_simulation import process_due_simulations
@@ -55,11 +55,14 @@ def _assessment_id(owner_id):
     return CurrentAssessment.objects.filter(owner_id=owner_id).values_list('assessment_id', flat=True).first()
 
 
-def _fingerprint(config):
+def _fingerprint(config, facts):
     # The time of an otherwise unchanged same-day attempt is not new evidence.
     from pam.accounts.monthly_expenses import RECURRING_POLICY
 
-    values = {key: value for key, value in config.items() if key != 'valuation_at'}
+    transient = {'valuation_at', 'expected_generation', 'expected_market_generation'}
+    values = {key: sorted(value, key=str) if key.endswith('_ids') else value
+              for key, value in config.items() if key not in transient}
+    values['business_inputs'] = facts
     values['expense_budget_policy'] = RECURRING_POLICY
     return sha256(json.dumps(values, default=str, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
@@ -131,18 +134,39 @@ class ManagedAccountRefresh:
 
         at = timezone.now()
         refresh_deductions(owner_id, at=at, guard=guard)
-        config = managed_input_config(owner_id, at=at)
-        fingerprint = _fingerprint(config)
+        with read_transaction():
+            config, facts = managed_input_config(owner_id, at=at, with_business_inputs=True)
+            previous = SystemSetting.objects.filter(pk=key).values_list('value', flat=True).first()
+            identity = _assessment_id(owner_id)
+        fingerprint = _fingerprint(config, facts)
         generations = dict(generation=config['expected_generation'], market_generation=config['expected_market_generation'])
-        previous = SystemSetting.objects.filter(pk=key).values_list('value', flat=True).first()
-        identity = _assessment_id(owner_id)
         if (identity is not None and previous and previous.get('inputs') == fingerprint
                 and previous.get('assessment_id') == str(identity)):
             return 'UNCHANGED', previous | generations
-        valuation = ValuationRefreshJob(self.owners, input_provider=lambda _: config,
+        valuation = ValuationRefreshJob(self.owners, input_provider=lambda _: config.copy(),
             scope_checker=lambda _context, _operation: _require_investor(owner_id))
         valuation(context)
-        return 'SUCCEEDED', {'inputs': fingerprint, 'assessment_id': str(_assessment_id(owner_id)), **generations}
+        # Bind to this publication, even if another writer has advanced the pointer.
+        from pam.calculation.models import RiskAssessment
+        checkpoint = JobBatch.objects.get(run_id=context.ref.run_id, batch_key__startswith='valuation-',
+                                          checkpoint__owner_id=owner_id).checkpoint
+        identity, compact = RiskAssessment.objects.filter(run__owner_id=owner_id,
+            run__strategy_version_id=config['strategy_version_id'], run__data_generation=generations['generation'],
+            run__valuation_date=config['valuation_date'], run__context_hash=checkpoint['context_hash'],
+            run__input_hash=checkpoint['input_hash']).values_list('pk', 'run__compact_manifest').get()
+        if 'capital' in facts:
+            # Mirror publish_capital from its immutable report. A later user
+            # command can already have changed the live phase or reservations.
+            report = json.loads(compact)['financial'].get('capital')
+            if report:
+                capital = facts['capital']
+                capital['phase'] = report['phase']
+                if report['plan'] is not None:
+                    capital['queue'] = report['plan']['q1_minor']
+                if capital['history'] is None:
+                    capital['history'] = {'valid': False}
+                fingerprint = _fingerprint(config, facts)
+        return 'SUCCEEDED', {'inputs': fingerprint, 'assessment_id': str(identity), **generations}
 
     def _checked(self, operation, fallback, errors, stage):
         try:

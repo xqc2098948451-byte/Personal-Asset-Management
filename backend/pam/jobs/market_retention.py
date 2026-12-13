@@ -140,6 +140,10 @@ class MarketDataRetentionJob:
         return query.order_by('effective_date', 'pk').first()
 
     def __call__(self, context):
+        with self.service.sweep():
+            return self._run(context)
+
+    def _run(self, context):
         if self.progress_guard is not None:
             self.progress_guard()
         active_run = run_short_write(lambda: _checked(context))

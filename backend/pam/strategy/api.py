@@ -1,11 +1,15 @@
 """Versioned strategy routes; reuse the established owner, CSRF and error envelope."""
 
+from base64 import urlsafe_b64decode, urlsafe_b64encode
+from datetime import datetime
 from functools import wraps
+from uuid import UUID
 import json
 import re
 
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.db import IntegrityError, OperationalError
+from django.db.models import Q
 from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.csrf import csrf_protect
@@ -91,6 +95,25 @@ def strategy_preview(request):
     return _response(request, result, strategy_version_id=result["base_version"], generation=result["base_generation"])
 
 
+def _encode_cursor(created_at, version_id):
+    payload = f"{created_at.isoformat(timespec='microseconds')}|{version_id}"
+    return urlsafe_b64encode(payload.encode("ascii")).decode("ascii").rstrip("=")
+
+
+def _decode_cursor(token):
+    # UTC ISO timestamp (32), separator (1), UUID (36): 69 bytes, 92 unpadded characters.
+    if not re.fullmatch(r"[A-Za-z0-9_-]{92}", token):
+        raise StrategyError("INVALID_REQUEST")
+    try:
+        timestamp, identifier = urlsafe_b64decode(token).decode("ascii").split("|")
+        created_at, version_id = datetime.fromisoformat(timestamp), UUID(identifier)
+    except ValueError as exc:
+        raise StrategyError("INVALID_REQUEST") from exc
+    if not timestamp.endswith("+00:00") or token != _encode_cursor(created_at, version_id):
+        raise StrategyError("INVALID_REQUEST")
+    return created_at, version_id
+
+
 @endpoint("GET", "POST")
 def strategies(request):
     if request.method == "POST":
@@ -99,7 +122,9 @@ def strategies(request):
                                 actor=request.user, session_key=request.session.session_key)
         return _response(request, serialize_version(result.version), strategy_version_id=result.version.pk,
                          status=200 if result.replayed else 201, replayed=result.replayed)
-    if set(request.GET) - {"limit", "offset"} or any(len(request.GET.getlist(key)) != 1 for key in request.GET):
+    if (set(request.GET) - {"limit", "offset", "cursor"}
+            or {"cursor", "offset"} <= set(request.GET)
+            or any(len(request.GET.getlist(key)) != 1 for key in request.GET)):
         raise StrategyError("INVALID_REQUEST")
     values = [request.GET.get("limit", "20"), request.GET.get("offset", "0")]
     if any(not re.fullmatch(r"[0-9]{1,10}", value) for value in values):
@@ -107,12 +132,24 @@ def strategies(request):
     limit, offset = map(int, values)
     if not 1 <= limit <= 100:
         raise StrategyError("INVALID_REQUEST")
+    cursor = _decode_cursor(request.GET["cursor"]) if "cursor" in request.GET else None
     # A short consistent DB read snapshot; no generation or domain records are changed.
     with read_transaction():
         versions = visible_versions(request.user.pk).select_related("goal").prefetch_related("parameters", "activations")
-        data = [serialize_version(version) for version in versions[offset:offset + limit]]
-        return _response(request, data, generation=read_generation(),
-                         pagination={"limit": limit, "offset": offset, "count": versions.count()})
+        count = versions.count()
+        if cursor:
+            timestamp, version_id = cursor
+            versions = versions.filter(Q(created_at__lt=timestamp) | Q(created_at=timestamp, id__lt=version_id))
+        page = list(versions.order_by("-created_at", "-id")[offset:offset + limit + 1])
+        has_more = len(page) > limit
+        page = page[:limit]
+        pagination = {
+            "limit": limit, "offset": None if cursor else offset, "count": count,
+            "has_more": has_more,
+            "next_cursor": _encode_cursor(page[-1].created_at, page[-1].pk) if has_more else None,
+        }
+        return _response(request, [serialize_version(version) for version in page],
+                         generation=read_generation(), pagination=pagination)
 
 
 @endpoint("GET")

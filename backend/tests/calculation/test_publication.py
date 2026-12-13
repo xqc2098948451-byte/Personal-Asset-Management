@@ -73,6 +73,22 @@ def test_same_inputs_context_hash_and_atomic_idempotent_publication(publication_
     assert view['risk_evaluation']['reason'] == computed.risk.reason
     assert view['rebalance_assessment']['funding_order'] == ['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS']
     metrics = {m['metric_key']: m for m in view['metrics']}
+    from django.core.exceptions import ValidationError
+    from pam.calculation.models import digest, json_text
+    originals = dict(computed.metrics)
+    for row in CalculatedMetric.objects.select_related('run'):
+        original = originals[row.metric_key]
+        assert 'context' not in json.loads(row.input_manifest)
+        assert row.resolved_input_manifest() == original.input_manifest
+        assert metrics[row.metric_key]['input_hash'] == original.input_hash
+        modified = json.loads(row.input_manifest)
+        modified['original_hash'] = '0' * 64
+        row.input_manifest = json_text(modified)
+        row.input_hash = digest(row.input_manifest)
+        with pytest.raises(ValidationError, match='Reconstructed'):
+            row.resolved_input_manifest()
+        row.input_manifest, row.input_hash = original.input_manifest, original.input_hash
+        assert row.resolved_input_manifest() == original.input_manifest
     assert metrics['allocation.pending_cash']['value'] == '1000'
     assert metrics['allocation.bond']['value'] == '0'
     assert metrics['weight.cash']['value'] == '1'

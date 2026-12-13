@@ -598,3 +598,32 @@ def test_warm_public_variants_share_one_token_per_round(snapshots, monkeypatch):
         assert worker.refresh_round(scopes=['PUBLIC']) == {'UNCHANGED': 2}
     for table in ('jobs_jobrun', 'market_bondquoterefreshstate', 'market_fundproductsummaryresult'):
         assert sum('MAX(' in row['sql'].upper() and table in row['sql'] for row in trace) == 1
+
+
+def test_health_revalidates_safety_and_reuses_only_matching_collectors(snapshots, asset_browser, monkeypatch):
+    from pam.api import system_health
+    _, spec, refresh, _ = snapshots
+    route = spec('/api/v1/system/health/')
+    at = timezone.now()
+    refresh(route, None, {}, builder=lambda: {'data': {'collectors': {'jobs': []}}}, at=at)
+    observation = dict(status='HEALTHY', reason=None, stop_requested=False, valid_until=at + timedelta(minutes=1))
+    monkeypatch.setattr(system_health, 'live_health_overlay', lambda binding: dict(
+        scheduler=dict(status='UNKNOWN'), runtime_observation=observation))
+    first = asset_browser.get(route.path)
+    assert first.status_code == 200
+    headers = dict(HTTP_IF_NONE_MATCH=first['ETag'], HTTP_X_PAM_COLLECTORS=first['X-PAM-Collectors'])
+    same = asset_browser.get(route.path, **headers)
+    assert same.status_code == 304
+    assert same['X-PAM-Safety-Checked-At'] >= first.json()['display_snapshot']['safety_checked_at']
+    for status, requested in [('HEALTHY', True), ('STOP_REQUIRED', False)]:
+        observation.update(status=status, stop_requested=requested)
+        stopped = asset_browser.get(route.path, **headers)
+        assert stopped.status_code == 200
+        assert 'collectors' not in stopped.json()['data']
+        assert stopped.json()['collectors_ref'] == first['X-PAM-Collectors']
+        assert stopped.json()['data']['runtime_observation']['status'] == status
+        assert asset_browser.get(route.path, HTTP_IF_NONE_MATCH=stopped['ETag']).status_code == 200
+    observation.update(status='HEALTHY', valid_until=at)
+    expired = asset_browser.get(route.path, **headers)
+    assert expired.status_code == 200
+    assert expired.json()['display_snapshot']['state'] == 'STALE'

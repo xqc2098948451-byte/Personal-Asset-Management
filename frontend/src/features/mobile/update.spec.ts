@@ -133,9 +133,11 @@ it('requires the same validated HTTPS origin as the native API client', async ()
 })
 
 it('blocks APK actions until a recheck supplies a digest', async () => {
+  const remove = vi.fn().mockResolvedValue(undefined)
+  plugin.addListener.mockResolvedValue({ remove })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { render: () => null } }],
+    routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
   })
   await router.push('/')
   request.mockResolvedValueOnce(reply({ versionCode: 10 }))
@@ -153,6 +155,7 @@ it('blocks APK actions until a recheck supplies a digest', async () => {
     expect(dialog.find('.update-install').exists()).toBe(true)
   } finally {
     view.unmount()
+    expect(remove).toHaveBeenCalledTimes(2)
   }
 })
 
@@ -181,4 +184,10 @@ it('keeps APK cleanup on both sides of the native installer handoff', () => {
   expect(nativeSource).toContain('phase.compareAndSet(Phase.VERIFYING, Phase.CANCELLED)')
   expect(nativeSource).toContain('phase.compareAndSet(Phase.VERIFYING, Phase.INSTALLING)')
   expect(nativeSource).toMatch(/finally \{\s*if \(!launched\) removeTemporaryApk\(apk\)/)
+})
+
+it('announces installer handoff and releases the finished file on resume', () => {
+  expect(nativeSource).toMatch(/reportProgress\([^;]+"installing"\);\s*getActivity\(\).startActivity\(install\)/)
+  expect(nativeSource).toMatch(/handleOnResume\(\)[^]*?removeTemporaryApk\(finished\)[^]*?notifyListeners\("installerReturned"/)
+  expect(nativeSource).toContain('notifyListeners("permissionReturned"')
 })

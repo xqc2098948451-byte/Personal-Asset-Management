@@ -8,12 +8,17 @@ import LoginView from '../views/LoginView.vue'
 import AppShell from './AppShell.vue'
 
 vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn() } }))
+const lifecycle = vi.hoisted(() => vi.fn())
 const appUpdatePlugin = vi.hoisted(() => ({ addListener: vi.fn(), cancelDownload: vi.fn(), downloadAndInstall: vi.fn() }))
 vi.mock('@capacitor/core', async (importOriginal) => ({
   ...await importOriginal<typeof import('@capacitor/core')>(),
   Capacitor: { isNativePlatform: vi.fn(), getPlatform: vi.fn() },
   CapacitorHttp: { request: vi.fn() },
-  registerPlugin: vi.fn((name: string) => name === 'AppUpdate' ? appUpdatePlugin : {}),
+  registerPlugin: vi.fn((name: string) => name === 'AppUpdate' ? {
+    ...appUpdatePlugin,
+    addListener: (event: string, callback: unknown) => event === 'progress'
+      ? appUpdatePlugin.addListener(event, callback) : lifecycle(event, callback),
+  } : {}),
 }))
 
 const origin = 'https://pam.example.test'
@@ -50,6 +55,7 @@ beforeEach(() => {
   vi.mocked(App.getInfo).mockResolvedValue({ id: 'com.personalassetmanagement.app', name: 'PAM', version: '1.0', build: '9' })
   vi.mocked(CapacitorHttp.request).mockReset().mockResolvedValue(reply(9))
   appUpdatePlugin.cancelDownload.mockReset().mockResolvedValue(undefined)
+  lifecycle.mockReset().mockImplementation(() => Promise.resolve({ remove: vi.fn().mockResolvedValue(undefined) }))
   appUpdatePlugin.addListener.mockReset()
   appUpdatePlugin.downloadAndInstall.mockReset()
 })
@@ -282,6 +288,9 @@ it('keeps the direct link after a permission prompt and reports when the install
   await install.trigger('click')
   await flushPromises()
   expect(sheet.get('[role="alert"]').text()).toContain('系统设置')
+  lifecycle.mock.calls.find(([event]) => event === 'permissionReturned')![1]({ granted: true })
+  await flushPromises()
+  expect(sheet.text()).toContain('已允许安装')
   expect(sheet.get('a').attributes('href')).toBe(origin + apkPath)
 
   await install.trigger('click')
@@ -290,6 +299,10 @@ it('keeps the direct link after a permission prompt and reports when the install
   expect(sheet.find('.update-install, a').exists()).toBe(false)
   expect(sheet.get('[role="status"]').text()).toContain('已打开系统安装界面')
   expect(remove).toHaveBeenCalledTimes(2)
+  lifecycle.mock.calls.find(([event]) => event === 'installerReturned')![1]()
+  await flushPromises()
+  expect(sheet.text()).toContain('已从系统安装界面返回')
+  expect(sheet.find('.update-install').exists()).toBe(true)
 })
 
 it('keeps startup errors quiet and reports manual results in the More sheet', async () => {

@@ -138,8 +138,8 @@ async function refresh() {
   refreshHealth = true
   await Promise.all([health.refresh(), settings.refresh()])
 }
-useAutoRefresh(health.refresh, () => health.busy.value, 10_000)
-useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
+useAutoRefresh(health.refresh, () => health.busy.value, 30_000, () => !!health.error.value)
+useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!settings.error.value)
 </script>
 
 <template>

@@ -421,7 +421,7 @@ def _register(profile, activate):
 
 def report_trial(profile):
     from .trial_monitor import write_daily_report, write_final_report
-    from .trial_lifecycle import _window, SHANGHAI
+    from .trial_lifecycle import _window, shanghai_day_iso
     now = datetime.now(timezone.utc)
     start = profile.config_root / 'trial-start.json'
     if not start.is_file():
@@ -431,7 +431,7 @@ def report_trial(profile):
         _inactive_units((*_stop_units(profile),'pam-test-expiry.service'))
         receipt = write_final_report(profile, stopped_at=now)
         return dict(status='FINAL_REPORT_WRITTEN', sha256=receipt.sha256, production_authorized=False)
-    day = now.astimezone(SHANGHAI).date().isoformat()
+    day = shanghai_day_iso(now)
     def samples():
         for name in ('samples.jsonl.3','samples.jsonl.2','samples.jsonl.1','samples.jsonl'):
             path = Path(profile.monitor['report_root']) / name

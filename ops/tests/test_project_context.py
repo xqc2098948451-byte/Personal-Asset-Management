@@ -106,6 +106,20 @@ class ContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'DUPLICATE_KEY'):
             self.tool.load_document(self.root / 'duplicate.yaml')
 
+    def test_index_warning_uses_actual_utf8_bytes(self):
+        import sys
+        path = self.root / 'PROJECT_CONTEXT.yaml'
+        raw = path.read_bytes()
+        threshold = (9 * self.tool.MAX_BYTES + 9) // 10
+        for size in (threshold-1, threshold, self.tool.MAX_BYTES, self.tool.MAX_BYTES+1):
+            with self.subTest(size=size):
+                path.write_bytes(raw.ljust(size))
+                result = subprocess.run([sys.executable, str(TOOL), 'check', '--root', str(self.root)],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, int(size > self.tool.MAX_BYTES))
+                self.assertEqual('WARNING: PROJECT_CONTEXT.yaml' in result.stderr,
+                                 threshold <= size <= self.tool.MAX_BYTES)
+
     def test_size_budget_is_enforced(self):
         self.write('large.yaml', ' ' * (24 * 1024 + 1))
         with self.assertRaisesRegex(ValueError, 'SIZE_BUDGET'):

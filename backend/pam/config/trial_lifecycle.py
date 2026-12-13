@@ -16,6 +16,10 @@ REQUIRED_GATES = ('TRIAL_G1_RELEASE', 'TRIAL_G2_RUNTIME', 'TRIAL_G3_SOURCES',
 SHANGHAI = timezone(timedelta(hours=8), 'Asia/Shanghai')
 
 
+def shanghai_day_iso(instant):
+    return instant.astimezone(SHANGHAI).date().isoformat()
+
+
 @dataclass(frozen=True)
 class LifetimeWindow:
     starts_at: datetime

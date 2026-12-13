@@ -1,9 +1,15 @@
 """Retention evidence is run-bound; storage is persisted metadata, without scans."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import re
 from uuid import UUID
 
-from django.db.models import Count, Min, Sum
+from django.conf import settings
+from django.db import connection
+from django.db.models import Count, Min, Q, Sum
+from django.utils import timezone
+
+from pam.calculation.models import CalculatedMetric, InputCapture, ValuationRun
+from pam.history.models import HistoricalReport, MonthlySnapshot
 
 from pam.jobs.models import JobDefinition, JobRun, JobBatch
 from pam.market.models import (MarketState, Observation, RawBody, BondQuoteSnapshot, RetentionPin, PinRelease)
@@ -142,3 +148,61 @@ def storage_health(database_bytes):
         managed_body_count=managed_count, managed_body_bytes=managed_bytes,
         body_usage_basis='PERSISTED_PRESENT_AND_PRUNING_RECORDED_BYTES', body_states=groups,
         oldest_retained_dates=oldest)
+
+
+# Only the offline inspection command may run these full-table aggregates.
+_HISTORY_CLOCKS = (
+    (InputCapture, 'created_at'),
+    (ValuationRun, 'created_at'),
+    (CalculatedMetric, 'run__created_at'),
+    (MonthlySnapshot, 'captured_at'),
+    (HistoricalReport, 'created_at'),
+)
+
+
+def _relation_bytes(db, table):
+    if db.vendor != 'postgresql':
+        return None
+    with db.cursor() as cursor:
+        cursor.execute('SELECT pg_total_relation_size(to_regclass(%s))', [table])
+        return count(cursor.fetchone()[0])
+
+
+def _backup_ages(now):
+    from .formal_backup_health import read_formal_backup
+
+    root = getattr(settings, 'PAM_FORMAL_OPERATIONS_ROOT', None) if getattr(settings, 'ENVIRONMENT', None) == 'formal' else None
+    proof = read_formal_backup(root, origin=getattr(settings, 'ORIGIN', None),
+                               database=connection.settings_dict['NAME'], now=now)
+    ages = {}
+    for lane, successes in (('daily', ('VERIFIED', 'OVERDUE')),
+                            ('restore', ('VERIFIED', 'PREVIOUS_VERIFIED')),
+                            ('independent', ('VERIFIED', 'PREVIOUS_VERIFIED'))):
+        item = proof[lane]
+        age = None
+        if item['status'] in successes:
+            age = int((now - datetime.fromisoformat(item['checked_at'])).total_seconds())
+        ages[lane] = dict(status=item['status'], verified_age_seconds=age)
+    return ages
+
+
+def historical_inventory(*, days=365):
+    """Measure age and recent additions only. Age never confers deletion eligibility."""
+    if type(days) is not int or not 1 <= days <= 36500:
+        raise ValueError('Expected 1 to 36500 days.')
+    if connection.vendor not in ('postgresql', 'sqlite'):
+        raise ValueError('Unsupported inventory database.')
+    now = timezone.now()
+    cutoff = now - timedelta(days=days)
+    recent = now - timedelta(days=30)
+    tables = {}
+    for model, clock in _HISTORY_CLOCKS:
+        table = model._meta.db_table
+        totals = model.objects.using(connection.alias).aggregate(
+            rows=Count('*'),
+            older_rows=Count('pk', filter=Q(**{clock + '__lt': cutoff})),
+            added_30d=Count('pk', filter=Q(**{clock + '__range': (recent, now)})),
+        )
+        tables[table] = dict(**totals, age_field=clock, total_bytes=_relation_bytes(connection, table))
+    return dict(dry_run=True, sampled_at=now.isoformat(), cutoff=cutoff.isoformat(), days=days,
+                vendor=connection.vendor, tables=tables, backup=_backup_ages(now))

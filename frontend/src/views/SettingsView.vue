@@ -96,9 +96,9 @@ const dbLabel = computed(() => {
 })
 async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh(), risk.refresh()]) }
 async function recheck() { await Promise.allSettled([refresh(), calendarStatus.value?.refresh()]) }
-useAutoRefresh(health.refresh, () => health.busy.value, 10_000)
+useAutoRefresh(health.refresh, () => health.busy.value, 30_000, () => !!health.error.value)
 useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.refresh()]) },
-  () => settings.busy.value || risk.busy.value, 45_000)
+  () => settings.busy.value || risk.busy.value, 45_000, () => !!settings.error.value || !!risk.error.value)
 </script>
 <template>
   <div class="read-page settings-page monitor-page">

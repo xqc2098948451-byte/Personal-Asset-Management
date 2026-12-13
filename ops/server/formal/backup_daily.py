@@ -133,10 +133,26 @@ def acknowledge(digest, size):
         print('Independent ciphertext receipt verified.')
 
 
+def check_schema():
+    """Compare the same catalog digest as native recovery, without bootstrap access."""
+    pg = backup_postgres
+    policy = pg.policy
+    policy.validate_environment(os.environ, policy.FORMAL_ROOT)
+    expected = _read_private(pg.CONFIG / 'native-backup.schema.sha256', 65)
+    if not re.fullmatch('[0-9a-f]{64}', expected):
+        raise ValueError('FORMAL_BACKUP_SCHEMA_UNVERIFIED')
+    with pg.primary(policy.BACKUP_ROLE, policy.read_backup_password(pg.SOURCE_SECRET)) as source:
+        source.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+        policy.verify_source_identity(source.execute(policy._SOURCE_IDENTITY).fetchone())
+        if pg.schema_digest(source) != expected:
+            raise ValueError('FORMAL_BACKUP_SOURCE_SCHEMA_CHANGED')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     operations = parser.add_subparsers(dest='operation', required=True)
     operations.add_parser('provision')
+    operations.add_parser('check-schema')
     operations.add_parser('refresh-schema')
     operations.add_parser('run')
     ack = operations.add_parser('acknowledge')
@@ -146,6 +162,8 @@ def main():
     try:
         if args.operation == 'provision':
             backup_postgres.provision()
+        elif args.operation == 'check-schema':
+            check_schema()
         elif args.operation == 'refresh-schema':
             with locked_journal():
                 backup_postgres.provision(refresh=True)
@@ -156,7 +174,10 @@ def main():
     except Exception as exc:
         # Keep account data, subprocess arguments and credentials out of the journal.
         reason = str(exc) if isinstance(exc, ValueError) and re.fullmatch('FORMAL_[A-Z0-9_]+', str(exc)) else type(exc).__name__
-        print(f'Formal backup {args.operation} failed: {reason}', flush=True)
+        if args.operation == 'check-schema':
+            print(json.dumps({'status': 'PRECHECK_REFUSED', 'reason': reason}), flush=True)
+        else:
+            print(f'Formal backup {args.operation} failed: {reason}', flush=True)
         return 1
     return 0
 

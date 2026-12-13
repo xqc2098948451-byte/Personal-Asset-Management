@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
-from pam.strategy.presets import DRAWDOWN_THRESHOLDS, US_EQUITY_CAP, equity_tier
+from .adapters.capital_inputs import clean_fmsa as clean_fmsa, drawdown_policy, us_equity_cap
 from .bonds.market_metrics import add_months
 
 
@@ -202,33 +202,13 @@ def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None, *,
     return limits
 
 
-def clean_fmsa(snapshot, evaluation_day, at):
-    from pam.market.fmsa_sync import signal_dates
-    signals = {}
-    for key, item in snapshot.signals.items():
-        if not isinstance(item, dict) or item.get('available') is False:
-            continue
-        try:
-            day = date.fromisoformat(item.get('data_date', item.get('date')))
-            if day > evaluation_day:
-                continue
-            dates = signal_dates(key, day, snapshot.fetched_at, at)
-            loss = Decimal(str(item.get('drawdown')))
-        except (ArithmeticError, KeyError, TypeError, ValueError):
-            continue
-        if loss.is_finite() and -1 <= loss <= 0 and loss.as_tuple().exponent >= -250:
-            signals[key] = dict(date=day.isoformat(), drawdown=format(loss, 'f'), **dates)
-    valuation = {k: str(v) if isinstance(v, float) else v for k, v in snapshot.valuation.items()
-                 if type(v) in (int, float, str)}
-    return dict(fetched_at=snapshot.fetched_at.isoformat(), signals=signals, valuation=valuation)
-
-
 def equity_increment(budget, holdings, bands, limits):
+    cap = us_equity_cap()
     us = ('sp500', 'nasdaq100')
     domestic = 'china_low_vol_dividend'
     total = sum(holdings.values())
     current = sum(holdings[k] for k in us)
-    capped = bool(total and current >= total * US_EQUITY_CAP)
+    capped = bool(total and current >= total * cap)
     detail = allocate_increment(budget, holdings, bands, limits)
     buys = detail['buy_minor']
     if capped:
@@ -237,7 +217,7 @@ def equity_increment(budget, holdings, bands, limits):
     else:
         # Queued cash is outside the invested denominator. Redirect only executable excess.
         requested = sum(buys[k] for k in us)
-        room = int((total + sum(buys.values())) * US_EQUITY_CAP) - current
+        room = int((total + sum(buys.values())) * cap) - current
         if requested > room:
             capped = True
             buys['sp500'] = buys['sp500'] * room // requested
@@ -257,8 +237,7 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     result = dict(floor=floor, phase=phase, can_confirm=confirm, plan=None,
                   tactical_reserved_minor=state['reserved_minor'], previous_phase=state['phase'])
     if ruleset:
-        tier = equity_tier(parameter('allocation.equity.lower'), parameter('allocation.equity.upper'))
-        threshold = DRAWDOWN_THRESHOLDS[tier]
+        tier, threshold = drawdown_policy(parameter('allocation.equity.lower'), parameter('allocation.equity.upper'))
         history = state.get('history')
         drawdown = None
         if ruleset == TRANSITIONAL:

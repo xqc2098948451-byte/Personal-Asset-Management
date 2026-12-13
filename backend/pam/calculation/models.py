@@ -101,10 +101,33 @@ class CalculatedMetric(ImmutableModel):
                 not_evaluated_reason__isnull=True) | models.Q(state='NOT_EVALUATED', value__isnull=True,
                 not_evaluated_reason__isnull=False)), name='calculation_metric_null_semantics')]
 
-    def clean(self):
+    def resolved_input_manifest(self):
+        """Return the original canonical calculator input for either storage format."""
         checked_manifest(self.input_manifest, self.input_hash)
-        if self.context_hash != self.run.context_hash or self.calculator_version != self.run.calculator_version:
-            raise ValidationError('Metric context/calculator differs from its run.')
+        if self.context_hash != self.run.context_hash:
+            raise ValidationError('Metric context differs from its run.')
+        checked_manifest(self.run.context_manifest, self.context_hash)
+        payload = json.loads(self.input_manifest)
+        if not isinstance(payload, dict):
+            raise ValidationError('Invalid metric manifest.')
+        if 'context' in payload:
+            if json_text(payload['context']) != self.run.context_manifest:
+                raise ValidationError('Embedded metric context differs from its run.')
+            return self.input_manifest
+        if (set(payload) != {'context_hash', 'inputs', 'unit', 'original_hash'}
+                or payload.pop('context_hash') != self.context_hash):
+            raise ValidationError('Invalid metric context reference.')
+        expected = payload.pop('original_hash')
+        payload['context'] = json.loads(self.run.context_manifest)
+        original = json_text(payload)
+        if digest(original) != expected:
+            raise ValidationError('Reconstructed metric input hash differs.')
+        return original
+
+    def clean(self):
+        self.resolved_input_manifest()
+        if self.calculator_version != self.run.calculator_version:
+            raise ValidationError('Metric calculator differs from its run.')
 
 
 class RiskAssessment(ImmutableModel):

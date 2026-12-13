@@ -22,7 +22,7 @@ from django.contrib.auth import get_user_model
 from django.db import connection
 from django.utils import timezone
 
-from pam.config.trial_lifecycle import SHANGHAI, atomic_private_json
+from pam.config.trial_lifecycle import SHANGHAI, atomic_private_json, shanghai_day_iso
 from pam.config.trial_profile import assert_trial_operation_allowed, private_bytes, strict_json
 from pam.config.storage_guard import directory_bytes, measure_capacity
 from pam.config.trial_resource_policy import actual_private_limit, minimum_free_bytes, postgresql_backup_uses_disk
@@ -112,7 +112,7 @@ class _BackupDiagnostics:
 def _business_day(instant):
     if instant.utcoffset() is None:
         raise ValueError('A backup snapshot must have an explicit UTC offset.')
-    return instant.astimezone(SHANGHAI).date().isoformat()
+    return shanghai_day_iso(instant)
 
 
 def local_day():

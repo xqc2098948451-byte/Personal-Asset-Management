@@ -6,6 +6,37 @@ const snapshot = { data: { example: 'ready' }, display_snapshot: { schema_versio
 const ready = () => new Response(JSON.stringify(snapshot), { status: 200, headers: { ETag: '"version1"' } })
 
 describe('conditional display reads', () => {
+  it('merges only collectors and requires a live window on health 304', async () => {
+    const path = '/api/v1/system/health/', token = 'a'.repeat(64)
+    const headers = { 'X-PAM-Collectors': token, ETag: 'W/"health"' }
+    const meta = { ...snapshot.display_snapshot, valid_until: new Date(Date.now() + 60_000).toISOString() }
+    const checked = new Date().toISOString()
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ display_snapshot: meta, data: { collectors: { jobs: [] }, runtime_observation: { stop_requested: false } } }), { headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers: { ...headers,
+        'X-PAM-Safety-Checked-At': checked, 'X-PAM-Safety-Valid-Until': new Date(Date.now() + 10_000).toISOString() } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ collectors_ref: token, data: { stop_requested: true } }), { headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers }))
+    const client = new ApiClient(fetcher)
+    await client.request(path)
+    expect(await client.request(path)).toMatchObject({ display_snapshot: { safety_checked_at: checked } })
+    expect(await client.request(path)).toEqual({ data: { stop_requested: true, collectors: { jobs: [] } } })
+    expect(fetcher.mock.calls[2][1].headers['X-PAM-Collectors']).toBe(token)
+    await expect(client.request(path)).rejects.toThrow('INVALID_RESPONSE')
+  })
+  it('rejects expired health revalidation even with a matching validator', async () => {
+    const path = '/api/v1/system/health/', headers = { ETag: 'W/"health"' }
+    const meta = { ...snapshot.display_snapshot, valid_until: new Date(Date.now() + 60_000).toISOString() }
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ display_snapshot: meta,
+        data: { runtime_observation: { stop_requested: false } } }), { headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers: { ...headers,
+        'X-PAM-Safety-Checked-At': new Date(Date.now() - 16_000).toISOString(),
+        'X-PAM-Safety-Valid-Until': new Date(Date.now() - 1_000).toISOString() } }))
+    const client = new ApiClient(fetcher)
+    await client.request(path)
+    await expect(client.request(path)).rejects.toThrow('INVALID_RESPONSE')
+  })
   it('reuses an exact same-session body on 304 without parsing an empty response', async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(ready()).mockResolvedValueOnce(new Response(null, { status: 304 }))
     const client = new ApiClient(fetcher)

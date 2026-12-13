@@ -2,33 +2,45 @@ import { onActivated, onBeforeUnmount, onDeactivated, onMounted, watch } from 'v
 import { api } from '../../api/client'
 
 /** Reads only. The view owns initial loading and any draft/preview exclusion. */
-export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => boolean, intervalMs = 60_000) {
+export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => boolean, intervalMs = 60_000,
+  failed: () => boolean = () => false) {
   const epoch = api.state.sessionEpoch
   let timer: ReturnType<typeof setTimeout> | undefined
   let disposed = false, running = false, lastAttempt = Date.now()
-  let active = false
+  let active = false, failures = 0, retryAt = 0
   const available = () => active && !disposed && api.state.sessionEpoch === epoch && api.state.authenticated !== false
     && document.visibilityState === 'visible' && navigator.onLine
   const editing = () => document.activeElement instanceof HTMLElement
     && (document.activeElement.matches('input,textarea,select') || document.activeElement.isContentEditable)
   function cancel() { if (timer !== undefined) clearTimeout(timer); timer = undefined }
-  function schedule() {
+  function schedule(delay = intervalMs) {
     cancel()
-    if (available()) timer = setTimeout(() => { void update() }, intervalMs)
+    if (available()) timer = setTimeout(() => { void update() }, delay)
   }
   async function update() {
     cancel()
     if (!available() || running) return
     if (blocked() || editing()) { schedule(); return }
-    running = true; lastAttempt = Date.now()
-    try { await refresh() }
-    finally { running = false; schedule() }
+    running = true
+    try {
+      await refresh()
+      failures = failed() ? failures + 1 : 0
+    } catch {
+      failures++
+    } finally {
+      running = false
+      lastAttempt = Date.now()
+      const delay = intervalMs * 2 ** Math.min(failures, 3)
+      retryAt = failures ? Date.now() + delay : 0
+      schedule(delay)
+    }
   }
   function resume() {
     if (!available()) { cancel(); return }
     if (running) return
+    if (retryAt > Date.now()) { schedule(retryAt - Date.now()); return }
     if (Date.now() - lastAttempt >= 5_000) void update()
-    else schedule()
+    else if (timer === undefined) schedule()
   }
   function activate() {
     if (active || disposed) return

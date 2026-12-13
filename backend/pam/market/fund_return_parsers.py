@@ -2,8 +2,11 @@
 from datetime import date
 from decimal import Decimal
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
+import json
 import re
+from collections import Counter
 import subprocess
 import sys
 import unicodedata
@@ -21,7 +24,7 @@ EMPTY_REPORTS = ('暂无相关数据', '暂无数据', '暂无相关记录')
 
 
 def compact(text):
-    if type(text) is not str or len(text) > MAX_TEXT:
+    if type(text) not in (str, _ReportText) or len(text) > MAX_TEXT:
         raise ValueError('FUND_RETURN_TEXT_LIMIT')
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text)).replace('−','-').replace('－','-')
 
@@ -169,8 +172,141 @@ def _annual_coverage_exclusions(parent, text, body_codes, expected, bounds):
     return excluded
 
 
+class _ReportText(str):
+    """Keep the original text for identity, coverage and non-performance readers."""
+    pages: list
+
+
+def _decode_pdf(output):
+    if len(output) > MAX_TEXT * 4 + 11:
+        raise ValueError('FUND_RETURN_PDF_UNAVAILABLE')
+    if output.startswith(b'PAM-PDF/1\n'):
+        try:
+            payload = json.loads(output.split(b'\n', 1)[1])
+        except (ValueError, RecursionError) as exc:
+            raise ValueError('FUND_RETURN_PDF_UNAVAILABLE') from exc
+        if type(payload) is not dict:
+            raise ValueError('FUND_RETURN_PDF_UNAVAILABLE')
+        text = payload.get('text')
+        pages = payload.get('pages')
+        if type(payload.get('version')) is not int or payload['version'] != 1:
+            pages = None
+    else:
+        text = output.removeprefix(b'PAM-TEXT/1\n').decode('utf-8')
+        pages = None
+    if type(text) is not str or not text.strip() or len(text) > MAX_TEXT:
+        raise ValueError('FUND_RETURN_PDF_TEXT_LIMIT')
+    if type(pages) is not list or not 1 <= len(pages) <= 24:
+        return text
+    originals = text.split('\n\f\n')
+    if len(originals) != len(pages) + 1 or originals[-1]:
+        return text
+    for page, original in zip(pages, originals):
+        if type(page) is not list or len(page) > 5000:
+            return text
+        runs = []
+        for row in page:
+            if (type(row) is not list or not 1 <= len(row) <= 128
+                    or any(type(cell) is not str or not 1 <= len(cell) <= 2048 for cell in row)):
+                return text
+            runs.extend(row)
+            if len(runs) > 5000:
+                return text
+        if sum(map(len, runs)) > 100_000 or Counter(compact(''.join(runs))) != Counter(compact(original)):
+            return text
+    if not re.search(r'[23]\.2\.1', compact(text)):
+        return text
+    result = _ReportText(text)
+    result.pages = pages
+    return result
+
+
+def _performance_layout(pages, year, expected):
+    """Admit one complete section with six distinct left-to-right percentage cells."""
+    start = re.compile(r'([23]\.2)\.1(?:本报告期)?(?:基金)?份额净值增长率')
+    number = re.compile(r'[+\-]?[0-9]+(?:\.[0-9]+)?%')
+    stage = re.compile(r'过去(?:三个月|六个月|一年|三年|五年|十年)|自基金合同生效起至今')
+    rows = []
+    end = None
+    closed = False
+    heading = ''
+    has_header = False
+    split = False
+    label = ''
+    for page in pages:
+        for cells in page:
+            parts = [compact(cell) for cell in cells]
+            line = ''.join(parts)
+            match = start.match(line)
+            if match:
+                if end:
+                    return None
+                end = match[1] + '.2'
+                rows.append(match[0])
+                heading = line[match.end():]
+                if '%' in heading or '阶段' in heading:
+                    return None
+                continue
+            if not end or closed:
+                continue
+            if line.startswith(end):
+                closed = True
+                continue
+            if (not line or re.fullmatch(r'第?\d{1,3}页(?:共\d{1,3}页)?', line)
+                    or re.fullmatch(r'[^%]{0,120}' + year + r'年?(?:年度|第?[一二三四1-4]季度)报告\d{0,3}', line)):
+                continue
+            if '%' in line:
+                if len(parts) < 6 or not all(number.fullmatch(v) for v in parts[-6:]):
+                    return None
+                name = label + ''.join(parts[:-6])
+                if (not stage.fullmatch(name) or split or not has_header
+                        or re.search(r'人民币|美元|美钞|美汇|CNY|USD|(?<![A-Za-z])[ACDEFIY](?![A-Za-z])', heading)):
+                    return None
+                rows.append(name + ''.join(parts[-6:]))
+                label = heading = ''
+                continue
+            if line.startswith(('过去', '自基金合同')) or label:
+                label += line
+                if len(label) > 16:
+                    return None
+                continue
+            if parts[0] == '阶':
+                split = True
+                continue
+            if '阶段' in line or (split and parts[0] == '段'):
+                heading += line.partition('阶段')[0] if not split else ''
+                split = False
+                letters = re.findall(r'(?<![A-Za-z])([ACDEFIY])(?![A-Za-z])', heading)
+                usd = any(v in heading for v in ('美元', '美钞', '美汇', 'USD'))
+                if (len(letters) > 1 or (usd and ('人民币' in heading or 'CNY' in heading))
+                        or re.search(r'港币|港元|HKD|欧元|EUR|日元|JPY', heading)):
+                    return None
+                if letters and letters[0] not in expected:
+                    return None
+                if letters or usd or '人民币' in heading or 'CNY' in heading:
+                    if not letters and len(expected) != 1:
+                        return None
+                    rows.extend([heading, '阶段'])
+                elif not has_header:
+                    if len(expected) != 1:
+                        return None
+                    rows.append('阶段')
+                has_header = True
+                heading = ''
+                continue
+            heading += line
+            if len(heading) > 180:
+                return None
+    if closed and not label and not split and any('%' in row for row in rows):
+        return ''.join(rows) + end
+    return None
+
+
 def parse_domestic_report(parent, period, text, *, shares=None, include_benchmark=False,
                           verify_annual_coverage=False):
+    pages = text.pages if isinstance(text, _ReportText) else None
+    if pages is not None:
+        text = str(text)
     bounds = period_bounds(period); normalized = normalize_report_title_years(compact(text))
     body_codes = set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', unicodedata.normalize('NFKC',text)))
     scope = share_scope() if shares is None else shares
@@ -192,6 +328,10 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
                   if bounds['kind'] == 'ANNUAL' and verify_annual_coverage else set())
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?%)'
     row_re = re.compile(r'(过去(?:三个(?:月)?|六个月|一年|三年|五年|十年)|自基金合同生效起至今)'+percent*6)
+    if pages:
+        layout = _performance_layout(pages, year, expected)
+        if layout:
+            normalized = layout
     spans = []
     for start in re.finditer(r'(?<![0-9.])([23]\.2)\.1(?:本报告期)?(?:基金)?份额净值增长率',normalized):
         end = normalized.find(start[1]+'.2',start.end())
@@ -254,15 +394,13 @@ def extract_report_pdf(body):
     from pam.jobs.collection_pdf_admission import pdf_admission
     with pdf_admission(25) as limits:
         try:
-            result=subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('fund_return_pdf_worker.py'))],
+            result=subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('fund_return_pdf_worker.py')), '--layout'],
                 input=body,capture_output=True,check=False,**limits)
         except subprocess.TimeoutExpired as exc:
             raise ValueError('FUND_RETURN_PDF_TIMEOUT') from exc
-        if result.returncode or len(result.stdout)>MAX_TEXT*4:
+        if result.returncode:
             raise ValueError('FUND_RETURN_PDF_UNAVAILABLE')
-        text=result.stdout.decode('utf-8')
-        if not text.strip() or len(text)>MAX_TEXT:raise ValueError('FUND_RETURN_PDF_TEXT_LIMIT')
-        return text
+        return _decode_pdf(result.stdout)
 
 
 def parse_us_factsheet(ticker, period, text):
@@ -333,17 +471,95 @@ def _parse_qqqm_growth(period,value,*,observed_on):
     return dict(ticker='QQQM',period=period,status='AVAILABLE',nav_return_pct=format(result.normalize(),'f'),reason=None)
 
 
+class _FXTables(HTMLParser):
+    """Keep layout tables separate from their nested quote tables."""
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.tables = []
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'table':
+            self.cell = None
+            self.stack.append([])
+        elif self.stack and tag == 'tr':
+            self.cell = None
+            self.stack[-1].append([])
+        elif self.stack and self.stack[-1] and tag in ('td', 'th'):
+            merged = any(k in ('colspan', 'rowspan') and v != '1' for k, v in attrs)
+            self.cell = []
+            self.stack[-1][-1].append((tag, merged, self.cell))
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ('td', 'th', 'tr', 'table'):
+            self.cell = None
+        if tag == 'table' and self.stack:
+            self.tables.append(self.stack.pop())
+
+
+def _fx_rows(body):
+    parser = _FXTables()
+    parser.feed(body.decode('utf-8'))
+    parser.close()
+    if parser.stack:
+        raise ValueError('FUND_RETURN_FX_TABLE_INVALID')
+    candidates = []
+    for table in parser.tables:
+        for index, row in enumerate(table):
+            headers = [re.sub(r'\s+', '', unicodedata.normalize('NFKC', ''.join(parts))).upper()
+                       for _, _, parts in row]
+            dates = [i for i, h in enumerate(headers) if h in ('DATE', '日期', '交易日期', '时间')]
+            if dates:
+                candidates.append((table, index, headers, dates))
+    if not candidates:
+        raise ValueError('FUND_RETURN_FX_HEADER_MISSING')
+    if len(candidates) != 1:
+        raise ValueError('FUND_RETURN_FX_ENDPOINT_AMBIGUOUS')
+    table, index, headers, dates = candidates[0]
+    dollars = [i for i, h in enumerate(headers) if 'USD' in h or '美元' in h]
+    if not dollars:
+        raise ValueError('FUND_RETURN_FX_CURRENCY')
+    if len(dates) != 1 or len(dollars) != 1:
+        raise ValueError('FUND_RETURN_FX_HEADER_AMBIGUOUS')
+    day, usd = dates[0], dollars[0]
+    if (day, usd) != (0, 1):
+        raise ValueError('FUND_RETURN_FX_HEADER_ORDER')
+    # SAFE's unqualified USD heading uses the same 100-unit basis as 100美元.
+    if headers[usd] not in {'USD', '美元', '100美元', '100USD', '美元(100美元)', 'USD(100USD)',
+                            '美元(人民币元/100美元)', '人民币元/100美元', 'CNY/100USD'}:
+        raise ValueError('FUND_RETURN_FX_UNIT')
+    if any(merged for _, merged, _ in table[index]):
+        raise ValueError('FUND_RETURN_FX_TABLE_INVALID')
+    for row in table[index+1:]:
+        if not row:
+            continue
+        if len(row) != len(headers) or any(merged or tag != 'td' for tag, merged, _ in row):
+            raise ValueError('FUND_RETURN_FX_TABLE_INVALID')
+        yield ''.join(row[day][2]).strip(), ''.join(row[usd][2]).strip()
+
+
 def parse_fx_endpoint(body, endpoint):
-    target=date.fromisoformat(endpoint)
-    if type(body) is not bytes or len(body)>2*1024*1024:raise ValueError('FUND_RETURN_FX_LIMIT')
-    s=body.decode('utf-8');found=[]
-    for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>',s,re.S|re.I):
-        cells=[unescape(re.sub('<[^>]+>','',c)).strip() for c in re.findall(r'<td\b[^>]*>(.*?)</td>',row,re.S|re.I)]
-        if len(cells)>1 and re.fullmatch(r'20[0-9]{2}-[0-9]{2}-[0-9]{2}',cells[0]):
-            actual=date.fromisoformat(cells[0])
-            if actual<=target and (target-actual).days<=14:found.append((actual,cells[1]))
-    if not found:raise ValueError('FUND_RETURN_FX_ENDPOINT_MISSING')
-    actual=max(r[0] for r in found);selected=[r for r in found if r[0]==actual]
-    if len(selected)!=1:raise ValueError('FUND_RETURN_FX_ENDPOINT_AMBIGUOUS')
-    quote=decimal(selected[0][1],lower=Decimal('.0001'),upper=Decimal(100000))
-    return dict(date=actual.isoformat(),cny_per_usd=number_text(quote/100))
+    target = date.fromisoformat(endpoint)
+    if type(body) is not bytes or len(body) > 2*1024*1024:
+        raise ValueError('FUND_RETURN_FX_LIMIT')
+    found = []
+    for label, value in _fx_rows(body):
+        if re.fullmatch(r'20[0-9]{2}-[0-9]{2}-[0-9]{2}', label):
+            actual = date.fromisoformat(label)
+            if actual <= target and (target-actual).days <= 14:
+                found.append((actual, value))
+    if not found:
+        raise ValueError('FUND_RETURN_FX_ENDPOINT_MISSING')
+    actual = max(r[0] for r in found)
+    selected = [r for r in found if r[0] == actual]
+    if len(selected) != 1:
+        raise ValueError('FUND_RETURN_FX_ENDPOINT_AMBIGUOUS')
+    quote = decimal(selected[0][1], lower=Decimal('.0001'), upper=Decimal(100000))
+    if quote < 100:
+        raise ValueError('FUND_RETURN_FX_UNIT')
+    return dict(date=actual.isoformat(), cny_per_usd=number_text(quote/100))

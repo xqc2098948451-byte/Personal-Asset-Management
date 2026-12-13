@@ -452,7 +452,8 @@ class SchedulerRuntime:
         self.handlers = dict(handlers or {})
         self.ttl_seconds, self.heartbeat_seconds = ttl_seconds, heartbeat_seconds
         self.scheduler = BlockingScheduler(timezone="UTC", jobstores={"default": MemoryJobStore()},
-            executors={"default": ThreadPoolExecutor(max_workers=1)},
+            executors={"default": ThreadPoolExecutor(max_workers=1),
+                       "market": ThreadPoolExecutor(max_workers=1)},
             job_defaults={"max_instances": 1, "coalesce": True, "misfire_grace_time": 120})
         self.logger = configure_logging(path=log_path)
         self.storage = StorageHealth()
@@ -461,6 +462,17 @@ class SchedulerRuntime:
         self._stop = threading.Event()
         self._heartbeat_thread = None
         self._heartbeat_failure = None
+
+    @staticmethod
+    def _executor(job):
+        from .collection_schedule import JOB_LANES
+        from pam.config.trial_sources import SOURCE_JOB_KEYS
+
+        for key in (job.job_key, job.handler_key):
+            if (key in SOURCE_JOB_KEYS or key == 'market-data-retention'
+                    or key in JOB_LANES and JOB_LANES[key] != 'valuation'):
+                return 'market'
+        return 'default'
 
     def prepare(self):
         from .health import log_event
@@ -481,7 +493,7 @@ class SchedulerRuntime:
                 if job.handler_key not in self.handlers:
                     # Unknown handlers produce no false collector/source success.
                     log_event(self.logger, "handler_unavailable", job_key=job.job_key, error_category="UNKNOWN_HANDLER")
-                self.scheduler.add_job(self._tick, "interval", seconds=job.interval_seconds,
+                self.scheduler.add_job(self._tick, "interval", seconds=job.interval_seconds, executor=self._executor(job),
                     start_date=job.next_slot or job.start_at, id=job.job_key, args=[job.id],
                     max_instances=1, coalesce=True, misfire_grace_time=job.misfire_grace_seconds)
         except BaseException:
@@ -541,6 +553,8 @@ class SchedulerRuntime:
 
     def _tick(self, definition_id):
         from .health import log_event
+        if self._stop.is_set():
+            return
         close_old_connections()
         try:
             self.storage.write(lambda: reconcile_slots(self.token, startup=False, job_keys=self.interval_job_keys))
@@ -605,15 +619,32 @@ class SchedulerRuntime:
         self._heartbeat_thread = threading.Thread(target=self._heartbeat, name="scheduler-heartbeat", daemon=True)
         self._heartbeat_thread.start()
 
+    def _market_startup(self, definition_id):
+        from .health import log_event
+        close_old_connections()
+        try:
+            if not self._stop.is_set():
+                self._execute_pending(definition_id, startup=True)
+        except Exception as exc:
+            log_event(self.logger, "scheduler_write_failed", error_category=self.storage.classify(exc))
+        finally:
+            connections.close_all()
+
     def run(self, *, once=False):
         if self.token is None:
             self.prepare()
         self._start_heartbeat()
         try:
-            for job_id in self._interval_definitions().values_list("id", flat=True):
+            for job in self._interval_definitions():
                 if self._stop.is_set():
                     break
-                self._execute_pending(job_id, startup=True)
+                if not once and self._executor(job) == 'market':
+                    # Same single worker as periodic market ticks: no concurrent
+                    # startup/interval claims for the same definition.
+                    self.scheduler.add_job(self._market_startup, 'date', args=[job.id],
+                                           executor='market', misfire_grace_time=None)
+                else:
+                    self._execute_pending(job.id, startup=True)
             if not once and not self._stop.is_set():
                 self.scheduler.start()
         finally:

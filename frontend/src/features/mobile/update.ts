@@ -12,11 +12,13 @@ export type AndroidReleaseMetadata = {
 }
 
 export type AndroidUpdate = AndroidReleaseMetadata & { downloadUrl?: string }
-export type AndroidUpdateProgress = { phase?: 'downloading' | 'verifying'; downloadedBytes: number; totalBytes?: number }
+export type AndroidUpdateProgress = { phase?: 'downloading' | 'verifying' | 'installing'; downloadedBytes: number; totalBytes?: number }
 
 interface AppUpdatePlugin {
   cancelDownload(): Promise<void>
   downloadAndInstall(options: { url: string; sha256: string; versionCode: number }): Promise<void>
+  addListener(event: 'installerReturned', listener: () => void): Promise<PluginListenerHandle>
+  addListener(event: 'permissionReturned', listener: (result: { granted?: boolean }) => void): Promise<PluginListenerHandle>
   addListener(event: 'progress', listener: (progress: AndroidUpdateProgress) => void): Promise<PluginListenerHandle>
 }
 
@@ -72,6 +74,29 @@ export async function checkAndroidUpdate(): Promise<AndroidUpdate | null> {
   const metadata = parseAndroidReleaseMetadata(typeof data === 'string' ? JSON.parse(data) : data)
   if (metadata.versionCode <= installedBuild) return null
   return metadata.sha256 ? { ...metadata, downloadUrl: origin + androidApkPath } : metadata
+}
+
+// Resume can arrive after downloadAndInstall has already settled.
+export function watchAndroidUpdateReturns(onReturn: (event: 'installerReturned' | 'permissionReturned', granted?: boolean) => void) {
+  let active = true
+  const handles: PluginListenerHandle[] = []
+  async function track(registration: Promise<PluginListenerHandle>) {
+    try {
+      const handle = await registration
+      if (active) handles.push(handle)
+      else await handle.remove()
+    } catch { /* Keep manual update checks available on older bridges. */ }
+  }
+  void track(AppUpdate.addListener('installerReturned', () => {
+    if (active) onReturn('installerReturned')
+  }))
+  void track(AppUpdate.addListener('permissionReturned', result => {
+    if (active) onReturn('permissionReturned', result.granted)
+  }))
+  return () => {
+    active = false
+    for (const handle of handles) void handle.remove().catch(() => {})
+  }
 }
 
 export async function cancelAndroidDownload() {

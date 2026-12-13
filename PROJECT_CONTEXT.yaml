@@ -1,620 +1,610 @@
 {
-  "schema_version": 1,
-  "project": {
-    "name": "Personal-Asset-Management",
-    "purpose": "个人资产估值、采集、策略和账号管理。"
-  },
-  "authority": {
-    "summary": "按Owner指令核对基线与回执。",
+ "schema_version": 1,
+ "project": {
+  "name": "Personal-Asset-Management",
+  "purpose": "个人资产估值、采集、策略和账号管理。"
+ },
+ "authority": {
+  "summary": "按Owner指令核对基线与回执。",
+  "refs": [
+   "docs/PROJECT_GOVERNANCE.md",
+   "docs/VERSIONING.md",
+   "docs/CURRENT_VERSION.md",
+   "docs/DEVELOPMENT_STATUS.md",
+   "docs/architecture/ARCHITECTURE_MANIFEST.md",
+   "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+  ]
+ },
+ "reading_order": [
+  "PROJECT_CONTEXT.yaml",
+  "AGENTS.md",
+  "docs/context/finance.yaml"
+ ],
+ "read_policy": "金融读finance，按模块定位。",
+ "data_flow": "来源→同批估值→快照→Vue",
+ "modules": [
+  {
+   "id": "collection",
+   "revision": 184,
+   "summary": "汇率校验日期与每百美元报价。正式估值按账户输入去重，保留双代次校验。申购公告解析拆入 purchase_notices，保留原解析入口。未部署。",
+   "source_paths": [
+    "backend/pam/jobs/",
+    "backend/pam/core/transactions.py",
+    "backend/pam/market/",
+    "backend/pam/core/postgresql_guards.py"
+   ],
+   "refs": [
+    "backend/pam/market/calendar_collection.py",
+    "backend/pam/market/gold_report_repair.py",
+    "backend/pam/market/nav_disclosure_policy.py",
+    "backend/pam/jobs/collection_schedule.py",
+    "backend/pam/jobs/error_summary.py",
+    "backend/pam/market/yield_runtime.py",
+    "backend/pam/jobs/report_collection_schedule.py",
+    "backend/pam/market/formal_reference_schedule.py",
+    "backend/tests/jobs/",
+    "backend/tests/market/test_yield_runtime.py",
+    "backend/pam/market/bond_quote_store.py",
+    "backend/pam/market/migrations/0038_chinabond_bank_guards.py",
+    "backend/tests/market/test_chinabond_bank_profiles.py",
+    "backend/pam/jobs/formal_collection_scope.py",
+    "backend/pam/market/universe_store.py",
+    "backend/pam/jobs/management/commands/check_formal_release_idle.py",
+    "docs/superpowers/plans/2026-12-01-announcement-isolation.md",
+    "backend/pam/jobs/capital_services.py",
+    "backend/pam/jobs/formal_runtime.py",
+    "backend/tests/unit/test_fund_return_parsers.py",
+    "backend/pam/market/fund_return_parsers.py",
+    "backend/pam/market/purchase_notices/",
+    "backend/pam/jobs/management/commands/inspect_history_archive.py"
+   ],
+   "status": {
+    "implementation": "IMPLEMENTED",
+    "deployment": "PARTIAL",
+    "verification": "PARTIAL"
+   },
+   "evidence": {
+    "as_of": "2026-12-13",
     "refs": [
-      "docs/PROJECT_GOVERNANCE.md",
-      "docs/VERSIONING.md",
-      "docs/CURRENT_VERSION.md",
-      "docs/DEVELOPMENT_STATUS.md",
-      "docs/architecture/ARCHITECTURE_MANIFEST.md",
-      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+     "docs/evidence/formal-announcement-isolation-20261201.json",
+     "docs/evidence/formal-single-round-20261126.json",
+     "docs/evidence/formal-fund-supplement-20261126.json",
+     "docs/evidence/formal-dividend-backfill-20261126.json",
+     "docs/evidence/formal-fund-archive-reuse-20261126.json",
+     "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
+     "docs/evidence/formal-gold-annual-repair-20261129.json",
+     "docs/evidence/formal-market-collection-20261126.json",
+     "docs/evidence/fund-purchase-monitor-20261123.json",
+     "backend/tests/market/test_batch2_collection.py",
+     "backend/tests/market/test_batch2_nav.py",
+     "backend/tests/collector/test_fund_live_collectors.py",
+     "backend/tests/integration/test_market_retention_job.py",
+     "backend/tests/api/test_history_archive.py"
     ]
+   }
   },
-  "reading_order": [
-    "PROJECT_CONTEXT.yaml",
+  {
+   "id": "holdings",
+   "revision": 59,
+   "summary": "复核开户行隔离、定投手工锚点与批量冻结，持仓写入未改。",
+   "source_paths": [
+    "backend/pam/accounts/",
+    "frontend/src/features/manual/"
+   ],
+   "refs": [
+    "backend/pam/accounts/funds.py",
+    "backend/pam/accounts/bonds.py",
+    "backend/pam/accounts/confirmation.py",
+    "backend/pam/accounts/api.py",
+    "backend/tests/database/",
+    "backend/tests/api/test_bond_purchase_lots.py",
+    "frontend/src/features/manual/ManualConfirmationDrawer.vue",
+    "frontend/src/features/commands/intent.ts"
+   ],
+   "status": {
+    "implementation": "IMPLEMENTED",
+    "deployment": "PARTIAL",
+    "verification": "PARTIAL"
+   },
+   "evidence": {
+    "as_of": "2026-11-27",
+    "refs": [
+     "docs/evidence/formal-bond-dca-ui-20261126.json",
+     "docs/evidence/account-feature-production-20261123.json",
+     "backend/tests/database/test_fund_confirmation.py",
+     "frontend/src/features/manual/manual-language.spec.ts",
+     "frontend/src/features/manual/manual-components.spec.ts",
+     "frontend/src/features/manual/entry-components.spec.ts",
+     "frontend/tests/manual-confirmation.spec.ts"
+    ]
+   }
+  },
+  {
+   "id": "finance",
+   "revision": 59,
+   "summary": "债券试算买卖面额精确到分，按整数分摊余量与成本。R3.8策略及历史回放不变。策略列表支持创建时间与 UUID 降序游标，兼容偏移分页，计算口径不变。未部署。",
+   "source_paths": [
+    "backend/pam/calculation/",
+    "backend/pam/risk/",
+    "backend/pam/strategy/",
+    "backend/pam/managed_accounts/models.py"
+   ],
+   "refs": [
+    "docs/superpowers/specs/2026-11-14-deviation-calculation-standard.md",
+    "backend/pam/calculation/assessment.py",
+    "backend/pam/jobs/formal_inputs.py",
+    "backend/pam/calculation/fund_summary.py",
+    "backend/pam/calculation/allocation.py",
+    "backend/pam/calculation/goals.py",
+    "backend/pam/calculation/bonds/cost_xirr.py",
+    "backend/tests/calculation/test_rollover_recommendations.py",
+    "backend/pam/market/formal_calendar_seed.py",
+    "docs/research/backtests/runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md",
+    "backend/tests/test_asymmetric_capital.py",
+    "backend/tests/test_batch2_capital.py",
+    "backend/pam/strategy/presets.py",
+    "backend/pam/calculation/adapters/capital_state.py",
+    "backend/pam/core/email_alerts.py",
+    "docs/research/backtests/runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md",
+    "backend/tests/calculation/test_portfolio_trial.py",
+    "backend/pam/calculation/bonds/portfolio_trial.py",
+    "backend/pam/strategy/api.py",
+    "backend/pam/calculation/adapters/capital_inputs.py"
+   ],
+   "status": {
+    "implementation": "IMPLEMENTED",
+    "deployment": "PARTIAL",
+    "verification": "PARTIAL"
+   },
+   "evidence": {
+    "as_of": "2026-11-27",
+    "refs": [
+     "docs/evidence/formal-market-collection-20261126.json",
+     "docs/evidence/dividend-fee-parser-release-20261117.json",
+     "backend/tests/api/test_strategy_versions.py"
+    ]
+   }
+  },
+  {
+   "id": "cash-and-liabilities",
+   "revision": 55,
+   "summary": "复核估值现金锚点与定投影响，负债口径不变。",
+   "source_paths": [
+    "frontend/src/features/cash/",
+    "frontend/src/views/CashView.vue",
+    "backend/pam/accounts/cashflow.py",
+    "backend/pam/accounts/cashflow_models.py",
+    "backend/pam/accounts/migrations/",
+    "backend/pam/accounts/financial_state.py",
+    "backend/pam/calculation/liabilities.py"
+   ],
+   "refs": [
+    "backend/pam/accounts/cashflow.py",
+    "backend/pam/calculation/closure_inputs.py",
+    "backend/tests/calculation/test_closure_inputs.py",
+    "frontend/src/features/finance/LiabilityFinancialState.vue"
+   ],
+   "status": {
+    "implementation": "IMPLEMENTED",
+    "deployment": "PARTIAL",
+    "verification": "PARTIAL"
+   },
+   "evidence": {
+    "as_of": "2026-12-13",
+    "refs": [
+     "docs/evidence/backup-liability-release-20261115.json",
+     "frontend/src/features/cash/cashflow-form.spec.ts",
+     "frontend/src/features/cash/dca-deductions.spec.ts",
+     "frontend/src/features/finance/financial-state.spec.ts"
+    ]
+   }
+  },
+  {
+   "id": "api-ui",
+   "revision": 217,
+   "summary": "债券试算拒绝面额含不足一分的尾数，仍返回400。历史更正草稿防抖并在切换前保存。图表仅注册 SVG。Android 安装与授权返回后提示重试并清理安装包。未部署。",
+   "source_paths": [
+    "backend/pam/api/",
+    "backend/pam/config/urls.py",
+    "frontend/src/",
+    "backend/pam/core/",
+    "VERSION",
+    "docs/VERSIONING.md",
+    "frontend/package.json",
+    "frontend/package-lock.json",
+    "frontend/android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java"
+   ],
+   "refs": [
+    "backend/pam/api/system_health.py",
+    "frontend/src/features/settings/FormalOperations.vue",
+    "backend/pam/api/urls.py",
+    "frontend/src/api/client.ts",
+    "frontend/src/router/index.ts",
+    "frontend/src/router/router.spec.ts",
+    "frontend/tests/fund-holding-display.spec.ts",
+    "frontend/src/features/",
+    "backend/pam/api/runtime_observation.py",
+    "backend/pam/api/dca_deductions.py",
+    "backend/pam/api/fund_collection_monitor.py",
+    "docs/context/display-snapshots.yaml",
+    "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
+    "backend/pam/api/formal_collection_health.py",
+    "frontend/src/features/read/FundAssetWorkspace.vue",
+    "frontend/src/features/strategy/strategy.spec.ts",
+    "frontend/android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java",
+    "frontend/src/features/mobile/update.spec.ts",
+    "frontend/src/features/strategy/CapitalStatus.vue",
+    "frontend/src/features/history/useHistoryCorrections.ts",
+    "frontend/src/charts/echarts.ts",
+    "frontend/src/features/mobile/update.ts"
+   ],
+   "status": {
+    "implementation": "IMPLEMENTED",
+    "deployment": "PARTIAL",
+    "verification": "PARTIAL"
+   },
+   "evidence": {
+    "as_of": "2026-12-13",
+    "refs": [
+     "backend/tests/api/test_system_contracts.py",
+     "backend/tests/api/test_history_contracts.py",
+     "backend/tests/api/test_managed_accounts.py",
+     "backend/tests/api/test_formal_collection_health.py",
+     "backend/tests/unit/test_collection_day_health.py",
+     "frontend/src/features/settings/problem-page.spec.ts",
+     "frontend/src/features/settings/formal-operations.spec.ts",
+     "frontend/src/features/market-references/market-references.spec.ts",
+     "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
+     "docs/evidence/formal-account-admin-release-20261125.json",
+     "frontend/src/runtime.spec.ts",
+     "frontend/src/components/icons.spec.ts",
+     "frontend/tests/strategy-layout.spec.ts",
+     "frontend/src/features/history/history.spec.ts",
+     "frontend/src/layouts/android-download.spec.ts"
+    ]
+   }
+  },
+  {
+   "id": "backup-runtime",
+   "revision": 167,
+   "summary": "发布核验日备列权限与模式摘要，仅实际迁移后允许刷新并复验。未部署。",
+   "source_paths": [
+    "backend/pam/authentication/",
+    "backend/pam/backup/",
+    "backend/pam/managed_accounts/",
+    "backend/pam/config/",
+    "ops/local/",
+    "ops/server/",
+    "backend/requirements-postgresql.lock",
+    "backend/pyproject.toml",
+    "backend/tests/unit/test_formal_settings.py"
+   ],
+   "refs": [
+    "backend/pam/config/formal.py",
+    "backend/pam/backup/split_all_sources_contract.py",
+    "backend/tests/integration/test_fund_disclosure_backup.py",
+    "ops/tests/test_formal_units.py",
+    "ops/local/README.md",
+    "backend/pam/backup/split_restore.py",
+    "ops/server/formal/backup_daily.py",
+    "ops/local/pull_formal_backup.py",
+    "backend/pam/backup/trial_v2.py",
+    "backend/tests/backup/",
+    "backend/pam/authentication/account_purge.py",
+    "ops/server/formal/pam-formal-collection.slice",
+    "ops/server/pam-trial-backup-check.timer.in",
+    "backend/tests/unit/test_trial_backup_outcome.py",
+    "backend/tests/integration/test_split_backup.py",
+    "ops/local/release_android.ps1",
+    "ops/local/release_formal.ps1",
+    "backend/pam/backup/managed_private.py",
+    "ops/tests/test_formal_daily_backup.py"
+   ],
+   "status": {
+    "implementation": "IMPLEMENTED",
+    "deployment": "PARTIAL",
+    "verification": "PARTIAL"
+   },
+   "evidence": {
+    "as_of": "2026-12-09",
+    "refs": [
+     "docs/AI_HANDOFF.md"
+    ]
+   }
+  },
+  {
+   "id": "context-tooling",
+   "revision": 102,
+   "summary": "索引达90%告警，仍限24KiB。后端CI增加债券、汇率及正式估值测试。未部署。",
+   "source_paths": [
+    "ops/project_context.py",
+    "ops/tests/",
+    ".github/workflows/",
+    "docs/context/",
     "AGENTS.md",
-    "docs/context/finance.yaml"
-  ],
-  "read_policy": "金融读finance，按模块定位。",
-  "data_flow": "来源→同批估值→快照→Vue",
-  "modules": [
-    {
-      "id": "collection",
-      "revision": 182,
-      "summary": "适配EID跨行/独立T类份额概要、上交所jjzssgg子目录日历路径及博时050025年度境外节假日公告(V6_1)重解析。六行合计上限8192、FMSA按系统入队。未部署。",
-      "source_paths": [
-        "backend/pam/jobs/",
-        "backend/pam/core/transactions.py",
-        "backend/pam/market/",
-        "backend/pam/core/postgresql_guards.py"
-      ],
-      "refs": [
-        "backend/pam/market/calendar_collection.py",
-        "backend/pam/market/gold_report_repair.py",
-        "backend/pam/market/nav_disclosure_policy.py",
-        "backend/pam/jobs/collection_schedule.py",
-        "backend/pam/jobs/error_summary.py",
-        "backend/pam/market/yield_runtime.py",
-        "backend/pam/jobs/report_collection_schedule.py",
-        "backend/pam/market/formal_reference_schedule.py",
-        "backend/tests/jobs/",
-        "backend/tests/market/test_yield_runtime.py",
-        "backend/pam/market/bond_quote_store.py",
-        "backend/pam/market/migrations/0038_chinabond_bank_guards.py",
-        "backend/tests/market/test_chinabond_bank_profiles.py",
-        "backend/tests/market/test_purchase_monitor_v7.py",
-        "backend/pam/jobs/formal_collection_scope.py",
-        "backend/pam/market/universe_store.py",
-        "backend/pam/jobs/management/commands/check_formal_release_idle.py",
-        "backend/tests/jobs/test_staggered_schedule.py",
-        "docs/superpowers/plans/2026-12-01-announcement-isolation.md",
-        "docs/DEVELOPMENT_STATUS.md",
-        "backend/pam/jobs/capital_services.py"
-      ],
-      "status": {
-        "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
-        "verification": "PARTIAL"
-      },
-      "evidence": {
-        "as_of": "2026-12-13",
-        "refs": [
-          "docs/CURRENT_VERSION.md",
-          "docs/evidence/formal-announcement-isolation-20261201.json",
-          "docs/evidence/formal-single-round-20261126.json",
-          "docs/evidence/formal-fund-supplement-20261126.json",
-          "docs/evidence/formal-dividend-backfill-20261126.json",
-          "docs/evidence/formal-fund-archive-reuse-20261126.json",
-          "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
-          "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
-          "docs/evidence/formal-gold-annual-repair-20261129.json",
-          "docs/evidence/formal-market-collection-20261126.json",
-          "docs/evidence/fund-purchase-monitor-20261123.json",
-          "backend/tests/market/test_batch2_collection.py",
-          "backend/tests/market/test_batch2_nav.py",
-          "backend/tests/collector/test_fund_live_collectors.py",
-          "backend/tests/collector/test_fund_announcements.py",
-          "backend/tests/integration/test_market_retention_job.py",
-          "docs/evidence/EVIDENCE_ARCHIVE.md"
-        ]
-      }
-    },
-    {
-      "id": "holdings",
-      "revision": 58,
-      "summary": "债券按开户行隔离。定投现金与份额影响按估值时点批量冻结，保留手工修订锚点；抽屉支持安全区、键盘避让与停用弹层清理。",
-      "source_paths": [
-        "backend/pam/accounts/",
-        "frontend/src/features/manual/"
-      ],
-      "refs": [
-        "backend/pam/accounts/funds.py",
-        "backend/pam/accounts/bonds.py",
-        "backend/pam/accounts/dca_deduction.py",
-        "backend/pam/accounts/confirmation.py",
-        "backend/pam/accounts/api.py",
-        "backend/tests/database/",
-        "backend/tests/api/test_bond_purchase_lots.py",
-        "frontend/src/features/manual/ManualConfirmationDrawer.vue",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
-        "frontend/src/features/commands/intent.ts"
-      ],
-      "status": {
-        "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
-        "verification": "PARTIAL"
-      },
-      "evidence": {
-        "as_of": "2026-11-27",
-        "refs": [
-          "docs/evidence/formal-bond-dca-ui-20261126.json",
-          "docs/evidence/account-feature-production-20261123.json",
-          "backend/tests/accounts/test_dca_deduction.py",
-          "backend/tests/database/test_fund_confirmation.py",
-          "frontend/src/features/manual/manual-language.spec.ts",
-          "frontend/src/features/manual/manual-components.spec.ts",
-          "frontend/src/features/manual/entry-components.spec.ts",
-          "docs/evidence/EVIDENCE_ARCHIVE.md",
-          "frontend/tests/manual-confirmation.spec.ts",
-          "docs/DEVELOPMENT_STATUS.md"
-        ]
-      }
-    },
-    {
-      "id": "finance",
-      "revision": 57,
-      "summary": "R3.8三档预设采用稳态容忍、总债久期、哑铃期限权重及YTM双侧0.25pp。发布按账号入队六类告警，24小时去重。保留75%美股上限与旧回放。未部署。",
-      "source_paths": [
-        "backend/pam/calculation/",
-        "backend/pam/risk/",
-        "backend/pam/strategy/",
-        "backend/pam/managed_accounts/models.py"
-      ],
-      "refs": [
-        "docs/context/finance.yaml",
-        "docs/superpowers/specs/2026-11-14-deviation-calculation-standard.md",
-        "backend/pam/calculation/assessment.py",
-        "backend/pam/jobs/formal_inputs.py",
-        "backend/pam/calculation/fund_summary.py",
-        "backend/pam/calculation/allocation.py",
-        "backend/pam/calculation/goals.py",
-        "backend/pam/calculation/bonds/cost_xirr.py",
-        "backend/tests/calculation/test_rollover_recommendations.py",
-        "backend/pam/market/formal_calendar_seed.py",
-        "docs/DEVELOPMENT_STATUS.md",
-        "docs/research/backtests/runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md",
-        "backend/tests/test_asymmetric_capital.py",
-        "backend/tests/test_batch2_capital.py",
-        "backend/pam/strategy/presets.py",
-        "backend/pam/calculation/adapters/capital_state.py",
-        "backend/pam/core/email_alerts.py",
-        "docs/research/backtests/runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md"
-      ],
-      "status": {
-        "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
-        "verification": "PARTIAL"
-      },
-      "evidence": {
-        "as_of": "2026-11-27",
-        "refs": [
-          "docs/evidence/formal-market-collection-20261126.json",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/dividend-fee-parser-release-20261117.json",
-          "docs/evidence/EVIDENCE_ARCHIVE.md"
-        ]
-      }
-    },
-    {
-      "id": "cash-and-liabilities",
-      "revision": 54,
-      "summary": "定投扣款复用批量冻结现金影响，核对现金锚点；现金页统一24px线性图标、摘要顺序与容器排版，负债口径未改。",
-      "source_paths": [
-        "frontend/src/features/cash/",
-        "frontend/src/views/CashView.vue",
-        "backend/pam/accounts/cashflow.py",
-        "backend/pam/accounts/cashflow_models.py",
-        "backend/pam/accounts/migrations/",
-        "backend/pam/accounts/financial_state.py",
-        "backend/pam/calculation/liabilities.py"
-      ],
-      "refs": [
-        "backend/pam/accounts/cashflow.py",
-        "backend/pam/accounts/dca_deduction.py",
-        "backend/pam/calculation/closure_inputs.py",
-        "backend/tests/calculation/test_closure_inputs.py",
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
-        "frontend/src/features/finance/LiabilityFinancialState.vue"
-      ],
-      "status": {
-        "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
-        "verification": "PARTIAL"
-      },
-      "evidence": {
-        "as_of": "2026-12-13",
-        "refs": [
-          "docs/evidence/backup-liability-release-20261115.json",
-          "frontend/src/features/cash/cashflow-form.spec.ts",
-          "frontend/src/features/cash/dca-deductions.spec.ts",
-          "frontend/src/features/finance/financial-state.spec.ts",
-          "docs/evidence/EVIDENCE_ARCHIVE.md",
-          "docs/DEVELOPMENT_STATUS.md"
-        ]
-      }
-    },
-    {
-      "id": "api-ui",
-      "revision": 215,
-      "summary": "监控页将fund-product-summary-refresh按指数子车道去重并补齐任务标签；方案二暖纸账册图标与多端favicon。未部署。",
-      "source_paths": [
-        "backend/pam/api/",
-        "backend/pam/config/urls.py",
-        "frontend/src/",
-        "backend/pam/core/",
-        "VERSION",
-        "docs/VERSIONING.md",
-        "frontend/package.json",
-        "frontend/package-lock.json"
-      ],
-      "refs": [
-        "backend/pam/api/system_health.py",
-        "frontend/src/features/settings/FormalOperations.vue",
-        "backend/pam/api/urls.py",
-        "frontend/src/api/client.ts",
-        "frontend/src/router/index.ts",
-        "frontend/src/router/router.spec.ts",
-        "frontend/tests/fund-holding-display.spec.ts",
-        "frontend/tests/managed-accounts.spec.ts",
-        "frontend/src/features/",
-        "backend/pam/api/runtime_observation.py",
-        "backend/pam/api/dca_deductions.py",
-        "backend/pam/api/fund_collection_monitor.py",
-        "docs/context/display-snapshots.yaml",
-        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
-        "backend/pam/api/formal_collection_health.py",
-        "frontend/src/features/read/FundAssetWorkspace.vue",
-        "frontend/src/features/strategy/strategy.spec.ts",
-        "frontend/android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java",
-        "frontend/src/features/mobile/update.spec.ts",
-        "frontend/src/features/strategy/CapitalStatus.vue"
-      ],
-      "status": {
-        "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
-        "verification": "PARTIAL"
-      },
-      "evidence": {
-        "as_of": "2026-12-13",
-        "refs": [
-          "backend/tests/api/test_system_contracts.py",
-          "backend/tests/api/test_history_contracts.py",
-          "backend/tests/api/test_managed_accounts.py",
-          "backend/tests/api/test_formal_collection_health.py",
-          "backend/tests/unit/test_collection_day_health.py",
-          "frontend/src/features/settings/problem-page.spec.ts",
-          "frontend/src/features/settings/formal-operations.spec.ts",
-          "frontend/src/features/market-references/market-references.spec.ts",
-          "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
-          "docs/evidence/formal-account-admin-release-20261125.json",
-          "frontend/src/runtime.spec.ts",
-          "frontend/src/components/icons.spec.ts",
-          "frontend/tests/strategy-layout.spec.ts",
-          "docs/DEVELOPMENT_STATUS.md"
-        ]
-      }
-    },
-    {
-      "id": "backup-runtime",
-      "revision": 166,
-      "summary": "个人与托管包声明daily_asset_snapshots，缺表或损坏拒绝，旧包缺表告警历史峰值缺失。兼容strategy.0010。发布锁定标签或SHA并核对VERSION，以Android已发布source_sha比较前端。未部署。",
-      "source_paths": [
-        "backend/pam/authentication/",
-        "backend/pam/backup/",
-        "backend/pam/managed_accounts/",
-        "backend/pam/config/",
-        "ops/local/",
-        "ops/server/",
-        "backend/requirements-postgresql.lock",
-        "backend/pyproject.toml",
-        "backend/tests/unit/test_formal_settings.py"
-      ],
-      "refs": [
-        "backend/pam/config/formal.py",
-        "backend/pam/backup/split_all_sources_contract.py",
-        "backend/tests/integration/test_fund_disclosure_backup.py",
-        "ops/server/formal/README.md",
-        "ops/tests/test_formal_units.py",
-        "ops/local/README.md",
-        "backend/pam/backup/split_restore.py",
-        "ops/server/formal/backup_daily.py",
-        "ops/local/pull_formal_backup.py",
-        "backend/pam/backup/trial_v2.py",
-        "backend/tests/backup/",
-        "backend/pam/authentication/account_purge.py",
-        "ops/server/formal/pam-formal-collection.slice",
-        "ops/server/pam-trial-backup-check.timer.in",
-        "backend/tests/unit/test_trial_backup_outcome.py",
-        "backend/tests/integration/test_split_backup.py",
-        "ops/local/release_android.ps1",
-        "ops/local/release_formal.ps1",
-        "backend/pam/backup/managed_private.py"
-      ],
-      "status": {
-        "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
-        "verification": "PARTIAL"
-      },
-      "evidence": {
-        "as_of": "2026-12-09",
-        "refs": [
-          "docs/DEVELOPMENT_STATUS.md",
-          "docs/AI_HANDOFF.md",
-          "docs/evidence/EVIDENCE_ARCHIVE.md"
-        ]
-      }
-    },
-    {
-      "id": "context-tooling",
-      "revision": 101,
-      "summary": "复核R3.8预设、资本告警与收入切分索引，工具未改。",
-      "source_paths": [
-        "ops/project_context.py",
-        "ops/tests/",
-        ".github/workflows/",
-        "docs/context/",
-        "AGENTS.md",
-        "docs/evidence/EVIDENCE_ARCHIVE.md"
-      ],
-      "refs": [
-        "ops/tests/test_project_context.py",
-        "docs/superpowers/specs/2026-11-08-project-context-design.md",
-        "docs/superpowers/plans/2026-11-08-project-context.md",
-        "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
-        ".github/workflows/backend-contracts.yml",
-        ".github/workflows/frontend-contracts.yml",
-        ".github/workflows/source05-transport-admission.yml",
-        "docs/superpowers/plans/2026-11-26-formal-market-collection.md",
-        "ops/tests/test_release_baselines.py"
-      ],
-      "status": {
-        "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
-        "verification": "VERIFIED"
-      },
-      "evidence": {
-        "as_of": "2026-11-27",
-        "refs": [
-          "docs/evidence/project-context-20261108.json",
-          "docs/evidence/EVIDENCE_ARCHIVE.md"
-        ]
-      }
-    }
-  ],
-  "collection_refs": {
-    "summary": "正式工作日红利6轮、黄金2轮及各1轮条件补查。标普纳指独立四槽，22:20仅复核美股基金。",
+    "docs/evidence/EVIDENCE_ARCHIVE.md"
+   ],
+   "refs": [
+    "ops/tests/test_project_context.py",
+    "docs/superpowers/plans/2026-11-08-project-context.md",
+    ".github/workflows/backend-contracts.yml",
+    ".github/workflows/frontend-contracts.yml",
+    ".github/workflows/source05-transport-admission.yml",
+    "docs/superpowers/plans/2026-11-26-formal-market-collection.md",
+    "ops/tests/test_release_baselines.py"
+   ],
+   "status": {
+    "implementation": "IMPLEMENTED",
+    "deployment": "PARTIAL",
+    "verification": "PARTIAL"
+   },
+   "evidence": {
+    "as_of": "2026-11-27",
     "refs": [
-      "docs/CURRENT_VERSION.md",
-      "backend/pam/market/calendar_scope.py",
-      "backend/pam/market/trading_calendars.py",
-      "backend/pam/jobs/calendar_collection_policy.py",
-      "backend/pam/market/fund_fee_scope.py",
-      "backend/pam/market/weighted_yield.py"
+     "docs/evidence/project-context-20261108.json"
     ]
-  },
-  "decisions": [
-    {
-      "id": "purchase-monitor-combined-cap",
-      "summary": "V7 回放按原公告核对合并限额生效日、人民币份额代码与阈值。采集与定投仍用 V6，启用须同步接入跨份额累计。",
-      "refs": [
-        "backend/pam/market/purchase_monitor_parser.py",
-        "backend/pam/accounts/dca_deduction.py",
-        "backend/tests/market/test_purchase_monitor_v7.py"
-      ]
-    },
-    {
-      "id": "purchase-monitor-dividend-v3",
-      "summary": "除息暂停按明确恢复日到期，继续按其他有效公告判断申购限额。",
-      "refs": [
-        "backend/pam/market/purchase_monitor_parser.py",
-        "backend/tests/collector/test_fund_announcements.py"
-      ]
-    },
-    {
-      "id": "staggered-collection-cutover",
-      "summary": "11月27日06:00启用错峰。美股基金周末18:00复核费率，红利与黄金按独立窗口。",
-      "refs": [
-        "docs/CURRENT_VERSION.md",
-        "backend/tests/jobs/test_staggered_schedule.py"
-      ]
-    },
-    {
-      "id": "redacted-runtime-logging",
-      "summary": "500ms慢阈值、伪名审计、异常巡检。",
-      "refs": [
-        "backend/tests/unit/test_logging_granularity.py",
-        "ops/tests/test_formal_runtime_observer.py"
-      ]
-    },
-    {
-      "id": "owner-software-versioning-20261126",
-      "summary": "正式发布按VERSION与SemVer标签。",
-      "refs": [
-        "docs/VERSIONING.md",
-        "docs/CURRENT_VERSION.md"
-      ]
-    },
-    {
-      "id": "owner-finance-20261108",
-      "summary": "净资产目标、偿债范围与现金口径见设计。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
-      ]
-    },
-    {
-      "id": "owner-bonds-20261108",
-      "summary": "手工总价优先，XIRR为主，三类试算不落持仓。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
-      ]
-    },
-    {
-      "id": "owner-context-20261108",
-      "summary": "先索引，再资金成本、偿债净资产和债券试算。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-project-context-design.md"
-      ]
-    },
-    {
-      "id": "owner-asset-workspace-20261109",
-      "summary": "九页复用v12，参数集中，录入留在资产页。",
-      "refs": [
-        "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md"
-      ]
-    },
-    {
-      "id": "owner-product-experience-repair-20261109",
-      "summary": "走查后发布，公网只读，隔离验证写入。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-09-product-experience-repair.md"
-      ]
-    },
-    {
-      "id": "owner-monitor-priority-20261110",
-      "summary": "停止常显，跳过免待办，备份与恢复分列。",
-      "refs": [
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
-      ]
-    },
-    {
-      "id": "owner-monitor-today-20261110",
-      "summary": "分窗口和排期巡检，保留原故障与报告。",
-      "refs": [
-        "docs/superpowers/plans/2026-11-10-monitor-today-windows.md"
-      ]
-    }
-  ],
-  "delivery": {
-    "as_of": "2026-12-01",
-    "summary": "正式切片、定时日备及管理员体验优化已发布。",
-    "formal_progress": "40/44",
-    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
-    "trial_start": "2026-10-29T16:08:51.590327Z",
-    "trial_end": "2026-11-29T16:08:51.590327Z",
-    "production_authorized": false,
-    "refs": [
-      "docs/DEVELOPMENT_STATUS.md",
-      "docs/implementation/FORMAL-ACCOUNTS.md",
-      "docs/evidence/formal-index-source-repair-20261126.json",
-      "docs/evidence/formal-public-cutover-20261125.json",
-      "docs/evidence/formal-reference-collection-20261125.json",
-      "docs/evidence/formal-operations-rollout-20261125.json",
-      "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
-      "docs/evidence/EVIDENCE_ARCHIVE.md"
-    ],
-    "formal_slice_deployment": "21个公共采集、存储守卫、日备定时器及管理员优化已发布。",
-    "formal_slice_verification": "2026-12-01 定时日备/原生恢复(141表,691守卫)/D盘独立副本、存储守卫及 CFETS 汇率均已核验。"
-  },
-  "open_work": [
-    {
-      "id": "managed-account-admin-stage-2",
-      "status": "PARTIAL",
-      "summary": "账号管理、密码重置与窄屏卡片已上线，持续维护。",
-      "refs": [
-        "frontend/tests/managed-accounts.spec.ts"
-      ]
-    },
-    {
-      "id": "postgresql-migration",
-      "status": "PARTIAL",
-      "summary": "正式日备定时器、原生恢复及 D 盘副本已核验。",
-      "refs": [
-        "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
-        "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
-        "docs/evidence/postgresql-site-preflight-20261113.json",
-        "docs/evidence/postgresql-site-frozen-proof-20261113.json",
-        "docs/evidence/postgresql-site-split-capacity-20261113.json",
-        "docs/evidence/postgresql-connection-budget-20261114.json"
-      ]
-    },
-    {
-      "id": "investment-cash-cost",
-      "status": "PARTIAL",
-      "summary": "本地支持批量绑定、费率校验及缺费率待确认扣款恢复，待现场联调、日历、预留及备份。",
-      "refs": [
-        "backend/pam/accounts/dca_deduction.py",
-        "backend/tests/accounts/test_dca_deduction.py",
-        "frontend/tests/cash.spec.ts",
-        "docs/context/finance.yaml"
-      ]
-    },
-    {
-      "id": "liability-net-assets",
-      "status": "PARTIAL",
-      "summary": "五种合同已验，覆盖金额待核。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
-        "docs/evidence/project-review-remediation-release-20261118.json"
-      ]
-    },
-    {
-      "id": "bond-trial",
-      "status": "PARTIAL",
-      "summary": "API和UI已本地实现，候选表窄屏横向滚动，现场及WU/Gate待验。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md",
-        "backend/tests/api/test_bond_trial.py"
-      ]
-    },
-    {
-      "id": "natural-evidence",
-      "status": "PENDING",
-      "summary": "11月29日20:00查QQQM报告，日备与部分历史待核。",
-      "refs": [
-        "docs/DEVELOPMENT_STATUS.md",
-        "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
-        "docs/evidence/project-review-remediation-release-20261118.json"
-      ]
-    },
-    {
-      "id": "asset-workspace-release",
-      "status": "DEPLOYED",
-      "summary": "已发布并核验，待自然来源回执。",
-      "refs": [
-        "docs/evidence/asset-workspace-alignment-release-20261119.json"
-      ]
-    },
-    {
-      "id": "formal-runtime-unit-rollout",
-      "status": "PARTIAL",
-      "summary": "巡检、存储守卫及日备已上线。首个06:05定时日备与同轮独立取回待回执。",
-      "refs": [
-        "ops/server/formal/README.md",
-        "docs/DEVELOPMENT_STATUS.md"
-      ]
-    }
-  ],
-  "maintenance": {
-    "owner": "作者与评审共同维护。",
-    "commands": [
-      "python ops/project_context.py generate",
-      "python ops/project_context.py check",
-      "python ops/project_context.py check --base <已有索引的基准提交>",
-      "python -m unittest discover -s ops/tests -p test_project_context.py -q"
-    ],
-    "update_when": "相关变更更新摘要、修订及证据；分记实现、部署、验收。",
-    "privacy": "仅脱敏摘要和证据路径。"
-  },
-  "generated": {
-    "format": "JSON_SUBSET_OF_YAML_1_2",
-    "python": ">=3.13,<3.14",
-    "backend_dependencies": [
-      "Django==5.2.18",
-      "djangorestframework==3.18.3",
-      "waitress==3.0.2",
-      "httpx==0.28.1",
-      "h11==0.16.0",
-      "APScheduler==3.11.3",
-      "argon2-cffi==25.1.0",
-      "QuantLib==1.43",
-      "xlrd==2.0.2",
-      "pypdf==6.21.4"
-    ],
-    "node": ">=22.16.0 <25.0.0",
-    "frontend_dependencies": {
-      "@capacitor/app": "9.0.2",
-      "@capacitor/core": "9.1.0",
-      "@capacitor/status-bar": "9.0.2",
-      "@tanstack/vue-query": "5.95.0",
-      "echarts": "6.1.0",
-      "element-plus": "2.14.7",
-      "qrcode": "1.5.4",
-      "vue": "3.5.43",
-      "vue-router": "4.6.4"
-    },
-    "migrations": {
-      "accounts": "0025_cash_archive_guard",
-      "authentication": "0001_initial",
-      "backup": "0002_market_retirement_states",
-      "calculation": "0003_finding_calculation_current_rule_scope",
-      "core": "0003_display_snapshots",
-      "history": "0007_daily_asset_snapshot",
-      "jobs": "0002_execution_guards",
-      "managed_accounts": "0002_account_admin_enhancements",
-      "market": "0038_chinabond_bank_guards",
-      "strategy": "0010_fmsa_fetched_index"
-    },
-    "fingerprints_lf_sha256": {
-      "backend": "9e126d576699abb4dbc81caa302692cf64f63e1959ef9aa0aa4a52e1a533e131",
-      "frontend": "4f70d4722f38c5b4cb3bcc7c2b55b4f7b251e9380523110092bf9d5006102849",
-      "tooling": "0a3cd76706fa47d82a1f1f2976008a5dc55334d87c7ef0a34e408c449fe2d5bf",
-      "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "d73f02f3b9c3bb788870d7f79bc1f1826727154f309e4e494599528fa3c92492"
-    }
+   }
   }
+ ],
+ "collection_refs": {
+  "summary": "正式工作日红利6轮、黄金2轮及各1轮条件补查。标普纳指独立四槽，22:20仅复核美股基金。",
+  "refs": [
+   "docs/CURRENT_VERSION.md",
+   "backend/pam/market/calendar_scope.py",
+   "backend/pam/market/trading_calendars.py",
+   "backend/pam/jobs/calendar_collection_policy.py",
+   "backend/pam/market/fund_fee_scope.py",
+   "backend/pam/market/weighted_yield.py"
+  ]
+ },
+ "decisions": [
+  {
+   "id": "purchase-monitor-combined-cap",
+   "summary": "V7 回放按原公告核对合并限额生效日、人民币份额代码与阈值。采集与定投仍用 V6，启用须同步接入跨份额累计。",
+   "refs": [
+    "backend/pam/market/purchase_monitor_parser.py",
+    "backend/pam/accounts/dca_deduction.py",
+    "backend/tests/market/test_purchase_monitor_v7.py"
+   ]
+  },
+  {
+   "id": "purchase-monitor-dividend-v3",
+   "summary": "除息暂停按明确恢复日到期，继续按其他有效公告判断申购限额。",
+   "refs": [
+    "backend/pam/market/purchase_monitor_parser.py",
+    "backend/tests/collector/test_fund_announcements.py"
+   ]
+  },
+  {
+   "id": "staggered-collection-cutover",
+   "summary": "11月27日06:00启用错峰。美股基金周末18:00复核费率，红利与黄金按独立窗口。",
+   "refs": [
+    "docs/CURRENT_VERSION.md",
+    "backend/tests/jobs/test_staggered_schedule.py"
+   ]
+  },
+  {
+   "id": "redacted-runtime-logging",
+   "summary": "500ms慢阈值、伪名审计、异常巡检。",
+   "refs": [
+    "backend/tests/unit/test_logging_granularity.py",
+    "ops/tests/test_formal_runtime_observer.py"
+   ]
+  },
+  {
+   "id": "owner-software-versioning-20261126",
+   "summary": "正式发布按VERSION与SemVer标签。",
+   "refs": [
+    "docs/VERSIONING.md",
+    "docs/CURRENT_VERSION.md"
+   ]
+  },
+  {
+   "id": "owner-finance-20261108",
+   "summary": "净资产目标、偿债范围与现金口径见设计。",
+   "refs": [
+    "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+   ]
+  },
+  {
+   "id": "owner-bonds-20261108",
+   "summary": "手工总价优先，XIRR为主，三类试算不落持仓。",
+   "refs": [
+    "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+   ]
+  },
+  {
+   "id": "owner-context-20261108",
+   "summary": "先索引，再资金成本、偿债净资产和债券试算。",
+   "refs": [
+    "docs/superpowers/specs/2026-11-08-project-context-design.md"
+   ]
+  },
+  {
+   "id": "owner-asset-workspace-20261109",
+   "summary": "九页复用v12，参数集中，录入留在资产页。",
+   "refs": [
+    "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md"
+   ]
+  },
+  {
+   "id": "owner-product-experience-repair-20261109",
+   "summary": "走查后发布，公网只读，隔离验证写入。",
+   "refs": [
+    "docs/superpowers/specs/2026-11-09-product-experience-repair.md"
+   ]
+  },
+  {
+   "id": "owner-monitor-priority-20261110",
+   "summary": "停止常显，跳过免待办，备份与恢复分列。",
+   "refs": [
+    "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+   ]
+  },
+  {
+   "id": "owner-monitor-today-20261110",
+   "summary": "分窗口和排期巡检，保留原故障与报告。",
+   "refs": [
+    "docs/superpowers/plans/2026-11-10-monitor-today-windows.md"
+   ]
+  }
+ ],
+ "delivery": {
+  "as_of": "2026-12-01",
+  "summary": "正式切片、日备及管理员优化已发布。",
+  "formal_progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "trial_start": "2026-10-29T16:08:51.590327Z",
+  "trial_end": "2026-11-29T16:08:51.590327Z",
+  "production_authorized": false,
+  "refs": [
+   "docs/DEVELOPMENT_STATUS.md",
+   "docs/implementation/FORMAL-ACCOUNTS.md",
+   "docs/evidence/formal-index-source-repair-20261126.json",
+   "docs/evidence/formal-public-cutover-20261125.json",
+   "docs/evidence/formal-reference-collection-20261125.json",
+   "docs/evidence/formal-operations-rollout-20261125.json",
+   "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+   "docs/evidence/EVIDENCE_ARCHIVE.md"
+  ],
+  "formal_slice_deployment": "21个公共采集、存储守卫、日备定时器及管理员优化已发布。",
+  "formal_slice_verification": "2026-12-01 定时日备/原生恢复(141表,691守卫)/D盘独立副本、存储守卫及 CFETS 汇率均已核验。"
+ },
+ "open_work": [
+  {
+   "id": "managed-account-admin-stage-2",
+   "status": "PARTIAL",
+   "summary": "账号管理、密码重置与窄屏卡片已上线，持续维护。",
+   "refs": [
+    "frontend/tests/managed-accounts.spec.ts"
+   ]
+  },
+  {
+   "id": "postgresql-migration",
+   "status": "PARTIAL",
+   "summary": "正式日备定时器、原生恢复及 D 盘副本已核验。",
+   "refs": [
+    "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
+    "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
+    "docs/evidence/postgresql-site-preflight-20261113.json",
+    "docs/evidence/postgresql-site-frozen-proof-20261113.json",
+    "docs/evidence/postgresql-site-split-capacity-20261113.json",
+    "docs/evidence/postgresql-connection-budget-20261114.json"
+   ]
+  },
+  {
+   "id": "investment-cash-cost",
+   "status": "PARTIAL",
+   "summary": "已支持批量绑定与扣款恢复，待现场联调、日历、预留及备份。",
+   "refs": [
+    "backend/pam/accounts/dca_deduction.py",
+    "backend/tests/accounts/test_dca_deduction.py",
+    "frontend/tests/cash.spec.ts",
+    "docs/context/finance.yaml"
+   ]
+  },
+  {
+   "id": "liability-net-assets",
+   "status": "PARTIAL",
+   "summary": "五种合同已验，覆盖金额待核。",
+   "refs": [
+    "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
+    "docs/evidence/project-review-remediation-release-20261118.json"
+   ]
+  },
+  {
+   "id": "bond-trial",
+   "status": "PARTIAL",
+   "summary": "试算按分校验面额与成本，现场及WU/Gate待验。",
+   "refs": [
+    "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md",
+    "backend/tests/api/test_bond_trial.py"
+   ]
+  },
+  {
+   "id": "natural-evidence",
+   "status": "PENDING",
+   "summary": "11月29日20:00查QQQM报告，日备与部分历史待核。",
+   "refs": [
+    "docs/DEVELOPMENT_STATUS.md",
+    "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
+    "docs/evidence/project-review-remediation-release-20261118.json"
+   ]
+  },
+  {
+   "id": "asset-workspace-release",
+   "status": "DEPLOYED",
+   "summary": "已发布并核验，待自然来源回执。",
+   "refs": [
+    "docs/evidence/asset-workspace-alignment-release-20261119.json"
+   ]
+  },
+  {
+   "id": "formal-runtime-unit-rollout",
+   "status": "PARTIAL",
+   "summary": "日备及独立取回已验。迁移后预检待发布核验。",
+   "refs": [
+    "ops/server/formal/README.md",
+    "docs/DEVELOPMENT_STATUS.md"
+   ]
+  }
+ ],
+ "maintenance": {
+  "owner": "作者与评审共同维护。",
+  "commands": [
+   "python ops/project_context.py generate",
+   "python ops/project_context.py check",
+   "python ops/project_context.py check --base <已有索引的基准提交>",
+   "python -m unittest discover -s ops/tests -p test_project_context.py -q"
+  ],
+  "update_when": "相关变更更新摘要、修订及证据；分记实现、部署、验收。",
+  "privacy": "仅脱敏摘要和证据路径。"
+ },
+ "generated": {
+  "format": "JSON_SUBSET_OF_YAML_1_2",
+  "python": ">=3.13,<3.14",
+  "backend_dependencies": [
+   "Django==5.2.18",
+   "djangorestframework==3.18.3",
+   "waitress==3.0.2",
+   "httpx==0.28.1",
+   "h11==0.16.0",
+   "APScheduler==3.11.3",
+   "argon2-cffi==25.1.0",
+   "QuantLib==1.43",
+   "xlrd==2.0.2",
+   "pypdf==6.21.4"
+  ],
+  "node": ">=22.16.0 <25.0.0",
+  "frontend_dependencies": {
+   "@capacitor/app": "9.0.2",
+   "@capacitor/core": "9.1.0",
+   "@capacitor/status-bar": "9.0.2",
+   "@tanstack/vue-query": "5.95.0",
+   "echarts": "6.1.0",
+   "element-plus": "2.14.7",
+   "qrcode": "1.5.4",
+   "vue": "3.5.43",
+   "vue-router": "4.6.4"
+  },
+  "migrations": {
+   "accounts": "0025_cash_archive_guard",
+   "authentication": "0001_initial",
+   "backup": "0002_market_retirement_states",
+   "calculation": "0003_finding_calculation_current_rule_scope",
+   "core": "0003_display_snapshots",
+   "history": "0007_daily_asset_snapshot",
+   "jobs": "0002_execution_guards",
+   "managed_accounts": "0002_account_admin_enhancements",
+   "market": "0038_chinabond_bank_guards",
+   "strategy": "0010_fmsa_fetched_index"
+  },
+  "fingerprints_lf_sha256": {
+   "backend": "1231cba966c35e6a825648ee8a1a7e6b56ba02901fa1d60c0af2ea89b1ec4699",
+   "frontend": "dd47575ebfb7795ec92d2d80650d5184a267295a6526b804237329bb5621238e",
+   "tooling": "b4d91312f0a31f80d746977f6b7a95873e2b3cff010e017d723246fd1af4447e",
+   "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
+   "references": "68c120732ac2604a9be3ddd8c23b64924367f852e7887caf8e7dad106c581bd1"
+  }
+ }
 }

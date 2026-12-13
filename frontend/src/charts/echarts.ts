@@ -7,7 +7,7 @@ import {
   TitleComponent,
   TooltipComponent,
 } from 'echarts/components'
-import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { SVGRenderer } from 'echarts/renderers'
 
 use([
   BarChart,
@@ -18,7 +18,6 @@ use([
   LegendComponent,
   TitleComponent,
   TooltipComponent,
-  CanvasRenderer,
   SVGRenderer,
 ])
 

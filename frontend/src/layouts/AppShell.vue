@@ -7,7 +7,7 @@ import { api, ApiError } from '../api/client'
 import CommandDrawer from '../features/commands/CommandDrawer.vue'
 import { isAndroid, trackViewport } from '../features/mobile/android'
 import {
-  androidReleaseVersion, cancelAndroidDownload, downloadSize, checkAndroidUpdate, downloadAndroidUpdate, type AndroidUpdate, type AndroidUpdateProgress,
+  watchAndroidUpdateReturns, androidReleaseVersion, cancelAndroidDownload, downloadSize, checkAndroidUpdate, downloadAndroidUpdate, type AndroidUpdate, type AndroidUpdateProgress,
 } from '../features/mobile/update'
 import { theme, toggleTheme } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
@@ -25,6 +25,8 @@ const availableUpdate = ref<AndroidUpdate | null>(null)
 const checkingUpdate = ref(false)
 const updateStatus = ref('')
 const installingUpdate = ref(false)
+const returnMessage = ref('')
+let stopUpdateReturns: (() => void) | undefined
 const installerOpened = ref(false)
 const updateProgress = ref<AndroidUpdateProgress | null>(null)
 const updateInstallError = ref('')
@@ -66,10 +68,21 @@ onMounted(() => {
   stopViewport = trackViewport()
   rail?.addEventListener('change', syncRail)
   viewport?.addEventListener('change', resize)
-  if (android) void checkForUpdate()
+  if (android) {
+    stopUpdateReturns = watchAndroidUpdateReturns((event, granted) => {
+      if (!availableUpdate.value) return
+      installerOpened.value = false
+      updateInstallError.value = ''
+      returnMessage.value = event === 'installerReturned'
+        ? '已从系统安装界面返回。如未完成更新，可重试。'
+        : granted ? '已允许安装，请重试更新。' : '已从系统设置返回，请确认安装权限后重试。'
+    })
+    void checkForUpdate()
+  }
 })
 onBeforeUnmount(() => {
   detachDownload()
+  stopUpdateReturns?.()
   stopViewport?.()
   rail?.removeEventListener('change', syncRail)
   viewport?.removeEventListener('change', resize)
@@ -110,6 +123,7 @@ function closeMore() {
 
 async function checkForUpdate(manual = false) {
   if (checkingUpdate.value || installingUpdate.value) return
+  returnMessage.value = ''
   checkingUpdate.value = true
   updateStatus.value = ''
   try {
@@ -138,6 +152,7 @@ async function installUpdate() {
   const update = availableUpdate.value
   if (!update?.sha256 || installingUpdate.value || updateIntegrityFailed.value) return
 
+  returnMessage.value = ''
   installingUpdate.value = true
   installerOpened.value = false
   updateProgress.value = null
@@ -148,10 +163,10 @@ async function installUpdate() {
     await downloadAndroidUpdate(update, progress => {
       if (download === controller) updateProgress.value = progress
     }, controller.signal, () => cancelFailed(controller))
-    if (download !== controller) return
+    if (download !== controller || returnMessage.value) return
     installerOpened.value = true
   } catch (cause) {
-    if (download !== controller) return
+    if (download !== controller || returnMessage.value) return
     const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : undefined
     switch (code) {
       case 'DOWNLOAD_CANCELLED':
@@ -304,15 +319,16 @@ async function logout() {
       <div v-if="installingUpdate" class="update-progress">
         <progress max="100" :value="updatePercentage" aria-label="安装包下载进度" />
         <p class="update-status" role="status">
-          {{ updateProgress?.phase === 'verifying' ? '正在校验安装包' : cancelling ? '正在取消' : '正在下载' }}
+          {{ updateProgress?.phase === 'installing' ? '正在打开系统安装界面' : updateProgress?.phase === 'verifying' ? '正在校验安装包' : cancelling ? '正在取消' : '正在下载' }}
           {{ downloadSize(updateProgress?.downloadedBytes ?? 0) }}
           <template v-if="updateProgress?.totalBytes"> / {{ downloadSize(updateProgress.totalBytes) }}（{{ updatePercentage }}%）</template>
         </p>
       </div>
+      <p v-if="returnMessage" class="update-status" role="status">{{ returnMessage }}</p>
       <p v-if="installerOpened" class="update-status" role="status">已打开系统安装界面，请按提示完成更新。</p>
       <p v-if="updateInstallError" class="error-message" role="alert">{{ updateInstallError }}</p>
       <div class="update-actions">
-        <button v-if="installingUpdate" type="button" :disabled="cancelling || updateProgress?.phase === 'verifying'"
+        <button v-if="installingUpdate" type="button" :disabled="cancelling || updateProgress?.phase === 'installing' || updateProgress?.phase === 'verifying'"
           @click="cancelDownload">取消下载</button>
         <button v-else type="button" @click="closeUpdate">{{ installerOpened ? '关闭' : '稍后再说' }}</button>
         <button v-if="updateIntegrityFailed" type="button" :disabled="checkingUpdate" @click="checkForUpdate(true)">
