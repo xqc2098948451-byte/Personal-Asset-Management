@@ -15,8 +15,8 @@
 | `VERSION` / `docs/CURRENT_VERSION.md` | 仓库版本、正式服务器当前版本和采集排期 |
 | `backend/pam/accounts/` | 账户持仓、现金、定投计划、定投自动扣款（`0022_dca_deductions`）、全链路资金闭环（`0023_cash_account_settlements`）与人工确认账本 |
 | `backend/pam/authentication/` & `backend/pam/managed_accounts/` | 正式多账号体系、认证中间件白名单（`middleware.py`）、密码重置、受控彻底删号（`account_purge.py`） |
-| `backend/pam/calculation/` | 纯函数估值、债券 YTM/久期/试算/滚动骑乘推荐（`bonds/`）、资产配置与风险评估 |
-| `backend/pam/market/` & `backend/pam/jobs/` | 基金/债券/黄金/汇率/收益率曲线采集、7×24 错峰排期与正式账户调度运行时 |
+| `backend/pam/calculation/` & `backend/pam/strategy/` | 纯函数估值、债券 YTM/久期/试算/滚动骑乘推荐（`bonds/`）、风险评估、Schema v4 非对称资金管理与策略预设（回测归档见 `docs/research/backtests/`） |
+| `backend/pam/market/` & `backend/pam/jobs/` | 基金/债券/黄金/汇率/收益率曲线采集、公告规则子包（`purchase_notices/`）、FMSA 同步、7×24 错峰排期与正式账户调度运行时 |
 | `backend/pam/core/postgresql_guards.py` | 正式库 691 项防删/防篡改守卫（**严禁破坏或绕过**） |
 | `backend/pam/core/security_audit.py` | 结构化安全审计事件白名单（新增写操作事件必须先登记到 `EVENTS`） |
 | `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `history` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
@@ -30,20 +30,20 @@
 ## 2. 本地测试与校验命令（Windows）
 
 ### 后端（使用锁定虚拟环境，不要污染全局 Python）
-- **锁定后端测试 venv**：`D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe`
+- **锁定后端测试 venv**（两套等价已配置环境按实际本机可用路径选用）：`D:\Asset Manage\历史归档-2026-12-07\.pam-dca-test-env\Scripts\python.exe` 或 `D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe`
 - **运行定向单元测试**（在 `backend/` 目录下）：
   ```powershell
-  & 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe' -m pytest -q tests/api/test_managed_accounts.py
+  & 'D:\Asset Manage\历史归档-2026-12-07\.pam-dca-test-env\Scripts\python.exe' -m pytest -q tests/api/test_managed_accounts.py -p no:cacheprovider
   ```
 - **检查迁移一致性**：
   ```powershell
-  & 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe' backend/manage.py makemigrations --check --dry-run
+  & 'D:\Asset Manage\历史归档-2026-12-07\.pam-dca-test-env\Scripts\python.exe' manage.py makemigrations --check --dry-run
   ```
 
 ### 前端
 ```powershell
 npm --prefix frontend run lint
-npm --prefix frontend run test -- --run <受影响测试文件>
+npx --prefix frontend vitest run --configLoader runner <受影响测试文件>
 npm --prefix frontend run build
 ```
 
@@ -64,7 +64,7 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 1. **`Project context consistency`**：校验 `PROJECT_CONTEXT.yaml` ≤ 24 KiB、生成摘要一致、所有变更模块均已递增 `revision`。
 2. **`Frontend product contracts`**：执行 `eslint --max-warnings 0`、类型检查、生产构建与 Playwright 合约测试。
 3. **`Backend product contracts`** 核对核心计算、写入命令、备份兼容性、PostgreSQL 守卫以及正式日备和取回工具。
-4. **`Android APK`**（[.github/workflows/android-apk.yml](../.github/workflows/android-apk.yml)，已在 GitHub Actions 禁用自动触发）：正式签名 Release APK 改为本机使用永久签名证书编译（`frontend/android`），同步递增 `versionCode` 后发布至正式服 `/downloads/`（`app-release.apk` 与 `latest.json`，指向 `https://110.42.240.113`）。
+4. **`Android APK`**（[.github/workflows/android-apk.yml](../.github/workflows/android-apk.yml)，已在 GitHub Actions 禁用自动触发）：正式签名 Release APK 改为本机使用永久签名证书编译（`frontend/android`），同步递增 `versionCode` 后发布至正式服 `/downloads/`（`pam-android-latest.apk` 与 `version.json`，指向 `https://110.42.240.113`）。
 
 ---
 
@@ -80,8 +80,10 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
   - `pam-formal-https.service`（Caddy HTTPS 入口）
 - **独立定时任务**见[现行排期](CURRENT_VERSION.md#现行采集与运维排期)
   - `pam-formal-intraday-reference.timer` 每半小时触发一次，采集按对应市场的交易时段执行。
+  - `pam-formal-capital-services.timer` 每 15 分钟触发一次，投递到期邮件告警并可选同步 FMSA。
   - `pam-formal-observer.timer` 约每五分钟写入 `/home/pamtest/pam-formal/operations/runtime.json`。
   - `pam-formal-storage-guard.timer` 每分钟检查磁盘余量。低于 10 GiB 时登记停采标记。
+  - `pam-formal-log-retention.timer` 每天北京时间 05:45 执行日志留存清理。
   - `pam-formal-daily-backup.timer` 每天北京时间 06:05 执行加密备份和服务器原生恢复。
 - **数据库角色隔离**：
   - 运行角色：`pam_formal_application`（配置于 `/home/pamtest/pam-formal/config/web.env`，无 `schema public` 建表权限）

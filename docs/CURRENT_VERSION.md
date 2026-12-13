@@ -1,12 +1,17 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v3.2.6** · [版本规则](VERSIONING.md)
+**仓库软件版本 v3.4.8** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v3.2.6`（全栈架构重塑与账务闭环版 + 六行债券全链路采集与公告解析器 V6/V7：正式与本地演练统一 PostgreSQL 16 连接与 691 项原生守卫校验；引入声明式 `CollectorEngine`、`JobRegistry`、`BundleDAG` 与 DRF 强类型端点；债券/基金建仓与增本升级为强制复式记账，统一 `Asia/Shanghai` 业务日、`preview → commit` 代次并发复验及负债提前还款末期尾差归集；前端完成 Stage 1–4.4 Bento UI 重构与 `@tanstack/vue-query 5.95.0`、共享 `CommandDrawer` 接入，移除登录页明文密码持久化与旧版四季水墨资源；`v3.1.2` 升级 Android 端更新机制并发布永久签名 APK `versionCode: 16` 至 `/downloads/`；`v3.1.3` 将 `within_purchase_limit` 未标明不含本数时默认按含本数放行，并将正式日备 `statement_timeout` 放宽至 `600000` 毫秒；`v3.2.0` 接入工/农/中/建/交/招六家银行中债柜台债券行情（`0001`/`0002`/`0003`/`0004`/`0171`/`0172`），`BondHolding` 新增开户行 `bank_code` 迁移（存量默认 `ABC`），估值按持仓开户行严格匹配，前端支持多行对比且不展示卖出全价，同步发布 Android APK `versionCode: 17`；`v3.2.1` 将工/农/中/建/交/招六家银行柜台债券报价数据源接入系统监控并统一隐藏「账号管理」「系统监控」冗余页面标题横幅；`v3.2.2` 打通六家银行 `bond-quote-refresh` 串行采集、独立配额/诊断/回执与数据库触发器守卫 `market.0038_chinabond_bank_guards`，并升级申购公告解析器至 V6/V7；`v3.2.3` 为非农行（工/中/建/交/招）放宽已核实的安全字段长度上限（`traderNameAbbrEn`/`traderNameAbbr`/`bondNameAbbr`/`remTerm`/`remTermEn`）并在多行串行采集中加入 5.2 秒主机间隔等待，打通六行现场采集；`v3.2.4` 修复 `quote_capture.py` 在 `QUOTE_SCHEMA_SECURITY` 拒绝时未先保留 `WireResponse` 导致 `Retry-After` 缺失并永久 `BLOCKED` 主机/策略的缺陷，并在 `quote_diagnostics.py` 补充 `SOURCE05_BLOCKED`；`v3.2.5` 放宽 `bond_reference_job.py` 六行合计 `BondQuoteCurrent` 同步上限至 `8192`（组合 `4096`）解除 `BOND_REFERENCE_SCOPE_BOUND` 对指标计算的阻断并补算全部 2,430 条报价指标；`v3.2.6` 在前端 `BondQuotesPanel.vue` 恢复「10年以上」债券剩余期限筛选按钮；已在备份后清理建账初期失真的 `2026-11` 月报，以 `2026-12` 作为干净起点；已补齐正式库 `pam_formal_application` 对新增表及 `ALTER DEFAULT PRIVILEGES` 授权）。红利和黄金公告独立采集于 2026 年 12 月 1 日 14:12（北京时间）启用；CFETS 美元/人民币中间价已正常按工作日自动采集。
+正式服务器运行 `v3.4.8`（Web 提交 `05a3a824`，Android `3.4.8` / `versionCode: 31`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
-正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘余量约 45 GiB，占用 22%）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
+- **`v3.3.0`–`v3.3.3`（Schema v4 非对称资金体系、FMSA 与邮件告警）**：上线生存底线 `B(t)`、增量配置与 Q1/95-5 切分、目标 G 回撤熔断与人工确认恢复（`accounts.0025` / `strategy.0007`–`0010`）、Tailscale CGNAT HTTP FMSA 同步及 163 邮件告警投递，对缺项可选 TR 序列降级放行；沉淀 Round 1–3.2 历史回测（`docs/research/backtests/`）。
+- **`v3.4.0`–`v3.4.3`（Round 3.7/3.8 预设与运营闭环）**：对齐三档战略预设区间、美股 ≤ 75% 上限与 QDII 限购分配顺序，打通 `RESERVE`/`PAUSE`/`REARM` 命令与 `pam-formal-capital-services.timer`（每 15 分钟邮件投递与 FMSA 同步），隐藏总览重复 FMSA 卡片并加固 `DailyAssetSnapshot` 备份兼容链与 Android 更新校验。
+- **`v3.4.4`–`v3.4.6`（暖纸视觉与采集边界修复）**：重塑浅色暖纸主题与全站/Android 统一图标，修复 T 类份额概要 PDF 换行、上交所子路径日历、`050025` 博时节假日识别与监控去重。
+- **`v3.4.7`–`v3.4.8`（Phase 0–2 深度优化与界面收口）**：修复债券试算分厘截断与 FX 表头/单位强校验；`formal_runtime` 按真实业务输入指纹去重、`CalculatedMetric` 剥离重复 `context` 清单（免迁移降膨胀）；Argon2 校验移出全局写锁、调度器拆出独立 `market` 线程池、`run_capital_services` 先投递邮件再同步 FMSA、`RetentionService` 轮次缓存；`/api/v1/system/health/` 支持弱 ETag / 304 与 `X-PAM-Collectors`、前端轮询 30s 退避、PDF 坐标表格试点；公告解析器拆入 `purchase_notices/`（博时节假日迁至 `calendars.py`）、`HistoryView` 防抖与 `useHistoryCorrections` 抽离、ECharts 统一 SVG、`strategy/api.py` 游标分页、`AppUpdatePlugin` 返回恢复提示、`trial/split` 依赖矩阵与 `inspect_history_archive --dry-run` 盘点，以及 `v3.4.8` 总览页剔除重复「资本状态」卡片（仅保留在计算参数页）。
+
+正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-13` 日备与原生恢复已核验 `VERIFIED`）；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用约 43 GiB，已用 15 GiB / 26%）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
 ## 现行采集与运维排期
 
@@ -31,10 +36,10 @@
 | 周日 | 美股基金 09:00，黄金 10:00，红利 11:00、14:00 | 收益报告 |
 | 周日 | 15:00，16:00 | 15:00 红利与黄金费率补缺，16:00 三路报告补缺 |
 | 周六、周日 | 19:00、21:00 | 三路净值按需补缺 |
-| 每天 | 05:30 后 | 正式行情保留清理（日备前） |
-| 每天 | 06:05 | 正式 PostgreSQL 加密备份及服务器原生恢复验证 |
+| 每天 | 05:30 后 / 05:45 | 05:30 后正式行情保留清理（日备前）；05:45 正式日志留存清理（`pam-formal-log-retention.timer`） |
+| 每天 | 06:05 | 正式 PostgreSQL 加密备份及服务器原生恢复验证（`pam-formal-daily-backup.timer`） |
 | 每月 2 日及以后 | 随正式账号轮询 | 月度报告自动归档（7 月同步生成 H1 半年报，1 月生成 H2 半年报与年报） |
-| 持续 | 每 3 秒 / 每分钟 | 正式账户每 3 秒轻量检查评估输入，有变化即刷新，空闲时每五分钟刷新；存储守卫每分钟运行 |
+| 持续 | 每 3 秒 / 每分钟 / 每 15 分钟 | 正式账户按真实业务输入指纹变化刷新，空闲时每五分钟刷新；存储守卫每分钟运行；每 15 分钟投递到期邮件告警并同步 FMSA（`pam-formal-capital-services.timer`） |
 | 持续 | 约每五分钟 | 正式巡检采样服务、HTTPS、主机余量及保护状态 |
 
 美股基金产品概要的周末 18:00 槽仅在前 15 分钟接受认领。采集并行度、实际截止时间和重试条件沿用已生效规则。 [采集排期](../backend/pam/jobs/collection_schedule.py) · [报告排期](../backend/pam/jobs/report_collection_schedule.py) · [账户调度](../backend/pam/jobs/formal_runtime.py)

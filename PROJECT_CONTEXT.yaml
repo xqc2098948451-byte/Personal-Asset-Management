@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 184,
-   "summary": "汇率校验日期与每百美元报价。正式估值按账户输入去重，保留双代次校验。申购公告解析拆入 purchase_notices，保留原解析入口。未部署。",
+   "revision": 185,
+   "summary": "汇率校验日期与每百美元报价。正式估值按账户输入去重，保留双代次校验。申购公告解析拆入 purchase_notices，保留原解析入口。已上线 v3.4.8。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -60,7 +60,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PARTIAL",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -85,8 +85,8 @@
   },
   {
    "id": "holdings",
-   "revision": 59,
-   "summary": "复核开户行隔离、定投手工锚点与批量冻结，持仓写入未改。",
+   "revision": 60,
+   "summary": "复核开户行隔离、定投手工锚点与批量冻结，已部署至 v3.4.8。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -103,7 +103,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PARTIAL",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -121,8 +121,8 @@
   },
   {
    "id": "finance",
-   "revision": 59,
-   "summary": "债券试算买卖面额精确到分，按整数分摊余量与成本。R3.8策略及历史回放不变。策略列表支持创建时间与 UUID 降序游标，兼容偏移分页，计算口径不变。未部署。",
+   "revision": 60,
+   "summary": "债券试算买卖面额精确到分。R3.8预设与历史回放不变。策略列表支持创建时间与 UUID 降序游标。指标清单去重落库，已部署 v3.4.8。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -153,11 +153,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PARTIAL",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-11-27",
+    "as_of": "2026-12-13",
     "refs": [
      "docs/evidence/formal-market-collection-20261126.json",
      "docs/evidence/dividend-fee-parser-release-20261117.json",
@@ -167,8 +167,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 55,
-   "summary": "复核估值现金锚点与定投影响，负债口径不变。",
+   "revision": 56,
+   "summary": "复核估值现金锚点与定投影响，负债口径不变，已部署至 v3.4.8。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -186,7 +186,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PARTIAL",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -201,8 +201,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 218,
-   "summary": "总览页已剔除资本状态卡及请求，仅计算参数页保留。历史草稿防抖。图表仅 SVG，Android 支持安装与授权返回。未部署。",
+   "revision": 219,
+   "summary": "总览页已剔除资本状态卡及请求，仅计算参数页保留。历史草稿防抖。图表仅 SVG，Android 支持安装与授权返回。已发布 v3.4.8（Web + Android）。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -240,7 +240,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PARTIAL",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -266,8 +266,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 167,
-   "summary": "发布核验日备列权限与模式摘要，仅实际迁移后允许刷新并复验。未部署。",
+   "revision": 168,
+   "summary": "发布核验日备列权限与模式摘要，仅实际迁移后允许刷新并复验。已部署至 v3.4.8。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -302,11 +302,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PARTIAL",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-09",
+    "as_of": "2026-12-13",
     "refs": [
      "docs/AI_HANDOFF.md"
     ]
@@ -314,8 +314,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 102,
-   "summary": "索引达90%告警，仍限24KiB。后端CI增加债券、汇率及正式估值测试。未部署。",
+   "revision": 103,
+   "summary": "索引达90%告警，仍限24KiB。后端CI增加债券、汇率及正式估值测试。已随 v3.4.8 上线同步。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -335,11 +335,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PARTIAL",
-    "verification": "PARTIAL"
+    "deployment": "DEPLOYED",
+    "verification": "VERIFIED"
    },
    "evidence": {
-    "as_of": "2026-11-27",
+    "as_of": "2026-12-13",
     "refs": [
      "docs/evidence/project-context-20261108.json"
     ]
@@ -450,15 +450,16 @@
   }
  ],
  "delivery": {
-  "as_of": "2026-12-01",
-  "summary": "正式切片、日备及管理员优化已发布。",
-  "formal_progress": "40/44",
+  "as_of": "2026-12-13",
+  "summary": "正式 Web + Android v3.4.8 已发布并核验（Web 05a3a824，Android versionCode 31）。",
+  "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
   "trial_end": "2026-11-29T16:08:51.590327Z",
   "production_authorized": false,
   "refs": [
    "docs/DEVELOPMENT_STATUS.md",
+   "docs/CURRENT_VERSION.md",
    "docs/implementation/FORMAL-ACCOUNTS.md",
    "docs/evidence/formal-index-source-repair-20261126.json",
    "docs/evidence/formal-public-cutover-20261125.json",
@@ -467,8 +468,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "21个公共采集、存储守卫、日备定时器及管理员优化已发布。",
-  "formal_slice_verification": "2026-12-01 定时日备/原生恢复(141表,691守卫)/D盘独立副本、存储守卫及 CFETS 汇率均已核验。"
+  "formal_slice_deployment": "v3.4.8 Web 与 Android 正式包（versionCode 31）、资本服务/日备/日志清理/存储守卫定时器已上线运行。",
+  "formal_slice_verification": "2026-12-13 正式日备与原生恢复 VERIFIED，v3.4.8 发布后健康探针及全部核心服务 active。"
  },
  "open_work": [
   {
@@ -523,12 +524,11 @@
   },
   {
    "id": "natural-evidence",
-   "status": "PENDING",
-   "summary": "11月29日20:00查QQQM报告，日备与部分历史待核。",
+   "status": "PARTIAL",
+   "summary": "上线 v3.4.7–v3.4.8 后 PG 写锁/指标体积收敛、304 命中率与 Android 3.4.8 真机更新待观测。",
    "refs": [
     "docs/DEVELOPMENT_STATUS.md",
-    "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
-    "docs/evidence/project-review-remediation-release-20261118.json"
+    "docs/CURRENT_VERSION.md"
    ]
   },
   {
@@ -541,8 +541,8 @@
   },
   {
    "id": "formal-runtime-unit-rollout",
-   "status": "PARTIAL",
-   "summary": "日备及独立取回已验。迁移后预检待发布核验。",
+   "status": "DEPLOYED",
+   "summary": "正式日备、独立取回、资本服务及迁移预检均已部署运行，真实迁移场景待后续验证。",
    "refs": [
     "ops/server/formal/README.md",
     "docs/DEVELOPMENT_STATUS.md"
@@ -604,7 +604,7 @@
    "frontend": "4b47219fe2f9daaa258f17882cc01627659f6e795baee3a53dd4bef550ad66ce",
    "tooling": "b4d91312f0a31f80d746977f6b7a95873e2b3cff010e017d723246fd1af4447e",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "6c51b27e64c6d6911b66b5ad207401944d9bd7f9b61525da4dfeb7f61ec6a82e"
+   "references": "8d44f8abb0ad3055f440737909b5ddd91eca337da7939a57ac45b0c1cd44255f"
   }
  }
 }
