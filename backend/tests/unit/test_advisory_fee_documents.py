@@ -95,3 +95,103 @@ def test_advisory_marker_does_not_hide_identity_failures(issue):
     text = document('024564', rows, currency='美元' if issue == 'currency' else '人民币')
     with pytest.raises(ValueError, match='EID_FEE_ADVISORY_IDENTITY'):
         advisory_fee_scope(text, row=row, shares=dividend_catalog()['shares'])
+
+
+@pytest.mark.parametrize(('parent', 'fields', 'code', 'name'), [
+    ('007721', '基金简称T天弘标普500发起基金代码T031530(QDII-FOF)T', '031530', '天弘标普500发起(QDII-FOF)T'),
+    ('018043', '基金简称T天弘纳斯达克100指数发起基金代码T030178(QDII)T', '030178', '天弘纳斯达克100指数发起(QDII)T'),
+    ('014661', '基金简称T天弘上海金ETF发起基金代码T031199联接T', '031199', '天弘上海金ETF发起联接T'),
+    ('008114', '基金简称T天弘中证红利低波动基金代码T031343100ETF联接T', '031343', '天弘中证红利低波动100ETF联接T'),
+    ('009477', '下属基金简称中银上海金ETF联接下属基金代码031967基金T', '031967', '中银上海金ETF联接基金T'),
+    ('164701', '下属基金简称汇添富黄金及贵金属下属基金代码030566(QDII-LOF-FOF)T', '030566', '汇添富黄金及贵金属(QDII-LOF-FOF)T'),
+    ('009051', '下属基金简称易方达中证红利ETF联下属基金代码030571接T', '030571', '易方达中证红利ETF联接T'),
+    ('012643', '下属基金简称招商中证红利ETF下属基金代码032005联接T', '032005', '招商中证红利ETF联接T'),
+    ('012712', '下属基金简称建信沪深300红利ETF发起下属基金交易代码031453式联接T', '031453', '建信沪深300红利ETF发起式联接T'),
+    ('020120', '下属基金简称宝盈华证龙头红利50指数下属基金交易代码031706发起式T', '031706', '宝盈华证龙头红利50指数发起式T'),
+])
+def test_wrapped_t_share(parent, fields, code, name):
+    from pam.market.confirmed_funds import catalog
+    from pam.market.eid_fee_document import advisory_fee_scope
+    from pam.market.eid_product_summaries import catalog_summary_identities
+
+    shares = catalog()['shares'] | dividend_catalog()['shares'] | gold_catalog()['shares']
+    row = dict(fundCode=parent, reportSendDate='2026-12-03')
+    text = document(parent, fields + '基金管理人示例')
+    assert advisory_fee_scope(text, row=row, shares=shares) == ([], {code: name})
+    assert catalog_summary_identities(text, row=row, shares=shares) == []
+    assert advisory_fee_scope(text.replace('T基金管理人', 'A基金管理人'), row=row, shares=shares) is None
+    with pytest.raises(ValueError):
+        advisory_fee_scope(text, row=row | dict(reportName='示例基金(A类份额)基金产品资料概要'), shares=shares)
+    with pytest.raises(ValueError):
+        advisory_fee_scope(text.replace(code, parent), row=row, shares=shares)
+
+
+@pytest.mark.parametrize(('parent', 'targets', 'fields'), [
+    ('007721', ('007721', '007722', '022523'), '基金简称T天弘标普500发起基金代码T031530(QDII-FOF)T'),
+    ('018043', ('018043', '018044', '022525'), '基金简称T天弘纳斯达克100指数发起基金代码T030178(QDII)T'),
+])
+def test_newer_advisory_does_not_block_june_summaries(parent, targets, fields, monkeypatch):
+    from datetime import date, datetime, timezone
+    import json
+    from types import SimpleNamespace
+    from pam.market.eid_product_collection import collect_product_summary
+
+    rows = [dict(fundCode=parent, reportCode='FA010080', reportName='基金产品资料概要更新',
+                 reportSendDate=day, uploadInfoId=identity, tableName='PDF')
+            for identity, day in ((2, '2026-12-01'), (1, '2026-06-01'))]
+    raw = json.dumps(dict(iTotalRecords=2, aaData=rows)).encode()
+    newer = document(parent, fields, date_line='送出日期2026年12月1日')
+    monkeypatch.setattr('pam.market.fund_fee_supplement.supplement', lambda payload, **kwargs: payload)
+
+    class Client:
+        def get(self, request, *, guard):
+            body = raw if request.kind == 'summary' else str(request.offset).encode()
+            return SimpleNamespace(body=body, url=request.url, fetched_at=datetime(2026, 12, 13, tzinfo=timezone.utc))
+
+    for code in targets:
+        older = document(parent, '下属基金交易代码' + code, date_line='送出日期2026年6月1日')
+        parsed, evidence = collect_product_summary(
+            code, client=Client(), guard=lambda: None, observed_on=date(2026, 12, 13),
+            extract={b'2': newer, b'1': older}.__getitem__)
+        assert [item['body'] for item in evidence] == [raw, b'2', b'1']
+        assert parsed['code'] == code and parsed['publication_date'] == '2026-06-01'
+
+
+@pytest.mark.parametrize(('parent', 'prefix', 'tail', 'code'), [
+    ('018043', '天弘纳斯达克100指', '数发起(QDII)', '030178'),
+    ('008114', '天弘中证红利低波动', '100ETF联接', '031343'),
+])
+def test_both_rows_wrap_after_code(parent, prefix, tail, code):
+    from pam.market.confirmed_funds import catalog
+    from pam.market.eid_fee_document import advisory_fee_scope
+
+    shares = catalog()['shares'] | dividend_catalog()['shares']
+    row = dict(fundCode=parent, reportSendDate='2026-12-03')
+    fields = (f'基金简称{prefix}基金代码{parent}{tail}'
+              f'基金简称T{prefix}基金代码T{code}{tail}T基金管理人示例')
+    text = document(parent, fields).replace(f'基金简称 示例基金 基金代码 {parent}', '')
+    assert advisory_fee_scope(text, row=row, shares=shares) == ([], {code: prefix + tail + 'T'})
+    for bad in (parent + '9', '999999', parent + '100'):
+        with pytest.raises(ValueError, match='EID_FEE_ADVISORY_IDENTITY'):
+            advisory_fee_scope(text.replace(parent, bad), row=row, shares=shares)
+    assert advisory_fee_scope(text.replace(code, code + '9'), row=row, shares=shares) is None
+
+
+def test_standalone_t_requires_catalog_and_pdf_family_code_and_date():
+    from pam.market.eid_fee_document import advisory_fee_scope
+
+    title = '交银施罗德中证红利低波动100指数型证券投资基金(T类份额)基金产品资料概要更新'
+    row = dict(fundCode='020156', reportName=title, reportSendDate='2026-11-30')
+    text = (title + '编制日期:2026-11-27送出日期:2026-11-30本概要一、产品概况'
+            '交银中证红利基金简称低波动100指基金代码031725数T交银施罗德基金交易币种人民币二、投资')
+    shares = dividend_catalog()['shares']
+    assert advisory_fee_scope(text, row=row, shares=shares) == ([], {'031725': '交银中证红利低波动100指数T'})
+    for marker in ('T份额', '(T)'):
+        assert advisory_fee_scope(text.replace('(T类份额)', marker), row=row, shares=shares)[0] == []
+    for changes in (dict(fundCode='020157'), dict(reportName=title.replace('T', 'A')),
+                    dict(reportName=title.replace('交银', '其他')), dict(reportSendDate='2026-11-29')):
+        with pytest.raises(ValueError):
+            advisory_fee_scope(text, row=row | changes, shares=shares)
+    for replacement in ('020156', '020157', '031725031726', '031725基金代码031726'):
+        with pytest.raises(ValueError):
+            advisory_fee_scope(text.replace('031725', replacement), row=row, shares=shares)

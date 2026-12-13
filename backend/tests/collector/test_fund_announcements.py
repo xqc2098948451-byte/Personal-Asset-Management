@@ -518,3 +518,59 @@ def test_purchase_monitor_dividend_ex_date_suspension_expires_without_open_event
                       timing.replace('除息日', '预计除息日')):
         result = read_monitor('009051', title, shares + ambiguous)
         assert result['disposition'] == 'PENDING' and not result['events']
+
+
+BOSERA_TITLE = '博时标普500交易型开放式指数证券投资基金联接基金2026年境外主要市场节假日暂停申购、赎回等交易类业务公告'
+BOSERA_TABLE = '月份 日期 节日名称 1 19 美国纪念日 4 3 受难日 5 25 纪念日 7 3 独立日 9 7 劳工节 11 26 感恩节 12 25 圣诞节'
+BOSERA_BODY = BOSERA_TITLE + """
+公告送出日期：2026年12月9日
+本基金（A类份额（美元现汇）：013425；A类份额（人民币）：050025；C类份额（人民币）：006075；
+C类份额（美元现汇）：013499；E类份额（人民币）：018738；T类份额（人民币）：031837）按开放日办理。
+主要市场因节假日而暂停交易，基金管理人可以暂停本基金的申购赎回等业务。
+下列2026年境外主要市场节假日暂停本基金的申购、赎回、定期定额申购、分红方式变更、基金转换及转托管等交易类业务，
+并自下列节假日的下一开放日恢复本基金的上述业务，届时不再另行公告。
+""" + BOSERA_TABLE + """
+如本基金因其他原因暂停申购、赎回或有其他交易状态限制的，具体业务办理以相关公告为准。
+博时基金管理有限公司
+2026年12月9日"""
+
+
+def bosera_notice(body, *, shares=None, **kwargs):
+    from pam.market.purchase_monitor_parser import parse_notice
+    from pam.market.purchase_monitor_scope import universe
+
+    return parse_notice(body, title=BOSERA_TITLE, parent='050025', shares=shares if shares is not None else universe()['050025']['shares'],
+                        published_on='2026-12-09', **kwargs)
+
+
+@pytest.mark.parametrize('usd', [{}, {'013425': 'A', '013499': 'C'}])
+def test_bosera_catalog_currencies(usd):
+    shares = {'050025': 'A', '006075': 'C', '018738': 'E'} | usd
+    assert bosera_notice(BOSERA_BODY, shares=shares) == dict(
+        disposition='IRRELEVANT', reason='FOREIGN_HOLIDAY_CALENDAR_ONLY', events=[])
+    for invalid in ({'013499': 'A'}, {'050025': 'C'}, {'999999': 'C'}):
+        assert bosera_notice(BOSERA_BODY, shares=shares | invalid)['disposition'] == 'PENDING'
+    for code in ('013425', '013499', '031837'):
+        assert bosera_notice(BOSERA_BODY + code, shares=shares)['disposition'] == 'PENDING'
+        assert bosera_notice(BOSERA_BODY.replace(code, '999999'), shares=shares)['disposition'] == 'PENDING'
+
+
+def test_bosera_1643804_only_affects_holiday_calendar():
+    from pam.market.purchase_monitor_collection import _parser_upgrade
+    from pam.market.purchase_monitor_parser import NOTICE_V6
+
+    for table in (BOSERA_TABLE, '1月19日、4月3日、5月25日、7月3日、9月7日、11月26日、12月25日'):
+        assert bosera_notice(BOSERA_BODY.replace(BOSERA_TABLE, table)) == dict(
+            disposition='IRRELEVANT', reason='FOREIGN_HOLIDAY_CALENDAR_ONLY', events=[])
+    prior = bosera_notice(BOSERA_BODY, parser_version=NOTICE_V6)
+    assert prior['disposition'] == 'PENDING'
+    assert _parser_upgrade(dict(reason=prior['reason'], parser_version=NOTICE_V6))
+
+
+@pytest.mark.parametrize(('old', 'new'), [
+    ('006075', '006076'), ('018738', '050025'), ('人民币', '美元'), ('12月9日', '12月8日'),
+    ('标普500', '标普100'), ('12 25', '12 26'), ('下一开放日', '下月'),
+    ('相关公告为准', '相关公告为准。单日申购限额100元'), ('其他原因', '未知情况'),
+])
+def test_bosera_1643804_rejects_unverified_or_mixed_rules(old, new):
+    assert bosera_notice(BOSERA_BODY.replace(old, new, 1))['disposition'] == 'PENDING'

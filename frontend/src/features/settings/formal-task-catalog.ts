@@ -17,6 +17,7 @@ const jobNames: Record<string, string> = {
   [accountRefresh]: '账号估值与展示更新',
   [marketDataRetention]: '行情数据保留清理',
   [fxJob]: '美元/人民币中间价',
+  'fund-product-summary-refresh': '基金产品资料概要刷新',
   'monthly-snapshot': '月末资产快照',
   'market-reference-refresh': '行情参考数据刷新',
 }

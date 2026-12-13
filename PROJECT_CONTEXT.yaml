@@ -25,8 +25,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 181,
-      "summary": "六行合计引用上限8192、组合4096，保留SOURCE05_BLOCKED。申购约束按渠道、共享额度与公告归集，资本服务核对FMSA配置及时效，同步失败按系统入队。未部署。",
+      "revision": 182,
+      "summary": "适配EID跨行/独立T类份额概要、上交所jjzssgg子目录日历路径及博时050025年度境外节假日公告(V6_1)重解析。六行合计上限8192、FMSA按系统入队。未部署。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -62,7 +62,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-12-09",
+        "as_of": "2026-12-13",
         "refs": [
           "docs/CURRENT_VERSION.md",
           "docs/evidence/formal-announcement-isolation-20261201.json",
@@ -210,8 +210,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 214,
-      "summary": "方案二暖纸资产账册品牌与图标体系：BrandMark/Web多端favicon、24px统一线性图标、Android自适应/单色/日夜启动图及轻量化浅色护眼主题。未部署。",
+      "revision": 215,
+      "summary": "监控页将fund-product-summary-refresh按指数子车道去重并补齐任务标签；方案二暖纸账册图标与多端favicon。未部署。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -610,11 +610,11 @@
       "strategy": "0010_fmsa_fetched_index"
     },
     "fingerprints_lf_sha256": {
-      "backend": "1c5a36fcdaf94b1ffc584361572172d1e822bd1423c9c6bb590cabf0a8380442",
-      "frontend": "748fcae1d24c2cd704ff86399803ea2f1cf25ac73f40cfbb248b26816bb49c5e",
+      "backend": "9e126d576699abb4dbc81caa302692cf64f63e1959ef9aa0aa4a52e1a533e131",
+      "frontend": "4f70d4722f38c5b4cb3bcc7c2b55b4f7b251e9380523110092bf9d5006102849",
       "tooling": "0a3cd76706fa47d82a1f1f2976008a5dc55334d87c7ef0a34e408c449fe2d5bf",
       "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-      "references": "6ba25a107db67253758ac0a3aa006c741713cf4724dfecea9b37deeea98c170e"
+      "references": "d73f02f3b9c3bb788870d7f79bc1f1826727154f309e4e494599528fa3c92492"
     }
   }
 }

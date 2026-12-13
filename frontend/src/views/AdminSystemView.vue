@@ -108,12 +108,13 @@ const problems = computed(() => {
     const { id, impact, ...details } = collectionProblemEvidence(root, evidence)
     add(id, '采集异常', evidence.name + (evidence.status === 'PARTIAL' ? '部分成功' : '检查失败'), impact, details)
   }
-  const failedLanes = new Set(rows.filter(row => row.kind === '采集异常' &&
-    row.today?.phase !== 'DISABLED' && row.today?.status !== 'DISABLED').map(row => row.root))
+  const failedLanes = rows.filter(row => row.kind === '采集异常' &&
+    row.today?.phase !== 'DISABLED' && row.today?.status !== 'DISABLED').map(row => row.root)
+  const matchesLane = (lane: string, root: string) => lane === root || lane.startsWith(root + '-')
   for (const job of collectors.jobs) {
     const root = collectionJobLane(job.job_key)
-    if (!job.enabled || job.status !== 'FAILED' || failedLanes.has(root)) continue
-    if (collectors.lanes?.some(lane => lane.succeeded_count != null && lane.lane === root &&
+    if (!job.enabled || job.status !== 'FAILED' || failedLanes.some(lane => matchesLane(lane, root))) continue
+    if (collectors.lanes?.some(lane => lane.succeeded_count != null && matchesLane(lane.lane, root) &&
       lane.today?.status === 'FAILED' && job.scheduled_slot &&
       Date.parse(lane.today.window_start ?? '') === Date.parse(job.scheduled_slot))) continue
     const name = formalJobName(job.job_key)

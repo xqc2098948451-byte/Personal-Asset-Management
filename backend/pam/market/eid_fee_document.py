@@ -46,34 +46,95 @@ def publication_date(text):
         raise
 
 
+# PDF table extraction can emit the second line of the name after the code.
+# Only move reviewed name endings, never arbitrary text from the next field.
+_NAME_TAIL = (
+    r'(?P<tail>(?:数|指数)?(?:发起式?)?\(QDII(?:-LOF)?(?:-FOF)?\)'
+    r'|100ETF联接|式联接|联接|接|基金|发起式)')
+_NEXT_FIELD = r'(?=基金简称[A-Z]|基金管理人|基金托管人|基金合同生效日|运作方式|交易币种|下属基金|份额简称|$)'
+_WRAPPED_PARENT = re.compile(
+    r'(?<!下属)基金简称(?P<name>(?:(?!简称|代码).){1,150}?)基金代码(?P<code>[0-9]{6})'
+    + _NAME_TAIL + _NEXT_FIELD)
+_WRAPPED_T = re.compile(
+    r'(?P<label>下属基金简称|份额简称|基金简称T)'
+    r'(?P<name>(?:(?!简称|代码).){1,150}?)'
+    r'(?P<field>下属基金(?:交易)?代码|份额代码|基金代码T)(?P<code>[0-9]{6})'
+    + _NAME_TAIL + 'T' + _NEXT_FIELD)
+
+
+def _standalone_advisory(header, row, shares):
+    title = header.split('编制日期', 1)[0]
+    marker = r'\(T(?:类?份额)?\)|T类?份额'
+    family = re.match(rf'(.{{1,200}}?)(?:{marker})基金产品资料概要', title)
+    if not family or re.search(r'下属基金(?:交易)?代码|份额代码|基金代码[A-Z]', header):
+        return None
+    parent = row['fundCode']
+    codes = re.findall(r'[0-9]{6,}', header)
+    if (len(codes) != 1 or len(codes[0]) != 6 or header.count('基金代码') != 1
+            or not row.get('reportName')
+            or not re.match(re.escape(family[1]) + rf'(?:{marker})基金产品资料概要', compact(row['reportName']))):
+        raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+    # The first line can also precede 基金简称. Reassemble only this table row.
+    code = codes[0]
+    cell = re.search(r'一、产品概况([^:()]{0,60}?)基金简称([^:()]{1,60}?)基金代码'
+                     + code + r'([\u4e00-\u9fff]{1,12}?)T(?![A-Za-z])', header)
+    if cell:
+        stem = ''.join(cell.groups())
+        if any(share.get('parent_code') == parent and share.get('share_class')
+               and share.get('share_name') == stem + share['share_class'] for share in shares.values()):
+            return code, stem + 'T'
+    raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+
+
 def advisory_fee_scope(text, *, row, shares):
     """Return admitted identities and printed T-share names for a recognized advisory PDF."""
     header = compact(text).split('二、', 1)[0]
+    header, wrapped = _WRAPPED_T.subn(r'\g<label>\g<name>\g<tail>T\g<field>\g<code>', header)
+    if wrapped:
+        # The parent row can wrap independently, including a numeric index suffix.
+        header = _WRAPPED_PARENT.sub(r'基金简称\g<name>\g<tail>基金代码\g<code>', header)
+        for title in (header.split('基金产品资料概要', 1)[0], row.get('reportName', '')):
+            if title and re.search(r'\([ACDEFIY](?:类?份额)?\)', compact(title)):
+                raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+    standalone = _standalone_advisory(header, row, shares)
     explicit = re.findall(
         r'(下属基金|份额)简称'
         r'((?:(?!(?:下属基金|份额)简称|(?:下属基金(?:交易)?|份额)代码).){1,150}?(?<![A-Za-z])T(?:人民币)?)'
         r'\1(?:交易)?代码([0-9]{6})(?![0-9])', header)
     suffixed = re.findall(r'基金简称T(.{1,150}?(?<![A-Za-z])T)基金代码T([0-9]{6})(?![0-9])', header)
     advisory = [(code, name) for _, name, code in explicit] + [(code, name) for name, code in suffixed]
+    if standalone:
+        advisory.append(standalone)
     if not advisory:
+        if wrapped:
+            raise ValueError('EID_FEE_ADVISORY_IDENTITY')
         return None
 
     parent = row['fundCode']
     code, name = advisory[0]
     if (len(advisory) != 1 or code in shares or code == parent or '基金产品资料概要' not in header
-            or re.findall(r'(?<!下属)基金代码([0-9]{6})(?![0-9])', header) != [parent]
+            or re.findall(r'(?<!下属)基金代码([0-9]{6})(?![0-9])', header) != [code if standalone else parent]
+            or header.count('交易币种') != 1
             or re.findall(r'交易币种(人民币|美元|港币|欧元)', header) != ['人民币']
             or publication_date(text) != row['reportSendDate']):
         raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+    if wrapped:
+        fields = re.findall(r'下属基金(?:交易)?代码|份额代码|基金代码T', header)
+        if len(re.findall(r'[0-9]{6,}', header)) != 1 + len(fields):
+            raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+    if standalone:
+        return [], {code: name}
     if suffixed:
         if (re.search(r'下属基金(?:交易)?代码|份额代码', header)
                 or re.findall(r'基金代码[A-Z]([0-9]{6})(?![0-9])', header) != [code]):
             raise ValueError('EID_FEE_ADVISORY_IDENTITY')
         return [], {code: name}
 
-    identities = summary_identities(text)
+    identities = summary_identities(header)
     admitted = [(member, currency) for member, currency in identities if member != code]
     if ((code, 'CNY') not in identities
+            or re.search(r'基金代码[A-Z]', header)
+            or len(re.findall(r'下属基金(?:交易)?代码|份额代码', header)) != len(identities)
             or any(shares.get(member, {}).get('parent_code') != parent for member, _ in admitted)):
         raise ValueError('EID_FEE_ADVISORY_IDENTITY')
     return admitted, {code: name}

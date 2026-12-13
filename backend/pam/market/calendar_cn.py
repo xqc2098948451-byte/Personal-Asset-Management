@@ -24,7 +24,7 @@ _HOSTS = {
 }
 _DETAIL_PATHS = {
     'chinamoney': r'/chinese/(?:rdgz|bbjjr|scggbbscggscggtz)/\d{8}/\d+\.html',
-    'sse': r'/disclosure/announcement/general/c/c_\d{8}_\d+\.shtml',
+    'sse': r'/disclosure/announcement/general/(?:[a-z]+/)?c/c_\d{8}_\d+\.shtml',
     'sge': r'/jjsnotice/\d+',
 }
 _ANNUAL = {

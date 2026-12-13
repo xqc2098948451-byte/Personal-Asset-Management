@@ -47,6 +47,32 @@ describe('approved problem-first page', () => {
     } finally { wrapper.unmount(); request.mockRestore() }
   })
 
+  it.each([0, 1, 2])('groups the summary job with %i failed index fee lanes', async count => {
+    const health = clone(wire.assets.health)
+    const lanes = ['NASDAQ100', 'SP500'].map((index, i) => ({
+      lane: 'fund-fees-' + index, name: index + '费率', status: i < count ? 'FAILED' : 'CHANGED',
+      reason: i < count ? 'SOURCE_FAILED' : null, checked_at: '2026-12-02T11:00:00Z',
+      scheduled_slot: null, next_slot: null, business_date: null,
+    }))
+    Object.assign(health.data.collectors, { lanes, jobs: [{
+      job_id: 'summary', job_key: 'fund-product-summary-refresh', enabled: true, status: 'FAILED',
+      last_attempt_at: '2026-12-02T11:00:00Z', error_category: 'SOURCE_FAILED', reason: null,
+      last_success_at: null, scheduled_slot: null, last_outcome: 'FAILED', error_summary: null,
+      schema_validation_status: 'NOT_VALIDATED', last_success_data_date: null,
+    }] })
+    const transport = fixtureTransport({ '/api/v1/system/health/': health })
+    const request = vi.spyOn(api, 'request').mockImplementation((path, options) => transport.request(path, options))
+    const wrapper = mount(AdminSystemView)
+    try {
+      await flushPromises()
+      const problems = wrapper.get('[data-current-problems]')
+      expect(problems.findAll('[data-problem-root^="fund-fees-"]')).toHaveLength(count)
+      const job = problems.find('[data-problem-root="job:summary"]')
+      expect(job.exists()).toBe(count === 0)
+      if (!count) expect(job.get('summary').text()).toContain('基金产品资料概要刷新运行失败')
+    } finally { wrapper.unmount(); request.mockRestore() }
+  })
+
   it.each(['FAILED', 'PARTIAL', 'CHANGED', 'WINDOW_FAILED'] as const)('shows job errors only when there is no matching collection failure (%s)', async outcome => {
     const health = clone(wire.assets.health)
     const slot = '2026-12-02T10:00:00Z'

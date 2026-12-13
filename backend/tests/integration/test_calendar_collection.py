@@ -8,6 +8,22 @@ SLOT=datetime(2026,11,7,7,15,tzinfo=timezone.utc)
 URL='https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml'
 
 
+@pytest.mark.parametrize('directory', ['', 'jjzssgg/'])
+def test_sse_general_listing_channel(directory):
+    from pam.market.calendar_cn import discover_cn, has_listing_anchor
+
+    base = 'https://www.sse.com.cn/disclosure/announcement/general/'
+    path = f'/disclosure/announcement/general/{directory}c/c_20261211_10840609.shtml'
+    body = f'<a href="{path}">关于临时休市的通知</a>'.encode()
+    assert has_listing_anchor('sse', base, body)
+    assert discover_cn('sse', base, body, SLOT) == [dict(url='https://www.sse.com.cn' + path, kind='NOTICE')]
+    unrelated = f'<a href="{path}">关于指数调整的公告</a>'.encode()
+    assert discover_cn('sse', base, unrelated, SLOT) == []
+    for invalid in ('https://example.org' + path, path.replace('general/', 'general/a/b/'),
+                    path + '?extra=1', path + '.pdf'):
+        assert not has_listing_anchor('sse', base, f'<a href="{invalid}">休市</a>'.encode())
+
+
 def test_calendar_collector_exists():
     assert importlib.util.find_spec('pam.market.calendar_collection')is not None
 
