@@ -201,8 +201,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 217,
-   "summary": "债券试算拒绝面额含不足一分的尾数，仍返回400。历史更正草稿防抖并在切换前保存。图表仅注册 SVG。Android 安装与授权返回后提示重试并清理安装包。未部署。",
+   "revision": 218,
+   "summary": "总览页已剔除资本状态卡及请求，仅计算参数页保留。历史草稿防抖。图表仅 SVG，Android 支持安装与授权返回。未部署。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -601,10 +601,10 @@
   },
   "fingerprints_lf_sha256": {
    "backend": "1231cba966c35e6a825648ee8a1a7e6b56ba02901fa1d60c0af2ea89b1ec4699",
-   "frontend": "dd47575ebfb7795ec92d2d80650d5184a267295a6526b804237329bb5621238e",
+   "frontend": "4b47219fe2f9daaa258f17882cc01627659f6e795baee3a53dd4bef550ad66ce",
    "tooling": "b4d91312f0a31f80d746977f6b7a95873e2b3cff010e017d723246fd1af4447e",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "68c120732ac2604a9be3ddd8c23b64924367f852e7887caf8e7dad106c581bd1"
+   "references": "6c51b27e64c6d6911b66b5ad207401944d9bd7f9b61525da4dfeb7f61ec6a82e"
   }
  }
 }

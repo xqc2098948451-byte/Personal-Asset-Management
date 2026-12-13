@@ -9,19 +9,17 @@ import { showMinor } from '../finance/contracts'
 import { capitalStatus } from './capital'
 import { ROOT, type Version } from './model'
 
-const props = defineProps<{ client: ReadTransport; version: Version | string; blocked?:boolean; captured?:ReturnType<typeof capitalStatus>; problem?:string }>()
-const emit = defineEmits<{ recovered: []; refresh: [] }>()
-const localStatus = ref<ReturnType<typeof capitalStatus>>()
+const props = defineProps<{ client: ReadTransport; version: Version; blocked?: boolean }>()
+const emit = defineEmits<{ recovered: [] }>()
+const status = ref<ReturnType<typeof capitalStatus>>()
 const busy = ref(false), error = ref(''), notice = ref('')
-const status = computed(()=>overview ? props.captured : localStatus.value)
-const report = computed(()=>status.value?.report)
-const floor = computed(()=>report.value?.floor)
-const plan = computed(()=>report.value?.plan)
-const phases = { ACTIVE:'正常', DOWNSHIFT:'已降档', REARM_PENDING:'待确认恢复' }
-const labels:Record<string,string> = { equity:'股票', bond:'债券', gold:'黄金', sp500:'标普 500', ndx100:'纳斯达克 100',
-  nasdaq100:'纳斯达克 100', china_low_vol_dividend:'A股红利', short:'短债', med:'中期债', long:'长债' }
-const overview = typeof props.version === 'string'
-const parameter = (key:string)=>typeof props.version === 'string' ? undefined : props.version.configuration.parameters[key]?.value
+const report = computed(() => status.value?.report)
+const floor = computed(() => report.value?.floor)
+const plan = computed(() => report.value?.plan)
+const phases = { ACTIVE: '正常', DOWNSHIFT: '已降档', REARM_PENDING: '待确认恢复' }
+const labels: Record<string, string> = { equity: '股票', bond: '债券', gold: '黄金', sp500: '标普 500', ndx100: '纳斯达克 100',
+  nasdaq100: '纳斯达克 100', china_low_vol_dividend: 'A股红利', short: '短债', med: '中期债', long: '长债' }
+const parameter = (key: string) => props.version.configuration.parameters[key]?.value
 const pct = (value:string)=>(Number(value)*100).toFixed(2)+'%'
 const severity = ref<'success'|'warning'|'error'|'pending'>('success')
 const receipt = ref('')
@@ -36,22 +34,20 @@ const splitRule = computed(() => {
 })
 const url = ROOT + 'capital/'
 async function refresh() {
-  if (overview) return emit('refresh')
   if (busy.value) return
   busy.value = true
   error.value = ''
-  try { localStatus.value = capitalStatus(await props.client.request(url),
-    typeof props.version === 'string' ? props.version : props.version.id) }
-  catch (e) {
-    localStatus.value = undefined
-    if (overview && e instanceof ApiError && e.status === 404) return
+  try {
+    status.value = capitalStatus(await props.client.request(url), props.version.id)
+  } catch (e) {
+    status.value = undefined
     error.value = e instanceof ApiError && e.status === 404 ? '暂无对应评估，等待下一次发布。' : '资本状态读取失败，请刷新。'
   } finally { busy.value = false }
 }
 type Saving = ReturnType<typeof capitalStatus>['pending_savings'][number]
-async function execute(action:'REARM'|'PAUSE'|'RESERVE', event?:Saving) {
+async function execute(action: 'REARM' | 'PAUSE' | 'RESERVE', event?: Saving) {
   const data = status.value
-  if (overview || !data?.current || props.blocked || busy.value) return
+  if (!data?.current || props.blocked || busy.value) return
   if (action==='REARM' && (!data.can_confirm || !window.confirm('确认恢复目标 G 降档前的正常状态？'))) return
   if (action==='PAUSE' && (data.downshift_mode!=='MANUAL' || data.phase!=='ACTIVE' || !window.confirm('确认手动降档目标 G 并冻结战术操作？'))) return
   if (action==='RESERVE' && (!event || data.report.floor.state === 'UNKNOWN')) return
@@ -83,16 +79,14 @@ async function execute(action:'REARM'|'PAUSE'|'RESERVE', event?:Saving) {
   } finally { busy.value = false }
   await refresh()
 }
-if (!overview) {
-  onMounted(refresh)
-  useAutoRefresh(refresh,()=>busy.value)
-}
+onMounted(refresh)
+useAutoRefresh(refresh, () => busy.value)
 </script>
 
 <template>
-  <section v-if="!overview || status || problem" class="bento-card capital" aria-label="资本状态">
+  <section class="bento-card capital" aria-label="资本状态">
     <header><h2>资本状态</h2><button :disabled="busy" @click="refresh">刷新</button></header>
-    <p v-if="error || problem" class="error" role="alert">{{ error || problem }}</p>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
     <template v-if="status && report && floor">
       <p v-if="!status.current" class="warning" role="status">上次评估已过期，仅供参考。</p>
       <p v-if="floor.state==='SHORTFALL'" role="alert" class="warning">生存底线缺口 {{ showMinor(floor.shortfall_minor) }} 元，仅提示，不阻止操作。</p>
@@ -106,8 +100,8 @@ if (!overview) {
         <section>
           <h3>生存底线 B(t) · {{ floor.state==='UNKNOWN' ? '待核验' : floor.state==='COVERED' ? '已覆盖' : '不足' }}</h3>
           <template v-if="floor.state!=='UNKNOWN'">
-            <p>第一层现金<span v-if="!overview">（{{ parameter('survival.tier1_cash_months') }} 个月）</span>目标 {{ showMinor(floor.tier1_minor) }} 元，缺口 {{ showMinor(floor.tier1_gap_minor) }} 元</p>
-            <p>第二层累计<span v-if="!overview">（{{ parameter('survival.tier2_total_months') }} 个月）</span>目标 {{ showMinor(floor.tier2_minor) }} 元</p>
+            <p>第一层现金（{{ parameter('survival.tier1_cash_months') }} 个月）目标 {{ showMinor(floor.tier1_minor) }} 元，缺口 {{ showMinor(floor.tier1_gap_minor) }} 元</p>
+            <p>第二层累计（{{ parameter('survival.tier2_total_months') }} 个月）目标 {{ showMinor(floor.tier2_minor) }} 元</p>
             <p>已计现金 {{ showMinor(floor.cash_used_minor) }} 元 · 短债 {{ showMinor(floor.bond_used_minor) }} 元</p>
           </template>
         </section>
@@ -138,13 +132,13 @@ if (!overview) {
         </section>
         <section><h3>目标 G · {{ phases[status.phase] }}</h3>
           <p v-if="report.drawdown_threshold">组合回撤 {{ report.portfolio_drawdown ? pct(report.portfolio_drawdown) : '待核验' }} · 阈值 {{ pct(report.drawdown_threshold) }}</p>
-          <button v-if="!overview && status.current && status.can_confirm && !report.drawdown_alert" :disabled="busy || blocked" @click="execute('REARM')">确认恢复</button>
-          <button v-if="!overview && status.current && status.downshift_mode==='MANUAL' && status.phase==='ACTIVE'"
+          <button v-if="status.current && status.can_confirm && !report.drawdown_alert" :disabled="busy || blocked" @click="execute('REARM')">确认恢复</button>
+          <button v-if="status.current && status.downshift_mode==='MANUAL' && status.phase==='ACTIVE'"
             :disabled="busy || blocked" @click="execute('PAUSE')">手动降档</button>
-          <small v-if="!overview && status.current && disabledReason && (status.can_confirm || status.downshift_mode==='MANUAL')">{{ disabledReason }}</small>
+          <small v-if="status.current && disabledReason && (status.can_confirm || status.downshift_mode==='MANUAL')">{{ disabledReason }}</small>
         </section>
       </div>
-      <section v-if="!overview && status.current && status.pending_savings.length" class="capital-pending-panel">
+      <section v-if="status.current && status.pending_savings.length" class="capital-pending-panel">
         <header><h3>待切分收入 · {{ status.pending_savings.length }} 笔</h3><span class="rule">{{ splitRule }}</span></header>
         <div v-for="event in status.pending_savings" :key="event.event_key" class="saving-row">
           <time>{{ event.as_of_date }}</time>

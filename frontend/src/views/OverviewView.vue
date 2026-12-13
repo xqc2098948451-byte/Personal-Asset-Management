@@ -4,11 +4,9 @@ import LineIcon from '../components/LineIcon.vue'
 import { RouterLink } from 'vue-router'
 import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
-import { capitalStatus } from '../features/strategy/capital'
-import { api, ApiError } from '../api/client'
+import { api } from '../api/client'
 import { assetTrend, preLaunchMonths, trendEnd, trendPeriods, windowStart, type TrendPeriod } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
-import CapitalStatus from '../features/strategy/CapitalStatus.vue'
 import ChartPanel from '../components/ChartPanel.vue'
 import TrendChart from '../components/TrendChart.vue'
 import AssetTrendControls from '../components/AssetTrendControls.vue'
@@ -27,22 +25,11 @@ import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
-async function loadOverview(retry:boolean) {
+async function loadOverview() {
   const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1', overviewData)
   let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = '', coverage: ReturnType<typeof repaymentCoverage> | null = null
   const snapshots = [{ label: '总览估值与风险', snapshot: overview.snapshot }]
-  const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/'), client.request('/api/v1/finance/coverage/'),
-    client.request('/api/v1/strategy/capital/')])
-  let capital:ReturnType<typeof capitalStatus> | undefined, capitalProblem = ''
-  try {
-    if (results[3].status === 'rejected') throw results[3].reason
-    capital = capitalStatus(results[3].value, overview.strategy_version_id, overview)
-  } catch (cause) {
-    if (cause instanceof ApiError && cause.code === 'INCONSISTENT_RUN') {
-      if (retry) throw cause
-      capitalProblem = '资本状态与总览评估批次不一致，请刷新。'
-    } else if (!(cause instanceof ApiError && cause.status === 404)) capitalProblem = '资本状态读取失败，请刷新。'
-  }
+  const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/'), client.request('/api/v1/finance/coverage/')])
   try { if (results[0].status === 'rejected') throw results[0].reason
     goal = readEnvelope(results[0].value, 'risk-goal-read-v1', goalData); sameRun(overview, goal)
     snapshots.push({ label: '长期目标', snapshot: goal.snapshot ?? null })
@@ -60,15 +47,9 @@ async function loadOverview(retry:boolean) {
       coverage = response.data
     } catch { coverage = null }
   }
-  return { snapshots, overview, goal, goalProblem, denominator, denominatorProblem, coverage, capital, capitalProblem }
+  return { snapshots, overview, goal, goalProblem, denominator, denominatorProblem, coverage }
 }
-const page = useResource(async () => {
-  try { return await loadOverview(true) }
-  catch (cause) {
-    if (cause instanceof ApiError && cause.code === 'INCONSISTENT_RUN') return loadOverview(false)
-    throw cause
-  }
-}, { key: 'overview:summary', transport: client })
+const page = useResource(loadOverview, { key: 'overview:summary', transport: client })
 const history = useResource(() => loadMonthly(client, 'all'), { key: 'overview:full-monthly-trend', transport: client })
 const state = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false } } : null)
 const data = computed(() => state.value?.overview.data)
@@ -297,8 +278,6 @@ const path = computed(() => {
           <p v-if="monthlyFallback.length && state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
         </section>
       </div>
-      <CapitalStatus :key="state.overview.run_id" :client="client" :version="state.overview.strategy_version_id"
-        :captured="state.capital" :problem="state.capitalProblem" @refresh="page.refresh" />
       <div class="overview-bottom">
         <section class="bento-card overview-breakdown" aria-labelledby="breakdown-heading">
           <h2 id="breakdown-heading">资产构成</h2>
