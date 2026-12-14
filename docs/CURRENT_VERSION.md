@@ -1,11 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v3.5.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v3.6.0** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v3.5.0`（Web 提交 `d092a399`，Android `3.5.0` / `versionCode: 32`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器运行 `v3.6.0`（Web 提交 `1d01b860`，Android `3.6.0` / `versionCode: 33`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
+- **`v3.6.0`（绩效与多银行底座修复 + 开源对标实用增强）**：修正 `GET /api/v1/performance/` 的估值截止时间与 `CashCalibration` 工资/已付支出流水口径（新增 `unattributed_cash_change`、观测日数与 `<1Y` 年化提示）、策略分项开关、跨银行同债券回款主键、工作台「一键填入试算」与 `run_id/data_generation` 绑定、历史服务端 `category` 分页、`effective_artifact` 导出口径、中文邮件告警与 `terminal_failures` 监控透出、`test_release_android.py` 修复及 `PROJECT_CONTEXT.yaml` 瘦身（19.4 KiB）；新增全局「隐私/Zen 模式」、现金页 7/30/90 天资金日程与 `.ics` 导出、TWR/回撤/基准走势 ECharts 图、期报净资产变化归因拆解条、懒加载全持仓全景表与长期目标里程碑节点。
 - **`v3.5.0`（只读组合分析、导出、工作台与快捷入口）**：新增账号隔离的真实组合绩效接口与面板（`GET /api/v1/performance/`，含 `TWR`、ACT/365 年化 `MWR`、现金流中性最大回撤及恢复天数）、账号级 JSON/CSV 一键导出（`GET /api/v1/export/`，带电子表格公式注入防护）、策略页配置偏差与下一笔增配工作台、全资产纯只读 What-If 试算（`POST /api/v1/portfolio/trial/`）、站内所有者隔离风险时间线与总览移动端现金快捷入口。
 - **`v3.3.0`–`v3.3.3`（Schema v4 非对称资金体系、FMSA 与邮件告警）**：上线生存底线 `B(t)`、增量配置与 Q1/95-5 切分、目标 G 回撤熔断与人工确认恢复（`accounts.0025` / `strategy.0007`–`0010`）、Tailscale CGNAT HTTP FMSA 同步及 163 邮件告警投递，对缺项可选 TR 序列降级放行；沉淀 Round 1–3.2 历史回测（`docs/research/backtests/`）。
 - **`v3.4.0`–`v3.4.3`（Round 3.7/3.8 预设与运营闭环）**：对齐三档战略预设区间、美股 ≤ 75% 上限与 QDII 限购分配顺序，打通 `RESERVE`/`PAUSE`/`REARM` 命令与 `pam-formal-capital-services.timer`（每 15 分钟邮件投递与 FMSA 同步），隐藏总览重复 FMSA 卡片并加固 `DailyAssetSnapshot` 备份兼容链与 Android 更新校验。
