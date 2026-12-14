@@ -370,3 +370,19 @@ def test_business_inputs_drive_publication(managed_users, monkeypatch, settings,
         refresh('UNCHANGED')
     finally:
         runtime.close()
+
+
+def test_same_bond_two_banks_require_both_holding_cashflows(monkeypatch):
+    from types import SimpleNamespace
+    from pam.api import bonds
+    holdings = [dict(holding_id=bank, revision_id='rev' + bank, bank_code=bank,
+                     asset_code='123456') for bank in ('ABC', 'BOC')]
+    monkeypatch.setattr(bonds, 'account_facts', lambda ctx, module: holdings)
+    ctx = SimpleNamespace(run_id='batch', manifest={'market': []}, metrics={})
+    for bank, expected in [('ABC', 'PARTIAL'), ('BOC', 'FULL')]:
+        key = f'bond.rev{bank}.cashflow.2030-01-01'
+        ctx.metrics[key] = dict(metric_key=key, state='EVALUATED', unit='CNY', value='100',
+                                provenance=[], input_dates=[], as_of_date=None, not_evaluated_reason=None)
+        data, _ = bonds.cashflows.__wrapped__(ctx, dict(limit=50, offset=0))
+        assert data['coverage'] == expected
+        assert data['cashflows'][-1]['holding_id'] == data['cashflows'][-1]['bank_code'] == bank

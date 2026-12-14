@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { maskMoney } from '../theme/privacy'
 import CommandDrawer from '../commands/CommandDrawer.vue'
 import TableHead from '../../components/TableHead.vue'
 import { computed, reactive, ref, watch } from 'vue'
@@ -192,7 +193,7 @@ const deductionColumns = [{ label: '扣款日期' }, { label: '基金' }, { labe
           <tr v-for="plan in data.plans" :key="plan.plan_id" role="row">
             <th scope="row" role="rowheader">{{ fundTitle(plan.fund_code) }}</th>
             <td role="cell">{{ frequencies[plan.frequency_kind] }}</td>
-            <td role="cell" class="numeric">{{ showMinor(plan.amount_minor) }}<span class="binding-mobile-label" aria-hidden="true"> 元 / 期</span></td>
+            <td role="cell" class="numeric">{{ maskMoney(showMinor(plan.amount_minor)) }}<span class="binding-mobile-label" aria-hidden="true"> 元 / 期</span></td>
             <td role="cell" class="binding-account">
               <span class="binding-mobile-label" aria-hidden="true">扣款现金账户</span>
               <select :aria-label="fundTitle(plan.fund_code) + '扣款现金账户'"
@@ -236,7 +237,7 @@ const deductionColumns = [{ label: '扣款日期' }, { label: '基金' }, { labe
             <td role="cell" class="deduction-date"><time :datetime="row.deduction_date">{{ row.deduction_date }}</time></td>
             <th scope="row" role="rowheader">{{ fundTitle(row.fund_code) }}</th>
             <td role="cell" class="deduction-account">{{ row.cash_account_name }}</td>
-            <td role="cell" class="numeric">{{ showMinor(row.amount_minor) }}<span class="binding-mobile-label" aria-hidden="true"> 元</span></td>
+            <td role="cell" class="numeric">{{ maskMoney(showMinor(row.amount_minor)) }}<span class="binding-mobile-label" aria-hidden="true"> 元</span></td>
             <td role="cell">
               <span class="deduction-badge" :data-status="row.status">{{ states[row.status] }}</span>
               <small v-if="row.status === 'PENDING_NAV' && row.expected_confirmation_date">

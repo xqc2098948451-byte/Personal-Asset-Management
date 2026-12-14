@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { privacyMode } from '../theme/privacy'
 import LineIcon from '../../components/LineIcon.vue'
 import { ref } from 'vue'
 import { bondBanks, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
@@ -13,6 +14,7 @@ defineEmits<{ manage: [row: Holding] }>()
 const expanded = ref(new Set<string>())
 const compactLayout = useCompactAssetLayout()
 function money(value: string | null | undefined) {
+  if (privacyMode.value && value != null) return '****'
   return value == null ? '未提供' : fixedDecimal(value, 2).replace(/\B(?=(\d{3})+\.)/g, ',')
 }
 function toggle(id: string) {

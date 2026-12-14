@@ -9,7 +9,7 @@ it('displays operational heartbeats with timestamps and details in both monitori
   const raw = clone(wire.assets.health)
   const sources = ['fmsa_sync','email_alerts'].map((identifier,index)=>({
     ...raw.data.collectors.sources[0], identifier, source_id:identifier, collection_source_id:null,
-    enabled:true, status:index?'DEGRADED':'HEALTHY', last_attempt_at:'2026-10-10T03:11:12Z',
+    terminal_failures:index, pending_count:index*2, enabled:true, status:index?'DEGRADED':'HEALTHY', last_attempt_at:'2026-10-10T03:11:12Z',
     last_outcome:index?'NETWORK':'OK',error_category:index?'NETWORK':null, last_success_data_date:null,
   }))
   Object.assign(raw.data.collectors,{sources})
@@ -23,6 +23,8 @@ it('displays operational heartbeats with timestamps and details in both monitori
     const failed = w.get('[data-status="异常"]')
     expect(failed.text()).toContain('163 邮箱告警投递')
     expect(failed.text()).toContain('10-10')
+    expect(failed.text()).toContain('投递最终失败 1 条')
+    expect(failed.text()).toContain('待投递 2 条')
     await failed.get('button').trigger('click')
     expect(dialog.text()).toContain('NETWORK')
     expect(dialog.text()).toContain('最近实际检查')

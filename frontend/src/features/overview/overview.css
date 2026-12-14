@@ -225,7 +225,7 @@ html[data-theme="dark"] .trend-panel :deep(.trend-periods:not(.asset-trend-contr
   .dashboard-grid, .overview-bottom { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .issue-list { grid-template-columns: minmax(0, 1fr); }
   .goal-panel { grid-template-columns: minmax(0, 1fr) auto; }
-  .goal-panel progress, .goal-unavailable { grid-row: 2; grid-column: 1 / -1; }
+  .goal-panel .goal-track, .goal-unavailable { grid-row: 2; grid-column: 1 / -1; }
 }
 
 @container overview (max-width: 980px) {

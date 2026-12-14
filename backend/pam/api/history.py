@@ -82,6 +82,8 @@ def query(request, *, detail=False):
     allowed = set(pagination_keys)
     if detail:
         allowed.update(('mode', 'review'))
+    else:
+        allowed.add('category')
     try:
         values = single_query(request, allowed)
         result = pagination_query(values, prefix=prefix)
@@ -95,6 +97,10 @@ def query(request, *, detail=False):
             raise HistoryAPIError()
         result['review'] = values.get('review') == '1'
         result['mode'] = mode
+    elif 'category' in values:
+        if values['category'] not in ('SNAPSHOT', 'SEMI_ANNUAL', 'ANNUAL'):
+            raise HistoryAPIError()
+        result['category'] = values['category']
     return result
 
 
@@ -175,6 +181,12 @@ def history_list(request):
     with read_transaction():
         snapshots = MonthlySnapshot.objects.filter(owner=request.user)
         reports = HistoricalReport.objects.filter(owner=request.user)
+        category = q.pop('category', None)
+        if category == 'SNAPSHOT':
+            reports = reports.none()
+        elif category:
+            snapshots = snapshots.none()
+            reports = reports.filter(report_kind=category.replace('_', ''))
         rows = [('SNAPSHOT', pk, period) for pk, period in snapshots.values_list('pk', 'period')]
         rows += [('REPORT', pk, period) for pk, period in reports.values_list('pk', 'report_end_period')]
         rows.sort(key=lambda v: (-int(v[2].replace('-', '')), v[0], str(v[1])))

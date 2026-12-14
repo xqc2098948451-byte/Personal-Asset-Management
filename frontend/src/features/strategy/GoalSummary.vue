@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { maskMoney } from '../theme/privacy'
+import GoalMilestones from '../../components/GoalMilestones.vue'
 import { computed } from 'vue'
 import { fixedDecimal } from '../read/format'
 import { showMinor } from '../finance/contracts'
@@ -18,11 +20,12 @@ const totals = computed(() => {
 </script>
 <template>
   <section class="goal-summary" aria-label="目标计划摘要"><h3>净资产目标进度</h3>
-    <dl><div><dt>当前净资产</dt><dd>{{ net == null ? '待核验' : fixedDecimal(net,2) + ' 元' }}</dd></div>
-      <div><dt>距目标</dt><dd>{{ totals ? totals.gap + ' 元' : '待核验' }}</dd></div>
-      <div><dt>月均计划投入</dt><dd>{{ contribution }}</dd></div></dl>
+    <dl><div><dt>当前净资产</dt><dd>{{ net == null ? '待核验' : maskMoney(fixedDecimal(net,2)) + ' 元' }}</dd></div>
+      <div><dt>距目标</dt><dd>{{ totals ? maskMoney(totals.gap) + ' 元' : '待核验' }}</dd></div>
+      <div><dt>月均计划投入</dt><dd>{{ maskMoney(contribution) }}</dd></div></dl>
     <p v-if="totals">完成度 <strong>{{ totals.percentage }}%</strong></p>
     <progress v-if="totals" max="100" :value="totals.percentage" aria-label="净资产目标完成度" />
+    <GoalMilestones v-if="totals" />
     <p v-if="error" role="status">{{ error }} <button type="button" @click="$emit('retry')">重试读取</button></p>
     <p v-else-if="!enabled">目标已关闭</p><p v-else-if="!totals">等待同策略净资产及有效目标。</p>
   </section>

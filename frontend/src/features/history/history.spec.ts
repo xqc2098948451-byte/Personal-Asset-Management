@@ -27,7 +27,7 @@ function transport(overrides: Record<string, unknown> = {}) {
   } }
 }
 function mountPage(client = transport()) { return mount(HistoryView, { props: { transport: client }, global: { stubs: { ChartPanel: true } } }) }
-async function monthly(w: ReturnType<typeof mountPage>) { await flushPromises(); await w.get('[data-history-kind="MONTHLY"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises() }
+async function monthly(w: ReturnType<typeof mountPage>) { await flushPromises(); await w.get('[data-history-kind="MONTHLY"]').trigger('click'); await flushPromises(); await w.get('[data-artifact]').trigger('click'); await flushPromises() }
 async function fillSnapshot(w: ReturnType<typeof mountPage>) {
   await w.get('[name="revision-0"]').setValue(wire.history.snapshot_request.corrections[0]!.revision_id)
   await w.get('[name="correction-reason"]').setValue(wire.history.snapshot_request.reason)
@@ -85,6 +85,8 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(account.text()).toContain('最近校对余额2026-10-22');expect(account.text()).toContain('850.00')
     expect(account.text()).not.toContain('2026-10-31')
     const movements=w.get('[aria-label="报告期资金变化"]')
+    expect(w.get('.attribution').text()).toContain('部分依据缺失')
+    expect(w.get('.attribution').text()).toContain('净外部流入+150.00')
     expect(movements.text()).toContain('工资到账+150.00')
     expect(movements.text()).toContain('本月末现金（账本）1,000.00')
     const chart = w.getComponent({ name: 'ChartPanel' })
@@ -157,14 +159,14 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     } }
     const path = `/api/v1/history/snapshots/${fixture.data.artifact_id}/?mode=ORIGINAL`
     const modalPath = path + '&review=1&amendment_limit=50&amendment_offset=0'
-    const client = transport({ '/api/v1/history/?limit=50&offset=0': index, [modalPath]: response })
+    const client = transport({ '/api/v1/history/?limit=50&offset=0&category=SNAPSHOT': index, [modalPath]: response })
     const w = mountPage(client)
     try {
       await flushPromises()
       expect(w.get('.monthly-index tbody').text()).toContain('2026-11-30528.00')
-      expect(client.calls.map(call => call.path)).toEqual(['/api/v1/history/?limit=50&offset=0'])
+      expect(client.calls.map(call => call.path)).toEqual(['/api/v1/history/?limit=50&offset=0&category=SNAPSHOT'])
       await monthly(w)
-      expect(client.calls.map(call => call.path)).toEqual(['/api/v1/history/?limit=50&offset=0', modalPath])
+      expect(client.calls.map(call => call.path)).toEqual(['/api/v1/history/?limit=50&offset=0&category=SNAPSHOT', modalPath])
       const dialog = w.get('dialog[open]')
       expect(dialog.get('#history-report-title').text()).toBe('2026-11 · 月度报告')
       expect(dialog.text()).not.toContain('返回数据不符合已发布合同')
@@ -266,7 +268,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(w.text()).toContain('数据缺失'); w.unmount()
   })
   it('preserves report missing months as null trend gaps and shows monthly source chain', async () => {
-    const w = mountPage(); await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises()
+    const w = mountPage(); await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await flushPromises(); await w.get('[data-artifact]').trigger('click'); await flushPromises()
     const chart = w.findAllComponents(ChartPanel).find(chart => chart.classes().includes('report-trend'))!.props('chart')
     expect(chart.series[0].values).toEqual([null, null, null, null, null, '1000'])
     expect(w.text()).toContain('2026-05'); expect(w.text()).toContain('缺月'); expect(w.text()).toContain('月度原件来源'); w.unmount()
@@ -283,7 +285,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(w.text()).toContain('更正已保存'); w.unmount()
   })
   it('previews report amendment IDs with explicit source and confirms separately', async () => {
-    const client = transport(), w = mountPage(client); await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises()
+    const client = transport(), w = mountPage(client); await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await flushPromises(); await w.get('[data-artifact]').trigger('click'); await flushPromises()
     await w.get('[name="snapshot-amendment-0"]').setValue(wire.history.report_request.snapshot_amendment_ids[0])
     await w.get('[name="correction-reason"]').setValue(wire.history.report_request.reason)
     await w.get('form').trigger('submit'); await flushPromises()
@@ -318,12 +320,12 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(w.get('[data-commit]').attributes('disabled')).toBeDefined(); w.unmount()
   })
   it.each([403, 503])('shows honest history read HTTP %s failure', async status => {
-    const client = transport({ '/api/v1/history/?limit=50&offset=0': new ApiError(status, status === 403 ? 'OWNER_REQUIRED' : 'HISTORY_UNAVAILABLE') })
+    const client = transport({ '/api/v1/history/?limit=50&offset=0&category=SNAPSHOT': new ApiError(status, status === 403 ? 'OWNER_REQUIRED' : 'HISTORY_UNAVAILABLE') })
     const w = mountPage(client); await flushPromises(); expect(w.find('[role="alert"]').exists()).toBe(true); expect(w.find('[data-artifact]').exists()).toBe(false); w.unmount()
   })
   it('shows loading and empty list without manufacturing historical facts', async () => {
     let finish!: (value: unknown) => void
-    const client = transport({ '/api/v1/history/?limit=50&offset=0': () => new Promise(resolve => { finish = resolve }) }), w = mountPage(client)
+    const client = transport({ '/api/v1/history/?limit=50&offset=0&category=SNAPSHOT': () => new Promise(resolve => { finish = resolve }) }), w = mountPage(client)
     await flushPromises(); expect(w.text()).toContain('正在读取'); finish({ ...wire.history.list, data: [], pagination: { limit: 50, offset: 0, count: 0 } }); await flushPromises()
     expect(w.text()).toContain('暂无历史记录'); w.unmount()
   })
@@ -352,8 +354,8 @@ describe('WU037 immutable history and explicit correction workflow', () => {
   })
   it('paginates all history classes and reads the annual original', async () => {
     const first = clone(wire.history.list), next = clone(first); first.pagination.count = 51; next.pagination = { limit: 50, offset: 50, count: 51 }
-    const client = transport({ '/api/v1/history/?limit=50&offset=0': first, '/api/v1/history/?limit=50&offset=50': next }), w = mountPage(client); await flushPromises()
-    await w.get('[aria-label="下一页历史索引"]').trigger('click'); await flushPromises(); await w.get('[data-history-kind="ANNUAL"]').trigger('click'); await w.get('[data-artifact]').trigger('click'); await flushPromises()
+    const client = transport({ '/api/v1/history/?limit=50&offset=0&category=SNAPSHOT': first, '/api/v1/history/?limit=50&offset=50&category=SNAPSHOT': next }), w = mountPage(client); await flushPromises()
+    await w.get('[aria-label="下一页历史索引"]').trigger('click'); await flushPromises(); await w.get('[data-history-kind="ANNUAL"]').trigger('click'); await flushPromises(); await w.get('[data-artifact]').trigger('click'); await flushPromises()
     expect(w.text()).toContain('应有 12 月'); expect(w.text()).toContain(wire.history.annual_original.data.original_hash); w.unmount()
   })
   it.each(['STALE', 'CONFLICT'])('retains historical %s with RED plus unknown, independent of today', async status => {
@@ -427,7 +429,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect(localStorage.length + sessionStorage.length).toBe(0); restored.unmount()
   })
   it('restores report amendment IDs, include-new choice and reason after leaving the page', async () => {
-    const first = mountPage(); await flushPromises(); await first.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await first.get('[data-artifact]').trigger('click'); await flushPromises()
+    const first = mountPage(); await flushPromises(); await first.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await flushPromises(); await first.get('[data-artifact]').trigger('click'); await flushPromises()
     await first.get('[name="snapshot-amendment-0"]').setValue(wire.history.report_request.snapshot_amendment_ids[0])
     await first.get('[name="include-new-snapshots"]').setValue(true); await first.get('[name="correction-reason"]').setValue('恢复报告更正草稿'); first.unmount()
     const restored = mountPage(); await flushPromises()
@@ -454,7 +456,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
   })
   it('clears the old edit draft when the user chooses a new target or explicitly abandons it', async () => {
     const first = mountPage(); await monthly(first); await fillSnapshot(first)
-    await first.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await first.get('[data-artifact]').trigger('click'); await flushPromises()
+    await first.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await flushPromises(); await first.get('[data-artifact]').trigger('click'); await flushPromises()
     expect((first.get('[name="correction-reason"]').element as HTMLTextAreaElement).value).toBe('')
     await first.get('[name="correction-reason"]').setValue('明确放弃此草稿'); await first.get('[data-discard-draft]').trigger('click'); first.unmount()
     const restored = mountPage(); await flushPromises(); expect(restored.text()).not.toContain('已恢复未提交更正草稿'); expect(restored.find('[name="correction-reason"]').exists()).toBe(false); restored.unmount()
@@ -522,7 +524,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     index.data.push({ ...entry, artifact_id: secondId })
     const second = clone(first); second.data.artifact_id = secondId; second.data.original.artifact_id = secondId
     const secondPath = `/api/v1/history/reports/${secondId}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
-    const w = mountPage(transport({ '/api/v1/history/?limit=50&offset=0': index, [secondPath]: second }))
+    const w = mountPage(transport({ '/api/v1/history/?limit=50&offset=0&category=SEMI_ANNUAL': index, [secondPath]: second }))
     await flushPromises(); await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click'); await flushPromises()
     const reason = () => w.get<HTMLTextAreaElement>('[name="correction-reason"]')
     const amendment = () => w.get<HTMLInputElement>('[name="snapshot-amendment-0"]')

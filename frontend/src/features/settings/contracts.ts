@@ -141,6 +141,7 @@ const storageCounts = { database_bytes: nullable(integer), database_status: stat
 export const adminHealthData = shape({
   database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
     sources: optional(list(shape({ identifier:identity, enabled:nullable(bool), status:statuses,
+      terminal_failures: optional(integer), pending_count: optional(integer),
       last_attempt_at:nullable(timestamp), last_outcome:nullable(category), error_category:nullable(category) }))),
     formal_reference_history: optional(list(shape(collectionCheck))) }),
   market_refresh: optional(marketRefresh), formal_runtime: optional(formalRuntime), formal_backup: optional(formalBackup),
@@ -164,6 +165,7 @@ export const healthData = shape({
   scheduler: schedulerHealth,
   collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),
+      terminal_failures: optional(integer), pending_count: optional(integer),
       collection_source_id: optional(oneOf(...collectionSources, 'EID_PRODUCT_SUMMARIES')),
       last_attempt_at: nullable(timestamp), last_outcome: nullable(category), evidence_kind: nullable(identity),
       evidence_scope: nullable(oneOf('SOURCE_IDENTIFIER', 'MARKET_SOURCE_REVISION', 'EXACT_CNY_SHARE')), error_category: nullable(category),

@@ -17,8 +17,10 @@ import { itemTitle, months, reportOf, reportPeriodTitle } from '../features/hist
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const category = ref('MONTHLY'), offset = ref(0), chainOffset = ref(0), selected = shallowRef<HistoryItem | null>(null), mode = ref<Mode>('ORIGINAL')
-const catalog = useResource(async () => readIndex(await client.request(`/api/v1/history/?limit=50&offset=${offset.value}`)),
-  { key: () => `history:catalog:${offset.value}`, transport: client }, { refreshOnKeyChange: false })
+const categoryParam = computed(() => category.value === 'MONTHLY' ? 'SNAPSHOT' :
+  category.value === 'SEMIANNUAL' ? 'SEMI_ANNUAL' : 'ANNUAL')
+const catalog = useResource(async () => readIndex(await client.request(`/api/v1/history/?limit=50&offset=${offset.value}&category=${categoryParam.value}`)),
+  { key: () => `history:catalog:${categoryParam.value}:${offset.value}`, transport: client }, { refreshOnKeyChange: false })
 const route = (item: HistoryItem) => `/api/v1/history/${item.artifact_kind === 'SNAPSHOT' ? 'snapshots' : 'reports'}/${item.artifact_id}/`
 const detail = useResource(async () => {
   const item = selected.value, viewMode = mode.value, ownOffset = chainOffset.value
@@ -88,7 +90,8 @@ const {
 function selectCategory(next: string) {
   if (locked.value || category.value === next) return
   category.value = next; deselect()
-  if (next !== 'MONTHLY' && items.value[0]) void select(items.value[0])
+  offset.value = 0
+  void catalog.ensure()
 }
 async function select(item: HistoryItem) {
   if (locked.value) return

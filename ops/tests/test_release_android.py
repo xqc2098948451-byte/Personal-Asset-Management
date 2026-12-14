@@ -22,6 +22,9 @@ def ps_literal(value):
 @unittest.skipUnless(POWERSHELL, 'PowerShell is required for release script execution')
 class AndroidReleaseTest(unittest.TestCase):
     def run_script(self, script, arguments, prelude=''):
+        arguments += ' -SourceSha ' + 'b' * 40
+        if script == ANDROID and '-ExpectedFormalSha' not in arguments:
+            arguments += ' -ExpectedFormalSha ' + 'b' * 40
         command = prelude + f'\n& {ps_literal(script)} {arguments}'
         encoded = base64.b64encode(command.encode('utf-16-le')).decode('ascii')
         result = subprocess.run(
@@ -30,6 +33,12 @@ class AndroidReleaseTest(unittest.TestCase):
             capture_output=True, text=True, errors='replace', timeout=30,
         )
         return result.returncode, result.stdout + result.stderr
+
+    def test_source_must_match_verified_commit(self):
+        status, output = self.run_script(ANDROID, '-Version v3.2.7 -DryRun -ExpectedFormalSha ' + 'c' * 40,
+                                         prelude=NO_RELEASE_COMMANDS)
+        self.assertNotEqual(status, 0)
+        self.assertIn('Android source must match the verified Web commit', output)
 
     def test_dry_run_uses_explicit_code_and_strips_version_prefix(self):
         status, output = self.run_script(
@@ -98,10 +107,11 @@ class AndroidReleaseTest(unittest.TestCase):
                 encoding='ascii',
             )
             args = (
-                f'-Version v3.2.7 -FrontendPath {ps_literal(frontend)} '
+                '-Version v3.2.7 '
                 f'-SigningScript {ps_literal(signing)} -Notes {ps_literal("test notes")}'
             )
-            status, output = self.run_script(ANDROID, args, prelude=ANDROID_BUILD_STUBS)
+            prelude = f'$fixture = {ps_literal(root)}\n' + SOURCE_STUB + ANDROID_BUILD_STUBS
+            status, output = self.run_script(ANDROID, args, prelude=prelude)
             self.assertEqual(status, 0, output)
             self.assertIn('STAGED_ANDROID_RELEASE', output)
             self.assertIn('VERIFIED_ANDROID_RELEASE', output)
@@ -112,11 +122,16 @@ class AndroidReleaseTest(unittest.TestCase):
             self.assertEqual(metadata['versionCode'], 18)
             self.assertEqual(metadata['versionName'], '3.2.7')
             self.assertEqual(metadata['sha256'], hashlib.sha256(apk).hexdigest())
+            self.assertEqual(metadata['source_sha'], 'b' * 40)
             self.assertEqual(metadata['notes'], 'test notes')
 
     def test_formal_release_preflight_checks_signing_only_when_sync_is_needed(self):
-        prelude = FORMAL_PREFLIGHT_STUBS + NO_RELEASE_COMMANDS + r'''
+        prelude = NO_RELEASE_COMMANDS + FORMAL_PREFLIGHT_STUBS + r'''
 function ssh {
+    if ($args[0] -eq 'tencent-pam' -and $args[1] -match 'downloads/version.json') {
+        $global:LASTEXITCODE = 0
+        return (@{source_sha = 'a' * 40} | ConvertTo-Json -Compress)
+    }
     if ($args[0] -ne 'tencent-pam' -or $args[1] -notmatch 'readlink -e') {
         throw 'UNEXPECTED_RELEASE_COMMAND: ssh'
     }
@@ -142,7 +157,29 @@ function ssh {
                 self.assertNotIn('UNEXPECTED_RELEASE_COMMAND', output)
 
 
-NO_RELEASE_COMMANDS = r'''
+SOURCE_STUB = r'''
+function git {
+    $global:LASTEXITCODE = 0
+    $sha = 'b' * 40
+    switch ($args[2]) {
+        'rev-parse' {
+            if ($args[4] -cne "${sha}^{commit}") { throw 'Unexpected revision' }
+            $sha
+        }
+        'show' {
+            if ($args[3] -cne "${sha}:VERSION") { throw 'Unexpected VERSION lookup' }
+            'v3.2.7'
+        }
+        '-c' {
+            if ($args[4] -ne 'archive' -or $args[7] -cne $sha -or !$fixture) { throw 'Unexpected archive' }
+            New-Item -ItemType File -Path $args[6].Substring(9) | Out-Null
+        }
+        default { throw 'Unexpected Git command' }
+    }
+}
+'''
+
+NO_RELEASE_COMMANDS = SOURCE_STUB + r'''
 function ssh { throw 'UNEXPECTED_RELEASE_COMMAND: ssh' }
 function scp { throw 'UNEXPECTED_RELEASE_COMMAND: scp' }
 function npm { throw 'UNEXPECTED_RELEASE_COMMAND: npm' }
@@ -153,12 +190,23 @@ function Invoke-RestMethod { throw 'UNEXPECTED_RELEASE_COMMAND: HTTP' }
 
 
 ANDROID_BUILD_STUBS = r'''
+function Join-Path {
+    param($Path, $ChildPath)
+    if ($ChildPath -like 'android-release-*') { $Path = $fixture }
+    Microsoft.PowerShell.Management\Join-Path $Path $ChildPath
+}
+function tar {
+    if ($args[0] -ne '-xf' -or !(Test-Path $args[1]) -or $args[2] -ne '-C') { throw 'Unexpected extraction' }
+    Copy-Item -LiteralPath (Join-Path $fixture 'frontend') -Destination $args[3] -Recurse
+    $global:LASTEXITCODE = 0
+}
 function Invoke-RestMethod {
     param($Uri, $TimeoutSec, $MaximumRedirection, $Headers)
     if ($Uri -ne 'https://110.42.240.113/downloads/version.json') { throw 'Unexpected metadata URI' }
     @{ versionCode = 17 }
 }
 function npm.cmd {
+    if (($args -join ' ') -eq 'ci --engine-strict=false') { $global:LASTEXITCODE = 0; return }
     if (($args -join ' ') -ne 'run build' -or $env:VITE_API_ORIGIN -ne 'https://110.42.240.113' -or
         $env:ANDROID_KEYSTORE_PASSWORD) { throw 'Unexpected npm build inputs' }
     $global:LASTEXITCODE = 0
@@ -201,10 +249,10 @@ function git {
         'rev-parse' { 'b' * 40 }
         'show' { 'v3.2.7' }
         'diff' {
-            if (($args[3..6] -join ' ') -ne "--name-only $('a' * 40) $('b' * 40) frontend/") {
+            if (($args[3..6] -join ' ') -ne "--quiet $('a' * 40)^{commit} $('b' * 40) frontend/") {
                 throw 'UNEXPECTED_RELEASE_COMMAND: git diff arguments'
             }
-            if ($frontendChanged) { 'frontend/package.json' }
+            if ($frontendChanged) { $global:LASTEXITCODE = 1 }
         }
         default { throw 'UNEXPECTED_RELEASE_COMMAND: git' }
     }
@@ -231,7 +279,7 @@ class FormalAndroidWiringTest(unittest.TestCase):
         self.assertLess(deploy_check, invocation.start())
         self.assertIn('Retry with -SyncAndroid', script[invocation.end():])
         for wiring in ('Version = $Version', 'AndroidVersionCode = $AndroidVersionCode',
-                       'Notes = $AndroidNotes', 'FrontendPath = $Frontend', 'ExpectedFormalSha = $Sha'):
+                       'Notes = $AndroidNotes', 'SourceSha = $Sha', 'ExpectedFormalSha = $Sha'):
             self.assertIn(wiring, script[deploy_check:invocation.start()])
 
 

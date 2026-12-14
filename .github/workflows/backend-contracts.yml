@@ -53,6 +53,10 @@ jobs:
           tests/calculation/test_portfolio_trial.py
           tests/api/test_bond_trial.py
           tests/unit/test_fund_return_parsers.py
+          tests/unit/test_performance.py
+          tests/api/test_performance_and_export.py
+          tests/unit/test_portfolio_trial.py
+          tests/api/test_portfolio_trial.py
           tests/jobs/test_formal_runtime.py
           tests/calculation/test_valuation.py::test_confirmed_zero_position_has_no_nav_dependency_when_scoped
           tests/integration/test_archived_bond_capture.py

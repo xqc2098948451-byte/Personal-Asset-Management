@@ -1,10 +1,10 @@
 """Allowlisted ledger facts only. Never serialize raw manifests or model dictionaries."""
-import json
 
 from pam.accounts.models import (BondHoldingRevision, CashPositionRevision, CashflowEvent,
                                  HoldingRevision, InvestmentSettlement)
 from pam.core.values import utc_now
-from pam.history.models import MonthlySnapshot
+from pam.history.amendments import effective_artifact
+from pam.history.models import HistoricalReport, MonthlySnapshot
 from pam.history.period_review import metric_value
 from .common import AssetReadError, owner_get
 from .metrics import public_value
@@ -23,13 +23,19 @@ def _revisions(model, owner_id, entity, *fields):
                  'previous_revision_id', 'operation', 'as_of_date', 'created_at', *fields)
 
 
-def _snapshots(owner_id):
-    rows = MonthlySnapshot.objects.filter(owner_id=owner_id).order_by('period', 'pk').values(
-        'id', 'period', 'period_end', 'captured_at', 'snapshot_kind', 'coverage_status', 'payload')
-    for row in rows:
-        publication = json.loads(row.pop('payload')).get('publication')
+def _effective_rows(owner_id, kind):
+    snapshots = kind == 'SNAPSHOT'
+    model = MonthlySnapshot if snapshots else HistoricalReport
+    fields = ('period', 'period_end', 'captured_at', 'snapshot_kind') if snapshots else (
+        'report_kind', 'report_start_period', 'report_end_period', 'created_at')
+    for row in model.objects.filter(owner_id=owner_id).order_by(fields[1], 'pk').values('id', 'coverage_status', *fields):
+        _, latest, payload = effective_artifact(kind, row['id'], owner_id)
+        row.update(amendment_status='AMENDED' if latest else 'ORIGINAL',
+                   amended_at=latest.corrected_at if latest else None,
+                   coverage_status=payload.get('coverage_status', row['coverage_status']))
+        closing = payload if snapshots else payload['periods'].get(row['report_end_period'], {}).get('frozen_payload')
         for key in ('personal_total', 'equity', 'bond', 'gold', 'cash_total'):
-            row[key] = metric_value(publication, 'allocation.' + key)
+            row[key] = metric_value((closing or {}).get('publication'), 'allocation.' + key)
         yield row
 
 
@@ -38,12 +44,15 @@ def export_ledger(owner_id, query):
     scope = query.get('scope', 'all')
     if scope not in ('all', 'cashflow', 'holdings', 'settlements', 'snapshots'):
         raise AssetReadError('INVALID_REQUEST')
-    body = dict(schema_version='ledger-export-v1', exported_at=utc_now(), currency='CNY', scope=scope)
+    body = dict(schema_version='ledger-export-v1', exported_at=utc_now(), currency='CNY', scope=scope,
+                unit_notes={'*_minor': '人民币分', '*_units_scaled / units_scaled': '百万分之一份',
+                            'quantity_delta': '基金为百万分之一份，债券为面值分',
+                            'snapshots': '人民币元，报告取期末有效值', 'performance': '收益率与回撤为小数比率，现金变动为元'})
     if scope in ('all', 'cashflow'):
         body['cash_positions'] = _revisions(CashPositionRevision, owner_id, 'position',
-            'cash_kind', 'amount_minor', 'currency', 'storage_label', 'intended_asset_class')
+            'cash_kind', 'amount_minor', 'currency', 'intended_asset_class')
         events = CashflowEvent.objects.filter(owner_id=owner_id).order_by('as_of_date', 'created_at', 'pk')
-        body['cashflow_events'] = _rows(events, 'id', 'kind', 'as_of_date', 'amount_minor', 'label', 'created_at')
+        body['cashflow_events'] = _rows(events, 'id', 'kind', 'as_of_date', 'amount_minor', 'created_at')
     if scope in ('all', 'holdings'):
         body['holdings'] = _revisions(HoldingRevision, owner_id, 'holding',
             'holding__fund__fund_code', 'holding__module', 'holding__bucket', 'units_scaled',
@@ -58,7 +67,8 @@ def export_ledger(owner_id, query):
             'kind', 'amount_minor', 'quantity_delta', 'removed_cost_minor', 'realized_pl_minor',
             'interest_minor', 'created_at')
     if scope in ('all', 'snapshots'):
-        body['monthly_snapshots'] = list(_snapshots(owner_id))
+        body['monthly_snapshots'] = list(_effective_rows(owner_id, 'SNAPSHOT'))
+        body['historical_reports'] = list(_effective_rows(owner_id, 'REPORT'))
     if scope == 'all':
         summary = performance_body(owner_id, 'ALL')['data']
         summary.pop('curve')

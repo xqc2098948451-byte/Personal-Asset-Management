@@ -271,25 +271,43 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     assets = {key: minor(getattr(allocation, key).value) for key in ('equity', 'bond', 'gold')}
     assets['bond'] -= floor['bond_used_minor']
     plan = allocate_increment(free, assets, bands('allocation', assets), {})
+    disabled = set()
+    for group in ('equity', 'bond', 'gold'):
+        try:
+            enabled = parameter(f'settings.{group}.enabled')
+        except KeyError:
+            # Older parameter registries have no independent gold switch.
+            if group != 'gold':
+                raise
+            enabled = True
+        if enabled is False:
+            disabled.add(group)
+            plan['unallocated_minor'] += plan['buy_minor'][group]
+            plan['buy_minor'][group] = 0
     equity = {key: sum(minor(pos.value) for pos in positions if pos.equity_bucket == key)
               for key in ('sp500', 'nasdaq100', 'china_low_vol_dividend')}
     budget = plan['buy_minor']['equity']
     conflicts = []
-    inputs = (p['accounts'], constraints if fresh else [], state['spent'], budget, state.get('plan_buckets'))
-    limits = (remaining_limits(*inputs, conflicts=conflicts) if ruleset == ROUND_37
-              else _legacy_remaining_limits(*inputs))
-    if conflicts:
-        result['limit_conflicts'] = sorted(conflicts, key=lambda row: row['codes'])
-    allocate = equity_increment if ruleset else allocate_increment
-    detail = allocate(budget, equity, bands('equity', equity), limits)
-    if ruleset:
-        plan.update(us_equity_share=detail['us_equity_share'], us_equity_capped=detail['us_equity_capped'])
+    if 'equity' in disabled:
+        limits = {}
+        detail = dict(buy_minor=dict.fromkeys(equity, 0), q1_minor={}, unallocated_minor=0)
+    else:
+        inputs = (p['accounts'], constraints if fresh else [], state['spent'], budget, state.get('plan_buckets'))
+        limits = (remaining_limits(*inputs, conflicts=conflicts) if ruleset == ROUND_37
+                  else _legacy_remaining_limits(*inputs))
+        if conflicts:
+            result['limit_conflicts'] = sorted(conflicts, key=lambda row: row['codes'])
+        allocate = equity_increment if ruleset else allocate_increment
+        detail = allocate(budget, equity, bands('equity', equity), limits)
+        if ruleset:
+            plan.update(us_equity_share=detail['us_equity_share'], us_equity_capped=detail['us_equity_capped'])
     plan['q1_destinations'] = ['MMF', 'SHORT_BOND']
     plan.update(equity_minor=detail['buy_minor'], q1_minor=detail['q1_minor'],
                 unallocated_minor=plan['unallocated_minor'] + detail['unallocated_minor'])
     plan['buy_minor']['equity'] = sum(detail['buy_minor'].values())
     bond = plan['buy_minor']['bond']
-    barbell = {k: int(bond * parameter(f'bond.barbell.{k}_share')) for k in ('short', 'med', 'long')}
+    barbell = {k: 0 if 'bond' in disabled else int(bond * parameter(f'bond.barbell.{k}_share'))
+               for k in ('short', 'med', 'long')}
     barbell['short'] += bond - sum(barbell.values())
     plan['barbell_minor'] = barbell
     qdii_codes = {a['entity'].get('fund_code') for a in p['accounts'] if a['entity'].get('bucket') in limits}

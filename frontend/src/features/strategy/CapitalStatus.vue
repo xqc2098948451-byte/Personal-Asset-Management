@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { maskMoney, privacyMode } from '../theme/privacy'
 import { computed, onMounted, ref } from 'vue'
 import type { ReadTransport } from '../read/resource'
 import { ApiError } from '../../api/client'
@@ -89,7 +90,7 @@ useAutoRefresh(refresh, () => busy.value)
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <template v-if="status && report && floor">
       <p v-if="!status.current" class="warning" role="status">上次评估已过期，仅供参考。</p>
-      <p v-if="floor.state==='SHORTFALL'" role="alert" class="warning">生存底线缺口 {{ showMinor(floor.shortfall_minor) }} 元，仅提示，不阻止操作。</p>
+      <p v-if="floor.state==='SHORTFALL'" role="alert" class="warning">生存底线缺口 {{ maskMoney(showMinor(floor.shortfall_minor)) }} 元，仅提示，不阻止操作。</p>
       <p v-if="report.drawdown_alert" role="alert" class="warning">
         <strong>组合回撤告警</strong> <span v-if="report.portfolio_drawdown">{{ pct(report.portfolio_drawdown) }}</span>
         <span v-if="report.drawdown_threshold">（阈值 {{ pct(report.drawdown_threshold) }}）</span>
@@ -100,25 +101,25 @@ useAutoRefresh(refresh, () => busy.value)
         <section>
           <h3>生存底线 B(t) · {{ floor.state==='UNKNOWN' ? '待核验' : floor.state==='COVERED' ? '已覆盖' : '不足' }}</h3>
           <template v-if="floor.state!=='UNKNOWN'">
-            <p>第一层现金（{{ parameter('survival.tier1_cash_months') }} 个月）目标 {{ showMinor(floor.tier1_minor) }} 元，缺口 {{ showMinor(floor.tier1_gap_minor) }} 元</p>
-            <p>第二层累计（{{ parameter('survival.tier2_total_months') }} 个月）目标 {{ showMinor(floor.tier2_minor) }} 元</p>
-            <p>已计现金 {{ showMinor(floor.cash_used_minor) }} 元 · 短债 {{ showMinor(floor.bond_used_minor) }} 元</p>
+            <p>第一层现金（{{ parameter('survival.tier1_cash_months') }} 个月）目标 {{ maskMoney(showMinor(floor.tier1_minor)) }} 元，缺口 {{ maskMoney(showMinor(floor.tier1_gap_minor)) }} 元</p>
+            <p>第二层累计（{{ parameter('survival.tier2_total_months') }} 个月）目标 {{ maskMoney(showMinor(floor.tier2_minor)) }} 元</p>
+            <p>已计现金 {{ maskMoney(showMinor(floor.cash_used_minor)) }} 元 · 短债 {{ maskMoney(showMinor(floor.bond_used_minor)) }} 元</p>
           </template>
         </section>
         <section>
           <h3>增量战略配置 · 元</h3>
           <template v-if="plan">
-            <p><span v-for="(amount,key) in plan.buy_minor" :key="key">{{ labels[key] }} {{ showMinor(amount) }}&emsp;</span></p>
-            <p>未分配 {{ showMinor(plan.unallocated_minor) }} · 战术预留 {{ showMinor(report.tactical_reserved_minor) }}</p>
+            <p><span v-for="(amount,key) in plan.buy_minor" :key="key">{{ labels[key] }} {{ maskMoney(showMinor(amount)) }}&emsp;</span></p>
+            <p>未分配 {{ maskMoney(showMinor(plan.unallocated_minor)) }} · 战术预留 {{ maskMoney(showMinor(report.tactical_reserved_minor)) }}</p>
             <details><summary>配置明细与 Q1 队列（{{ Object.keys(plan.q1_minor).length }}）{{ report.anomaly ? ' · 申购状态异常' : '' }}</summary>
-            <p v-if="plan.equity_minor">股票明细 · <span v-for="(amount,key) in plan.equity_minor" :key="key">{{ labels[key] }} {{ showMinor(amount) }}&emsp;</span></p>
-            <p v-if="plan.barbell_minor">债券明细 · <span v-for="(amount,key) in plan.barbell_minor" :key="key">{{ labels[key] }} {{ showMinor(amount) }}&emsp;</span></p>
+            <p v-if="plan.equity_minor">股票明细 · <span v-for="(amount,key) in plan.equity_minor" :key="key">{{ labels[key] }} {{ maskMoney(showMinor(amount)) }}&emsp;</span></p>
+            <p v-if="plan.barbell_minor">债券明细 · <span v-for="(amount,key) in plan.barbell_minor" :key="key">{{ labels[key] }} {{ maskMoney(showMinor(amount)) }}&emsp;</span></p>
             <p v-if="plan.us_equity_share || plan.us_equity_capped">
               <span v-if="plan.us_equity_share">当前美股占股票 {{ pct(plan.us_equity_share) }} </span>
               <strong v-if="plan.us_equity_capped">已按美股合计 75% 上限调整</strong>
             </p>
             <p>Q1 队列 · <span v-if="!Object.keys(plan.q1_minor).length">无待分配资金</span>
-              <span v-for="(amount,key) in plan.q1_minor" :key="key">{{ labels[key] ?? key }} {{ showMinor(amount) }}&emsp;</span>
+              <span v-for="(amount,key) in plan.q1_minor" :key="key">{{ labels[key] ?? key }} {{ maskMoney(showMinor(amount)) }}&emsp;</span>
               {{ report.resumed ? '已恢复分配' : '' }} {{ report.anomaly ? '申购状态异常' : '' }}</p>
             <p v-if="Object.keys(plan.q1_minor).length && plan.q1_destinations.length">
               暂存去向 · {{ plan.q1_destinations.map(key=>key==='MMF'?'货币基金':'短债').join(' / ') }}
@@ -143,13 +144,13 @@ useAutoRefresh(refresh, () => busy.value)
         <div v-for="event in status.pending_savings" :key="event.event_key" class="saving-row">
           <time>{{ event.as_of_date }}</time>
           <span>{{ event.kind==='SALARY' ? '工资' : '收入' }}{{ event.label ? ' · ' + event.label : '' }}</span>
-          <strong>{{ showMinor(event.amount_minor) }} 元</strong>
+          <strong>{{ maskMoney(showMinor(event.amount_minor)) }} 元</strong>
           <button :disabled="busy || blocked || floor.state==='UNKNOWN'" @click="execute('RESERVE', event)">按当前规则切分</button>
         </div>
         <small v-if="disabledReason || floor.state==='UNKNOWN'">{{ disabledReason || '生存底线待核验，暂不能切分' }}</small>
       </section>
     </template>
-    <p v-if="notice" :class="severity" role="status">{{ receipt }} {{ notice }}
+    <p v-if="notice" :class="severity" role="status">{{ privacyMode && receipt ? '****' : receipt }} {{ privacyMode && notice.includes('元') ? '****' : notice }}
       <button v-if="severity==='pending'" :disabled="busy" @click="refresh">核对最新状态</button>
     </p>
   </section>

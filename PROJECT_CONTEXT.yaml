@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 185,
-   "summary": "汇率校验日期与每百美元报价。正式估值按账户输入去重，保留双代次校验。申购公告解析拆入 purchase_notices，保留原解析入口。已上线 v3.4.8。",
+   "revision": 186,
+   "summary": "汇率按每百美元校验，估值输入去重并复核双代次。采集排期不变。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -35,28 +35,17 @@
    ],
    "refs": [
     "backend/pam/market/calendar_collection.py",
-    "backend/pam/market/gold_report_repair.py",
     "backend/pam/market/nav_disclosure_policy.py",
     "backend/pam/jobs/collection_schedule.py",
-    "backend/pam/jobs/error_summary.py",
     "backend/pam/market/yield_runtime.py",
-    "backend/pam/jobs/report_collection_schedule.py",
     "backend/pam/market/formal_reference_schedule.py",
     "backend/tests/jobs/",
-    "backend/tests/market/test_yield_runtime.py",
     "backend/pam/market/bond_quote_store.py",
-    "backend/pam/market/migrations/0038_chinabond_bank_guards.py",
-    "backend/tests/market/test_chinabond_bank_profiles.py",
     "backend/pam/jobs/formal_collection_scope.py",
-    "backend/pam/market/universe_store.py",
     "backend/pam/jobs/management/commands/check_formal_release_idle.py",
-    "docs/superpowers/plans/2026-12-01-announcement-isolation.md",
-    "backend/pam/jobs/capital_services.py",
     "backend/pam/jobs/formal_runtime.py",
-    "backend/tests/unit/test_fund_return_parsers.py",
     "backend/pam/market/fund_return_parsers.py",
-    "backend/pam/market/purchase_notices/",
-    "backend/pam/jobs/management/commands/inspect_history_archive.py"
+    "backend/pam/market/purchase_notices/"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -67,26 +56,14 @@
     "as_of": "2026-12-13",
     "refs": [
      "docs/evidence/formal-announcement-isolation-20261201.json",
-     "docs/evidence/formal-single-round-20261126.json",
-     "docs/evidence/formal-fund-supplement-20261126.json",
-     "docs/evidence/formal-dividend-backfill-20261126.json",
-     "docs/evidence/formal-fund-archive-reuse-20261126.json",
-     "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
-     "docs/evidence/formal-gold-annual-repair-20261129.json",
-     "docs/evidence/formal-market-collection-20261126.json",
-     "docs/evidence/fund-purchase-monitor-20261123.json",
-     "backend/tests/market/test_batch2_collection.py",
-     "backend/tests/market/test_batch2_nav.py",
-     "backend/tests/collector/test_fund_live_collectors.py",
-     "backend/tests/integration/test_market_retention_job.py",
-     "backend/tests/api/test_history_archive.py"
+     "docs/evidence/formal-single-round-20261126.json"
     ]
    }
   },
   {
    "id": "holdings",
-   "revision": 60,
-   "summary": "复核开户行隔离、定投手工锚点与批量冻结，已部署至 v3.4.8。",
+   "revision": 61,
+   "summary": "开户行隔离与冻结规则不变，债券回款覆盖按持仓和券码核对。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -97,9 +74,7 @@
     "backend/pam/accounts/confirmation.py",
     "backend/pam/accounts/api.py",
     "backend/tests/database/",
-    "backend/tests/api/test_bond_purchase_lots.py",
-    "frontend/src/features/manual/ManualConfirmationDrawer.vue",
-    "frontend/src/features/commands/intent.ts"
+    "frontend/src/features/manual/ManualConfirmationDrawer.vue"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -110,19 +85,14 @@
     "as_of": "2026-11-27",
     "refs": [
      "docs/evidence/formal-bond-dca-ui-20261126.json",
-     "docs/evidence/account-feature-production-20261123.json",
-     "backend/tests/database/test_fund_confirmation.py",
-     "frontend/src/features/manual/manual-language.spec.ts",
-     "frontend/src/features/manual/manual-components.spec.ts",
-     "frontend/src/features/manual/entry-components.spec.ts",
-     "frontend/tests/manual-confirmation.spec.ts"
+     "docs/evidence/account-feature-production-20261123.json"
     ]
    }
   },
   {
    "id": "finance",
-   "revision": 61,
-   "summary": "本地新增收益率、回撤及全资产只读试算。独立增减按元到分，重算战略基数、子类权重、美股75%和底线缺口。未部署。",
+   "revision": 63,
+   "summary": "个人总资产绩效按估值截点识别工资与支出校对，披露未归因差额。停用子组的预算留存。基准按重合日价格归一，净资产归因保留残差。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -132,27 +102,18 @@
    "refs": [
     "docs/superpowers/specs/2026-11-14-deviation-calculation-standard.md",
     "backend/pam/calculation/assessment.py",
-    "backend/pam/jobs/formal_inputs.py",
-    "backend/pam/calculation/fund_summary.py",
     "backend/pam/calculation/allocation.py",
     "backend/pam/calculation/goals.py",
     "backend/pam/calculation/bonds/cost_xirr.py",
-    "backend/tests/calculation/test_rollover_recommendations.py",
-    "backend/pam/market/formal_calendar_seed.py",
-    "docs/research/backtests/runs/20261212-184551-round3_7-strategic-ranges-us-cap/report.md",
     "backend/tests/test_asymmetric_capital.py",
-    "backend/tests/test_batch2_capital.py",
     "backend/pam/strategy/presets.py",
     "backend/pam/calculation/adapters/capital_state.py",
     "backend/pam/core/email_alerts.py",
-    "docs/research/backtests/runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md",
-    "backend/tests/calculation/test_portfolio_trial.py",
     "backend/pam/calculation/bonds/portfolio_trial.py",
-    "backend/pam/strategy/api.py",
-    "backend/pam/calculation/adapters/capital_inputs.py",
     "backend/pam/calculation/portfolio_trial.py",
-    "backend/tests/unit/test_portfolio_trial.py",
-    "backend/pam/calculation/performance.py"
+    "backend/pam/calculation/performance.py",
+    "backend/pam/calculation/asymmetric_capital.py",
+    "backend/pam/api/performance.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -164,14 +125,15 @@
     "refs": [
      "docs/evidence/formal-market-collection-20261126.json",
      "docs/evidence/dividend-fee-parser-release-20261117.json",
-     "backend/tests/api/test_strategy_versions.py"
+     "backend/tests/api/test_performance_and_export.py",
+     "backend/tests/test_asymmetric_capital.py"
     ]
    }
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 57,
-   "summary": "总览快捷入口一次定位余额、工资状态或支出付款校对。沿用原确认流程，负债口径不变。仅本地。",
+   "revision": 59,
+   "summary": "总览入口改称支出校对，原现金与负债确认路径不变。新增只读现金日程和无金额日历导出。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -184,9 +146,9 @@
    "refs": [
     "backend/pam/accounts/cashflow.py",
     "backend/pam/calculation/closure_inputs.py",
-    "backend/tests/calculation/test_closure_inputs.py",
     "frontend/src/features/finance/LiabilityFinancialState.vue",
-    "frontend/src/features/cash/CashCalibration.vue"
+    "frontend/src/features/cash/CashCalibration.vue",
+    "frontend/src/features/cash/CashSchedule.vue"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -196,17 +158,14 @@
    "evidence": {
     "as_of": "2026-12-13",
     "refs": [
-     "docs/evidence/backup-liability-release-20261115.json",
-     "frontend/src/features/cash/cashflow-form.spec.ts",
-     "frontend/src/features/cash/dca-deductions.spec.ts",
-     "frontend/src/features/finance/financial-state.spec.ts"
+     "docs/evidence/backup-liability-release-20261115.json"
     ]
    }
   },
   {
    "id": "api-ui",
-   "revision": 220,
-   "summary": "本地新增收益面板、账本导出、配置偏差与下一笔、组合试算和本人风险时间线。总览不恢复资本状态卡。未部署。",
+   "revision": 222,
+   "summary": "试算绑定批次，支持预算填入与现金平衡。分类分页、有效修订导出、风险懒加载与邮件投递计数。新增隐私遮罩、绩效曲线、同批持仓表与目标刻度，未部署。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -224,30 +183,23 @@
     "backend/pam/api/urls.py",
     "frontend/src/api/client.ts",
     "frontend/src/router/index.ts",
-    "frontend/src/router/router.spec.ts",
-    "frontend/tests/fund-holding-display.spec.ts",
     "frontend/src/features/",
-    "backend/pam/api/runtime_observation.py",
-    "backend/pam/api/dca_deductions.py",
-    "backend/pam/api/fund_collection_monitor.py",
     "docs/context/display-snapshots.yaml",
-    "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
-    "backend/pam/api/formal_collection_health.py",
-    "frontend/src/features/read/FundAssetWorkspace.vue",
-    "frontend/src/features/strategy/strategy.spec.ts",
     "frontend/android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java",
-    "frontend/src/features/mobile/update.spec.ts",
     "frontend/src/features/strategy/CapitalStatus.vue",
     "frontend/src/features/history/useHistoryCorrections.ts",
-    "frontend/src/charts/echarts.ts",
-    "frontend/src/features/mobile/update.ts",
     "backend/pam/api/portfolio_trial.py",
-    "backend/tests/api/test_portfolio_trial.py",
     "backend/tests/api/test_performance_and_export.py",
     "frontend/src/features/strategy/AllocationWorkbench.vue",
     "frontend/src/features/strategy/PortfolioTrial.vue",
     "frontend/src/features/risk/RiskTimeline.vue",
-    "frontend/src/features/strategy/allocation.spec.ts"
+    "backend/pam/api/export.py",
+    "backend/pam/api/history.py",
+    "frontend/src/features/bonds/HoldingCashflowsPanel.vue",
+    "frontend/src/features/history/export.ts",
+    "frontend/src/features/theme/privacy.ts",
+    "frontend/src/features/overview/PortfolioHoldingsOverview.vue",
+    "frontend/src/features/history/PeriodReport.vue"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -260,25 +212,17 @@
      "backend/tests/api/test_system_contracts.py",
      "backend/tests/api/test_history_contracts.py",
      "backend/tests/api/test_managed_accounts.py",
-     "backend/tests/api/test_formal_collection_health.py",
-     "backend/tests/unit/test_collection_day_health.py",
-     "frontend/src/features/settings/problem-page.spec.ts",
-     "frontend/src/features/settings/formal-operations.spec.ts",
-     "frontend/src/features/market-references/market-references.spec.ts",
-     "frontend/src/features/bonds/bond-portfolio-trial.spec.ts",
-     "docs/evidence/formal-account-admin-release-20261125.json",
-     "frontend/src/runtime.spec.ts",
-     "frontend/src/components/icons.spec.ts",
-     "frontend/tests/strategy-layout.spec.ts",
-     "frontend/src/features/history/history.spec.ts",
-     "frontend/src/layouts/android-download.spec.ts"
+     "backend/tests/api/test_history_api.py",
+     "frontend/src/features/strategy/allocation.spec.ts",
+     "frontend/src/features/bonds/bonds.spec.ts",
+     "frontend/src/features/settings/services.spec.ts"
     ]
    }
   },
   {
    "id": "backup-runtime",
-   "revision": 168,
-   "summary": "发布核验日备列权限与模式摘要，仅实际迁移后允许刷新并复验。已部署至 v3.4.8。",
+   "revision": 169,
+   "summary": "发布测试核验 Android 与正式 Web 同一源码 SHA，发布与日备脚本不变。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -293,8 +237,6 @@
    "refs": [
     "backend/pam/config/formal.py",
     "backend/pam/backup/split_all_sources_contract.py",
-    "backend/tests/integration/test_fund_disclosure_backup.py",
-    "ops/tests/test_formal_units.py",
     "ops/local/README.md",
     "backend/pam/backup/split_restore.py",
     "ops/server/formal/backup_daily.py",
@@ -302,14 +244,9 @@
     "backend/pam/backup/trial_v2.py",
     "backend/tests/backup/",
     "backend/pam/authentication/account_purge.py",
-    "ops/server/formal/pam-formal-collection.slice",
-    "ops/server/pam-trial-backup-check.timer.in",
-    "backend/tests/unit/test_trial_backup_outcome.py",
-    "backend/tests/integration/test_split_backup.py",
     "ops/local/release_android.ps1",
     "ops/local/release_formal.ps1",
-    "backend/pam/backup/managed_private.py",
-    "ops/tests/test_formal_daily_backup.py"
+    "backend/pam/backup/managed_private.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -325,8 +262,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 103,
-   "summary": "索引达90%告警，仍限24KiB。后端CI增加债券、汇率及正式估值测试。已随 v3.4.8 上线同步。",
+   "revision": 104,
+   "summary": "根索引拆分补充路径，CI 增补绩效、导出和组合试算契约。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -341,8 +278,9 @@
     ".github/workflows/backend-contracts.yml",
     ".github/workflows/frontend-contracts.yml",
     ".github/workflows/source05-transport-admission.yml",
-    "docs/superpowers/plans/2026-11-26-formal-market-collection.md",
-    "ops/tests/test_release_baselines.py"
+    "ops/tests/test_release_baselines.py",
+    "ops/tests/test_release_android.py",
+    "docs/context/module-refs.md"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -352,7 +290,8 @@
    "evidence": {
     "as_of": "2026-12-13",
     "refs": [
-     "docs/evidence/project-context-20261108.json"
+     "docs/evidence/project-context-20261108.json",
+     "docs/DEVELOPMENT_STATUS.md"
     ]
    }
   }
@@ -369,6 +308,16 @@
   ]
  },
  "decisions": [
+  {
+   "id": "readonly-personal-analytics",
+   "summary": "隐私模式只控制显示，账本导出保留金额，日程只导出日期和类型。净资产归因沿用冻结收支，指数对比不参与估值。",
+   "refs": [
+    "frontend/src/features/cash/schedule.spec.ts",
+    "frontend/src/features/overview/portfolio-privacy.spec.ts",
+    "frontend/src/features/overview/performance.spec.ts",
+    "backend/tests/api/test_performance_and_export.py"
+   ]
+  },
   {
    "id": "purchase-monitor-combined-cap",
    "summary": "V7 回放按原公告核对合并限额生效日、人民币份额代码与阈值。采集与定投仍用 V6，启用须同步接入跨份额累计。",
@@ -461,8 +410,8 @@
   }
  ],
  "delivery": {
-  "as_of": "2026-12-13",
-  "summary": "正式 Web + Android v3.4.8 已发布并核验（Web 05a3a824，Android versionCode 31）。",
+  "as_of": "2026-12-14",
+  "summary": "正式 Web 与 Android v3.5.0 已核验（d092a399，versionCode 32）。本轮修复属于后续工作区变更。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -479,8 +428,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.4.8 Web 与 Android 正式包（versionCode 31）、资本服务/日备/日志清理/存储守卫定时器已上线运行。",
-  "formal_slice_verification": "2026-12-13 正式日备与原生恢复 VERIFIED，v3.4.8 发布后健康探针及全部核心服务 active。"
+  "formal_slice_deployment": "v3.5.0 双端已发布，定时器沿用既有部署。",
+  "formal_slice_verification": "12月14日双端切换核验见开发状态。12月13日日备与原生恢复 VERIFIED。"
  },
  "open_work": [
   {
@@ -536,7 +485,7 @@
   {
    "id": "natural-evidence",
    "status": "PARTIAL",
-   "summary": "上线 v3.4.7–v3.4.8 后 PG 写锁/指标体积收敛、304 命中率与 Android 3.4.8 真机更新待观测。",
+   "summary": "PG 写锁、指标体积、304 命中率及 Android 真机更新待观测。",
    "refs": [
     "docs/DEVELOPMENT_STATUS.md",
     "docs/CURRENT_VERSION.md"
@@ -557,6 +506,16 @@
    "refs": [
     "ops/server/formal/README.md",
     "docs/DEVELOPMENT_STATUS.md"
+   ]
+  },
+  {
+   "id": "group-a-acceptance",
+   "status": "PARTIAL",
+   "summary": "后续修复待发布与现场核验。总览快捷入口的旧文案断言待同步。",
+   "refs": [
+    "frontend/src/features/read/overview-presentation.spec.ts",
+    "frontend/src/views/OverviewView.vue",
+    "backend/tests/api/test_history_api.py"
    ]
   }
  ],
@@ -611,11 +570,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "907712d160e8ddadb5e102f8331034877ed17616e7618db1e50e45a5e6ff0555",
-   "frontend": "23605337be95f86071f36411842a34120561e6733aa72a5960bd23b8b84aa328",
-   "tooling": "b4d91312f0a31f80d746977f6b7a95873e2b3cff010e017d723246fd1af4447e",
+   "backend": "e2b2772bf95b6e35c123198a73cfe9999aec42be351e766daf4e9c740cc722bc",
+   "frontend": "197312618c02c4002f9ace8e8c338cf0573ee058265054f2d557dfdcda3f4b9e",
+   "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "3839064e92c071baa75c5756777a09532b08b5fcabdfce391fc09947400842e3"
+   "references": "c49eb8c5570ddc1b5d7beb6a25d4fdbd06efdc463116ab031a5944fbe719d356"
   }
  }
 }

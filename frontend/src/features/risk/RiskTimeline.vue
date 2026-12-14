@@ -12,23 +12,36 @@ const account = computed(()=>session.accountId ?? (session.authenticated && sess
 const key = computed(()=>account.value==null ? null : 'pam:risk:last-seen:'+account.value)
 const open = ref(false), seen = ref('')
 const root = '/api/v1/risk/?current_or_resolved='
-const { value, error, refresh, busy } = useResource(async()=>{
-  const [raw, history] = await Promise.all([props.client.request(root+'current'),props.client.request(root+'resolved')])
-  const current = readEnvelope(raw,'risk-goal-read-v1',currentData)
-  const first = readResolved(history,0)
-  // The API pages oldest first. Fetch the latest window without walking the full history.
+const ownerKey = () => 'risk:timeline:'+session.sessionEpoch+':'+account.value
+const current = useResource(async()=>{
+  const raw = await props.client.request(root+'current')
+  const envelope = readEnvelope(raw,'risk-goal-read-v1',currentData)
+  return [...envelope.data.known_findings,...envelope.data.unknown_rules].filter(f=>f.status!=='GREEN')
+    .map(f=>({id:JSON.stringify([f.definition.rule_id,f.definition.scope,f.status]),
+      at:envelope.calculated_at, finding:f, resolved:''}))
+}, {key:ownerKey,transport:props.client,freshForMs:0})
+const history = useResource(async()=>{
+  const first = readResolved(await props.client.request(root+'resolved'),0)
   const offset = Math.max(0,first.pagination.count-50)
   const latest = offset ? readResolved(await props.client.request(root+'resolved&offset='+offset),offset) : first
-  const active = [...current.data.known_findings,...current.data.unknown_rules].filter(f=>f.status!=='GREEN')
-    .map(f=>({id:current.data.assessment_id+f.input_hash, at:current.calculated_at, finding:f, resolved:''}))
-  const resolved = latest.data.resolved_findings.map(e=>({id:e.id, at:e.resolved_at, finding:e.finding, resolved:e.resolution_reason}))
-  return { events:[...active,...resolved].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)), truncated:offset>0 }
-}, {key:()=> 'risk:timeline:'+session.sessionEpoch+':'+account.value,transport:props.client,freshForMs:0})
+  const events = latest.data.resolved_findings.map(e=>({
+    id:JSON.stringify([e.finding.definition.rule_id,e.finding.definition.scope,e.finding.status,e.resolution_reason,e.id]),
+    at:e.resolved_at, finding:e.finding, resolved:e.resolution_reason}))
+  return {events,truncated:offset>0}
+}, {key:()=>ownerKey()+':resolved',transport:props.client},{immediate:false,refreshOnKeyChange:false})
+watch(open,visible=>{ if (visible) void history.ensure() })
+const busy = computed(()=>current.busy.value || history.busy.value)
+const error = computed(()=>current.error.value || history.error.value)
+function refresh() { void current.refresh(); void history.refresh() }
+const events = computed(()=>{
+  const all = [...(current.value.value??[]),...(history.value.value?.events??[])]
+  return [...new Map(all.map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))
+})
 watch(key, storage=>{
   open.value=false
   try { seen.value=storage ? localStorage.getItem(storage)??'' : '' } catch { seen.value='' }
 },{immediate:true,flush:'sync'})
-const latest = computed(()=>value.value?.events[0]?.id??'')
+const latest = computed(()=>current.value.value?.length ? JSON.stringify([...new Set(current.value.value.map(e=>e.id))].sort()) : '')
 watch([open,latest],([visible,id])=>{
   if (!visible || !id || !key.value) return
   seen.value=id
@@ -43,16 +56,16 @@ watch([open,latest],([visible,id])=>{
     <div v-if="open">
       <p v-if="error">风险记录读取失败。</p>
       <p v-else-if="busy">正在读取…</p>
-      <p v-else-if="!value?.events.length">暂无风险提醒。</p>
+      <p v-else-if="!events.length">暂无风险提醒。</p>
       <ol v-else>
-        <li v-for="event in value.events" :key="event.id">
+        <li v-for="event in events" :key="event.id">
           <time :datetime="event.at">{{ new Date(event.at).toLocaleString('zh-CN') }}</time>
           <b>{{ event.resolved?'已解除':label(event.finding.status) }}</b>
           <div>{{ label(event.finding.definition.module) }} · {{ label(event.finding.definition.scope) }}</div>
           <small>{{ event.resolved?label(event.resolved):event.finding.reason?reason(event.finding.reason):event.finding.definition.rule_id }}</small>
         </li>
       </ol>
-      <small v-if="value?.truncated">仅显示最近 50 条解除记录。</small>
+      <small v-if="history.value.value?.truncated">仅显示最近 50 条解除记录。</small>
       <button :disabled="busy" @click="refresh()">刷新风险记录</button>
     </div>
   </section>

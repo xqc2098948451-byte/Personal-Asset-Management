@@ -207,6 +207,8 @@ def _capital_services():
             version='V1', collection_source_id=None, enabled=enabled, enabled_reason=None,
             evidence_kind='SourceRefreshState', evidence_scope='SOURCE_IDENTIFIER',
             last_attempt_at=attempted, last_outcome=outcome, last_success_at=payload.get('last_success'),
+            pending_count=AlertDelivery.objects.filter(status__in=['PENDING', 'SENDING']).count()
+                if name == 'email_alerts' else 0,
             terminal_failures=AlertDelivery.objects.filter(status='FAILED').count() if name == 'email_alerts' else 0,
             error_category=None if outcome == 'OK' else outcome, validation_record=None,
             schema_validation_status='UNKNOWN', last_success_data_date=None)

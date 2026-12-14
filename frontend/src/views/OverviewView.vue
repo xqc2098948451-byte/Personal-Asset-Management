@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import PortfolioHoldingsOverview from '../features/overview/PortfolioHoldingsOverview.vue'
+import GoalMilestones from '../components/GoalMilestones.vue'
+import { privacyMode } from '../features/theme/privacy'
 import RiskTimeline from '../features/risk/RiskTimeline.vue'
 import RealPerformance from '../features/overview/RealPerformance.vue'
 import MetricBadge from '../components/MetricBadge.vue'
@@ -119,6 +122,7 @@ function targetRange(range?: { lower: string | null; upper: string | null }) {
   return '未设置'
 }
 function groupAmount(value: string) {
+  if (value != null && privacyMode.value) return '****'
   const [whole, fraction] = value.split('.')
   return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction === undefined ? '' : '.' + fraction)
 }
@@ -238,7 +242,7 @@ const path = computed(() => {
         <nav class="hero-actions" aria-label="快捷操作">
           <RouterLink to="/cash?action=calibrate">余额校对</RouterLink>
           <RouterLink to="/cash?action=salary">工资状态</RouterLink>
-          <RouterLink to="/cash?action=event">支出付款</RouterLink>
+          <RouterLink to="/cash?action=event">支出校对</RouterLink>
           <RouterLink to="/cash">现金</RouterLink>
           <RouterLink to="/strategy">计算参数</RouterLink>
           <RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink>
@@ -319,6 +323,7 @@ const path = computed(() => {
           </div>
         </section>
       </div>
+      <PortfolioHoldingsOverview :client="client" :snapshot="state.overview" />
       <RealPerformance :client="client" :run-id="state.overview.run_id" />
       <section class="bento-card goal-panel" aria-label="长期目标">
         <div><h2>长期目标进度</h2>
@@ -330,7 +335,8 @@ const path = computed(() => {
         </div>
         <template v-if="state.goal?.data.assumptions.enabled">
           <template v-if="state.goal.data.completion.value !== null">
-            <progress max="1" :value="state.goal.data.completion.value" aria-label="长期目标完成度" />
+            <div class="goal-track"><progress max="1" :value="state.goal.data.completion.value" aria-label="长期目标完成度" />
+            <GoalMilestones /></div>
             <strong class="goal-ratio">{{ percent(state.goal.data.completion.value, 2) }}%</strong>
           </template>
           <p v-else class="goal-unavailable">无法可靠评估：{{ reason(state.goal.data.completion.not_evaluated_reason) }}</p>

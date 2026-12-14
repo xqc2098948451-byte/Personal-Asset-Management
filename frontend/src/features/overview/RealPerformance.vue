@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import ChartPanel from '../../components/ChartPanel.vue'
+import { maskMoney } from '../theme/privacy'
+import { computed, ref } from 'vue'
 import { metric, readEnvelope, type Metric } from '../read/contracts'
-import { day, integer, nullable, oneOf, record, shape } from '../read/decode'
+import { decimal, day, list, text, bool, integer, nullable, oneOf, record, shape } from '../read/decode'
 import { percent } from '../read/format'
 import { useResource, type ReadTransport } from '../read/resource'
 
@@ -9,6 +11,12 @@ const props = defineProps<{ client: ReadTransport; runId: string }>()
 const windows = ['1M', '3M', '6M', '1Y', 'YTD', 'ALL'] as const
 const period = ref<typeof windows[number]>('ALL')
 const decode = shape({
+  curve: v => v == null ? [] : list(shape({ date: day, twr: decimal }))(v),
+  benchmarks: v => v == null ? [] : list(shape({ name: text, currency: text, price_only: bool,
+    curve: list(shape({ date: day, rate: decimal })) }))(v),
+  basis: v => v == null ? null : oneOf('PERSONAL_TOTAL')(v),
+  observation_count: v => v == null ? null : integer(v), max_gap_days: v => v == null ? null : integer(v),
+  unattributed_cash_change: v => v == null ? null : decimal(v),
   window: oneOf(...windows), convention: oneOf('EOD_EXTERNAL_FLOW'),
   start_date: nullable(day), end_date: nullable(day), twr: metric, annualized_mwr: metric,
   max_drawdown: metric, peak_date: nullable(day), trough_date: nullable(day),
@@ -23,6 +31,26 @@ const { value: data, busy, error, refresh } = useResource(async () => {
   return result
 }, { key: () => 'performance:' + props.runId + ':' + period.value, transport: props.client })
 
+const chart = computed(() => {
+  const result = data.value
+  if (!result || result.curve.length < 2 || result.twr.state !== 'EVALUATED') return null
+  const dates = result.curve.map(p => p.date)
+  const values = result.curve.map(p => percent(p.twr, 6))
+  const series: { name: string; values: (string | null)[] }[] = [{ name: '累计 TWR', values }]
+  const bases: string[] = []
+  for (const row of result.benchmarks) {
+    const points = new Map(row.curve.map(p => [p.date, percent(p.rate, 6)]))
+    const overlap = dates.filter(d => points.has(d))
+    if (!row.price_only || overlap.length < 2 || overlap.length !== points.size) continue
+    bases.push(row.name + '（' + row.currency + '）从 ' + overlap[0] + ' 起算')
+    series.push({ name: row.name, values: dates.map(d => points.get(d) ?? null) })
+  }
+  for (const [name, date] of [['回撤峰值', result.peak_date], ['回撤谷底', result.trough_date]] as const) {
+    if (date && result.trough_date) series.push({ name, values: dates.map((d, i) => d === date ? values[i]! : null) })
+  }
+  return { title: '累计收益率', provenance: [], strategy_version_ref: null, unit: '%', dates, series, description: '按估值日展示，缺失日期不补值。',
+    basis: bases.length ? bases.join('；') + '。价格指数不含分红，未折算汇率。' : '区间内缺少至少两个重合交易日的指数收盘价。' }
+})
 const reasons: Record<string, string> = {
   INSUFFICIENT_POINTS: '至少需要两个估值日', INVALID_DATE_SPAN: '估值跨度不足一天',
   NON_POSITIVE_BASE: '期初资产非正', MISSING_VALUATION: '缺少估值',
@@ -47,6 +75,10 @@ function display(item: Metric) {
     <p v-if="error" role="alert">绩效读取失败 <button type="button" @click="refresh()">重试</button></p>
     <p v-else-if="busy" role="status">正在读取绩效…</p>
     <template v-else-if="data?.window === period">
+      <small v-if="data.basis">个人总资产 · {{ data.observation_count }} 个估值日 · 最大间隔 {{ data.max_gap_days }} 天</small>
+      <small>未归因现金变动 {{ data.unattributed_cash_change === null ? '缺少校对依据' : maskMoney(data.unattributed_cash_change) + ' 元' }}。余额校对和负债变化可能影响收益率。</small>
+      <small v-if="data.start_date && data.end_date && Date.parse(data.end_date) - Date.parse(data.start_date) < 365 * 86400000">区间不足一年，年化结果仅供参考。</small>
+      <ChartPanel v-if="chart" :chart="chart" :show-data-table="false" :height="240" />
       <dl>
         <div><dt>时间加权收益率（TWR）</dt><dd>{{ display(data.twr) }}</dd></div>
         <div><dt>年化资金加权收益率（MWR）</dt><dd>{{ display(data.annualized_mwr) }}</dd></div>
@@ -63,7 +95,8 @@ function display(item: Metric) {
 </template>
 
 <style scoped>
-.performance { display: grid; gap: 12px; }
+.performance { display: grid; grid-template-columns:minmax(0,1fr); gap: 12px; }
+.performance :deep(.chart-panel) { min-width:0; padding:0; border:0; box-shadow:none; }
 header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 h2, dl, dd, p { margin: 0; }
 h2 { font-size: 1rem; }

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { maskMoney } from '../features/theme/privacy'
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { api } from '../api/client'
 import { defaultBondBank, isBondBankCode, type BondBankCode } from '../api/bond-banks'
 import AssetTabs from '../components/AssetTabs.vue'
 import InvestmentDate from '../components/InvestmentDate.vue'
 import MetricValue from '../components/MetricValue.vue'
-import BondCashflowsPanel from '../features/bonds/BondCashflowsPanel.vue'
+import HoldingCashflowsPanel from '../features/bonds/HoldingCashflowsPanel.vue'
 import BondFilterRow from '../features/bonds/BondFilterRow.vue'
 import BondPortfolioTrial from '../features/bonds/BondPortfolioTrial.vue'
 import BondQuotesPanel from '../features/bonds/BondQuotesPanel.vue'
@@ -14,10 +15,10 @@ import BondHoldingsTable from '../features/bonds/BondHoldingsTable.vue'
 import { maturityBand, maturityBandNames } from '../features/bonds/maturity-bands'
 import type ManualControlsComponent from '../features/read/ManualControls.vue'
 const ManualControls = defineAsyncComponent(() => import('../features/read/ManualControls.vue'))
-import { bondPortfolioData, cashflowsData } from '../features/bonds/contracts'
+import { bondPortfolioData } from '../features/bonds/contracts'
 import { bondTypeFilters, useBondQuotes } from '../features/bonds/quotes'
-import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
-import { record } from '../features/read/decode'
+import { readEnvelope, sameRun } from '../features/read/contracts'
+import { readCashflows } from '../features/bonds/read-cashflows'
 import { amount, deviationTone, fixedDecimal, percent, reason } from '../features/read/format'
 import { intervalPosition, ratioPercent } from '../features/read/interval'
 import { problem, useResource, type ReadTransport } from '../features/read/resource'
@@ -52,20 +53,7 @@ function selectQuoteBank(value: string) {
 const flow=useResource(async()=>{
   const bond=page.value.value
   if(!bond)return null
-  const raw=await client.request('/api/v1/bonds/cashflows/?limit=50&offset=0')
-  const first=readEnvelope(raw,'asset-read-v1',cashflowsData), pages=pagination(record(raw).pagination)
-  sameRun(bond,first)
-  if(pages.count>20000||pages.offset!==0||pages.limit!==50)throw new Error('INVALID_CASHFLOW_PAGE')
-  const rows=[...first.data.cashflows]
-  while(rows.length<pages.count){
-    const nextRaw=await client.request(`/api/v1/bonds/cashflows/?limit=50&offset=${rows.length}`)
-    const next=readEnvelope(nextRaw,'asset-read-v1',cashflowsData), position=pagination(record(nextRaw).pagination)
-    sameRun(bond,next)
-    if(!next.data.cashflows.length||position.count!==pages.count||position.offset!==rows.length)throw new Error('INCONSISTENT_CASHFLOW_PAGE')
-    rows.push(...next.data.cashflows)
-  }
-  if(rows.length!==pages.count)throw new Error('INVALID_CASHFLOW_PAGE')
-  return {...first,data:{...first.data,cashflows:rows}}
+  return readCashflows(client, bond)
 }, { key: () => page.value.value ? `bonds:cashflows:${page.value.value.run_id}:${page.value.value.data_generation}` : '', transport: client })
 const data=computed(()=>{
   if(!page.value.value)return undefined
@@ -202,7 +190,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
           <dd>
             <div class="risk-metrics">
               <span>久期贡献 <strong>{{ amount(row.duration_contribution.value, 'years', 2) }}</strong></span>
-              <span>DV01 <strong>{{ row.dv01.value === null ? '—' : fixedDecimal(row.dv01.value, 2) }} 元 / bp</strong></span>
+              <span>DV01 <strong>{{ row.dv01.value === null ? '—' : maskMoney(fixedDecimal(row.dv01.value, 2)) }} 元 / bp</strong></span>
             </div>
             <progress v-if="row.risk_share.value !== null && Number(row.risk_share.value) >= 0 && Number(row.risk_share.value) <= 1"
               max="100" :value="Number(row.risk_share.value) * 100" :aria-label="row.code + ' 风险占比'"></progress>
@@ -218,7 +206,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
     <button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
    <BondHoldingsTable :rows="visibleHoldings" :names="bondNames" @manage="manual?.manageHolding($event)"/>
   </section>
-  <BondCashflowsPanel class="bento-card asset-card bond-cashflows" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
+  <HoldingCashflowsPanel class="bento-card asset-card bond-cashflows" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
    :flow-received-at="flow.receivedAt.value" :holdings="data.holdings" :bond-names="bondNames" :valuation-date="page.value.value?.valuation_date"
    @retry="flow.refresh" @rollover="openRollover" />
  </div>

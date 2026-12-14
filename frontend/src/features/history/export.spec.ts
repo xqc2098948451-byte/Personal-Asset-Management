@@ -43,3 +43,12 @@ it('disables duplicate downloads and reports failures', async () => {
     vi.unstubAllGlobals()
   }
 })
+
+it('exports selected sections with their own columns and units',()=>{
+  const csv = ledgerCsv({scope:'holdings',holdings:[{units_scaled:'9007199254740993'}],
+    bond_holdings:[{face_amount_minor:'10000'}],unit_notes:{money:'分'}})
+  expect(csv).toContain('"section","units_scaled"')
+  expect(csv).toContain('"section","face_amount_minor"')
+  expect(csv).toContain('"unit_notes","money","分"')
+  expect(csv).not.toContain('cashflow_events')
+})

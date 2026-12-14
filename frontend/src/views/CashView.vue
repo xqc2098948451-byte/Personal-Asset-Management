@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import CashSchedule from '../features/cash/CashSchedule.vue'
+import { chinaToday } from '../features/read/format'
+import { privacyMode } from '../features/theme/privacy'
 import MetricBadge from '../components/MetricBadge.vue'
 import LineIcon from '../components/LineIcon.vue'
 import AssetTabs from '../components/AssetTabs.vue'
@@ -44,6 +47,7 @@ const expenseList = useResource(async () => {
     receipts: reply.expense_evidence === undefined ? [] : list(expenseReceipt)(reply.expense_evidence),
     generation: integer(reply.data_generation), date: day(reply.business_date), remainingDca: remainingDcaBudget(reply.dca_budget, month) }
 })
+const scheduleOpen = ref(false)
 const coverage = ref<InstanceType<typeof RepaymentCoverage> | null>(null)
 async function refreshBudget() {
   await Promise.all([page.refresh(), expenseList.refresh(), coverage.value?.refresh?.()])
@@ -78,7 +82,7 @@ const listedExpenses = computed(() => {
   const live = currentExpenses.value, published = currentBudget.value
   if (!live?.items) return (published?.items ?? []).map(item => {
     const paid = BigInt(item.paid_minor ?? (item.remaining_minor == null ? 0 : BigInt(item.amount_minor) - BigInt(item.remaining_minor)))
-    return { ...item, amount_minor: expenseDisplayAmount(item), editable: null,
+    return { ...item, paid, amount_minor: expenseDisplayAmount(item), editable: null,
       status: item.status ?? expensePaymentStatus(item, expenseMonth.value ?? '', item.settled, paid) }
   })
   const matchingSnapshot = live.generation === value.value?.cash.data_generation
@@ -99,7 +103,7 @@ const listedExpenses = computed(() => {
         }
       }
     }
-    return { ...item, amount_minor: expenseDisplayAmount(item), editable: item,
+    return { ...item, paid, amount_minor: expenseDisplayAmount(item), editable: item,
       status: expensePaymentStatus(item, live.month, active && item.settled, paid) }
   })
 })
@@ -121,7 +125,7 @@ const expenseBasis = computed(() => {
   if (budget.value?.month !== expenseMonth.value) return '待确认'
   return budget.value?.basis === 'LEGACY_ESTIMATE' ? '沿用旧预算，预留为预计' : '估值快照'
 })
-const cashNumber = (value: string | null | undefined) => value == null ? '—' : fixedDecimal(value).replace(/\B(?=(\d{3})+\.)/g, ',')
+const cashNumber = (value: string | null | undefined) => value == null ? '—' : privacyMode.value ? '****' : fixedDecimal(value).replace(/\B(?=(\d{3})+\.)/g, ',')
 const minor = (value: number | string | bigint | null | undefined) => value == null ? '—' : cashNumber(showMinor(value))
 const isNegative = (value: number | string | null | undefined) => Number(value) < 0
 const flow = computed(() => data.value?.cashflow)
@@ -145,7 +149,7 @@ function openCalibration(action='calibrate') {
 </script>
 
 <template>
-  <div ref="cashPage" class="read-page cash-page asset-bento-page">
+  <div ref="cashPage" class="read-page cash-page asset-bento-page" :class="{ masked: privacyMode }">
     <h1 class="sr-only">现金</h1>
     <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
     <dl class="cash-metrics asset-kpis">
@@ -162,6 +166,12 @@ function openCalibration(action='calibrate') {
     </dl>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <AssetTabs v-model="activeTab" :items="tabs" />
+    <details class="bento-card" @toggle="scheduleOpen = ($event.target as HTMLDetailsElement).open">
+      <summary>现金日程</summary>
+      <CashSchedule v-if="scheduleOpen" :key="value?.cash.run_id + ':' + currentExpenses?.generation"
+        :client="client" :snapshot="value?.cash" :start="currentExpenses?.date ?? chinaToday()"
+        :expenses="listedExpenses" :missing="!currentExpenses?.items" :plans="data?.cashflow?.available_plans ?? []" />
+    </details>
     <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
     <div v-show="activeTab === 'accounts'" class="asset-panel" data-panel="accounts" role="tabpanel">
       <section class="bento-card asset-card cash-section" aria-label="现金账户">
@@ -222,7 +232,7 @@ function openCalibration(action='calibrate') {
             <ul v-if="group.items.length" class="asset-card-list" role="list">
               <li v-for="(item, index) in group.items" :key="item.id || index" class="asset-list-card asset-list-card-with-badge">
                 <MetricBadge :name="group.annual ? 'calendar' : 'liability'" />
-                <div class="asset-list-line"><strong>{{ item.name }}</strong><span class="asset-list-figure">{{ expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</span></div>
+                <div class="asset-list-line"><strong>{{ item.name }}</strong><span class="asset-list-figure">{{ privacyMode ? '****' : expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</span></div>
                 <div class="asset-list-line">
                   <span>
                     <small v-if="group.annual">{{ item.due_month === null ? '月份未提供' : item.due_month + ' 月' }} · </small>
@@ -244,7 +254,7 @@ function openCalibration(action='calibrate') {
               <tbody><tr v-for="(item,index) in group.items" :key="item.id || index">
                 <th scope="row">{{ item.name }}</th>
                 <td v-if="group.annual">{{ item.due_month === null ? '—' : item.due_month + ' 月' }}</td>
-                <td class="numeric">{{ expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</td>
+                <td class="numeric">{{ privacyMode ? '****' : expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</td>
                 <td><span class="expense-status" :data-expense-status="item.status">{{ expenseStatusLabel(item, item.status) }}</span></td>
                 <td v-if="item.editable && expenseMonth">
                   <button type="button" class="account-edit expense-edit" :aria-label="'管理支出，' + item.name"
@@ -283,7 +293,8 @@ function openCalibration(action='calibrate') {
           <h2 class="liability-title"><MetricBadge name="shield" />负债到期覆盖</h2>
         </header>
         <RepaymentCoverage ref="coverage" :transport="client" />
-        <LiabilityFinancialState :transport="client" @saved="refreshAfterSave(undefined, $event)" />
+        <p v-if="privacyMode" class="read-note">隐私模式已隐藏负债编辑区。</p>
+        <LiabilityFinancialState v-show="!privacyMode" :transport="client" @saved="refreshAfterSave(undefined, $event)" />
       </template>
     </div>
     <CashCalibration v-if="calibrating" :entry="entry" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="calibrating=false" />
@@ -291,6 +302,12 @@ function openCalibration(action='calibrate') {
 </template>
 <style scoped src="./cash-page.css"></style>
 <style scoped>
+.masked :deep(.coverage-metrics > div:not(:nth-child(3)) dd),
+.masked :deep(.payment-table td) { font-size:0; }
+.masked :deep(.coverage-metrics dd small),
+.masked :deep(.payment-table td > *) { display:none; }
+.masked :deep(.coverage-metrics > div:not(:nth-child(3)) dd)::after,
+.masked :deep(.payment-table td)::after { content:'****';font-size:14px; }
 .liability-title { display: flex; align-items: center; gap: 8px; }
 .negative-balance, .negative-balance-note { color: var(--pam-danger); }
 .negative-balance-note { display: block; margin-top: 2px; font-size: 12px; }

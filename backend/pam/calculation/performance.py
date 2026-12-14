@@ -111,7 +111,9 @@ def _xirr(start, end, opening, closing, flows):
 
 def calculate_performance(points, flows):
     """Ordered (date, Decimal or None) closes and net CNY flows by date."""
-    result = dict(convention='EOD_EXTERNAL_FLOW', start_date=points[0][0] if points else None,
+    gaps = [(b[0] - a[0]).days for a, b in zip(points, points[1:])]
+    result = dict(basis='PERSONAL_TOTAL', observation_count=len(points), max_gap_days=max(gaps, default=0),
+                  convention='EOD_EXTERNAL_FLOW', start_date=points[0][0] if points else None,
                   end_date=points[-1][0] if points else None, curve=[], twr=None, annualized_mwr=None,
                   max_drawdown=None, peak_date=None, trough_date=None, recovery_date=None,
                   duration_days=None, unrecovered_days=None, not_evaluated_reason=None, mwr_reason=None)

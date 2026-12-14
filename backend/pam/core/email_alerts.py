@@ -17,13 +17,13 @@ from pam.market.source_policy import initial_payload
 from pam.strategy.models import AlertDelivery
 
 RULES = {
-    'survival': 'Survival reserve shortfall. Review cash top-up.',
-    'drawdown': 'Rolling drawdown threshold reached.',
-    'downshift': 'Goal reached. Tactical reservations paused.',
-    'rearm_pending': 'Review tactical rearm. Manual confirmation required.',
-    'fmsa': 'FMSA refresh failed.',
-    'qdii': 'QDII purchase constraint unavailable or restricted.',
-    'q1': 'Q1 cash queue can resume. Review the purchase limit.',
+    'survival': ('生存底线储备不足', '请核对近期支出、偿债计划与可用现金。'),
+    'drawdown': ('滚动回撤达到预警阈值', '请检查估值日期、资产回撤和风险限额。'),
+    'downshift': ('目标已达成，战术预留暂停', '请复核目标和后续资金安排。'),
+    'rearm_pending': ('战术资金恢复等待确认', '请在计算参数页核对条件并手动确认。'),
+    'fmsa': ('跨库行情与估值同步失败', '请在系统监控中检查最近一次同步结果。'),
+    'qdii': ('境外基金申购受限或限额未知', '请核对最新申购公告与剩余额度。'),
+    'q1': ('暂存资金队列可恢复执行', '请复核申购限额及本期可执行金额。'),
 }
 
 
@@ -84,8 +84,16 @@ def _send(batch):
     message = EmailMessage()
     message['From'] = sender
     message['To'] = os.environ['PAM_ALERT_TO']
-    message['Subject'] = 'PAM daily digest' if batch[0].rule_key.startswith('q1:') else 'PAM alert'
-    message.set_content('\n'.join(RULES[row.rule_key.split(':')[0]] for row in batch))
+    # Scope suffixes are private routing identifiers. Never interpolate them into mail.
+    lines = []
+    for row in batch:
+        rule = row.rule_key.partition(':')[0]
+        title, action = RULES[rule]
+        scope = '系统同步' if rule == 'fmsa' else '资产组合'
+        day = row.created_at.astimezone(ZoneInfo('Asia/Shanghai')).date()
+        lines.append(f'{day}（北京时间） · {scope}\n{title}。{action}')
+    message['Subject'] = '资产管理 · 暂存资金每日提醒' if rule == 'q1' else '资产管理提醒 · ' + title
+    message.set_content('\n\n'.join(dict.fromkeys(lines)))
     with smtplib.SMTP_SSL(os.getenv('PAM_SMTP_HOST', 'smtp.163.com'),
             int(os.getenv('PAM_SMTP_PORT', '465')), timeout=15, context=ssl.create_default_context()) as smtp:
         smtp.login(sender, os.environ['PAM_SMTP_PASS'])

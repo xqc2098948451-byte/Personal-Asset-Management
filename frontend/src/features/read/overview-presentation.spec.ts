@@ -29,7 +29,7 @@ describe('overview attention and compact presentation', () => {
     expect(transport.calls.some(call => call.path === '/api/v1/performance/?window=ALL')).toBe(true)
     expect(w.get('.attention-card').findAll('article h3').map(node => node.text())).toEqual(['资产配置', '债券久期', '收益', '偿债覆盖'])
     expect(w.findAll('.overview-balances > .bento-card')).toHaveLength(4)
-    expect(w.findAll('.hero-actions a').map(link => link.text())).toEqual(['余额校对', '工资状态', '支出付款', '现金', '计算参数', '偿债覆盖'])
+    expect(w.findAll('.hero-actions a').map(link => link.text())).toEqual(['余额校对', '工资状态', '支出校对', '现金', '计算参数', '偿债覆盖'])
     expect(w.findAll('.allocation-card .allocation-name').map(cell => cell.text())).toEqual(['股票', '债券', '黄金', '现金'])
     const periods = w.get('[aria-label="走势区间"]').findAll('button')
     expect(periods.map(node => node.attributes('aria-pressed'))).toEqual(['false', 'false', 'true', 'false'])

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { privacyMode } from '../features/theme/privacy'
 import { computed } from 'vue'
 import MetricDelta from './MetricDelta.vue'
 import type { MetricDTO } from '../api/types'
@@ -8,6 +9,7 @@ const props = defineProps<{ metric: MetricDTO; label?: string; compact?: boolean
 const displayValue = computed(() => {
   const { value, unit } = props.metric
   if (value === null) return '—'
+  if (privacyMode.value && unit.startsWith('CNY')) return '****'
   if (['fraction', 'DECIMAL_RATE'].includes(unit)) return percent(value, props.decimals ?? 2)
   if (['fund_units', 'NAV_PER_FUND_UNIT'].includes(unit)) return value
   return fixedDecimal(value, props.decimals ?? 2)

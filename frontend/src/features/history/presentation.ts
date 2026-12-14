@@ -1,3 +1,4 @@
+import { privacyMode } from '../theme/privacy'
 import type { ChartData } from '../../api/types'
 import type { Detail, HistoryItem, Report, Snapshot } from './contracts'
 import { day } from '../read/decode'
@@ -54,6 +55,7 @@ export function historyMetric(snapshot: Snapshot | null, key: string) {
   return metric?.state === 'EVALUATED' ? metric.value : null
 }
 export function reportMoney(value: string | null | undefined) {
+  if (value != null && privacyMode.value) return '****'
   if (value == null) return '—'
   const [whole, cents] = fixedDecimal(value, 2).split('.')
   return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + cents

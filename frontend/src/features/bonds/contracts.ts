@@ -51,7 +51,9 @@ export function bankQuoteRow(value: unknown) {
   return { ...row, bank_code, bank_name, client_buy_price: { ...row.client_buy_price, quote_timestamp: timestamp(wire.client_buy_price) },
     client_sell_price: { ...row.client_sell_price, quote_timestamp: timestamp(wire.client_sell_price) } }
 }
-export const cashflowsData = shape({ cashflows: list(shape({ instrument_code: text, date: day, amount: metric, date_basis: text, received: bool })), coverage: text, status: text, reason: text,
+export const cashflowsData = shape({ cashflows: list(shape({ instrument_code: text,
+  holding_id: v => v == null ? null : text(v), revision_id: v => v == null ? null : text(v),
+  bank_code: v => v == null ? null : bondBankCode(v), date: day, amount: metric, date_basis: text, received: bool })), coverage: text, status: text, reason: text,
   contract_revisions: list(shape({ instrument_code: text, contract_revision_id: text })), run_id: text, valuation_binding: text, unit: text })
 export const bondRiskData = shape({ investment_risk_status: riskStatus, data_status: dataStatus, evaluation_coverage: coverage,
   unknown_rules: list(finding), known_findings: list(finding), worst_known_risk: nullable(oneOf('GREEN', 'YELLOW', 'RED')) })

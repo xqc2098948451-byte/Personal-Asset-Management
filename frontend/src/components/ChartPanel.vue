@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { privacyMode } from '../features/theme/privacy'
+import { computed, onActivated, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { init } from '../charts/echarts'
 import type { ChartData } from '../api/types'
 import { chartOptionsForKind, type AssetTrendChartData, type ChartKind } from '../charts/options'
@@ -14,7 +15,23 @@ const canvas = ref<HTMLElement>()
 let instance: ChartInstance | undefined
 let observer: ResizeObserver | undefined
 const resize = () => instance?.resize()
-const applyOptions = () => instance?.setOption(chartOptionsForKind(props.chart, theme.value, props.kind), true)
+const masked = computed(() => privacyMode.value && /元|CNY|¥/.test(props.chart.unit))
+function applyOptions() {
+  const options = chartOptionsForKind(props.chart, theme.value, props.kind)
+  if (props.chart.unit === '%') {
+    for (const series of options.series) {
+      if (series.type === 'line' && ['回撤峰值', '回撤谷底'].includes(series.name)) {
+        Object.assign(series, { symbol: 'diamond', symbolSize: 12, showAllSymbol: true, z: 5 })
+      }
+    }
+  }
+  if (masked.value) {
+    Object.assign(options.tooltip, { show: false, formatter: () => '****' })
+    if ('yAxis' in options) Object.assign(options.yAxis.axisLabel, { formatter: () => '****' })
+  }
+  instance?.setOption(options, true)
+}
+onActivated(resize)
 onMounted(() => {
   instance = props.createChart ? props.createChart(canvas.value!) : init(canvas.value!, undefined,
     { renderer: 'svg', height: props.height ?? (props.chart.assetTrend ? 'auto' : 280) })
@@ -22,7 +39,7 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined') { observer = new ResizeObserver(resize); observer.observe(canvas.value!) }
   else window.addEventListener('resize', resize)
 })
-watch([() => props.chart, () => props.kind, theme], applyOptions, { deep: true })
+watch([() => props.chart, () => props.kind, theme, masked], applyOptions, { deep: true })
 onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resize', resize); instance?.dispose() })
 </script>
 
@@ -35,7 +52,7 @@ onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resi
       <div class="table-scroll"><table><caption>{{ chart.title }} · {{ chart.unit }}</caption>
         <thead><tr><th scope="col">日期</th><th v-for="series in chart.series" :key="series.name" scope="col">{{ series.name }}</th></tr></thead>
         <tbody><tr v-for="(day, index) in chart.dates" :key="`${day}-${index}`"><th scope="row">{{ day }}</th>
-          <td v-for="series in chart.series" :key="series.name">{{ series.values[index] === null ? '缺失' : fixedDecimal(series.values[index]!, 2) }}</td></tr></tbody>
+          <td v-for="series in chart.series" :key="series.name">{{ series.values[index] === null ? '缺失' : masked ? '****' : fixedDecimal(series.values[index]!, 2) }}</td></tr></tbody>
       </table></div>
     </details>
   </section>

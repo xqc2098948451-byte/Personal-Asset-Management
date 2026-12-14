@@ -4,6 +4,7 @@ import type { AdminHealth, AdminSettings } from './contracts'
 import { operationalLabel, operationalReason, when } from './format'
 
 const props = defineProps<{ health: AdminHealth | null; settings: AdminSettings | null; now: number }>()
+const email = computed(() => props.health?.collectors.sources?.find(s => s.identifier === 'email_alerts'))
 const runtime = computed(() => props.health?.formal_runtime)
 const business = computed(() => props.health?.formal_business)
 const storage = computed(() => props.health?.storage)
@@ -109,6 +110,9 @@ const resources = computed(() => [
   <div class="formal-operations common-card bento-card">
     <section aria-labelledby="formal-core-services">
       <h3 id="formal-core-services">核心服务与主机水位</h3>
+      <p v-if="email?.terminal_failures || email?.pending_count" role="alert">
+        邮件告警 · 投递最终失败 {{ email.terminal_failures ?? 0 }} 条 · 待投递 {{ email.pending_count ?? 0 }} 条
+      </p>
       <section aria-labelledby="formal-inspection">
         <header class="inspection-heading">
           <h4 id="formal-inspection">独立巡检</h4>

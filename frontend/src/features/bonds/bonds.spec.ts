@@ -87,6 +87,27 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': new ApiError(503, 'UNAVAILABLE') }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises(); expect(w.get('[aria-labelledby=future-bond-cashflows]').text()).toContain('部分持仓合同资料不足'); expect(w.text()).toContain('UNAVAILABLE'); w.unmount()
   })
+  it('keeps same-code cashflows distinct across banks and rejects ambiguous legacy matches', async () => {
+    const bonds = clone(wire.assets.bonds)
+    const h = bonds.data.holdings[0]!
+    Object.assign(h,{bank_code:'ABC',maturity_date:'2027-05-15',face_amount:'100'})
+    bonds.data.holdings.push(Object.assign({...h},{bank_code:'BOC',holding_id:'second',face_amount:'200'}))
+    const entry = {date:'2027-05-15',instrument_code:h.asset_code,date_basis:'CONTRACTUAL_DATE_ESTIMATE',received:false,
+      amount:{...bonds.data.market_value,value:'200',state:'EVALUATED',not_evaluated_reason:null}}
+    const response = {...wire.assets.cashflows,pagination:{offset:0,limit:50,count:3},
+      data:{...wire.assets.cashflows.data,cashflows:[{...entry,holding_id:h.holding_id,bank_code:'ABC'},
+        {...entry,holding_id:'second',bank_code:'BOC'},entry]}}
+    const w = mount(BondsView,{props:{transport:fixtureTransport({'/api/v1/bonds/':bonds,
+      '/api/v1/bonds/cashflows/?limit=50&offset=0':response})},global:{stubs:{ManualConfirmationDrawer:true}}})
+    await flushPromises()
+    const rows = w.findAll('.flow-payment-table tbody tr').map(r=>r.text())
+    expect(rows[0]).toContain('农业银行')
+    expect(rows[0]).toContain('到期还本付息')
+    expect(rows[1]).toContain('中国银行')
+    expect(rows[1]).not.toContain('付息')
+    expect(rows[2]).toContain('未提供')
+    w.unmount()
+  })
   it('groups contractual cashflows by date on one timeline', async () => {
     const cashflows = clone(wire.assets.cashflows)
     const amount = { ...clone(wire.assets.bonds.data.market_value), value: '89.00', state: 'EVALUATED', not_evaluated_reason: null }

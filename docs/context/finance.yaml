@@ -174,13 +174,7 @@
         "backend/pam/market/dividend_return_store.py",
         "backend/pam/market/gold_store.py",
         "backend/pam/history/period_review.py",
-        "docs/evidence/nine-pages-v12-20261121.json",
-        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md",
-        "docs/evidence/dividend-archive-report-release-20261122.json",
-        "docs/superpowers/plans/2026-11-22-official-fund-source-replay.md",
-        "docs/superpowers/plans/2026-11-22-dividend-official-benchmarks.md",
-        "docs/superpowers/plans/2026-11-22-dividend-annual-coverage-repair.md",
-        "docs/evidence/monitor-evidence-20261122.md"
+        "docs/context/module-refs.md"
       ]
     },
     {
@@ -191,12 +185,7 @@
         "backend/pam/market/dividend_fee_parser.py",
         "backend/pam/market/dividend_fee_collection.py",
         "backend/pam/market/disclosure_reuse.py",
-        "docs/evidence/dividend-fee-release-20261115.json",
-        "docs/evidence/dividend-fee-v3-release-20261115.json",
-        "docs/evidence/dividend-fee-parser-release-20261117.json",
-        "docs/evidence/dividend-fees-20261121.json",
-        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md",
-        "docs/evidence/dividend-archive-report-release-20261122.json"
+        "docs/context/module-refs.md"
       ]
     },
     {
@@ -260,10 +249,7 @@
         "backend/pam/market/fund_return_parsers.py",
         "backend/pam/market/fund_fee_supplement.py",
         "backend/pam/market/fund_product_summary_runtime.py",
-        "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
-        "docs/evidence/formal-gold-annual-repair-20261129.json",
-        "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
+        "docs/context/module-refs.md"
       ]
     },
     {
@@ -287,6 +273,17 @@
         "docs/evidence/active-nav-collection-release-20261114.json",
         "backend/pam/jobs/weekly_fund_policy.py",
         "docs/implementation/changes/IPCR-023-weekend-fund-collection.md"
+      ]
+    },
+    {
+      "id": "personal-performance",
+      "status": "IMPLEMENTED",
+      "summary": "个人总资产按日末外部流计算，首日已含流量。当前批次截至估值时点，同月工资优先显式流水，累计校对支出扣除已计付款。校对差额单列，不能解释为投资收益。试算只转入可执行金额，队列与停用组预算保留现金。债券回款逐持仓核对。价格指数至少两个重合日，首个重合日归零，不含分红及汇兑。净资产变化按冻结收支、本金减少和总资产变动扣除净流入后的余额分解，缺项留空。日程按月初预留，工作日定投仅估算，不修改账本。",
+      "refs": [
+        "backend/pam/api/performance.py",
+        "backend/pam/calculation/asymmetric_capital.py",
+        "backend/pam/api/bonds.py",
+        "backend/tests/api/test_performance_and_export.py"
       ]
     }
   ]

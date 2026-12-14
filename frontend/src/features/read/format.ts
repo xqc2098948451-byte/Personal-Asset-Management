@@ -1,3 +1,4 @@
+import { privacyMode } from '../theme/privacy'
 import type { Json } from './decode'
 export const names: Record<string, string> = { equity: '股票', bond: '债券', gold: '黄金', cash: '投资现金',
   sp500: 'S&P 500', nasdaq100: 'Nasdaq 100', china_low_vol_dividend: '中国低波红利', EMERGENCY: '现金余额（旧记录）',
@@ -51,7 +52,7 @@ export function fixedDecimal(value: string, places = 2): string {
   const digits = magnitude.toString().padStart(places + 1, '0')
   return `${negative && magnitude !== 0n ? '-' : ''}${places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits}`
 }
-export const amount = (value: string | null | undefined, unit = 'CNY', decimalPlaces?: number) => value == null ? '未提供' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value, decimalPlaces) : decimalPlaces === undefined ? value : fixedDecimal(value, decimalPlaces)} ${label(unit)}`
+export const amount = (value: string | null | undefined, unit = 'CNY', decimalPlaces?: number) => value == null ? '未提供' : privacyMode.value && unit.startsWith('CNY') ? '****' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value, decimalPlaces) : decimalPlaces === undefined ? value : fixedDecimal(value, decimalPlaces)} ${label(unit)}`
 export function reason(value: string | null | undefined): string {
   const messages: Record<string, string> = { GOAL_DISABLED: '目标已关闭', INPUT_MISSING: '输入数据缺失',
     FIELD_LEVEL_STATUS_NOT_AVAILABLE: '字段状态未提供', CASHFLOW_INPUT_UNAVAILABLE: '现金流输入不足',

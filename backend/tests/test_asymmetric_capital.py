@@ -459,6 +459,21 @@ def test_round37(name, targets, equity, bonds, months, threshold):
     assert result['tier'] == name and result['drawdown_threshold'] == threshold
     assert result['drawdown_alert'] and result['tactical_frozen'] and not result['tier_upshift_allowed']
     assert result['plan']['buy_minor']['equity'] > 0
+    for group in ('equity', 'bond', 'gold'):
+        key = f'settings.{group}.enabled'
+        previous = params.get(key)
+        params[key] = dict(type='boolean', value=False)
+        disabled = report()['plan']
+        assert disabled['buy_minor'][group] == 0
+        assert disabled['unallocated_minor'] >= result['plan']['buy_minor'][group]
+        if group == 'equity':
+            assert not any(disabled['equity_minor'].values()) and not disabled['q1_minor']
+        if group == 'bond':
+            assert not any(disabled['barbell_minor'].values())
+        if previous is None:
+            del params[key]
+        else:
+            params[key] = previous
     amount.value += D('0.01')
     assert not report()['drawdown_alert']
     amount.value = D(50)
@@ -739,6 +754,7 @@ def test_capital_health_and_worker_exit(env, monkeypatch):
     mail.enqueue('survival', now=now)
     assert mail.deliver_due(now=now)['sent'] == 1
     item = mail.enqueue('qdii', now=now)
+    assert services()['email_alerts']['pending_count'] == 1
     item.attempts = 4
     item.save()
     monkeypatch.setattr(mail, '_send', MagicMock(side_effect=OSError()))
@@ -749,7 +765,7 @@ def test_capital_health_and_worker_exit(env, monkeypatch):
     assert stats == dict(sent=0, retry=0, failed=1, claimed=1, oldest_due=now.isoformat())
     alert = services()['email_alerts']
     assert alert['status'] == 'FAILED' and alert['last_success_at'] == now.isoformat()
-    assert alert['terminal_failures'] == 1
+    assert alert['terminal_failures'] == 1 and alert['pending_count'] == 0
     monkeypatch.setattr('pam.jobs.capital_services.sync_fmsa', lambda: None)
     output = StringIO()
     with pytest.raises(CommandError, match='FMSA_REFRESH_FAILED'):
@@ -803,3 +819,23 @@ def test_v4_frozen_purchase_notices_override_baseline(v4_env, monkeypatch):
     assert constraints[0]['state'] == 'SUSPENDED'
     assert constraints[0]['restriction'] == 'DCA_PURCHASE_SUSPENDED'
     assert constraints[0]['purchase_channel'] == 'OTHER'
+
+
+def test_chinese_email_uses_public_scope_and_local_date(monkeypatch):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from pam.core import email_alerts as mail
+
+    smtp = MagicMock()
+    send = smtp.return_value.__enter__.return_value.send_message
+    send.return_value = {}
+    monkeypatch.setattr(mail.smtplib, 'SMTP_SSL', smtp)
+    for key in ('PAM_SMTP_USER', 'PAM_SMTP_PASS', 'PAM_ALERT_TO'):
+        monkeypatch.setenv(key, 'private@example.invalid')
+    for rule, (title, action) in mail.RULES.items():
+        mail._send([SimpleNamespace(rule_key=rule + ':private-scope',
+                    created_at=datetime(2026, 1, 1, 16, tzinfo=timezone.utc))])
+        message = send.call_args.args[0]
+        body = message.get_content()
+        assert '资产管理' in message['Subject'] and title in body and action in body
+        assert '2026-01-02' in body and 'private' not in body + message['Subject']

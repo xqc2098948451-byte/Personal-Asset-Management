@@ -6,7 +6,7 @@ type Collectors = Pick<Health['collectors'], 'jobs' | 'lanes'>
 type Lane = NonNullable<Collectors['lanes']>[number]
 type Job = Collectors['jobs'][number]
 type Service = Pick<Health['collectors']['sources'][number],
-  'identifier' | 'enabled' | 'status' | 'last_attempt_at' | 'last_outcome' | 'error_category'>
+  'identifier' | 'enabled' | 'status' | 'last_attempt_at' | 'last_outcome' | 'error_category' | 'pending_count' | 'terminal_failures'>
 export type MonitorTaskRow = Lane & { job?: Job; service?: Service }
 
 export const accountRefresh = 'formal-account-refresh'

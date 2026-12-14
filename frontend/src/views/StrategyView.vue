@@ -20,6 +20,8 @@ import type { Value } from '../features/strategy/fields'
 import { createStrategyModel, parseCandidate, ROOT } from '../features/strategy/model'
 const props = defineProps<{ client?: ApiClient }>()
 const client = props.client ?? api
+const batch = ref<{runId:string; dataGeneration:number} | null>(null)
+const trial = ref<InstanceType<typeof PortfolioTrial>>()
 const publishedGoal = useResource(async () => {
   const result = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1',
     shape({ net_assets: value => value === undefined ? null : metric(value) }))
@@ -29,6 +31,7 @@ const publishedGoal = useResource(async () => {
 }, { key: 'strategy:goal-net', transport: client }, { immediate: false })
 const refreshAfterSave = usePostSaveRefresh(publishedGoal.refresh, () => publishedGoal.value.value?.generation, client)
 const model = createStrategyModel(client, { onSaved: refreshAfterSave }), state = model.state
+watch(()=>state.current?.id,()=>{ batch.value=null },{flush:'sync'})
 const goalNet = computed(() => {
   const snapshot = publishedGoal.value.value
   return snapshot && snapshot.strategyId === state.current?.id ? snapshot.net : null
@@ -183,8 +186,8 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
     <div v-if="state.draft" ref="form">
       <button v-if="state.conflicts.schema" @click="model.discardDraft()">放弃草稿</button>
       <template v-if="tab==='allocation' && state.current">
-        <AllocationWorkbench :key="state.current.id" :client="client" :version="state.current" />
-        <PortfolioTrial :key="'trial-'+state.current.id" :client="client" :version="state.current.id" />
+        <AllocationWorkbench @batch="batch=$event" @apply-plan="trial?.applyPlan($event)" :key="state.current.id" :client="client" :version="state.current" />
+        <PortfolioTrial ref="trial" :run-id="batch?.runId ?? null" :data-generation="batch?.dataGeneration ?? null" :key="'trial-'+state.current.id" :client="client" :version="state.current.id" />
       </template>
       <div v-show="tab==='allocation'" class="strategy-content bento-card">
         <div class="section-head"><h2>配置目标</h2><button :disabled="state.recovery || loadingPreset || state.pending" data-reset-group="allocation" @click="reset('allocation')">{{ v4 ? `按${activePresetLabel}预设恢复配置组` : '恢复本组默认' }}</button></div>

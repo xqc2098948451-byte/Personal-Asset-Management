@@ -89,6 +89,7 @@ function resetFilters() {
 function laneStatus(lane: Check) {
   if (lane.service) {
     if (lane.service.enabled === false) return '已停用'
+    if (lane.service.terminal_failures || lane.service.status === 'FAILED') return '异常'
     return lane.service.status === 'HEALTHY' ? '成功' : lane.service.status === 'DEGRADED' ? '异常' : '待核验'
   }
   if (props.unconnected?.has(lane.lane)) return '待接入'
@@ -149,7 +150,10 @@ function receipt(lane: Check) {
     source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
 }
 function output(lane: Check) {
-  if (lane.service) return [lane.service.error_category ?? lane.service.last_outcome,
+  if (lane.service) return [
+    lane.service.terminal_failures ? '投递最终失败 ' + lane.service.terminal_failures + ' 条' : '',
+    lane.service.pending_count ? '待投递 ' + lane.service.pending_count + ' 条' : '',
+    lane.service.error_category ?? lane.service.last_outcome,
     lane.checked_at ? when(lane.checked_at) : '尚无回执'].filter(Boolean).join(' · ')
   if (lane.lane === 'abc-bond' && bondReceipts.value.length)
     return `最近回执 ${bondReceipts.value.length} / ${bondQuoteSources.length} 家银行`

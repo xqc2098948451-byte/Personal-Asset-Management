@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { privacyMode, togglePrivacy } from '../features/theme/privacy'
 import BrandMark from '../components/BrandMark.vue'
 import LineIcon from '../components/LineIcon.vue'
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
@@ -243,6 +244,13 @@ async function logout() {
       </nav>
       <footer class="sidebar-footer">
         <div class="sidebar-appearance">
+          <button type="button" class="appearance-button nav-item" :aria-pressed="privacyMode" @click="togglePrivacy"
+            :aria-label="privacyMode ? '显示金额' : '隐藏金额'" :title="privacyMode ? '显示金额' : '隐藏金额'">
+            <svg class="appearance-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path v-if="privacyMode" d="M3 3L21 21"/>
+            </svg>
+            <span class="nav-label">{{ privacyMode ? '显示金额' : '隐藏金额' }}</span>
+          </button>
           <button class="appearance-button nav-item" type="button" aria-label="深色模式" :aria-pressed="theme === 'dark'"
             :title="theme === 'dark' ? '切换为浅色' : '切换为深色'" @click="toggleTheme">
             <LineIcon class="appearance-icon" :name="theme === 'dark' ? 'moon' : 'sun'" />
@@ -291,7 +299,14 @@ async function logout() {
           <LineIcon class="nav-icon" :name="navIcons[item.path]" />
           {{ item.label }}
         </RouterLink>
-        <button type="button" class="nav-item mobile-more-appearance" aria-label="深色模式" :aria-pressed="theme === 'dark'" @click="toggleTheme">
+        <button type="button" class="nav-item mobile-more-appearance" :aria-pressed="privacyMode" @click="togglePrivacy"
+            :aria-label="privacyMode ? '显示金额' : '隐藏金额'" :title="privacyMode ? '显示金额' : '隐藏金额'">
+            <svg class="appearance-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path v-if="privacyMode" d="M3 3L21 21"/>
+            </svg>
+            <span>{{ privacyMode ? '显示金额' : '隐藏金额' }}</span>
+          </button>
+          <button type="button" class="nav-item mobile-more-appearance" aria-label="深色模式" :aria-pressed="theme === 'dark'" @click="toggleTheme">
           <LineIcon class="appearance-icon" :name="theme === 'dark' ? 'moon' : 'sun'" />
           <span>外观</span>
           <span class="mobile-more-theme-state">{{ theme === 'dark' ? '深色' : '浅色' }}</span>

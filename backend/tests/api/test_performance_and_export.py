@@ -37,6 +37,7 @@ def test_owner_ledger_and_performance(history_api, history_browser, monkeypatch)
     assert data['max_drawdown']['value'] == '0'
     body = exported.json()
     assert body['performance_summary']['twr'] == data['twr']
+    assert data['benchmarks'] == [] and 'benchmarks' not in body['performance_summary']
     assert len(body['cashflow_events']) == 4 and body['cash_positions'][0]['amount_minor'] == '100000'
     assert not any(key in exported.content for key in (b'hash', b'idempotency', b'owner_id', b'manifest'))
     assert not any(q['sql'].startswith(('INSERT INTO "accounts_', 'UPDATE "accounts_', 'DELETE')) for q in queries)
@@ -85,3 +86,65 @@ def test_current_close_replaces_same_day_and_tracks_recovery(history_api, histor
     row['state'] = 'NOT_EVALUATED'
     missing = history_browser.get('/api/v1/performance/').json()['data']
     assert missing['twr']['not_evaluated_reason'] == 'MISSING_VALUATION'
+
+
+def test_cutoff_salary_and_cumulative_expense_evidence(history_api, history_browser, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from pam.accounts.models import CashflowEvent, FinancialStateRevision
+    from pam.accounts.financial_state import digest, normalize_financial_state
+    from pam.accounts.cashflow_settlement import SALARY_INCLUDED_LABEL
+    from pam.api.common import CurrentAssetReadContext
+    from pam.history.models import DailyAssetSnapshot
+
+    owner = history_api['owner']
+    opening, closing = date(2026, 1, 1), date(2026, 1, 4)
+    at = datetime(2026, 1, 4, 8, tzinfo=timezone.utc)
+    DailyAssetSnapshot.objects.create(owner=owner, business_date=opening, total_assets='100')
+    row = dict(state='EVALUATED', unit='CNY', value='115')
+    ctx = CurrentAssetReadContext('run', 'strategy', 1, (at+timedelta(hours=1)).isoformat(),
+                                  closing.isoformat(), at, [], {}, {'allocation.personal_total': row}, {}, {})
+    monkeypatch.setattr(CurrentAssetReadContext, 'load', lambda owner_id: ctx)
+
+    def event(gen, kind, amount, label=None, when=at):
+        return CashflowEvent.objects.create(owner=owner, kind=kind, amount_minor=amount,
+            as_of_date=opening if gen == 1 else closing, created_at=when, label=label,
+            idempotency_key=str(uuid4()), request_hash='a'*64, published_generation=gen)
+
+    event(1, 'BASELINE', 10000)
+    receipt = event(2, 'EXPENSE', 200)
+    prior = None
+    for generation, payment in [(3, 400), (4, 500)]:
+        check = event(generation, 'BALANCE_CHECK', 12000-payment+100, SALARY_INCLUDED_LABEL)
+        item = dict(id='rent', name='月租', amount_minor=500, expense_event_ids=[str(receipt.pk)],
+                    calibration_event_id=str(check.pk), calibrated_paid_minor=payment)
+        payload = normalize_financial_state(dict(as_of=closing.isoformat(), liabilities_confirmed=False,
+            liabilities=[], include_cash=True, include_bonds=True, salary_minor=2000, salary_day=4,
+            salary_in_balance=True, salary_balance_month='2026-01', monthly_dca_minor=None,
+            remaining_dca_minor=None, remaining_dca_month=None, expense_budget=dict(month='2026-01', items=[item])))
+        prior = FinancialStateRevision.objects.create(owner=owner, as_of_date=closing, payload=payload,
+            previous_revision=prior, content_hash=digest(payload), published_generation=generation,
+            idempotency_key=str(uuid4()), created_at=at)
+    event(5, 'INCOME', 9000, when=at+timedelta(seconds=1))
+    data = history_browser.get('/api/v1/performance/').json()['data']
+    assert data['basis'] == 'PERSONAL_TOTAL' and data['observation_count'] == 2 and data['max_gap_days'] == 3
+    assert data['twr']['value'] == '0' and data['unattributed_cash_change'] == '1'
+
+
+def test_price_benchmarks_require_matching_dates(monkeypatch):
+    from decimal import Decimal
+    from unittest.mock import Mock
+    from pam.api.performance import _benchmarks, DailyReferenceSnapshot
+
+    days = [date(2026, 1, n) for n in (5, 6, 7)]
+    query = Mock()
+    monkeypatch.setattr(DailyReferenceSnapshot.objects, 'filter', query)
+    rows = [('SP500', day, dict(feed_key='SP500', variant='PRICE', currency='USD',
+                               business_date=day.isoformat(), close=close))
+            for day, close in zip(days, ('100', '120', '110'))]
+    query.return_value.order_by.return_value.values_list.return_value = rows
+    curve = [dict(date=days[0]), dict(date=days[2])]
+    result, = _benchmarks(curve)
+    assert result['currency'] == 'USD' and result['price_only']
+    assert [point['rate'] for point in result['curve']] == [0, Decimal('0.1')]
+    rows[-1][2]['close'] = '0'
+    assert _benchmarks(curve) == []

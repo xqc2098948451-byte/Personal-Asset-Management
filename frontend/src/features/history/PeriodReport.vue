@@ -45,6 +45,18 @@ const assets = computed(() => scopes.map(scope => {
       : historyMetric(last.value?.snapshot ?? null, scope === 'cash' ? 'cashflow.balance' : 'allocation.' + scope),
   }
 }))
+const drivers = computed(() => {
+  const flows = review.value?.cash_movements
+  const external = flows ? reportSum(['SALARY', 'INCOME', 'EXPENSE'].map(k => flows[k] ?? '0')) : null
+  const { net, gross } = change.value
+  return [
+    { label: '期初净资产', value: reportDifference(closing.value.net, net) },
+    { label: '净外部流入', value: external },
+    { label: '负债本金变化（减少为正）', value: reportDifference(net, gross) },
+    { label: '投资估值变化（含未归因差额）', value: reportDifference(gross, external) },
+    { label: '期末净资产', value: closing.value.net },
+  ]
+})
 const cash = computed(() => assets.value.find(row => row.scope === 'cash'))
 const hasCashComparison = computed(() => cash.value?.opening != null || review.value?.cash_movements != null)
 const reconciliation = computed(() => {
@@ -69,7 +81,7 @@ function direction(value: string | null) {
 }
 function signedMoney(value: string | null | undefined) {
   const printed = reportMoney(value)
-  return value != null && direction(value) === 1 && printed !== '0.00' ? '+' + printed : printed
+  return value != null && direction(value) === 1 && printed !== '****' && printed !== '0.00' ? '+' + printed : printed
 }
 function delta(value: string | null) {
   const move = direction(value)
@@ -127,6 +139,14 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
         <dd v-else-if="item.key === 'net' && !review?.opening_date" class="balance-context"><span class="baseline-badge">首期基线</span></dd>
       </div>
     </dl>
+    <section class="report-section attribution">
+      <h3>本期净资产变化归因</h3>
+      <p v-if="drivers.some(row => row.value === null)" class="period-meta">部分依据缺失，缺项不按零计算。</p>
+      <dl><div v-for="(row, i) in drivers" :key="row.label">
+        <dt>{{ row.label }}</dt><dd>{{ i === 0 || i === 4 ? reportMoney(row.value) : signedMoney(row.value) }}</dd>
+      </div></dl>
+      <small>单位为元。净外部流入按冻结的工资、其他收入和支出合计。估值项为总资产变动扣除净流入后的余额，含校对等差额，不等同投资收益。</small>
+    </section>
     <section class="report-section report-composition" aria-label="期末资产构成">
       <h3>期末资产构成</h3>
       <div class="composition-layout">
@@ -189,6 +209,10 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 </template>
 
 <style scoped>
+.period-report .attribution { margin-bottom:14px; }
+.attribution dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:10px; }
+.attribution dt,.attribution small { color:var(--pam-muted);font-size:12px; }
+.attribution dd { margin:4px 0;font-weight:600;overflow-wrap:anywhere; }
 .period-meta { color:var(--pam-muted);font-size:12px;margin:6px 0 12px; }
 .period-header { display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px; }
 .report-meta { display:flex;flex-wrap:wrap;gap:6px;margin:0; }

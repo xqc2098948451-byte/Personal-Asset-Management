@@ -30,7 +30,8 @@ it('submits signed decimal text only on demand and invalidates edited results',a
   const before = {personal_total:'100',strategic_base:'70',floor_shortfall:'0',us_share:'0.7',over_cap:false,rows}
   const path = '/api/v1/portfolio/trial/'
   const client = fixtureTransport({[path]:{...wire.assets.overview,data:{before,after:{...before,over_cap:true},floor_delta:'0'}}})
-  const view = mount(PortfolioTrial,{props:{client:client as unknown as ApiClient,version:wire.assets.overview.strategy_version_id}})
+  const view = mount(PortfolioTrial,{props:{client:client as unknown as ApiClient,version:wire.assets.overview.strategy_version_id,
+    runId:wire.assets.overview.run_id,dataGeneration:wire.assets.overview.data_generation}})
   await view.get('input').setValue('-1.05')
   expect(client.calls).toHaveLength(0)
   await view.get('form').trigger('submit')
@@ -50,9 +51,11 @@ it('limits risk reads to the two owner endpoints and isolates seen markers',asyn
   client.state.accountId=101
   const view=mount(RiskTimeline,{props:{client}})
   await flushPromises()
-  expect(transport.calls.map(c=>c.path)).toEqual([root+'current',root+'resolved'])
+  expect(transport.calls.map(c=>c.path)).toEqual([root+'current'])
   expect(view.text()).toContain('未读')
   await view.get('button').trigger('click')
+  await flushPromises()
+  expect(transport.calls.map(c=>c.path)).toEqual([root+'current',root+'resolved'])
   expect(view.text()).not.toContain('未读')
   client.state.accountId=102
   await flushPromises()
@@ -60,4 +63,39 @@ it('limits risk reads to the two owner endpoints and isolates seen markers',asyn
   expect(view.find('ol').exists()).toBe(false)
   view.unmount()
   localStorage.removeItem('pam:risk:last-seen:101')
+})
+
+it('balances only executable purchases and clears the trial on a new generation',async()=>{
+  const snapshot = wire.assets.overview
+  const version = {...parseVersion(contract.current.data),id:snapshot.strategy_version_id,schema_version:4 as const}
+  const plan = {buy_minor:{equity:300,bond:50,gold:1},equity_minor:{sp500:200,nasdaq100:80,china_low_vol_dividend:20},
+    q1_minor:{sp500:55},unallocated_minor:94}
+  const capital = {...snapshot,data:{assessment_id:'assessment',current:true,can_confirm:false,phase:'ACTIVE',
+    report:{floor:{state:'UNKNOWN'},plan,tactical_reserved_minor:0}}}
+  const rows = Object.fromEntries(assets.map(k=>[k,{weight:'0.1',boundary_gap:'1.23'}]))
+  const before = {personal_total:'100',strategic_base:'70',floor_shortfall:'0',us_share:'0.7',over_cap:false,rows}
+  const path = '/api/v1/portfolio/trial/'
+  const transport = fixtureTransport({'/api/v1/strategies/capital/':capital,[path]:{...snapshot,data:{before,after:before,floor_delta:'0'}}})
+  const client = transport as unknown as ApiClient
+  const workbench = mount(AllocationWorkbench,{props:{client,version}})
+  await flushPromises()
+  expect(workbench.text()).toContain('可用预算 5.00')
+  await workbench.get('.notice button').trigger('click')
+  const values = workbench.emitted<[Record<string,string>]>('apply-plan')![0]![0]
+  expect(values).toEqual({sp500:'2.00',nasdaq100:'0.80',china_low_vol_dividend:'0.20',bond:'0.50',gold:'0.01',cash:'-3.51'})
+  const trial = mount(PortfolioTrial,{props:{client,version:version.id,runId:snapshot.run_id,dataGeneration:snapshot.data_generation}})
+  trial.vm.applyPlan(values)
+  await trial.get('input').setValue('-0.01')
+  await trial.get('form').trigger('submit')
+  await flushPromises()
+  expect(transport.calls.at(-1)).toMatchObject({path,options:{body:{cash:'-3.00'}}})
+  expect(trial.text()).toContain('边界缺口 1.23')
+  expect(trial.text()).toContain('净外部变动 0.00')
+  await trial.setProps({dataGeneration:snapshot.data_generation+1})
+  expect(trial.find('.comparison').exists()).toBe(false)
+  await trial.get('form').trigger('submit')
+  await flushPromises()
+  expect(trial.text()).toContain('估值批次已变化')
+  workbench.unmount()
+  trial.unmount()
 })
