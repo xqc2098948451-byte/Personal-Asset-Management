@@ -411,7 +411,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-14",
-  "summary": "v3.6.1 前端视觉精修与策略执行分栏已完成全量前端测试，待提交推送并同步发布双端（上一双端核验 v3.6.0：1d01b860，versionCode 33）。",
+  "summary": "正式 Web 与 Android v3.6.1 已发布并核验（3a04fe52，versionCode 34）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -428,7 +428,7 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.5.0 双端已发布，定时器沿用既有部署。",
+  "formal_slice_deployment": "v3.6.1 双端已发布，定时器沿用既有部署。",
   "formal_slice_verification": "12月14日双端切换核验见开发状态。12月13日日备与原生恢复 VERIFIED。"
  },
  "open_work": [
@@ -574,7 +574,7 @@
    "frontend": "7de7c73ec67114be03a63f86a59218152ef7d9ea730083e169f19be07746d36c",
    "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "e33db99a696a40d5b4a4a5ba8f7d19f7f6780527db43bd692f100dd8827ce11d"
+   "references": "4db358762c0eed84fb10907bf2bf32dd2d2125ec1318a42d778b16a607f1c066"
   }
  }
 }
