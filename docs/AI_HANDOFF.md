@@ -17,7 +17,7 @@
 | `backend/pam/authentication/` & `backend/pam/managed_accounts/` | 正式多账号体系、认证中间件白名单（`middleware.py`）、密码重置、受控彻底删号（`account_purge.py`） |
 | `backend/pam/calculation/` & `backend/pam/strategy/` | 纯函数估值、债券 YTM/久期/试算/滚动骑乘推荐（`bonds/`）、风险评估、Schema v4 非对称资金管理与策略预设（回测归档见 `docs/research/backtests/`） |
 | `backend/pam/market/` & `backend/pam/jobs/` | 基金/债券/黄金/汇率/收益率曲线采集、公告规则子包（`purchase_notices/`）、FMSA 同步、7×24 错峰排期与正式账户调度运行时 |
-| `backend/pam/core/postgresql_guards.py` | 正式库 691 项防删/防篡改守卫（**严禁破坏或绕过**） |
+| `backend/pam/core/postgresql_guards.py` | 正式库 696 项防删/防篡改守卫（**严禁破坏或绕过**） |
 | `backend/pam/core/security_audit.py` | 结构化安全审计事件白名单（新增写操作事件必须先登记到 `EVENTS`） |
 | `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `history` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
 | `frontend/src/views/` & `frontend/src/features/` | Vue 3 + TypeScript + Vite 前端（按领域拆分子模块） |
@@ -43,7 +43,7 @@
 ### 前端
 ```powershell
 npm --prefix frontend run lint
-npx --prefix frontend vitest run --configLoader runner <受影响测试文件>
+npx --prefix frontend vitest run <受影响测试文件>
 npm --prefix frontend run build
 ```
 

@@ -156,7 +156,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-13",
+    "as_of": "2026-12-14",
     "refs": [
      "docs/evidence/backup-liability-release-20261115.json"
     ]
@@ -207,7 +207,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-13",
+    "as_of": "2026-12-14",
     "refs": [
      "backend/tests/api/test_system_contracts.py",
      "backend/tests/api/test_history_contracts.py",
@@ -215,7 +215,8 @@
      "backend/tests/api/test_history_api.py",
      "frontend/src/features/strategy/allocation.spec.ts",
      "frontend/src/features/bonds/bonds.spec.ts",
-     "frontend/src/features/settings/services.spec.ts"
+     "frontend/src/features/settings/services.spec.ts",
+     "frontend/tests/overview.spec.ts"
     ]
    }
   },
@@ -429,7 +430,7 @@
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
   "formal_slice_deployment": "v3.6.1 双端已发布，定时器沿用既有部署。",
-  "formal_slice_verification": "12月14日双端切换核验见开发状态。12月13日日备与原生恢复 VERIFIED。"
+  "formal_slice_verification": "12月14日双端切换及06:05日备与原生恢复（147表/696守卫）均已 VERIFIED。"
  },
  "open_work": [
   {
@@ -510,8 +511,8 @@
   },
   {
    "id": "group-a-acceptance",
-   "status": "PARTIAL",
-   "summary": "后续修复待发布与现场核验。总览快捷入口的旧文案断言待同步。",
+   "status": "DEPLOYED",
+   "summary": "总览入口文案及桌面/移动端布局改版已随 v3.6.0/v3.6.1 发布上线并完成核验。",
    "refs": [
     "frontend/src/features/read/overview-presentation.spec.ts",
     "frontend/src/views/OverviewView.vue",
@@ -574,7 +575,7 @@
    "frontend": "7de7c73ec67114be03a63f86a59218152ef7d9ea730083e169f19be07746d36c",
    "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "4db358762c0eed84fb10907bf2bf32dd2d2125ec1318a42d778b16a607f1c066"
+   "references": "c4ad21d544846bf94ec0652ae3d6bb0b26f8d4aaa9efa5e37efabae778b98a0e"
   }
  }
 }
