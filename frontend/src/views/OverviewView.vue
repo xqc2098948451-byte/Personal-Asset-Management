@@ -7,7 +7,7 @@ import RealPerformance from '../features/overview/RealPerformance.vue'
 import MetricBadge from '../components/MetricBadge.vue'
 import LineIcon from '../components/LineIcon.vue'
 import { RouterLink } from 'vue-router'
-import { computed, ref } from 'vue'
+import { computed, ref, nextTick, onDeactivated } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import { assetTrend, preLaunchMonths, trendEnd, trendPeriods, windowStart, type TrendPeriod } from '../features/overview/trend'
@@ -30,6 +30,47 @@ import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
+const expanded = ref<string[]>([])
+function toggleIssue(name: string) {
+  expanded.value = expanded.value.includes(name) ? expanded.value.filter(item => item !== name) : [...expanded.value, name]
+}
+const performanceVisible = ref(false)
+const performanceLoaded = ref(false)
+function showPerformance() {
+  performanceLoaded.value = true
+  performanceVisible.value = true
+}
+const timeline = ref<InstanceType<typeof RiskTimeline>>()
+const panel = ref<'更多' | '风险记录' | '投资持仓'>()
+const sheet = ref<HTMLDialogElement>()
+let opener: HTMLElement | null = null
+let backdrop: boolean | null = null
+
+async function showPanel(name: NonNullable<typeof panel.value>, event: Event) {
+  opener = event.currentTarget as HTMLElement
+  panel.value = name
+  await nextTick()
+  const dialog = sheet.value
+  if (!dialog || dialog.open || !panel.value) return
+  if (dialog.showModal) dialog.showModal()
+  else dialog.open = true
+}
+function closePanel() {
+  if (!panel.value) return
+  if (sheet.value?.close) sheet.value.close()
+  else if (sheet.value) sheet.value.open = false
+  panel.value = undefined
+  opener?.focus({ preventScroll: true })
+  opener = null
+}
+function closeOnBackdrop(event: MouseEvent) {
+  const outside = backdrop ?? event.detail === 0
+  backdrop = null
+  const bounds = sheet.value?.getBoundingClientRect()
+  if (outside && bounds && (event.clientX < bounds.left || event.clientX >= bounds.right ||
+    event.clientY < bounds.top || event.clientY >= bounds.bottom)) closePanel()
+}
+onDeactivated(closePanel)
 async function loadOverview() {
   const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1', overviewData)
   let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = '', coverage: ReturnType<typeof repaymentCoverage> | null = null
@@ -241,11 +282,8 @@ const path = computed(() => {
       <div class="overview-mobile-tools">
         <nav class="hero-actions" aria-label="快捷操作">
           <RouterLink to="/cash?action=calibrate">余额校对</RouterLink>
-          <RouterLink to="/cash?action=salary">工资状态</RouterLink>
           <RouterLink to="/cash?action=event">支出校对</RouterLink>
-          <RouterLink to="/cash">现金</RouterLink>
-          <RouterLink to="/strategy">计算参数</RouterLink>
-          <RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink>
+          <button type="button" aria-haspopup="dialog" @click="showPanel('更多', $event)">更多</button>
         </nav>
       </div>
       <div class="dashboard-grid">
@@ -274,22 +312,32 @@ const path = computed(() => {
           <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
         </section>
         <section class="bento-card trend-panel" aria-labelledby="trend-heading">
-          <div class="panel-head">
-            <h2 id="trend-heading" class="visually-hidden">资产走势</h2>
-            <AssetTrendControls v-model="trendCategory" />
-            <div class="trend-periods" role="group" aria-label="走势区间">
-              <button v-for="period in trendPeriods" :key="period.value" type="button" :aria-pressed="trendPeriod === period.value" @click="trendPeriod = period.value">{{ period.label }}</button>
-            </div>
+          <h2 id="trend-heading" class="visually-hidden">{{ performanceVisible ? '真实绩效' : '资产走势' }}</h2>
+          <div class="trend-periods analysis-switch" role="group" aria-label="分析视图">
+            <button type="button" :aria-pressed="!performanceVisible" @click="performanceVisible = false">资产走势</button>
+            <button type="button" :aria-pressed="performanceVisible" @click="showPerformance">真实绩效</button>
           </div>
-          <ResourceFeedback v-if="mayNeedMonthly" :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
-          <TrendChart v-if="trend.dates.length" class="compact-trend" :chart="trend" />
-          <p v-else-if="!history.busy.value && !history.error.value" class="read-note">所选区间暂无估值记录。</p>
-          <p v-if="monthlyFallback.length && state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
+          <RealPerformance v-if="performanceLoaded" v-show="performanceVisible" :client="client" :run-id="state.overview.run_id" />
+          <div v-if="!performanceVisible">
+            <div class="panel-head">
+              <AssetTrendControls v-model="trendCategory" />
+              <div class="trend-periods" role="group" aria-label="走势区间">
+                <button v-for="period in trendPeriods" :key="period.value" type="button" :aria-pressed="trendPeriod === period.value" @click="trendPeriod = period.value">{{ period.label }}</button>
+              </div>
+            </div>
+            <ResourceFeedback v-if="mayNeedMonthly" :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
+            <TrendChart v-if="trend.dates.length" class="compact-trend" :chart="trend" />
+            <p v-else-if="!history.busy.value && !history.error.value" class="read-note">所选区间暂无估值记录。</p>
+            <p v-if="monthlyFallback.length && state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
+          </div>
         </section>
       </div>
       <div class="overview-bottom">
         <section class="bento-card overview-breakdown" aria-labelledby="breakdown-heading">
-          <h2 id="breakdown-heading">资产构成</h2>
+          <div class="panel-head">
+            <h2 id="breakdown-heading">资产构成</h2>
+            <button type="button" aria-haspopup="dialog" @click="showPanel('投资持仓', $event)">投资持仓 ›</button>
+          </div>
           <dl>
             <div v-for="item in allocations" :key="item.key">
               <dt :class="'tone-' + item.key"><LineIcon :name="item.key" />{{ item.name }}</dt>
@@ -298,33 +346,44 @@ const path = computed(() => {
           </dl>
         </section>
         <section class="bento-card attention-card" aria-label="资产与偿债提示">
-          <RiskTimeline :key="state.overview.run_id" :client="client" />
+          <div class="panel-head">
+            <h2>关注事项</h2>
+            <button type="button" aria-haspopup="dialog" :aria-description="timeline?.unread ? '未读' : undefined" aria-label="风险记录 ›" @click="showPanel('风险记录', $event)">
+              <small v-if="timeline?.unread">未读</small> 风险记录 ›
+            </button>
+          </div>
           <div class="issue-list">
-            <article :data-issue-state="allocation?.status">
+            <article :class="{ expanded: expanded.includes('allocation') }" :data-issue-state="allocation?.status">
               <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="allocation?.status">{{ issueStatus(allocation) }}</span></div>
+              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('allocation')"
+                :aria-label="(expanded.includes('allocation') ? '收起' : '展开') + '资产配置'" @click="toggleIssue('allocation')">{{ expanded.includes('allocation') ? '收起' : '展开' }}</button>
               <p>{{ issueDescription(allocation, '资产配置') }}</p>
             </article>
-            <article :data-issue-state="duration?.status">
+            <article :class="{ expanded: expanded.includes('duration') }" :data-issue-state="duration?.status">
               <div class="issue-title"><h3>债券久期</h3><span class="issue-status" :data-state="duration?.status">{{ issueStatus(duration) }}</span></div>
+              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('duration')"
+                :aria-label="(expanded.includes('duration') ? '收起' : '展开') + '债券久期'" @click="toggleIssue('duration')">{{ expanded.includes('duration') ? '收起' : '展开' }}</button>
               <p>{{ issueDescription(duration, '债券久期') }}</p>
             </article>
-            <article class="overview-returns" aria-labelledby="returns-heading">
+            <article :class="{ expanded: expanded.includes('returns') }" class="overview-returns" aria-labelledby="returns-heading">
               <h3 id="returns-heading">收益</h3>
+              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('returns')"
+                :aria-label="(expanded.includes('returns') ? '收起' : '展开') + '收益'" @click="toggleIssue('returns')">{{ expanded.includes('returns') ? '收起' : '展开' }}</button>
               <p v-if="!returnSummary" role="status">正在读取收益。</p>
               <p v-else>
                 <template v-for="row in returnSummary" :key="row.name">{{ row.name }} <span v-if="row.value !== null" :class="row.tone">{{ row.value }}</span>{{ row.suffix }}</template>
                 <button v-if="returns.value.value?.some(item => item.failed)" type="button" :disabled="returns.busy.value" @click="returns.refresh">重试读取</button>
               </p>
             </article>
-            <article :data-issue-state="repayment.state">
+            <article :class="{ expanded: expanded.includes('repayment') }" :data-issue-state="repayment.state">
               <div class="issue-title"><h3><RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink></h3><span class="issue-status" :data-state="repayment.state">{{ repayment.status }}</span></div>
+              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('repayment')"
+                :aria-label="(expanded.includes('repayment') ? '收起' : '展开') + '偿债覆盖'" @click="toggleIssue('repayment')">{{ expanded.includes('repayment') ? '收起' : '展开' }}</button>
               <p>{{ repayment.text }}</p>
             </article>
           </div>
         </section>
       </div>
-      <PortfolioHoldingsOverview :client="client" :snapshot="state.overview" />
-      <RealPerformance :client="client" :run-id="state.overview.run_id" />
       <section class="bento-card goal-panel" aria-label="长期目标">
         <div><h2>长期目标进度</h2>
           <p v-if="state.goalProblem" role="alert">{{ state.goalProblem }}</p>
@@ -341,16 +400,33 @@ const path = computed(() => {
           </template>
           <p v-else class="goal-unavailable">无法可靠评估：{{ reason(state.goal.data.completion.not_evaluated_reason) }}</p>
         </template>
+        <details v-if="state.goal?.data.assumptions.enabled || state.goal?.data.path_points.length" class="goal-details" @toggle="toggleGoal">
+          <summary>目标假设路径</summary>
+          <template v-if="state.goal">
+            <p>剩余 {{ state.goal.data.remaining_years.value === null ? '未知' : fixedDecimal(state.goal.data.remaining_years.value, 0) }} 年</p>
+            <GoalPathBadge :status="state.goal.data.path_status" :reason="reason(state.goal.data.not_evaluated_reason)" />
+            <ChartPanel v-if="goalOpen && state.goal.data.path_points.length" :chart="path" :show-data-table="false" />
+            <p v-if="!state.goal.data.path_points.length">目标路径暂不可评估。</p>
+          </template>
+        </details>
       </section>
-      <details v-if="state.goal?.data.assumptions.enabled || state.goal?.data.path_points.length" class="bento-card goal-details" @toggle="toggleGoal">
-        <summary>目标假设路径</summary>
-        <template v-if="state.goal">
-          <p>剩余 {{ state.goal.data.remaining_years.value === null ? '未知' : fixedDecimal(state.goal.data.remaining_years.value, 0) }} 年</p>
-          <GoalPathBadge :status="state.goal.data.path_status" :reason="reason(state.goal.data.not_evaluated_reason)" />
-          <ChartPanel v-if="goalOpen && state.goal.data.path_points.length" :chart="path" :show-data-table="false" />
-          <p v-if="!state.goal.data.path_points.length">目标路径暂不可评估。</p>
-        </template>
-      </details>
+      <dialog ref="sheet" class="overview-sheet" :class="{ wide: panel === '投资持仓' }" aria-labelledby="sheet-heading"
+        @cancel.prevent="closePanel" @mousedown="backdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
+        <div class="sheet-body">
+          <div class="panel-head">
+            <h2 v-if="panel" id="sheet-heading">{{ panel }}</h2>
+            <button type="button" autofocus @click="closePanel">关闭</button>
+          </div>
+          <nav v-if="panel === '更多'" aria-label="更多操作" @click="closePanel">
+            <RouterLink to="/cash?action=salary">工资状态</RouterLink>
+            <RouterLink to="/cash">现金</RouterLink>
+            <RouterLink to="/strategy">计算参数</RouterLink>
+            <RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink>
+          </nav>
+          <RiskTimeline ref="timeline" :key="state.overview.run_id" @close="closePanel" :open="panel === '风险记录'" :client="client" />
+          <PortfolioHoldingsOverview v-if="panel === '投资持仓'" :client="client" :snapshot="state.overview" />
+        </div>
+      </dialog>
     </template>
   </div>
 </template>

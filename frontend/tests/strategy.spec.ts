@@ -24,7 +24,7 @@ test.beforeAll(async () => {
     probe.once('error', () => reject(new Error('Port 8000 is occupied; no existing process was stopped.')))
     probe.listen(8000, '127.0.0.1', () => probe.close(() => resolve()))
   })
-  const directory = path.join(root, 'ops/local/.artifacts', `strategy-inline-${randomUUID()}`)
+  const directory = path.join(process.env.PAM_TEST_SCRATCH ?? path.join(root, 'ops/local/.artifacts'), `strategy-inline-${randomUUID()}`)
   mkdirSync(directory, { recursive: true })
   env = { ...process.env, DJANGO_SETTINGS_MODULE: 'pam.config.settings', PAM_ENVIRONMENT: 'test',
     PAM_DB_PATH: path.join(directory, 'strategy.scratch.sqlite3'), PAM_AUTH_DB_PATH: '',
@@ -57,6 +57,8 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/strategy$/)
   await expect(page.locator('[data-current-version]')).toBeVisible()
+  await expect(page.locator('[data-strategy-tab]')).toHaveText(['配置目标','执行与试算','债券控制','长期目标','收入假设'])
+  await expect(page.locator('.execution')).toHaveCount(0)
   await expect(page.locator('[data-strategy-tab="allocation"]')).toHaveAttribute('aria-pressed', 'true')
 })
 
@@ -82,6 +84,8 @@ test('income assumptions autosave through the real API and survive leaving and r
   expect(saved.salary_day).toBe(10)
   expect(saved.liabilities_confirmed).toBe(false)
   await page.getByRole('link', { name: '现金', exact: true }).click()
+  await expect(page.locator('.strategy-page')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name:'现金', exact:true })).toBeAttached()
   await page.getByRole('link', { name: /计算参数/ }).click()
   await page.locator('[data-strategy-tab="income"]').click()
   await expect(salary).toHaveValue('12000.00')

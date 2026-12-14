@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { maskMoney } from '../theme/privacy'
 import { showMinor } from '../finance/contracts'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { ApiError, type ApiClient } from '../../api/client'
 import { readEnvelope } from '../read/contracts'
 import { bool, decimal, nullable, shape } from '../read/decode'
@@ -20,7 +20,9 @@ const result = ref<ReturnType<typeof decode>>()
 const busy = ref(false), error = ref('')
 const sides = ['before','after'] as const
 const pct = (v:string|null) => v===null?'—':percent(v,2)+'%'
-const panel = ref<HTMLDetailsElement>()
+const panel = ref<HTMLElement>()
+const expanded = ref(false)
+const filled = ref(false)
 const automatic = ref(false)
 const balancedCash = computed(()=>{
   let total = 0n
@@ -36,6 +38,7 @@ const balancedCash = computed(()=>{
 let revision = 0
 function invalidate() {
   revision++
+  filled.value=false
   result.value=undefined
   error.value=''
 }
@@ -48,11 +51,14 @@ function applyPlan(values:Record<string,string>) {
   invalidate()
   Object.assign(changes,values)
   automatic.value=true
-  if (panel.value) panel.value.open=true
+  expanded.value=true
+  filled.value=true
+  void nextTick(() => panel.value?.scrollIntoView?.({ block:'start' }))
 }
 defineExpose({applyPlan})
 async function calculate() {
   if (busy.value || props.runId===null || props.dataGeneration===null) return
+  filled.value=false
   const submitted = revision
   busy.value=true
   result.value=undefined
@@ -76,54 +82,84 @@ async function calculate() {
 }
 </script>
 <template>
-  <details ref="panel" class="bento-card trial">
-    <summary>全资产试算</summary>
-    <p>仅模拟，不改变真实账本、持仓或定投。各项独立增减（元），买入填正数，卖出填负数。手动模式下用现金买入请同时填写现金负数。</p>
-    <p>现金按策略口径调整，重算底线占用，不含在途申购。新增债券不计入合格短债，卖出优先扣减合格短债。</p>
-    <p v-if="runId===null || dataGeneration===null" role="status">等待同版估值，请刷新配置偏差与下一笔。</p>
-    <form @submit.prevent="calculate">
-      <fieldset :disabled="busy">
-        <label v-for="key in legs" :key="key">{{ labels[key] }}
-          <input v-if="automatic && key==='cash'" :value="balancedCash" readonly>
-          <input v-else v-model="changes[key]" type="text" placeholder="0.00" maxlength="20" pattern="-?[0-9]{1,16}([.][0-9]{1,2})?">
-        </label>
-        <label><input v-model="automatic" type="checkbox">自动从现金扣除净买入</label>
-        <button :disabled="runId===null || dataGeneration===null">{{ busy?'计算中…':'开始试算' }}</button>
-        <button type="button" @click="legs.forEach(k=>changes[k]='')">清空</button>
-      </fieldset>
-    </form>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <div v-if="result" aria-live="polite">
-      <p>净外部变动 {{ maskMoney(display(scaled(result.after.personal_total)-scaled(result.before.personal_total))) }} 元 · 边界缺口为正表示不足，负值表示超额。</p>
-      <div class="comparison"><strong>配置权重</strong><strong>试算前</strong><strong>试算后</strong>
-        <template v-for="key in assets" :key="key">
-          <span>{{ labels[key] }}</span>
-          <div v-for="side in sides" :key="side">{{ pct(result[side].rows[key].weight) }}
-            <small>边界缺口 {{ maskMoney(fixedDecimal(result[side].rows[key].boundary_gap ?? '—')) }}</small>
-            <meter v-if="result[side].rows[key].weight!==null" :value="Number(result[side].rows[key].weight)" :aria-label="labels[key]+(side==='before'?'试算前':'试算后')" />
+  <section ref="panel" class="bento-card trial">
+    <header>
+      <h2>全资产试算</h2><span class="status-badge">仅模拟</span>
+      <button :aria-expanded="expanded" @click="expanded=!expanded">{{ expanded?'收起':'展开' }}试算</button>
+    </header>
+    <div v-show="expanded">
+      <p v-if="filled" class="prompt" role="status">已填入本期可执行计划，尚未计算。请核对金额后点击“开始试算”。</p>
+      <p>仅模拟，不改变真实账本、持仓或定投。各项独立增减（元），买入填正数，卖出填负数。手动模式下用现金买入请同时填写现金负数。</p>
+      <p>现金按策略口径调整，重算底线占用，不含在途申购。新增债券不计入合格短债，卖出优先扣减合格短债。</p>
+      <p v-if="runId===null || dataGeneration===null" role="status">等待同版估值，请刷新配置偏差与下一笔。</p>
+      <form @submit.prevent="calculate">
+        <fieldset :disabled="busy">
+          <div class="trial-inputs">
+            <label v-for="key in legs" :key="key">{{ labels[key] }}
+              <input v-if="automatic && key==='cash'" :value="balancedCash" readonly>
+              <input v-else v-model="changes[key]" type="text" placeholder="0.00" maxlength="20" pattern="-?[0-9]{1,16}([.][0-9]{1,2})?">
+            </label>
           </div>
-        </template>
-        <template v-for="field in (['personal_total','strategic_base','floor_shortfall'] as const)" :key="field">
-          <span>{{ {personal_total:'总资产',strategic_base:'战略基数',floor_shortfall:'底线缺口'}[field] }}</span>
-          <span v-for="side in sides" :key="side">{{ maskMoney(fixedDecimal(result[side][field]??'—')) }}</span>
-        </template>
-        <span>美股占股票</span><span v-for="side in sides" :key="side">{{ pct(result[side].us_share) }}</span>
+          <label class="automatic"><input v-model="automatic" type="checkbox">自动从现金扣除净买入</label>
+          <div class="actions">
+            <button class="action-primary" :disabled="runId===null || dataGeneration===null">{{ busy?'计算中…':'开始试算' }}</button>
+            <button type="button" @click="legs.forEach(k=>changes[k]='')">清空</button>
+          </div>
+        </fieldset>
+      </form>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <div v-if="result" aria-live="polite">
+        <p>净外部变动 {{ maskMoney(display(scaled(result.after.personal_total)-scaled(result.before.personal_total))) }} 元 · 边界缺口为正表示不足，负值表示超额。</p>
+        <div class="comparison"><strong>配置权重</strong><strong>试算前</strong><strong>试算后</strong>
+          <div class="asset-comparison" v-for="key in assets" :key="key">
+            <span>{{ labels[key] }}</span>
+            <div v-for="side in sides" :key="side"><span class="side">{{ side==='before'?'试算前':'试算后' }} </span>{{ pct(result[side].rows[key].weight) }}
+              <small>边界缺口 {{ maskMoney(fixedDecimal(result[side].rows[key].boundary_gap ?? '—')) }}</small>
+              <meter v-if="result[side].rows[key].weight!==null" :value="Number(result[side].rows[key].weight)" :aria-label="labels[key]+(side==='before'?'试算前':'试算后')" />
+            </div>
+          </div>
+          <template v-for="field in (['personal_total','strategic_base','floor_shortfall'] as const)" :key="field">
+            <span>{{ {personal_total:'总资产',strategic_base:'战略基数',floor_shortfall:'底线缺口'}[field] }}</span>
+            <span v-for="side in sides" :key="side">{{ maskMoney(fixedDecimal(result[side][field]??'—')) }}</span>
+          </template>
+          <span>美股占股票</span><span v-for="side in sides" :key="side">{{ pct(result[side].us_share) }}</span>
+        </div>
+        <p v-if="result.after.over_cap" role="alert">试算后美股占比超过 75% 上限。</p>
+        <p>{{ result.floor_delta===null?'该版策略未启用生存底线。':'生存底线缺口变化 '+maskMoney(fixedDecimal(result.floor_delta))+' 元（正数表示缺口扩大）' }}</p>
+        <small>股票子类按股票总额计算。基数为零时不显示权重。</small>
       </div>
-      <p v-if="result.after.over_cap" role="alert">试算后美股占比超过 75% 上限。</p>
-      <p>{{ result.floor_delta===null?'该版策略未启用生存底线。':'生存底线缺口变化 '+maskMoney(fixedDecimal(result.floor_delta))+' 元（正数表示缺口扩大）' }}</p>
-      <small>股票子类按股票总额计算。基数为零时不显示权重。</small>
     </div>
-  </details>
+  </section>
 </template>
 <style scoped>
-.trial{padding:16px;margin-bottom:14px;font-size:14px}
-summary{cursor:pointer;font-weight:600}
-p,small{color:var(--pam-muted)}
-fieldset,.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;align-items:end;border:none;padding:0;margin:16px 0;min-width:0}
-input[type=checkbox]{width:auto;display:inline}
-.comparison small{display:block}
-input,meter{display:block;width:100%;min-width:0;margin-top:6px}
-input{padding:9px;border:1px solid var(--pam-border-soft);background:var(--pam-surface);color:inherit;border-radius:8px}
-.comparison{grid-template-columns:1fr 1fr 1fr;font-variant-numeric:tabular-nums;align-items:center;overflow-wrap:anywhere}
-[role=alert]{color:var(--pam-warning);font-weight:600}
+.trial { scroll-margin-top:160px; }
+header,.automatic,.actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+h2 { font-size:17px; margin:0; }
+header button { margin-left:auto; }
+.status-badge,.prompt { background:var(--pam-accent-soft); color:var(--pam-link); border-radius:var(--pam-control-radius); padding:5px 10px; }
+p,small { color:var(--pam-muted); line-height:1.6; }
+fieldset { border:0; padding:0; margin:14px 0 0; min-width:0; }
+.trial-inputs,.comparison { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:center; }
+.trial-inputs { align-items:end; }
+.trial-inputs input,meter { display:block; width:100%; min-width:0; margin-top:6px; }
+.trial-inputs input { height:40px; padding:8px; border:1px solid var(--pam-border); background:var(--pam-glass-inset); color:inherit; border-radius:var(--pam-control-radius); }
+.automatic { margin:12px 0; }
+.automatic input { width:auto; margin:0; }
+.actions button { min-height:40px; padding-inline:20px; }
+.asset-comparison { display:contents; }
+.comparison small { display:block; }
+.side { display:none; }
+[role=alert] { color:var(--pam-warning); font-weight:600; }
+@media (max-width:799px), (pointer:coarse) {
+  .trial-inputs input { min-height:44px; font-size:16px; }
+  header button,.actions button { min-height:44px; }
+}
+@media (max-width:799px) {
+  .trial-inputs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .actions button { flex:1; min-height:44px; padding-inline:6px; }
+  .asset-comparison { display:grid; grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; border:1px solid var(--pam-border-soft); background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); }
+  .asset-comparison > span { grid-column:1/-1; font-weight:650; }
+  .side { display:block; font-size:12px; color:var(--pam-muted); }
+  .comparison { gap:8px; font-size:13px; }
+}
 </style>

@@ -166,7 +166,7 @@ function openCalibration(action='calibrate') {
     </dl>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <AssetTabs v-model="activeTab" :items="tabs" />
-    <details class="bento-card" @toggle="scheduleOpen = ($event.target as HTMLDetailsElement).open">
+    <details class="bento-card asset-card" @toggle="scheduleOpen = ($event.target as HTMLDetailsElement).open">
       <summary>现金日程</summary>
       <CashSchedule v-if="scheduleOpen" :key="value?.cash.run_id + ':' + currentExpenses?.generation"
         :client="client" :snapshot="value?.cash" :start="currentExpenses?.date ?? chinaToday()"

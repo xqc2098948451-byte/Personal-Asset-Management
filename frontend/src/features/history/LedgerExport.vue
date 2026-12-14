@@ -29,19 +29,28 @@ async function save(format: 'JSON' | 'CSV') {
 </script>
 
 <template>
-  <div class="ledger-export" :aria-busy="busy">
+  <div class="ledger-export bento-card" :aria-busy="busy">
     <strong v-if="privacyMode" role="status">隐私模式仅隐藏页面金额，导出文件仍包含真实金额。</strong>
-    <select v-model="scope" aria-label="导出范围" :disabled="busy" @change="message=''">
+    <label for="ledger-scope">导出范围</label>
+    <select id="ledger-scope" v-model="scope" aria-label="导出范围" :disabled="busy" @change="message=''">
       <option value="all">全部账本</option><option value="cashflow">现金与流水</option>
       <option value="holdings">持仓</option><option value="settlements">结算</option>
       <option value="snapshots">快照与报告</option>
     </select>
     <button type="button" :disabled="busy" @click="save('JSON')">导出 JSON</button>
     <button type="button" :disabled="busy" @click="save('CSV')">导出 CSV</button>
-    <small :role="failed ? 'alert' : 'status'" :class="{ 'error-message': failed }">{{ message }}</small>
+    <small v-if="message" :role="failed ? 'alert' : 'status'" :class="{ 'error-message': failed }">{{ message }}</small>
   </div>
 </template>
 
 <style scoped>
-.ledger-export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ledger-export { flex:1 0 100%; padding:12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+strong { flex-basis:100%; padding:10px; border:1px solid var(--pam-warning-border); border-radius:var(--pam-control-radius); color:var(--pam-warning); background:var(--pam-warning-soft); }
+select { min-width:0; min-height:38px; padding:6px 10px; background:var(--pam-glass-inset); color:inherit; border:1px solid var(--pam-border); border-radius:var(--pam-control-radius); }
+@media (max-width:799px) {
+  .ledger-export { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ledger-export > :not(button) { grid-column:1/-1; }
+  select { width:100%; font-size:16px; }
+  button,select { min-height:44px; }
+}
 </style>

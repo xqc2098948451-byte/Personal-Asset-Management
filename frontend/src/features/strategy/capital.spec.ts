@@ -4,6 +4,7 @@ import { ApiClient } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
 import balanced from '../../../tests/fixtures/strategy-v4.json'
 import { parseVersion, ROOT } from './model'
+import StrategyView from '../../views/StrategyView.vue'
 import CapitalStatus from './CapitalStatus.vue'
 
 const version = parseVersion({ ...contract.current.data, schema_version:4, configuration:balanced })
@@ -29,6 +30,8 @@ it('shows the warning and queue, confirms once with CSRF and refreshes the asses
   try {
     await flushPromises()
     expect(w.get('[role="alert"]').text()).toContain('1.50')
+    expect(w.get('details').attributes('open')).toBeUndefined()
+    expect(w.emitted('assessment')?.[0]?.[0]).toMatchObject({phase:'REARM_PENDING'})
     expect(w.text()).toContain('标普 500 4.56')
     expect(w.text()).toContain('货币基金 / 短债')
     expect(w.text()).not.toMatch(/FMSA|-12.50%/)
@@ -90,4 +93,28 @@ it.each(['PAUSE','RESERVE'])('posts %s only for a current, unblocked strategy', 
     expect(w.findAll('button').map(b=>b.text())).toEqual(['刷新'])
     expect(w.text()).toContain(action==='PAUSE' ? '已手动降档' : '战略 95.00')
   } finally { confirm.mockRestore(); w.unmount() }
+})
+
+it.each([
+  ['COVERED',false,false,'ACTIVE',''],
+  ['SHORTFALL',false,false,'ACTIVE','生存底线不足'],
+  ['COVERED',true,false,'ACTIVE','战术操作已冻结'],
+  ['COVERED',false,true,'ACTIVE','组合回撤告警'],
+  ['COVERED',false,false,'REARM_PENDING','目标 G 待确认恢复'],
+] as const)('shows only relevant allocation alerts for %s / frozen=%s / drawdown=%s / %s', async (state,tactical_frozen,drawdown_alert,phase,alert) => {
+  const current = { ...contract.current, data:{ ...contract.current.data, schema_version:4, configuration:balanced } }
+  const floor = { state, tier1_minor:200, tier2_minor:600, cash_used_minor:600, bond_used_minor:0,
+    tier1_gap_minor:0, shortfall_minor:state==='SHORTFALL'?50:0 }
+  const capital = { strategy_version_id:version.id, data:{ assessment_id:'fixture', current:true, phase,
+    can_confirm:phase==='REARM_PENDING', report:{ floor, tactical_frozen, drawdown_alert, tactical_reserved_minor:0, plan:null } } }
+  const client = new ApiClient(async path=>Response.json(path===ROOT+'current/' ? current :
+    path===ROOT+'capital/' ? capital : contract.history))
+  const w = mount(StrategyView,{props:{client}})
+  try {
+    await flushPromises()
+    expect(w.find('.preset-bar').exists()).toBe(true)
+    expect(w.find('.execution').exists()).toBe(false)
+    expect(w.find('.capital-alert').exists()).toBe(!!alert)
+    if (alert) expect(w.get('.capital-alert').text()).toContain(alert)
+  } finally { w.unmount() }
 })

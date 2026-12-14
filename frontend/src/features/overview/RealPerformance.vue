@@ -9,6 +9,7 @@ import { useResource, type ReadTransport } from '../read/resource'
 
 const props = defineProps<{ client: ReadTransport; runId: string }>()
 const windows = ['1M', '3M', '6M', '1Y', 'YTD', 'ALL'] as const
+const labels = ['1月', '3月', '6月', '1年', '今年', '全部']
 const period = ref<typeof windows[number]>('ALL')
 const decode = shape({
   curve: v => v == null ? [] : list(shape({ date: day, twr: decimal }))(v),
@@ -49,7 +50,7 @@ const chart = computed(() => {
     if (date && result.trough_date) series.push({ name, values: dates.map((d, i) => d === date ? values[i]! : null) })
   }
   return { title: '累计收益率', provenance: [], strategy_version_ref: null, unit: '%', dates, series, description: '按估值日展示，缺失日期不补值。',
-    basis: bases.length ? bases.join('；') + '。价格指数不含分红，未折算汇率。' : '区间内缺少至少两个重合交易日的指数收盘价。' }
+    basis: bases.length ? bases.join('；') + '。价格指数不含分红，未折算汇率。' : '' }
 })
 const reasons: Record<string, string> = {
   INSUFFICIENT_POINTS: '至少需要两个估值日', INVALID_DATE_SPAN: '估值跨度不足一天',
@@ -64,24 +65,19 @@ function display(item: Metric) {
 </script>
 
 <template>
-  <section class="bento-card performance" aria-label="真实绩效" :aria-busy="busy">
-    <header>
-      <h2>真实绩效</h2>
-      <select v-model="period" aria-label="绩效区间">
-        <option v-for="item in windows" :key="item" :value="item">{{ item }}</option>
-      </select>
-      <small v-if="data?.window === period && data.start_date && !error">{{ data.start_date }} 至 {{ data.end_date }}</small>
-    </header>
+  <section class="performance" aria-label="真实绩效" :aria-busy="busy">
+    <div class="trend-periods" role="group" aria-label="绩效区间">
+      <button v-for="(item, index) in windows" :key="item" type="button" :aria-pressed="period === item" @click="period = item">{{ labels[index] }}</button>
+    </div>
     <p v-if="error" role="alert">绩效读取失败 <button type="button" @click="refresh()">重试</button></p>
     <p v-else-if="busy" role="status">正在读取绩效…</p>
     <template v-else-if="data?.window === period">
-      <small v-if="data.basis">个人总资产 · {{ data.observation_count }} 个估值日 · 最大间隔 {{ data.max_gap_days }} 天</small>
-      <small>未归因现金变动 {{ data.unattributed_cash_change === null ? '缺少校对依据' : maskMoney(data.unattributed_cash_change) + ' 元' }}。余额校对和负债变化可能影响收益率。</small>
-      <small v-if="data.start_date && data.end_date && Date.parse(data.end_date) - Date.parse(data.start_date) < 365 * 86400000">区间不足一年，年化结果仅供参考。</small>
-      <ChartPanel v-if="chart" :chart="chart" :show-data-table="false" :height="240" />
+      <small v-if="data.start_date && data.end_date">个人总资产 · {{ data.start_date }} 至 {{ data.end_date }}</small>
+      <ChartPanel v-if="chart" compact :chart="chart" :show-data-table="false" height="auto" />
+      <small v-if="!data.benchmarks.length || (chart && !chart.basis)">本区间暂无可比指数</small>
       <dl>
         <div><dt>时间加权收益率（TWR）</dt><dd>{{ display(data.twr) }}</dd></div>
-        <div><dt>年化资金加权收益率（MWR）</dt><dd>{{ display(data.annualized_mwr) }}</dd></div>
+        <div><dt>年化资金加权收益率（MWR）<small v-if="data.start_date && data.end_date && Date.parse(data.end_date) - Date.parse(data.start_date) < 365 * 86400000" class="tag">短期年化</small></dt><dd>{{ display(data.annualized_mwr) }}</dd></div>
         <div><dt>最大回撤</dt><dd>{{ display(data.max_drawdown) }}</dd></div>
         <div v-if="data.max_drawdown.value !== null"><dt>最大回撤恢复情况</dt>
           <dd v-if="data.recovery_date">{{ data.recovery_date }} 恢复，用时 {{ data.duration_days }} 天</dd>
@@ -89,18 +85,36 @@ function display(item: Metric) {
           <dd v-else>区间内无回撤</dd>
         </div>
       </dl>
-      <small><template v-if="data.peak_date">峰值 {{ data.peak_date }}，谷底 {{ data.trough_date }}。 </template>按日末调整工资、其他收入和支出，回撤按 TWR 曲线计算。</small>
+      <small v-if="data.unattributed_cash_change === null || /[1-9]/.test(data.unattributed_cash_change)">
+        未归因现金变动 {{ data.unattributed_cash_change === null ? '缺少校对依据' : maskMoney(data.unattributed_cash_change) + ' 元' }}。余额校对和负债变化可能影响收益率。
+      </small>
+      <details>
+        <summary>计算口径</summary>
+        <p>{{ data.observation_count ?? '—' }} 个估值日 · 最大间隔 {{ data.max_gap_days ?? '—' }} 天</p>
+        <p>按日末调整工资、其他收入和支出，回撤按 TWR 曲线计算。</p>
+        <p v-if="data.peak_date">峰值 {{ data.peak_date }}，谷底 {{ data.trough_date ?? '—' }}</p>
+        <p v-if="chart?.basis">{{ chart.basis }}</p>
+      </details>
     </template>
   </section>
 </template>
 
 <style scoped>
-.performance { display: grid; grid-template-columns:minmax(0,1fr); gap: 12px; }
+.performance { display: grid; grid-template-columns:minmax(0,1fr); gap: 8px; }
 .performance :deep(.chart-panel) { min-width:0; padding:0; border:0; box-shadow:none; }
-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-h2, dl, dd, p { margin: 0; }
-h2 { font-size: 1rem; }
-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 12px; }
+.performance :deep(.chart-canvas) { height: 220px; }
+@media (max-width: 650px) { .performance :deep(.chart-canvas) { height: 190px; } }
+.performance { container-type: inline-size; }
+.trend-periods { width: fit-content; }
+@container (max-width: 350px) {
+  .performance .trend-periods { display: grid; width: 100%; grid-template-columns: repeat(3, 1fr); border-radius: var(--pam-radius); }
+}
+.tag { background: var(--pam-inset); padding: 2px 5px; border-radius: var(--pam-control-radius); white-space: nowrap; }
+details { color: var(--pam-muted); font-size: 12px; }
+summary { cursor: pointer; color: var(--pam-link); }
+dl, dd, p { margin: 0; }
+
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 8px; }
 dt, small { font-size: .8rem; color: var(--pam-muted, inherit); }
 dd { margin-top: 4px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 </style>

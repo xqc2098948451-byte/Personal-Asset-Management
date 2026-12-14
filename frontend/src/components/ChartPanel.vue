@@ -9,8 +9,8 @@ import { theme } from '../features/theme/seasonal-theme'
 type ChartInstance = { setOption(options: ReturnType<typeof chartOptionsForKind>, notMerge?: boolean): void;
   resize: () => void; dispose: () => void }
 const props = withDefaults(defineProps<{ chart: ChartData & Partial<Pick<AssetTrendChartData, 'assetTrend'>>; kind?: ChartKind; showDataTable?: boolean;
-  height?: number | 'auto'; createChart?: (element: HTMLElement) => ChartInstance }>(),
-  { kind: 'line', showDataTable: true })
+  compact?: boolean; height?: number | 'auto'; createChart?: (element: HTMLElement) => ChartInstance }>(),
+  { compact: false, kind: 'line', showDataTable: true })
 const canvas = ref<HTMLElement>()
 let instance: ChartInstance | undefined
 let observer: ResizeObserver | undefined
@@ -19,6 +19,9 @@ const masked = computed(() => privacyMode.value && /元|CNY|¥/.test(props.chart
 function applyOptions() {
   const options = chartOptionsForKind(props.chart, theme.value, props.kind)
   if (props.chart.unit === '%') {
+    if (props.compact && 'data' in options.legend) {
+      options.legend.data = options.legend.data.filter(name => !['回撤峰值', '回撤谷底'].includes(name))
+    }
     for (const series of options.series) {
       if (series.type === 'line' && ['回撤峰值', '回撤谷底'].includes(series.name)) {
         Object.assign(series, { symbol: 'diamond', symbolSize: 12, showAllSymbol: true, z: 5 })
@@ -34,7 +37,7 @@ function applyOptions() {
 onActivated(resize)
 onMounted(() => {
   instance = props.createChart ? props.createChart(canvas.value!) : init(canvas.value!, undefined,
-    { renderer: 'svg', height: props.height ?? (props.chart.assetTrend ? 'auto' : 280) })
+    { renderer: 'svg', height: props.height ?? (props.compact || props.chart.assetTrend ? 'auto' : 280) })
   applyOptions()
   if (typeof ResizeObserver !== 'undefined') { observer = new ResizeObserver(resize); observer.observe(canvas.value!) }
   else window.addEventListener('resize', resize)
@@ -45,9 +48,11 @@ onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resi
 
 <template>
   <section class="common-card chart-panel">
-    <h2>{{ chart.title }}</h2><p>{{ chart.description }}</p>
-    <p class="read-note">口径：{{ chart.basis }}</p>
-    <div ref="canvas" class="chart-canvas" role="img" :aria-label="`${chart.title}：${chart.description}；单位 ${chart.unit}`"></div>
+    <template v-if="!compact">
+      <h2>{{ chart.title }}</h2><p>{{ chart.description }}</p>
+      <p class="read-note">口径：{{ chart.basis }}</p>
+    </template>
+    <div ref="canvas" :style="compact && typeof height === 'number' ? { height: height + 'px' } : undefined" class="chart-canvas" role="img" :aria-label="`${chart.title}：${chart.description}；单位 ${chart.unit}`"></div>
     <details v-if="showDataTable !== false" open><summary>查看数据表</summary>
       <div class="table-scroll"><table><caption>{{ chart.title }} · {{ chart.unit }}</caption>
         <thead><tr><th scope="col">日期</th><th v-for="series in chart.series" :key="series.name" scope="col">{{ series.name }}</th></tr></thead>

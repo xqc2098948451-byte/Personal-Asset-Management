@@ -86,6 +86,7 @@ test('period report keeps composition, comparison, and the frozen total together
     await expect(assets.getByRole('listitem').nth(1)).toContainText('↓ -2,000.00')
     await expect(assets.locator('i').first()).toHaveCSS('background-color', theme === 'light' ? 'rgb(40, 99, 163)' : 'rgb(138, 167, 193)')
     await expect(dialog.getByRole('img', { name: /期末资产比较/ }).locator('svg')).toBeVisible()
+    expect(await dialog.locator('.attribution dl').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(5)
     const ring = (await plot.boundingBox())!
     expect(ring.x).toBeLessThan((await assets.boundingBox())!.x)
     const title = (await dialog.locator('#history-report-title').boundingBox())!
@@ -95,6 +96,9 @@ test('period report keeps composition, comparison, and the frozen total together
     if (theme === 'light') await page.keyboard.press('Escape')
   }
   await page.setViewportSize({ width: 390, height: 844 })
+  const tops = await dialog.locator('.attribution dl > div').evaluateAll(items=>items.map(el=>el.getBoundingClientRect().top))
+  expect(tops[0]).toBe(tops[4])
+  expect(new Set(tops).size).toBe(4)
   expect((await plot.boundingBox())!.y + (await plot.boundingBox())!.height).toBeLessThan((await assets.boundingBox())!.y)
   expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
 })
@@ -211,4 +215,22 @@ test('WU037 expired session preserves editing sources and requires a fresh valid
   await page.getByRole('button', { name: '预览更正', exact: true }).click()
   await expect(page.getByRole('heading', { name: /更正预览/ })).toBeVisible(); expect(previews).toBe(2)
   await assertViewport(page, 390)
+})
+
+test('ledger export warns before download and keeps both formats together', async ({page}) => {
+  await page.addInitScript(()=>localStorage.setItem('pam-privacy-mode','on'))
+  await historyRoutes(page)
+  await page.goto('/history')
+  const bar = page.locator('.ledger-export')
+  await expect(bar).toBeHidden()
+  await page.getByRole('button',{name:'导出账本'}).click()
+  await expect(bar.getByText(/导出文件仍包含真实金额/)).toBeVisible()
+  await bar.getByLabel('导出范围').selectOption('cashflow')
+  for (const width of [1280,390,320]) {
+    await page.setViewportSize({width,height:800})
+    const buttons = bar.getByRole('button')
+    await expect(buttons).toHaveText(['导出 JSON','导出 CSV'])
+    expect((await buttons.first().boundingBox())!.y).toBe((await buttons.last().boundingBox())!.y)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
 })

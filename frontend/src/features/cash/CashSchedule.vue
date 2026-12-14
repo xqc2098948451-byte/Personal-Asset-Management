@@ -95,12 +95,17 @@ function download() {
 </script>
 <template>
   <section class="schedule" :aria-busy="busy">
-    <header><button v-for="n in [7, 30, 90]" :key="n" type="button" :aria-pressed="days === n" @click="days = n">{{ n }}天</button>
+    <header><div class="asset-tabs" role="group" aria-label="日程范围"><button v-for="n in [7, 30, 90]" :key="n" type="button" :aria-pressed="days === n" @click="days = n">{{ n }}天</button></div>
       <button type="button" :disabled="busy || !schedule.events.length" @click="download">导出日历 .ics</button></header>
     <p v-if="busy" role="status">正在读取日程…</p>
     <template v-else>
       <p v-if="schedule.missing" role="status">{{ schedule.missing }}依据不全，仅汇总已知项目。<button type="button" @click="refresh()">重试</button></p>
-      <p>{{ start }} 起 · 流入 {{ money(schedule.income) }} 元 · 流出 {{ money(schedule.expense) }} 元 · <strong>净流入 {{ money(schedule.income - schedule.expense) }} 元</strong></p>
+      <small>{{ start }} 起 · 单位为元</small>
+      <dl class="schedule-metrics">
+        <div><dt>流入</dt><dd>{{ money(schedule.income) }}</dd></div>
+        <div><dt>流出</dt><dd>{{ money(schedule.expense) }}</dd></div>
+        <div><dt>净流入</dt><dd>{{ money(schedule.income - schedule.expense) }}</dd></div>
+      </dl>
       <small>预算按月初提醒，当月未付部分列在今天，外币沿用预算折算。工作日定投按周一至周五估算，未调整休市。日历仅保留日期和类型，同日同类合并。</small>
       <div class="days"><div v-for="[date, rows] in schedule.groups" :key="date">
         <time>{{ date }}</time><div v-for="(row,i) in rows" :key="i" class="event"><span>{{ row.kind }}</span>{{ money(row.minor) }} 元</div>
@@ -112,10 +117,20 @@ function download() {
 <style scoped>
 .schedule { font-size:13px; }
 header,.event { display:flex;gap:8px;flex-wrap:wrap; }
-header,.days { margin-top:12px; }
-button[aria-pressed=true] { background:var(--pam-accent-soft);color:var(--pam-accent); }
-.days { max-height:350px;overflow:auto; }
-time { display:block;padding:6px;background:var(--pam-inset);font-weight:600; }
-.event { padding:6px;justify-content:space-between;font-variant-numeric:tabular-nums; }
-small { color:var(--pam-muted); }
+header { margin:12px 0; justify-content:space-between; align-items:center; }
+.schedule .asset-tabs { margin:0; padding:3px; gap:3px; }
+.schedule .asset-tabs,.asset-tabs button { border-radius:var(--pam-pill-radius); }
+.schedule-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:6px 0 10px; }
+.schedule-metrics div,time { padding:8px; background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); }
+.schedule-metrics div { border:1px solid var(--pam-border-soft); }
+.schedule-metrics div:last-child { background:var(--pam-accent-soft); color:var(--pam-link); }
+dd,.event,time { font-family:var(--pam-numeric-font); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+dd { margin:4px 0 0; font-size:clamp(14px,1.5vw,18px); font-weight:650; }
+.days { margin-top:12px; }
+time { display:block; font-weight:600; color:var(--pam-muted); }
+.event { padding:8px; justify-content:space-between; }
+small,dt { color:var(--pam-muted); font-size:12px; }
+@media (min-width:800px) {
+  .days { max-height:55vh; overflow:auto; }
+}
 </style>

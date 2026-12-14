@@ -210,9 +210,11 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 
 <style scoped>
 .period-report .attribution { margin-bottom:14px; }
-.attribution dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:10px; }
+.attribution dl { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:10px 0; }
+.attribution dl > div { display:flex; flex-direction:column; justify-content:space-between; padding:8px; background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); }
+.attribution dl > :is(:first-child,:last-child) { background:var(--pam-accent-soft); }
 .attribution dt,.attribution small { color:var(--pam-muted);font-size:12px; }
-.attribution dd { margin:4px 0;font-weight:600;overflow-wrap:anywhere; }
+.attribution dd { margin:4px 0 0;font-weight:600;overflow-wrap:anywhere;font-family:var(--pam-numeric-font);font-variant-numeric:tabular-nums; }
 .period-meta { color:var(--pam-muted);font-size:12px;margin:6px 0 12px; }
 .period-header { display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px; }
 .report-meta { display:flex;flex-wrap:wrap;gap:6px;margin:0; }
@@ -259,6 +261,12 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .period-report th,.period-report td { padding:8px 4px;white-space:normal;overflow-wrap:anywhere; }
 .period-report thead th { border-top:0;background:var(--pam-paper); }
 .period-report th:not(:first-child),.period-report td { text-align:right; }
+@media (max-width:799px) {
+  .attribution dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+  .attribution dl > :last-child { grid-area:1/2; }
+  .attribution dl > div:not(:first-child,:last-child) { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:6px; align-items:center; }
+  .attribution dl > div:not(:first-child,:last-child) dd { text-align:right; margin:0; }
+}
 @media (max-width:650px) {
   .composition-layout { grid-template-columns:minmax(0,1fr); }
   .report-balances { grid-template-columns: repeat(2, minmax(0, 1fr)); }

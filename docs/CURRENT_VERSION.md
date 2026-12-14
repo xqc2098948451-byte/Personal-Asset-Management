@@ -1,11 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v3.6.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v3.6.1** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v3.6.0`（Web 提交 `1d01b860`，Android `3.6.0` / `versionCode: 33`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器待切换至 `v3.6.1`（上一版本 `v3.6.0`：Web 提交 `1d01b860`，Android `3.6.0` / `versionCode: 33`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
+- **`v3.6.1`（总览与策略界面视觉精修 + 移动端交互收敛）**：[OverviewView.vue](../frontend/src/views/OverviewView.vue) 与 [overview.css](../frontend/src/features/overview/overview.css) 保持手机端合并式 Hero KPI 并收敛为单行 3 格快捷入口（余额校对 / 支出校对 / 更多）、合并目标路径进长期目标卡；将 [RiskTimeline.vue](../frontend/src/features/risk/RiskTimeline.vue)（「风险记录 ›」）与 [PortfolioHoldingsOverview.vue](../frontend/src/features/overview/PortfolioHoldingsOverview.vue)（「投资持仓 ›」）移入按需原生弹窗并新增按模块/原因聚合与 `< 800px` 摘要卡片；将 [RealPerformance.vue](../frontend/src/features/overview/RealPerformance.vue) 与「资产走势」合并进同一分段切换卡，新增 [ChartPanel.vue](../frontend/src/components/ChartPanel.vue) 紧凑模式并收纳计算口径；[StrategyView.vue](../frontend/src/views/StrategyView.vue) 新增独立 **「执行与试算（`execution`）」** Tab 挂载 [CapitalStatus.vue](../frontend/src/features/strategy/CapitalStatus.vue)、[AllocationWorkbench.vue](../frontend/src/features/strategy/AllocationWorkbench.vue) 与 [PortfolioTrial.vue](../frontend/src/features/strategy/PortfolioTrial.vue) 并统一暖纸/暗色 Bento 令牌；同步对齐 [CashSchedule.vue](../frontend/src/features/cash/CashSchedule.vue)、[PeriodReport.vue](../frontend/src/features/history/PeriodReport.vue) 与 [LedgerExport.vue](../frontend/src/features/history/LedgerExport.vue)。
 - **`v3.6.0`（绩效与多银行底座修复 + 开源对标实用增强）**：修正 `GET /api/v1/performance/` 的估值截止时间与 `CashCalibration` 工资/已付支出流水口径（新增 `unattributed_cash_change`、观测日数与 `<1Y` 年化提示）、策略分项开关、跨银行同债券回款主键、工作台「一键填入试算」与 `run_id/data_generation` 绑定、历史服务端 `category` 分页、`effective_artifact` 导出口径、中文邮件告警与 `terminal_failures` 监控透出、`test_release_android.py` 修复及 `PROJECT_CONTEXT.yaml` 瘦身（19.4 KiB）；新增全局「隐私/Zen 模式」、现金页 7/30/90 天资金日程与 `.ics` 导出、TWR/回撤/基准走势 ECharts 图、期报净资产变化归因拆解条、懒加载全持仓全景表与长期目标里程碑节点。
 - **`v3.5.0`（只读组合分析、导出、工作台与快捷入口）**：新增账号隔离的真实组合绩效接口与面板（`GET /api/v1/performance/`，含 `TWR`、ACT/365 年化 `MWR`、现金流中性最大回撤及恢复天数）、账号级 JSON/CSV 一键导出（`GET /api/v1/export/`，带电子表格公式注入防护）、策略页配置偏差与下一笔增配工作台、全资产纯只读 What-If 试算（`POST /api/v1/portfolio/trial/`）、站内所有者隔离风险时间线与总览移动端现金快捷入口。
 - **`v3.3.0`–`v3.3.3`（Schema v4 非对称资金体系、FMSA 与邮件告警）**：上线生存底线 `B(t)`、增量配置与 Q1/95-5 切分、目标 G 回撤熔断与人工确认恢复（`accounts.0025` / `strategy.0007`–`0010`）、Tailscale CGNAT HTTP FMSA 同步及 163 邮件告警投递，对缺项可选 TR 序列降级放行；沉淀 Round 1–3.2 历史回测（`docs/research/backtests/`）。

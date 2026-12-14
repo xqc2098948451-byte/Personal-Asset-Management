@@ -132,8 +132,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 59,
-   "summary": "总览入口改称支出校对，原现金与负债确认路径不变。新增只读现金日程和无金额日历导出。",
+   "revision": 60,
+   "summary": "总览入口改称支出校对，原路径不变。现金日程改用分段胶囊、紧凑收支卡及 asset-card 样式。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -164,8 +164,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 222,
-   "summary": "试算绑定批次，支持预算填入与现金平衡。分类分页、有效修订导出、风险懒加载与邮件投递计数。新增隐私遮罩、绩效曲线、同批持仓表与目标刻度，未部署。",
+   "revision": 223,
+   "summary": "总览重构桌面与手机布局，风险/持仓改按需聚合弹窗，真实绩效并入切换卡；策略拆出执行与试算分栏并统一 Bento 样式，历史与导出对齐。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -411,7 +411,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-14",
-  "summary": "正式 Web 与 Android v3.5.0 已核验（d092a399，versionCode 32）。本轮修复属于后续工作区变更。",
+  "summary": "v3.6.1 前端视觉精修与策略执行分栏已完成全量前端测试，待提交推送并同步发布双端（上一双端核验 v3.6.0：1d01b860，versionCode 33）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -571,10 +571,10 @@
   },
   "fingerprints_lf_sha256": {
    "backend": "e2b2772bf95b6e35c123198a73cfe9999aec42be351e766daf4e9c740cc722bc",
-   "frontend": "197312618c02c4002f9ace8e8c338cf0573ee058265054f2d557dfdcda3f4b9e",
+   "frontend": "7de7c73ec67114be03a63f86a59218152ef7d9ea730083e169f19be07746d36c",
    "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "9cd7bdc0d231b8ec263378e10d66a79c85f35288b092b842b124369657eed790"
+   "references": "e33db99a696a40d5b4a4a5ba8f7d19f7f6780527db43bd692f100dd8827ce11d"
   }
  }
 }

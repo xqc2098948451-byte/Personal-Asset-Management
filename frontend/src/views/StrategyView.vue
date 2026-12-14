@@ -9,6 +9,7 @@ import { api } from '../api/client'
 import type { ApiClient } from '../api/client'
 import AllocationWorkbench from '../features/strategy/AllocationWorkbench.vue'
 import PortfolioTrial from '../features/strategy/PortfolioTrial.vue'
+import { capitalStatus } from '../features/strategy/capital'
 import CapitalStatus from '../features/strategy/CapitalStatus.vue'
 import { record } from '../features/read/decode'
 import GoalSummary from '../features/strategy/GoalSummary.vue'
@@ -42,13 +43,40 @@ const monthlyContribution = computed(()=>{
   return showMinor((BigInt(parseMinor(String(goal.annual_contribution)))+6n)/12n)+' 元'
 })
 const tab = ref('allocation')
+const executionVisited = ref(false)
+const assessment = ref<ReturnType<typeof capitalStatus>>()
+const capitalAlert = computed(() => {
+  const data = assessment.value
+  if (!data) return ''
+  const { report, phase } = data
+  const alerts = [
+    report.floor.state === 'SHORTFALL' && '生存底线不足',
+    report.drawdown_alert ? '组合回撤告警' : (report.tactical_frozen || phase !== 'ACTIVE') && '战术操作已冻结',
+    (phase === 'REARM_PENDING' || data.can_confirm) && '目标 G 待确认恢复',
+  ].filter(Boolean)
+  return alerts.length ? (data.current ? '' : '上次评估已过期 · ') + alerts.join(' · ') : ''
+})
+// Once mounted, CapitalStatus owns refreshes, including command receipts.
+async function readAlert() {
+  const version = state.current
+  if (!version || version.schema_version !== 4 || executionVisited.value) return
+  let data
+  try { data = capitalStatus(await client.request(ROOT + 'capital/'), version.id) }
+  catch { data = undefined }
+  if (!executionVisited.value && state.current?.id === version.id) assessment.value = data
+}
+watch(() => state.current?.id, () => { assessment.value = undefined; void readAlert() })
+useAutoRefresh(readAlert, () => executionVisited.value)
 const incomeVisited = ref(false)
 const incomeStatus = ref('正在读取收入假设…')
-watch(tab, value=>{ if(value==='income')incomeVisited.value=true })
+watch(tab, value => {
+  if (value === 'income') incomeVisited.value = true
+  if (value === 'execution') executionVisited.value = true
+})
 watch([tab, () => !!state.current], ([active, hasCurrent]) => {
   if (active === 'goals' && hasCurrent && !publishedGoal.busy.value) void publishedGoal.refresh()
 })
-const tabs = { allocation:'配置目标', bond:'债券控制', goals:'长期目标', income:'收入假设' }
+const tabs = { allocation:'配置目标', execution:'执行与试算', bond:'债券控制', goals:'长期目标', income:'收入假设' }
 const groups = { allocation:'资产配置目标', equity:'股票子类配置', bond:'债券控制', cash:'现金口径', rebalance:'再平衡检查' }
 const mainGoalFields = ['target_assets', 'target_date', 'annual_contribution']
 const otherGoalFields = Object.keys(goalFields).filter(name => !['enabled', 'monthly_living_expense', ...mainGoalFields].includes(name))
@@ -162,11 +190,19 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
 <template>
   <section class="strategy-page">
     <h1 class="visually-hidden">计算参数</h1>
+    <div class="strategy-sticky">
+      <nav class="strategy-tabs" aria-label="参数分类"><button v-for="(title,key) in tabs" :key="key" type="button" :data-strategy-tab="key" :class="{active:tab===key}" :aria-pressed="tab===key" @click="tab=key">{{ title }}</button></nav>
+      <div class="strategy-status" role="status"><span>{{ status }}</span><span v-if="tab==='income'">{{ incomeStatus }}</span>
+        <button v-if="errorPaths.length" class="field-error" @click="nextError">{{ errorPaths.length }} 项错误 · 定位下一项</button>
+        <small v-if="state.current && tab!=='income'" data-current-version :title="state.current.id">当前生效 · <time :datetime="state.activationDate.slice(0, 10)">{{ state.activationDate.slice(0, 10) }}</time></small></div>
+    </div>
     <div v-if="state.error" class="error-message" role="alert">{{ state.error }} <button :disabled="state.pending" @click="model.load(true)">查询当前参数</button></div>
     <p v-if="state.notice" class="session-message">{{ state.notice }}</p>
     <div v-if="state.recovery" class="strategy-recovery bento-card"><p>上次保存结果待确认，草稿和原请求已保留。</p><button :disabled="state.pending" @click="model.load(true)">查询当前版本</button><button :disabled="state.pending||!state.recoveryReady" @click="model.retryOriginal()">按原请求重试</button></div>
-    <CapitalStatus v-if="state.current?.schema_version === 4" :key="state.current.id" :client="client" :version="state.current" :blocked="state.pending || !!model.dirtyCount.value || state.recovery || !!state.error || !!errorPaths.length" @recovered="model.load(true)" />
-    <div v-if="state.draft" class="section-head strategy-recovery preset-bar bento-card">
+    <div v-if="tab==='allocation' && capitalAlert" class="capital-alert section-head" role="status">
+      <span>{{ capitalAlert }}</span><button @click="tab='execution'">查看执行与试算</button>
+    </div>
+    <div v-if="state.draft && (tab==='allocation' || tab==='bond')" class="section-head strategy-recovery preset-bar bento-card">
         <label>策略预设 v4
           <select v-model="preset" :disabled="loadingPreset" aria-label="策略预设">
             <option v-for="(label,id) in presetNames" :key="id" :value="id">{{ label }}</option>
@@ -177,18 +213,13 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
         <span v-if="loadingPreset || presetFeedback" role="status">{{ loadingPreset ? '正在读取预设…' : presetFeedback }}</span>
         <span v-if="presetError" role="alert">{{ presetError }}</span>
     </div>
-    <div class="strategy-sticky">
-      <nav class="strategy-tabs" aria-label="参数分类"><button v-for="(title,key) in tabs" :key="key" type="button" :data-strategy-tab="key" :class="{active:tab===key}" :aria-pressed="tab===key" @click="tab=key">{{ title }}</button></nav>
-      <div class="strategy-status" role="status"><span>{{ status }}</span><span v-if="tab==='income'">{{ incomeStatus }}</span>
-        <button v-if="errorPaths.length" class="field-error" @click="nextError">{{ errorPaths.length }} 项错误 · 定位下一项</button>
-        <small v-if="state.current && tab!=='income'" data-current-version :title="state.current.id">当前生效 · <time :datetime="state.activationDate.slice(0, 10)">{{ state.activationDate.slice(0, 10) }}</time></small></div>
-    </div>
     <div v-if="state.draft" ref="form">
       <button v-if="state.conflicts.schema" @click="model.discardDraft()">放弃草稿</button>
-      <template v-if="tab==='allocation' && state.current">
+      <div v-if="executionVisited && state.current" v-show="tab === 'execution'" class="execution">
+        <CapitalStatus v-if="state.current?.schema_version === 4" :key="'capital-'+state.current.id" @assessment="assessment=$event" :client="client" :version="state.current" :blocked="state.pending || !!model.dirtyCount.value || state.recovery || !!state.error || !!errorPaths.length" @recovered="model.load(true)" />
         <AllocationWorkbench @batch="batch=$event" @apply-plan="trial?.applyPlan($event)" :key="state.current.id" :client="client" :version="state.current" />
         <PortfolioTrial ref="trial" :run-id="batch?.runId ?? null" :data-generation="batch?.dataGeneration ?? null" :key="'trial-'+state.current.id" :client="client" :version="state.current.id" />
-      </template>
+      </div>
       <div v-show="tab==='allocation'" class="strategy-content bento-card">
         <div class="section-head"><h2>配置目标</h2><button :disabled="state.recovery || loadingPreset || state.pending" data-reset-group="allocation" @click="reset('allocation')">{{ v4 ? `按${activePresetLabel}预设恢复配置组` : '恢复本组默认' }}</button></div>
         <section v-if="v4" class="goal-assumptions">

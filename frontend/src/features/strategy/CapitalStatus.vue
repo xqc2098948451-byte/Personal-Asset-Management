@@ -11,7 +11,7 @@ import { capitalStatus } from './capital'
 import { ROOT, type Version } from './model'
 
 const props = defineProps<{ client: ReadTransport; version: Version; blocked?: boolean }>()
-const emit = defineEmits<{ recovered: [] }>()
+const emit = defineEmits<{ recovered: []; assessment: [data: ReturnType<typeof capitalStatus> | undefined] }>()
 const status = ref<ReturnType<typeof capitalStatus>>()
 const busy = ref(false), error = ref(''), notice = ref('')
 const report = computed(() => status.value?.report)
@@ -43,7 +43,7 @@ async function refresh() {
   } catch (e) {
     status.value = undefined
     error.value = e instanceof ApiError && e.status === 404 ? '暂无对应评估，等待下一次发布。' : '资本状态读取失败，请刷新。'
-  } finally { busy.value = false }
+  } finally { busy.value = false; emit('assessment', status.value) }
 }
 type Saving = ReturnType<typeof capitalStatus>['pending_savings'][number]
 async function execute(action: 'REARM' | 'PAUSE' | 'RESERVE', event?: Saving) {
@@ -109,9 +109,9 @@ useAutoRefresh(refresh, () => busy.value)
         <section>
           <h3>增量战略配置 · 元</h3>
           <template v-if="plan">
-            <p><span v-for="(amount,key) in plan.buy_minor" :key="key">{{ labels[key] }} {{ maskMoney(showMinor(amount)) }}&emsp;</span></p>
             <p>未分配 {{ maskMoney(showMinor(plan.unallocated_minor)) }} · 战术预留 {{ maskMoney(showMinor(report.tactical_reserved_minor)) }}</p>
             <details><summary>配置明细与 Q1 队列（{{ Object.keys(plan.q1_minor).length }}）{{ report.anomaly ? ' · 申购状态异常' : '' }}</summary>
+            <p><span v-for="(amount,key) in plan.buy_minor" :key="key">{{ labels[key] }} {{ maskMoney(showMinor(amount)) }}&emsp;</span></p>
             <p v-if="plan.equity_minor">股票明细 · <span v-for="(amount,key) in plan.equity_minor" :key="key">{{ labels[key] }} {{ maskMoney(showMinor(amount)) }}&emsp;</span></p>
             <p v-if="plan.barbell_minor">债券明细 · <span v-for="(amount,key) in plan.barbell_minor" :key="key">{{ labels[key] }} {{ maskMoney(showMinor(amount)) }}&emsp;</span></p>
             <p v-if="plan.us_equity_share || plan.us_equity_capped">
@@ -157,10 +157,10 @@ useAutoRefresh(refresh, () => busy.value)
 </template>
 
 <style scoped>
-.capital { padding: 16px; container-type: inline-size; color: var(--pam-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.capital { container-type: inline-size; color: var(--pam-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 header { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
-.capital-core-grid { display:grid; grid-template-columns:1fr 1.35fr .9fr; gap:16px; }
-.capital-core-grid > section { min-width:0; }
+.capital-core-grid { display:grid; grid-template-columns:1fr 1.35fr .9fr; gap:10px; }
+.capital-core-grid > section { min-width:0; padding:10px; border:1px solid var(--pam-border-soft); background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); }
 h2,h3 { margin:6px 0; font-size:17px; }
 h3 { font-size:14px; }
 p { margin:6px 0; line-height:1.6; }

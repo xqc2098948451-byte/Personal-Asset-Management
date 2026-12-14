@@ -15,6 +15,7 @@ import { readDetail, readIndex } from '../features/history/contracts'
 import type { HistoryItem, Mode } from '../features/history/contracts'
 import { itemTitle, months, reportOf, reportPeriodTitle } from '../features/history/presentation'
 
+const exportOpen = ref(false)
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const category = ref('MONTHLY'), offset = ref(0), chainOffset = ref(0), selected = shallowRef<HistoryItem | null>(null), mode = ref<Mode>('ORIGINAL')
 const categoryParam = computed(() => category.value === 'MONTHLY' ? 'SNAPSHOT' :
@@ -125,8 +126,11 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
 </script>
 <template>
   <div class="read-page history-page">
-    <h1 class="archive-heading">历史报告</h1>
-    <LedgerExport :client="client" />
+    <header class="archive-header">
+      <h1 class="archive-heading">历史报告</h1>
+      <button :aria-expanded="exportOpen" aria-controls="ledger-controls" @click="exportOpen=!exportOpen">导出账本</button>
+      <LedgerExport v-show="exportOpen" id="ledger-controls" :client="client" />
+    </header>
     <Teleport :to="sheetNotices ?? 'body'" :disabled="!sheetOpen || !sheetNotices">
     <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
     <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">{{ mutationBusy ? '正在提交…' : '使用原请求重试' }}</button></div>
@@ -200,6 +204,7 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
 </template>
 <style scoped>
 .history-page { display: grid; justify-items: start; gap: 14px; font-size: 14px; }
+.archive-header { width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
 .archive-heading { margin: 0; }
 .archive-index { width: 100%; padding: clamp(12px, 2vw, 22px); }
 .archive-period-picker, .history-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
