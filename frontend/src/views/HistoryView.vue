@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LedgerExport from '../features/history/LedgerExport.vue'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { useHistoryCorrections } from '../features/history/useHistoryCorrections'
@@ -122,6 +123,7 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
 <template>
   <div class="read-page history-page">
     <h1 class="archive-heading">历史报告</h1>
+    <LedgerExport :client="client" />
     <Teleport :to="sheetNotices ?? 'body'" :disabled="!sheetOpen || !sheetNotices">
     <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
     <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">{{ mutationBusy ? '正在提交…' : '使用原请求重试' }}</button></div>

@@ -57,6 +57,8 @@ describe('strategy debounce and continuous drafts',()=>{
     const serverState = server(readOverview)
     const w = mount(StrategyView, { props: { client: serverState.client } })
     await flushPromises()
+    expect(readOverview).toHaveBeenCalledTimes(1) // Initial allocation workbench
+    readOverview.mockClear()
     await w.get('[data-strategy-tab="bond"]').trigger('click')
     expect(w.get('.duration-hint').text()).toContain('容忍度为超出区间后的警告缓冲')
     await w.get('[data-strategy-field="bond.duration.target"] input').setValue('2')

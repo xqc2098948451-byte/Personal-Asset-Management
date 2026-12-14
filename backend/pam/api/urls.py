@@ -1,6 +1,7 @@
 """WU024 asset and WU025 risk/goal GET resources under the existing v1 prefix."""
 from .common import endpoint_path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
+from . import export, performance, portfolio_trial
 from . import history_mutations
 from . import system, bond_market, calendars
 from . import quote_diagnostic
@@ -20,6 +21,7 @@ from . import dca_deductions
 
 app_name = 'asset_read'
 urlpatterns = [
+    endpoint_path('portfolio/trial/', portfolio_trial.trial, name='portfolio-trial', methods=('post',)),
     endpoint_path('finance/state/', financial_state, name='financial-state', methods=('get', 'post')),
     endpoint_path('finance/installments/preview/', installment_preview, name='installment-preview', methods=('post',)),
     endpoint_path('finance/expenses/settle/', settle_expense, name='expense-settlement', methods=('post',)),
@@ -49,6 +51,8 @@ urlpatterns = [
     endpoint_path('history/reports/<uuid:id>/amendments/preview/', history_mutations.report_preview, name='history-report-preview', methods=('post',)),
     endpoint_path('history/reports/<uuid:id>/amendments/commit/', history_mutations.report_commit, name='history-report-commit', methods=('post',)),
     endpoint_path('overview/', overview.overview, name='overview'),
+    endpoint_path('performance/', performance.performance, name='performance'),
+    endpoint_path('export/', export.export_ledger, name='export'),
     endpoint_path('holdings/', holdings.holdings, name='holdings'),
     endpoint_path('equity/', equity.equity, name='equity'),
     endpoint_path('equity/fund-pool/', equity.fund_pool, name='fund-pool'),

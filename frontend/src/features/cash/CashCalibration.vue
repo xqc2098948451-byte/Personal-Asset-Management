@@ -20,7 +20,7 @@ import type { DisplaySnapshot } from '../read/display-snapshot'
 import '../manual/manual.css'
 type Minor = number | string
 type Budget = { month:string; remaining_fixed_minor:Minor|null; remaining_dca_minor:Minor|null }
-const props=defineProps<{transport:ReadTransport; budget?: Budget|null; budgetSnapshot?: DisplaySnapshot | null;
+const props=defineProps<{entry?:string; transport:ReadTransport; budget?: Budget|null; budgetSnapshot?: DisplaySnapshot | null;
  valuationDate?: string | null; valuationGeneration?: number;
  currentDca?: { date:string; generation:number; remainingDca:Minor|null|undefined }|null}>()
 const budgetClock = useSnapshotClock(() => [props.budgetSnapshot])
@@ -231,7 +231,7 @@ async function rebase(){
 }
 watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(const key of Object.keys(payments))delete payments[key];pending.value=null;message.value='登录状态已变化，请关闭后重新读取。'},{flush:'sync'})
 </script>
-<template><CommandDrawer mode="sheet" backdrop-class="calibration-backdrop" title="余额校对" :busy="busy" initial-focus="input[type=date]" class="asset-form-sheet calibration-dialog" @close="close">
+<template><CommandDrawer mode="sheet" backdrop-class="calibration-backdrop" title="余额校对" :busy="busy" :initial-focus="entry==='salary'?'.salary-field':entry==='event'?'.payment-entry':'input[type=date]'" class="asset-form-sheet calibration-dialog" @close="close">
  <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
  <form class="asset-form-panel" @submit.self.prevent="save"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="edit">
  <div class="calibration-field"><label>校对业务日<input v-model="form.date" type="date" :max="page.value.value?.data.today" :min="page.value.value?.data.last_calibration_date??undefined" :aria-invalid="!!dateError" :aria-describedby="dateError?`${fieldId}-date-error`:undefined" required></label>
@@ -250,7 +250,7 @@ watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(con
  </tbody><tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader" colspan="2">账户余额合计</th><td role="cell">{{ accountTotal === null ? '—' : showMinor(accountTotal) }}</td>
    <td class="account-net-change" role="cell"><span class="net-change-label">全部账户净变化合计</span> <strong data-net-change>{{ netChange === null ? '—' : signedAmount(netChange) }}</strong></td>
  </tr></tfoot></table></div><p v-if="totalError" role="alert" class="field-error">{{ totalError }}</p>
- <div class="salary-field">
+ <div class="salary-field" :tabindex="entry==='salary'?0:undefined">
    <strong :id="`${fieldId}-salary-label`">{{ month }} 工资实际到账状态（必选）</strong>
    <div class="segmented-options" role="radiogroup" :aria-labelledby="`${fieldId}-salary-label`" :aria-invalid="!!salaryError" :aria-describedby="salaryError?`${fieldId}-salary-error`:undefined">
      <label><input v-model="form.salary" data-salary-status="not-arrived" type="radio" :value="false" :name="`${fieldId}-salary`" :aria-invalid="!!salaryError" :aria-describedby="salaryError?`${fieldId}-salary-error`:undefined"><span>未到账</span></label>
@@ -259,6 +259,7 @@ watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(con
    <p class="calibration-caption">{{ payrollContext }}</p>
    <p v-if="salaryError" :id="`${fieldId}-salary-error`" class="field-error">{{ salaryError }}</p>
  </div>
+ <p v-if="entry==='event'" class="payment-entry" tabindex="0">固定支出付款校对{{ !page.value.value?' · 正在读取':expenseGroups.length?' · 请选择实际付款状态':' · 当前没有可校对的支出' }}</p>
  <section v-if="expenseGroups.length" class="calibration-expenses" aria-label="固定支出付款状态">
    <p class="calibration-caption">仅当款项已从上方现金账户实际扣出时勾选已付（信用卡未还款请待还款后再勾）。</p>
    <component :is="group.collapsed?'details':'section'" v-for="group in expenseGroups" :key="group.title" class="calibration-expense-group">

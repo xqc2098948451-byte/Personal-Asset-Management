@@ -5,7 +5,7 @@ import AssetTabs from '../components/AssetTabs.vue'
 import RepaymentCoverage from '../features/finance/RepaymentCoverage.vue'
 import LiabilityFinancialState from '../features/finance/LiabilityFinancialState.vue'
 import { computed, defineAsyncComponent, inject, nextTick, ref, watch } from 'vue'
-import { routeLocationKey } from 'vue-router'
+import { routeLocationKey, routerKey } from 'vue-router'
 import ExpenseBudgetEditor from '../features/cash/ExpenseBudgetEditor.vue'
 import { convertMinorToCny, expenseBudget, expensePeriod, expenseReceipt, fxRate, showMinor } from '../features/finance/contracts'
 import { useAutoRefresh } from '../features/read/auto-refresh'
@@ -127,7 +127,18 @@ const isNegative = (value: number | string | null | undefined) => Number(value) 
 const flow = computed(() => data.value?.cashflow)
 const cashBasis = computed(() => data.value ? balanceBasis(data.value.total_cash.value, data.value.categories) : null)
 const manual = ref<InstanceType<typeof ManualControlsComponent> | null>(null)
-function openCalibration() {
+const router = inject(routerKey,null)
+const entry = ref('calibrate')
+watch(() => route?.query.action, action => {
+  if (!route || !router || route.path !== '/cash' || typeof action !== 'string'
+    || !['calibrate','salary','event'].includes(action)) return
+  const query = {...route.query}
+  delete query.action
+  void router.replace({path:route.path,query,hash:route.hash})
+  openCalibration(action)
+}, {immediate:true})
+function openCalibration(action='calibrate') {
+  entry.value = action
   calibrating.value = true
   void expenseList.refresh()
 }
@@ -156,7 +167,7 @@ function openCalibration() {
       <section class="bento-card asset-card cash-section" aria-label="现金账户">
         <div class="cash-bar">
           <small>最近校对 <time>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}</time></small>
-          <div class="cash-actions"><button type="button" @click="openCalibration">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
+          <div class="cash-actions"><button type="button" @click="openCalibration()">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
         </div>
         <p v-if="!data" class="read-note">账户列表和指标在取得可用估值后展示。可先校对余额或录入明细。</p>
         <p v-else-if="!accounts.length" class="read-empty">暂无已确认现金明细。</p>
@@ -275,7 +286,7 @@ function openCalibration() {
         <LiabilityFinancialState :transport="client" @saved="refreshAfterSave(undefined, $event)" />
       </template>
     </div>
-    <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="calibrating=false" />
+    <CashCalibration v-if="calibrating" :entry="entry" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="calibrating=false" />
   </div>
 </template>
 <style scoped src="./cash-page.css"></style>

@@ -121,8 +121,8 @@
   },
   {
    "id": "finance",
-   "revision": 60,
-   "summary": "债券试算买卖面额精确到分。R3.8预设与历史回放不变。策略列表支持创建时间与 UUID 降序游标。指标清单去重落库，已部署 v3.4.8。",
+   "revision": 61,
+   "summary": "本地新增收益率、回撤及全资产只读试算。独立增减按元到分，重算战略基数、子类权重、美股75%和底线缺口。未部署。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -149,7 +149,10 @@
     "backend/tests/calculation/test_portfolio_trial.py",
     "backend/pam/calculation/bonds/portfolio_trial.py",
     "backend/pam/strategy/api.py",
-    "backend/pam/calculation/adapters/capital_inputs.py"
+    "backend/pam/calculation/adapters/capital_inputs.py",
+    "backend/pam/calculation/portfolio_trial.py",
+    "backend/tests/unit/test_portfolio_trial.py",
+    "backend/pam/calculation/performance.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -167,8 +170,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 56,
-   "summary": "复核估值现金锚点与定投影响，负债口径不变，已部署至 v3.4.8。",
+   "revision": 57,
+   "summary": "总览快捷入口一次定位余额、工资状态或支出付款校对。沿用原确认流程，负债口径不变。仅本地。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -182,7 +185,8 @@
     "backend/pam/accounts/cashflow.py",
     "backend/pam/calculation/closure_inputs.py",
     "backend/tests/calculation/test_closure_inputs.py",
-    "frontend/src/features/finance/LiabilityFinancialState.vue"
+    "frontend/src/features/finance/LiabilityFinancialState.vue",
+    "frontend/src/features/cash/CashCalibration.vue"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -201,8 +205,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 219,
-   "summary": "总览页已剔除资本状态卡及请求，仅计算参数页保留。历史草稿防抖。图表仅 SVG，Android 支持安装与授权返回。已发布 v3.4.8（Web + Android）。",
+   "revision": 220,
+   "summary": "本地新增收益面板、账本导出、配置偏差与下一笔、组合试算和本人风险时间线。总览不恢复资本状态卡。未部署。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -236,7 +240,14 @@
     "frontend/src/features/strategy/CapitalStatus.vue",
     "frontend/src/features/history/useHistoryCorrections.ts",
     "frontend/src/charts/echarts.ts",
-    "frontend/src/features/mobile/update.ts"
+    "frontend/src/features/mobile/update.ts",
+    "backend/pam/api/portfolio_trial.py",
+    "backend/tests/api/test_portfolio_trial.py",
+    "backend/tests/api/test_performance_and_export.py",
+    "frontend/src/features/strategy/AllocationWorkbench.vue",
+    "frontend/src/features/strategy/PortfolioTrial.vue",
+    "frontend/src/features/risk/RiskTimeline.vue",
+    "frontend/src/features/strategy/allocation.spec.ts"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -600,11 +611,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "1231cba966c35e6a825648ee8a1a7e6b56ba02901fa1d60c0af2ea89b1ec4699",
-   "frontend": "4b47219fe2f9daaa258f17882cc01627659f6e795baee3a53dd4bef550ad66ce",
+   "backend": "907712d160e8ddadb5e102f8331034877ed17616e7618db1e50e45a5e6ff0555",
+   "frontend": "23605337be95f86071f36411842a34120561e6733aa72a5960bd23b8b84aa328",
    "tooling": "b4d91312f0a31f80d746977f6b7a95873e2b3cff010e017d723246fd1af4447e",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "8d44f8abb0ad3055f440737909b5ddd91eca337da7939a57ac45b0c1cd44255f"
+   "references": "ef95d91b2909379e092257d9492d22120f8b99c5cda6d52d5dca501f196d1780"
   }
  }
 }

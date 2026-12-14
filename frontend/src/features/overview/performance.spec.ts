@@ -1,0 +1,29 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { expect, it } from 'vitest'
+import RealPerformance from './RealPerformance.vue'
+
+it('shows recovery, missing MWR and switches performance windows', async () => {
+  const paths: string[] = []
+  const metric = { metric_key: 'performance', state: 'EVALUATED', value: '0.15', unit: 'RATIO',
+    as_of_date: null, input_dates: [], provenance: [], data_status: null,
+    data_status_reason: null, not_evaluated_reason: null }
+  const client = { async request<T>(path: string) {
+    paths.push(path)
+    return { schema_version: 'asset-read-v1', run_id: 'r', strategy_version_id: 's', data_generation: 1,
+      calculated_at: '2026-01-01', valuation_date: '2026-01-01', input_dates: [],
+      data: { window: path.split('=')[1], convention: 'EOD_EXTERNAL_FLOW', twr: metric,
+        annualized_mwr: { ...metric, state: 'NOT_EVALUATED', value: null, not_evaluated_reason: 'MULTIPLE_ROOTS' },
+        max_drawdown: metric, peak_date: '2025-12-30', trough_date: '2025-12-31',
+        start_date: '2025-12-30', end_date: '2026-01-01', recovery_date: null,
+        duration_days: 2, unrecovered_days: 2 } } as T
+  } }
+  const view = mount(RealPerformance, { props: { client, runId: 'r' } })
+  await flushPromises()
+  expect(view.text()).toContain('15.00%')
+  expect(view.text()).toContain('尚未恢复，已 2 天')
+  expect(view.text()).toContain('多个解')
+  await view.get('select').setValue('1M')
+  await flushPromises()
+  expect(paths).toEqual(['/api/v1/performance/?window=ALL', '/api/v1/performance/?window=1M'])
+  view.unmount()
+})

@@ -1,5 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import CashCalibration from './CashCalibration.vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import CashView from '../../views/CashView.vue'
 import ManualControls from '../read/ManualControls.vue'
@@ -13,6 +15,21 @@ afterEach(() => { api.state.authenticated = null })
 const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true, ChartPanel: true } } })
 
 describe('WU035 monthly cash facts', () => {
+  it.each(['calibrate','salary','event'])('consumes the %s shortcut once and preserves other parameters',async action=>{
+    const router=createRouter({history:createMemoryHistory(),routes:[{path:'/cash',component:CashView}]})
+    await router.push({path:'/cash',query:{action,tab:'accounts'}})
+    const transport=fixtureTransport()
+    const w=mount(CashView,{props:{transport},global:{plugins:[router],stubs:{CashCalibration:true,ManualControls:true}}})
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({tab:'accounts'})
+    const drawer=w.getComponent(CashCalibration)
+    expect(drawer.props('entry')).toBe(action)
+    drawer.vm.$emit('close')
+    await nextTick()
+    expect(w.findComponent(CashCalibration).exists()).toBe(false)
+    expect(transport.calls.some(c=>(c.options as RequestInit|undefined)?.method==='POST')).toBe(false)
+    w.unmount()
+  })
   it('links the fixed expense detail and distinguishes reserved cash from balance',async()=>{
     const cash=clone(wire.assets.cash)
     Object.assign(cash.data,{cash_budget:{month:'2026-11',basis:'CONFIRMED',items:[{name:'房租',amount_minor:12500,remaining_minor:4000}],

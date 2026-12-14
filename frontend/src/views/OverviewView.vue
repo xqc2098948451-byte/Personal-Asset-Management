@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RiskTimeline from '../features/risk/RiskTimeline.vue'
+import RealPerformance from '../features/overview/RealPerformance.vue'
 import MetricBadge from '../components/MetricBadge.vue'
 import LineIcon from '../components/LineIcon.vue'
 import { RouterLink } from 'vue-router'
@@ -234,6 +236,9 @@ const path = computed(() => {
       </section>
       <div class="overview-mobile-tools">
         <nav class="hero-actions" aria-label="快捷操作">
+          <RouterLink to="/cash?action=calibrate">余额校对</RouterLink>
+          <RouterLink to="/cash?action=salary">工资状态</RouterLink>
+          <RouterLink to="/cash?action=event">支出付款</RouterLink>
           <RouterLink to="/cash">现金</RouterLink>
           <RouterLink to="/strategy">计算参数</RouterLink>
           <RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink>
@@ -289,6 +294,7 @@ const path = computed(() => {
           </dl>
         </section>
         <section class="bento-card attention-card" aria-label="资产与偿债提示">
+          <RiskTimeline :key="state.overview.run_id" :client="client" />
           <div class="issue-list">
             <article :data-issue-state="allocation?.status">
               <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="allocation?.status">{{ issueStatus(allocation) }}</span></div>
@@ -313,6 +319,7 @@ const path = computed(() => {
           </div>
         </section>
       </div>
+      <RealPerformance :client="client" :run-id="state.overview.run_id" />
       <section class="bento-card goal-panel" aria-label="长期目标">
         <div><h2>长期目标进度</h2>
           <p v-if="state.goalProblem" role="alert">{{ state.goalProblem }}</p>

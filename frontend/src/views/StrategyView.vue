@@ -7,6 +7,8 @@ import { shape } from '../features/read/decode'
 import { useResource } from '../features/read/resource'
 import { api } from '../api/client'
 import type { ApiClient } from '../api/client'
+import AllocationWorkbench from '../features/strategy/AllocationWorkbench.vue'
+import PortfolioTrial from '../features/strategy/PortfolioTrial.vue'
 import CapitalStatus from '../features/strategy/CapitalStatus.vue'
 import { record } from '../features/read/decode'
 import GoalSummary from '../features/strategy/GoalSummary.vue'
@@ -180,6 +182,10 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
     </div>
     <div v-if="state.draft" ref="form">
       <button v-if="state.conflicts.schema" @click="model.discardDraft()">放弃草稿</button>
+      <template v-if="tab==='allocation' && state.current">
+        <AllocationWorkbench :key="state.current.id" :client="client" :version="state.current" />
+        <PortfolioTrial :key="'trial-'+state.current.id" :client="client" :version="state.current.id" />
+      </template>
       <div v-show="tab==='allocation'" class="strategy-content bento-card">
         <div class="section-head"><h2>配置目标</h2><button :disabled="state.recovery || loadingPreset || state.pending" data-reset-group="allocation" @click="reset('allocation')">{{ v4 ? `按${activePresetLabel}预设恢复配置组` : '恢复本组默认' }}</button></div>
         <section v-if="v4" class="goal-assumptions">
