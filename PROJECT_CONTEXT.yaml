@@ -412,7 +412,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-15",
-  "summary": "准备发布 Web 与 Android v3.7.0（v9 液态玻璃双主题与移动端自定义导航）。",
+  "summary": "正式 Web 与 Android v3.7.0 已发布并核验（0c35e360，versionCode 35）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -429,8 +429,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.6.1 线上运行中，待切流 v3.7.0 双端。",
-  "formal_slice_verification": "前端 111 文件 1232 项 Vitest、ESLint、vite build 与 139 项 Playwright 通过。"
+  "formal_slice_deployment": "v3.7.0 双端已发布，定时器沿用既有部署。",
+  "formal_slice_verification": "12月15日双端切换核验通过（ops_verify_release synced）；日备与原生恢复（147表/696守卫）已 VERIFIED。"
  },
  "open_work": [
   {
@@ -575,7 +575,7 @@
    "frontend": "c9f8c441332acee610e64f292f3f9cc8bd6eabaed029dfbd2b5d52e8a6349350",
    "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "c53cc1b751aa0b53065a07839b45c5e8a8587e907885c6e793e24bd451aa9b8b"
+   "references": "f2cdf677c2d2f630b7a782182f13d88734bb6bcc42cb2d58b9a21d3687df6fa9"
   }
  }
 }
