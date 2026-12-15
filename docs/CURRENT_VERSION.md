@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v3.7.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v3.7.1** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v3.7.0`（Web 提交 `0c35e360`，Android `3.7.0` / `versionCode: 35`；上一版本 `v3.6.1`：`3a04fe52` / `versionCode: 34`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器运行 `v3.7.1`（Web 提交 `e2b2579f`，Android `3.7.1` / `versionCode: 36`；上一版本 `v3.7.0`：`0c35e360` / `versionCode: 35`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+
+- **`v3.7.1`（侧栏与总览分析工具栏精修）**：移除 [AppShell.vue](../frontend/src/layouts/AppShell.vue) 与 [app-shell.css](../frontend/src/layouts/app-shell.css) 中侧栏头部显式收起/展开按钮（保留空白区点击与键盘 `Enter`/`Space` 折叠），并将 [OverviewView.vue](../frontend/src/views/OverviewView.vue)、[RealPerformance.vue](../frontend/src/features/overview/RealPerformance.vue)、[trend.ts](../frontend/src/features/overview/trend.ts) 与 [overview.css](../frontend/src/features/overview/overview.css) 的「资产走势 / 真实绩效」切换与对应筛选胶囊整合进同一响应式顶部控制栏，优化桌面单行排布与移动端对称网格自适应；同步构建并发布 Web 与 Android `3.7.1`（`versionCode: 36`）。
 
 - **`v3.7.0`（v9 液态玻璃双主题体系重构 + Batch 1–3 交互精修）**：统一设计令牌（[theme.css](../frontend/src/theme.css)、[styles.css](../frontend/src/styles.css)、[app-shell.css](../frontend/src/layouts/app-shell.css)）升级全站为 **浅色「暮山紫霭」** 与 **深色「午夜雾蓝」** 液态玻璃（Liquid Glass）视觉语言并保持原有单栏纵深节奏与侧栏折叠尺寸；全面改造总览（Hero 折线卡片 + Range Track 配置卡）、股/债/金/现四类资产工作台、计算参数（毛玻璃吸顶栏、胶囊分段栏、试算网格）、历史报告（对齐 [options.ts](../frontend/src/charts/options.ts) `periodChartColors` 四类资产新配色与归因拆解条）、系统监控与登录分屏页，确保所有原生 `<dialog>`/抽屉保持高对比实底可读性；同步落地 Batch 1–3 交互增强，支持 [AppShell.vue](../frontend/src/layouts/AppShell.vue) 移动端底部 4 个常用标签页自定义排序与持久化、[ManualConfirmationDrawer.vue](../frontend/src/features/manual/ManualConfirmationDrawer.vue) 遮罩点击自动保存提示及「取消并关闭」快捷操作，以及定投/持仓/基金池细节打磨。
 - **`v3.6.1`（总览与策略界面视觉精修 + 移动端交互收敛）**：[OverviewView.vue](../frontend/src/views/OverviewView.vue) 与 [overview.css](../frontend/src/features/overview/overview.css) 保持手机端合并式 Hero KPI 并收敛为单行 3 格快捷入口（余额校对 / 支出校对 / 更多）、合并目标路径进长期目标卡；将 [RiskTimeline.vue](../frontend/src/features/risk/RiskTimeline.vue)（「风险记录 ›」）与 [PortfolioHoldingsOverview.vue](../frontend/src/features/overview/PortfolioHoldingsOverview.vue)（「投资持仓 ›」）移入按需原生弹窗并新增按模块/原因聚合与 `< 800px` 摘要卡片；将 [RealPerformance.vue](../frontend/src/features/overview/RealPerformance.vue) 与「资产走势」合并进同一分段切换卡，新增 [ChartPanel.vue](../frontend/src/components/ChartPanel.vue) 紧凑模式并收纳计算口径；[StrategyView.vue](../frontend/src/views/StrategyView.vue) 新增独立 **「执行与试算（`execution`）」** Tab 挂载 [CapitalStatus.vue](../frontend/src/features/strategy/CapitalStatus.vue)、[AllocationWorkbench.vue](../frontend/src/features/strategy/AllocationWorkbench.vue) 与 [PortfolioTrial.vue](../frontend/src/features/strategy/PortfolioTrial.vue) 并统一暖纸/暗色 Bento 令牌；同步对齐 [CashSchedule.vue](../frontend/src/features/cash/CashSchedule.vue)、[PeriodReport.vue](../frontend/src/features/history/PeriodReport.vue) 与 [LedgerExport.vue](../frontend/src/features/history/LedgerExport.vue)。

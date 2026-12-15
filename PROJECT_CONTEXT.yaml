@@ -412,7 +412,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-15",
-  "summary": "正式 Web 与 Android v3.7.0 已发布并核验（0c35e360，versionCode 35）。",
+  "summary": "正式 Web 与 Android v3.7.1 已发布并核验（e2b2579f，versionCode 36）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -429,8 +429,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.7.0 双端已发布，定时器沿用既有部署。",
-  "formal_slice_verification": "12月15日双端切换核验通过（ops_verify_release synced）；日备与原生恢复（147表/696守卫）已 VERIFIED。"
+  "formal_slice_deployment": "v3.7.1 双端已发布，定时器沿用既有部署。",
+  "formal_slice_verification": "12月15日 v3.7.1 双端切换核验通过（ops_verify_release synced）；日备与原生恢复（147表/696守卫）已 VERIFIED。"
  },
  "open_work": [
   {
@@ -575,7 +575,7 @@
    "frontend": "8e20109a22467c4dd70bb8d447f4a7cf22f815c9bc24c21c62c99009d3eab83d",
    "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "f22201f2a51e15d8452cba32f7a873e75215e61d7762fce837e9afebaf88f07f"
+   "references": "a9ec02f1bb408a70a6d457e82029ac50a716250cb1b9e938ede9148379717eb6"
   }
  }
 }
