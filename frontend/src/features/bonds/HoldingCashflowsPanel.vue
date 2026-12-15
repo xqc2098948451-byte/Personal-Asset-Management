@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { privacyMode } from '../theme/privacy'
 import { computed, ref } from 'vue'
-import { bondBanks } from '../../api/bond-banks'
+import { bondBanks, type BondBankCode } from '../../api/bond-banks'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import { scaled } from '../strategy/allocation'
 import { fixedDecimal } from '../read/format'
 import type { bondPortfolioData, cashflowsData } from './contracts'
 
 type Cashflows = ReturnType<typeof cashflowsData>
-type RolloverDraft = { code: string; name: string; amount: string; maturityDate: string }
+type RolloverDraft = { bank_code?: BondBankCode; holding_id?: string; code: string; name: string; amount: string; maturityDate: string }
 const props = defineProps<{
   flows: Cashflows | null
   flowBusy: boolean
@@ -32,7 +32,7 @@ const rows = computed(() => [...(props.flows?.cashflows ?? [])]
     const isMaturity = row.date === holding?.maturity_date
     const includesCoupon = holding?.face_amount && row.amount.value && scaled(row.amount.value) > scaled(holding.face_amount)
     const label = isMaturity ? (includesCoupon ? '到期还本付息' : '到期还本') : holding?.maturity_date ? '期间付息' : '未提供'
-    return { ...row, bank, isMaturity, label, name: props.bondNames.get(row.instrument_code) ?? row.instrument_code }
+    return { ...row, holding_id: holding?.holding_id ?? row.holding_id, bank, isMaturity, label, name: props.bondNames.get(row.instrument_code) ?? row.instrument_code }
   }))
 type Row = (typeof rows.value)[number]
 
@@ -90,7 +90,7 @@ const selectedGroup = computed(() => groups.value.find(group => group.date === s
 
 function rollover(row: Row) {
   if (row.amount.value === null) return
-  emit('rollover', { code: row.instrument_code, name: row.name, amount: row.amount.value, maturityDate: row.date })
+  emit('rollover', { bank_code: row.bank, holding_id: row.holding_id ?? undefined, code: row.instrument_code, name: row.name, amount: row.amount.value, maturityDate: row.date })
 }
 </script>
 

@@ -50,6 +50,13 @@ describe('contextual asset actions', () => {
   for (const page of pages) it(`${page.title}: add and row edit open the matching holding draft`, async () => {
     const wrapper = mount(page.view, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
+    const tabs = wrapper.findAll('.asset-tabs [role="tab"]')
+    expect(tabs).toHaveLength(3)
+    for (const tab of tabs) {
+      const panel = wrapper.get('#' + tab.attributes('aria-controls'))
+      expect(panel.attributes('role')).toBe('tabpanel')
+      expect(panel.attributes('aria-labelledby')).toBe(tab.attributes('id'))
+    }
     expect(wrapper.findAll('button').some(item => item.text() === '人工确认')).toBe(false)
     const holdings = card(wrapper, page.title)
     await button(holdings, '添加持仓').trigger('click')

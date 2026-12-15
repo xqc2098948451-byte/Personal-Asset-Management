@@ -62,8 +62,8 @@
   },
   {
    "id": "holdings",
-   "revision": 61,
-   "summary": "开户行隔离与冻结规则不变，债券回款覆盖按持仓和券码核对。",
+   "revision": 62,
+   "summary": "开户行隔离与冻结规则不变；抽屉点击遮罩自动保存并支持一键取消关闭。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -82,7 +82,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-11-27",
+    "as_of": "2026-12-15",
     "refs": [
      "docs/evidence/formal-bond-dca-ui-20261126.json",
      "docs/evidence/account-feature-production-20261123.json"
@@ -132,8 +132,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 60,
-   "summary": "总览入口改称支出校对，原路径不变。现金日程改用分段胶囊、紧凑收支卡及 asset-card 样式。",
+   "revision": 61,
+   "summary": "现金页、日程与校准组件统一 v9 液态玻璃双主题与高对比弹窗。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -156,7 +156,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-14",
+    "as_of": "2026-12-15",
     "refs": [
      "docs/evidence/backup-liability-release-20261115.json"
     ]
@@ -164,8 +164,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 223,
-   "summary": "总览重构桌面与手机布局，风险/持仓改按需聚合弹窗，真实绩效并入切换卡；策略拆出执行与试算分栏并统一 Bento 样式，历史与导出对齐。",
+   "revision": 224,
+   "summary": "全站重构为 v9 暮山紫霭/午夜雾蓝液态玻璃双主题，支持底部4键自定义及交互精修。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -207,7 +207,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-14",
+    "as_of": "2026-12-15",
     "refs": [
      "backend/tests/api/test_system_contracts.py",
      "backend/tests/api/test_history_contracts.py",
@@ -411,8 +411,8 @@
   }
  ],
  "delivery": {
-  "as_of": "2026-12-14",
-  "summary": "正式 Web 与 Android v3.6.1 已发布并核验（3a04fe52，versionCode 34）。",
+  "as_of": "2026-12-15",
+  "summary": "准备发布 Web 与 Android v3.7.0（v9 液态玻璃双主题与移动端自定义导航）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -429,8 +429,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.6.1 双端已发布，定时器沿用既有部署。",
-  "formal_slice_verification": "12月14日双端切换及06:05日备与原生恢复（147表/696守卫）均已 VERIFIED。"
+  "formal_slice_deployment": "v3.6.1 线上运行中，待切流 v3.7.0 双端。",
+  "formal_slice_verification": "前端 111 文件 1232 项 Vitest、ESLint、vite build 与 139 项 Playwright 通过。"
  },
  "open_work": [
   {
@@ -572,10 +572,10 @@
   },
   "fingerprints_lf_sha256": {
    "backend": "e2b2772bf95b6e35c123198a73cfe9999aec42be351e766daf4e9c740cc722bc",
-   "frontend": "7de7c73ec67114be03a63f86a59218152ef7d9ea730083e169f19be07746d36c",
+   "frontend": "c9f8c441332acee610e64f292f3f9cc8bd6eabaed029dfbd2b5d52e8a6349350",
    "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "c4ad21d544846bf94ec0652ae3d6bb0b26f8d4aaa9efa5e37efabae778b98a0e"
+   "references": "c53cc1b751aa0b53065a07839b45c5e8a8587e907885c6e793e24bd451aa9b8b"
   }
  }
 }

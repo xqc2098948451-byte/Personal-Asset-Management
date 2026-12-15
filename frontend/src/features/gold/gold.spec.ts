@@ -11,6 +11,19 @@ afterEach(() => { api.state.authenticated = null })
 const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
 
 describe('WU034 current gold fund facts', () => {
+  it('filters locally and restores gold sorting', async () => {
+    const w = mount(GoldView, options())
+    await flushPromises()
+    const search = w.get('.gold-filters input[type="search"]')
+    await search.setValue('no-such-fund')
+    expect(w.text()).toContain('没有符合条件的基金')
+    await w.get('[aria-label="切换黄金排序方向"]').trigger('click')
+    expect(w.get('[aria-label="切换黄金排序方向"]').text()).toContain('升序')
+    await w.get('.gold-filters > button:last-child').trigger('click')
+    expect((search.element as HTMLInputElement).value).toBe('')
+    expect(w.get('[aria-label="切换黄金排序方向"]').text()).toContain('降序')
+    w.unmount()
+  })
   it('retains gold holding metrics and their missing states', async () => {
     const transport = fixtureTransport(), w = mount(GoldView, options(transport)); await flushPromises()
     expect(w.get('[aria-label="黄金持仓摘要"]').findAll('.metric-label').map(node => node.text()))
@@ -87,7 +100,7 @@ describe('WU034 current gold fund facts', () => {
   it('renders empty funds, plans and confirmations explicitly', async () => {
     const gold = clone(wire.assets.gold); gold.data.funds = []; gold.data.dca_plans = []; gold.data.last_confirmation = []; gold.data.nav = []; gold.data.nav_date = []; gold.data.pending_fields = []
     const w = mount(GoldView, options(fixtureTransport({ '/api/v1/gold/': gold }))); await flushPromises()
-    for (const text of ['暂无当前持仓', '暂无符合筛选的定投计划']) expect(w.text()).toContain(text)
+    for (const text of ['暂无当前持仓', '暂无定投计划']) expect(w.text()).toContain(text)
     w.unmount()
   })
   it.each([403, 503])('renders HTTP %s without fabricated valuation', async status => {

@@ -114,6 +114,7 @@ function closeDialog() {
 }
 
 function dismissBackdrop(event: MouseEvent) {
+  if (issued.value !== null) return
   const bounds = dialog.value?.getBoundingClientRect()
   if (bounds && (event.clientX < bounds.left || event.clientX > bounds.right
     || event.clientY < bounds.top || event.clientY > bounds.bottom)) closeDialog()
@@ -295,7 +296,9 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
           <button type="button" class="action-primary" aria-haspopup="dialog" :disabled="busy" @click="showDialog(null)">开通账号</button>
         </div>
       </form>
-      <p v-if="listError" role="alert" class="error-message">{{ listError }}</p>
+      <p v-if="listError" role="alert" class="error-message">{{ listError }}
+        <span v-if="accounts.length" class="stale-list">上次结果 · 可能与当前筛选不符</span>
+      </p>
       <p v-if="notice" role="status" class="status-note">{{ notice }}</p>
       <p v-if="busy && !accountCounts" role="status">正在读取账号…</p>
       <div v-else-if="accountCounts && !accounts.length" class="account-empty">
@@ -500,10 +503,9 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .status-badge[data-state="DISABLED"] { background: var(--pam-paper); color: var(--pam-muted); border-color: var(--pam-border); }
 .load-more { justify-self: start; }
 dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 4vw, 24px);
-  color: var(--pam-text); background: var(--pam-surface); border: 1px solid var(--pam-border-soft);
+  color: var(--pam-text); background: var(--pam-surface-solid, var(--pam-surface)); border: 1px solid var(--pam-border-soft);
   border-radius: var(--pam-radius); box-shadow: var(--pam-dialog-shadow); }
 dialog[open] { display: grid; gap: 14px; }
-dialog::backdrop { background: var(--pam-backdrop); }
 .account-identity { display: flex; align-items: center; gap: 8px; }
 .account-identity strong { min-width: 0; overflow-wrap: anywhere; }
 dialog input[readonly] { background: var(--pam-paper); }
@@ -536,4 +538,5 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
   .account-action { justify-self: end; }
   .account-action button { min-height: 36px; }
 }
+.stale-list { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--pam-pill-radius); font-size: 12px; }
 </style>

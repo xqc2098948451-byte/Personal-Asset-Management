@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LineIcon from '../../components/LineIcon.vue'
-import { computed, ref } from 'vue'
+import { computed, inject, nextTick, ref, shallowRef, watch } from 'vue'
 import FundPoolTable from './FundPoolTable.vue'
 import NavReading from './NavReading.vue'
 import PurchaseStatusCell from './PurchaseStatusCell.vue'
@@ -13,6 +13,7 @@ const props = defineProps<{
   rows: TableProps['rows']
   feeSort: TableProps['feeSort']
   comparisonSort: TableProps['comparisonSort']
+  absoluteDirection?: 'ASC' | 'DESC'
   comparisonLabel: string
   comparisonUnit?: string
   emptyText: string
@@ -22,9 +23,58 @@ const emit = defineEmits<{ sort: [column: 'fee' | 'comparison']; page: [offset: 
 const frame = ref<HTMLElement|null>(null)
 const compact = useCompactAssetLayout(frame, props.variant === 'gold' ? 940 : 840)
 const labels = { us: '基金池份额', dividend: 'A股红利指数场外份额', gold: '黄金基金池明细' }
+const resetPool = inject<(() => void) | null>('resetFundPool', null)
+const query = ref('')
+const column = computed(() => props.feeSort !== 'DEFAULT' ? 'fee' : props.comparisonSort !== 'DEFAULT' ? 'comparison' : '')
+const direction = computed(() => column.value === 'fee' ? props.feeSort : props.comparisonSort)
+function selectColumn(event: Event) {
+  const next = (event.target as HTMLSelectElement).value
+  if (next === 'fee' || next === 'comparison') emit('sort', next)
+}
+const localRows = shallowRef<TableProps['rows']>([])
+const localOffset = ref(0)
+const searching = computed(() => !!query.value.trim())
+let collecting = false
+// Equity parents expose in-memory pages only. Read their sorted pages once per
+// filter change, without issuing another market request or re-sorting rounded values.
+async function collectPages() {
+  if (collecting || !searching.value) return
+  collecting = true
+  try {
+    const page = props.pagination
+    const all: TableProps['rows'] = []
+    if (page && page.total > page.pageSize) {
+      for (let offset = 0; offset < page.total; offset += page.pageSize) {
+        emit('page', offset)
+        await nextTick()
+        if (!searching.value || props.pagination?.offset !== offset) break
+        all.push(...props.rows)
+      }
+      emit('page', 0)
+      await nextTick()
+    } else all.push(...props.rows)
+    localRows.value = all
+    localOffset.value = 0
+  } finally { collecting = false }
+}
+watch([searching, () => props.rows], collectPages, { flush: 'post' })
+watch(query, () => { localOffset.value = 0 })
+const matches = computed(() => localRows.value.filter(row => [row.name, row.code, row.manager]
+  .some(value => value.toLowerCase().includes(query.value.trim().toLowerCase()))))
+const pagination = computed(() => searching.value && props.pagination
+  ? { ...props.pagination, offset: localOffset.value, total: matches.value.length } : props.pagination)
+const rows = computed(() => !searching.value ? props.rows : matches.value.slice(localOffset.value,
+  localOffset.value + (pagination.value?.pageSize ?? matches.value.length)))
+function goTo(offset: number) {
+  if (searching.value) localOffset.value = offset
+  else emit('page', offset)
+}
+const comparisonTitle = computed(() => props.comparisonSort === 'ABS'
+  ? props.comparisonLabel + (props.absoluteDirection === 'DESC' ? '（绝对值降序）' : '（绝对值升序）')
+  : props.comparisonLabel)
 const sortColumns = computed(() => [
   { key: 'fee' as const, sortLabel: '综合费率', order: props.feeSort },
-  { key: 'comparison' as const, sortLabel: props.comparisonLabel, order: props.comparisonSort },
+  { key: 'comparison' as const, sortLabel: comparisonTitle.value, order: props.comparisonSort },
 ])
 const arrows = { ASC: '↑', DESC: '↓', DEFAULT: '↕', ABS: '↕' }
 const sortState = { ASC: '升序', DESC: '降序', DEFAULT: '默认', ABS: '按绝对值' }
@@ -37,8 +87,18 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
 
 <template>
   <div ref="frame" class="pool-container">
+  <div v-if="variant !== 'gold'" class="read-actions pool-options">
+    <input v-model="query" type="search" aria-label="搜索基金" placeholder="名称、代码或管理公司" />
+    <button v-if="query" type="button" @click="query = ''">清除搜索</button>
+    <label>排序字段 <select :value="column" @change="selectColumn">
+      <option value="" disabled>默认顺序</option>
+      <option value="fee">综合费率</option><option value="comparison">{{ comparisonLabel }}（带符号）</option>
+    </select></label>
+    <button type="button" :disabled="!column" aria-label="切换排序方向" @click="column && emit('sort', column)">{{ direction === 'DESC' ? '降序 ↓' : direction === 'ASC' ? '升序 ↑' : '排序方向' }}</button>
+    <button v-if="resetPool" type="button" @click="resetPool">重置全部筛选与排序</button>
+  </div>
   <div v-if="!compact" class="bento-card pool-table-frame">
-    <FundPoolTable v-bind="props" @sort="emit('sort', $event)" @page="emit('page', $event)">
+    <FundPoolTable :variant="props.variant" :rows="rows" :fee-sort="props.feeSort" :comparison-sort="props.comparisonSort" :comparison-label="comparisonTitle" :comparison-unit="props.comparisonUnit" :empty-text="props.emptyText" :pagination="pagination" @sort="emit('sort', $event)" @page="goTo">
       <template v-if="$slots.pagination" #pagination><slot name="pagination" /></template>
     </FundPoolTable>
   </div>
@@ -78,10 +138,10 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
     <p v-else class="read-empty">{{ emptyText }}</p>
     <slot name="pagination">
       <div v-if="pagination?.total" class="read-actions" :aria-label="pagination.label">
-        <button type="button" :disabled="pagination.offset === 0" @click="emit('page', pagination.offset - pagination.pageSize)">上一页</button>
+        <button type="button" :disabled="pagination.offset === 0" @click="goTo(pagination.offset - pagination.pageSize)">上一页</button>
         <span>第 {{ Math.floor(pagination.offset / pagination.pageSize) + 1 }} 页 · 共 {{ pagination.total }} 份额</span>
         <button type="button" :disabled="pagination.offset + pagination.pageSize >= pagination.total"
-          @click="emit('page', pagination.offset + pagination.pageSize)">下一页</button>
+          @click="goTo(pagination.offset + pagination.pageSize)">下一页</button>
       </div>
     </slot>
   </template>
@@ -89,6 +149,8 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
 </template>
 
 <style scoped>
+.pool-options { margin-block: 10px; flex-wrap: wrap; }
+.pool-options :is(input,select) { max-width:100%; }
 .pool-container { container-type:inline-size; min-width:0; }
 @container (max-width: 940px) {
   .asset-list-toolbar { display:flex; gap:6px; flex-wrap:wrap; }

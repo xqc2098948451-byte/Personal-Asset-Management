@@ -5,14 +5,14 @@ import { reportMoney } from '../features/history/presentation'
 
 const palettes = {
   light: {
-    series: ['#2863A3', '#237562', '#986318', '#73539B', '#556679'],
-    label: '#555F62', axis: '#737B7C', grid: '#DDD9CF', tooltip: '#FFFDF8', tooltipText: '#232D32',
-    tooltipBorder: '#D5D1C6', axisPointer: '#5276A0',
+    series: ['#4F46E5', '#0F766E', '#B7791F', '#8B5CF6', '#656B8A'],
+    label: '#656B8A', axis: '#868CA8', grid: '#DADDED', tooltip: '#FDFDFF', tooltipText: '#17192E',
+    tooltipBorder: '#DADDED', axisPointer: '#4E46B4',
   },
   dark: {
-    series: ['#9dbcf5', '#87cdb6', '#efbc77', '#c7afea', '#a7b3c1'],
-    label: '#b0bac5', axis: '#647285', grid: '#354150', tooltip: '#1a222e', tooltipText: '#f0eee7',
-    tooltipBorder: '#647285', axisPointer: '#647285',
+    series: ['#818CF8', '#2DD4BF', '#FBBF24', '#C084FC', '#90A0BA'],
+    label: '#90A0BA', axis: '#647590', grid: '#344058', tooltip: '#171E2E', tooltipText: '#F8FAFC',
+    tooltipBorder: '#647590', axisPointer: '#818CF8',
   },
 }
 
@@ -22,8 +22,8 @@ export type AssetTrendChartData = ChartData & { assetTrend: { deltas: (string | 
 type StyledChart = ChartData & Partial<Pick<PeriodChartData, 'appearance'> & Pick<AssetTrendChartData, 'assetTrend'>>
 
 export const periodChartColors = {
-  light: ['#2863A3', '#237562', '#986318', '#556679'],
-  dark: ['#8aa7c1', '#76a99c', '#c6a273', '#a3aab3'],
+  light: ['#4F46E5', '#0F766E', '#B7791F', '#8B5CF6'],
+  dark: ['#818CF8', '#2DD4BF', '#FBBF24', '#C084FC'],
 } as const
 
 const compactNumber = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 })

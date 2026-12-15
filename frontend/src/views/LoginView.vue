@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import BrandMark from '../components/BrandMark.vue'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, ApiError } from '../api/client'
 import AndroidDownloadQr from '../components/AndroidDownloadQr.vue'
 import { isAndroid } from '../features/mobile/android'
 import { nextRoute } from '../router/index'
+const showPassword = ref(false)
 const route = useRoute(), router = useRouter()
+const passwordInput = ref<HTMLInputElement>()
 const username = ref(''), password = ref(''), busy = ref(false), error = ref('')
 const android = isAndroid()
 const viewport = window.matchMedia?.('(max-width: 650px)')
@@ -59,7 +61,8 @@ async function login() {
       : problem instanceof ApiError && problem.code === 'LOGIN_COOLDOWN' ? '登录暂时不可用，请稍后重试。'
       : problem instanceof ApiError && problem.code === 'CSRF_FAILED' ? '登录验证已失效，请重新提交。'
       : '暂时无法登录，请检查连接后重试。'
-  } finally { password.value = ''; busy.value = false }
+    void nextTick(() => passwordInput.value?.focus())
+  } finally { showPassword.value = false; password.value = ''; busy.value = false }
 }
 </script>
 
@@ -98,7 +101,12 @@ async function login() {
         <p v-else-if="route.query.unavailable" role="status" class="session-message">暂时无法验证登录状态，请稍后重试。</p>
         <form @submit.prevent="login">
           <label for="username">账户<input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" /></label>
-          <label for="password">密码<input id="password" v-model="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required :disabled="busy" /></label>
+          <div class="password-field">
+            <label for="password">密码</label>
+            <input ref="passwordInput" id="password" v-model="password" name="password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" maxlength="1024" required :disabled="busy" />
+            <button type="button" :disabled="busy" aria-controls="password" :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+              @click="showPassword = !showPassword">{{ showPassword ? '隐藏' : '显示' }}</button>
+          </div>
           <label class="login-remember"><input v-model="remember" type="checkbox" :disabled="busy" />记住账号</label>
           <p v-if="error" role="alert" class="error-message">{{ error }}</p>
           <button type="submit" class="primary-button" :disabled="busy">{{ busy ? '正在登录…' : '登录' }}</button>

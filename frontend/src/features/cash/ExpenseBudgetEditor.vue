@@ -312,9 +312,10 @@ function paymentSaved(generation:number|undefined,status:string){
       <label v-if="canUpdateReference" class="expense-check"><input v-model="item.updateReference" type="checkbox">同步更新为后续参考金额</label>
     </details>
   </fieldset>
+<p v-if="ready && !pending && !conflict && mode !== 'delete' && !message" class="expense-hint">修改有效支出后，点击遮罩或“保存”将自动保存。</p>
 <div class="asset-form-actions"><button class="manual-primary" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
 <button v-if="!pending && mode==='delete'" data-expense-back type="button" :disabled="busy" @click="toggleRemoval('edit')">返回编辑</button>
-<button v-else-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消</button>
+<button v-else-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消并关闭</button>
 <button v-if="!pending && mode==='edit' && ready && !conflict" type="button" class="expense-remove" :disabled="busy" @click="toggleRemoval('delete')">删除支出</button>
 <button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load()">刷新基线</button></div>
 </form>

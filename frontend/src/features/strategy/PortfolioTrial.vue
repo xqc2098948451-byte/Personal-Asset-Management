@@ -35,20 +35,28 @@ const balancedCash = computed(()=>{
   }
   return showMinor(-total)
 })
+const baselineChanged = ref(false)
 let revision = 0
 function invalidate() {
   revision++
+  busy.value=false
   filled.value=false
   result.value=undefined
   error.value=''
 }
 watch([changes,automatic],invalidate,{flush:'sync'})
 watch(()=>[props.version,props.runId,props.dataGeneration],()=>{
+  baselineChanged.value ||= !!result.value || busy.value || legs.some(key => !!changes[key])
+  invalidate()
+},{flush:'sync'})
+function clearDraft() {
   invalidate()
   for (const key of legs) changes[key]=''
-},{flush:'sync'})
+  baselineChanged.value=false
+}
 function applyPlan(values:Record<string,string>) {
   invalidate()
+  baselineChanged.value=false
   Object.assign(changes,values)
   automatic.value=true
   expanded.value=true
@@ -73,12 +81,13 @@ async function calculate() {
       return
     }
     if (response.strategy_version_id!==props.version) { error.value='当前策略尚无同版估值。'; return }
+    baselineChanged.value=false
     result.value=response.data
   } catch (e) {
     if (submitted!==revision) return
     error.value=e instanceof ApiError && e.code==='TRIAL_NEGATIVE_BALANCE'?'调整后余额不足，请核对卖出额和可用现金。':
       e instanceof ApiError && e.status===400?'请输入金额，最多两位小数。':'试算不可用，请核对当前估值和生存底线输入后重试。'
-  } finally { busy.value=false }
+  } finally { if (submitted===revision) busy.value=false }
 }
 </script>
 <template>
@@ -87,6 +96,7 @@ async function calculate() {
       <h2>全资产试算</h2><span class="status-badge">仅模拟</span>
       <button :aria-expanded="expanded" @click="expanded=!expanded">{{ expanded?'收起':'展开' }}试算</button>
     </header>
+    <p v-if="baselineChanged" class="prompt" role="status">估值基线已更新，已保留试算草稿，请核对后重新计算</p>
     <div v-show="expanded">
       <p v-if="filled" class="prompt" role="status">已填入本期可执行计划，尚未计算。请核对金额后点击“开始试算”。</p>
       <p>仅模拟，不改变真实账本、持仓或定投。各项独立增减（元），买入填正数，卖出填负数。手动模式下用现金买入请同时填写现金负数。</p>
@@ -103,7 +113,7 @@ async function calculate() {
           <label class="automatic"><input v-model="automatic" type="checkbox">自动从现金扣除净买入</label>
           <div class="actions">
             <button class="action-primary" :disabled="runId===null || dataGeneration===null">{{ busy?'计算中…':'开始试算' }}</button>
-            <button type="button" @click="legs.forEach(k=>changes[k]='')">清空</button>
+            <button type="button" @click="clearDraft">清空</button>
           </div>
         </fieldset>
       </form>
@@ -132,7 +142,7 @@ async function calculate() {
   </section>
 </template>
 <style scoped>
-.trial { scroll-margin-top:160px; }
+.trial { scroll-margin-top:calc(160px + var(--pam-safe-top)); }
 header,.automatic,.actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 h2 { font-size:17px; margin:0; }
 header button { margin-left:auto; }
@@ -140,9 +150,11 @@ header button { margin-left:auto; }
 p,small { color:var(--pam-muted); line-height:1.6; }
 fieldset { border:0; padding:0; margin:14px 0 0; min-width:0; }
 .trial-inputs,.comparison { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:center; }
-.trial-inputs { align-items:end; }
+.trial-inputs { align-items:end; padding:12px; border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); background:var(--pam-glass-inset); }
+.trial-inputs label { min-width:0; font-size:13px; color:var(--pam-muted); }
 .trial-inputs input,meter { display:block; width:100%; min-width:0; margin-top:6px; }
-.trial-inputs input { height:40px; padding:8px; border:1px solid var(--pam-border); background:var(--pam-glass-inset); color:inherit; border-radius:var(--pam-control-radius); }
+.trial-inputs input { height:40px; padding:8px; border:1px solid var(--pam-border); background:var(--pam-input-bg); color:var(--pam-ink); border-radius:var(--pam-control-radius); }
+.trial-inputs input[readonly] { background:var(--pam-paper); color:var(--pam-muted); }
 .automatic { margin:12px 0; }
 .automatic input { width:auto; margin:0; }
 .actions button { min-height:40px; padding-inline:20px; }
@@ -151,10 +163,10 @@ fieldset { border:0; padding:0; margin:14px 0 0; min-width:0; }
 .side { display:none; }
 [role=alert] { color:var(--pam-warning); font-weight:600; }
 @media (max-width:799px), (pointer:coarse) {
-  .trial-inputs input { min-height:44px; font-size:16px; }
   header button,.actions button { min-height:44px; }
 }
 @media (max-width:799px) {
+  .trial-inputs input { height:44px; font-size:16px; }
   .trial-inputs { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .actions button { flex:1; min-height:44px; padding-inline:6px; }
   .asset-comparison { display:grid; grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; border:1px solid var(--pam-border-soft); background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); }

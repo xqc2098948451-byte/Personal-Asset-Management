@@ -24,8 +24,16 @@
 .read-note, .read-empty, .run-context { font-size: 12px; color: var(--pam-muted); }
 .read-note { line-height: 1.8; }
 .read-empty { padding: 15px 0; }
-.read-notice { background: var(--pam-inset); border-left: 3px solid var(--pam-accent); color: var(--pam-text); padding: 12px 16px; font-size: 13px; }
-.fund-pool-benchmark { padding: 7px 10px; margin: 8px 0 12px; background: var(--pam-inset); border: 1px solid var(--pam-border); color: var(--pam-muted); font-size: 12px; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.read-notice, .fund-pool-benchmark, .run-context > summary {
+  min-width: 0;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-control-radius);
+  background: var(--pam-glass-inset);
+  box-shadow: var(--pam-glass-rim);
+  overflow-wrap: anywhere;
+}
+.read-notice { border-inline-start: 3px solid var(--pam-accent); color: var(--pam-text); padding: 12px 16px; font-size: 13px; }
+.fund-pool-benchmark { padding: 7px 10px; margin: 8px 0 12px; color: var(--pam-muted); font-size: 12px; }
 .dual-status { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
 .read-page .table-scroll { max-width: 100%; }
 .read-page table { margin: 0; min-width: 540px; font-variant-numeric: tabular-nums; }
@@ -37,7 +45,7 @@
 .dca-table .dca-frequency-column { min-width: 160px; padding-left: 36px; }
 .read-page .pool-table { min-width: 1280px; }
 .pool-table th:first-child { width: 210px; min-width: 120px; }
-.index-choices button[aria-pressed="true"] { background: var(--pam-accent); border-color: var(--pam-accent); color: white; }
+.index-choices button[aria-pressed="true"] { background: var(--pam-accent); border-color: var(--pam-accent); color: var(--pam-on-accent); }
 .read-page .quotes-table { min-width: 1750px; }
 .findings-table th:nth-child(2) { min-width: 180px; }
 .findings-table td:nth-child(5) { min-width: 260px; }
@@ -60,28 +68,26 @@ html:not([data-theme="dark"]) .status-badge[data-state="PARTIAL"],
 .read-page button { font-size: 12px; }
 .read-page summary { overflow-wrap: anywhere; }
 .read-page .error-message { margin: 0; overflow-wrap: anywhere; }
-.run-context > summary { padding: 9px 12px; border: 1px solid var(--pam-border); background: var(--pam-paper); border-radius: var(--pam-control-radius); }
+.run-context > summary { padding: 9px 12px; color: var(--pam-link); }
+.run-context[open] > summary { border-color: var(--pam-accent-border); }
 @media (max-width: 1100px) { .metric-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metric-grid { gap: 12px; } }
 @media (max-width: 760px) { .metric-grid { grid-template-columns: 1fr; } .dual-status { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .metric-grid.compact { grid-template-columns: 1fr; } }
 
-html[data-theme="dark"] {
-  --account-surface: color-mix(in srgb, var(--pam-surface) 84%, transparent);
-  --account-blur: blur(6px);
-}
 .formal-operations, .admin-monitor .collection-tasks.collection-card, .admin-monitor .backup-section.backup-card,
 .account-admin :is(.list-tools, .account-empty, .account-table) {
   border: 1px solid var(--pam-border-soft);
   border-radius: var(--pam-radius);
-  background: var(--account-surface, var(--pam-surface));
-  backdrop-filter: var(--account-blur, none);
+  background: var(--pam-glass);
+  backdrop-filter: var(--pam-glass-blur);
+  box-shadow: var(--pam-card-shadow);
 }
 @media (max-width: 650px) {
   .account-admin tbody tr {
     border: 1px solid var(--pam-border-soft);
     border-radius: var(--pam-radius);
-    background: var(--account-surface, var(--pam-surface));
-    backdrop-filter: var(--account-blur, none);
+    background: var(--pam-glass-inset);
+    box-shadow: var(--pam-glass-rim);
   }
 }
 

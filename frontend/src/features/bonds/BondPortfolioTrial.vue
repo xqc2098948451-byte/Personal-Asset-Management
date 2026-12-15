@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { maskMoney } from '../theme/privacy'
 import { computed,ref,reactive,useId,watch,onBeforeUnmount,nextTick } from 'vue'
 import { api } from '../../api/client'
-import { bondBankCode, bondBankOptions, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
+import { bondBanks, bondBankCode, bondBankOptions, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
 import AssetTabs from '../../components/AssetTabs.vue'
 import type { ReadTransport } from '../read/resource'
 import { problem } from '../read/resource'
@@ -14,7 +15,7 @@ import { bondTypeName } from './quotes'
 const props=defineProps<{
   transport: ReadTransport
   active?: boolean
-  rolloverDraft?: { code: string; name: string; amount: string; maturityDate: string } | null
+  rolloverDraft?: { bank_code?: BondBankCode; holding_id?: string; code: string; name: string; amount: string; maturityDate: string } | null
 }>()
 const emit = defineEmits<{ clearRollover: [] }>()
 const optional = <T,>(decode: Decoder<T>) => (value: unknown) => value === undefined ? undefined : decode(value)
@@ -173,7 +174,8 @@ watch(() => props.active, active => {
 </script>
 <template><section class="bento-card asset-card bond-trial" aria-label="债券组合试算">
  <div v-if="rolloverDraft" class="trial-budget">
-  <p><strong>续作预算</strong>：来自 {{ rolloverDraft.name }}（{{ rolloverDraft.maturityDate }} 到期），预计回款 {{ budgetAmount }} 元</p>
+  <p><strong>续作预算</strong>：来自 {{ rolloverDraft.name }}（{{ rolloverDraft.maturityDate }} 到期），预计回款 {{ maskMoney(budgetAmount ?? '—') }} 元</p>
+  <p>回款来源银行 {{ rolloverDraft.bank_code ? bondBanks[rolloverDraft.bank_code] : '未提供' }} · 试算报价银行 {{ bondBanks[bank] }}</p>
   <button type="button" class="bond-trial-action" @click="emit('clearRollover')">清除预算</button>
   <p v-if="budgetHint" role="status">{{ budgetHint }}</p>
  </div>

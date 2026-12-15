@@ -40,7 +40,9 @@ test('comprehensive fee sorting works with pagination, filtering and narrow view
   await expect(rows.first().getByRole('rowheader')).toContainText('500001')
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
-    await order.scrollIntoViewIfNeeded()
+    const sort = width === 390 ? page.getByRole('group', { name: '基金池排序' }).getByRole('button', { name: /综合费率/ }) : order
+    await sort.scrollIntoViewIfNeeded()
+    await expect(sort).toBeVisible()
     await page.screenshot({ path: info.outputPath(`fee-sort-${width}.png`), animations: 'disabled' })
   }
   expect(errors).toEqual([])

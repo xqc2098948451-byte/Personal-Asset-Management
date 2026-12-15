@@ -20,6 +20,10 @@ const props = defineProps<{
 </template>
 
 <style scoped>
-.ledger-mark { flex: none; --ledger-cover: #344B60; --ledger-sheet: #FCFAF5; --ledger-ribbon: #285996; }
-:global(html[data-theme="dark"] .ledger-mark) { --ledger-cover: #AAC7FF; --ledger-sheet: #0D1017; --ledger-ribbon: #5F84B8; }
+.ledger-mark {
+  flex: none;
+  --ledger-cover: var(--pam-link);
+  --ledger-sheet: var(--pam-surface);
+  --ledger-ribbon: var(--pam-cash);
+}
 </style>

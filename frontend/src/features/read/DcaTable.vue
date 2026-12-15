@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { maskMoney } from '../theme/privacy'
 import { computed, ref } from 'vue'
 import type { Dca, Holding } from './assets'
 import { amount, label } from './format'
@@ -28,7 +29,7 @@ function channel(row: Dca): string {
 function fee(row: Dca): string {
   if (row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary?.code !== code(row)) return '申购费与净额待核实'
   const quote = quotePurchase(row.amount, row.purchase_terms)
-  return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
+  return 'fee' in quote ? `申购费 ${maskMoney(quote.fee)} 元 · 净额 ${maskMoney(quote.net)} 元` : '申购费与净额待核实'
 }
 </script>
 <template><div class="dca-container"><div class="entry-toolbar dca-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><div v-if="rows.length" class="dca-filters">
@@ -71,15 +72,15 @@ function fee(row: Dca): string {
 .dca-table .dca-frequency-column, .dca-table .dca-amount-column { min-width: 0; }
 .dca-table small { display:block; color:var(--pam-muted); font-size:11px; font-weight:400; line-height:1.6; }
 .dca-row-details { font-size: 12px; font-weight: 400; }
-.dca-row-details summary { width: fit-content; cursor: pointer; color: var(--pam-link); }
+.dca-row-details summary { width: fit-content; margin-top: 4px; padding: 4px 10px; border-radius: var(--pam-pill-radius); background: var(--pam-accent-soft); cursor: pointer; color: var(--pam-link); }
 .dca-toolbar .dca-filters, .dca-toolbar .dca-title { margin: 0 auto 0 0; }
 .dca-filters { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
 .dca-toolbar .dca-filters .filter-choices { gap: 4px; margin: 0; }
 .dca-toolbar :slotted(.add-entry) { flex: none; white-space: nowrap; }
 .dca-table .dca-actions-column { text-align: right; vertical-align: middle; white-space: nowrap; }
 .dca-row-actions { display: flex; justify-content: flex-end; gap: 4px; }
-.dca-table .dca-row-actions button { min-height: 32px; padding: 3px 8px; background: transparent; color: var(--pam-link); font-size: 12px; }
-.dca-table .dca-row-actions .dca-remove { color: var(--pam-danger); }
+.dca-table .dca-row-actions button { min-height: 32px; padding: 3px 8px; border-radius: var(--pam-pill-radius); border: 1px solid var(--pam-card-border); background: var(--pam-accent-soft); color: var(--pam-link); font-size: 12px; }
+.dca-table .dca-row-actions .dca-remove { background: var(--pam-danger-soft); color: var(--pam-danger); }
 .dca-table .dca-amount-column { padding-inline-end: 14px; white-space: nowrap; }
 .dca-table .dca-amount-column + :is(th, td) { padding-inline-start: 14px; }
 .plan-status { display:inline-flex; align-items:center; gap:6px; color:var(--pam-muted); font-size:12px; white-space:nowrap; }
@@ -99,7 +100,8 @@ function fee(row: Dca): string {
     padding: 9px 11px;
     border: 1px solid var(--pam-border-soft);
     border-radius: var(--pam-control-radius);
-    background: var(--pam-paper);
+    background: var(--pam-glass-inset);
+    box-shadow: var(--pam-glass-rim);
   }
   .read-page .dca-table tbody tr > * { padding: 0; border: 0; white-space: normal; }
   .dca-table tbody th { grid-column: span 2; }

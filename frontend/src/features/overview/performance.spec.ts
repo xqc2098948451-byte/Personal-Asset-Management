@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import ChartPanel from '../../components/ChartPanel.vue'
 import RealPerformance from './RealPerformance.vue'
 
 it('shows recovery, missing MWR and switches performance windows', async () => {
@@ -23,6 +24,18 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
   const view = mount(RealPerformance, { global: { stubs: { ChartPanel: true } }, props: { client, runId: 'r' } })
   await flushPromises()
   const chart = view.getComponent({ name: 'ChartPanel' }).props('chart')
+  expect(view.getComponent({ name: 'ChartPanel' }).props('collapsedTable')).toBe(true)
+  expect(view.text()).toContain('测试指数（USD）从 2025-12-30 起算，至 2026-01-01')
+  const panel = mount(ChartPanel, { props: {
+    chart, compact: true, collapsedTable: true,
+    createChart: () => ({ setOption() {}, resize() {}, dispose() {} }),
+  } })
+  expect(panel.get('details').attributes('open')).toBeUndefined()
+  await panel.get('summary').trigger('click')
+  expect(panel.get('details').attributes('open')).toBeDefined()
+  expect(panel.get('table caption').text()).toContain('累计收益率')
+  expect(panel.findAll('tbody tr')).toHaveLength(3)
+  panel.unmount()
   expect(chart.basis).toContain('未折算汇率')
   expect(chart.series).toEqual([
     { name: '累计 TWR', values: ['0.000000', '-2.000000', '15.000000'] },

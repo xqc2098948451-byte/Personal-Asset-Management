@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { privacyMode } from '../theme/privacy'
 import OverviewView from '../../views/OverviewView.vue'
 import CashView from '../../views/CashView.vue'
 import RepaymentCoverage from '../finance/RepaymentCoverage.vue'
@@ -21,6 +22,13 @@ describe('账户页面的快照状态', () => {
         global: { stubs: { ChartPanel: true, RouterLink: true, ManualControls: true } } })
       try {
         await flushPromises()
+        const badge = wrapper.get('[data-snapshot-badge]')
+        expect(badge.get('summary').text()).toContain(state === 'ERROR' ? '更新失败' : '已过期')
+        expect(badge.attributes('open')).toBeUndefined()
+        await badge.get('summary').trigger('click')
+        expect(badge.attributes('open')).toBeDefined()
+        expect(badge.text()).toContain('生成时间')
+        expect(badge.text()).toContain(state === 'ERROR' ? 'DISPLAY_BUILD_FAILED' : '超过有效期')
         expect(wrapper.find('[data-snapshot-warning]').exists()).toBe(false)
       } finally { wrapper.unmount() }
     })
@@ -33,7 +41,9 @@ describe('账户页面的快照状态', () => {
     try {
       await flushPromises()
       expect(wrapper.find('[data-snapshot-warning]').exists()).toBe(false)
+      expect(wrapper.find('[data-snapshot-badge]').exists()).toBe(false)
       await vi.advanceTimersByTimeAsync(30001)
+      expect(wrapper.find('[data-snapshot-badge]').exists()).toBe(true)
       expect(wrapper.find('[data-snapshot-warning]').exists()).toBe(false)
     } finally { wrapper.unmount() }
   })
@@ -89,7 +99,19 @@ describe('账户页面的快照状态', () => {
       expect(metrics.text()).toContain('90,071,992,547,409.93')
       expect(metrics.text()).toContain('-1,234.50')
       expect(region.get('[aria-label="负债偿还覆盖表"]').text()).toContain('同日 2 笔应还合计 300.00 元')
-    } finally { wrapper.unmount() }
+      const standalone = mount(RepaymentCoverage, { props: { transport } })
+      try {
+        await flushPromises()
+        expect(standalone.get('dl').text()).toContain('-1,234.50')
+        privacyMode.value = true
+        await flushPromises()
+        expect(wrapper.find('.payment-table').exists()).toBe(false)
+        expect(standalone.get('dl').text()).not.toContain('90,071,992,547,409.93')
+        expect(standalone.get('dl').text()).not.toContain('-1,234.50')
+        expect(standalone.get('tbody').text()).toContain('同日 2 笔应还合计 **** 元')
+        expect(standalone.get('tbody').text()).not.toContain('.00')
+      } finally { standalone.unmount() }
+    } finally { privacyMode.value = false; wrapper.unmount() }
   })
 
   it.each([

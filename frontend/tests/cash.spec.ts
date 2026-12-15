@@ -59,6 +59,7 @@ test('cash expense dialogs and liability coverage follow their account actions',
   const addAccount = page.getByRole('dialog', { name: '添加现金账户' })
   await expect(addAccount.getByRole('heading', { name: '添加现金账户', exact: true })).toHaveCount(0)
   await expect(addAccount.getByRole('button', { name: 'Close this dialog' })).toHaveCount(0)
+  await expect(addAccount.getByRole('alert')).toBeVisible()
   await page.mouse.click(8, 100)
   await expect(addAccount).toHaveCount(0)
   await page.getByRole('button', { name: '＋ 添加支出' }).click()
@@ -238,10 +239,13 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
   })
   await page.goto('/cash')
   await page.getByRole('region', { name: '现金账户' }).getByRole('row').filter({ hasText: '1,000.00' }).locator('[data-cash-edit]').click()
-  const month = (await page.getByLabel('确认月份', { exact: true }).boundingBox())!
-  const cutoff = (await page.getByLabel('本模块事实截至日期', { exact: true }).boundingBox())!
-  expect(month.y).toBeCloseTo(cutoff.y, 0)
-  expect(month.x).toBeLessThan(cutoff.x)
+  await expect(page.getByLabel('现金金额（元）', { exact: true })).toBeVisible()
+  await expect(async () => {
+    const month = (await page.getByLabel('确认月份', { exact: true }).boundingBox())!
+    const cutoff = (await page.getByLabel('本模块事实截至日期', { exact: true }).boundingBox())!
+    expect(month.y).toBeCloseTo(cutoff.y, 0)
+    expect(month.x).toBeLessThan(cutoff.x)
+  }).toPass()
   await expect(page.getByText('提示：每日 17:00 后基金公司结束当日定投扣款；17:00 后校对的余额将视为已扣过款的余额，不会重复扣减。')).toBeVisible()
   await expect(page.getByRole('button', { name: '预览变更' }).locator('..')).toHaveCSS('border-top-width', '1px')
   await page.getByLabel('现金金额（元）', { exact: true }).fill('1200'); await page.getByLabel('计划用途', { exact: true }).selectOption('gold')

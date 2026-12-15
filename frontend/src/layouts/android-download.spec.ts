@@ -156,7 +156,8 @@ it('offers a direct theme toggle and logout in the Web More sheet without Androi
   expect(sheet.text()).not.toContain('下载 Android 应用')
   expect(sheet.text()).not.toContain('检查更新')
   expect(sheet.text()).toContain('退出登录')
-  expect(sheet.find('details').exists()).toBe(false)
+  expect(sheet.find('details:not(.tab-editor)').exists()).toBe(false)
+  expect(sheet.find('.tab-editor').exists()).toBe(true)
   const appearance = sheet.get('button[aria-label="深色模式"]')
   const wasDark = appearance.attributes('aria-pressed') === 'true'
   expect(appearance.text()).toContain('外观')
@@ -183,12 +184,20 @@ it('offers a direct theme toggle and logout in the Web More sheet without Androi
   expect(CapacitorHttp.request).not.toHaveBeenCalled()
 })
 
-it('toggles the sidebar from its blank area and keyboard without a header button', async () => {
+it('toggles the sidebar from its header button, blank area and keyboard', async () => {
   localStorage.removeItem('pam-sidebar-collapsed')
   onTestFinished(() => localStorage.removeItem('pam-sidebar-collapsed'))
   const view = await mountView(AppShell)
   const sidebar = view.get('.sidebar')
-  expect(sidebar.find('.sidebar-header button').exists()).toBe(false)
+  const toggle = sidebar.get('.sidebar-header button.sidebar-toggle')
+  expect(toggle.attributes('aria-expanded')).toBe('true')
+
+  await toggle.trigger('click')
+  expect(view.classes()).toContain('sidebar-collapsed')
+  expect(toggle.attributes('aria-expanded')).toBe('false')
+  await toggle.trigger('click')
+  expect(view.classes()).not.toContain('sidebar-collapsed')
+  expect(toggle.attributes('aria-expanded')).toBe('true')
 
   await sidebar.trigger('click')
   expect(view.classes()).toContain('sidebar-collapsed')

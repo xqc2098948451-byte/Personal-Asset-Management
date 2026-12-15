@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { privacyMode, useAmountReveal } from '../theme/privacy'
 import { computed,reactive,ref,toRef,watch,useId } from 'vue'
 import { editableRejection, sendCommand } from '../commands/intent'
 import { useCommandSession } from '../commands/session'
@@ -20,6 +21,7 @@ import type { DisplaySnapshot } from '../read/display-snapshot'
 import '../manual/manual.css'
 type Minor = number | string
 type Budget = { month:string; remaining_fixed_minor:Minor|null; remaining_dca_minor:Minor|null }
+const { masked, revealed, hide, leave, displayMoney } = useAmountReveal()
 const props=defineProps<{entry?:string; transport:ReadTransport; budget?: Budget|null; budgetSnapshot?: DisplaySnapshot | null;
  valuationDate?: string | null; valuationGeneration?: number;
  currentDca?: { date:string; generation:number; remainingDca:Minor|null|undefined }|null}>()
@@ -107,7 +109,7 @@ const { capture } = useCommandSession()
 const epoch=api.state.sessionEpoch, currentSession=capture(epoch)
 const fieldId = useId()
 const calibrationColumns = ['现有账户', '账面余额（元）', '实际余额（元）', '本次差额（元）'].map(label => ({ label }))
-function close(){if(!busy.value)emit('close')}
+function close(){hide();if(!busy.value)emit('close')}
 function edit(){
  dirty.value=true
  if(!stored.needsRebase)message.value=''
@@ -153,7 +155,7 @@ const expenseErrors = computed(() => {
    if(!draft||draft.mode==='unpaid')continue
    const actual=parseMoneyInput(draft.amount)
    if(actual===null||(draft.mode==='partial'&&actual===0n))errors[item.id]='请填写有效的实际付款金额，部分已付须大于零。'
-   else if(draft.mode==='partial'&&actual>reference(item))errors[item.id]='已扣合计不能超过本项预算 '+showMinor(reference(item))+' 元。'
+   else if(draft.mode==='partial'&&actual>reference(item))errors[item.id]='已扣合计不能超过本项预算 '+displayMoney(showMinor(reference(item)))+' 元。'
  }
  return errors
 })
@@ -162,9 +164,9 @@ const valid = computed(() => !!page.value.value && !page.error.value && epoch===
 const recorded = computed(() => new Map(page.value.value?.data.cash_positions.filter(row => row.amount.unit === 'CNY' && row.amount.scale === 2).map(row => [row.revision_id, row.amount.value])))
 function recordedBalance(revisionId: string) {
  const value = recorded.value.get(revisionId)
- return value == null ? '—' : fixedDecimal(value,2).replace(/\B(?=(\d{3})+\.)/g, ',')
+ return value == null ? '—' : displayMoney(fixedDecimal(value,2).replace(/\B(?=(\d{3})+\.)/g, ','))
 }
-const signedAmount=(amount:bigint)=>(amount>0n?'+':'')+showMinor(amount)
+const signedAmount=(amount:bigint)=>displayMoney((amount>0n?'+':'')+showMinor(amount))
 const differences=computed(()=>form.accounts.map((account,index)=>{
  const before=recorded.value.get(account.revision_id)
  if(before===undefined||amountErrors.value[index])return null
@@ -206,7 +208,22 @@ const projected=computed(()=>{
   ?showMinor(total-BigInt(fixed)-BigInt(dca)):null
  return {total:showMinor(total),available}
 })
+const calibrationForm = ref<HTMLFormElement>()
+function jumpTo(selector: string) {
+ const target = calibrationForm.value?.querySelector<HTMLElement>(selector)
+ if (!target) return
+ const group = target.closest('details')
+ if (group) group.open = true
+ if (target.tabIndex < 0) target.tabIndex = -1
+ target.focus({ preventScroll: true })
+ target.scrollIntoView?.({ block: 'center' })
+}
+function firstError() {
+ jumpTo('input[aria-invalid="true"], .field-error')
+}
 async function save(){
+ if (!pending.value && !valid.value) return firstError()
+ hide()
  if(epoch!==api.state.sessionEpoch||busy.value||saved.value||stored.needsRebase||(!pending.value&&!valid.value))return
  if(!pending.value){const key=`calibration:${crypto.randomUUID()}`;pending.value={key,body:{as_of_date:form.date,salary_in_balance:form.salary,accounts:form.accounts.map(r=>({position_id:r.position_id,revision_id:r.revision_id,amount:{value:r.amount,unit:'CNY',scale:2}})),...(Object.keys(expenseAmounts.value).length?{fixed_expense_paid:expenseAmounts.value}:{}),base_generation:stored.generation,idempotency_key:key}};unresolvedMutations.add(key)}
  const request=pending.value;busy.value=true;message.value=''
@@ -229,25 +246,32 @@ async function rebase(){
  stored.generation=current.generation;stored.needsRebase=false;message.value='已更新资料基线，金额草稿保留；请逐项核对后再确认校对。'
  emit('rebased')
 }
-watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(const key of Object.keys(payments))delete payments[key];pending.value=null;message.value='登录状态已变化，请关闭后重新读取。'},{flush:'sync'})
+watch(()=>api.state.sessionEpoch, ()=>{hide();form.accounts=[];form.salary=null;for(const key of Object.keys(payments))delete payments[key];pending.value=null;message.value='登录状态已变化，请关闭后重新读取。'},{flush:'sync'})
 </script>
 <template><CommandDrawer mode="sheet" backdrop-class="calibration-backdrop" title="余额校对" :busy="busy" :initial-focus="entry==='salary'?'.salary-field':entry==='event'?'.payment-entry':'input[type=date]'" class="asset-form-sheet calibration-dialog" @close="close">
  <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
- <form class="asset-form-panel" @submit.self.prevent="save"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="edit">
+ <form ref="calibrationForm" class="asset-form-panel" @submit.self.prevent="save" @focusout="leave">
+ <button v-if="privacyMode" type="button" :aria-pressed="revealed" @click="revealed=!revealed">{{ revealed ? '隐藏金额' : '临时显示金额' }}</button>
+ <fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="edit">
  <div class="calibration-field"><label>校对业务日<input v-model="form.date" type="date" :max="page.value.value?.data.today" :min="page.value.value?.data.last_calibration_date??undefined" :aria-invalid="!!dateError" :aria-describedby="dateError?`${fieldId}-date-error`:undefined" required></label>
  <p v-if="dateError" :id="`${fieldId}-date-error`" class="field-error">{{ dateError }}</p></div>
+ <nav class="read-actions" aria-label="校对分区">
+   <button type="button" @click="jumpTo('.account-check')">账户余额</button>
+   <button type="button" @click="jumpTo('.salary-field')">工资状态</button>
+   <button v-if="expenseGroups.length" type="button" @click="jumpTo('.calibration-expenses')">固定支出</button>
+ </nav>
  <CashCutoffNotice />
- <p v-if="todayDca?.count" class="read-notice calibration-dca" role="status">今日已触发 {{ todayDca.count }} 笔定投扣款，合计 {{ showMinor(todayDca.total_minor) }} 元。请以校对时刻银行实际余额为准，系统不会重复扣减校对前已发生的定投。</p>
+ <p v-if="todayDca?.count" class="read-notice calibration-dca" role="status">今日已触发 {{ todayDca.count }} 笔定投扣款，合计 {{ displayMoney(showMinor(todayDca.total_minor)) }} 元。请以校对时刻银行实际余额为准，系统不会重复扣减校对前已发生的定投。</p>
  <div v-if="form.accounts.length" class="account-check"><table role="table" aria-label="逐账户余额校对"><TableHead explicit-roles :columns="calibrationColumns" /><tbody role="rowgroup">
    <tr v-for="(row,index) in form.accounts" :key="row.position_id" role="row">
      <th scope="row" role="rowheader">{{ row.label }}</th>
      <td role="cell"><span class="account-mobile-label" aria-hidden="true">账面余额（元）</span>{{ recordedBalance(row.revision_id) }}</td>
      <td class="account-actual" role="cell"><label class="account-mobile-label" aria-hidden="true" :for="`${fieldId}-amount-${index}`">实际余额（元）</label>
-     <input :id="`${fieldId}-amount-${index}`" v-model="row.amount" :aria-label="row.label + '实际余额（元）'" data-account-amount inputmode="decimal" :aria-invalid="!!amountErrors[index]" :aria-describedby="amountErrors[index]?`${fieldId}-amount-${index}-error`:undefined" required>
+     <span v-if="masked">****</span><input v-else :id="`${fieldId}-amount-${index}`" v-model="row.amount" :aria-label="row.label + '实际余额（元）'" data-account-amount inputmode="decimal" :aria-invalid="!!amountErrors[index]" :aria-describedby="amountErrors[index]?`${fieldId}-amount-${index}-error`:undefined" required>
      <p v-if="amountErrors[index]" :id="`${fieldId}-amount-${index}-error`" class="field-error">{{ amountErrors[index] }}</p></td>
      <td class="account-difference" role="cell"><span class="account-mobile-label" aria-hidden="true">本次差额（元）</span><span data-calibration-difference>{{ differenceLabels[index] }}</span></td>
    </tr>
- </tbody><tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader" colspan="2">账户余额合计</th><td role="cell">{{ accountTotal === null ? '—' : showMinor(accountTotal) }}</td>
+ </tbody><tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader" colspan="2">账户余额合计</th><td role="cell">{{ accountTotal === null ? '—' : displayMoney(showMinor(accountTotal)) }}</td>
    <td class="account-net-change" role="cell"><span class="net-change-label">全部账户净变化合计</span> <strong data-net-change>{{ netChange === null ? '—' : signedAmount(netChange) }}</strong></td>
  </tr></tfoot></table></div><p v-if="totalError" role="alert" class="field-error">{{ totalError }}</p>
  <div class="salary-field" :tabindex="entry==='salary'?0:undefined">
@@ -268,7 +292,7 @@ watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(con
        <div class="calibration-expense-title">
          <strong :id="`${fieldId}-expense-${item.id}`">{{ item.name }}</strong>
          <small v-if="item.cadence==='ANNUAL' && item.due_month">{{ item.due_month }} 月 · {{ expenseStatusLabel(item, item.status ?? expensePaymentStatus(item,month,item.settled,0n)) }}</small>
-         <small>{{ expenseAmountLabel({...item,amount_minor:reference(item).toString()},item.currency==='USD'&&!fx) }}</small>
+         <small>{{ displayMoney(expenseAmountLabel({...item,amount_minor:reference(item).toString()},item.currency==='USD'&&!fx)) }}</small>
        </div>
        <div class="segmented-options" role="radiogroup" :aria-labelledby="`${fieldId}-expense-${item.id}`">
          <label v-for="option in paymentOptions" :key="option.value">
@@ -277,7 +301,7 @@ watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(con
          </label>
        </div>
        <label v-if="payment(item).mode!=='unpaid'" class="calibration-paid-amount">实际已付（人民币元）
-         <input :value="payment(item).amount" data-actual-paid inputmode="decimal" :aria-invalid="!!expenseErrors[item.id]"
+         <span v-if="masked">****</span><input v-else :value="payment(item).amount" data-actual-paid inputmode="decimal" :aria-invalid="!!expenseErrors[item.id]"
            :aria-describedby="expenseErrors[item.id]?`${fieldId}-paid-${item.id}`:undefined" @input="setPaidAmount(item,($event.target as HTMLInputElement).value)">
        </label>
        <label v-if="canUpdateReference(item)" class="calibration-reference">
@@ -290,15 +314,16 @@ watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(con
  </section>
  <p v-if="!form.accounts.length&&!page.busy.value">请先添加至少一个现金账户 / 存放位置。</p>
  </fieldset>
- <p v-if="projected && !saved && !pending" role="status" data-preview-calibration data-calibration-preview class="calibration-preview">账户余额合计 {{ projected.total }} 元 · 可用现金 {{ projected.available === null ? '待同日估值核实' : projected.available + ' 元' }}</p>
  <div class="asset-form-actions">
+ <p v-if="projected && !saved && !pending" role="status" data-preview-calibration data-calibration-preview class="calibration-preview">账户余额合计 {{ displayMoney(projected.total) }} 元 · 可用现金 {{ projected.available === null ? '待同日估值核实' : displayMoney(projected.available) + ' 元' }}</p>
+   <button v-if="!valid && !pending && !saved && form.accounts.length && !stored.needsRebase" type="button" @click="firstError">定位首个错误</button>
    <button data-save-calibration class="manual-primary" type="submit" :disabled="busy||saved||stored.needsRebase||(!pending&&!valid)">{{ pending?'重试原请求':'确认校对' }}</button>
    <button data-cancel-calibration type="button" :disabled="busy" @click="close">取消</button>
    <button v-if="stored.needsRebase" data-rebase-calibration type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留金额草稿</button>
  </div><p role="status">{{ message }}</p></form>
  <details v-if="page.value.value?.data.last_account_check"><summary>{{ page.value.value.data.last_account_check.date }} 已确认的逐账户差额</summary>
   <table class="account-check-history"><thead><tr><th>账户</th><th>校对前（元）</th><th>实际（元）</th><th>差额（元）</th></tr></thead><tbody>
-   <tr v-for="row in page.value.value.data.last_account_check.rows" :key="row.position_id"><td>{{ row.name }}</td><td>{{ showMinor(row.before_minor) }}</td><td>{{ showMinor(row.actual_minor) }}</td><td>{{ signedAmount(BigInt(row.difference_minor)) }}</td></tr>
+   <tr v-for="row in page.value.value.data.last_account_check.rows" :key="row.position_id"><td>{{ row.name }}</td><td>{{ displayMoney(showMinor(row.before_minor)) }}</td><td>{{ displayMoney(showMinor(row.actual_minor)) }}</td><td>{{ signedAmount(BigInt(row.difference_minor)) }}</td></tr>
   </tbody></table></details>
 </CommandDrawer></template>
 <style scoped>
@@ -309,6 +334,8 @@ watch(()=>api.state.sessionEpoch, ()=>{form.accounts=[];form.salary=null;for(con
 .calibration-field label{max-width:190px}
 .field-error{color:var(--pam-danger,#b42318);margin:6px 0 0;font-size:13px}
 .calibration-caption,.net-change-label{color:var(--pam-muted);font-size:12px;margin:4px 0 0}
+.calibration-preview{flex-basis:100%}
+.calibration-dialog .asset-form-actions{position:sticky;bottom:0;z-index:1;background:var(--pam-surface)}
 .calibration-dca,.calibration-preview{padding:8px 10px;background:var(--pam-inset);border:1px solid var(--pam-border);margin:0;font-variant-numeric:tabular-nums}
 .account-check table{width:100%;min-width:0;border-collapse:collapse;margin:0;table-layout:fixed}
 .account-check thead th{background:transparent}

@@ -1,5 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import BondPortfolioTrial from './BondPortfolioTrial.vue'
 import BondsView from '../../views/BondsView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
@@ -106,6 +107,11 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     expect(rows[1]).toContain('中国银行')
     expect(rows[1]).not.toContain('付息')
     expect(rows[2]).toContain('未提供')
+    await w.findAll('.flow-payment-table tbody tr')[1]!.get('button').trigger('click')
+    await flushPromises()
+    expect(w.getComponent(BondPortfolioTrial).props('rolloverDraft')).toMatchObject({ bank_code: 'BOC', holding_id: 'second' })
+    expect(w.get('.trial-budget').text()).toContain('回款来源银行 中国银行')
+    expect(w.get('.trial-budget').text()).toContain('试算报价银行')
     w.unmount()
   })
   it('groups contractual cashflows by date on one timeline', async () => {
@@ -117,7 +123,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     ] } }
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/cashflows/?limit=50&offset=0': response }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    const holdings = w.get('[role=tabpanel][aria-label=持仓]')
+    const holdings = w.get('#bonds-panel-holdings[role=tabpanel]')
     const cashflowsSection = holdings.get('[aria-labelledby=future-bond-cashflows]')
     expect(cashflowsSection.isVisible()).toBe(true)
     expect(cashflowsSection.get('h2').text()).toBe('未来现金流')

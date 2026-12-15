@@ -62,20 +62,20 @@ label { display: block; margin-bottom: 5px; color: var(--pam-muted); font-size: 
 :is(input, select) {
   width: 100%;
   min-width: 0;
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 9px;
   border: 1px solid var(--pam-border);
   border-radius: var(--pam-control-radius);
-  background: var(--pam-surface);
+  background: var(--pam-input-bg);
   color: var(--pam-ink);
   font-variant-numeric: tabular-nums;
 }
 :is(input, select)[aria-invalid="true"] { border-color: var(--pam-danger); }
-:is(input, select):focus { border-color: var(--pam-focus); outline: 1px solid var(--pam-focus); outline-offset: 0; }
+:is(input, select):focus { border-color: var(--pam-focus); outline: 2px solid var(--pam-focus); outline-offset: 2px; }
 :is(input, select):disabled { background: var(--pam-paper); color: var(--pam-muted); }
 .field-help { display: block; margin-top: 4px; color: var(--pam-muted); font-size: 11px; overflow-wrap: anywhere; }
 .field-error { color: var(--pam-danger); }
 .visually-hidden { position: absolute; left: 0; top: 0; clip-path: inset(50%); }
-@media (max-width: 650px) { :is(input, select) { min-height: 42px; font-size: 16px; } }
+@media (max-width: 650px) { :is(input, select) { min-height: 44px; font-size: 16px; } }
 @media (pointer: coarse) { .strategy-field :is(input, select) { min-height: 44px; } }
 </style>

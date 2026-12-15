@@ -209,7 +209,7 @@ it('starts with a fresh empty read on reopening and restores the add intent afte
   const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
   await w.get('button').trigger('click');await flushPromises()
   await w.get('input[maxlength]').setValue('已取消的草稿')
-  await w.findAll('button').find(b=>b.text()==='取消')!.trigger('click')
+  await w.get('[data-expense-cancel]').trigger('click')
   request.mockRejectedValueOnce(new Error('unavailable'))
   await w.get('button').trigger('click');await flushPromises()
   expect(w.find('input[maxlength]').exists()).toBe(false)

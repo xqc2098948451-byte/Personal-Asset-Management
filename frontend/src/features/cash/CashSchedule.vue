@@ -85,6 +85,7 @@ const schedule = computed(() => {
 })
 const money = (n: bigint) => maskMoney(showMinor(n))
 function download() {
+  if (schedule.value.missing && !window.confirm(schedule.value.missing + '依据不全，导出的日历仅含已知来源。继续导出？')) return
   const url = URL.createObjectURL(new Blob([calendar(schedule.value.events)], { type: 'text/calendar;charset=utf-8' }))
   const link = document.createElement('a')
   link.href = url
@@ -100,7 +101,7 @@ function download() {
     <p v-if="busy" role="status">正在读取日程…</p>
     <template v-else>
       <p v-if="schedule.missing" role="status">{{ schedule.missing }}依据不全，仅汇总已知项目。<button type="button" @click="refresh()">重试</button></p>
-      <small>{{ start }} 起 · 单位为元</small>
+      <small>{{ start }} 起 · 单位为元 <strong v-if="schedule.missing">· 合计仅含已知来源</strong></small>
       <dl class="schedule-metrics">
         <div><dt>流入</dt><dd>{{ money(schedule.income) }}</dd></div>
         <div><dt>流出</dt><dd>{{ money(schedule.expense) }}</dd></div>

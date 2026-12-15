@@ -105,8 +105,14 @@ describe('strategy workspace feedback', () => {
   it('keeps the preset visible across tabs and opens invalid weights for navigation', async () => {
     const app = setup(), w = mount(StrategyView, { props:{client:app.client} })
     await flushPromises()
-    await w.findAll('button').find(b => b.text() === '应用预设')!.trigger('click')
+    const apply = w.findAll('button').find(b => b.text() === '应用预设')!
+    await apply.trigger('click')
     await flushPromises()
+    await w.get('[data-preset-preview] button:last-child').trigger('click')
+    expect(w.find('[data-preset-preview]').exists()).toBe(false)
+    await apply.trigger('click')
+    await flushPromises()
+    await w.get('[data-preset-preview] button').trigger('click')
     await w.get('[data-strategy-tab="bond"]').trigger('click')
     expect(w.get('[aria-label="策略预设"]').isVisible()).toBe(true)
     expect(w.get('[data-reset-group="bond"]').text()).toBe('按均衡预设恢复债券组')
@@ -353,6 +359,8 @@ describe('v4 strategy', () => {
       await select.setValue(id)
       await apply.trigger('click')
       await flushPromises()
+      expect(w.get('[data-preset-preview]').text()).toContain('保留长期目标金额与假设')
+      await w.get('[data-preset-preview] button').trigger('click')
       const input = (key:string)=>w.get('[data-strategy-field="'+key+'"] input').element as HTMLInputElement
       expect(input('survival.tier2_total_months').value).toBe(id === 'AGGRESSIVE' ? '8' : '9')
       const centers = bands.map(key => (Number(input(key + '.lower').value) + Number(input(key + '.upper').value)) / 2)

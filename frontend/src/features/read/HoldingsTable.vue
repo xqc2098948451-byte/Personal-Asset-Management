@@ -23,7 +23,7 @@ function toggle(id: string) {
 }
 </script>
 <template>
-  <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
+  <p v-if="!rows.length" role="status" class="read-empty">暂无当前持仓。</p>
   <p v-if="navDates.length > 1" class="read-note holding-nav-range">
     持仓净值日期范围：{{ navDates[0] }} 至 {{ navDates.at(-1) }}
   </p>

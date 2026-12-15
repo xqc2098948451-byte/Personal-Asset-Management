@@ -71,17 +71,20 @@ for (const layout of overviewLayouts) {
     await expect(chart).toBeVisible()
     const chartBox = (await chart.boundingBox())!
     expect(Math.abs(chartBox.height - 204)).toBeLessThan(3)
-    if (layout.columns < 4) {
-      expect(trendBox.y).toBeGreaterThanOrEqual(allocationBox.y + allocationBox.height)
-      expect(trendBox.x).toBe(allocationBox.x)
-    } else {
-      expect(Math.abs(trendBox.y - allocationBox.y)).toBeLessThan(10)
-    }
+    expect(trendBox.y).toBeGreaterThan(allocationBox.y + allocationBox.height)
+    expect(trendBox.x).toBe(allocationBox.x)
+    expect(trendBox.width).toBe(allocationBox.width)
+    const breakdown = (await page.locator('.overview-breakdown').boundingBox())!
     const attention = (await page.getByRole('region', { name: '资产与偿债提示' }).boundingBox())!
-    const goal = (await heading('长期目标进度').boundingBox())!
-    expect(attention.y).toBeGreaterThan(allocationBox.y + allocationBox.height)
-    expect(goal.y).toBeGreaterThan(attention.y)
-    if (layout.columns === 4) expect(goal.y).toBeLessThan(layout.height)
+    const goal = (await page.getByRole('region', { name: '长期目标', exact: true }).boundingBox())!
+    await expect(heading('长期目标进度')).toBeVisible()
+    let previous = trendBox
+    for (const panel of [breakdown, attention, goal]) {
+      expect(panel.y).toBeGreaterThan(previous.y + previous.height)
+      expect(panel.x).toBe(allocationBox.x)
+      expect(panel.width).toBe(allocationBox.width)
+      previous = panel
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(layout.width)
     await expect(page.getByRole('button', { name: /近\s*6\s*月/ })).toHaveAttribute('aria-pressed', 'true')
     await page.screenshot({ path: info.outputPath(`overview-${layout.width}.png`), animations: 'disabled' })

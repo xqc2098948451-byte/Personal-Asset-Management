@@ -21,6 +21,17 @@ interface CorrectionContext {
 export function useHistoryCorrections({
   client, selected, mode, category, offset, chainOffset, technicalOpen, data, detail, route
 }: CorrectionContext) {
+  const fieldOptions = {
+    cash_position: { amount_minor: '账户余额' },
+    holding: { units_scaled: '基金份额', total_cost_minor: '基金总成本' },
+    bond_holding: { face_amount_minor: '债券面额', total_cost_minor: '债券总成本' },
+    dca_plan: { amount_minor: '每期定投金额' },
+  }
+  function changeEntity(row: Correction) {
+    row.field = Object.keys(fieldOptions[row.entity_type])[0] as Correction['field']
+    row.revision_id = ''
+    editPreview()
+  }
   const correctionRows = reactive<Correction[]>([{ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }])
   const amendmentIds = ref(['']), correctionReason = ref(''), requiresRecompute = ref(false), includeNew = ref(false), confirmed = ref(false)
   const preview = shallowRef<Preview | null>(null), previewRequest = shallowRef<CorrectionRequest | null>(null), mutationBusy = ref(false), mutationError = ref(''), message = ref('')
@@ -105,7 +116,7 @@ export function useHistoryCorrections({
   const locked = computed(() => mutationBusy.value || pending.value !== null)
   const formLocked = computed(() => locked.value || preview.value !== null)
   const requestValid = computed(() => !!data.value && data.value.integrity_status === 'VALID' && (selected.value?.artifact_kind === 'SNAPSHOT'
-    ? correctionRows.length > 0 && correctionRows.every(row => validId(row.revision_id))
+    ? correctionRows.length > 0 && correctionRows.every(row => validId(row.revision_id) && row.field in fieldOptions[row.entity_type])
     : (includeNew.value || amendmentIds.value.some(id => id !== '')) && amendmentIds.value.filter(Boolean).every(validId) && new Set(amendmentIds.value.filter(Boolean)).size === amendmentIds.value.filter(Boolean).length))
   function clearForm() {
     cancelEditDraft()
@@ -232,7 +243,7 @@ export function useHistoryCorrections({
   onBeforeUnmount(() => { flushEditDraft(); window.removeEventListener('beforeunload', unload) })
 
   return {
-    correctionRows, amendmentIds, correctionReason, requiresRecompute, includeNew, confirmed,
+    fieldOptions, changeEntity, correctionRows, amendmentIds, correctionReason, requiresRecompute, includeNew, confirmed,
     preview, previewRequest, mutationBusy, mutationError, message, pending, locked, formLocked,
     requestValid, hasEditDraft, restoredTarget, discardEditDraft, draftKey, makePreview, submit,
     editPreview, deselect, bindTarget, switchMode, flushEditDraft,

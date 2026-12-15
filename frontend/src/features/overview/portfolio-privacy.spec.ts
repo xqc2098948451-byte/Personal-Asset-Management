@@ -1,9 +1,18 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { expect, it } from 'vitest'
+import { vi, expect, it } from 'vitest'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import PortfolioHoldingsOverview from './PortfolioHoldingsOverview.vue'
 import { privacyMode, togglePrivacy } from '../theme/privacy'
+import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
+import BondsView from '../../views/BondsView.vue'
+import BondPortfolioTrial from '../bonds/BondPortfolioTrial.vue'
+import DcaTable from '../read/DcaTable.vue'
+import { dca } from '../read/assets'
+import LedgerExport from '../history/LedgerExport.vue'
+import IncomeAssumptions from '../finance/IncomeAssumptions.vue'
+import { newState } from '../finance/contracts'
+import { minorAmount } from '../finance/coverage'
 import { amount } from '../read/format'
 
 it('弹窗挂载后请求持仓，隐私切换保留百分比', async () => {
@@ -50,7 +59,7 @@ it('同批持仓先显示，产品概要返回后补充费率', async () => {
   const wrapper = mount(PortfolioHoldingsOverview, { props: { client, snapshot: wire.assets.overview } })
   await flushPromises()
   expect(wrapper.get('tbody tr').text()).toContain('123456')
-  expect(wrapper.get('tbody td:last-child').text()).toBe('—')
+  expect(wrapper.get('tbody td:last-child').text()).toBe('加载中…')
   release()
   await flushPromises()
   expect(wrapper.get('tbody td:last-child').text()).toBe('1.25%')
@@ -63,10 +72,75 @@ it('拒绝不同策略版本的持仓并允许重试', async () => {
   const client = fixtureTransport({ '/api/v1/equity/': equity })
   const wrapper = mount(PortfolioHoldingsOverview, { props: { client, snapshot: wire.assets.overview } })
   await flushPromises()
-  expect(wrapper.find('table').exists()).toBe(false)
+  expect(wrapper.get('[role="alert"]').text()).toContain('股票基金')
+  expect(wrapper.find('tbody tr').exists()).toBe(true)
+  await wrapper.get('input[type="search"]').setValue('no-such-code')
+  expect(wrapper.find('tbody tr').exists()).toBe(false)
+  await wrapper.get('input[type="search"]').setValue('')
   equity.strategy_version_id = wire.assets.overview.strategy_version_id
   await wrapper.get('button').trigger('click')
   await flushPromises()
   expect(wrapper.find('tbody tr').exists()).toBe(true)
   wrapper.unmount()
+})
+
+it('隐私模式下偿债、工资和预算脱敏，临时显示不改变自动保存请求', async () => {
+  const previous = privacyMode.value
+  privacyMode.value = true
+  const payload = { ...newState('2025-01-02'), salary_minor: 123456 }
+  const data = { id: 'rev', content_hash: 'hash', payload }
+  const request = vi.fn().mockResolvedValueOnce({ data, data_generation: 1, business_date: payload.as_of,
+    monthly_fixed_expense_minor: 32145, published_budget: { month: '2025-01', total_minor: 32145, remaining_dca_minor: 11223 } })
+    .mockResolvedValueOnce({ data: { ...data, payload: { ...payload, salary_minor: 987654 } }, data_generation: 2 })
+  const view = mount(IncomeAssumptions, { props: { transport: { request } } })
+  try {
+    await flushPromises()
+    expect(minorAmount(123456)).toBe('**** 元')
+    expect(view.html()).not.toMatch(/1234\.56|321\.45|112\.23|800\.88/)
+    const reveal = view.get('button[aria-pressed]')
+    await reveal.trigger('click')
+    expect(view.text()).toContain('1234.56')
+    vi.useFakeTimers()
+    await view.get('input[inputmode=decimal]').setValue('9876.54')
+    window.dispatchEvent(new Event('blur'))
+    await nextTick()
+    expect(view.find('input[inputmode=decimal]').exists()).toBe(false)
+    await reveal.trigger('click')
+    expect(view.get<HTMLInputElement>('input[inputmode=decimal]').element.value).toBe('9876.54')
+    await vi.advanceTimersByTimeAsync(950)
+    expect(request.mock.calls[1]?.[1].body.payload.salary_minor).toBe(987654)
+    expect(view.html()).not.toContain('9876.54')
+    expect(view.text()).toContain('已自动保存')
+  } finally {
+    vi.useRealTimers()
+    view.unmount()
+    privacyMode.value = previous
+  }
+})
+
+it('定投明细和续作预算随隐私切换，公开报价可见且保留导出警告', async () => {
+  const previous = privacyMode.value
+  privacyMode.value = false
+  const plan = dca({ ...wire.assets.equity.data.dca_plans[0]!, amount: '9876.54',
+    purchase_terms: { schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '12.34' } })
+  const transport = fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() })
+  const plans = mount(DcaTable, { props: { rows: [plan], holdings: [] } })
+  const trial = mount(BondPortfolioTrial, { props: { transport, active: false, rolloverDraft:
+    { code: 'OLD', name: '合成到期券', amount: '76543.21', maturityDate: '2027-05-15' } } })
+  const bonds = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
+  const ledger = mount(LedgerExport, { props: { client: transport } })
+  try {
+    await flushPromises()
+    expect(plans.text()).toContain('申购费 12.34 元 · 净额 9864.20 元')
+    expect(trial.text()).toContain('76,543.21')
+    privacyMode.value = true
+    await nextTick()
+    expect(plans.html()).not.toMatch(/9876\.54|9864\.20|12\.34/)
+    expect(trial.html()).not.toContain('76,543.21')
+    expect(bonds.get('[aria-label="债券公开报价"]').text()).toContain('101.25')
+    expect(ledger.text()).toContain('导出文件仍包含真实金额')
+  } finally {
+    for (const view of [plans, trial, bonds, ledger]) view.unmount()
+    privacyMode.value = previous
+  }
 })

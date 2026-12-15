@@ -83,7 +83,7 @@ function changeTone(value: string | null) {
 const movementNames: Record<string,string> = { SALARY: '工资到账', INCOME: '其他收入', EXPENSE: '实际支出', INVESTMENT_BUY: '投资买入', INVESTMENT_SELL: '投资卖出', BOND_COUPON: '债券票息', BOND_REDEMPTION: '债券还本' }
 const report = computed(() => reportOf(data.value)), snapshots = computed(() => data.value ? months(data.value) : [])
 const {
-  correctionRows, amendmentIds, correctionReason, requiresRecompute, includeNew, confirmed,
+  fieldOptions, changeEntity, correctionRows, amendmentIds, correctionReason, requiresRecompute, includeNew, confirmed,
   preview, previewRequest, mutationBusy, mutationError, message, pending, locked, formLocked,
   requestValid, hasEditDraft, restoredTarget, discardEditDraft, draftKey, makePreview, submit,
   editPreview, deselect, bindTarget, switchMode, flushEditDraft,
@@ -102,15 +102,11 @@ async function select(item: HistoryItem) {
   await detail.ensure()
 }
 async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; switchMode(next); await detail.ensure(); await refocus('[data-view-mode="' + next + '"]') }
-watch(items, () => {
-  if (category.value !== 'MONTHLY' && !selected.value && !locked.value && items.value[0]) void select(items.value[0])
-})
 async function page(next: number) {
   if (locked.value) return
-  const session = api.state.sessionEpoch
-  deselect(); offset.value = next
+  deselect()
+  offset.value = next
   await catalog.ensure()
-  if (session === api.state.sessionEpoch && category.value !== 'MONTHLY' && items.value[0]) await select(items.value[0])
 }
 async function chainPage(next: number) {
   if (locked.value) return
@@ -140,16 +136,16 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
     <ResourceFeedback :busy="catalog.busy.value" :error="catalog.error.value" :has-value="!!catalog.value.value" :received-at="catalog.receivedAt.value" @retry="refresh" />
     <section v-if="catalog.value.value" class="archive-index bento-card">
       <div v-if="category !== 'MONTHLY' && items.length" class="archive-period-picker">
-        <select aria-label="报告期" :data-artifact="selected?.artifact_id" :value="selected?.artifact_id" :disabled="locked" @change="choosePeriod">
+        <select aria-label="报告期" :value="selected?.artifact_id ?? items[0]?.artifact_id" :disabled="locked" @change="choosePeriod">
           <option v-for="item in items" :key="item.artifact_id" :value="item.artifact_id">{{ periodTitle(item) }}</option>
         </select>
-        <button v-if="selected" type="button" @click="openSheet">查看报告</button>
+        <button type="button" :data-artifact="selected?.artifact_id ?? items[0]?.artifact_id" :disabled="locked && !selected" @click="selected ? openSheet() : select(items[0]!)">查看报告</button>
       </div>
       <MonthlyIndex v-if="category === 'MONTHLY' && items.length" :items="items" :transport="client" :disabled="locked || detail.busy.value" @select="select"/>
       <p v-if="!items.length" class="read-empty">{{ catalog.value.value.pagination.count ? '当前索引页暂无此类记录，可翻页查看。' : '暂无历史记录。' }}</p>
-      <div v-if="offset || catalog.value.value.pagination.count > 50" class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 当前偏移 {{ offset }}</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
+      <div v-if="offset || catalog.value.value.pagination.count > 50" class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 第 {{ offset / 50 + 1 }} / {{ Math.ceil(catalog.value.value.pagination.count / 50) }} 页</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
     </section>
-    <dialog v-if="selected" :key="draftKey(selected)" ref="sheet" class="report-host bento-card" aria-labelledby="history-report-title" @cancel.prevent="closeSheet" @close="sheetOpen = !!sheet?.open"
+    <dialog v-if="selected" :key="draftKey(selected)" ref="sheet" class="report-host" aria-labelledby="history-report-title" @cancel.prevent="closeSheet" @close="sheetOpen = !!sheet?.open"
       @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
       <div class="report-content" tabindex="-1" autofocus>
       <h2 v-if="!sheetOpen || data?.integrity_status !== 'VALID'" id="history-report-title" class="report-title">{{ reportTitle(selected) }}</h2>
@@ -185,11 +181,11 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
         <section class="bento-card report-detail-card"><h2>历史金融数据与风险</h2><template v-for="row in snapshots" :key="row.period"><HistorySnapshot v-if="row.snapshot" :snapshot="row.snapshot" /><p v-else class="read-notice">{{ row.period }}：缺月，无历史快照；图表保留空段。</p></template></section>
       </template>
       <section class="bento-card report-detail-card"><h2>更正链</h2><p class="read-note">按链顺序保留更正时间、原因、前后哈希及更正运行来源。查看原件仍可追溯更正链。当前读取合同提供更正运行与来源清单哈希，未提供逐项更正输入的修订 ID；本次创建的来源可在确认前的预览中核对。</p><ol v-if="data.amendment_chain.length" :start="data.amendment_pagination.offset + 1"><li v-for="entry in data.amendment_chain" :key="entry.id"><strong>{{ entry.corrected_at }}</strong> · {{ entry.reason || '未填写原因' }}<dl class="fact-list"><dt>更正 ID</dt><dd>{{ entry.id }}</dd><dt>上次更正</dt><dd>{{ entry.previous_amendment_id ?? '从原件开始' }}</dd><dt>更正运行来源</dt><dd>{{ entry.correction_run_id }}</dd><dt>前值哈希</dt><dd>{{ entry.original_value_hash }}</dd><dt>更正值哈希</dt><dd>{{ entry.corrected_payload_hash }}</dd><dt>来源清单哈希</dt><dd>{{ entry.manifest_hash }}</dd></dl></li></ol><p v-else class="read-empty">当前链页暂无更正。</p>
-        <div class="history-controls"><button type="button" aria-label="上一页更正链" :disabled="locked || detail.busy.value || chainOffset === 0" @click="chainPage(Math.max(0, chainOffset - 50))">上一页</button><span>共 {{ data.amendment_pagination.count }} 次 · 当前偏移 {{ chainOffset }}</span><button type="button" aria-label="下一页更正链" :disabled="locked || detail.busy.value || chainOffset + 50 >= data.amendment_pagination.count" @click="chainPage(chainOffset + 50)">下一页</button></div>
+        <div class="history-controls"><button type="button" aria-label="上一页更正链" :disabled="locked || detail.busy.value || chainOffset === 0" @click="chainPage(Math.max(0, chainOffset - 50))">上一页</button><span>共 {{ data.amendment_pagination.count }} 次 · 第 {{ chainOffset / 50 + 1 }} / {{ Math.max(1, Math.ceil(data.amendment_pagination.count / 50)) }} 页</span><button type="button" aria-label="下一页更正链" :disabled="locked || detail.busy.value || chainOffset + 50 >= data.amendment_pagination.count" @click="chainPage(chainOffset + 50)">下一页</button></div>
       </section>
       <section v-if="data.integrity_status === 'VALID'" class="bento-card report-detail-card" aria-label="创建历史更正"><p class="read-note">先选择可验证来源并预览，再明确确认；保存创建新的更正记录。不会删除原件或使用当前策略重判。</p>
         <form @submit.prevent="makePreview"><fieldset :disabled="formLocked" :aria-label="selected.artifact_kind === 'SNAPSHOT' ? '已接受的历史账户事实修订' : '已保存的月度快照更正'">
-          <template v-if="selected.artifact_kind === 'SNAPSHOT'"><p>输入已通过人工确认的修订 ID；修订必须属于相同账户、历史日期与业务上下文。服务端验证来源，无直接金额写入。</p><div v-for="(row, index) in correctionRows" :key="index" class="correction-row"><label>来源类型<select v-model="row.entity_type" :name="`entity-${index}`"><option value="cash_position">现金账户事实</option><option value="holding">基金持仓事实</option><option value="bond_holding">债券持仓事实</option><option value="dca_plan">定投计划事实</option></select></label><label>已接受修订 ID<input v-model="row.revision_id" :name="`revision-${index}`" placeholder="粘贴已接受的修订 UUID" maxlength="36" autocomplete="off" spellcheck="false" required /></label><label>更正字段<select v-model="row.field" :name="`field-${index}`"><option value="amount_minor">金额</option><option value="units_scaled">份额</option><option value="total_cost_minor">总成本</option><option value="face_amount_minor">债券面额</option></select></label><button type="button" :disabled="correctionRows.length === 1" @click="correctionRows.splice(index, 1)">移除来源 {{ index + 1 }}</button></div><button type="button" :disabled="correctionRows.length >= 32" @click="correctionRows.push({ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' })">添加修订来源</button></template>
+          <template v-if="selected.artifact_kind === 'SNAPSHOT'"><p>输入已通过人工确认的修订 ID；修订必须属于相同账户、历史日期与业务上下文。服务端验证来源，无直接金额写入。</p><div v-for="(row, index) in correctionRows" :key="index" class="correction-row"><label>来源类型<select v-model="row.entity_type" @change="changeEntity(row)" :name="`entity-${index}`"><option value="cash_position">现金账户事实</option><option value="holding">基金持仓事实</option><option value="bond_holding">债券持仓事实</option><option value="dca_plan">定投计划事实</option></select></label><label>已接受修订 ID<input v-model="row.revision_id" :name="`revision-${index}`" placeholder="粘贴已接受的修订 UUID" maxlength="36" autocomplete="off" spellcheck="false" required /></label><label>更正字段 <small>请核对同日修订中的{{ Object.values(fieldOptions[row.entity_type]).join('或') }}</small><select v-model="row.field" :name="`field-${index}`"><option v-for="(label, field) in fieldOptions[row.entity_type]" :key="field" :value="field">{{ label }}</option></select></label><button type="button" :disabled="correctionRows.length === 1" @click="correctionRows.splice(index, 1)">移除来源 {{ index + 1 }}</button></div><button type="button" :disabled="correctionRows.length >= 32" @click="correctionRows.push({ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' })">添加修订来源</button></template>
           <template v-else><p>仅引用已保存的月度快照更正 ID（最多十二份、同月一份）；这不会自动采用随后产生的其他更正。</p><label v-for="(_, index) in amendmentIds" :key="index">月度快照更正 ID {{ index + 1 }}<input v-model="amendmentIds[index]" :name="`snapshot-amendment-${index}`" placeholder="粘贴已保存的月度更正 UUID" maxlength="36" autocomplete="off" spellcheck="false" /></label><button type="button" :disabled="amendmentIds.length >= 12" @click="amendmentIds.push('')">添加月度更正来源</button><label><input v-model="includeNew" type="checkbox" name="include-new-snapshots" />明确纳入报告缺月中新到达的原始快照</label></template>
           <label>更正原因（选填，最多 512 字）<textarea v-model="correctionReason" name="correction-reason" placeholder="例如：补录已确认的月末持仓修订" maxlength="512" rows="2" /></label><label><input v-model="requiresRecompute" type="checkbox" name="requires-recompute" />用冻结的估值输入重算指标</label>
         </fieldset><button type="submit" class="action-primary" data-preview :disabled="formLocked || !requestValid || detail.busy.value">{{ mutationBusy ? '正在处理…' : '预览更正' }}</button></form>
@@ -199,20 +195,25 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
         </div>
       </section></details></template>
       </div>
+      <button type="button" :disabled="mutationBusy" @click="closeSheet">返回报告列表</button>
     </dialog>
   </div>
 </template>
 <style scoped>
-.history-page { display: grid; justify-items: start; gap: 14px; font-size: 14px; }
+.history-page { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 14px; font-size: 14px; }
 .archive-header { width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-.archive-heading { margin: 0; }
+.archive-heading { margin: 0; font-size: clamp(20px, 2vw, 23px); }
+.archive-header > button { background: var(--pam-glass); color: var(--pam-link); border-color: var(--pam-accent-border); }
 .archive-index { width: 100%; padding: clamp(12px, 2vw, 22px); }
 .archive-period-picker, .history-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .history-controls { margin-block: 12px; }
 .history-controls[aria-label="历史类别"] { margin: 0; gap: 4px; }
 button { border-radius: var(--pam-pill-radius); }
-.history-controls button[aria-pressed="true"] { background: var(--pam-accent-soft); color: var(--pam-link); }
-.archive-period-picker select { width: auto; min-height: 36px; }
+.history-controls[role="group"] { width: fit-content; flex-wrap: nowrap; }
+@media (max-width: 360px) {
+  .history-page .history-controls[role="group"] > button { padding-inline: 6px; }
+}
+.archive-period-picker select { width: auto; min-width: 0; min-height: 40px; }
 .report-host {
   position: fixed;
   inset: 0;
@@ -223,17 +224,17 @@ button { border-radius: var(--pam-pill-radius); }
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  color: var(--pam-text);
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius);
   box-shadow: var(--pam-dialog-shadow);
 }
-.report-host::backdrop { background: var(--pam-backdrop); }
 .report-content { padding: clamp(14px, 3vw, 26px); outline: none; overflow-wrap: anywhere; }
 .report-content .report-title { margin: 0; font-size: clamp(19px, 3vw, 25px); font-weight: 750; }
 .technical-details { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--pam-border-soft); }
 .technical-details > summary { color: var(--pam-link); font-size: 14px; font-weight: 650; }
 .report-detail-card { margin-top: 12px; padding: clamp(12px, 2vw, 18px); box-shadow: none; }
 .report-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.report-totals > div { padding: 10px 12px; border-radius: var(--pam-control-radius); background: var(--pam-paper); }
+.report-totals > div { padding: 10px 12px; border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); }
 .report-totals dt, .report-totals small { color: var(--pam-muted); font-size: 12px; }
 .report-totals dd { margin: 0; color: var(--pam-ink); font-size: 19px; font-weight: 650; }
 .report-totals small .asset-change { display: inline; }
@@ -246,16 +247,18 @@ label { display: block; min-width: 0; margin-block: 8px; }
 input:not([type="checkbox"]), textarea { display: block; width: 100%; max-width: 640px; }
 .correction-row select { display: block; width: 100%; }
 input[type="checkbox"] { margin-right: 6px; }
-:is(input, select, textarea):focus { border-color: var(--pam-focus); outline: 1px solid var(--pam-focus); outline-offset: 0; }
+:is(input, select, textarea):focus { border-color: var(--pam-focus); outline: 2px solid var(--pam-focus); outline-offset: 2px; }
 .correction-row { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(150px, 2fr) minmax(100px, 1fr) auto; align-items: end; gap: 10px; }
 .correction-row button { margin-bottom: 8px; }
-.correction-preview { margin-top: 14px; padding: 12px; border-radius: var(--pam-control-radius); background: var(--pam-paper); }
+.correction-preview { margin-top: 14px; padding: 12px; border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); }
 @media (max-width: 650px) {
   .report-host { width: calc(100% - 16px); max-height: calc(100dvh - 24px); }
   .report-content .fact-list { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .report-content .fact-list dd { margin-bottom: 8px; }
   .correction-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .correction-row button { justify-self: start; }
-  .history-controls button, .archive-period-picker button { min-height: 36px; }
+  .history-controls button, .archive-period-picker :is(button, select) { min-height: 44px; }
+  .archive-period-picker select { flex: 1 1 100%; }
+  .report-totals { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

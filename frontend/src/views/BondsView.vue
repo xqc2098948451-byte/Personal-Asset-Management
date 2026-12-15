@@ -147,19 +147,19 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
        </template>
      </MetricValue>
      <MetricValue compact label="组合 DV01" :metric="data.dv01">
-       <template #secondary><span v-if="rateShiftImpact !== null" class="metric-secondary">利率 ±1% 约影响 ±{{ rateShiftImpact }} 元</span></template>
+       <template #secondary><span v-if="rateShiftImpact !== null" class="metric-secondary">利率 ±1% 约影响 ±{{ maskMoney(rateShiftImpact) }} 元</span></template>
      </MetricValue>
    </div>
  </template>
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
- <AssetTabs v-model="tab" :items="tabs" />
+ <AssetTabs id-prefix="bonds" v-model="tab" :items="tabs" />
  <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
- <section v-if="!data && tab==='holdings'" class="bento-card asset-card" role="tabpanel" aria-label="持仓">
-  <div class="entry-toolbar"><button class="add-entry" type="button" @click="manual?.addHolding()">＋ 添加持仓</button></div>
+ <section v-if="!data" v-show="tab==='holdings'" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" class="bento-card asset-card" role="tabpanel">
+  <div class="entry-toolbar"><button class="add-entry" type="button" :disabled="!manual" @click="manual?.addHolding()">＋ 添加持仓</button></div>
   <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
  </section>
  <template v-if="data">
- <div data-panel="holdings" v-show="tab==='holdings'" class="asset-panel" role="tabpanel" aria-label="持仓">
+ <div data-panel="holdings" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" v-show="tab==='holdings'" class="asset-panel" role="tabpanel">
   <section class="bento-card asset-card bond-composition analysis-box" aria-labelledby="bond-composition-title">
     <div class="bond-maturity">
       <div class="analysis-heading">
@@ -178,8 +178,8 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
         <div v-for="row in riskPositions" :key="row.holding_id" :data-band="row.band?.key">
           <dt>
             <span class="holding-identity bond-identity">
-              <button class="risk-name" type="button" :aria-expanded="expandedName === row.code"
-                @click="expandedName = expandedName === row.code ? null : row.code">
+              <button class="risk-name" type="button" :aria-expanded="expandedName === row.holding_id"
+                @click="expandedName = expandedName === row.holding_id ? null : row.holding_id">
                 <strong>{{ bondNames.get(row.code) ?? row.code }}</strong>
               </button>
               <small v-if="bondNames.has(row.code)">{{ row.code }}</small>
@@ -203,7 +203,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   <section class="common-card bento-card asset-card"><div class="entry-toolbar">
     <BondFilterRow v-model="holdingType" class="bond-holding-filter" label="持仓债券类型" :options="holdingTypeOptions" />
     <small class="bond-holding-count" role="status">{{ visibleHoldings.length }} 只债券</small>
-    <button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
+    <button class="add-entry" type="button" :disabled="!manual" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
    <BondHoldingsTable :rows="visibleHoldings" :names="bondNames" @manage="manual?.manageHolding($event)"/>
   </section>
   <HoldingCashflowsPanel class="bento-card asset-card bond-cashflows" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
@@ -211,8 +211,8 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    @retry="flow.refresh" @rollover="openRollover" />
  </div>
  </template>
- <BondQuotesPanel data-panel="quotes" v-show="tab==='quotes'" :transport="client" :quotes="quotes" :bank="quoteBank" role="tabpanel" aria-label="行情" @update:bank="selectQuoteBank"/>
- <div data-panel="trial" v-show="tab==='trial'" ref="trialPanel" role="tabpanel" aria-label="组合试算" tabindex="-1">
+ <BondQuotesPanel data-panel="quotes" id="bonds-panel-quotes" aria-labelledby="bonds-tab-quotes" v-show="tab==='quotes'" :transport="client" :quotes="quotes" :bank="quoteBank" role="tabpanel" @update:bank="selectQuoteBank"/>
+ <div data-panel="trial" id="bonds-panel-trial" aria-labelledby="bonds-tab-trial" v-show="tab==='trial'" ref="trialPanel" role="tabpanel" tabindex="-1">
   <BondPortfolioTrial :transport="client" :active="tab === 'trial'" :rollover-draft="rolloverDraft" @clear-rollover="rolloverDraft = null" />
  </div>
 

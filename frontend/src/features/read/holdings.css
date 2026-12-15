@@ -1,7 +1,7 @@
 .holding-list {
   container-type: inline-size;
   display: grid;
-  gap: 0;
+  gap: 6px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -17,8 +17,15 @@
   align-items: start;
   gap: 8px 12px;
   min-width: 0;
-  padding: 12px 0;
-  border-top: 1px solid var(--pam-border-soft);
+  padding: 14px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--pam-control-radius);
+}
+.holding-row:nth-child(even) { background: var(--pam-glass-inset); }
+.holding-row:is(:hover, :focus-within) {
+  background: var(--pam-glass-inset);
+  border-color: var(--pam-card-border);
+  box-shadow: var(--pam-glass-rim);
 }
 
 .holding-identity > * { display: block; }
@@ -55,8 +62,10 @@
   gap: 6px 10px;
 }
 .holding-details {
-  padding: 9px 0;
-  border-top: 1px solid var(--pam-border-soft);
+  padding: 12px;
+  background: var(--pam-glass-inset);
+  border-radius: var(--pam-control-radius);
+  box-shadow: var(--pam-glass-rim);
 }
 
 .holding-footer {
@@ -80,12 +89,17 @@
 .holding-actions button, .holding-footer .holding-details-toggle {
   min-height: 32px;
   padding: 3px 8px;
-  background: transparent;
+  border: 1px solid var(--pam-card-border);
+  border-radius: var(--pam-pill-radius);
+  background: var(--pam-accent-soft);
   color: var(--pam-link);
   font-size: 12px;
   white-space: nowrap;
 }
-.holding-footer .holding-details-toggle { padding-inline: 0; border-color: transparent; }
+.holding-footer .holding-details-toggle[aria-expanded=true] {
+  background: var(--pam-segment-active);
+  color: var(--pam-segment-active-text);
+}
 .holding-row .holding-pending { margin: 0; font-size: 12px; }
 .holding-row .holding-pending summary { min-height: 32px; padding: 7px 0; }
 .fund-holding-row > .holding-footer { grid-column: 1; }
@@ -110,12 +124,11 @@
   .holding-list { gap: 8px; }
   .holding-row {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 4px 8px;
+    gap: 8px;
     padding: 11px;
     border: 1px solid var(--pam-card-border);
-    border-radius: 12px;
-    background: var(--pam-surface);
-    box-shadow: var(--pam-card-shadow);
+    background: var(--pam-glass-inset);
+    box-shadow: var(--pam-glass-rim);
   }
   .holding-row .holding-identity { min-width: 0; min-height: 34px; position: relative; padding-inline-start: 43px; }
   .holding-row .holding-identity > .category-badge { position: absolute; inset: 0 auto auto 0; display: inline-grid; }
@@ -123,7 +136,7 @@
   .fund-holding-row .holding-identity > span:not(.category-badge) { order: -1; font-weight: 650; color: var(--pam-ink); }
   .fund-holding-row .holding-identity > strong { color: var(--pam-muted); font-size: 11px; font-weight: 500; }
   .holding-market { text-align: end; }
-  .holding-row > .holding-facts { grid-area: 3 / 1 / auto / -1; padding-block-start: 8px; border-top: 1px solid var(--pam-border-soft); }
+  .holding-row > .holding-facts { grid-area: 3 / 1 / auto / -1; padding: 10px; border-radius: var(--pam-control-radius); background: var(--pam-glass-surface); box-shadow: var(--pam-glass-rim); }
   .fund-holding-row > .holding-footer { grid-column: 1 / -1; }
   .fund-holding-row > .holding-mobile-toggle, .bond-holding-row > .holding-footer { grid-area: 2 / 1; }
   :is(.fund-holding-row, .bond-holding-row) > .holding-actions { grid-area: 2 / 2; }

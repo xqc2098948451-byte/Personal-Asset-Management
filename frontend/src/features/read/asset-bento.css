@@ -1,16 +1,30 @@
 .asset-bento-page {
   container-name: asset;
   container-type: inline-size;
-  --asset-card-gap: 14px;
+  --asset-card-gap: clamp(16px, 1.6vw, 24px);
+  min-width: 0;
   --asset-card-padding: clamp(12px, 1.55vw, 22px);
 }
-.asset-bento-page .asset-panel { display: grid; gap: var(--asset-card-gap); min-width: 0; }
+.asset-bento-page .asset-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--asset-card-gap); min-width: 0; }
 .asset-bento-page .asset-card { padding: var(--asset-card-padding); margin-block: 0; }
 .asset-bento-page > .bond-metrics,
 .asset-bento-page > .fund-metrics,
 .asset-bento-page > .asset-card,
 .asset-bento-page > [role="tabpanel"] { margin-block-end: var(--asset-card-gap); }
-.asset-bento-page .asset-tabs { margin-block-end: var(--asset-card-gap); }
+.asset-bento-page > .asset-tabs { margin-block: 0 var(--asset-card-gap); }
+.asset-bento-page .common-card:not(.bento-card) {
+  padding: var(--asset-card-padding);
+  border: 1px solid var(--pam-card-border);
+  border-radius: var(--pam-radius);
+  background: var(--pam-glass-surface);
+  backdrop-filter: var(--pam-glass-blur);
+  box-shadow: var(--pam-card-shadow);
+}
+.asset-bento-page .asset-list-card {
+  border-radius: var(--pam-control-radius);
+  background: var(--pam-glass-inset);
+  box-shadow: var(--pam-glass-rim);
+}
 .asset-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .asset-bento-page .asset-kpis > .bento-card { padding: var(--asset-card-padding); }
 .asset-bento-page .asset-kpis .metric-line { flex-wrap: wrap; white-space: normal; overflow: visible; }
@@ -71,7 +85,7 @@ details[open] > .asset-list-summary .asset-list-line:last-child > :last-child::a
 .asset-list-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 8px; }
 
 @media (max-width: 650px) {
-  .asset-bento-page { --asset-card-gap: 10px; }
+  .asset-bento-page { --asset-card-gap: 12px; }
   .asset-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -109,5 +123,8 @@ details[open] > .asset-list-summary .asset-list-line:last-child > :last-child::a
 }
 
 @media (pointer: coarse) {
-  .asset-bento-page :is(.asset-tabs, .asset-card-list, .asset-list-toolbar) button { min-height: 44px; min-width: 44px; }
+  .read-page.asset-bento-page :is(button, summary, select) { min-height: 44px; min-width: 44px; }
 }
+
+.fund-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.fund-empty h2 { width: 100%; margin: 0; font-size: 15px; color: var(--pam-ink); }

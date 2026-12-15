@@ -39,6 +39,11 @@ test('batch visual large two-decimal monetary text stays readable without page o
   const row = holdings.getByRole('listitem').first()
   for (const width of [1440, 1280, 390]) {
     await assertViewport(page, width)
+    if (width === 390) {
+      const details = row.getByRole('button', { name: /^持仓详情/, expanded: false })
+      if (await details.isVisible()) await details.click()
+      await assertViewport(page, width)
+    }
     for (const label of ['总成本', '当前市值']) {
       const cell = row.getByText(label, { exact: true }).locator('..').locator('dd')
       await expect(cell).toBeVisible()

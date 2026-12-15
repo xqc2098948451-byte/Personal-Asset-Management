@@ -31,6 +31,11 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
     'import django,getpass', 'django.setup()', 'from django.core.management import call_command',
     'call_command("migrate",interactive=False,verbosity=0)',
     `getpass.getpass=lambda prompt: ${JSON.stringify(password)}`, 'call_command("bootstrap_owner",verbosity=0)',
+    // The synthetic holdings predate this account's initial cash balance.
+    'from django.contrib.auth import get_user_model',
+    'from pam.accounts.cashflow import record_cashflow',
+    'from tests.database.test_cashflow_book import command',
+    'record_cashflow(owner=get_user_model().objects.get(username="owner"), value=command())',
   ].join('\n')], { cwd: path.join(root, 'backend'), env, windowsHide: true, encoding: 'utf8', timeout: ownerSetupTimeout })
   expect(setup.error?.message).toBeUndefined()
   expect(setup.status, setup.stderr).toBe(0)
@@ -79,6 +84,7 @@ async function post(request: APIRequestContext, endpoint: string, body: unknown,
     headers: { 'X-CSRFToken': csrfToken, ...(key ? { 'Idempotency-Key': key } : {}) } })
 }
 async function accept(request: APIRequestContext, candidate: ManualCandidate, bases: ManualContext['base_revisions'] = {}) {
+  if (candidate.module !== 'cash') candidate = { ...candidate, funding_source: { kind: 'HISTORICAL' } }
   const current = await context(request, candidate.module)
   const preview = await post(request, '/api/v1/manual-confirmations/preview/', { candidate, base_revisions: bases, base_generation: current.data_generation })
   expect(preview.status()).toBe(200)
@@ -111,6 +117,9 @@ async function closeManualDrawer(page: Page) {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
+async function selectOpeningBalance(page: Page) {
+  await page.getByLabel('持仓成本资金来源').selectOption(JSON.stringify({ kind: 'HISTORICAL' }))
+}
 async function save(page: Page, high = false, info?: TestInfo) {
   await page.getByRole('button', { name: '预览变更', exact: true }).click()
   await expect(page.getByRole('heading', { name: '变更摘要：原值与新值' })).toBeVisible()
@@ -132,6 +141,7 @@ for (const module of ['equity', 'gold'] as const) test(`${module}: reported fund
   await page.getByLabel('已持有份额（份）').fill('12.345678')
   await page.getByLabel('当前市值（元）').fill('100.01')
   await page.getByLabel('浮动盈亏（元，可为负）').fill('-0.02')
+  await selectOpeningBalance(page)
   const response = page.waitForResponse(r => r.url().endsWith('/api/v1/manual-confirmations/preview/'))
   await save(page)
   const preview = await response
@@ -170,17 +180,29 @@ for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, h
   expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
   await edit.click()
   const dates = page.getByRole('dialog').locator('.bond-edit-dates')
-  const month = (await dates.getByLabel('确认月份').boundingBox())!
-  const cutoff = (await dates.getByLabel('本模块事实截至日期').boundingBox())!
-  const body = (await dates.locator('..').boundingBox())!
-  expect(Math.abs(month.y - cutoff.y)).toBeLessThan(1)
-  expect(cutoff.x).toBeGreaterThan(month.x)
+  // Measure in one animation frame while the drawer slides in.
+  await expect(dates.getByLabel('确认月份')).toBeVisible()
+  await expect(dates.getByLabel('本模块事实截至日期')).toBeVisible()
+  const { month, cutoff, body } = await dates.evaluate(element => ({
+    month: element.querySelector('input[type=month]')!.getBoundingClientRect(),
+    cutoff: element.querySelector('input[type=date]')!.getBoundingClientRect(),
+    body: element.parentElement!.getBoundingClientRect(),
+  }))
+  if (width <= 600) {
+    expect(cutoff.y).toBeGreaterThanOrEqual(month.bottom)
+    expect(cutoff.x).toBeCloseTo(month.x, 0)
+    expect(cutoff.width).toBeCloseTo(month.width, 0)
+  } else {
+    expect(Math.abs(month.y - cutoff.y)).toBeLessThan(1)
+    expect(cutoff.x).toBeGreaterThan(month.x)
+  }
   expect(Math.abs((month.x + cutoff.x + cutoff.width) / 2 - (body.x + body.width / 2))).toBeLessThan(2)
   await expect(page.getByLabel('本次买入结算日')).toHaveValue('')
   await page.getByLabel('本次买入结算日').fill('2026-10-10')
   await page.getByLabel('本次加仓份额（份，每份面值100元）').fill('1')
   await page.getByLabel('交易总价（元）', { exact: true }).fill('100.01')
   await page.getByLabel('交易单价（元/每百元面额）').fill('99')
+  await selectOpeningBalance(page)
   await save(page, true)
   let result = (await context(request, 'bond')).holdings![0]!
   expect(result.purchase_lots).toEqual([
@@ -218,6 +240,7 @@ for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, h
   await page.getByLabel('交易单价（元/每百元面额）').fill('99')
   await page.getByLabel('交易总价（元）', { exact: true }).fill('100.01')
   await page.getByLabel('本次买入结算日').fill('2026-10-09')
+  await selectOpeningBalance(page)
   await save(page)
   const created = (await context(request, 'bond')).holdings!.find(row => row.bond_code === 'NEWLOT')!
   expect(created.purchase_lots).toEqual([{ settlement_date: '2026-10-09', face_amount: money('100'), total_cost: money('100.01') }])
@@ -268,6 +291,9 @@ for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module
   if (module === 'equity') {
     await page.getByLabel('同时沿用当前定投计划').check()
     await page.getByRole('button', { name: '改为编辑', exact: true }).click()
+    await page.getByLabel('当前市值（元）').fill('1234.56')
+    await page.getByLabel('浮动盈亏（元，可为负）').fill('0')
+    await expect(page.locator('[data-derived-cost]')).toContainText('1234.56')
     await page.getByRole('button', { name: '编辑定投计划', exact: true }).last().click()
     await page.getByLabel('当前定投金额（元）').fill('175.00')
     await page.getByLabel('当前定投频率').selectOption('WEEKLY')
@@ -344,17 +370,21 @@ test('real 409 preserves draft, compares latest, and explicitly rebases before f
   await accept(request, seed('gold'))
   await open(page, 'gold')
   await page.getByRole('button', { name: '编辑事实', exact: true }).click()
-  await page.getByLabel('总成本（元）').fill('1299.99')
+  await page.getByLabel('当前市值（元）').fill('1300')
+  await page.getByLabel('浮动盈亏（元，可为负）').fill('0.01')
+  await selectOpeningBalance(page)
   await page.getByRole('button', { name: '预览变更', exact: true }).click()
   await expect(page.getByRole('button', { name: '确认保存', exact: true })).toBeEnabled()
   const latest = await context(request, 'gold'), old = latest.holdings![0]!
   await accept(request, { schema_version: 1, module: 'gold', period: '2026-10', as_of: '2026-10-11',
     changes: [{ operation: 'REVISE', holding_id: old.holding_id!, units: units('13.5'), total_cost: money('1400'), in_transit: { kind: 'NONE' } }],
-    carry_forward: [], dca_changes: [] }, latest.base_revisions)
+    carry_forward: [], dca_changes: [] }, { [old.holding_id!]: latest.base_revisions[old.holding_id!]! })
   await page.getByRole('button', { name: '确认保存', exact: true }).click()
   await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByText('最新事实已变化，草稿未覆盖')).toBeVisible()
-  await expect(page.getByLabel('总成本（元）')).toHaveValue('1299.99')
+  await expect(page.getByLabel('当前市值（元）')).toHaveValue('1300')
+  await expect(page.getByLabel('浮动盈亏（元，可为负）')).toHaveValue('0.01')
+  await expect(page.locator('[data-derived-cost]')).toContainText('1299.99')
   await expect(page.locator('.manual-conflict')).toContainText('1400 元')
   await expect(page.locator('.manual-conflict')).toContainText('1299.99 元')
   await expect(page.getByRole('button', { name: '确认保存', exact: true })).toBeDisabled()

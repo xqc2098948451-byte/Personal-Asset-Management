@@ -41,14 +41,14 @@ const failed = computed(() => Object.values(summaries.value.value ?? {}).some(ro
 </template>
 
 <style scoped>
-.monthly-index { min-width: 0; }
+.monthly-index { min-width: 0; border-radius: var(--pam-control-radius); }
 .monthly-index table { min-width: 0; margin: 0; }
 .monthly-index :is(th, td) { padding: 11px 8px; vertical-align: middle; }
-.monthly-index thead th { border-top: 0; background: var(--pam-paper); }
+.monthly-index thead th { border-top: 0; background: var(--pam-glass-inset); }
 .monthly-index tbody th { color: var(--pam-ink); }
 .monthly-index tbody tr:last-child > * { border-bottom: 0; }
 .monthly-index tr > :nth-child(3), .monthly-index tr > :last-child { text-align: right; }
-button { border-radius: var(--pam-pill-radius); color: var(--pam-link); white-space: nowrap; }
+button { background: var(--pam-accent-soft); border-color: var(--pam-border-soft); border-radius: var(--pam-pill-radius); color: var(--pam-link); white-space: nowrap; }
 .archive-status {
   display: inline-flex;
   align-items: center;
@@ -68,13 +68,13 @@ button { border-radius: var(--pam-pill-radius); color: var(--pam-link); white-sp
   table { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   tbody { display: grid; gap: 8px; }
-  tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 10px 12px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); }
+  .monthly-index tbody tr { background: var(--pam-glass-inset); box-shadow: var(--pam-glass-rim); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 10px 12px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); }
   .monthly-index tbody tr > * { min-width: 0; padding: 0; border: 0; text-align: left; }
   .monthly-index tbody th { grid-area: 1 / 1; align-self: center; font-size: 14px; }
   .archive-integrity { grid-area: 1 / 2; justify-self: end; }
   .archive-action { grid-column: 1 / -1; justify-self: end; }
   .mobile-label { display: block; color: var(--pam-muted); }
   .mobile-label::before { content: attr(data-label); }
-  button { min-height: 36px; }
+  button { min-height: 44px; }
 }
 </style>

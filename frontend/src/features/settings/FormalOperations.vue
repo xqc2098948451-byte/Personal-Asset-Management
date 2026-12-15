@@ -281,7 +281,7 @@ dl { margin: 0; }
   .facts-three > div:nth-child(n+4) { border-top: 1px solid var(--pam-border-soft); }
 }
 .security-audit { margin-top: 8px; }
-.units { border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); }
+.units { border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); }
 .units > div:first-child { padding-inline-start: 10px; }
 .runtime-facts { margin-top: 6px; }
 .retention-details { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--pam-border-soft); }

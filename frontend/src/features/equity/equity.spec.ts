@@ -55,6 +55,6 @@ describe('equity page contract', () => {
   it('shows empty holdings and DCA as empty evidence rather than an executed plan', async () => {
     const empty = clone(wire.assets.equity); empty.data.holdings = []; empty.data.dca_plans = []
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/': empty }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
-    await flushPromises(); expect(w.text()).toContain('暂无当前持仓'); expect(w.text()).toContain('暂无符合筛选的定投计划'); w.unmount()
+    await flushPromises(); expect(w.text()).toContain('暂无当前持仓'); expect(w.text()).toContain('暂无定投计划'); w.unmount()
   })
 })

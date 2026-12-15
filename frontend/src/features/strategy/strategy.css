@@ -3,18 +3,22 @@
 .strategy-status, .section-head { justify-content: space-between; }
 .strategy-status { margin-bottom: var(--strategy-gap); color: var(--pam-muted); font-size: 12px; }
 .strategy-status small { padding: 3px 9px; border-radius: var(--pam-pill-radius); background: var(--pam-accent-soft); color: var(--pam-link); font-size: inherit; }
-.strategy-tabs { margin: 2px 0 14px; }
-.strategy-page button { border-radius: var(--pam-pill-radius); }
-.strategy-content, .strategy-recovery { min-width: 0; padding: clamp(12px, 1.55vw, 22px); }
-.strategy-recovery { margin-bottom: var(--strategy-gap); }
+.strategy-page :deep(button) { border-radius: var(--pam-pill-radius); }
+.strategy-page :deep(:is(input, select, button, summary):focus-visible) {
+  outline: 2px solid var(--pam-focus);
+  outline-offset: 2px;
+}
+.strategy-content, .strategy-recovery, .preset-bar { min-width: 0; padding: clamp(12px, 1.55vw, 22px); }
+.strategy-recovery, .preset-bar, .strategy-page > .error-message { margin-bottom: var(--strategy-gap); }
 .strategy-recovery p { margin-top: 0; }
 .strategy-recovery button + button { margin-inline-start: 6px; }
-.allocation-group, .allocation-option, .bond-settings, .goal-assumptions {
+.allocation-group, .allocation-option, .bond-settings, .goal-assumptions, .goal-card {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--pam-border-soft);
   border-radius: var(--pam-radius);
   background: var(--pam-glass-inset);
+  box-shadow: var(--pam-glass-rim);
 }
 .allocation-group, .bond-settings, .goal-assumptions { margin-top: 12px; }
 .allocation-group .section-head { margin-bottom: 6px; }
@@ -27,7 +31,7 @@
 .allocation-group thead th { border-top: 0; background: var(--pam-table-header, var(--pam-paper)); }
 .allocation-field-label { display: none; }
 .allocation-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 10px; }
+.fields { display: grid; align-items: end; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 10px; }
 .settings-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin: 0; font-size: 14px; font-weight: 650; }
 .settings-heading h3 { margin: 0; font-size: inherit; }
 .settings-heading span, .duration-hint { color: var(--pam-muted); font-size: 12px; }
@@ -37,8 +41,9 @@
 .goal-main { grid-template-columns: minmax(0, 1fr); margin: 0; }
 .validation-summary { margin-bottom: 0; padding: 10px 12px 10px 30px; border: 1px solid var(--pam-danger-border); border-radius: var(--pam-radius); background: var(--pam-danger-soft); color: var(--pam-danger); }
 .validation-summary button { padding: 4px 7px; text-align: left; color: inherit; background: none; border: 0; }
-.strategy-content :deep(.income-assumptions) { margin: 0; padding: 0; border: 0; }
-:where(html[data-theme="dark"]) .strategy-content :deep(.income-fields input:focus) { border-color: var(--pam-focus); outline: 1px solid var(--pam-focus); outline-offset: 0; }
+.allocation-option:only-child { grid-column: 1 / -1; }
+.settings-heading button { margin-inline-start: auto; }
+.strategy-content :deep(.income-assumptions) { margin: 0; }
 @media (max-width: 650px) {
   .allocation-options, .goal-scenario, .strategy-content :deep(.income-fields) { grid-template-columns: minmax(0, 1fr); }
   .allocation-group .table-scroll { overflow: visible; }
@@ -53,21 +58,36 @@
 }
 
 
-.strategy-sticky { position: sticky; top: var(--pam-safe-top, 0px); z-index: 5; background: var(--pam-surface); padding: 6px; border-bottom: 1px solid var(--pam-border-soft); margin-bottom: var(--strategy-gap); }
-.strategy-sticky .strategy-tabs { margin: 0 0 4px; }
-.strategy-sticky .strategy-status { margin: 0; gap: 4px; }
+.strategy-sticky {
+  position: sticky;
+  top: var(--pam-safe-top);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 10px;
+  margin-bottom: var(--strategy-gap);
+  border-color: var(--pam-border-soft);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+.strategy-sticky .strategy-tabs { flex: 0 1 auto; }
+.strategy-sticky .strategy-status { flex: 1 1 240px; margin: 0; gap: 4px; }
+.strategy-status small { margin-left: auto; }
 .strategy-status button { min-height: 30px; }
 .bond-summary { border-radius: var(--pam-pill-radius); padding: 4px 10px; color: var(--pam-link); background: var(--pam-accent-soft); font-variant-numeric: tabular-nums; }
 
 .strategy-sticky .field-error { background:var(--pam-danger-soft); color:var(--pam-danger); padding-inline:10px; }
-.strategy-page :deep(:is(input, select)) { scroll-margin-top: 140px; }
+.strategy-page :deep(:is(input, select)) { scroll-margin-top: calc(160px + var(--pam-safe-top)); }
 
-.preset-bar select { padding:6px 10px; border:1px solid var(--pam-border); border-radius:var(--pam-control-radius); background:var(--pam-surface); color:var(--pam-text); }
+.preset-bar select { max-width:100%; min-height:40px; padding:6px 10px; border:1px solid var(--pam-border); border-radius:var(--pam-control-radius); background:var(--pam-surface); color:var(--pam-text); }
 .preset-bar small { flex:1 1 280px; color:var(--pam-muted); line-height:1.5; }
-.preset-bar span { flex-basis:100%; }
+.preset-bar > span, .preset-bar .read-notice { flex-basis:100%; }
+.preset-bar .read-notice button + button { margin-inline-start:6px; }
 .preset-bar [role="alert"] { color:var(--pam-danger); }
 @media (max-width:650px) {
   .preset-bar small { order:1; flex-basis:100%; }
+  .preset-bar :is(select, button) { min-height:44px; }
 }
 
 @media (pointer: coarse) {
@@ -82,7 +102,12 @@
   .strategy-page { --strategy-gap: 10px; }
 }
 @media (max-width: 480px) {
-  .strategy-sticky .strategy-tabs { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); border-radius: var(--pam-control-radius); }
-  .strategy-tabs button { grid-column: span 2; padding-inline: 2px; }
+  .strategy-sticky .strategy-tabs {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    border-radius: var(--pam-radius);
+  }
+  .strategy-tabs button { grid-column: span 2; padding-inline: 2px; min-width: 0; }
   .strategy-tabs button:nth-child(n+4) { grid-column: span 3; }
 }

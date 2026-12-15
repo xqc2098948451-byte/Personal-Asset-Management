@@ -209,21 +209,27 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 </template>
 
 <style scoped>
+.period-report { min-width:0; font-variant-numeric:tabular-nums; }
 .period-report .attribution { margin-bottom:14px; }
+.report-meta > div, .report-balances > div, .attribution dl > div, .period-report .report-trend {
+  background:var(--pam-glass-inset);
+  border:1px solid var(--pam-border-soft);
+  box-shadow:var(--pam-glass-rim);
+}
 .attribution dl { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:10px 0; }
-.attribution dl > div { display:flex; flex-direction:column; justify-content:space-between; padding:8px; background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); }
-.attribution dl > :is(:first-child,:last-child) { background:var(--pam-accent-soft); }
+.attribution dl > div { display:flex; flex-direction:column; justify-content:space-between; padding:10px; border-radius:var(--pam-control-radius); }
+.attribution dl > :is(:first-child,:last-child) { background:var(--pam-accent-soft); border-color:var(--pam-accent-border); }
 .attribution dt,.attribution small { color:var(--pam-muted);font-size:12px; }
 .attribution dd { margin:4px 0 0;font-weight:600;overflow-wrap:anywhere;font-family:var(--pam-numeric-font);font-variant-numeric:tabular-nums; }
 .period-meta { color:var(--pam-muted);font-size:12px;margin:6px 0 12px; }
 .period-header { display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px; }
 .report-meta { display:flex;flex-wrap:wrap;gap:6px;margin:0; }
-.report-meta > div { display:flex;flex-wrap:wrap;gap:0 6px;padding:3px 9px;border:1px solid var(--pam-border-soft);border-radius:var(--pam-pill-radius);background:var(--pam-paper);font-size:12px; }
+.report-meta > div { display:flex;flex-wrap:wrap;gap:0 6px;padding:4px 10px;border-radius:var(--pam-pill-radius);font-size:12px; }
 .report-meta dt,.report-balances dt { color:var(--pam-muted); }
 .report-meta dd,.report-balances dd { margin:0;font-variant-numeric:tabular-nums; }
 .report-balances { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px; }
-.report-balances > div { min-width:0;padding:12px clamp(9px,2vw,16px);border:1px solid var(--pam-border-soft);border-radius:var(--pam-control-radius);background:var(--pam-surface); }
-.report-balances .report-net { border-color:var(--pam-accent-border);background:var(--pam-accent-soft); }
+.report-balances > div { min-width:0;padding:12px clamp(9px,2vw,16px);border-radius:var(--pam-control-radius); }
+.report-balances .report-net { border-color:var(--pam-accent-border);background:var(--pam-accent-soft); border-color:var(--pam-accent-border); }
 .report-balances dt,.balance-value small { font-size:12px; }
 .balance-value { margin-block:3px;color:var(--pam-ink);font-size:clamp(15px,2.4vw,24px);font-weight:600;line-height:1.25;overflow-wrap:anywhere; }
 .balance-value small { display:inline;color:var(--pam-muted);font-weight:400; }
@@ -235,8 +241,8 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .period-report .report-composition { margin-top:0; }
 .composition-layout { display:grid;grid-template-columns:minmax(220px,0.9fr) minmax(0,1.6fr);align-items:center;gap:4px 18px; }
 .composition-empty { text-align:center;color:var(--pam-muted);font-size:12px; }
-.period-report .report-chart { min-width:0;margin:0;padding:0;box-shadow:none; }
-.period-report .composition-chart { border:0;background:transparent; }
+.period-report .report-chart { min-width:0;margin:0;padding:0; }
+.period-report .composition-chart { border:0;background:transparent;box-shadow:none; }
 .report-chart :deep(p) { display:none; }
 .composition-chart :deep(h2) { display:none; }
 .report-chart :deep(.chart-canvas) { height:220px;min-height:0;overflow:clip; }
@@ -252,9 +258,9 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .asset-share { color:var(--pam-muted); }
 .asset-amount { color:var(--pam-ink);font-weight:600;overflow-wrap:anywhere; }
 .asset-breakdown .delta-badge { justify-self:end;max-width:100%;overflow-wrap:anywhere; }
-.period-report .report-trend { margin-top:16px;padding:10px 12px 5px;border:1px solid var(--pam-border-soft);border-radius:var(--pam-control-radius);background:var(--pam-paper); }
+.period-report .report-trend { margin-top:16px;padding:10px 12px 5px;border-radius:var(--pam-radius); }
 .report-trend :deep(h2) { margin:0 0 5px;font-size:14px;font-weight:650; }
-.report-section { min-width:0;margin:14px 0 0;padding:12px;border:1px solid var(--pam-border-soft);border-radius:var(--pam-radius); }
+.report-section { background:var(--pam-glass); min-width:0;margin:14px 0 0;padding:12px;border:1px solid var(--pam-border-soft);border-radius:var(--pam-radius); }
 .report-section h3,.report-section summary { margin:0;font-weight:650;font-size:14px; }
 .basis-date { display:block;color:var(--pam-muted);font-size:11px; }
 .period-report table { margin:7px 0 0;min-width:0; }
@@ -273,6 +279,10 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
   .report-net { grid-column: 1 / -1; }
   .asset-breakdown { padding-inline-end: 0; }
   .asset-breakdown-head { padding-top: 5px; }
+  .has-asset-deltas .asset-breakdown-head { display:none; }
+  .has-asset-deltas li { grid-template-columns:auto minmax(0,1fr); gap:4px 8px; }
+  .has-asset-deltas .asset-share { grid-area:2/1; text-align:left; }
+  .has-asset-deltas .asset-amount { grid-area:1/2; }
   .report-section { padding: 10px; }
 }
 </style>

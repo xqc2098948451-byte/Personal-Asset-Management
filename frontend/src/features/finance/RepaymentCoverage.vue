@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { maskMoney } from '../theme/privacy'
 import { computed } from 'vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import type { ReadTransport } from '../read/resource'
@@ -29,7 +30,7 @@ const generatedAt = computed(() => {
 })
 
 const groupDigits = (value: string) => value.replace(/\B(?=(\d{3})+\.)/g, ',')
-const minor = (value: number | string) => groupDigits(showMinor(value))
+const minor = (value: number | string) => maskMoney(groupDigits(showMinor(value)))
 const money = (value: number | string) => minor(value) + ' 元'
 const payments = computed(() => data.value?.forecast.payments ?? [])
 const ready = computed(() => data.value?.forecast.state === 'READY')
@@ -73,7 +74,7 @@ const resultNote = computed(() => {
 
       <dl class="coverage-metrics">
         <div><dt>未偿本金</dt><dd>{{ principal === null ? '待核验' : minor(principal) }} <small v-if="principal !== null">元</small></dd></div>
-        <div><dt>净资产（扣除未偿本金）</dt><dd>{{ netAssets === null ? '待核验' : groupDigits(fixedDecimal(netAssets)) }} <small v-if="netAssets !== null">元</small></dd></div>
+        <div><dt>净资产（扣除未偿本金）</dt><dd>{{ netAssets === null ? '待核验' : maskMoney(groupDigits(fixedDecimal(netAssets))) }} <small v-if="netAssets !== null">元</small></dd></div>
         <div><dt>已评估还款期数</dt><dd>{{ ready || payments.length ? payments.length : '—' }} <small v-if="ready || payments.length">期</small></dd></div>
         <div><dt>已评估最大同日缺口</dt><dd :class="{ shortfall: largestGap !== null && largestGap !== '0' }">{{ largestGap === null ? '—' : minor(largestGap) }} <small v-if="largestGap !== null">元</small></dd></div>
       </dl>

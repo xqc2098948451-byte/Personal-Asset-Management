@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { snapshotCurrent, useSnapshotClock } from '../features/read/display-snapshot'
 import CashSchedule from '../features/cash/CashSchedule.vue'
 import { chinaToday } from '../features/read/format'
 import { privacyMode } from '../features/theme/privacy'
@@ -146,12 +147,23 @@ function openCalibration(action='calibrate') {
   calibrating.value = true
   void expenseList.refresh()
 }
+const sources = computed(() => [{ label: '现金估值', snapshot: value.value?.cash.snapshot }])
+const clock = useSnapshotClock(() => sources.value.map(item => item.snapshot))
+const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
+  snapshot && !snapshotCurrent(snapshot, clock.value) ? [{ label, snapshot }] : []))
 </script>
 
 <template>
-  <div ref="cashPage" class="read-page cash-page asset-bento-page" :class="{ masked: privacyMode }">
+  <div ref="cashPage" class="read-page cash-page asset-bento-page">
     <h1 class="sr-only">现金</h1>
-    <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
+    <div class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time>
+      <details v-if="outdated.length" data-snapshot-badge>
+        <summary>{{ outdated.some(item => item.snapshot.state === 'ERROR') ? '快照更新失败' : '快照已过期' }}</summary>
+        <div v-for="{ label, snapshot } in outdated" :key="label">
+          来源 {{ label }} · 生成时间（北京）<time :datetime="snapshot.generated_at">{{ new Date(snapshot.generated_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) }}</time> · 原因 {{ snapshot.reason || (snapshot.state === 'ERROR' ? '更新失败' : '超过有效期') }}
+        </div>
+      </details>
+    </div>
     <dl class="cash-metrics asset-kpis">
       <div class="bento-card" data-budget-available><dt>可用现金余额</dt><dd class="metric-line"><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
         <small v-if="isNegative(budget?.available_minor)" class="negative-balance-note">余额为负</small></dd></div>
@@ -165,7 +177,7 @@ function openCalibration(action='calibrate') {
       <div class="bento-card"><dt>本月剩余定投预计支出</dt><dd class="metric-line"><span>{{ minor(budget?.remaining_dca_minor) }}</span> <small>元</small></dd></div>
     </dl>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
-    <AssetTabs v-model="activeTab" :items="tabs" />
+    <AssetTabs id-prefix="cash" v-model="activeTab" :items="tabs" />
     <details class="bento-card asset-card" @toggle="scheduleOpen = ($event.target as HTMLDetailsElement).open">
       <summary>现金日程</summary>
       <CashSchedule v-if="scheduleOpen" :key="value?.cash.run_id + ':' + currentExpenses?.generation"
@@ -173,7 +185,7 @@ function openCalibration(action='calibrate') {
         :expenses="listedExpenses" :missing="!currentExpenses?.items" :plans="data?.cashflow?.available_plans ?? []" />
     </details>
     <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
-    <div v-show="activeTab === 'accounts'" class="asset-panel" data-panel="accounts" role="tabpanel">
+    <div v-show="activeTab === 'accounts'" class="asset-panel" data-panel="accounts" id="cash-panel-accounts" aria-labelledby="cash-tab-accounts" role="tabpanel">
       <section class="bento-card asset-card cash-section" aria-label="现金账户">
         <div class="cash-bar">
           <small>最近校对 <time>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}</time></small>
@@ -287,27 +299,27 @@ function openCalibration(action='calibrate') {
         </section>
       </template>
     </div>
-    <div v-show="activeTab === 'liabilities'" class="bento-card asset-card cash-section liability-panel" data-panel="liabilities" role="tabpanel">
+    <div v-show="activeTab === 'liabilities'" class="bento-card asset-card cash-section liability-panel" data-panel="liabilities" id="cash-panel-liabilities" aria-labelledby="cash-tab-liabilities" role="tabpanel">
       <template v-if="liabilitiesVisited">
         <header class="cash-bar">
           <h2 class="liability-title"><MetricBadge name="shield" />负债到期覆盖</h2>
         </header>
-        <RepaymentCoverage ref="coverage" :transport="client" />
-        <p v-if="privacyMode" class="read-note">隐私模式已隐藏负债编辑区。</p>
-        <LiabilityFinancialState v-show="!privacyMode" :transport="client" @saved="refreshAfterSave(undefined, $event)" />
+        <p v-if="privacyMode" class="read-note">未偿本金 **** · 净资产 **** · 最大同日缺口 ****。隐私模式已隐藏逐期金额和负债编辑区。</p>
+        <RepaymentCoverage v-else ref="coverage" :transport="client" />
+        <KeepAlive>
+          <LiabilityFinancialState v-if="!privacyMode" :transport="client" @saved="refreshAfterSave(undefined, $event)" />
+        </KeepAlive>
       </template>
     </div>
     <CashCalibration v-if="calibrating" :entry="entry" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="calibrating=false" />
   </div>
 </template>
+<style scoped>
+[data-snapshot-badge] { display:inline-block; font-size:12px; max-width:100%; overflow-wrap:anywhere; }
+[data-snapshot-badge] summary { cursor:pointer; border:1px solid currentColor; border-radius:1em; padding:2px 8px; width:fit-content; }
+</style>
 <style scoped src="./cash-page.css"></style>
 <style scoped>
-.masked :deep(.coverage-metrics > div:not(:nth-child(3)) dd),
-.masked :deep(.payment-table td) { font-size:0; }
-.masked :deep(.coverage-metrics dd small),
-.masked :deep(.payment-table td > *) { display:none; }
-.masked :deep(.coverage-metrics > div:not(:nth-child(3)) dd)::after,
-.masked :deep(.payment-table td)::after { content:'****';font-size:14px; }
 .liability-title { display: flex; align-items: center; gap: 8px; }
 .negative-balance, .negative-balance-note { color: var(--pam-danger); }
 .negative-balance-note { display: block; margin-top: 2px; font-size: 12px; }

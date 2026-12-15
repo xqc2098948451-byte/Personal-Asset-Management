@@ -348,8 +348,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .mobile-label { display: none; }
 .detail { color: var(--pam-link); border: 1px solid var(--pam-border-soft); background: var(--pam-surface); padding: 4px 8px; white-space: nowrap; font-weight: 650; }
 .detail:hover { text-decoration: underline; }.task-count { margin: 0; padding: 10px 0 6px; }
-dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(16px, 4vw, 26px); border: 0; border-left: 1px solid var(--pam-border); border-start-start-radius: var(--pam-radius); border-end-start-radius: var(--pam-radius); background: var(--pam-surface); color: var(--pam-ink); box-shadow: var(--pam-dialog-shadow); overscroll-behavior: contain; }
-dialog::backdrop { background: var(--pam-backdrop); }
+dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(16px, 4vw, 26px); border: 0; border-left: 1px solid var(--pam-border); border-start-start-radius: var(--pam-radius); border-end-start-radius: var(--pam-radius); background: var(--pam-surface-solid, var(--pam-surface)); color: var(--pam-ink); box-shadow: var(--pam-dialog-shadow); overscroll-behavior: contain; }
 .drawer-heading { display: flex; justify-content: space-between; align-items: start; gap: 15px; }
 .drawer-heading h2 { font-size: 22px; margin: 5px 0 0; }.drawer-heading p { margin: 0; color: var(--pam-muted); }
 .close { flex-shrink: 0; width: 34px; height: 34px; padding: 0; font: 24px/1 "Segoe UI", sans-serif; }

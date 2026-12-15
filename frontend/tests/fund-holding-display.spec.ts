@@ -24,7 +24,7 @@ for (const [route, code, name] of [
     await expect(returns).toHaveText('-3.83 %')
     const summary = page.locator('.metric-value').filter({ has: page.getByText('浮动收益率', { exact: true }) })
     await expect(summary.locator('[data-metric-value]')).toHaveText('4.06')
-    await expect(summary.locator('[data-metric-value]')).toHaveCSS('color', 'rgb(0, 105, 103)')
+    await expect(summary.locator('[data-metric-value]')).toHaveCSS('color', 'rgb(15, 118, 110)')
     const market = holdings.locator('.holding-market-value').first()
     for (const theme of ['light', 'dark']) {
       if (theme === 'dark') await page.getByRole('button', { name: '深色模式' }).click()

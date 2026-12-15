@@ -8,7 +8,7 @@ import { fixedDecimal } from '../features/read/format'
 import { theme } from '../features/theme/seasonal-theme'
 type ChartInstance = { setOption(options: ReturnType<typeof chartOptionsForKind>, notMerge?: boolean): void;
   resize: () => void; dispose: () => void }
-const props = withDefaults(defineProps<{ chart: ChartData & Partial<Pick<AssetTrendChartData, 'assetTrend'>>; kind?: ChartKind; showDataTable?: boolean;
+const props = withDefaults(defineProps<{ chart: ChartData & Partial<Pick<AssetTrendChartData, 'assetTrend'>>; kind?: ChartKind; showDataTable?: boolean; collapsedTable?: boolean;
   compact?: boolean; height?: number | 'auto'; createChart?: (element: HTMLElement) => ChartInstance }>(),
   { compact: false, kind: 'line', showDataTable: true })
 const canvas = ref<HTMLElement>()
@@ -53,7 +53,7 @@ onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resi
       <p class="read-note">口径：{{ chart.basis }}</p>
     </template>
     <div ref="canvas" :style="compact && typeof height === 'number' ? { height: height + 'px' } : undefined" class="chart-canvas" role="img" :aria-label="`${chart.title}：${chart.description}；单位 ${chart.unit}`"></div>
-    <details v-if="showDataTable !== false" open><summary>查看数据表</summary>
+    <details v-if="showDataTable !== false" :open="!collapsedTable"><summary>查看数据表</summary>
       <div class="table-scroll"><table><caption>{{ chart.title }} · {{ chart.unit }}</caption>
         <thead><tr><th scope="col">日期</th><th v-for="series in chart.series" :key="series.name" scope="col">{{ series.name }}</th></tr></thead>
         <tbody><tr v-for="(day, index) in chart.dates" :key="`${day}-${index}`"><th scope="row">{{ day }}</th>

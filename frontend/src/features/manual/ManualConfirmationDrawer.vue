@@ -598,6 +598,10 @@ function editDcaCode(plan: DcaChange, event: Event) {
         <p v-if="cashAccounts.error.value" class="manual-note">现金账户读取失败。<button type="button" @click="cashAccounts.refresh()">重试读取</button></p>
       </div>
       <template v-if="!purchase">
+      <div v-if="canAutoSave && !locked && state.phase !== 'high-impact'" class="manual-note">
+        修改有效事实后，点击遮罩将自动预览并保存。也可先预览，再确认保存。高影响变更需再次确认。
+        <button type="button" :disabled="busy" @click="emit('update:modelValue', false)">取消并关闭</button>
+      </div>
       <div v-if="!state.saved" :class="{ 'cash-confirmation-actions': module === 'cash' }">
         <button type="submit" :form="formId" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary">预览变更</button>
       </div>

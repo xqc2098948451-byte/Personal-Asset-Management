@@ -31,10 +31,10 @@ const totals = computed(() => {
   </section>
 </template>
 <style scoped>
-.goal-summary { min-width: 0; padding: 12px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-radius); background: var(--pam-paper); }
+.goal-summary { min-width: 0; padding: 12px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-radius); background: var(--pam-glass-inset); box-shadow: var(--pam-glass-rim); }
 h3 { margin: 0; color: var(--pam-ink); font-size: 15px; }
-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0; }
-dl > div { min-width: 0; padding: 7px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-surface); }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 6px; margin: 9px 0; }
+dl > div { min-width: 0; padding: 7px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-glass); }
 dt, p { color: var(--pam-muted); font-size: 12px; }
 dd { margin: 3px 0 0; color: var(--pam-ink); font-weight: 650; overflow-wrap: anywhere; }
 p { margin: 8px 0; }

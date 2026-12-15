@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { provide, ref } from 'vue'
 import { api } from '../../api/client'
 import type { ReadTransport } from '../read/resource'
 import type { sameRun } from '../read/contracts'
@@ -15,6 +15,11 @@ const bucket = ref<Bucket>('sp500')
 const visited = ref(new Set<Bucket>(['sp500']))
 const kind = ref<ReturnKind>('quarter')
 const purchaseStatus = ref('ALL')
+const resets = ref({ sp500: 0, nasdaq100: 0, dividend: 0 })
+provide('resetFundPool', () => {
+  if (bucket.value !== 'dividend') purchaseStatus.value = 'ALL'
+  resets.value[bucket.value]++
+})
 const readFees = createPoolFeeReader(props.transport ?? api)
 function select(next: Bucket) {
   visited.value.add(next)
@@ -24,12 +29,13 @@ function select(next: Bucket) {
 <template>
   <section class="common-card bento-card asset-card unified-fund-pool">
     <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><button type="button" :aria-pressed="bucket === 'sp500'" @click="select('sp500')">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="select('nasdaq100')">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="select('dividend')">A股红利</button></div>
+    <small>比较口径为基金收益减去下方基准收益，正值表示跑赢基准，负值表示跑输。</small>
     <template v-for="index in usBuckets" :key="index">
-      <UsFundPool v-if="visited.has(index)" v-show="bucket === index" :data-fund-pool="index"
+      <UsFundPool :key="resets[index]" v-if="visited.has(index)" v-show="bucket === index" :data-fund-pool="index"
         :bucket="index" v-model:kind="kind" v-model:purchase-status="purchaseStatus"
         :transport="transport" :context="context" :read-fees="readFees" :selected="bucket === index" :active="active && bucket === index" />
     </template>
-    <DividendResearch v-if="visited.has('dividend')" v-show="bucket === 'dividend'" data-fund-pool="dividend"
+    <DividendResearch :key="resets.dividend" v-if="visited.has('dividend')" v-show="bucket === 'dividend'" data-fund-pool="dividend"
       v-model:kind="kind" :transport="transport" :selected="bucket === 'dividend'" :active="active && bucket === 'dividend'" />
   </section>
 </template>

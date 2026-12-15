@@ -65,6 +65,7 @@ const taskLanes = computed(() => h.value ? [...monitorLanes(h.value.collectors),
 const recordedDay = computed(() => taskLanes.value.find(lane => lane.today)?.today)
 const dayObservation = computed(() => healthCurrent.value ? recordedDay.value : null)
 const busy = computed(() => health.busy.value || settings.busy.value || risk.busy.value)
+const initialMonitorLoading = computed(() => busy.value && !health.receivedAt.value && !settings.receivedAt.value && !risk.receivedAt.value)
 const unavailable = computed(() => stale.value || !!readFailures.value.length || !h.value || !risk.value.value ||
   !h.value.collectors.lanes?.length || h.value.collectors.lanes.some(lane => !lane.today || lane.today.phase === 'UNKNOWN'))
 const summaryTitle = computed(() => health.busy.value && !display.metadata.has('/api/v1/system/health/') ? '正在核对当前运行状态' : unavailable.value ? '当前运行状态无法判断' : problems.value.length ? `有 ${problems.value.length} 项需要关注` : '当前已核实的项目运行正常')
@@ -102,18 +103,18 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
 </script>
 <template>
   <div class="read-page settings-page monitor-page">
-    <MonitorOverview :initial-loading="busy && !health.receivedAt.value && !settings.receivedAt.value && !risk.receivedAt.value" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+    <MonitorOverview :initial-loading="initialMonitorLoading" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
       :database-label="dbLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summaryTitle"
       :stale-message="stale ? '部分快照待更新 · 上次记录仅供参考' : undefined"
       :stale-title="!healthCurrent ? '健康快照上次生成 ' + when(display.metadata.get('/api/v1/system/health/')?.generated_at) : undefined"
       :problem-note="dayObservation ? dayObservation.date + '（北京时间） · 评估 ' + when(dayObservation.evaluated_at) : '当天窗口依据尚未取得'"
       @recheck="recheck">
       <p v-if="h?.runtime_observation?.stop_requested || h?.runtime_observation?.status === 'STOP_REQUIRED'" class="stop-notice" role="alert">{{ stopLabel }}。</p>
-      <div class="monitor-feedback" aria-label="系统健康读取反馈"><ResourceFeedback hide-loading source="健康检查"
+      <div class="monitor-feedback" aria-label="系统健康读取反馈"><ResourceFeedback :hide-loading="initialMonitorLoading" source="健康检查"
         :stale-at="!display.current('/api/v1/system/health/') ? display.metadata.get('/api/v1/system/health/')?.generated_at : undefined" :busy="health.busy.value" :error="health.error.value" :has-value="!!h" :received-at="health.receivedAt.value" @retry="health.refresh" /></div>
-      <div aria-label="允许设置读取反馈"><ResourceFeedback hide-loading source="配置"
+      <div aria-label="允许设置读取反馈"><ResourceFeedback :hide-loading="initialMonitorLoading" source="配置"
         :stale-at="!display.current('/api/v1/system/settings/') ? display.metadata.get('/api/v1/system/settings/')?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
-      <ResourceFeedback hide-loading source="估值依据"
+      <ResourceFeedback :hide-loading="initialMonitorLoading" source="估值依据"
         :stale-at="!display.current('/api/v1/risk/') ? display.metadata.get('/api/v1/risk/')?.generated_at : undefined" :busy="risk.busy.value" :error="risk.error.value" :has-value="!!risk.value.value" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
       <template #problem-evidence="{ problem }">
         <ProblemEvidence v-if="currentHealth" :h="currentHealth" :problem="problem" />
@@ -129,6 +130,8 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
 </template>
 <style scoped>
 .monitor-page { grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; }
+.monitor-page :deep(.bento-card) { border-color: var(--pam-border-soft); }
+.monitor-page :deep(.status-badge) { border-radius: var(--pam-pill-radius); }
 .monitor-feedback:empty { display: none; }
 .stop-notice { margin-bottom: 0; padding: 8px 10px; border: 1px solid var(--pam-danger-border); border-radius: var(--pam-control-radius); background: var(--pam-danger-soft); color: var(--pam-danger); font-size: 13px; }
 </style>

@@ -75,6 +75,7 @@ describe('shared manual drawer interactions', () => {
     await flushPromises()
     expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toContain('添加定投')
     expect(wrapper.find('.el-drawer__header').exists()).toBe(false)
+    expect(wrapper.text()).toContain('点击遮罩将自动预览并保存')
     await wrapper.get('.asset-form-backdrop').trigger('click')
     expect(client.request.mock.calls.filter(([path]) => path.endsWith('/preview/'))).toHaveLength(0)
     await wrapper.get('input[aria-label="定投基金代码"]').setValue('SYNTH-BACKDROP')

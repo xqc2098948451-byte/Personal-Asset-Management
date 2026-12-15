@@ -42,11 +42,12 @@ const rebalance = computed(() => props.snapshot.publication?.rebalance_assessmen
   </article>
 </template>
 <style scoped>
-.history-snapshot { margin-block: 10px; padding: clamp(10px, 2vw, 16px); box-shadow: none; }
+.history-snapshot { margin-block: 10px; padding: clamp(10px, 2vw, 16px); background: var(--pam-glass-inset); box-shadow: var(--pam-glass-rim); }
 h3 { margin-top: 0; }
-.history-status { display: flex; gap: 16px; flex-wrap: wrap; }
+.history-status { display: flex; gap: 8px 16px; flex-wrap: wrap; padding-block: 10px; border-block: 1px solid var(--pam-border-soft); }
 small, td span { display: block; overflow-wrap: anywhere; }
 dd, li { overflow-wrap: anywhere; }
-h4 { margin-bottom: 8px; }
+h4 { margin-bottom: 8px; color: var(--pam-ink); }
+summary { color: var(--pam-link); font-weight: 600; }
 @media (max-width: 650px) { .history-snapshot :is(th, td) { overflow-wrap: anywhere; } }
 </style>

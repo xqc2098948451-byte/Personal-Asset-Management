@@ -1,3 +1,5 @@
+import { mount } from '@vue/test-utils'
+import MonitorOverview from './MonitorOverview.vue'
 import { describe, expect, it } from 'vitest'
 import { clone, wire } from '../../../tests/fixtures/read'
 import { readSystem, healthData } from './contracts'
@@ -312,4 +314,24 @@ it('accepts CALENDAR_REVISION_UNRESOLVED detail reason on calendar collection la
   })
   const parsed = readSystem(raw, healthData)
   expect(parsed.collectors.lanes?.[0]?.reason).toBe('CALENDAR_REVISION_UNRESOLVED:cn_sse@2027')
+})
+
+it('keeps the highest priority visible while combining issue filters', async () => {
+  const base = { root: 'scheduler', impact: '', source: '', reason: null, checkedAt: null,
+    businessDate: null, lastSuccess: null, nextCheck: null, technical: [] }
+  const wrapper = mount(MonitorOverview, { props: {
+    problems: [{ ...base, id: 'a', title: '行情', kind: '资料待补' },
+      { ...base, id: 'b', title: '数据库', kind: '运行异常' }],
+    schedulerLabel: '', databaseLabel: '', unavailable: false, busy: false, problemNote: '', summary: '2 项',
+  } })
+  expect(wrapper.get('.issue-summary').text()).toContain('最高严重度高 · 运行异常 1 项')
+  const press = async (name: string) => wrapper.findAll('.issue-filters button').find(b => b.text() === name)!.trigger('click')
+  await press('低')
+  expect(wrapper.findAll('.monitor-category')).toHaveLength(1)
+  await press('资料待补')
+  await wrapper.get('input[type=search]').setValue('数据库')
+  expect(wrapper.findAll('.monitor-category')).toHaveLength(0)
+  await press('清除筛选')
+  expect(wrapper.findAll('.monitor-category')).toHaveLength(2)
+  wrapper.unmount()
 })

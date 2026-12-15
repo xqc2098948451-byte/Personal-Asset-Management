@@ -43,7 +43,7 @@ const chart = computed(() => {
     const points = new Map(row.curve.map(p => [p.date, percent(p.rate, 6)]))
     const overlap = dates.filter(d => points.has(d))
     if (!row.price_only || overlap.length < 2 || overlap.length !== points.size) continue
-    bases.push(row.name + '（' + row.currency + '）从 ' + overlap[0] + ' 起算')
+    bases.push(row.name + '（' + row.currency + '）从 ' + overlap[0] + ' 起算，至 ' + overlap.at(-1))
     series.push({ name: row.name, values: dates.map(d => points.get(d) ?? null) })
   }
   for (const [name, date] of [['回撤峰值', result.peak_date], ['回撤谷底', result.trough_date]] as const) {
@@ -73,7 +73,8 @@ function display(item: Metric) {
     <p v-else-if="busy" role="status">正在读取绩效…</p>
     <template v-else-if="data?.window === period">
       <small v-if="data.start_date && data.end_date">个人总资产 · {{ data.start_date }} 至 {{ data.end_date }}</small>
-      <ChartPanel v-if="chart" compact :chart="chart" :show-data-table="false" height="auto" />
+      <small v-if="chart?.basis">{{ chart.basis }}</small>
+      <ChartPanel v-if="chart" compact :chart="chart" collapsed-table height="auto" />
       <small v-if="!data.benchmarks.length || (chart && !chart.basis)">本区间暂无可比指数</small>
       <dl>
         <div><dt>时间加权收益率（TWR）</dt><dd>{{ display(data.twr) }}</dd></div>
@@ -93,7 +94,7 @@ function display(item: Metric) {
         <p>{{ data.observation_count ?? '—' }} 个估值日 · 最大间隔 {{ data.max_gap_days ?? '—' }} 天</p>
         <p>按日末调整工资、其他收入和支出，回撤按 TWR 曲线计算。</p>
         <p v-if="data.peak_date">峰值 {{ data.peak_date }}，谷底 {{ data.trough_date ?? '—' }}</p>
-        <p v-if="chart?.basis">{{ chart.basis }}</p>
+
       </details>
     </template>
   </section>

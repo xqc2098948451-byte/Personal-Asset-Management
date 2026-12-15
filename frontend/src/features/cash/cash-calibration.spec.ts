@@ -1,6 +1,7 @@
 import { mount,flushPromises } from '@vue/test-utils'
 import { defineComponent,effectScope,ref } from 'vue'
 import { it,expect,vi,afterEach } from 'vitest'
+import { privacyMode } from '../theme/privacy'
 import CashCalibration from './CashCalibration.vue'
 import { api,draftMemory,unresolvedMutations } from '../../api/client'
 import { usePendingReceipts } from '../read/pending-receipts'
@@ -314,4 +315,31 @@ it('clears a paid item explicitly and resets salary when the business month chan
    paid:{amount:{value:'0.00',unit:'CNY',scale:2},settled:false},
   })
  } finally { w.unmount() }
+})
+
+it('校对临时显示在失焦和保存时复位，提交仍使用原始金额',async()=>{
+ const previous=privacyMode.value
+ privacyMode.value=true
+ const request=vi.fn().mockResolvedValueOnce(response).mockResolvedValueOnce({
+  schema_version:'cash-calibration-v1',data_generation:5,data:{confirmation_id:'saved',as_of_date:'2026-11-09',salary_in_balance:true},
+ })
+ const w=mount(CashCalibration,{props:{transport:{request}}})
+ try {
+  await flushPromises()
+  expect(w.find('[data-account-amount]').exists()).toBe(false)
+  expect(w.text()).not.toContain('100.00')
+  const reveal=w.get('button[aria-pressed]')
+  await reveal.trigger('click')
+  await w.get('[data-account-amount]').setValue('754.32')
+  await w.get('[data-salary-status="arrived"]').setValue(true)
+  await w.get('form').trigger('focusout')
+  expect(w.html()).not.toContain('754.32')
+  expect(w.text()).not.toContain('654.32')
+  await reveal.trigger('click')
+  expect(w.get<HTMLInputElement>('[data-account-amount]').element.value).toBe('754.32')
+  await w.get('form').trigger('submit')
+  await flushPromises()
+  expect(w.html()).not.toContain('754.32')
+  expect(request.mock.calls[1]?.[1].body.accounts[0].amount.value).toBe('754.32')
+ } finally {w.unmount();privacyMode.value=previous}
 })

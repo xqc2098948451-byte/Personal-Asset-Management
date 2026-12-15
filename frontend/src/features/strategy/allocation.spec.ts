@@ -65,7 +65,7 @@ it('limits risk reads to the two owner endpoints and isolates seen markers',asyn
   localStorage.removeItem('pam:risk:last-seen:101')
 })
 
-it('balances only executable purchases and clears the trial on a new generation',async()=>{
+it('balances only executable purchases and invalidates the result but retains the draft on a new generation',async()=>{
   const snapshot = wire.assets.overview
   const version = {...parseVersion(contract.current.data),id:snapshot.strategy_version_id,schema_version:4 as const}
   const plan = {buy_minor:{equity:300,bond:50,gold:1},equity_minor:{sp500:200,nasdaq100:80,china_low_vol_dividend:20},
@@ -98,9 +98,19 @@ it('balances only executable purchases and clears the trial on a new generation'
   expect(trial.text()).toContain('净外部变动 0.00')
   await trial.setProps({dataGeneration:snapshot.data_generation+1})
   expect(trial.find('.comparison').exists()).toBe(false)
+  expect(trial.text()).toContain('估值基线已更新，已保留试算草稿，请核对后重新计算')
+  await trial.setProps({version:'new',runId:null,dataGeneration:null})
+  expect(trial.get<HTMLInputElement>('input').element.value).toBe('-0.01')
+  expect(trial.get('button.action-primary').attributes('disabled')).toBeDefined()
+  await trial.setProps({runId:'next',dataGeneration:snapshot.data_generation+1})
+  expect(trial.get<HTMLInputElement>('input').element.value).toBe('-0.01')
+  expect(trial.get<HTMLInputElement>('input[type=checkbox]').element.checked).toBe(true)
   await trial.get('form').trigger('submit')
   await flushPromises()
   expect(trial.text()).toContain('估值批次已变化')
+  await trial.get('.actions button[type=button]').trigger('click')
+  expect(trial.get<HTMLInputElement>('input').element.value).toBe('')
+  expect(trial.text()).not.toContain('已保留试算草稿')
   workbench.unmount()
   trial.unmount()
 })

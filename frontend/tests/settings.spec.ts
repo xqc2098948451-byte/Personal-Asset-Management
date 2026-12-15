@@ -20,7 +20,7 @@ test('monitor has three ordered sections and a read-only backup summary', async 
   await expect(backup.getByText('待核实', { exact: true })).toHaveCount(2)
   await expect(backup).toContainText('尚无交付凭证')
   await expect(backup.getByRole('button')).toHaveCount(0)
-  for (const width of [1440, 1280, 620, 390]) {
+  for (const width of [1440, 1280, 768, 620, 320, 390]) {
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`settings-${width}.png`), fullPage: true })
   }
@@ -29,7 +29,13 @@ test('monitor has three ordered sections and a read-only backup summary', async 
   await shortcut.focus()
   expect(await shortcut.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   await shortcut.press('Enter')
-  await expect(page.getByRole('dialog', { name: '当前运行问题' })).toBeVisible()
+  const drawer = page.getByRole('dialog', { name: '当前运行问题' })
+  await expect(drawer).toBeVisible()
+  await expect(drawer).toHaveCSS('background-color', 'rgb(253, 253, 255)')
+  for (const width of [1440, 768, 320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await drawer.locator('.issue-body').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  }
   await page.keyboard.press('Escape')
   await expect(shortcut).toBeFocused()
   expect(writes).toEqual([])

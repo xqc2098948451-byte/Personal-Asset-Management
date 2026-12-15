@@ -22,7 +22,7 @@ for (const route of ['equity', 'bonds', 'gold', 'cash']) test(`${route}: compact
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`${route}-clean-${width}.png`), fullPage: false })
   }
-  if (route === 'cash') await expect(page.getByRole('button', { name: '添加', exact: true }).first()).toBeVisible()
-  else await expect(page.getByRole('button', { name: '添加', exact: true }).first()).toBeVisible()
+  const action = route === 'cash' ? '＋ 添加账户' : '添加持仓'
+  await expect(page.getByRole('button', { name: action, exact: true })).toBeVisible()
   expect(writes).toEqual([])
 })

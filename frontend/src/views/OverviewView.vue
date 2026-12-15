@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { snapshotCurrent, useSnapshotClock } from '../features/read/display-snapshot'
 import PortfolioHoldingsOverview from '../features/overview/PortfolioHoldingsOverview.vue'
 import GoalMilestones from '../components/GoalMilestones.vue'
-import { privacyMode } from '../features/theme/privacy'
+import { maskMoney } from '../features/theme/privacy'
 import RiskTimeline from '../features/risk/RiskTimeline.vue'
 import RealPerformance from '../features/overview/RealPerformance.vue'
 import MetricBadge from '../components/MetricBadge.vue'
@@ -163,9 +164,8 @@ function targetRange(range?: { lower: string | null; upper: string | null }) {
   return '未设置'
 }
 function groupAmount(value: string) {
-  if (value != null && privacyMode.value) return '****'
   const [whole, fraction] = value.split('.')
-  return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction === undefined ? '' : '.' + fraction)
+  return maskMoney(whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction === undefined ? '' : '.' + fraction))
 }
 function money(value: string | null | undefined) {
   return value == null ? '—' : groupAmount(fixedDecimal(value, 2))
@@ -230,6 +230,10 @@ const path = computed(() => {
     basis: '年末连续规划近似；保持当前估值批次的原策略假设', provenance: [],
     strategy_version_ref: goal ? { entity_type: 'strategy_version', id: goal.strategy_version_id, version: null } : null }
 })
+const sources = computed(() => state.value?.snapshots ?? [])
+const clock = useSnapshotClock(() => sources.value.map(item => item.snapshot))
+const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
+  snapshot && !snapshotCurrent(snapshot, clock.value) ? [{ label, snapshot }] : []))
 </script>
 <template>
   <div class="read-page overview-page">
@@ -237,11 +241,18 @@ const path = computed(() => {
     <template v-if="state && data">
       <h1 class="visually-hidden">资产总览</h1>
       <section class="overview-balances" aria-label="资产总量">
-        <svg class="overview-hero-art" viewBox="0 0 320 208" aria-hidden="true" focusable="false">
-          <path d="M100 220C112 110 244 152 320 12M126 220C138 114 258 164 331 39M152 220C166 132 274 176 347 64M180 220C199 156 289 192 362 89M208 220C234 175 309 205 383 112" />
-        </svg>
-        <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time></div>
+        <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time>
+          <details v-if="outdated.length" data-snapshot-badge>
+            <summary>{{ outdated.some(item => item.snapshot.state === 'ERROR') ? '快照更新失败' : '快照已过期' }}</summary>
+            <div v-for="{ label, snapshot } in outdated" :key="label">
+              来源 {{ label }} · 生成时间（北京）<time :datetime="snapshot.generated_at">{{ new Date(snapshot.generated_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) }}</time> · 原因 {{ snapshot.reason || (snapshot.state === 'ERROR' ? '更新失败' : '超过有效期') }}
+            </div>
+          </details>
+        </div>
         <div class="common-card bento-card overview-kpi overview-net">
+          <svg class="overview-hero-art" viewBox="0 0 320 208" aria-hidden="true" focusable="false">
+            <path d="M100 220C112 110 244 152 320 12M126 220C138 114 258 164 331 39M152 220C166 132 274 176 347 64M180 220C199 156 289 192 362 89M208 220C234 175 309 205 383 112" />
+          </svg>
           <h2 class="kpi-label"><MetricBadge name="scale" />净资产</h2>
           <p class="net-amount metric-line">
             <span class="metric-main"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small class="metric-secondary">元</small></span>
@@ -431,4 +442,9 @@ const path = computed(() => {
   </div>
 </template>
 
+<style scoped>
+.overview-topline { flex-wrap: wrap; }
+[data-snapshot-badge] { display:inline-block; font-size:12px; max-width:100%; overflow-wrap:anywhere; }
+[data-snapshot-badge] summary { cursor:pointer; border:1px solid currentColor; border-radius:1em; padding:2px 8px; width:fit-content; }
+</style>
 <style scoped src="../features/overview/overview.css"></style>

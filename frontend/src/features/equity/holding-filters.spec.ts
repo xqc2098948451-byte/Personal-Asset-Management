@@ -27,8 +27,34 @@ describe('equity held-fund bucket filter and ten-row pagination', () => {
     expect(w.text()).not.toContain('归档需要预览和确认')
     expect(w.get('.holding-list').text()).not.toContain('人工确认'); w.unmount()
   })
+  it('searches all local pages and restores default sorting', async () => {
+    const pool = clone(wire.assets.pool)
+    const source = pool.data.members.find(row => row.target_index === 'sp500' && row.currency === 'CNY')!
+    pool.data.members = Array.from({ length: 13 }, (_, index) => ({
+      ...source, share_code: String(500000 + index), comprehensive_rate: '0.35',
+    }))
+    pool.pagination.count = pool.data.members.length
+    const transport = fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool })
+    const w = mount(EquityView, options(transport))
+    await flushPromises()
+    const before = transport.calls.length
+    await w.get('.pool-options input').setValue('500012')
+    await flushPromises()
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(1)
+    expect(w.get('.pool-table tbody').text()).toContain('500012')
+    await w.get('.pool-options select').setValue('fee')
+    await flushPromises()
+    expect(w.get('.pool-table tbody').text()).toContain('500012')
+    expect(transport.calls).toHaveLength(before)
+    await w.get('.pool-options button:last-child').trigger('click')
+    await flushPromises()
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
+    expect(w.get('.pool-table tbody').text()).not.toContain('500012')
+    w.unmount()
+  })
   it('shows 10/10/5 rows and bounds the first/last pages', async () => {
     const w = mount(EquityView, options(fixtureTransport({ '/api/v1/equity/': account() }))); await flushPromises()
+    expect(w.text()).toContain('筛选结果 25 只 · 市值小计')
     const paging = () => w.get('[aria-label="持仓基金分页"]')
     expect(rows(w)).toHaveLength(10)
     expect(paging().findAll('button')[0]!.attributes('disabled')).toBeDefined()

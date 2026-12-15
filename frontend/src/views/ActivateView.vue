@@ -4,6 +4,8 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ApiError } from '../api/client'
 import { activateAccount, resetPassword } from '../features/managed-accounts/contracts'
+const showConfirmation = ref(false)
+const showPassword = ref(false)
 
 const props = defineProps<{ token: string | null; clearToken: () => void; reset?: boolean }>()
 const password = ref('')
@@ -19,6 +21,7 @@ const passwordGuidance = '请使用至少 12 个字符，并避开常见密码�
 
 watch(() => props.token, token => {
   if (!token) return
+  showPassword.value = showConfirmation.value = false
   password.value = confirmation.value = error.value = ''
   completed.value = false
 })
@@ -55,6 +58,7 @@ async function submitPassword() {
         : `暂时无法${action.value}，请稍后重试。`
     }
   } finally {
+    showPassword.value = showConfirmation.value = false
     password.value = confirmation.value = ''
     busy.value = false
   }
@@ -68,14 +72,20 @@ async function submitPassword() {
       <h1 id="password-entry-title">{{ title }}</h1>
       <p v-if="completed" role="status">{{ reset ? '密码已重置，可以使用新密码登录。' : '账号已激活，可以使用刚设置的密码登录。' }}</p>
       <form v-else-if="token" @submit.prevent="submitPassword">
-        <label for="entry-password">新密码
-          <input id="entry-password" v-model="password" type="password" name="password"
+        <div class="password-field">
+          <label for="entry-password">新密码</label>
+          <input id="entry-password" v-model="password" :type="showPassword ? 'text' : 'password'" name="password"
             autocomplete="new-password" minlength="12" maxlength="1024" required :disabled="busy" />
-        </label>
-        <label for="entry-confirmation">确认新密码
-          <input id="entry-confirmation" v-model="confirmation" type="password" name="password-confirmation"
+          <button type="button" :disabled="busy" aria-controls="entry-password" :aria-label="showPassword ? '隐藏新密码' : '显示新密码'"
+            @click="showPassword = !showPassword">{{ showPassword ? '隐藏' : '显示' }}</button>
+        </div>
+        <div class="password-field">
+          <label for="entry-confirmation">确认新密码</label>
+          <input id="entry-confirmation" v-model="confirmation" :type="showConfirmation ? 'text' : 'password'" name="password-confirmation"
             autocomplete="new-password" minlength="12" maxlength="1024" required :disabled="busy" />
-        </label>
+          <button type="button" :disabled="busy" aria-controls="entry-confirmation" :aria-label="showConfirmation ? '隐藏确认新密码' : '显示确认新密码'"
+            @click="showConfirmation = !showConfirmation">{{ showConfirmation ? '隐藏' : '显示' }}</button>
+        </div>
         <p v-if="error" role="alert" class="error-message">{{ error }}</p>
         <button type="submit" class="primary-button" :disabled="busy">{{ busy ? `正在${action}…` : title }}</button>
       </form>

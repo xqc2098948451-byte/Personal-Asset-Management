@@ -66,7 +66,7 @@ const {value, busy, error, refresh} = useResource(async () => {
   return { rows, reconciliation, batch:{runId:overview.run_id,dataGeneration:overview.data_generation}, date:overview.valuation_date, planned:!!plan, capped:plan?.us_equity_capped,
     frozen:capital && (capital.phase!=='ACTIVE'||capital.report.tactical_frozen||capital.report.drawdown_alert),
     share:share===null ? null : display(share*100n), reached:share!==null && share>=scaled('0.75') }
-})
+}, undefined, { retainErrorWhileRefreshing: true })
 watch([value,error],()=>emit('batch',error.value ? null : value.value?.batch ?? null),{immediate:true})
 useAutoRefresh(refresh,()=>busy.value)
 </script>
@@ -117,7 +117,6 @@ useAutoRefresh(refresh,()=>busy.value)
   </section>
 </template>
 <style scoped>
-.workbench { container-type:inline-size; }
 .section-head,.gaps { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .section-head h2 { font-size:17px; margin:0; }
 .section-head button { margin-left:auto; }
@@ -125,8 +124,8 @@ useAutoRefresh(refresh,()=>busy.value)
 .limited,[role=alert] { color:var(--pam-warning); background:var(--pam-warning-soft); border-color:var(--pam-warning-border); }
 .budget { display:grid; gap:10px; margin-top:12px; }
 .budget-tiles,.pair { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; }
-.budget-tiles div,details { padding:10px; background:var(--pam-glass-inset); border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); }
-dd { margin:4px 0 0; font-size:18px; font-weight:650; }
+.budget-tiles div,details { min-width:0; margin:0; padding:10px; box-shadow:var(--pam-glass-rim); background:var(--pam-glass-inset); border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); }
+dd { color:var(--pam-ink); margin:4px 0 0; font-size:18px; font-weight:650; }
 .action-primary { justify-self:end; min-height:40px; padding-inline:20px; }
 table { width:100%; table-layout:fixed; margin:12px 0; font-size:13px; }
 th,td { white-space:normal; text-align:right; padding:10px 4px; border-bottom:1px solid var(--pam-border-soft); }
@@ -139,7 +138,7 @@ summary { cursor:pointer; }
 .pair { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:5px; font-size:13px; }
 .pair > :last-child { text-align:right; }
 .gaps { justify-content:space-between; margin-top:8px; border-top:1px solid var(--pam-border-soft); padding-top:8px; }
-@container (width < 800px) {
+@media (width < 800px) {
   .budget-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .action-primary { justify-self:stretch; min-height:44px; }
 }

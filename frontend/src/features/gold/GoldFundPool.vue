@@ -16,6 +16,16 @@ const emit = defineEmits<{ metadata: [pool: GoldPool | null] }>()
 const kind = ref<'quarter' | 'annual'>('quarter'), group = ref('all')
 const purchaseStatus = ref('ALL')
 const notices = usePurchaseMonitor(props.transport ?? api, 'gold', () => props.active)
+const query = ref('')
+function resetFilters() {
+  query.value = ''
+  purchaseStatus.value = 'ALL'
+  group.value = 'all'
+  sortByFee.value = false
+  direction.value = -1
+  reportMode.value = 'absolute'
+  page.value = 1
+}
 const sortByFee = ref(false), direction = ref<1 | -1>(-1), page = ref(1)
 const reportMode = ref<'absolute' | 'signed'>('absolute')
 const comparisonKey = computed(() => group.value === 'all' ? 'common' : 'report')
@@ -35,10 +45,11 @@ const resource = useResource(async () => {
 const data = computed(() => resource.value.value)
 const current = computed(() => data.value?.selected_kind === kind.value ? data.value : null)
 watch(data, value => emit('metadata', value), { immediate: true })
-watch([kind, group, sort, direction, reportMode, purchaseStatus], () => { page.value = 1 })
+watch([query, kind, group, sort, direction, reportMode, purchaseStatus], () => { page.value = 1 })
 const filtered = computed(() => selectRows(current.value?.rows ?? [], {
   group: group.value, sort: sort.value, direction: direction.value, reportMode: reportMode.value,
-}).filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value)))
+}).filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value) &&
+  [row.code, row.name, row.manager].some(value => value?.toLowerCase().includes(query.value.trim().toLowerCase()))))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 10)))
 watch(pages, count => { page.value = Math.min(page.value, count) })
 const tableRows = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10).map(row => {
@@ -97,11 +108,21 @@ defineExpose({ refresh })
       <div role="group" aria-label="黄金基金分类" class="gold-groups"><button type="button" :aria-pressed="group === 'all'" @click="group = 'all'">全部</button><button v-for="g in data?.groups ?? []" :key="g.key" type="button" :aria-pressed="group === g.key" @click="group = g.key">{{ g.name }}</button></div>
       <label class="gold-report-period"><select v-model="kind" aria-label="黄金报告期"><option value="quarter">{{ periodLabel('quarter') }}</option><option value="annual">{{ periodLabel('annual') }}</option></select></label>
       <PurchaseFilters v-model:status="purchaseStatus" />
+      <label>搜索黄金基金<input v-model="query" type="search" placeholder="名称、代码或管理公司" /></label>
+      <label>排序字段<select v-model="sortByFee" aria-label="黄金排序字段">
+        <option :value="false">{{ comparisonKey === 'report' ? '报告基准偏差' : 'Au99.99 相对收益' }}</option>
+        <option :value="true">综合费率</option>
+      </select></label>
+      <label v-if="comparisonKey === 'report' && !sortByFee">偏差口径<select v-model="reportMode">
+        <option value="absolute">绝对偏差</option><option value="signed">带符号偏差</option>
+      </select></label>
+      <button type="button" aria-label="切换黄金排序方向" @click="direction = direction === 1 ? -1 : 1">{{ direction === 1 ? '升序 ↑' : '降序 ↓' }}</button>
+      <button type="button" @click="resetFilters">重置全部筛选与排序</button>
     </div>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
     <FundPoolRows v-if="current" variant="gold" :rows="tableRows" :fee-sort="sortByFee ? sortDirection : 'DEFAULT'"
-      :comparison-sort="sortByFee ? 'DEFAULT' : absoluteDeviation ? 'ABS' : sortDirection"
+      :absolute-direction="sortDirection" :comparison-sort="sortByFee ? 'DEFAULT' : absoluteDeviation ? 'ABS' : sortDirection"
       :comparison-label="comparisonKey === 'report' ? '报告基准偏差' : 'Au99.99相对收益'"
       empty-text="没有符合条件的基金。" @sort="order">
       <template #pagination>

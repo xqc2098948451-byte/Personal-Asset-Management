@@ -44,9 +44,11 @@ async function save(format: 'JSON' | 'CSV') {
 </template>
 
 <style scoped>
-.ledger-export { flex:1 0 100%; padding:12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ledger-export { min-width:0; flex:1 0 100%; padding:12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 strong { flex-basis:100%; padding:10px; border:1px solid var(--pam-warning-border); border-radius:var(--pam-control-radius); color:var(--pam-warning); background:var(--pam-warning-soft); }
-select { min-width:0; min-height:38px; padding:6px 10px; background:var(--pam-glass-inset); color:inherit; border:1px solid var(--pam-border); border-radius:var(--pam-control-radius); }
+label { color:var(--pam-muted); font-size:13px; }
+button { min-height:40px; border-radius:var(--pam-pill-radius); border-color:var(--pam-border-soft); background:var(--pam-accent-soft); color:var(--pam-link); }
+select { min-width:0; min-height:40px; padding:6px 10px; background:var(--pam-input-bg); color:inherit; border:1px solid var(--pam-border); border-radius:var(--pam-control-radius); }
 @media (max-width:799px) {
   .ledger-export { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .ledger-export > :not(button) { grid-column:1/-1; }

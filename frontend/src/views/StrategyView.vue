@@ -87,10 +87,20 @@ const loadingPreset = ref(false)
 const activePresetLabel = computed(() => presetNames[preset.value])
 const presetFeedback = ref('')
 const presetError = ref('')
+type PresetImpact = { candidate: ReturnType<typeof parseCandidate>; counts: Record<string, number> }
+const impact = ref<PresetImpact | null>(null)
+watch([preset, () => state.draft, () => state.fieldErrors, () => state.current?.id], () => { impact.value = null }, { deep: true })
+function confirmPreset() {
+  if (!impact.value || !model.active() || state.pending || state.recovery) return
+  model.applyPreset(impact.value.candidate)
+  impact.value = null
+  presetFeedback.value = activePresetLabel.value + '预设已填入全部参数（保留长期目标）'
+}
 watch(preset, () => { presetFeedback.value = ''; presetError.value = '' })
 const fieldNames = (prefix:string) => Object.keys(v4Fields).filter(key=>key.startsWith(prefix))
 async function usePreset(group?: 'allocation'|'bond') {
   if (!model.active() || loadingPreset.value || state.pending || state.recovery) return
+  impact.value = null
   loadingPreset.value = true
   presetError.value = ''
   presetFeedback.value = ''
@@ -101,12 +111,22 @@ async function usePreset(group?: 'allocation'|'bond') {
     const candidate = parseCandidate(record(data.presets)[preset.value])
     if (candidate.schema_version !== 4 || state.pending || state.recovery || draft !== JSON.stringify(state.draft))
       throw new Error()
-    if (!group) model.applyPreset(candidate)
-    else for (const [key, entry] of Object.entries(candidate.parameters)) {
+    if (!group) {
+      const counts: Record<string, number> = {}
+      const before = state.draft?.parameters ?? {}
+      for (const key of new Set([...Object.keys(before), ...Object.keys(candidate.parameters)])) {
+        if (before[key]?.value === candidate.parameters[key]?.value) continue
+        const label = allFields[key]?.group ?? '其他参数'
+        counts[label] = (counts[label] ?? 0) + 1
+      }
+      impact.value = { candidate, counts }
+      return
+    }
+    for (const [key, entry] of Object.entries(candidate.parameters)) {
       if (group === 'bond' ? key.startsWith('bond.') : /^(allocation|equity|cash|survival|asymmetric)\./.test(key))
         model.setParameter(key,entry.value)
     }
-    presetFeedback.value = activePresetLabel.value + '预设已填入' + (group === 'bond' ? '债券组' : group ? '配置组' : '全部参数（保留长期目标）')
+    presetFeedback.value = activePresetLabel.value + '预设已填入' + (group === 'bond' ? '债券组' : '配置组')
   } catch (error) { if (model.active(error)) presetError.value = '未应用预设，请检查当前草稿后重试。' }
   finally { if (model.active()) loadingPreset.value = false }
 }
@@ -190,7 +210,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
 <template>
   <section class="strategy-page">
     <h1 class="visually-hidden">计算参数</h1>
-    <div class="strategy-sticky">
+    <div class="strategy-sticky bento-card">
       <nav class="strategy-tabs" aria-label="参数分类"><button v-for="(title,key) in tabs" :key="key" type="button" :data-strategy-tab="key" :class="{active:tab===key}" :aria-pressed="tab===key" @click="tab=key">{{ title }}</button></nav>
       <div class="strategy-status" role="status"><span>{{ status }}</span><span v-if="tab==='income'">{{ incomeStatus }}</span>
         <button v-if="errorPaths.length" class="field-error" @click="nextError">{{ errorPaths.length }} 项错误 · 定位下一项</button>
@@ -202,23 +222,33 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
     <div v-if="tab==='allocation' && capitalAlert" class="capital-alert section-head" role="status">
       <span>{{ capitalAlert }}</span><button @click="tab='execution'">查看执行与试算</button>
     </div>
-    <div v-if="state.draft && (tab==='allocation' || tab==='bond')" class="section-head strategy-recovery preset-bar bento-card">
+    <div v-if="state.draft && (tab==='allocation' || tab==='bond')" class="section-head preset-bar bento-card">
         <label>策略预设 v4
           <select v-model="preset" :disabled="loadingPreset" aria-label="策略预设">
             <option v-for="(label,id) in presetNames" :key="id" :value="id">{{ label }}</option>
           </select>
         </label>
-        <small>应用后保留长期目标金额与假设，其余参数按预设替换并自动保存，可继续修改。</small>
-        <button :disabled="loadingPreset || state.pending || state.recovery" @click="usePreset()">应用预设</button>
+        <small>确认前可预览参数变化。长期目标金额与假设将保留。</small>
+        <div v-if="impact" class="read-notice" data-preset-preview>
+          <strong>{{ activePresetLabel }}预设 · 将替换 {{ Object.values(impact.counts).reduce((a,b) => a+b, 0) }} 个字段</strong>
+          <span v-for="(count, label) in impact.counts" :key="label"> · {{ label }} {{ count }} 项</span>
+          <p>保留长期目标金额与假设，其他参数按预设替换并自动保存。</p>
+          <button type="button" :disabled="state.pending || state.recovery" @click="confirmPreset">确认替换并保存</button>
+          <button type="button" @click="impact = null">取消</button>
+        </div>
+        <button class="action-primary" :disabled="loadingPreset || state.pending || state.recovery" @click="usePreset()">应用预设</button>
         <span v-if="loadingPreset || presetFeedback" role="status">{{ loadingPreset ? '正在读取预设…' : presetFeedback }}</span>
         <span v-if="presetError" role="alert">{{ presetError }}</span>
     </div>
     <div v-if="state.draft" ref="form">
       <button v-if="state.conflicts.schema" @click="model.discardDraft()">放弃草稿</button>
       <div v-if="executionVisited && state.current" v-show="tab === 'execution'" class="execution">
+        <p class="read-notice" role="status">执行与试算使用生效策略 · {{ state.activationDate.slice(0, 10) }}
+          <strong v-if="model.dirtyCount.value || state.pending || errorPaths.length"> · 参数修改尚未保存，当前试算未采用草稿。</strong>
+        </p>
         <CapitalStatus v-if="state.current?.schema_version === 4" :key="'capital-'+state.current.id" @assessment="assessment=$event" :client="client" :version="state.current" :blocked="state.pending || !!model.dirtyCount.value || state.recovery || !!state.error || !!errorPaths.length" @recovered="model.load(true)" />
         <AllocationWorkbench @batch="batch=$event" @apply-plan="trial?.applyPlan($event)" :key="state.current.id" :client="client" :version="state.current" />
-        <PortfolioTrial ref="trial" :run-id="batch?.runId ?? null" :data-generation="batch?.dataGeneration ?? null" :key="'trial-'+state.current.id" :client="client" :version="state.current.id" />
+        <PortfolioTrial ref="trial" :run-id="batch?.runId ?? null" :data-generation="batch?.dataGeneration ?? null" :client="client" :version="state.current.id" />
       </div>
       <div v-show="tab==='allocation'" class="strategy-content bento-card">
         <div class="section-head"><h2>配置目标</h2><button :disabled="state.recovery || loadingPreset || state.pending" data-reset-group="allocation" @click="reset('allocation')">{{ v4 ? `按${activePresetLabel}预设恢复配置组` : '恢复本组默认' }}</button></div>
@@ -268,7 +298,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
           </div>
         </section>
         <div class="goal-scenario">
-          <div class="fields goal-main"><FieldControl v-for="name in mainGoalFields" :key="name" :name="'goal.'+name" :spec="goalFields[name]!" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" /></div>
+          <div class="fields goal-main goal-card"><FieldControl v-for="name in mainGoalFields" :key="name" :name="'goal.'+name" :spec="goalFields[name]!" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" /></div>
           <GoalSummary v-if="tab === 'goals' && state.current" :net="goalNet" :error="publishedGoal.error.value" :target="state.draft.goal.target_assets" :enabled="state.draft.goal.enabled === true" :contribution="monthlyContribution" @retry="publishedGoal.refresh" />
         </div>
         <section class="goal-assumptions"><h3 class="settings-heading">其他规划假设</h3><div class="fields">

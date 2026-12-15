@@ -51,10 +51,22 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
   </section>
 </template>
 <style scoped>
-.market-references { padding: 1px 0 17px; }
-.market-reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; align-items: start; }
-.market-reference-grid details { min-width: 0; margin: 0; border-left: 2px solid var(--pam-border); padding: 5px 11px; }
-.market-reference-grid summary { cursor: pointer; list-style: none; }
+.market-references { --reference-accent: var(--pam-gold); }
+.equity-references { --reference-accent: var(--pam-equity); }
+.market-reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.market-reference-grid details {
+  min-width: 0;
+  margin: 0;
+  padding: 10px clamp(8px, 1vw, 16px);
+  border: 1px solid var(--pam-card-border);
+  border-left: 3px solid var(--reference-accent);
+  border-radius: var(--pam-control-radius);
+  background: var(--pam-glass-inset);
+  box-shadow: var(--pam-glass-rim);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.market-reference-grid summary { min-height: 44px; cursor: pointer; list-style: none; }
 .market-reference-grid summary:hover .reference-heading { text-decoration: underline; }
 .reference-heading, .market-reference-price { display: block; }
 .reference-metadata { display: contents; }
@@ -63,16 +75,24 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
 .reference-heading small { font-size: 11px; }
 .market-reference-price { margin-top: 3px; color: var(--pam-ink); font-size: 14px; }
 .market-reference-price strong { font: 600 18px/1.55 var(--investment-number); }
-.reference-change { margin-inline: 6px; font: 600 12px/1.5 var(--investment-number); white-space: nowrap; }
-.reference-change.positive { color: var(--pam-success); }
-.reference-change.negative { color: var(--pam-danger); }
+.reference-change { display: inline-block; padding: 2px 7px; border-radius: var(--pam-pill-radius); background: var(--pam-inset); margin-inline: 6px; font: 600 12px/1.5 var(--investment-number); white-space: nowrap; }
+.reference-change.positive { background: var(--pam-success-soft); color: var(--pam-success); }
+.reference-change.negative { background: var(--pam-danger-soft); color: var(--pam-danger); }
 .reference-detail { display: grid; gap: 3px; margin-top: 8px; color: var(--pam-muted); font-size: 12px; }
 .reference-detail a { color: var(--pam-link); }
 
 @media (max-width: 650px) {
-  .equity-references .market-reference-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .equity-references .market-reference-grid details { border-left: 0; padding: 8px 12px; }
-  .equity-references .market-reference-grid details + details { border-top: 1px solid var(--pam-border-soft); }
+  .market-reference-grid { gap: 8px; }
+  .equity-references .market-reference-grid { grid-template-columns: minmax(0, 1fr); }
+  .market-reference-grid details { padding: 8px; }
+  .market-references:not(.equity-references) .market-reference-price {
+    display: grid;
+    justify-items: start;
+    gap: 3px;
+  }
+  .reference-change { margin: 0; }
+  .reference-source-divider { display: none; }
+  .reference-date time { white-space: nowrap; }
   .equity-references summary {
     display: grid;
     grid-template-columns: max-content auto minmax(0, 1fr) auto;
@@ -86,11 +106,8 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
   .equity-references .market-reference-price { display: contents; }
   .equity-references .market-reference-price strong { grid-area: price; align-self: baseline; font-size: 22px; line-height: 1.3; }
   .equity-references .reference-unit { grid-area: unit; align-self: baseline; }
-  .equity-references .reference-change { grid-area: change; margin: 0; padding: 2px 8px; border-radius: 999px; background: var(--pam-inset); }
-  .equity-references .reference-change.positive { background: var(--pam-success-soft); }
-  .equity-references .reference-change.negative { background: var(--pam-danger-soft); }
+  .equity-references .reference-change { grid-area: change; }
   .equity-references .reference-metadata { grid-area: metadata; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   .equity-references .reference-source { overflow-wrap: anywhere; }
-  .equity-references .reference-source-divider { display: none; }
 }
 </style>

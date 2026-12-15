@@ -18,7 +18,8 @@ async function stopOwnedServer() {
   if (!owned?.pid || owned.exitCode !== null) return
   const exited = new Promise<void>(resolve => owned.once('exit', () => resolve()))
   if (process.platform === 'win32') {
-    execFileSync('taskkill', ['/PID', String(owned.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
+    try { execFileSync('taskkill', ['/PID', String(owned.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }) }
+    catch { if (owned.exitCode === null) owned.kill() }
   } else owned.kill('SIGTERM')
   await Promise.race([exited, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Owned RC02 server did not stop')), 5000))])
 }
@@ -85,7 +86,9 @@ for (const vector of rc02.cases) {
     expect(rows.map(row => row.data_date)).toEqual(Array(vector.values.length).fill(rc02.valuation_date))
     expect(rows.flatMap(row => row.input_dates.map((day: { as_of_date: string }) => day.as_of_date))).toEqual(Array(vector.values.length).fill(rc02.valuation_date))
     await expect(page.getByRole('heading', { name: '系统监控', exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: '当前问题', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '运行概况与需处理事项', exact: true })).toBeVisible()
+    await page.locator('[data-open-problems]').click()
+    await expect(page.getByRole('dialog', { name: '当前运行问题' })).toBeVisible()
     const artifact = info.outputPath(`rc02-${vector.case_id}-actual-http.json`)
     writeFileSync(artifact, JSON.stringify({ usage: 'SYNTHETIC_RC02_ONLY', case_id: vector.case_id,
       database, database_before_sha256: before, database_after_sha256: hash(database),

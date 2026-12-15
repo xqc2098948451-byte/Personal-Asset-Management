@@ -14,7 +14,22 @@ import { theme, toggleTheme } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
 const signingOut = ref(false)
 const error = ref('')
-const desktopCollapsed = ref(localStorage.getItem('pam-sidebar-collapsed') === 'true')
+const sidebarKey = 'pam-sidebar-collapsed'
+function readCollapsed() {
+  try { return localStorage.getItem(sidebarKey) === 'true' } catch { return false }
+}
+function saveCollapsed(collapsed: boolean) {
+  try { localStorage.setItem(sidebarKey, String(collapsed)) } catch { /* 当前页面仍生效 */ }
+}
+const desktopCollapsed = ref(readCollapsed())
+const sidebarAction = computed(() => desktopCollapsed.value ? '展开侧栏' : '收起侧栏')
+function onPrivacyShortcut(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey ||
+      event.ctrlKey === event.metaKey || !event.shiftKey || event.key.toLowerCase() !== 'p') return
+  if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return
+  event.preventDefault()
+  togglePrivacy()
+}
 const route = useRoute()
 const viewport = window.matchMedia?.('(max-width: 650px)')
 const rail = window.matchMedia?.('(max-width: 900px), (orientation: landscape) and (max-height: 540px)')
@@ -66,6 +81,7 @@ function resize(event: MediaQueryListEvent) {
 }
 let stopViewport: (() => void) | undefined
 onMounted(() => {
+  window.addEventListener('keydown', onPrivacyShortcut)
   stopViewport = trackViewport()
   rail?.addEventListener('change', syncRail)
   viewport?.addEventListener('change', resize)
@@ -84,6 +100,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   detachDownload()
   stopUpdateReturns?.()
+  window.removeEventListener('keydown', onPrivacyShortcut)
   stopViewport?.()
   rail?.removeEventListener('change', syncRail)
   viewport?.removeEventListener('change', resize)
@@ -104,16 +121,46 @@ const navIcons = {
   '/admin/accounts': 'accounts',
   '/admin/system': 'monitor',
 } as const
+const investorItems = computed(() => navigation.filter(item => api.state.role !== 'INVESTOR' || item.path !== '/settings'))
 const groups = computed(() => {
   const role = api.state.role
   if (role === 'ACCOUNT_ADMIN') return [{ label: '', items: adminNavigation }]
   return [
     { label: '', items: navigation.slice(0, 1) },
     { label: '资产', items: navigation.slice(1, 5) },
-    { label: '管理', items: navigation.slice(5).filter(item => role !== 'INVESTOR' || item.path !== '/settings') },
+    { label: '管理', items: investorItems.value.slice(5) },
   ]
 })
-const mobileTabs = computed(() => api.state.role === 'ACCOUNT_ADMIN' ? adminNavigation : navigation.slice(0, 4))
+const tabsKey = 'pam-mobile-tabs'
+const defaults = ['/overview', '/equity', '/bonds', '/gold']
+function readTabs(): string[] {
+  try {
+    const paths: unknown = JSON.parse(localStorage.getItem(tabsKey) ?? 'null')
+    if (Array.isArray(paths) && paths.length === 4 && new Set(paths).size === 4
+      && paths.every(path => investorItems.value.some(item => item.path === path))) return paths
+  } catch { /* 存储不可用或内容损坏 */ }
+  return defaults
+}
+const pinned = ref(readTabs())
+const storageWarning = ref(false)
+watch(() => api.state.role, () => { pinned.value = readTabs() }, { flush: 'sync' })
+const mobileTabs = computed(() => api.state.role === 'ACCOUNT_ADMIN' ? adminNavigation
+  : pinned.value.map(path => investorItems.value.find(item => item.path === path)!))
+function saveTabs(paths: string[]) {
+  pinned.value = paths
+  try {
+    localStorage.setItem(tabsKey, JSON.stringify(paths))
+    storageWarning.value = false
+  } catch { storageWarning.value = true }
+}
+function replaceTab(index: number, path: string) {
+  if (!investorItems.value.some(item => item.path === path)) return
+  const paths = [...pinned.value]
+  const previous = paths.indexOf(path)
+  if (previous >= 0) paths[previous] = paths[index]!
+  paths[index] = path
+  saveTabs(paths)
+}
 const moreItems = computed(() => groups.value.flatMap(group => [...group.items])
   .filter(item => !mobileTabs.value.some(tab => tab.path === item.path)))
 const moreActive = computed(() => moreItems.value.some(item => item.path === route.path))
@@ -202,7 +249,7 @@ async function installUpdate() {
 function toggleSidebar() {
   if (compactRail.value) return
   desktopCollapsed.value = !desktopCollapsed.value
-  localStorage.setItem('pam-sidebar-collapsed', String(desktopCollapsed.value))
+  saveCollapsed(desktopCollapsed.value)
 }
 function onSidebarClick(event: MouseEvent) {
   if (event.target instanceof Element && !event.target.closest('a, button')) toggleSidebar()
@@ -231,6 +278,13 @@ async function logout() {
           </span>
           <span class="sidebar-brand-label">资产管理</span>
         </div>
+        <button v-if="!compactRail" type="button" class="sidebar-toggle" aria-controls="main-nav"
+          :aria-expanded="!desktopCollapsed" :title="sidebarAction" :aria-label="sidebarAction" @click="toggleSidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="3" /><path d="M9 4v16" />
+            <path :d="desktopCollapsed ? 'M14 9l3 3-3 3' : 'M17 9l-3 3 3 3'" />
+          </svg>
+        </button>
       </header>
       <nav id="main-nav" aria-label="主导航">
         <div v-for="group in groups" :key="group.label" class="nav-group">
@@ -284,10 +338,10 @@ async function logout() {
         <LineIcon class="nav-icon" :name="navIcons[item.path]" />
         <span>{{ item.label }}</span>
       </RouterLink>
-      <button class="mobile-tab" :class="{ 'mobile-tab-active': moreActive }" type="button"
+      <button class="mobile-tab" :aria-current="moreActive ? 'location' : undefined" :class="{ 'mobile-tab-active': moreActive }" type="button"
         aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true">
         <LineIcon class="nav-icon" name="more" />
-        <span>更多</span>
+        <span>更多</span><i v-if="moreActive" class="more-dot" aria-hidden="true"></i>
       </button>
     </nav>
     <CommandDrawer v-if="moreOpen" mode="sheet" title="更多" backdrop-class="mobile-more-backdrop"
@@ -312,6 +366,20 @@ async function logout() {
           <span class="mobile-more-theme-state">{{ theme === 'dark' ? '深色' : '浅色' }}</span>
         </button>
       </div>
+      <details v-if="api.state.role !== 'ACCOUNT_ADMIN'" class="tab-editor">
+        <summary>自定义底部导航（4 项）</summary>
+        <small>选择已固定的页面可交换位置。</small>
+        <div v-for="(item, index) in mobileTabs" :key="item.path">
+          <select :aria-label="`第 ${index + 1} 项`" :value="item.path"
+            @change="replaceTab(index, ($event.target as HTMLSelectElement).value)">
+            <option v-for="choice in investorItems" :key="choice.path" :value="choice.path">{{ choice.label }}</option>
+          </select>
+          <button type="button" :aria-label="'上移' + item.label" :disabled="index === 0" @click="replaceTab(index - 1, item.path)">↑</button>
+          <button type="button" :aria-label="'下移' + item.label" :disabled="index === 3" @click="replaceTab(index + 1, item.path)">↓</button>
+        </div>
+        <button type="button" @click="saveTabs(defaults)">恢复默认</button>
+        <small v-if="storageWarning" role="status">无法保存偏好，仅本次生效。</small>
+      </details>
       <template v-if="android">
         <button class="mobile-more-action" type="button" :disabled="checkingUpdate || signingOut" @click="checkForUpdate(true)">
           {{ checkingUpdate ? '正在检查更新…' : '检查更新' }}

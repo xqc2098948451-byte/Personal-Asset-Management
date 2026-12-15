@@ -9,7 +9,6 @@ test('strategy panels, fields and summaries use their theme surfaces', async ({ 
   })
   await page.goto('/strategy')
   const panels = page.locator('.strategy-content')
-  const translucent = /(?:\/\s*|,\s*)0\.25\)$/
   await expect(panels).toHaveCount(4)
   for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') await page.getByTitle('切换为深色', { exact: true }).click()
@@ -17,11 +16,11 @@ test('strategy panels, fields and summaries use their theme surfaces', async ({ 
     for (const tab of ['allocation', 'bond', 'goals', 'income'] as const) {
       await page.locator(`[data-strategy-tab="${tab}"]`).click()
       const panel = page.locator('.strategy-content:visible')
-      const surface = theme === 'light' ? 'rgb(252, 250, 245)' : 'rgb(17, 24, 39)'
-      const insetColor = theme === 'light'
-        ? (tab === 'allocation' || tab === 'bond' ? 'rgb(255, 253, 248)' : 'rgb(247, 245, 239)')
-        : tab === 'income' ? translucent : tab === 'goals' ? 'rgb(23, 31, 48)' : surface
-      await expect(panel).toHaveCSS('background-color', surface)
+      const surface = theme === 'light' ? 'rgb(253, 253, 255)' : 'rgb(23, 30, 46)'
+      const panelGlass = theme === 'light' ? 'rgba(253, 253, 255, 0.74)' : 'rgba(23, 30, 46, 0.74)'
+      const glass = theme === 'light' ? 'rgba(240, 242, 251, 0.78)' : 'rgba(31, 41, 61, 0.78)'
+      const insetColor = tab === 'income' || tab === 'goals' ? glass : surface
+      await expect(panel).toHaveCSS('background-color', panelGlass)
       await expect(panel).toHaveCSS('border-top-width', '1px')
       await expect(panel).toHaveCSS('border-left-width', '1px')
       await expect(panel).toHaveCSS('padding', '22px')

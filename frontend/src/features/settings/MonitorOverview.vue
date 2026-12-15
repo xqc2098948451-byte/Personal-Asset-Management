@@ -22,7 +22,23 @@ const props = defineProps<{
 }>()
 defineEmits<{ recheck: [] }>()
 
-const groups = computed(() => problemGroups(props.problems))
+const categories = computed(() => problemGroups(props.problems))
+const highest = computed(() => categories.value[0])
+const severity = { 运行异常: '高', 采集异常: '高', 无法判断: '中', 资料待补: '低' } as const
+const keyword = ref('')
+const level = ref('')
+const kind = ref('')
+function clearFilters() {
+  keyword.value = level.value = kind.value = ''
+}
+const groups = computed(() => {
+  const query = keyword.value.trim().toLowerCase()
+  return problemGroups(props.problems.filter(row =>
+    (!level.value || severity[row.kind] === level.value) && (!kind.value || row.kind === kind.value)
+    && (!query || [row.title, row.kind, row.source, row.reason, row.impact, row.errorSummary,
+      ...(row.failure?.groups.flatMap(group => [group.label, ...group.codes]) ?? [])]
+      .some(text => text?.toLowerCase().includes(query)))))
+})
 const issueDrawer = ref<HTMLDialogElement | null>(null)
 const codeLimit = 8
 const expandedCodes = ref(new Set<string>())
@@ -32,7 +48,9 @@ function toggleCodes(key: string) {
 }
 function dismissIssueBackdrop(event: MouseEvent) {
   const drawer = issueDrawer.value
-  if (drawer && event.clientX < drawer.getBoundingClientRect().left) drawer.close()
+  if (!drawer) return
+  const { left, right, top, bottom } = drawer.getBoundingClientRect()
+  if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) drawer.close()
 }
 </script>
 
@@ -68,17 +86,32 @@ function dismissIssueBackdrop(event: MouseEvent) {
     </div>
     <small v-if="formal && staleMessage" class="monitor-stale" role="status" data-snapshot-stale
       :title="staleTitle">{{ staleMessage }}</small>
-    <span class="monitor-sr">{{ summary }}</span>
-    <p v-if="initialLoading" role="status" class="read-notice">正在读取监控资料…</p>
+    <p class="issue-summary">{{ summary }}
+      <strong v-if="highest">最高严重度{{ severity[highest.kind] }} · {{ highest.kind }} {{ highest.count }} 项</strong>
+    </p>
+    <p v-if="initialLoading" role="status" class="read-notice">正在读取资料…</p>
     <slot />
     <dialog ref="issueDrawer" class="monitor-issues" id="monitor-problems" data-current-problems
-      aria-label="当前运行问题" @click.self="dismissIssueBackdrop">
+      aria-label="当前运行问题" @close="clearFilters" @click.self="dismissIssueBackdrop">
       <header class="issue-heading">
         <h2>需处理事项</h2>
-        <button class="drawer-close" type="button" aria-label="关闭异常详情" autofocus @click="issueDrawer?.close()">×</button>
+        <button class="drawer-close" type="button" aria-label="关闭异常详情" autofocus @click="issueDrawer?.close()">关闭</button>
       </header>
       <div class="issue-body">
         <p class="read-note" data-monitor-day>{{ problemNote }}</p>
+        <div v-if="problems.length" class="issue-filters">
+          <input v-model="keyword" type="search" aria-label="搜索问题" placeholder="搜索问题、来源或代码">
+          <div role="group" aria-label="严重度">
+            <button v-for="value in ['', '高', '中', '低']" :key="value" type="button" :aria-pressed="level === value"
+              @click="level = value">{{ value || '全部严重度' }}</button>
+          </div>
+          <div role="group" aria-label="问题类别">
+            <button type="button" :aria-pressed="!kind" @click="kind = ''">全部类别</button>
+            <button v-for="item in categories" :key="item.kind" type="button" :aria-pressed="kind === item.kind"
+              @click="kind = item.kind">{{ item.kind }}</button>
+          </div>
+          <p v-if="!groups.length" role="status" class="read-empty">没有匹配的问题。<button type="button" @click="clearFilters">清除筛选</button></p>
+        </div>
         <p v-if="!problems.length && !initialLoading" class="read-empty">{{ unavailable ? '尚未取得完整监控资料，请重新读取。' : '当前没有需要关注的问题。' }}</p>
         <div v-for="category in groups" :key="category.kind" class="monitor-category">
           <h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
@@ -114,6 +147,12 @@ function dismissIssueBackdrop(event: MouseEvent) {
 </template>
 
 <style scoped>
+.issue-summary { display: flex; gap: 4px 12px; flex-wrap: wrap; margin: 10px 0 0; font-size: 13px; color: var(--pam-muted); }
+.issue-summary strong { color: var(--pam-ink); }
+.issue-filters, .issue-filters div { display: flex; flex-wrap: wrap; gap: 6px; }
+.issue-filters input, .issue-filters div { width: 100%; }
+.issue-filters button { padding: 5px 10px; font-size: 13px; }
+.issue-filters button[aria-pressed=true] { background: var(--pam-accent-soft); color: var(--pam-link); border-color: var(--pam-accent-border); }
 .monitor-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:-1px; }
 .monitor-summary { padding: clamp(12px, 2vw, 20px); }
 .monitor-summary button { border-radius: var(--pam-pill-radius); }
@@ -123,55 +162,47 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-dateline time { font:14px/1.55 var(--pam-numeric-font); font-variant-numeric: tabular-nums; color:var(--pam-ink); }
 .monitor-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .monitor-stats:not(.monitor-readings) { gap: 8px; }
-.monitor-stats:not(.monitor-readings) > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); }
+.monitor-stats:not(.monitor-readings) > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); box-shadow: var(--pam-glass-rim); }
 .monitor-readings {
-  --readings-ink: #f4f3ee;
-  --readings-muted: #c2c8d4;
-  --readings-divider: rgba(255, 255, 255, 0.16);
-  --readings-warning: #efc489;
   grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) auto;
   align-items: start;
   padding: 14px 16px;
   gap: 10px 0;
   border-radius: var(--pam-control-radius);
-  background: var(--pam-navy);
-  color: var(--readings-ink);
+  background: var(--pam-glass-inset);
+  border: 1px solid var(--pam-border-soft);
+  box-shadow: var(--pam-glass-rim);
 }
 .monitor-readings > div { display: grid; grid-template-rows: auto auto; min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
 .monitor-readings > div:first-child { padding-left: 0; }
-.monitor-readings > div + div { border-left: 1px solid var(--readings-divider); }
+.monitor-readings > div + div { border-left: 1px solid var(--pam-border-soft); }
 .monitor-readings time { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
-.monitor-readings .monitor-checked > span { white-space: nowrap; }
+.monitor-readings .monitor-checked > span { white-space: normal; }
 .monitor-stale { display: block; margin-top: 8px; color: var(--pam-muted); }
 .monitor-stats span { display:block; font-size:12px; color:var(--pam-muted); }
 .monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; font-variant-numeric: tabular-nums; }
-.monitor-stats .issue-count { display:block; margin-top:3px; padding:1px 8px; min-height:0; border: 1px solid var(--pam-accent-border); background:var(--pam-accent-soft); border-radius:var(--pam-pill-radius); text-align: left; }
+.monitor-stats .issue-count { display:block; margin-top:3px; padding:2px 10px; min-height:30px; border: 1px solid var(--pam-accent-border); background:var(--pam-accent-soft); border-radius:var(--pam-pill-radius); text-align: left; }
 .monitor-stats .issue-count strong { margin-top:0; color:var(--pam-link); }
-.monitor-readings span { color: var(--readings-muted); }
-.monitor-readings .issue-count { justify-self: start; border-color: var(--readings-divider); background: transparent; }
-.monitor-readings strong, .monitor-readings .issue-count strong { color: var(--readings-ink); }
-.monitor-readings .issue-count strong { text-decoration: underline; text-underline-offset: 3px; }
-.monitor-readings .issue-alert { border-color: var(--readings-warning); }
-.monitor-readings .issue-alert strong { color: var(--readings-warning); }
-.monitor-recheck, .monitor-recheck:hover:not(:disabled) {
+.monitor-readings .issue-count { justify-self: start; }
+.monitor-stats .issue-alert { border-color: var(--pam-warning-border); background: var(--pam-warning-soft); }
+.monitor-stats .issue-alert strong { color: var(--pam-warning); }
+.monitor-recheck {
   align-self: center;
-  min-height: 32px;
-  padding: 4px 10px;
-  border-color: var(--readings-divider);
-  background: transparent;
-  color: var(--readings-ink);
+  min-height: 36px;
+  padding: 5px 14px;
+  border-color: var(--pam-accent-border);
+  background: var(--pam-glass);
+  color: var(--pam-link);
   white-space: nowrap;
 }
-.monitor-recheck:hover:not(:disabled) { background: var(--readings-divider); }
-.monitor-readings button:focus-visible { outline-color: var(--readings-ink); }
+.monitor-recheck:hover:not(:disabled) { background: var(--pam-accent-soft); }
 .issue-count:hover strong { text-decoration:underline; text-decoration-color: currentColor; }
-.monitor-issues { overflow-wrap:anywhere; position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); border-start-start-radius:var(--pam-radius); border-end-start-radius:var(--pam-radius); background:var(--pam-surface); color:var(--pam-ink); box-shadow:var(--pam-dialog-shadow); }
-.monitor-issues::backdrop { background:var(--pam-backdrop); }
+.monitor-issues { overflow-wrap:anywhere; position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); border-start-start-radius:var(--pam-radius); border-end-start-radius:var(--pam-radius); background:var(--pam-surface-solid, var(--pam-surface)); color:var(--pam-ink); box-shadow:var(--pam-dialog-shadow); }
 .issue-heading { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; padding-bottom:12px; border-bottom:1px solid var(--pam-border-soft); }
 .issue-heading h2 { margin:0; font-size:20px; }
-.issue-heading .drawer-close { flex-shrink:0; width:34px; height:34px; padding:0; font:24px/1 "Segoe UI", sans-serif; }
+.issue-heading .drawer-close { flex-shrink:0; min-width:48px; min-height:36px; padding:4px 8px; font-size:14px; }
 .monitor-category { margin:16px 0; }
-.monitor-category > h3 { margin:0; padding:6px 10px; background:var(--pam-paper); border-radius:var(--pam-control-radius); font-size:13px; }
+.monitor-category > h3 { margin:0; padding:6px 10px; background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); font-size:13px; }
 .monitor-category > h3 span { font-size:12px; color:var(--pam-muted); font-weight:400; margin-left:8px; }
 .monitor-category :deep(.monitor-problem) { margin-top: 0; padding-inline: 0; border-top: 1px solid var(--pam-border-soft); }
 .monitor-category :deep(.monitor-problem > summary:focus-visible) { outline-offset: -2px; }
@@ -186,7 +217,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
 @media(max-width: 800px) {
   .monitor-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
   .monitor-readings > div:nth-child(3) { border-left: 0; padding-left: 0; }
-  .monitor-recheck { grid-column: 2; justify-self: start; margin-left: 8px; }
+  .monitor-recheck { grid-column: 1 / -1; justify-self: stretch; }
 }
 @media(max-width: 650px) {
   .monitor-stats:not(.monitor-readings) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -204,7 +235,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
   overflow: hidden;
 }
 .issue-heading { position: sticky; top: 0; flex: none; background: var(--pam-surface); }
-.issue-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.issue-body { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (pointer: coarse) {
   .issue-heading button, .problem-failures button, .issue-count, .monitor-recheck { min-width: 44px; min-height: 44px; }
 }

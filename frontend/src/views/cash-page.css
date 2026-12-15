@@ -1,6 +1,6 @@
 .cash-page { display: block; min-width: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
-.cash-dateline { margin: 0 0 18px; padding: 0 0 11px; border-bottom: 1px solid var(--pam-border); color: var(--pam-muted); font-size: 12px; }
+.cash-dateline { margin: 0 0 18px; padding: 0 0 11px; border-bottom: 1px solid var(--pam-border-soft); color: var(--pam-muted); font-size: 12px; }
 .cash-dateline time { margin-left: 5px; font-size: 14px; color: var(--pam-ink); }
 .cash-metrics { margin: 0 0 var(--asset-card-gap); }
 .cash-metrics dt, small { color: var(--pam-muted); font-size: 12px; }
@@ -10,8 +10,8 @@
 .cash-section { min-width: 0; }
 .cash-bar,.cash-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .cash-bar { justify-content: space-between; margin-bottom: 9px; }
-.cash-actions button,.expense-section > :deep(button) { background: var(--pam-inset); color: var(--pam-link); border: 1px solid var(--pam-accent-border); border-radius: var(--pam-control-radius); padding: 5px 9px; min-height: 34px; font-size: 12px; }
-.cash-actions [data-cash-add] { background: var(--pam-sage); border-color: var(--pam-sage); color: var(--pam-surface); font-weight: 600; }
+.cash-actions button,.expense-section > :deep(button) { background: var(--pam-accent-soft); color: var(--pam-link); border: 1px solid var(--pam-card-border); border-radius: var(--pam-pill-radius); padding: 5px 9px; min-height: 34px; font-size: 12px; }
+.cash-actions [data-cash-add] { background: var(--pam-accent); border-color: var(--pam-accent); color: var(--pam-on-accent); font-weight: 600; }
 .cash-row-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .cash-row-edit { color: var(--pam-link); min-height: 30px; padding: 3px 8px; font-size: 12px; white-space: nowrap; }
 .cash-section table { width: 100%; min-width: 0; border-collapse: collapse; }
@@ -27,7 +27,15 @@
 .expense-section h2 { margin: 0; font-size: 16px; }
 .expense-section > :deep(form),.expense-section > .expense-group,.expense-section > p { grid-column: 1/-1; }
 .expense-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
-.cash-fx-badge,.expense-status { display: inline-block; padding: 2px 7px; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); background: var(--pam-inset); color: var(--pam-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cash-section :is(.cash-row-actions button, .expense-edit) {
+  background: var(--pam-accent-soft);
+  color: var(--pam-link);
+  border: 1px solid var(--pam-card-border);
+  border-radius: var(--pam-pill-radius);
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.cash-fx-badge,.expense-status { display: inline-block; padding: 3px 9px; border: 1px solid var(--pam-card-border); border-radius: var(--pam-pill-radius); background: var(--pam-glass-inset); color: var(--pam-text); font-size: 12px; font-variant-numeric: tabular-nums; }
 .expense-group { min-width: 0; padding: 10px 0 4px; }
 .expense-group + .expense-group { border-top: 1px solid var(--pam-border); }
 .expense-group h3 { margin: 0 0 5px; font-size: 14px; }
@@ -35,12 +43,20 @@
 .expense-table :is(th,td) { padding-inline: 7px; }
 .expense-table tbody th { overflow-wrap: anywhere; }
 .expense-status { white-space: nowrap; }
-.expense-status[data-expense-status=PAID] { color: var(--pam-link); }
-.expense-status[data-expense-status=OVERDUE] { color: var(--pam-danger); }
+.expense-status[data-expense-status=PAID] { background: var(--pam-success-soft); color: var(--pam-success); }
+.expense-status[data-expense-status=OVERDUE] { background: var(--pam-danger-soft); color: var(--pam-danger); }
 .expense-edit { min-height: 28px; white-space: nowrap; color: var(--pam-link); font-weight: 650; }
 .expense-mobile-total { margin-block: 8px 0; color: var(--pam-ink); font-weight: 600; }
 .cash-extra h2 { margin: 0 0 10px; }
-.cash-extra > summary { cursor: pointer; }
+.cash-page > details.asset-card > summary { cursor: pointer; font-weight: 600; color: var(--pam-ink); }
+.cash-page > details.asset-card[open] > summary { margin-bottom: 12px; }
+.cash-extra details.cash-caption {
+  padding: 12px;
+  border-radius: var(--pam-control-radius);
+  background: var(--pam-glass-inset);
+  box-shadow: var(--pam-glass-rim);
+}
+.cash-extra summary { cursor: pointer; color: var(--pam-link); }
 .cash-caption { margin: 5px 0 9px; color: var(--pam-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .cash-caption summary { color: var(--pam-link); cursor: pointer; }
 .cash-caption p { margin: 4px 0 0; }

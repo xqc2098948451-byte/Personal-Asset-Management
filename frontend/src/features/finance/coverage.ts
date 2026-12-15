@@ -1,3 +1,4 @@
+import { maskMoney } from '../theme/privacy'
 import { metric } from '../read/contracts'
 import { shape, list, text, day, integer, bool, nullable } from '../read/decode'
 
@@ -8,5 +9,5 @@ export const repaymentCoverage = shape({ net_assets: metric,
   forecast: shape({ state: text, reason: nullable(text), outstanding_principal_minor: value => value == null ? null : readMinor(value), payments: list(payment) }) })
 
 export function minorAmount(n: number|string) {
-  return showMinor(n)+' 元'
+  return maskMoney(showMinor(n))+' 元'
 }

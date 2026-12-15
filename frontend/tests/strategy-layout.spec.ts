@@ -42,11 +42,13 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
   const core = page.locator('.capital-core-grid')
   const pending = page.locator('.capital-pending-panel')
   await expect(pending).toContainText('按当前规则切分')
-  for (const [width, columns] of [[1440, 3], [390, 1], [320, 1]] as const) {
+  for (const [width, columns] of [[1440, 3], [800, 2], [799, 2], [768, 2], [390, 1], [320, 1]] as const) {
     await page.setViewportSize({ width, height: 700 })
     const mobile = width < 800
-    await expect(page.locator(mobile ? '.asset-summaries' : '.workbench table')).toBeVisible()
-    if (mobile) {
+    // Wait for the changing sidebar before comparing widths from consecutive layout reads.
+    if (columns === 2) await expect(page.locator('.sidebar')).toHaveCSS('width', '51px')
+    await expect(page.locator(columns === 3 ? '.workbench table' : '.asset-summaries')).toBeVisible()
+    if (columns === 1) {
       const first = page.locator('.asset-summaries details').first()
       await first.locator('summary').click()
       await expect(first.locator('.gaps')).toBeVisible()
@@ -62,7 +64,7 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
     expect(panel.width).toBeCloseTo(grid.width, 0)
     expect(panel.y).toBeGreaterThanOrEqual(grid.y + grid.height)
     expect(await pending.locator('.saving-row').evaluate(el => getComputedStyle(el).gridTemplateRows.split(' ').length))
-      .toBe(columns === 3 ? 1 : 2)
+      .toBe(columns === 1 ? 2 : 1)
   }
   await page.locator('[data-strategy-tab="bond"]').click()
   await page.locator('[data-strategy-tab="execution"]').click()
@@ -70,6 +72,12 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
   await page.locator('[data-strategy-tab="bond"]').click()
   await expect(page.locator('[data-reset-group="bond"]')).toHaveText('按均衡预设恢复债券组')
   await page.locator('[data-bond-group="tenor"] button').click()
-  await page.locator('[data-bond-group="tenor"] input').last().scrollIntoViewIfNeeded()
-  await expect(page.locator('.strategy-sticky')).toBeInViewport({ ratio: 1 })
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 700 })
+    await page.locator('[data-bond-group="tenor"] input').last().scrollIntoViewIfNeeded()
+    const sticky = page.locator('.strategy-sticky')
+    await expect(sticky).toBeInViewport({ ratio: 1 })
+    await expect(sticky).toHaveCSS('backdrop-filter', 'blur(18px) saturate(1.15)')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
 })

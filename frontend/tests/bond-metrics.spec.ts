@@ -15,6 +15,7 @@ test('persisted public risk metrics and captured contractual cashflows are visib
   Object.assign(flows.data, { cashflows: [{ instrument_code: '999000', date: '2027-01-25', amount, date_basis: 'CONTRACTUAL_DATE_ESTIMATE', received: false }],
     status: 'EVALUATED', coverage: 'FULL', reason: 'CONTRACTUAL_DATE_ESTIMATE' })
   await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotes, '/api/v1/bonds/cashflows/?limit=50&offset=0': flows })
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/bonds')
   await expect(page.getByRole('tabpanel', { name: '持仓' }).getByLabel('未来合同现金流时间轴')).toContainText('123.45')
   await page.getByRole('tab', { name: '行情' }).click()

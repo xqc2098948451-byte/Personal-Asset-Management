@@ -1,7 +1,23 @@
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import CashSchedule from './CashSchedule.vue'
+import { describe, expect, it, vi } from 'vitest'
 import { budgets, calendar, due, type Entry } from './schedule'
 
 describe('现金日程', () => {
+  it('来源不全时标注合计，取消导出后不创建日历', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const w = mount(CashSchedule, { props: {
+      client: { request: async () => { throw new Error('offline') } },
+      start: '2026-12-01', plans: [], missing: true,
+      expenses: [{ cadence: 'MONTHLY', due_month: null, amount_minor: 100, paid: 0n, status: 'UNPAID' }],
+    } })
+    try {
+      await flushPromises()
+      expect(w.text()).toContain('合计仅含已知来源')
+      await w.get('header > button').trigger('click')
+      expect(confirm).toHaveBeenCalledWith(expect.stringContaining('仅含已知来源'))
+    } finally { confirm.mockRestore(); w.unmount() }
+  })
   it('按剩余预算跨年，年付不重复，保持分值精度', () => {
     const item = { cadence: 'MONTHLY' as const, amount_minor: '9007199254740993', due_month: null, paid: 2n, status: 'PARTIAL' }
     const rows = budgets('2026-12-28', 7, [item, { ...item, cadence: 'ANNUAL', due_month: 1, status: 'PAID' }])

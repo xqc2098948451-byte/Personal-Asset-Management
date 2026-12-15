@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { api } from '../api/client'
+import { reportSum } from '../features/history/presentation'
+import { maskMoney } from '../features/theme/privacy'
+import { fixedDecimal } from '../features/read/format'
 import FundPool from '../features/equity/FundPool.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import FundAssetWorkspace from '../features/read/FundAssetWorkspace.vue'
@@ -38,6 +41,10 @@ const cnyHoldings = computed(() => (data.value?.holdings ?? []).filter(row => di
 const cnyPlans = computed(() => (data.value?.dca_plans ?? []).filter(row => displayFund(row.fund_code)
   && !data.value?.holdings.some(h => h.holding_id === row.holding_id && !displayFund(h.asset_code))))
 const filteredHoldings = computed(() => cnyHoldings.value.filter(row => (holdingBucket.value === 'ALL' || row.classification === holdingBucket.value) && (holdingBucket.value !== 'china_low_vol_dividend' || holdingIndex.value === 'ALL' || (holdingIndex.value === 'UNKNOWN' ? !indexByCode.value.has(row.asset_code ?? '') : indexByCode.value.get(row.asset_code ?? '') === holdingIndex.value))))
+function subtotal(key: 'market_value' | 'unrealized_pl') {
+  const sum = reportSum(filteredHoldings.value.map(row => row[key]?.value))
+  return sum === null ? '数据不全' : maskMoney(fixedDecimal(sum)) + ' 元'
+}
 const visibleHoldings = computed(() => filteredHoldings.value.slice(holdingOffset.value, holdingOffset.value + pageSize))
 watch([holdingBucket, holdingIndex], () => { holdingOffset.value = 0 })
 watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.length) holdingOffset.value = 0 })
@@ -72,6 +79,10 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
       </div>
     </template>
     <template #holding-rows="{ purchaseGaps, manage }">
+      <p v-if="holdingBucket === 'china_low_vol_dividend' && identities.error.value" role="alert">
+        红利跟踪指数读取失败 <button type="button" @click="identities.refresh()">重试</button>
+      </p>
+      <p v-if="data" role="status">筛选结果 {{ filteredHoldings.length }} 只 · 市值小计 {{ subtotal('market_value') }} · 浮动盈亏小计 {{ subtotal('unrealized_pl') }}</p>
       <p v-if="data?.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
       <HoldingsTable v-else compact hide-classification :rows="visibleHoldings" :purchase-gaps="purchaseGaps" @manage="manage($event)" />
       <div v-if="filteredHoldings.length > pageSize" class="read-actions" aria-label="持仓基金分页">

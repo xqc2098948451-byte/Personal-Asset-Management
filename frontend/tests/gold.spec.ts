@@ -87,7 +87,7 @@ test('gold DCA offers visible filters alongside its add action', async ({ page }
   await expect(add).toBeVisible()
   await expect(add.getByRole('heading', { name: '黄金 · 添加定投', exact: true })).toHaveCount(0)
   await expect(add.getByRole('button', { name: 'Close this dialog' })).toHaveCount(0)
-  await expect(add.getByRole('alert')).toContainText('读取确认资料失败')
+  await expect(add.getByRole('alert')).toHaveText('所请求的记录已不可用，请重新读取最新资料后再操作。草稿保留在本标签页内存。')
   await page.mouse.click(8, 100)
   await expect(add).toHaveCount(0)
   await assertViewport(page, 390)

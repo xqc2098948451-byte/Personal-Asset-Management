@@ -84,7 +84,7 @@ test('period report keeps composition, comparison, and the frozen total together
     await expect(assets.getByRole('listitem')).toHaveCount(4)
     await expect(assets.getByRole('listitem').nth(1)).toContainText('25.00%')
     await expect(assets.getByRole('listitem').nth(1)).toContainText('↓ -2,000.00')
-    await expect(assets.locator('i').first()).toHaveCSS('background-color', theme === 'light' ? 'rgb(40, 99, 163)' : 'rgb(138, 167, 193)')
+    await expect(assets.locator('i').first()).toHaveCSS('background-color', theme === 'light' ? 'rgb(79, 70, 229)' : 'rgb(129, 140, 248)')
     await expect(dialog.getByRole('img', { name: /期末资产比较/ }).locator('svg')).toBeVisible()
     expect(await dialog.locator('.attribution dl').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(5)
     const ring = (await plot.boundingBox())!
@@ -93,6 +93,13 @@ test('period report keeps composition, comparison, and the frozen total together
     const metadata = (await dialog.locator('.report-meta').boundingBox())!
     expect(metadata.x).toBeGreaterThan(title.x + title.width)
     await dialog.screenshot({ path: info.outputPath(`period-report-${theme}.png`), animations: 'disabled' })
+    await expect(dialog).toHaveCSS('background-color', theme === 'light' ? 'rgb(253, 253, 255)' : 'rgb(23, 30, 46)')
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      await expect.poll(() => dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    }
+    await page.setViewportSize({ width: 1280, height: 900 })
     if (theme === 'light') await page.keyboard.press('Escape')
   }
   await page.setViewportSize({ width: 390, height: 844 })
@@ -119,6 +126,8 @@ test('WU037 immutable history, original/corrected modes, null gaps, keyboard and
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: '半年度报告', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: '查看报告' }).click()
   await expect(page.getByRole('dialog', { name: '2026-05 至 2026-10 · 半年度报告', exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: /月末资产走势/ }).locator('svg')).toBeVisible()
   await openOriginalEvidence(page)
@@ -126,6 +135,8 @@ test('WU037 immutable history, original/corrected modes, null gaps, keyboard and
   await page.mouse.click(2, 2)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: '年度报告', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: '查看报告' }).click()
   await expect(page.getByRole('dialog', { name: '2025-11 至 2026-10 · 年度报告', exact: true })).toBeVisible()
   await openOriginalEvidence(page)
   await expect(page.getByText('应有 12 月', { exact: false })).toBeVisible()
@@ -163,6 +174,8 @@ test('WU037 snapshot preview, explicit confirmation, ambiguous response and exac
 test('WU037 report preview and confirmed amendment keep source references', async ({ page }, info) => {
   const writes = await historyRoutes(page); await page.goto('/history')
   await page.getByRole('button', { name: '半年度报告', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: '查看报告' }).click()
   await openOriginalEvidence(page)
   await page.locator('[name="snapshot-amendment-0"]').fill(wire.history.report_request.snapshot_amendment_ids[0]!)
   await page.locator('[name="correction-reason"]').fill(wire.history.report_request.reason)
