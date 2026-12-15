@@ -22,7 +22,6 @@ function saveCollapsed(collapsed: boolean) {
   try { localStorage.setItem(sidebarKey, String(collapsed)) } catch { /* 当前页面仍生效 */ }
 }
 const desktopCollapsed = ref(readCollapsed())
-const sidebarAction = computed(() => desktopCollapsed.value ? '展开侧栏' : '收起侧栏')
 function onPrivacyShortcut(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey ||
       event.ctrlKey === event.metaKey || !event.shiftKey || event.key.toLowerCase() !== 'p') return
@@ -278,13 +277,6 @@ async function logout() {
           </span>
           <span class="sidebar-brand-label">资产管理</span>
         </div>
-        <button v-if="!compactRail" type="button" class="sidebar-toggle" aria-controls="main-nav"
-          :aria-expanded="!desktopCollapsed" :title="sidebarAction" :aria-label="sidebarAction" @click="toggleSidebar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="3" /><path d="M9 4v16" />
-            <path :d="desktopCollapsed ? 'M14 9l3 3-3 3' : 'M17 9l-3 3 3 3'" />
-          </svg>
-        </button>
       </header>
       <nav id="main-nav" aria-label="主导航">
         <div v-for="group in groups" :key="group.label" class="nav-group">

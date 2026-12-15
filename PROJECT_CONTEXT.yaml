@@ -164,8 +164,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 224,
-   "summary": "全站重构为 v9 暮山紫霭/午夜雾蓝液态玻璃双主题，支持底部4键自定义及交互精修。",
+   "revision": 225,
+   "summary": "全站重构为 v9 暮山紫霭/午夜雾蓝液态玻璃双主题；v3.7.1 移除显式侧栏切换按钮并对齐总览走势与绩效控制栏。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -572,10 +572,10 @@
   },
   "fingerprints_lf_sha256": {
    "backend": "e2b2772bf95b6e35c123198a73cfe9999aec42be351e766daf4e9c740cc722bc",
-   "frontend": "c9f8c441332acee610e64f292f3f9cc8bd6eabaed029dfbd2b5d52e8a6349350",
+   "frontend": "8e20109a22467c4dd70bb8d447f4a7cf22f815c9bc24c21c62c99009d3eab83d",
    "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "f2cdf677c2d2f630b7a782182f13d88734bb6bcc42cb2d58b9a21d3687df6fa9"
+   "references": "f22201f2a51e15d8452cba32f7a873e75215e61d7762fce837e9afebaf88f07f"
   }
  }
 }

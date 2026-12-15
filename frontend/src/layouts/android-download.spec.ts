@@ -184,20 +184,12 @@ it('offers a direct theme toggle and logout in the Web More sheet without Androi
   expect(CapacitorHttp.request).not.toHaveBeenCalled()
 })
 
-it('toggles the sidebar from its header button, blank area and keyboard', async () => {
+it('toggles the sidebar from its blank area and keyboard without an explicit toggle button', async () => {
   localStorage.removeItem('pam-sidebar-collapsed')
   onTestFinished(() => localStorage.removeItem('pam-sidebar-collapsed'))
   const view = await mountView(AppShell)
   const sidebar = view.get('.sidebar')
-  const toggle = sidebar.get('.sidebar-header button.sidebar-toggle')
-  expect(toggle.attributes('aria-expanded')).toBe('true')
-
-  await toggle.trigger('click')
-  expect(view.classes()).toContain('sidebar-collapsed')
-  expect(toggle.attributes('aria-expanded')).toBe('false')
-  await toggle.trigger('click')
-  expect(view.classes()).not.toContain('sidebar-collapsed')
-  expect(toggle.attributes('aria-expanded')).toBe('true')
+  expect(sidebar.find('.sidebar-header button.sidebar-toggle').exists()).toBe(false)
 
   await sidebar.trigger('click')
   expect(view.classes()).toContain('sidebar-collapsed')

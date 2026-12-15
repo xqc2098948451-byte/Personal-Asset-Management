@@ -11,7 +11,7 @@ import { RouterLink } from 'vue-router'
 import { computed, ref, nextTick, onDeactivated } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
-import { assetTrend, preLaunchMonths, trendEnd, trendPeriods, windowStart, type TrendPeriod } from '../features/overview/trend'
+import { assetTrend, performancePeriods, preLaunchMonths, trendEnd, trendPeriods, windowStart, type PerformancePeriod, type TrendPeriod } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
 import ChartPanel from '../components/ChartPanel.vue'
 import TrendChart from '../components/TrendChart.vue'
@@ -37,6 +37,7 @@ function toggleIssue(name: string) {
 }
 const performanceVisible = ref(false)
 const performanceLoaded = ref(false)
+const performancePeriod = ref<PerformancePeriod>('ALL')
 function showPerformance() {
   performanceLoaded.value = true
   performanceVisible.value = true
@@ -324,18 +325,23 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
         </section>
         <section class="bento-card trend-panel" aria-labelledby="trend-heading">
           <h2 id="trend-heading" class="visually-hidden">{{ performanceVisible ? '真实绩效' : '资产走势' }}</h2>
-          <div class="trend-periods analysis-switch" role="group" aria-label="分析视图">
-            <button type="button" :aria-pressed="!performanceVisible" @click="performanceVisible = false">资产走势</button>
-            <button type="button" :aria-pressed="performanceVisible" @click="showPerformance">真实绩效</button>
-          </div>
-          <RealPerformance v-if="performanceLoaded" v-show="performanceVisible" :client="client" :run-id="state.overview.run_id" />
-          <div v-if="!performanceVisible">
-            <div class="panel-head">
+          <div class="trend-toolbar">
+            <div class="trend-periods analysis-switch" role="group" aria-label="分析视图">
+              <button type="button" :aria-pressed="!performanceVisible" @click="performanceVisible = false">资产走势</button>
+              <button type="button" :aria-pressed="performanceVisible" @click="showPerformance">真实绩效</button>
+            </div>
+            <div v-if="!performanceVisible" class="panel-head trend-filter-group">
               <AssetTrendControls v-model="trendCategory" />
               <div class="trend-periods" role="group" aria-label="走势区间">
                 <button v-for="period in trendPeriods" :key="period.value" type="button" :aria-pressed="trendPeriod === period.value" @click="trendPeriod = period.value">{{ period.label }}</button>
               </div>
             </div>
+            <div v-else class="trend-periods performance-periods" role="group" aria-label="绩效区间">
+              <button v-for="item in performancePeriods" :key="item.value" type="button" :aria-pressed="performancePeriod === item.value" @click="performancePeriod = item.value">{{ item.label }}</button>
+            </div>
+          </div>
+          <RealPerformance v-if="performanceLoaded" v-show="performanceVisible" v-model:period="performancePeriod" hide-period-controls :client="client" :run-id="state.overview.run_id" />
+          <div v-if="!performanceVisible">
             <ResourceFeedback v-if="mayNeedMonthly" :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
             <TrendChart v-if="trend.dates.length" class="compact-trend" :chart="trend" />
             <p v-else-if="!history.busy.value && !history.error.value" class="read-note">所选区间暂无估值记录。</p>

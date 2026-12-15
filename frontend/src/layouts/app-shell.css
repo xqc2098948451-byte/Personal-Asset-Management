@@ -102,17 +102,6 @@ html:not([data-theme="dark"]) .nav-item[aria-current="page"] {
 
 .sidebar-collapsed .sidebar { padding-inline: 3px; }
 .sidebar-header { justify-content: space-between; gap: 6px; }
-.sidebar-toggle {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-control-radius);
-  background: var(--pam-inset);
-  color: var(--pam-link);
-}
 .sidebar-collapsed .sidebar-header { flex-direction: column; justify-content: center; }
 .sidebar-collapsed :is(.sidebar-brand-label, .nav-label, .nav-title) { display: none; }
 .sidebar-collapsed .nav-item { justify-content: center; padding-inline: 4px; }

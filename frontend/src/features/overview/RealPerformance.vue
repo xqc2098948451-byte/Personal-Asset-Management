@@ -2,15 +2,28 @@
 import ChartPanel from '../../components/ChartPanel.vue'
 import { maskMoney } from '../theme/privacy'
 import { computed, ref } from 'vue'
+import { performancePeriods, type PerformancePeriod } from './trend'
 import { metric, readEnvelope, type Metric } from '../read/contracts'
 import { decimal, day, list, text, bool, integer, nullable, oneOf, record, shape } from '../read/decode'
 import { percent } from '../read/format'
 import { useResource, type ReadTransport } from '../read/resource'
 
-const props = defineProps<{ client: ReadTransport; runId: string }>()
+const props = defineProps<{
+  client: ReadTransport
+  runId: string
+  period?: PerformancePeriod
+  hidePeriodControls?: boolean
+}>()
+const emit = defineEmits<{ 'update:period': [PerformancePeriod] }>()
 const windows = ['1M', '3M', '6M', '1Y', 'YTD', 'ALL'] as const
-const labels = ['1月', '3月', '6月', '1年', '今年', '全部']
-const period = ref<typeof windows[number]>('ALL')
+const internalPeriod = ref<PerformancePeriod>('ALL')
+const period = computed({
+  get: () => props.period ?? internalPeriod.value,
+  set: (value: PerformancePeriod) => {
+    internalPeriod.value = value
+    emit('update:period', value)
+  },
+})
 const decode = shape({
   curve: v => v == null ? [] : list(shape({ date: day, twr: decimal }))(v),
   benchmarks: v => v == null ? [] : list(shape({ name: text, currency: text, price_only: bool,
@@ -66,8 +79,8 @@ function display(item: Metric) {
 
 <template>
   <section class="performance" aria-label="真实绩效" :aria-busy="busy">
-    <div class="trend-periods" role="group" aria-label="绩效区间">
-      <button v-for="(item, index) in windows" :key="item" type="button" :aria-pressed="period === item" @click="period = item">{{ labels[index] }}</button>
+    <div v-if="!props.hidePeriodControls" class="trend-periods" role="group" aria-label="绩效区间">
+      <button v-for="item in performancePeriods" :key="item.value" type="button" :aria-pressed="period === item.value" @click="period = item.value">{{ item.label }}</button>
     </div>
     <p v-if="error" role="alert">绩效读取失败 <button type="button" @click="refresh()">重试</button></p>
     <p v-else-if="busy" role="status">正在读取绩效…</p>

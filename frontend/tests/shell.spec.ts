@@ -223,7 +223,7 @@ test('failed login and CSRF errors retain username, clear password and never sho
   await expect(page.locator('nav')).toHaveCount(0)
 })
 
-test('restricted sidebar storage, explicit toggle and privacy shortcut', async ({ page }) => {
+test('restricted sidebar storage, blank-area or keyboard toggle and privacy shortcut', async ({ page }) => {
   await installReads(page)
   await page.addInitScript(() => {
     for (const method of ['getItem', 'setItem'] as const) {
@@ -235,12 +235,15 @@ test('restricted sidebar storage, explicit toggle and privacy shortcut', async (
     }
   })
   await page.goto('/cash')
-  const button = page.locator('.sidebar-toggle')
-  await expect(button).toHaveAttribute('aria-expanded', 'true')
-  await button.click()
-  await expect(button).toHaveAttribute('aria-expanded', 'false')
-  await button.press('Space')
-  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('.sidebar-toggle')).toHaveCount(0)
+  const shell = page.locator('.app-shell')
+  const sidebar = page.locator('aside.sidebar')
+  await expect(shell).not.toHaveClass(/\bsidebar-collapsed\b/)
+  await sidebar.click({ position: { x: 24, y: 360 } })
+  await expect(shell).toHaveClass(/\bsidebar-collapsed\b/)
+  await sidebar.focus()
+  await sidebar.press('Space')
+  await expect(shell).not.toHaveClass(/\bsidebar-collapsed\b/)
   await page.keyboard.press('Control+Shift+P')
   await expect(page.locator('html')).toHaveAttribute('data-pam-privacy', 'on')
   await page.getByRole('tab', { name: '偿债覆盖' }).click()

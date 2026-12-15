@@ -18,6 +18,13 @@ export const trendPeriods = [
 ] as const
 export type TrendPeriod = typeof trendPeriods[number]['value']
 
+export const performancePeriods = [
+  { value: '1M', label: '1月' }, { value: '3M', label: '3月' },
+  { value: '6M', label: '6月' }, { value: '1Y', label: '1年' },
+  { value: 'YTD', label: '今年' }, { value: 'ALL', label: '全部' },
+] as const
+export type PerformancePeriod = typeof performancePeriods[number]['value']
+
 function monthEnd(month: string) {
   const date = new Date(month + '-01T00:00:00Z')
   date.setUTCMonth(date.getUTCMonth() + 1, 0)
