@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换 `v3.8.1`（上一已上线版本 `v3.8.0`：Web 提交 `93f7bc85`，Android `3.8.0` / `versionCode: 37`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+正式服务器运行 `v3.8.1`（Web 提交 `c879365e`，Android `3.8.1` / `versionCode: 38`；上一版本 `v3.8.0`：`93f7bc85` / `versionCode: 37`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v3.8.1`（数据血缘与采集任务双向联动 + 来源聚合 · 方案 A+B）**：针对系统监控大规模申购来源导致血缘节点膨胀及无法从异常任务直达根因环节的问题，零数据库迁移落地前后端联合优化——后端 [system_health.py](../backend/pam/api/system_health.py) `_collection_source_ids()` 将 `eid-purchase-monitor-(catalog|document)-*` 统一归入 `'SOURCE04'`（证监会基金披露通道）；前端 [monitor-topology.ts](../frontend/src/features/settings/monitor-topology.ts) 按通道与证据级别对子来源修订去重聚合（`unmapped` 收纳入单一组）并补齐 `diagnosePath()`/`pathDiagnosis()` 4 阶段根因诊断模型与共享通道疑似隔离（`SUSPECTED`），数据集自动继承所属作业 `config_version`/`last_success_at`；[CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue) 在异常任务行内展示可点击 4 阶段微血缘与 **`定位血缘`** 直达按钮；[AdminSystemView.vue](../frontend/src/views/AdminSystemView.vue) 与 [PipelineTopology.vue](../frontend/src/features/settings/PipelineTopology.vue) 联动自动清空历史游标、切至 `完整路径`、滚动聚焦并在右侧展示 `四阶段诊断` 卡与通道明细；[monitor-options.ts](../frontend/src/charts/monitor-options.ts) 以菱形/红色边框区分故障节点与受影响边，[RunTracePanel.vue](../frontend/src/features/settings/RunTracePanel.vue) 精确锁定目标 `run_id` 并在未命中时显式提示，[monitor-series.ts](../frontend/src/features/settings/monitor-series.ts) 在历史时间点隔离实时诊断态。
 
@@ -21,7 +21,7 @@
 - **`v3.4.0`–`v3.4.3`（Round 3.7/3.8 预设与运营闭环）**：对齐三档战略预设区间、美股 ≤ 75% 上限与 QDII 限购分配顺序，打通 `RESERVE`/`PAUSE`/`REARM` 命令与 `pam-formal-capital-services.timer`（每 15 分钟邮件投递与 FMSA 同步），隐藏总览重复 FMSA 卡片并加固 `DailyAssetSnapshot` 备份兼容链与 Android 更新校验。
 - **`v3.3.0`–`v3.3.3`（Schema v4 非对称资金体系、FMSA 与邮件告警）**：上线生存底线 `B(t)`、增量配置与 Q1/95-5 切分、目标 G 回撤熔断与人工确认恢复（`accounts.0025` / `strategy.0007`–`0010`）、Tailscale CGNAT HTTP FMSA 同步及 163 邮件告警投递，对缺项可选 TR 序列降级放行；沉淀 Round 1–3.2 历史回测（`docs/research/backtests/`）。
 
-正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-16` 06:05 日备与原生恢复已核验 `VERIFIED`，`147` 张表、`696` 项守卫，并同步生成 `formal-backup-history.json`）；`pam-formal-observer.timer` 连续采样小时分片目录 `runtime-history/2026-12-16` 已于 `v3.8.0` 上线后写入运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用 `40 GiB` / 共 `59 GiB`，已用 `17 GiB` / `31%`）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
+正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-16` 06:05 日备与原生恢复已核验 `VERIFIED`，`147` 张表、`696` 项守卫，并同步生成 `formal-backup-history.json`）；`pam-formal-observer.timer` 连续采样小时分片目录 `runtime-history/2026-12-16` 已于 `v3.8.0` 上线后写入运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用 `40 GiB` / 共 `59 GiB`，已用 `17 GiB` / `30%`）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
 ## 现行采集与运维排期
 

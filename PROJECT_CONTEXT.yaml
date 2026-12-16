@@ -412,7 +412,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-16",
-  "summary": "v3.8.1 血缘-采集任务双向联动（A+B融合）待提交上线；线上现运行 v3.8.0（93f7bc85，versionCode 37）。",
+  "summary": "正式 Web 与 Android v3.8.1 已发布并核验（c879365e，versionCode 38）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -429,8 +429,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.8.0 双端已发布，runtime-history 小时分片已于16:25实采生效。",
-  "formal_slice_verification": "12月16日 v3.8.0 双端核验 synced，06:05 日备与原生恢复（147表/696守卫）VERIFIED。"
+  "formal_slice_deployment": "v3.8.1 双端已发布，runtime-history 小时分片持续写入运行。",
+  "formal_slice_verification": "12月16日 v3.8.1 双端核验 synced（c879365e / versionCode 38），06:05 日备与原生恢复（147表/696守卫）VERIFIED。"
  },
  "open_work": [
   {
@@ -512,7 +512,7 @@
   {
    "id": "group-a-acceptance",
    "status": "DEPLOYED",
-   "summary": "总览改版、v9双主题及v3.8.0系统监控血缘/追踪/时间轴升级均已发布核验。",
+   "summary": "总览改版、v9双主题及v3.8.0–v3.8.1系统监控血缘/追踪/联动均已发布核验。",
    "refs": [
     "frontend/src/features/read/overview-presentation.spec.ts",
     "frontend/src/views/OverviewView.vue",
@@ -575,7 +575,7 @@
    "frontend": "326defe75785c39232e3ef9e45eda7ab0cb433e8f2b769443980a782f3ae8c8a",
    "tooling": "40827203bd249f2d20008d50a2a059db98529cffe12bf5737d35b992a8680c20",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "7b2032e8cd77a9f032f0148d1850d1a39da20f34ae56a0b7d7e952720b5b220e"
+   "references": "715e3a74c6c2c7e35fec6ccaf5bb5a8ec2a58856d3db1e3842347483f11ea6a8"
   }
  }
 }
