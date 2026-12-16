@@ -1,0 +1,218 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { api } from '../../api/client'
+import { init } from '../../charts/echarts'
+import { timelineOptions } from '../../charts/monitor-options'
+import { theme } from '../theme/seasonal-theme'
+import { readTimeline, type Timeline } from './contracts'
+import { backupNames, hostMetrics, position, resourcePath, bucketLabel, eventNames, indexAt, lanes, type Lane } from './monitor-series'
+
+const ranges = { current: '实时', '24h': '24 小时', '7d': '7 天' }
+type Range = keyof typeof ranges
+const emit = defineEmits<{ history: [data: Timeline]; inspect: [range: Range, at: string | null, timeline?: Timeline] }>()
+const range = ref<Range>('current')
+const data = shallowRef<Timeline>()
+const failed = ref(false)
+const cursor = ref<number>()
+const root = ref<HTMLElement>()
+const events = ref<HTMLElement>()
+let jumpPending = false
+const canvas = ref<HTMLElement>()
+const narrow = ref(false)
+const tab = ref<Lane>('状态')
+const refresh = ref(0)
+const bucket = computed(() => cursor.value === undefined ? undefined : data.value?.buckets[cursor.value])
+const selectedEvents = computed(() => {
+  const dto = data.value
+  return dto?.annotations.filter(a => indexAt(dto, a.at) === cursor.value) ?? []
+})
+const hostPaths = computed(() => {
+  const dto = data.value
+  return dto ? {
+    memory_usage_pct: resourcePath(dto, 'memory_usage_pct'),
+    disk_usage_pct: resourcePath(dto, 'disk_usage_pct'),
+  } : undefined
+})
+const selectedHost = computed(() => {
+  const dto = data.value
+  return dto?.runtime.filter(p => indexAt(dto, p.at) === cursor.value) ?? []
+})
+const stateNames = { HEALTHY: '正常', DEGRADED: '异常', UNKNOWN: '未知' }
+function inspect(index?: number) {
+  cursor.value = index
+  emit('inspect', range.value, bucket.value?.at ?? null, data.value)
+}
+function change(value: Range) {
+  if (range.value === value) inspect()
+  else range.value = value
+}
+function focusSection(el?: HTMLElement) {
+  el?.focus()
+  el?.scrollIntoView?.({ block: 'center' })
+}
+function showEvents() {
+  jumpPending = !events.value || range.value !== '7d'
+  change('7d')
+  focusSection(jumpPending ? root.value : events.value)
+}
+function clearCursor() {
+  if (bucket.value) inspect()
+}
+defineExpose({ showEvents, clearCursor })
+
+watch([range, refresh], async ([window], _, cleanup) => {
+  let active = true
+  cleanup(() => { active = false })
+  data.value = undefined
+  failed.value = false
+  inspect()
+  if (window !== '7d') jumpPending = false
+  if (window === 'current') return
+  try {
+    const dto = readTimeline(await api.request('/api/v1/system/monitor/timeline/?window=' + window))
+    if (dto.window !== window || dto.entity_type !== 'all') throw new Error()
+    if (!active) return
+    data.value = dto
+    if (dto.window === '24h') emit('history', dto)
+    await nextTick()
+    if (active && jumpPending) focusSection(events.value)
+  } catch {
+    if (active) failed.value = true
+  } finally {
+    if (active) jumpPending = false
+  }
+})
+
+let chart: ReturnType<typeof init> | undefined
+let observer: ResizeObserver | undefined
+function dispose() {
+  observer?.disconnect()
+  chart?.dispose()
+  chart = undefined
+}
+function draw() {
+  const el = canvas.value
+  if (!el?.clientWidth || !data.value) return
+  narrow.value = el.clientWidth < 560
+  if (!chart) {
+    chart = init(el, undefined, { renderer: 'svg' })
+    chart.getZr().on('click', e => {
+      const point = [e.offsetX, e.offsetY]
+      if (!chart?.containPixel({ gridIndex: 'all' }, point)) return
+      const index = chart.convertFromPixel({ xAxisIndex: 0 }, e.offsetX)
+      if (typeof index === 'number' && data.value?.buckets[index]) inspect(index)
+    })
+  }
+  chart.resize({ height: narrow.value ? 182 : 474 })
+  chart.setOption(timelineOptions(data.value, theme.value, bucket.value?.at ?? null, narrow.value ? tab.value : undefined),
+    { replaceMerge: ['series', 'grid', 'xAxis', 'yAxis', 'title'] })
+}
+watch(canvas, el => {
+  dispose()
+  if (!el) return
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(draw)
+    observer.observe(el)
+  }
+  draw()
+}, { flush: 'post' })
+watch([theme, tab, bucket], draw, { flush: 'post' })
+onBeforeUnmount(dispose)
+</script>
+
+<template>
+  <section ref="root" class="timeline bento-card" aria-label="任务执行与维护时间线" tabindex="-1">
+    <header>
+      <h2>执行与维护</h2>
+      <button v-for="(label, value) in ranges" :key="value" type="button" :aria-pressed="range === value"
+        @click="change(value)">{{ label }}</button>
+    </header>
+    <template v-if="range !== 'current'">
+      <p v-if="failed" role="status">时间线读取失败 <button type="button" @click="refresh++">重试</button></p>
+      <p v-else-if="!data" role="status">正在读取时间线…</p>
+      <template v-else>
+        <small>北京时间 · {{ bucketLabel(data.start) }} 至 {{ bucketLabel(data.end) }} · 每 {{ data.bucket_seconds / 60 }} 分钟汇总任务和来源回执</small>
+        <p v-if="data.truncated" role="status">已达读取上限，仅显示部分记录。</p>
+        <div v-if="narrow" class="row" role="group" aria-label="指标">
+          <button v-for="lane in lanes" :key="lane" type="button" :aria-pressed="tab === lane" @click="tab = lane">{{ lane }}</button>
+        </div>
+        <div ref="canvas" :style="{ height: narrow ? '182px' : '474px' }" aria-hidden="true" />
+        <small>绿 · 成功 / 红 · 失败 / 灰 · 跳过 / 淡色 · 无记录。紫色虚线标记维护事件，点击图表查看对应时段。</small>
+        <section v-if="data.runtime.length && hostPaths" class="host" aria-label="主机资源">
+          <strong>主机巡检 · 全时段</strong>
+          <small>绿 · 正常 / 红 · 异常 / 灰 · 未知。采样间隔达到 10 分钟时折线断开。</small>
+          <div class="band">
+            <span v-for="part in data.runtime_band" :key="part.start" :data-state="part.status"
+              :title="bucketLabel(part.start) + ' · ' + stateNames[part.status]"
+              :style="{ width: (position(data, part.end) - position(data, part.start)) + '%' }" />
+          </div>
+          <div v-for="(label, key) in hostMetrics" :key="key">
+            <small>{{ label }} · 0–100%</small>
+            <svg v-if="hostPaths[key]" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="label">
+              <path :d="hostPaths[key]" stroke="currentColor" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke" />
+              <line v-if="bucket" :x1="position(data, bucket.at)" :x2="position(data, bucket.at)" y2="100"
+                stroke="var(--pam-ink)" vector-effect="non-scaling-stroke" />
+            </svg>
+            <small v-else>连续样本不足</small>
+          </div>
+          <div class="extent"><span>{{ bucketLabel(data.start) }}</span><span>{{ bucketLabel(data.end) }}</span></div>
+        </section>
+        <small v-else>本时段无主机巡检记录</small>
+        <div class="row">
+          <select aria-label="选择历史时段" :value="cursor ?? ''" @change="inspect(Number(($event.target as HTMLSelectElement).value))">
+            <option disabled value="">选择时段</option>
+            <option v-for="(row, i) in data.buckets" :key="row.at" :value="i">{{ bucketLabel(row.at) }}</option>
+          </select>
+          <button type="button" @click="refresh++">刷新时间线</button>
+        </div>
+        <div v-if="bucket" class="banner" role="status">
+          <strong>历史查看 · {{ bucketLabel(bucket.at) }} 起 {{ data.bucket_seconds / 60 }} 分钟</strong>
+          <button type="button" @click="change('current')">返回实时</button>
+          <div>成功 {{ bucket.succeeded }} · 失败 {{ bucket.failed }} · 跳过 {{ bucket.skipped }} · 重试 {{ bucket.retries }} · 合并槽位 {{ bucket.coalesced_slots }}</div>
+          <div>尝试耗时 n={{ bucket.n }} {{ !bucket.n ? '无样本' : bucket.small_sample ? '样本少于 20，仅供参考' : '' }}
+            <span v-if="bucket.n"> · P50 {{ bucket.p50_ms }} ms · P95 {{ bucket.p95_ms }} ms</span></div>
+          <div v-for="point in selectedHost" :key="point.at">
+            {{ bucketLabel(point.at) }} · {{ stateNames[point.status] }}
+            · 内存 {{ point.memory_usage_pct == null ? '—' : point.memory_usage_pct + '%' }}
+            · 磁盘 {{ point.disk_usage_pct == null ? '—' : point.disk_usage_pct + '%' }}
+          </div>
+          <div v-for="event in selectedEvents" :key="event.at + event.event">
+            {{ bucketLabel(event.at) }} · {{ eventNames[event.event] }}
+          </div>
+          <small>仅下方拓扑切换到历史证据，告警仍为实时状态。</small>
+        </div>
+        <div ref="events" class="row events" tabindex="-1">
+          <span>备份事件</span>
+          <span v-if="!data.backup_events.length">本时段无记录</span>
+          <button v-for="event in data.backup_events" :key="event.finished_at + event.kind" type="button"
+            :aria-pressed="indexAt(data, event.finished_at) === cursor" @click="inspect(indexAt(data, event.finished_at))">
+            {{ bucketLabel(event.finished_at) }} · {{ backupNames[event.kind] }} · {{ event.status === 'VERIFIED' ? '已验证' : '失败' }}
+          </button>
+          <span>维护事件</span>
+          <span v-if="!data.annotations.length">本时段无记录</span>
+          <button v-for="event in data.annotations" :key="event.at + event.event" type="button"
+            @click="inspect(indexAt(data, event.at))">{{ bucketLabel(event.at) }} · {{ eventNames[event.event] }}</button>
+        </div>
+        <small>备份事件按实际完成时间显示，维护中的恢复记录单独列示。</small>
+      </template>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.timeline { padding: 16px; min-width: 0; color: var(--pam-ink); }
+header, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+h2 { margin: 0 auto 0 0; font-size: 17px; }
+.row, small { display: flex; margin-top: 10px; }
+button, select { padding: 6px 10px; color: inherit; border: 1px solid var(--pam-muted); border-radius: 8px; background: var(--pam-surface); cursor: pointer; }
+button[aria-pressed=true], .banner { color: var(--pam-accent); border-color: currentColor; }
+.banner { padding: 12px; margin-top: 10px; border-left: 3px solid; line-height: 1.8; }
+.banner button { margin-left: 8px; }
+.events { max-height: 140px; overflow: auto; }
+.host { margin-top: 16px; }
+.host svg { display: block; width: 100%; height: 64px; color: var(--pam-accent); background: var(--pam-inset); }
+.band, .extent { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; }
+.band span { height: 10px; background: var(--pam-muted); }
+.band [data-state="HEALTHY"] { background: var(--pam-success); }
+.band [data-state="DEGRADED"] { background: var(--pam-danger); }
+</style>

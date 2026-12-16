@@ -71,3 +71,41 @@ def test_inactive_protection_and_expired_certificate_do_not_count_as_healthy(rec
     row['tls_not_after'] = NOW.isoformat()
     save()
     assert read_formal_runtime(root, ORIGIN, now=NOW)['reason'] == 'FORMAL_TLS_EXPIRED'
+
+
+def test_hour_window_cache_gaps_and_invalid_capacity(receipt, monkeypatch):
+    from pam.api import formal_runtime_observation as history
+
+    root, row, _ = receipt
+    day = root / 'runtime-history' / NOW.date().isoformat()
+    day.mkdir(mode=0o700, parents=True)
+    day.parent.chmod(0o700)
+    monkeypatch.setattr(history, 'monotonic', lambda: 12)
+    calls = []
+    original = history.read_formal_evidence
+
+    def read(directory, name):
+        calls.append(name)
+        return original(directory, name)
+
+    monkeypatch.setattr(history, 'read_formal_evidence', read)
+    read_formal_runtime(root, ORIGIN, now=NOW)
+    assert calls == ['runtime.json']
+    for offset in (0, 10):
+        at = NOW + timedelta(minutes=offset)
+        item = dict(row, sampled_at=at.isoformat(), disk_total_bytes=0, stop_requested=bool(offset))
+        path = day / f'{at.hour}.json'
+        path.write_text(json.dumps([item]))
+        path.chmod(0o600)
+    end = NOW + timedelta(minutes=15)
+    points = history.read_runtime_history(root, NOW, end)
+    assert history.read_runtime_history(root, NOW, end) == points
+    assert calls == ['runtime.json', '13.json', '14.json']
+    assert points[0]['memory_usage_pct'] == 25 and points[0]['disk_usage_pct'] is None
+    band = history.runtime_band(points, NOW, end)
+    assert [b['status'] for b in band] == ['HEALTHY', 'UNKNOWN', 'DEGRADED']
+    assert band[1]['start'] == NOW + timedelta(minutes=5)
+    monkeypatch.setattr(history, 'monotonic', lambda: 42)
+    path.write_bytes(b' ' * 16385)
+    assert history.read_runtime_history(root, NOW, end) == points[:1]
+    assert calls[-2:] == ['13.json', '14.json']

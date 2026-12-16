@@ -1,7 +1,7 @@
 """Independent read-only sampling of the formal listener, services and host capacity."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPException, HTTPResponse
 import json
 import os
@@ -10,6 +10,7 @@ import re
 import shutil
 import socket
 import ssl
+import stat
 import subprocess
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
@@ -107,7 +108,8 @@ def sample(origin, data_root, receipt_root):
 
 def require_private_root(root):
     if (not root.is_absolute() or root.resolve(strict=True) != root or not root.is_dir()
-            or root.stat().st_uid != os.geteuid() or root.stat().st_mode & 0o077):
+            or (os.name == 'posix' and (root.stat().st_uid != os.geteuid()
+                or stat.S_IMODE(root.stat().st_mode) != 0o700))):
         raise ValueError('Use a private formal operations directory.')
 
 
@@ -119,9 +121,138 @@ def write_receipt(root, row):
             json.dump(row, output, ensure_ascii=True)
             output.flush()
             os.fsync(output.fileno())
+            output.close()
             os.replace(pending, root / 'runtime.json')
         finally:
             pending.unlink(missing_ok=True)
+
+
+HISTORY_LIMIT = 16 * 1024
+
+
+def utc_stamp(value):
+    stamp = datetime.fromisoformat(value)
+    if stamp.utcoffset() is None:
+        raise ValueError('Expected aware timestamp.')
+    return stamp.astimezone(timezone.utc)
+
+
+def _private_file(info):
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > HISTORY_LIMIT
+            or (os.name == 'posix' and (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600))):
+        raise ValueError('Expected private history file.')
+
+
+def read_history(path):
+    require_private_root(path.parent)
+    try:
+        _private_file(path.lstat())
+    except FileNotFoundError:
+        return []
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        _private_file(os.fstat(stream.fileno()))
+        raw = stream.read(HISTORY_LIMIT + 1)
+    if len(raw) > HISTORY_LIMIT:
+        raise ValueError('History too large.')
+    rows = json.loads(raw)
+    if not isinstance(rows, list):
+        raise ValueError('Expected history array.')
+    return rows
+
+
+def write_history(path, rows):
+    require_private_root(path.parent)
+    raw = json.dumps(rows, separators=(',', ':')).encode('ascii')
+    while len(raw) > HISTORY_LIMIT and rows:
+        rows = rows[1:]
+        raw = json.dumps(rows, separators=(',', ':')).encode('ascii')
+    with NamedTemporaryFile(dir=path.parent, prefix='.history-', delete=False) as output:
+        pending = Path(output.name)
+        try:
+            if os.name == 'posix':
+                os.fchmod(output.fileno(), 0o600)
+            output.write(raw)
+            output.flush()
+            os.fsync(output.fileno())
+            output.close()
+            try:
+                _private_file(path.lstat())
+            except FileNotFoundError:
+                pass
+            os.replace(pending, path)
+        finally:
+            pending.unlink(missing_ok=True)
+
+
+def _sample_fields(row):
+    def state(value):
+        return value if value in ('active', 'inactive', 'failed', 'activating', 'deactivating') else None
+
+    units = row.get('units', {})
+    expiry = row.get('tls_not_after')
+    result = dict(sampled_at=utc_stamp(row['sampled_at']).isoformat(),
+                  units={name: state(units.get(name)) for name in FORMAL_UNITS},
+                  storage_guard=state(row.get('storage_guard')),
+                  tls_not_after=utc_stamp(expiry).isoformat() if expiry else None)
+    for key in ('https_reachable', 'stop_requested'):
+        result[key] = row.get(key) if type(row.get(key)) is bool else None
+    for key in ('memory_available_bytes', 'memory_total_bytes', 'disk_free_bytes', 'disk_total_bytes'):
+        value = row.get(key)
+        result[key] = value if type(value) is int and 0 <= value <= 10**18 else None
+    return result
+
+
+def write_history_shard(root, row):
+    require_private_root(root)
+    stamp = utc_stamp(row['sampled_at'])
+    history = root / 'runtime-history'
+    day = history / stamp.date().isoformat()
+    for directory in (history, day):
+        directory.mkdir(mode=0o700, exist_ok=True)
+        require_private_root(directory)
+    path = day / f'{stamp.hour:02}.json'
+    samples = {}
+    for item in [*read_history(path), row]:
+        clean = _sample_fields(item)
+        at = clean['sampled_at']
+        if at[:13] == stamp.isoformat()[:13]:
+            samples[at] = clean
+    write_history(path, [samples[key] for key in sorted(samples, key=utc_stamp)])
+
+
+def prune_history_shards(root, now, retention_days=8):
+    require_private_root(root)
+    history = root / 'runtime-history'
+    if not history.exists():
+        return
+    require_private_root(history)
+    if retention_days < 1 or now.utcoffset() is None:
+        raise ValueError('Invalid retention window.')
+    cutoff = now.astimezone(timezone.utc).date() - timedelta(days=retention_days - 1)
+    for day in history.iterdir():
+        if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day.name):
+            continue
+        try:
+            if datetime.fromisoformat(day.name).date() >= cutoff:
+                continue
+            require_private_root(day)
+            for path in day.iterdir():
+                if re.fullmatch(r'(?:[01][0-9]|2[0-3])[.]json', path.name):
+                    _private_file(path.lstat())
+                    path.unlink()
+            day.rmdir()
+        except (OSError, ValueError):
+            continue
+
+
+def record_history(root, row):
+    try:
+        write_history_shard(root, row)
+        prune_history_shards(root, utc_stamp(row['sampled_at']))
+    except Exception:
+        # Optional projection must never invalidate a published receipt.
+        pass
 
 
 def main():
@@ -130,7 +261,9 @@ def main():
     parser.add_argument('--data-root', type=Path, required=True)
     parser.add_argument('--receipt-root', type=Path, required=True)
     args = parser.parse_args()
-    write_receipt(args.receipt_root, sample(args.origin, args.data_root, args.receipt_root))
+    row = sample(args.origin, args.data_root, args.receipt_root)
+    write_receipt(args.receipt_root, row)
+    record_history(args.receipt_root, row)
 
 
 if __name__ == '__main__':

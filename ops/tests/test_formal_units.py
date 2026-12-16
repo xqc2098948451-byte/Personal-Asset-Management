@@ -187,5 +187,97 @@ class FormalReleaseCheckTest(unittest.TestCase):
                                scheduler_entry='/previous/backend/manage.py')
 
 
+def test_private_utc_shards_and_retention(tmp_path):
+    import json
+    import os
+    from datetime import datetime, timedelta
+    import pytest
+
+    at = datetime.fromisoformat('2026-11-28T07:00:00+08:00')
+    row = dict(origin='private', units={observer.FORMAL_UNITS[0]: 'private'}, storage_guard='private')
+    for minute in [*range(55), 50]:
+        row.update(sampled_at=(at + timedelta(minutes=minute)).isoformat())
+        observer.write_history_shard(tmp_path, row)
+    path = tmp_path / 'runtime-history' / '2026-11-27' / '23.json'
+    raw = path.read_bytes()
+    assert len(raw) <= 16384 and b'private' not in raw
+    times = [item['sampled_at'] for item in json.loads(raw)]
+    assert times == sorted(set(times)) and len(times) >= 12
+    if os.name == 'posix':
+        assert path.stat().st_mode & 0o777 == 0o600
+        assert path.parent.stat().st_mode & 0o777 == 0o700
+    observer.prune_history_shards(tmp_path, at + timedelta(days=7))
+    assert path.exists()
+    other = path.with_name('keep.txt')
+    other.touch()
+    observer.prune_history_shards(tmp_path, at + timedelta(days=8))
+    assert not path.exists() and other.exists()
+    path.hardlink_to(other)
+    with pytest.raises(ValueError):
+        observer.write_history_shard(tmp_path, row)
+    assert other.read_bytes() == b''
+
+
+def test_reject_symlink_and_insecure_directory(tmp_path):
+    import os
+    import stat
+    import pytest
+
+    row = dict(sampled_at='2026-12-01T00:00:00Z')
+    target = tmp_path / 'target'
+    target.mkdir(mode=0o700)
+    history = tmp_path / 'runtime-history'
+    if os.name == 'posix':
+        target.chmod(0o755)
+        with pytest.raises(ValueError):
+            observer.write_history_shard(target, row)
+        target.chmod(0o700)
+        history.symlink_to(target, target_is_directory=True)
+        with pytest.raises(ValueError):
+            observer.write_history_shard(tmp_path, row)
+        assert not list(target.iterdir())
+    # Exercise the file-type guard even on Windows without symlink privileges.
+    link = SimpleNamespace(st_mode=stat.S_IFLNK | 0o600)
+    with pytest.raises(ValueError):
+        observer._private_file(link)
+
+
+def test_alert_and_atomic_receipt_survive_projection_failure(tmp_path, capsys):
+    import json
+    from ops.server.formal import runtime_observer as service
+
+    row = dict(sampled_at='2026-12-01T00:00:00Z', units=dict.fromkeys(observer.FORMAL_UNITS, 'active'),
+               storage_guard='active', stop_requested=True, https_reachable=True, tls_not_after=None,
+               memory_total_bytes=None, memory_available_bytes=None, disk_total_bytes=None, disk_free_bytes=None)
+    args = ['observer', '--origin', 'https://example.test', '--data-root', str(tmp_path),
+            '--receipt-root', str(tmp_path)]
+    with (patch('sys.argv', args), patch.object(service, 'sample', return_value=row),
+          patch.object(observer, 'write_history_shard', side_effect=RuntimeError) as write):
+        service.main()
+    write.assert_called_once_with(tmp_path, row)
+    assert json.loads((tmp_path / 'runtime.json').read_bytes()) == row
+    assert json.loads(capsys.readouterr().out)['reasons'] == ['collection_stop_requested']
+
+
+def test_backup_projection_is_optional_and_redacted(tmp_path):
+    from datetime import datetime, timezone
+    import json
+    from ops.server.formal import backup_daily as backup
+
+    at = datetime.now(timezone.utc).isoformat()
+    row = dict(daily=dict(scheduled_for=at, started_at=at, finished_at=at, status='VERIFIED',
+                          ciphertext_sha256='private'), restore=dict(finished_at=at, status='FAILED'))
+    path = tmp_path / 'formal-backup-history.json'
+    with patch.object(backup, 'OPERATIONS', tmp_path), patch.object(backup.backup_postgres, 'BACKUPS', tmp_path):
+        backup.publish_history(row)
+        backup.publish_history(row)
+        assert len(json.loads(path.read_bytes())) == 2 and b'private' not in path.read_bytes()
+        assert path.stat().st_size <= 16384
+        with (patch.object(backup, '_private_directory'), patch.object(backup, '_read_private', return_value='{}'),
+              patch.object(backup, 'publish_history', side_effect=RuntimeError)):
+            backup.publish(row)
+        assert json.loads((tmp_path / backup.JOURNAL).read_bytes()) == row
+
+
 if __name__ == '__main__':
     unittest.main()

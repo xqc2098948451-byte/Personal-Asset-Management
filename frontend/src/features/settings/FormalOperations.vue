@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { bucketLabel, resourcePath, type HostHistory } from './monitor-series'
 import type { AdminHealth, AdminSettings } from './contracts'
 import { operationalLabel, operationalReason, when } from './format'
 
-const props = defineProps<{ health: AdminHealth | null; settings: AdminSettings | null; now: number }>()
+const props = defineProps<{ health: AdminHealth | null; settings: AdminSettings | null; now: number; history?: HostHistory }>()
 const email = computed(() => props.health?.collectors.sources?.find(s => s.identifier === 'email_alerts'))
 const runtime = computed(() => props.health?.formal_runtime)
 const business = computed(() => props.health?.formal_business)
@@ -100,6 +101,11 @@ function resource(label: string, remainderLabel: string, free?: number | null, t
   return { label, remainderLabel, free, total, usage, level }
 }
 
+const trends = computed(() => {
+  const data = props.history
+  return data && Date.parse(data.end) - Date.parse(data.start) === 86400000
+    ? [resourcePath(data, 'memory_usage_pct'), resourcePath(data, 'disk_usage_pct')] : []
+})
 const resources = computed(() => [
   resource('内存使用率', '可用 / 总量', runtime.value?.memory_available_bytes, runtime.value?.memory_total_bytes),
   resource('磁盘使用率', '数据库文件系统余量 / 总量', runtime.value?.disk_free_bytes, runtime.value?.disk_total_bytes),
@@ -151,10 +157,16 @@ const resources = computed(() => [
           </div>
         </dl>
         <dl class="host-usage">
-          <div v-for="{ label, remainderLabel, free, total, usage, level } in resources" :key="label">
+          <div v-for="({ label, remainderLabel, free, total, usage, level }, i) in resources" :key="label">
             <dt>{{ label }}</dt>
             <dd class="usage-value">{{ usage == null ? '待核实' : usage + '%' }}</dd>
             <dd v-if="usage != null" class="usage-bar"><progress :aria-label="label" :value="usage" :data-level="level" max="100"></progress></dd>
+            <dd v-if="history && trends[i]" class="usage-detail">
+              <svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="label + ' 24 小时趋势'">
+                <path :d="trends[i]" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+              </svg>
+              <small>24 小时 · 截至 {{ bucketLabel(history.end) }}</small>
+            </dd>
             <dd class="usage-detail"><small>{{ remainderLabel }} {{ size(free) }} / {{ size(total) }}</small></dd>
           </div>
         </dl>
@@ -308,6 +320,7 @@ small { display: block; font-weight: 400; }
 .business-gap { font-weight: 650; }
 .host-usage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; margin-top: 8px; }
 .host-usage > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; border-top: 1px solid var(--pam-border-soft); }
+.spark { width: 100%; height: 34px; display: block; color: var(--pam-accent); }
 .usage-bar, .usage-detail { grid-column: 1 / -1; }
 progress { --usage-fill: var(--pam-success); display: block; width: 100%; height: 5px; appearance: none; border: 0; background: var(--pam-inset); }
 progress[data-level="warn"] { --usage-fill: var(--pam-warning); }

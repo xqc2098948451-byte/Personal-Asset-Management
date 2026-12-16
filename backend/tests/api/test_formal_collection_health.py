@@ -21,6 +21,20 @@ def _calendar_definition():
                                         enabled=True, start_at=ACTIVE, interval_seconds=3600)
 
 
+def test_latest_job_trace_metadata_without_additional_reads(strategy_disk):
+    from pam.api.system_health import _jobs
+    definition = _calendar_definition()
+    with CaptureQueriesContext(connection) as before:
+        _jobs()
+    run = JobRun.objects.create(definition=definition, scheduled_slot=ACTIVE, config_version=7,
+        status='SUCCEEDED', started_at=ACTIVE, finished_at=ACTIVE, attempt=2, fencing_generation=4, coalesced_slots=3)
+    with CaptureQueriesContext(connection) as after:
+        job = next(row for row in _jobs() if row['job_key'] == definition.job_key)
+    assert len(after) == len(before)
+    assert dict(run_id=str(run.pk), attempt=2, finished_at=ACTIVE, config_version=7,
+                fencing_generation=4, coalesced_slots=3).items() <= job.items()
+
+
 def test_formal_lane_summary_uses_its_own_failed_run(strategy_disk, profile):
     from pam.api.formal_collection_health import read_formal_collection_lanes
 

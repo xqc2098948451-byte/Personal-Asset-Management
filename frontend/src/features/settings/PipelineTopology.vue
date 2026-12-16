@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { init } from '../../charts/echarts'
+import { graphHeight, monitorOptions } from '../../charts/monitor-options'
+import { theme } from '../theme/seasonal-theme'
+import { historicalGraph, bucketLabel } from './monitor-series'
+import { when } from './format'
+import { monitorJobs, type Timeline } from './contracts'
+import { compactTopology, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
+import type { MonitorSelection } from './useMonitorSelection'
+
+const props = defineProps<{ graph: Topology; timeline?: Timeline; selection: MonitorSelection; historical: boolean; problemIds?: Map<string, string> }>()
+const emit = defineEmits<{ selectEntity: [node?: Entity]; hops: [value: Hops]; task: [lane: string, open: boolean, jobKey?: string]; problems: [ids: string[]] }>()
+const graph = computed(() => props.selection.cursorAt
+  ? historicalGraph(props.graph, props.timeline, props.selection.cursorAt) : props.graph)
+const expanded = ref(true)
+const all = ref(false)
+const mobile = ref(false)
+const canvas = ref<HTMLElement>()
+const picker = ref<HTMLSelectElement>()
+const types = { source: '来源', job: '任务', dataset: '数据集', consumer: '使用方', service: '服务' }
+const directory = computed(() => Object.entries(types).map(([type, label]) => ({
+  label, items: graph.value.nodes.filter(node => node.type === type),
+})))
+const byId = computed(() => new Map(graph.value.nodes.map(node => [node.id, node])))
+const selected = computed(() => byId.value.get(props.selection.entityId ?? ''))
+const current = computed(() => selected.value ?? graph.value.nodes.find(node => node.lanes.length && needsAttention(node)) ??
+  graph.value.nodes.find(node => node.type === 'dataset') ?? graph.value.nodes[0])
+const path = computed(() => focusPath(graph.value, current.value?.id ?? '', props.selection.hops))
+const focus = computed(() => selected.value ? path.value.ids : new Set<string>())
+const visible = computed(() => all.value ? graph.value : compactTopology(graph.value, focus.value))
+const related = computed(() => [...(props.problemIds ?? [])].filter(([, id]) => path.value.ids.has(id)).map(([id]) => id))
+const grouped = computed(() => {
+  const shown = new Set(visible.value.nodes.map(node => node.id))
+  return directory.value.map(group => ({ ...group, items: group.items.filter(node => !shown.has(node.id)) }))
+    .filter(group => group.items.length)
+})
+const sections = computed(() => [
+  { title: '上游', ids: [...path.value.upstream].reverse() },
+  { title: '当前', ids: current.value ? [current.value.id] : [] },
+  { title: '下游', ids: path.value.downstream },
+])
+function pathEvidence(id: string) {
+  const upstream = path.value.upstream.includes(id)
+  const evidence = graph.value.edges.filter(edge => upstream
+    ? edge.source === id && path.value.ids.has(edge.target)
+    : edge.target === id && path.value.ids.has(edge.source))
+  return [...new Set(evidence.map(edge => edge.evidence === 'OBSERVED' ? '实测关联' : '声明依赖'))].join(' / ')
+}
+function select(id: string) { emit('selectEntity', byId.value.get(id)) }
+async function reveal() {
+  expanded.value = true
+  await nextTick()
+  picker.value?.focus()
+  picker.value?.scrollIntoView?.({ block: 'center' })
+}
+defineExpose({ reveal })
+
+let chart: ReturnType<typeof init> | undefined
+let observer: ResizeObserver | undefined
+let media: MediaQueryList | undefined
+function syncMedia() { mobile.value = !!media?.matches }
+function draw() {
+  const el = canvas.value
+  if (!el?.clientWidth) return
+  if (!chart) {
+    chart = init(el, undefined, { renderer: 'svg' })
+    chart.on('click', event => { if (event.dataType === 'node') select(event.name) })
+  }
+  chart.resize()
+  chart.setOption(monitorOptions(visible.value, focus.value, selected.value?.id ?? null, theme.value, el.clientWidth), true)
+}
+function dispose() {
+  observer?.disconnect()
+  chart?.dispose()
+  chart = undefined
+}
+onMounted(() => {
+  media = window.matchMedia?.('(max-width: 640px)')
+  syncMedia()
+  media?.addEventListener?.('change', syncMedia)
+})
+watch(canvas, el => {
+  dispose()
+  if (!el) return
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(draw)
+    observer.observe(el)
+  }
+  draw()
+}, { flush: 'post' })
+watch([visible, focus, theme], draw, { flush: 'post' })
+watch(() => props.selection.entityId, () => {
+  if (canvas.value?.parentElement) canvas.value.parentElement.scrollTop = 0
+}, { flush: 'post' })
+onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMedia) })
+</script>
+
+<template>
+  <section class="pipeline bento-card" aria-label="数据血缘">
+    <header>
+      <h2>数据血缘</h2>
+      <small>{{ graph.nodes.length }} 个节点</small>
+      <button type="button" :aria-expanded="expanded" aria-controls="lineage-body" @click="expanded = !expanded">{{ expanded ? '收起' : '展开' }}拓扑</button>
+    </header>
+    <div v-if="expanded" id="lineage-body">
+      <p v-if="selection.cursorAt" role="status">历史证据 · {{ bucketLabel(selection.cursorAt) }}（北京时间） · 主机运行状态 UNKNOWN（暂无历史采样）</p>
+      <p v-else-if="historical" role="status">上次快照，仅供参考</p>
+      <div class="controls">
+        <select ref="picker" :value="selected?.id ?? ''" aria-label="定位血缘节点" @change="select(($event.target as HTMLSelectElement).value)">
+          <option value="">全部节点</option>
+          <optgroup v-for="group in directory" :key="group.label" :label="group.label">
+            <option v-for="node in group.items" :key="node.id" :value="node.id">{{ node.label }} · {{ node.id }}</option>
+          </optgroup>
+        </select>
+        <button v-for="value in (['full', 1] as const)" :key="value" type="button" :aria-pressed="selection.hops === value" @click="emit('hops', value)">{{ value === 1 ? '一跳' : '完整路径' }}</button>
+        <button v-if="!mobile && graph.nodes.length > 40" type="button" @click="all = !all">{{ all ? '精简视图' : '展开全部' }} · {{ visible.nodes.length }}/{{ graph.nodes.length }}</button>
+      </div>
+      <div class="layout">
+        <div v-if="mobile" class="paths" aria-label="上下游路径">
+          <details v-for="section in sections" :key="section.title" open>
+            <summary>{{ section.title }} · {{ section.ids.length }}</summary>
+            <button v-for="id in section.ids" :key="id" type="button" :aria-pressed="id === current?.id" @click="select(id)">
+              {{ byId.get(id)?.label }} · {{ id }}
+              <small v-if="id !== current?.id">{{ pathEvidence(id) }}</small>
+            </button>
+          </details>
+        </div>
+        <div v-else>
+          <small>实线 · 实测关联 / 虚线 · 声明依赖 / 红色 · 需关注</small>
+          <div class="columns"><span>来源</span><span>任务</span><span>数据集</span><span>使用方 / 服务</span></div>
+          <div class="viewport" tabindex="0" role="region" aria-label="血缘图，可用上方列表定位节点">
+            <div ref="canvas" aria-hidden="true" :style="{ height: graphHeight(visible) + 'px' }" />
+          </div>
+          <details v-if="grouped.length" class="paths">
+            <summary>已分组节点 · {{ grouped.map(group => group.label + ' ' + group.items.length).join(' / ') }}</summary>
+            <template v-for="group in grouped" :key="group.label">
+              <button v-for="node in group.items" :key="node.id" type="button" @click="select(node.id)">{{ group.label }} · {{ node.label }}</button>
+            </template>
+          </details>
+        </div>
+        <aside v-if="current" aria-label="节点详情" aria-live="polite">
+          <small>{{ types[current.type] }} · {{ current.id }}</small>
+          <h3>{{ current.label }}</h3>
+          <dl>
+            <dt>状态</dt><dd>{{ current.status }}</dd>
+            <dt>证据</dt><dd>{{ current.evidence === 'OBSERVED' ? (selection.cursorAt ? '时段回执' : '快照记录') : '目录声明' }}</dd>
+            <dt>配置版本</dt><dd>{{ current.version ?? '未提供' }}</dd>
+            <dt>最近成功</dt><dd>{{ when(current.lastSuccess, false) }}</dd>
+          </dl>
+          <button v-if="selected" type="button" @click="emit('selectEntity')">清除定位</button>
+          <button v-if="!selection.cursorAt && related.length" type="button" aria-haspopup="dialog" @click="emit('problems', related)">关联问题 · {{ related.length }}</button>
+          <div v-for="lane in selection.cursorAt ? [] : current.lanes" :key="lane" class="actions">
+            <small v-if="current.lanes.length > 1">{{ lane }}</small>
+            <button type="button" :aria-label="'筛选任务 ' + lane" @click="emit('task', lane, false)">筛选任务</button>
+            <button type="button" :aria-label="'打开任务 ' + lane" aria-haspopup="dialog" @click="emit('task', lane, true)">打开任务</button>
+            <button v-if="current.jobKey && monitorJobs.includes(current.jobKey)" type="button" aria-haspopup="dialog"
+              @click="emit('task', lane, true, current.jobKey)">执行追踪</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.pipeline { min-width: 0; padding: 18px; color: var(--pam-ink); overflow-wrap: anywhere; }
+.pipeline * { min-width: 0; box-sizing: border-box; }
+header, .controls, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+h2, h3 { margin: 0; font-size: 17px; }
+header button { margin-left: auto; }
+small, dt { color: var(--pam-muted); font-size: 12px; }
+.controls { margin: 14px 0; }
+select, button, summary { font: inherit; font-size: 13px; cursor: pointer; color: var(--pam-link); padding: 7px 11px; max-width: 100%; }
+select, button { border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-surface); }
+select { flex: 1 1 200px; width: 100%; text-overflow: ellipsis; }
+button:hover, button[aria-pressed=true] { background: var(--pam-accent-soft); border-color: var(--pam-accent); }
+:focus-visible { outline: 2px solid var(--pam-accent); outline-offset: 2px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; }
+.columns { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin: 12px 0; font-size: 13px; }
+.viewport, aside { max-height: 420px; overflow: auto; }
+aside, details { padding: 12px; background: var(--pam-glass-inset); border-radius: var(--pam-control-radius); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 8px; font-size: 13px; }
+dd { margin: 0; text-align: right; }
+.actions, details { margin-top: 8px; }
+.actions small { width: 100%; }
+.paths button { width: 100%; display: block; text-align: left; margin: 4px 0; }
+.paths small { display: block; }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .pipeline { padding: 12px; }
+  select, button, summary { min-height: 44px; }
+  aside { max-height: none; }
+}
+</style>

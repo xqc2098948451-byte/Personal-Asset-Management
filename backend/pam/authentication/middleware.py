@@ -19,7 +19,8 @@ from pam.authentication.owner import is_owner
 from . import managed_accounts as managed
 
 PUBLIC_PATHS = frozenset({"/alive/", "/auth/csrf/", "/auth/login/"})
-ADMIN_PATHS = frozenset({'csrf', 'login', 'logout', 'session', 'managed-accounts',
+MONITOR_PATHS = frozenset({'system-monitor-runs', 'system-monitor-run-detail', 'system-monitor-timeline'})
+ADMIN_PATHS = MONITOR_PATHS | frozenset({'csrf', 'login', 'logout', 'session', 'managed-accounts',
     'managed-account-activate', 'managed-account-reset-complete', 'managed-account-reissue',
     'managed-account-disable', 'managed-account-note', 'managed-account-enable',
     'managed-account-reset-password', 'managed-account-delete', 'system-health', 'system-settings'})
@@ -61,7 +62,10 @@ class SecurityHeadersMiddleware:
             response = error(request, "INVALID_HOST", "Request host rejected.", 400)
         else:
             response = self.get_response(request)
-        response["Cache-Control"] = "no-store"
+        monitor = getattr(getattr(request, 'resolver_match', None), 'url_name', None) in MONITOR_PATHS
+        response["Cache-Control"] = "private, no-store" if monitor else "no-store"
+        if monitor:
+            patch_vary_headers(response, ('Cookie',))
         response["X-Frame-Options"] = "DENY"
         # Inline styles accommodate Vue/Element Plus/ECharts; scripts still default to self only.
         response["Content-Security-Policy"] = (
@@ -119,7 +123,7 @@ class OwnerSessionMiddleware(MiddlewareMixin):
                         return error(request, 'ACCOUNT_SESSION_CHANGED', 'Account session changed.', 409)
                 if role == managed.ACCOUNT_ADMIN and request.resolver_match.url_name not in ADMIN_PATHS:
                     return error(request, 'ACCOUNT_ACCESS_REQUIRED', 'Personal account access required.', 403)
-                if role == managed.INVESTOR and request.resolver_match.url_name in ('system-health', 'system-settings'):
+                if role == managed.INVESTOR and request.resolver_match.url_name in ('system-health', 'system-settings', *MONITOR_PATHS):
                     return error(request, 'ACCOUNT_ADMIN_REQUIRED', 'Account administrator required.', 403)
                 request.session[LAST_SEEN] = current
                 request.session.set_expiry(max(1, math.ceil(min(

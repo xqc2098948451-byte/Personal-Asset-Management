@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
+import MonitorTimeline from '../features/settings/MonitorTimeline.vue'
+import type { Timeline } from '../features/settings/contracts'
+import PipelineTopology from '../features/settings/PipelineTopology.vue'
+import { buildTopology, type Entity } from '../features/settings/monitor-topology'
+import { useMonitorSelection } from '../features/settings/useMonitorSelection'
 import { api } from '../api/client'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
@@ -9,7 +14,7 @@ import CalendarStatus from '../features/settings/CalendarStatus.vue'
 import CollectionTasks from '../features/settings/CollectionTasks.vue'
 import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
-import { adminSettingsData, readAdminHealth, readSystem } from '../features/settings/contracts'
+import { adminSettingsData, monitorJobs, readAdminHealth, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
 import { collectionImpact, collectionJobLane, collectionProblemEvidence, monitorEvidence, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
@@ -130,6 +135,59 @@ const problems = computed(() => {
   }))
 })
 
+const topology = computed(() => buildTopology(taskList.value.rows, healthData.value, jobVersions.value, problems.value))
+const pipeline = ref<InstanceType<typeof PipelineTopology>>()
+const overview = ref<InstanceType<typeof MonitorOverview>>()
+const { selection, selectEntity } = useMonitorSelection()
+const timelinePanel = ref<InstanceType<typeof MonitorTimeline>>()
+const timeline = shallowRef<Timeline>()
+const hostHistory = shallowRef<Timeline>()
+function inspectHistory(range: string, at: string | null, data?: Timeline) {
+  selection.range = range
+  selection.cursorAt = at
+  timeline.value = at ? data : undefined
+}
+const laneFilter = ref<string | null>(null)
+const openTask = ref<{ lane: string; trace?: boolean; jobKey?: string } | null>(null)
+const traceLanes = computed(() => {
+  const result = new Map<string, string>()
+  for (const problem of problems.value) {
+    const node = topology.value.nodes.find(item => item.id === topology.value.problemIds.get(problem.id))
+    const lane = node?.lanes[0]
+    if (lane && node?.jobKey && monitorJobs.includes(node.jobKey)) result.set(problem.id, lane)
+  }
+  return result
+})
+function traceProblem(problem: MonitorProblem) {
+  const lane = traceLanes.value.get(problem.id)
+  const node = topology.value.nodes.find(item => item.id === topology.value.problemIds.get(problem.id))
+  if (lane) inspectTask(lane, true, node?.jobKey)
+}
+function choose(node?: Entity) {
+  selectEntity(node)
+  laneFilter.value = null
+}
+function locateProblem(problem: MonitorProblem) {
+  timelinePanel.value?.clearCursor()
+  const id = topology.value.problemIds.get(problem.id)
+  choose(topology.value.nodes.find(node => node.id === id))
+  pipeline.value?.reveal()
+}
+function locateLane(lane: string, reveal: boolean) {
+  timelinePanel.value?.clearCursor()
+  const nodes = topology.value.nodes.filter(node => node.lanes.includes(lane))
+  selectEntity(nodes.find(node => node.id === 'dataset:' + lane) ?? nodes.find(node => node.type === 'dataset') ?? nodes[0], lane)
+  if (reveal) pipeline.value?.reveal()
+}
+function inspectTask(lane: string, open: boolean, jobKey?: string) {
+  if (open) openTask.value = { lane, trace: !!jobKey, jobKey }
+  else laneFilter.value = lane
+}
+watch(topology, graph => {
+  if (selection.entityId && !graph.nodes.some(node => node.id === selection.entityId)) choose()
+  if (laneFilter.value && !taskList.value.rows.some(row => row.lane === laneFilter.value)) laneFilter.value = null
+})
+
 const unavailable = computed(() => !currentHealth.value || !settingsCurrent.value)
 const summary = computed(() => unavailable.value ? '当前运行资料待核验'
   : problems.value.length ? problems.value.length + ' 项需要关注' : '已读取的运行状态未发现异常')
@@ -149,7 +207,7 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
       :database-label="databaseLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summary"
       :stale-message="historical ? '部分状态待更新 · 上次记录仅供参考' : undefined"
       :problem-note="currentHealth ? '正式环境 · 最近读取 ' + when(health.receivedAt.value) : '当前运行状态待重新读取'"
-      formal @recheck="refresh">
+      ref="overview" topology formal :trace-lanes="traceLanes" @trace="traceProblem" @select-entity="locateProblem" @recheck="refresh">
       <ResourceFeedback hide-loading source="健康检查"
         :stale-at="!display.current(healthPath) ? display.metadata.get(healthPath)?.generated_at : undefined" :busy="health.busy.value" :error="health.error.value" :has-value="!!healthData"
         :received-at="health.receivedAt.value" @retry="health.refresh" />
@@ -157,8 +215,13 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
         :stale-at="!display.current(settingsPath) ? display.metadata.get(settingsPath)?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
-    <FormalOperations :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
-    <CollectionTasks formal :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
+    <MonitorTimeline ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
+    <PipelineTopology :timeline="timeline" ref="pipeline" :graph="topology" :selection="selection" :historical="!!healthData && !currentHealth"
+      :problem-ids="topology.problemIds" @problems="overview?.showRelated($event)"
+      @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
+    <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
+    <CollectionTasks formal topology :lane-filter="laneFilter" :open-task="openTask" @clear-lane="laneFilter = null"
+      @select-lane="locateLane" :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
       :formal-history="currentHealth?.collectors.formal_reference_history" review-purchase-notices
       @purchase-review-committed="refresh">
@@ -166,7 +229,7 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
         <CalendarStatus v-if="active" :path="settingsPath + '?calendar=1'" />
       </template>
     </CollectionTasks>
-    <BackupStatus formal :formal-evidence="currentHealth?.formal_backup" />
+    <BackupStatus formal @history="timelinePanel?.showEvents()" :formal-evidence="currentHealth?.formal_backup" />
   </div>
 </template>
 

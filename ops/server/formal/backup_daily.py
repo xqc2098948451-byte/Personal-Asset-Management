@@ -52,6 +52,31 @@ def locked_journal():
         yield raw
 
 
+def publish_history(row):
+    from ops.server.formal_runtime_observer import read_history, write_history, utc_stamp
+
+    path = OPERATIONS / 'formal-backup-history.json'
+    events = read_history(path)
+    for kind in ('daily', 'restore', 'independent'):
+        if kind in row:
+            events.append({**row[kind], 'kind': kind, 'scheduled_for': row['daily']['scheduled_for']})
+    today = datetime.now(timezone.utc).date()
+    unique = {}
+    for event in events:
+        kind, status = event['kind'], event['status']
+        if kind not in ('daily', 'restore', 'independent') or status not in ('VERIFIED', 'FAILED'):
+            continue
+        finish = utc_stamp(event['finished_at'])
+        if not 0 <= (today - finish.date()).days < 8:
+            continue
+        slot = utc_stamp(event['scheduled_for'])
+        start = utc_stamp(event['started_at']) if event.get('started_at') else None
+        if slot <= (start or finish) <= finish:
+            unique[finish, kind] = dict(kind=kind, status=status, scheduled_for=slot.isoformat(),
+                                        started_at=start.isoformat() if start else None, finished_at=finish.isoformat())
+    write_history(path, [unique[key] for key in sorted(unique)])
+
+
 def publish(row):
     # Keep successful and failed receipt snapshots, including the first historical manual round.
     history = backup_postgres.BACKUPS / 'receipts'
@@ -74,9 +99,15 @@ def publish(row):
             json.dump(row, output, sort_keys=True)
             output.flush()
             os.fsync(output.fileno())
+            output.close()
             os.replace(pending, current)
         finally:
             pending.unlink(missing_ok=True)
+    try:
+        publish_history(row)
+    except Exception:
+        # The locked primary publication above is authoritative.
+        pass
 
 
 def run():

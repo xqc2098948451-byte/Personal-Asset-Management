@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import type { Health } from './contracts'
+import { monitorJobs, type Health } from './contracts'
+import { collectionJobLane, scheduleRoot } from './problem-first'
+import RunTracePanel from './RunTracePanel.vue'
 import { marketDataRetention } from './formal-task-catalog'
 import type { MonitorTaskRow } from './formal-task-catalog'
 import { formalGroups, formalTaskSchedule, type FormalGroup } from './formal-task-schedule'
@@ -14,15 +16,18 @@ type Lane = MonitorTaskRow
 type Check = NonNullable<Lane['source_checks']>[number] & Pick<Lane, 'job' | 'service'>
 const props = defineProps<{
   lanes: Lane[]
+  laneFilter?: string | null
+  openTask?: { lane: string; trace?: boolean; jobKey?: string } | null
+  topology?: boolean
   historical?: boolean
-  collectors?: Pick<Health['collectors'], 'confirmed_collection' | 'weighted_yield'>
+  collectors?: Pick<Health['collectors'], 'confirmed_collection' | 'weighted_yield'> & Partial<Pick<Health['collectors'], 'jobs'>>
   formal?: boolean
   unconnected?: ReadonlySet<string>
   jobVersions?: ReadonlyMap<string, number>
   formalHistory?: Check[] | null
   reviewPurchaseNotices?: boolean
 }>()
-const emit = defineEmits<{ purchaseReviewCommitted: [] }>()
+const emit = defineEmits<{ purchaseReviewCommitted: []; selectLane: [lane: string, reveal: boolean]; clearLane: [] }>()
 const reviewPools = { 'dividend-announcements': 'DIVIDEND', 'gold-announcements': 'GOLD' } as const
 function reviewPool(check: Check) {
   if (!props.reviewPurchaseNotices || props.historical || props.unconnected?.has(check.lane)
@@ -115,6 +120,7 @@ function laneStatus(lane: Check) {
 }
 const statuses = computed(() => [...new Set(props.lanes.map(laneStatus))])
 const scoped = computed(() => props.lanes.filter(lane =>
+  (!props.laneFilter || lane.lane === props.laneFilter) &&
   (!group.value || (group.value === 'OTHER' ? !lane.groups?.length : lane.groups?.includes(group.value))) &&
   (!frequency.value || frequencyGroup(lane) === frequency.value)))
 const searchResults = computed(() => scoped.value.filter(lane => {
@@ -182,6 +188,19 @@ function slot(lane: Lane) {
 }
 const selectedId = ref<string | null>(null)
 const selected = computed(() => props.lanes.find(lane => lane.lane === selectedId.value))
+const initialTrace = ref(false)
+const preferredJob = ref<string>()
+const traceJobs = computed(() => {
+  const row = selected.value
+  if (!props.formal || !row) return []
+  const lanes = [row.lane, ...(row.source_checks ?? []).map(check => check.lane)]
+  const available = (props.collectors?.jobs ?? []).map(job => job.job_key)
+  if (row.job) available.push(row.job.job_key)
+  const keys = monitorJobs.filter(key => available.includes(key) && (key === row.job?.job_key ||
+    lanes.some(lane => lane === collectionJobLane(key) || scheduleRoot(lane) === collectionJobLane(key))))
+  const first = preferredJob.value
+  return first && keys.includes(first) ? [first, ...keys.filter(key => key !== first)] : keys
+})
 const selectedChecks = computed<Check[]>(() => selected.value ? selected.value.source_checks ?? [selected.value] : [])
 const selectedReceipt = computed(() => selected.value && receipt(selected.value))
 const selectedHistory = computed(() => props.formalHistory?.find(row => row.lane === selectedId.value))
@@ -191,10 +210,28 @@ const drawerReasons = computed(() => new Map(selectedChecks.value.map(check => {
 })))
 const drawerTime = (value?: string | null) => when(value, false)
 const dialog = ref<HTMLDialogElement | null>(null)
-async function showDetails(lane: Lane) {
+async function showDetails(lane: Lane, external = false) {
+  initialTrace.value = external && !!props.openTask?.trace
+  preferredJob.value = external ? props.openTask?.jobKey : undefined
   selectedId.value = lane.lane
+  if (!external) emit('selectLane', lane.lane, false)
   await nextTick()
-  dialog.value?.showModal()
+  if (selected.value && !dialog.value?.open) dialog.value?.showModal()
+}
+const resetLane = ref<HTMLButtonElement>()
+watch(() => props.laneFilter, async lane => {
+  if (!lane) return
+  term.value = status.value = frequency.value = group.value = ''
+  await nextTick()
+  resetLane.value?.focus()
+})
+watch(() => props.openTask, request => {
+  const lane = props.lanes.find(item => item.lane === request?.lane)
+  if (lane) showDetails(lane, true)
+})
+function locate(lane: string) {
+  dialog.value?.close()
+  emit('selectLane', lane, true)
 }
 function dismissBackdrop(event: MouseEvent) {
   const el = dialog.value
@@ -205,6 +242,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 <template>
   <section class="collection-tasks bento-card" :class="{ 'common-card collection-card': formal }" aria-label="采集任务">
     <header class="task-heading"><h2>采集任务</h2><small>北京时间</small></header>
+    <button v-if="laneFilter" ref="resetLane" type="button" @click="emit('clearLane')">清除拓扑筛选 · 全部 {{ lanes.length }} 项任务</button>
     <p v-if="formal" class="task-count">按原任务目录展示，轮次及产出取自正式环境。</p>
     <div class="task-filters">
       <div class="filter-row">
@@ -242,7 +280,10 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
       <div class="task-body">
+        <RunTracePanel v-if="selected || !formal" :key="formal ? selected?.lane : 'local'" :jobs="traceJobs"
+          :enabled="!!formal" :trace="initialTrace">
         <template v-if="selected">
+          <button v-if="topology" type="button" @click="locate(selected.lane)">在拓扑中查看</button>
           <p class="schedule">{{ scheduleLabel(selected) }} · 北京时间</p>
           <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
           <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
@@ -306,6 +347,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
         </template>
         <slot name="calendar-details" :active="selected?.lane === 'calendar'" />
+        </RunTracePanel>
       </div>
     </dialog>
   </section>

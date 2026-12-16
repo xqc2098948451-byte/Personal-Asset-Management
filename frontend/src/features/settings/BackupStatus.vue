@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { AdminHealth, Health } from './contracts'
 import { when } from './format'
 
+defineEmits<{ history: [] }>()
 const props = defineProps<{ health?: Health | null; formal?: boolean; formalEvidence?: AdminHealth['formal_backup'] }>()
 const backup = computed(() => props.health?.backup_restore.last_backup)
 const recovery = computed(() => props.health?.backup_restore.restore_test)
@@ -51,6 +52,7 @@ const restoreLabel = computed(() => {
       独立密文取回及 PostgreSQL 原生恢复已核验 {{ when(formalEvidence.initial.restored_at) }}，
       覆盖 {{ formalEvidence.initial.restored_tables }} 张表和 {{ formalEvidence.initial.database_guards }} 项守卫。
     </p>
+    <button v-if="formal" type="button" @click="$emit('history')">查看近 7 天维护与恢复事件</button>
     <dl v-if="!formal" class="backup-facts">
       <div><dt>本机备份</dt>
         <dd>{{ backupLabel }}</dd>
@@ -70,6 +72,7 @@ const restoreLabel = computed(() => {
 </template>
 <style scoped>
 .backup-section { margin: 0; padding: 16px clamp(12px, 2vw, 20px); border: 1px solid var(--pam-border-soft); }
+button { margin-top: 10px; background: transparent; color: var(--pam-accent); border: 0; cursor: pointer; }
 h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
 .backup-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
 .backup-facts { gap: 8px; }

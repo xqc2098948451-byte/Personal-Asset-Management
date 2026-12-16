@@ -19,8 +19,14 @@ const props = defineProps<{
   staleMessage?: string
   staleTitle?: string
   formal?: boolean
+  topology?: boolean
+  traceLanes?: ReadonlyMap<string, string>
 }>()
-defineEmits<{ recheck: [] }>()
+const emit = defineEmits<{ recheck: []; selectEntity: [problem: Problem]; trace: [problem: Problem] }>()
+function locate(problem: Problem) {
+  issueDrawer.value?.close()
+  emit('selectEntity', problem)
+}
 
 const categories = computed(() => problemGroups(props.problems))
 const highest = computed(() => categories.value[0])
@@ -28,12 +34,21 @@ const severity = { 运行异常: '高', 采集异常: '高', 无法判断: '中'
 const keyword = ref('')
 const level = ref('')
 const kind = ref('')
+const related = ref<Set<string> | null>(null)
+function showRelated(ids: string[]) {
+  clearFilters()
+  related.value = new Set(ids)
+  issueDrawer.value?.showModal()
+}
+defineExpose({ showRelated })
 function clearFilters() {
+  related.value = null
   keyword.value = level.value = kind.value = ''
 }
 const groups = computed(() => {
   const query = keyword.value.trim().toLowerCase()
   return problemGroups(props.problems.filter(row =>
+    (!related.value || related.value.has(row.id)) &&
     (!level.value || severity[row.kind] === level.value) && (!kind.value || row.kind === kind.value)
     && (!query || [row.title, row.kind, row.source, row.reason, row.impact, row.errorSummary,
       ...(row.failure?.groups.flatMap(group => [group.label, ...group.codes]) ?? [])]
@@ -94,12 +109,13 @@ function dismissIssueBackdrop(event: MouseEvent) {
     <dialog ref="issueDrawer" class="monitor-issues" id="monitor-problems" data-current-problems
       aria-label="当前运行问题" @close="clearFilters" @click.self="dismissIssueBackdrop">
       <header class="issue-heading">
-        <h2>需处理事项</h2>
+        <h2>需处理事项 <small v-if="topology">共 {{ problems.length }} 项</small></h2>
         <button class="drawer-close" type="button" aria-label="关闭异常详情" autofocus @click="issueDrawer?.close()">关闭</button>
       </header>
       <div class="issue-body">
         <p class="read-note" data-monitor-day>{{ problemNote }}</p>
         <div v-if="problems.length" class="issue-filters">
+          <button v-if="related" type="button" @click="clearFilters">仅关联问题 · 清除筛选</button>
           <input v-model="keyword" type="search" aria-label="搜索问题" placeholder="搜索问题、来源或代码">
           <div role="group" aria-label="严重度">
             <button v-for="value in ['', '高', '中', '低']" :key="value" type="button" :aria-pressed="level === value"
@@ -117,6 +133,9 @@ function dismissIssueBackdrop(event: MouseEvent) {
           <h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
           <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" :formal="formal">
             <template #failure-details>
+              <button v-if="topology" type="button" @click="locate(problem)">在拓扑中查看</button>
+              <button v-if="traceLanes?.has(problem.id)" type="button" aria-haspopup="dialog"
+                @click="issueDrawer?.close(); emit('trace', problem)">执行追踪</button>
               <p v-if="problem.errorSummary" class="problem-error-summary"><strong>错误摘要</strong> {{ problem.errorSummary }}</p>
               <section v-if="problem.failure?.groups.length" class="problem-failures" aria-label="待处理明细">
                 <h4>待处理明细</h4>

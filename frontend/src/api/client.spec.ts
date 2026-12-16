@@ -7,6 +7,35 @@ function response(value: unknown, status = 200) { return new Response(JSON.strin
 }) }
 
 describe('same-origin authentication and recoverable memory', () => {
+  it('does not cache monitor responses with missing schema, display metadata or another account', async () => {
+    const path = '/api/v1/system/monitor/runs/'
+    const headers = { ETag: '"trace"' }
+    const fetcher = vi.fn()
+    const client = new ApiClient(fetcher)
+    client.state.accountId = 1
+    for (const value of [{ data: {} }, { schema_version: 'system-monitor-v1', display_snapshot: {} },
+      { schema_version: 'system-monitor-v1', data: {} }]) {
+      fetcher.mockResolvedValueOnce(new Response(JSON.stringify(value), { headers }))
+      await client.request(path)
+    }
+    client.state.accountId = 2
+    fetcher.mockResolvedValueOnce(new Response(null, { status: 304, headers }))
+    await expect(client.request(path)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    for (const [, options] of fetcher.mock.calls) expect(options.headers['If-None-Match']).toBeUndefined()
+  })
+  it('reuses only matching monitor validators without display metadata', async () => {
+    const path = '/api/v1/system/monitor/runs/?job_key=calendar-refresh'
+    const body = { schema_version: 'system-monitor-v1', data: { runs: [] } }
+    const headers = { ETag: '"trace"' }
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(body), { headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers: { ETag: '"other"' } }))
+    const client = new ApiClient(fetcher)
+    await client.request(path)
+    expect(await client.request(path)).toEqual(body)
+    expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe('"trace"')
+    await expect(client.request(path)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+  })
   it('coalesces identical in-flight reads and releases the entry after completion', async () => {
     let release!: (value: Response) => void
     const fetcher = vi.fn(() => new Promise<Response>(resolve => { release = resolve }))

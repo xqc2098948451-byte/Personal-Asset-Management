@@ -153,3 +153,29 @@ def read_formal_backup(root: Path | None, *, origin, database, now=None):
             except (ValueError, TypeError, OverflowError):
                 result[kind]['status'] = 'UNKNOWN'
     return result
+
+
+def read_backup_history(root, start, end, kind=None):
+    if not root:
+        return []
+    try:
+        rows = read_formal_evidence(Path(root), 'formal-backup-history.json')
+        if not isinstance(rows, list):
+            return []
+        events = {}
+        for row in rows:
+            _fields(row, 'kind status scheduled_for started_at finished_at')
+            name, status = row['kind'], row['status']
+            if name not in _KINDS[1:] or status not in ('VERIFIED', 'FAILED') or (kind and kind != name):
+                continue
+            finished = _instant(row['finished_at']).astimezone(timezone.utc)
+            if not start <= finished < end:
+                continue
+            scheduled = _instant(row['scheduled_for']).astimezone(timezone.utc)
+            begun = _instant(row['started_at']).astimezone(timezone.utc) if row['started_at'] is not None else None
+            if scheduled <= (begun or finished) <= finished:
+                events[finished, name] = dict(kind=name, status=status, scheduled_for=scheduled,
+                                              started_at=begun, finished_at=finished)
+        return [events[key] for key in sorted(events)]
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError):
+        return []

@@ -3,7 +3,7 @@ from .common import endpoint_path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
 from . import export, performance, portfolio_trial
 from . import history_mutations
-from . import system, bond_market, calendars
+from . import system, system_monitor, bond_market, calendars
 from . import quote_diagnostic
 from .daily_references import daily_references
 from . import fund_checks
@@ -36,6 +36,9 @@ urlpatterns = [
     endpoint_path('fund-purchase-monitor/', purchase_monitor, name='fund-purchase-monitor'),
     endpoint_path('market-references/', daily_references, name='market-references'),
     endpoint_path('system/health/', system.health, name='system-health'),
+    endpoint_path('system/monitor/timeline/', system_monitor.timeline, name='system-monitor-timeline'),
+    endpoint_path('system/monitor/runs/', system_monitor.runs, name='system-monitor-runs'),
+    endpoint_path('system/monitor/runs/<uuid:run_id>/', system_monitor.run_detail, name='system-monitor-run-detail'),
     endpoint_path('system/settings/', system.settings, name='system-settings'),
     # Use the managed-account middleware's system-settings access policy. The
     # capture keeps reversing the ordinary settings URL unambiguous.

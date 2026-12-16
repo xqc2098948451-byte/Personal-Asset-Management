@@ -132,7 +132,8 @@ export class ApiClient {
     }
     const controller = method === 'GET' ? new AbortController() : null
     const version = this.readVersion
-    const cacheKey = `${version}:${path}`
+    const monitor = path.startsWith('/api/v1/system/monitor/')
+    const cacheKey = monitor ? `${version}:${accountId}:${path}` : `${version}:${path}`
     const mayCache = method === 'GET' && isApiRequest
       && !/\/(?:history|auth|admin)\//.test(path)
       && !/\/(?:state|context|command-context|calibration-context|trial)\//.test(path)
@@ -150,6 +151,11 @@ export class ApiClient {
       if (response.status === 304) {
         if (!prior || timedOut || version !== this.readVersion) throw new ApiError(304, 'INVALID_RESPONSE')
         const cached = structuredClone(prior.value)
+        if (monitor && (!prior.etag || response.headers.get('ETag') !== prior.etag
+            || record(cached).schema_version !== 'system-monitor-v1' || accountId !== this.state.accountId)) {
+          this.conditional.delete(cacheKey)
+          throw new ApiError(304, 'INVALID_RESPONSE')
+        }
         if (health) {
           const meta = record(record(cached).display_snapshot)
           const observation = record(record(record(cached).data).runtime_observation)
@@ -210,8 +216,10 @@ export class ApiClient {
         delete payload.collectors_ref
       }
       const etag = response.headers.get('ETag')
+      if (monitor && prior === this.conditional.get(cacheKey)) this.conditional.delete(cacheKey)
       if (mayCache && (!etag || etag.length <= 128)
-          && ((etag && payload.display_snapshot) || (collectors && /^[a-f0-9]{64}$/.test(collectors) && record(payload.data).collectors))
+          && (monitor ? etag && payload.schema_version === 'system-monitor-v1' && !('display_snapshot' in payload)
+            : (etag && payload.display_snapshot) || (collectors && /^[a-f0-9]{64}$/.test(collectors) && record(payload.data).collectors))
           && version === this.readVersion && !timedOut) {
         const size = JSON.stringify(value).length * 2
         this.conditional.delete(cacheKey)

@@ -5,14 +5,14 @@ from datetime import datetime, timedelta
 import json
 from pathlib import Path
 
-from ops.server.formal_runtime_observer import FORMAL_UNITS, STORAGE_GUARD, sample, write_receipt
+from ops.server.formal_runtime_observer import FORMAL_UNITS, STORAGE_GUARD, record_history, sample, write_receipt
 
 
 def alert_reasons(row):
     reasons = [f'unit_not_active:{name}' for name in FORMAL_UNITS if row['units'].get(name) != 'active']
     if row['storage_guard'] != 'active':
         reasons.append(f'unit_not_active:{STORAGE_GUARD}')
-    if row['stop_requested'] is True:
+    if row.get('stop_requested') is True:
         reasons.append('collection_stop_requested')
     if row['https_reachable'] is False:
         reasons.append('https_unreachable')
@@ -39,6 +39,7 @@ def main():
         print(json.dumps(dict(event='formal_observer_alert', reasons=reasons, sampled_at=row['sampled_at']),
                          separators=(',', ':')), flush=True)
     write_receipt(args.receipt_root, row)
+    record_history(args.receipt_root, row)
 
 
 if __name__ == '__main__':

@@ -105,11 +105,27 @@ const databaseHealth = shape({ ...stateFields, database_bytes: nullable(integer)
   schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) })
 const schedulerHealth = shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
   observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer })
-const jobHealth = withSummary(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
+const runId: Decoder<string> = value => typeof value === 'string'
+  && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value) ? value : invalid()
+const attempt: Decoder<number> = value => {
+  const number = integer(value)
+  return number <= 3 ? number : invalid()
+}
+const traceFields = { run_id: runId, attempt, finished_at: nullable(timestamp), config_version: integer,
+  fencing_generation: integer, coalesced_slots: integer }
+const baseJob = withSummary(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
   last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
   error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) }),
   'error_summary', 160)
 
+const jobHealth = (value: unknown) => {
+  const input = record(value)
+  const extra: Partial<{ [K in keyof typeof traceFields]: Decoded<typeof traceFields[K]> }> = {}
+  for (const [key, decode] of Object.entries(traceFields)) {
+    if (key in input) Object.assign(extra, { [key]: decode(input[key]) })
+  }
+  return { ...baseJob(value), ...extra }
+}
 const collectionDetails = {
   lanes: optional(list(withSummary(shape({ ...collectionCheck,
     frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
@@ -209,6 +225,63 @@ export type Settings = Decoded<typeof settingsData>
 export type RetentionPolicy = Decoded<typeof policy>
 export type AdminHealth = Decoded<typeof adminHealthData>
 export type AdminSettings = Decoded<typeof adminSettingsData>
+
+export const monitorJobs = [
+  'calendar-refresh', 'fx-rate-refresh', 'bond-quote-refresh', 'yield-curve-refresh', 'valuation-risk-refresh',
+  'fund-nav-refresh', 'fund-universe-refresh', 'fund-product-summary-refresh', 'fund-return-refresh',
+  'purchase-constraint-refresh', 'purchase-constraint-sp500-refresh', 'purchase-constraint-nasdaq100-refresh',
+  'purchase-constraint-dividend-refresh', 'purchase-constraint-gold-refresh',
+  ...['gold', 'dividend'].flatMap(group => ['metadata', 'nav', 'return', 'fee'].map(kind => group + '-' + kind + '-refresh')),
+]
+const runStatus = oneOf('QUEUED', 'RUNNING', 'FAILED', 'SKIPPED', 'SUCCEEDED')
+const runRow = shape({ ...traceFields, job_key: oneOf(...monitorJobs), status: runStatus,
+  scheduled_slot: timestamp, first_started_at: nullable(timestamp), duration_ms: nullable(integer) })
+const bounded = <T>(decode: Decoder<T>, max: number): Decoder<T[]> => value =>
+  Array.isArray(value) && value.length <= max ? value.map(decode) : invalid()
+const cursor: Decoder<string> = value => typeof value === 'string' && /^[\w.:+-]{1,160}$/.test(value) ? value : invalid()
+const schema = oneOf('system-monitor-v1')
+const page = shape({ schema_version: schema, data: shape({ runs: bounded(runRow, 50), next_cursor: nullable(cursor) }) })
+const phase = oneOf('schedule', 'dispatch', 'worker', 'process', 'handler', 'queue', 'budget', 'dns', 'connect',
+  'wire', 'send', 'headers', 'receive', 'parse', 'validate', 'update', 'persist', 'publish', 'finish',
+  'transaction_begin', 'transaction_write', 'transaction_commit', 'protection', 'request_guard',
+  'request_binding', 'request_interval', 'request_reserve')
+const timing = { finished_at: nullable(timestamp), duration_ms: nullable(integer) }
+const span = shape({ ...timing, attempt, started_at: nullable(timestamp), origin: oneOf('worker', 'scheduler', 'service'),
+  phase, state: oneOf('START', 'OK', 'WAIT', 'RETRY', 'SKIPPED', 'UNCHANGED', 'EMPTY', 'PUBLISHED',
+    'PARTIAL', 'FAILED', 'INTERRUPTED', 'UNKNOWN') })
+const evidence = { complete: bool, truncated: bool }
+const facets = shape({
+  execution: shape({ status: runStatus, attempt_count: attempt }),
+  schedule: shape({ scheduled_slot: timestamp, coalesced_slots: integer }),
+  inputs: shape({ lane: value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,40}$/.test(value) ? value : invalid(),
+    latest_source_as_of: nullable(timestamp) }),
+  outputs: shape({ last_success_data_date: nullable(day), batch_count: integer }),
+  quality: shape({ failed_attempts: attempt }),
+  version: shape({ config_version: integer, previous_config_version: nullable(integer), bindings_changed: nullable(bool) }),
+  evidence: shape(evidence),
+})
+const detail = shape({ schema_version: schema, data: shape({ run: runRow, facets, ...evidence,
+  attempts: bounded(shape({ ...timing, number: attempt, status: runStatus, started_at: timestamp, fencing_generation: integer }), 3),
+  spans: bounded(span, 200), milestones: bounded(shape({ committed_at: timestamp }), 200) }) })
+export function readRuns(value: unknown) { return page(value).data }
+export function readRunDetail(value: unknown) {
+  const data = detail(value).data
+  const numbers = new Set(data.attempts.map(row => row.number))
+  const { facets, run } = data
+  if (numbers.has(0) || numbers.size !== data.attempts.length || (data.complete && data.truncated)
+    || facets.execution.status !== run.status || facets.execution.attempt_count !== numbers.size
+    || facets.version.config_version !== run.config_version
+    || (facets.version.previous_config_version === null) !== (facets.version.bindings_changed === null)
+    || facets.evidence.complete !== data.complete || facets.evidence.truncated !== data.truncated
+    || facets.schedule.scheduled_slot !== run.scheduled_slot || facets.schedule.coalesced_slots !== run.coalesced_slots
+    || facets.outputs.batch_count < data.milestones.length
+    || facets.quality.failed_attempts !== data.attempts.filter(row => row.status === 'FAILED').length
+    || data.spans.some(row => !numbers.has(row.attempt) || (row.state === 'START') !== (row.finished_at === null)
+      || (!row.started_at && !row.finished_at) || (row.duration_ms !== null && !(row.started_at && row.finished_at)))) return invalid()
+  return data
+}
+export type RunDetail = ReturnType<typeof readRunDetail>
+
 export function readSystem<T>(value: unknown, decode: Decoder<T>): T {
   const body = shape({ schema_version: text, data: decode })(value)
   if (body.schema_version !== 'system-read-v1') throw new ApiError(0, 'INVALID_RESPONSE')
@@ -220,3 +293,65 @@ export function readAdminHealth(value: unknown): AdminHealth {
   // Timing belongs to the HTTP read, independent of the shared health sample.
   return { ...health, api_health: apiHealth(record(value).api_health) ?? health.api_health }
 }
+
+function exact<S extends Record<string, Decoder<unknown>>>(fields: S) {
+  const decode = shape(fields)
+  return (value: unknown) => Object.keys(record(value)).length === Object.keys(fields).length ? decode(value) : invalid()
+}
+
+const utc: Decoder<string> = value => {
+  const at = timestamp(value)
+  return /(?:Z|\+00:00)$/.test(at) && new Date(at).toISOString().slice(0, 19) === at.slice(0, 19) ? at : invalid()
+}
+const timelineSources = ['SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE06', ...bondQuoteSources,
+  'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD']
+const timelineEntities = {
+  all: [] as string[], job: monitorJobs, source: timelineSources, runtime: ['host'], backup: ['daily', 'restore', 'independent'],
+}
+const bucket = exact({ at: utc, succeeded: integer, failed: integer, skipped: integer, retries: integer,
+  coalesced_slots: integer, n: integer, small_sample: bool, p50_ms: nullable(integer), p95_ms: nullable(integer) })
+const segment = exact({ index: integer, entity: oneOf(...monitorJobs.map(id => 'job:' + id),
+  ...timelineSources.map(id => 'source:' + id)), status: oneOf('SUCCEEDED', 'SKIPPED', 'FAILED') })
+const annotation = exact({ at: utc, event: oneOf('RELEASE', 'MANUAL_MAINTENANCE', 'RECOVERY') })
+const usage: Decoder<number> = value => {
+  const pct = Number(decimal(value))
+  return pct >= 0 && pct <= 100 ? pct : invalid()
+}
+const hostState = oneOf('HEALTHY', 'DEGRADED', 'UNKNOWN')
+const hostPoint = exact({ at: utc, status: hostState, memory_usage_pct: nullable(usage), disk_usage_pct: nullable(usage) })
+const hostBand = exact({ start: utc, end: utc, status: hostState })
+const backupEvent = exact({ kind: oneOf('daily', 'restore', 'independent'), status: oneOf('VERIFIED', 'FAILED'),
+  scheduled_for: utc, started_at: nullable(utc), finished_at: utc })
+const timeline = shape({ schema_version: schema, data: exact({
+  runtime: bounded(hostPoint, 8112), runtime_band: bounded(hostBand, 16225), backup_events: bounded(backupEvent, 128),
+  window: oneOf('24h', '7d'), entity_type: oneOf('all', 'job', 'source', 'runtime', 'backup'),
+  entity_id: nullable(identity), start: utc, end: utc, bucket_seconds: integer, truncated: bool,
+  buckets: bounded(bucket, 336), segments: bounded(segment, 336 * (monitorJobs.length + timelineSources.length)),
+  annotations: bounded(annotation, 256),
+}) })
+
+export function readTimeline(value: unknown) {
+  const raw = record(value)
+  const data = timeline({ ...raw, data: { runtime: [], runtime_band: [], backup_events: [], ...record(raw.data) } }).data
+  const { entity_type: kind, entity_id: id, buckets, segments, annotations } = data
+  const start = Date.parse(data.start), end = Date.parse(data.end)
+  const [size, step] = data.window === '24h' ? [288, 300] : [336, 1800]
+  if ((id !== null && !timelineEntities[kind].includes(id)) || buckets.length !== size ||
+    data.bucket_seconds !== step || start % (step * 1000) || end !== start + size * step * 1000 ||
+    buckets.some((b, i) => Date.parse(b.at) !== start + i * step * 1000 || b.small_sample !== (b.n < 20)
+      || (b.n ? !b.p50_ms || !b.p95_ms || b.p50_ms > b.p95_ms : b.p50_ms !== null || b.p95_ms !== null))
+    || segments.some(s => s.index >= size || (kind !== 'all' && !s.entity.startsWith(kind + ':'))
+      || (id && s.entity !== kind + ':' + id) || !buckets[s.index][s.status.toLowerCase() as 'failed' | 'skipped' | 'succeeded'])
+    || new Set(segments.map(s => s.index + ':' + s.entity)).size !== segments.length
+    || data.runtime.some((p, i, rows) => Date.parse(p.at) < start || Date.parse(p.at) > end
+      || (i > 0 && Date.parse(p.at) < Date.parse(rows[i - 1].at)))
+    || data.runtime_band.some((b, i, rows) => Date.parse(b.start) !== (i ? Date.parse(rows[i - 1].end) : start)
+      || Date.parse(b.end) < Date.parse(b.start) || (i === rows.length - 1 && Date.parse(b.end) !== end))
+    || data.backup_events.some(e => Date.parse(e.finished_at) < start || Date.parse(e.finished_at) >= end
+      || Date.parse(e.scheduled_for) > Date.parse(e.started_at ?? e.finished_at)
+      || (e.started_at && Date.parse(e.started_at) > Date.parse(e.finished_at)))
+    || annotations.some(a => Date.parse(a.at) < start || Date.parse(a.at) >= end)
+    || new Set(annotations.map(a => a.at + a.event)).size !== annotations.length) return invalid()
+  return data
+}
+export type Timeline = ReturnType<typeof readTimeline>

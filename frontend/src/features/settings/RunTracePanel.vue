@@ -1,0 +1,182 @@
+<script setup lang="ts">
+import { computed, ref, useId, watch } from 'vue'
+import { api } from '../../api/client'
+import { readRuns, readRunDetail, type RunDetail } from './contracts'
+import { when } from './format'
+
+const props = defineProps<{ jobs: string[]; trace?: boolean; enabled: boolean }>()
+const tabs = ['概览', '执行追踪', '输入输出', '版本']
+const tab = ref(props.trace ? 1 : 0)
+const traceActivated = ref(!!props.trace)
+const id = useId()
+watch(tab, next => { if (next !== 0) traceActivated.value = true })
+watch(() => props.trace, next => {
+  if (next) {
+    tab.value = 1
+    traceActivated.value = true
+  }
+})
+function navigate(event: KeyboardEvent) {
+  const next = ({ ArrowRight: (tab.value + 1) % 4, ArrowLeft: (tab.value + 3) % 4,
+    Home: 0, End: 3 } as Record<string, number>)[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  tab.value = next
+  document.getElementById(id + '-tab-' + next)?.focus()
+}
+
+const path = '/api/v1/system/monitor/runs/'
+const job = ref('')
+const range = ref('7d')
+const cursor = ref('')
+const page = ref<ReturnType<typeof readRuns>>()
+const selected = ref('')
+const detail = ref<RunDetail>()
+const listError = ref(false)
+const detailError = ref(false)
+const refresh = ref(0)
+watch(() => props.jobs.join(','), () => {
+  if (!props.jobs.includes(job.value)) job.value = props.jobs[0] ?? ''
+}, { immediate: true })
+watch([job, range], () => { cursor.value = '' })
+watch([job, range, cursor, refresh, traceActivated], async ([key, window, after, , activated], _, cleanup) => {
+  let active = true
+  cleanup(() => { active = false })
+  if (!activated || !props.enabled || !key) {
+    page.value = undefined
+    selected.value = ''
+    listError.value = false
+    return
+  }
+  page.value = undefined
+  selected.value = ''
+  listError.value = false
+  const params = new URLSearchParams({ job_key: key, window, limit: '20' })
+  if (after) params.set('cursor', after)
+  try {
+    const result = readRuns(await api.request(path + '?' + params))
+    if (!active) return
+    if (result.runs.some(row => row.job_key !== key)) throw new Error()
+    page.value = result
+    selected.value = result.runs[0]?.run_id ?? ''
+  } catch { if (active) listError.value = true }
+}, { immediate: true })
+watch(selected, async (run, _, cleanup) => {
+  let active = true
+  cleanup(() => { active = false })
+  detail.value = undefined
+  detailError.value = false
+  if (!run) return
+  try {
+    const result = readRunDetail(await api.request(path + run + '/'))
+    if (result.run.run_id !== run || result.run.job_key !== job.value) throw new Error()
+    if (active) detail.value = result
+  } catch { if (active) detailError.value = true }
+})
+
+const success = new Set(['OK', 'UNCHANGED', 'PUBLISHED'])
+const cards = computed(() => {
+  const data = detail.value
+  if (!data) return []
+  const start = Date.parse(data.run.first_started_at ?? data.run.scheduled_slot)
+  const end = Math.max(start + 1, ...data.spans.map(s => Date.parse((s.finished_at ?? s.started_at)!)),
+    ...data.attempts.map(a => Date.parse(a.finished_at ?? a.started_at)))
+  return data.attempts.map(a => {
+    const rows = data.spans.filter(s => s.attempt === a.number).map(s => {
+      const offset = Date.parse((s.started_at ?? s.finished_at)!) - start
+      const left = Math.max(0, Math.min(100, offset * 100 / (end - start)))
+      const width = Math.min(100 - left, (s.duration_ms ?? 0) * 100 / (end - start))
+      return { ...s, offset, style: { marginLeft: left + '%', width: width + '%' } }
+    })
+    return { ...a, groups: [rows.filter(s => !success.has(s.state)), rows.filter(s => success.has(s.state))] }
+  })
+})
+const duration = (ms: number | null) => ms === null ? '耗时未知' : ms + ' ms'
+const facets = computed(() => detail.value?.facets)
+</script>
+
+<template>
+  <slot v-if="!enabled" />
+  <div v-else class="trace">
+    <div role="tablist" aria-label="任务详情" @keydown="navigate">
+      <button v-for="(label, i) in tabs" :id="id + '-tab-' + i" :key="label" type="button" role="tab"
+        :aria-selected="tab === i" :aria-controls="id + '-panel-' + i" :tabindex="tab === i ? 0 : -1"
+        @click="tab = i">{{ label }}</button>
+    </div>
+    <div v-show="tab === 0" :id="id + '-panel-0'" role="tabpanel" :aria-labelledby="id + '-tab-0'" tabindex="0"><slot /></div>
+    <div v-show="tab !== 0">
+      <p v-if="!job">该任务暂无可追踪的采集作业。</p>
+      <template v-else>
+        <div class="controls">
+          <select v-if="jobs.length > 1" v-model="job" aria-label="采集作业"><option v-for="key in jobs" :key="key">{{ key }}</option></select>
+          <select v-model="range" aria-label="运行时间范围"><option value="24h">近 24 小时</option><option value="7d">近 7 天</option></select>
+          <select v-if="page?.runs.length" v-model="selected" aria-label="运行记录">
+            <option v-for="row in page.runs" :key="row.run_id" :value="row.run_id">{{ when(row.scheduled_slot, false) }} · {{ row.status }}</option>
+          </select>
+          <button v-if="page?.next_cursor" type="button" @click="cursor = page.next_cursor">更早记录</button>
+          <button type="button" @click="cursor = ''; refresh++">刷新最新记录</button>
+        </div>
+        <p v-if="listError || detailError" role="alert">运行记录读取失败，请刷新重试。</p>
+        <p v-else-if="page && !selected" role="status">该时段没有运行记录。</p>
+        <p v-else-if="!detail" role="status">正在读取运行记录…</p>
+        <p v-else-if="!detail.complete" role="status">{{ detail.truncated ? '证据已截断' : '追踪证据不完整' }}，仅展示已记录的时间点。</p>
+      </template>
+      <div v-show="tab === 1" :id="id + '-panel-1'" role="tabpanel" :aria-labelledby="id + '-tab-1'" tabindex="0">
+        <template v-if="detail">
+          <h3>{{ detail.run.status }} · {{ duration(detail.run.duration_ms) }}</h3>
+          <p>相对首次启动时间 · {{ when(detail.run.first_started_at) }}</p>
+          <article v-for="card in cards" :key="card.number">
+            <strong>第 {{ card.number }} 次尝试 · {{ card.status }}</strong>
+            <p>{{ when(card.started_at, false) }} · {{ duration(card.duration_ms) }}</p>
+            <template v-for="(group, i) in card.groups" :key="i">
+              <details v-if="group.length" :open="i === 0">
+                <summary>{{ i ? '成功阶段' : '其他阶段' }} · {{ group.length }}</summary>
+                <div v-for="(span, n) in group" :key="n" class="phase">
+                  {{ span.phase }} · {{ span.state }} · {{ span.offset >= 0 ? '+' : '' }}{{ span.offset }} ms
+                  <small>{{ span.started_at ? span.finished_at ? duration(span.duration_ms) : '无结束记录' : '仅结束点' }}</small>
+                  <div class="track"><i :style="span.style" /></div>
+                </div>
+              </details>
+            </template>
+          </article>
+          <p v-if="!cards.length">暂无尝试记录。</p>
+          <details v-if="detail.milestones.length"><summary>运行级批次提交 · {{ detail.milestones.length }}</summary>
+            <p v-for="(m, i) in detail.milestones" :key="i">{{ when(m.committed_at) }}</p>
+          </details>
+        </template>
+      </div>
+      <div v-show="tab === 2" :id="id + '-panel-2'" role="tabpanel" :aria-labelledby="id + '-tab-2'" tabindex="0">
+        <template v-if="facets">
+          <h3>排期与执行</h3><p>{{ when(facets.schedule.scheduled_slot) }} · 合并 {{ facets.schedule.coalesced_slots }} 个时段</p>
+          <p>{{ facets.execution.status }} · 尝试 {{ facets.execution.attempt_count }} 次 · 失败 {{ facets.quality.failed_attempts }} 次</p>
+          <h3>输入</h3><p>{{ facets.inputs.lane }} · 来源截至 {{ when(facets.inputs.latest_source_as_of) }}</p>
+          <h3>输出</h3><p>提交 {{ facets.outputs.batch_count }} 批 · 最近成功数据日 {{ facets.outputs.last_success_data_date ?? '未提供' }}</p>
+        </template>
+      </div>
+      <div v-show="tab === 3" :id="id + '-panel-3'" role="tabpanel" :aria-labelledby="id + '-tab-3'" tabindex="0">
+        <template v-if="facets && detail">
+          <h3>本次配置 v{{ facets.version.config_version }}</h3>
+          <p>围栏代次 {{ detail.run.fencing_generation }}</p>
+          <p v-if="facets.version.previous_config_version === null">没有更早的成功运行可供比较。</p>
+          <p v-else>上次成功配置 v{{ facets.version.previous_config_version }} · 版本绑定{{ facets.version.bindings_changed ? '已变化' : '未变化' }}</p>
+        </template>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.trace { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+[role=tablist] { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--pam-surface); }
+[role=tab] { min-height: 44px; padding: 0; font-size: 14px; color: inherit; background: transparent; border: 0; }
+[role=tab][aria-selected=true] { color: var(--pam-link); font-weight: 700; box-shadow: inset 0 -3px currentColor; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.controls > * { max-width: 100%; min-width: 0; min-height: 40px; }
+article { margin: 12px 0; border: 1px solid var(--pam-border); border-radius: 12px; padding: 12px; }
+summary { cursor: pointer; padding: 8px 0; }
+.phase { font-size: 13px; margin: 8px 0; }
+small { display: block; }
+.track { background: var(--pam-border-soft); overflow: hidden; border-radius: 4px; }
+.track i { display: block; height: 6px; min-width: 2px; max-width: 100%; background: var(--pam-link); transform: translateX(-1px); }
+@media (max-width: 440px) { .controls { display: grid; grid-template-columns: minmax(0, 1fr); } }
+</style>

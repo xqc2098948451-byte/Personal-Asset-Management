@@ -1,0 +1,80 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { expect, it, vi } from 'vitest'
+import { api } from '../../api/client'
+import { formalTaskRows } from './formal-task-catalog'
+import { readRunDetail, readRuns, type Health } from './contracts'
+import CollectionTasks from './CollectionTasks.vue'
+import RunTracePanel from './RunTracePanel.vue'
+
+const start = '2026-12-01T01:20:00Z'
+const end = '2026-12-01T01:20:01Z'
+const row = { run_id: '00000000-0000-4000-8000-000000000001', job_key: 'calendar-refresh', status: 'SUCCEEDED',
+  scheduled_slot: start, first_started_at: start, finished_at: end, duration_ms: 1000, config_version: 3,
+  fencing_generation: 1, coalesced_slots: 0, attempt: 1 }
+const evidence = { complete: false, truncated: false }
+const span = { phase: 'parse', state: 'OK', origin: 'worker', attempt: 1, started_at: start, finished_at: end, duration_ms: 1000 }
+const trace = { run: row, ...evidence,
+  attempts: [{ number: 1, status: row.status, started_at: start, finished_at: end, duration_ms: 1000, fencing_generation: 1 }],
+  spans: [span, { ...span, phase: 'persist', state: 'START', finished_at: null, duration_ms: null }],
+  milestones: [{ committed_at: end }], facets: { evidence,
+    execution: { status: row.status, attempt_count: 1 }, schedule: { scheduled_slot: start, coalesced_slots: 0 },
+    inputs: { lane: 'calendar', latest_source_as_of: start }, outputs: { batch_count: 1, last_success_data_date: '2026-12-01' },
+    quality: { failed_attempts: 0 }, version: { config_version: 3, previous_config_version: 2, bindings_changed: true } } }
+const envelope = (data: unknown) => ({ schema_version: 'system-monitor-v1', data })
+const page = envelope({ runs: [row], next_cursor: null })
+
+it('limits monitor data and strips unprojected private fields', () => {
+  expect(readRunDetail(envelope({ ...trace, run: { ...row, owner: 'private' } })).run).toEqual(row)
+  expect(() => readRuns(envelope({ runs: Array(51).fill(row), next_cursor: null }))).toThrow()
+  expect(() => readRuns(envelope({ runs: [{ ...row, job_key: 'private' }], next_cursor: null }))).toThrow()
+  for (const spans of [Array(201).fill(span), [{ ...span, phase: 'https://private' }], [{ ...span, attempt: 2 }],
+    [{ ...span, state: 'START' }], [{ ...span, duration_ms: -1 }]]) {
+    expect(() => readRunDetail(envelope({ ...trace, spans }))).toThrow()
+  }
+})
+
+it('loads on opening only, supports keyboard tabs and keeps incomplete events separate from batch commits', async () => {
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(page).mockResolvedValueOnce(envelope(trace))
+  const jobs = [{ job_key: row.job_key, status: row.status }] as Health['collectors']['jobs']
+  const lanes = formalTaskRows([], jobs).rows.filter(lane => lane.lane === 'calendar')
+  const wrapper = mount(CollectionTasks, { props: { formal: true, lanes }, attachTo: document.body })
+  try {
+    expect(request).not.toHaveBeenCalled()
+    const dialog = wrapper.get<HTMLDialogElement>('dialog')
+    dialog.element.showModal = () => { dialog.element.open = true }
+    await wrapper.get('.detail').trigger('click')
+    await flushPromises()
+    expect(request).not.toHaveBeenCalled()
+    const tabs = wrapper.findAll('[role=tab]')
+    expect(tabs.map(t => t.text())).toEqual(['概览', '执行追踪', '输入输出', '版本'])
+    await tabs[0].trigger('keydown', { key: 'ArrowRight' })
+    await flushPromises()
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(request.mock.calls[1][0]).toBe('/api/v1/system/monitor/runs/' + row.run_id + '/')
+    expect(document.activeElement).toBe(tabs[1].element)
+    expect(tabs[1].attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('article').text()).toContain('无结束记录')
+    expect(wrapper.get('article').text()).not.toContain('运行级批次')
+    expect(wrapper.findAll('article details')[1].attributes('open')).toBeUndefined()
+    await tabs[2].trigger('click')
+    expect(wrapper.findAll('[role=tabpanel]')[2].text()).toContain('提交 1 批')
+    await tabs[3].trigger('click')
+    expect(wrapper.findAll('[role=tabpanel]')[3].text()).toContain('上次成功配置 v2')
+    expect(request).toHaveBeenCalledTimes(2)
+  } finally { wrapper.unmount() }
+})
+
+it('ignores a previous job response after switching jobs', async () => {
+  let resolve!: (value: unknown) => void
+  const request = vi.spyOn(api, 'request').mockReturnValueOnce(new Promise(r => { resolve = r }))
+    .mockResolvedValueOnce(envelope({ runs: [], next_cursor: null }))
+  const wrapper = mount(RunTracePanel, { props: { enabled: true, jobs: [row.job_key], trace: true } })
+  try {
+    await wrapper.setProps({ jobs: ['fx-rate-refresh'] })
+    await flushPromises()
+    resolve(page)
+    await flushPromises()
+    expect(wrapper.text()).toContain('该时段没有运行记录')
+    expect(request).toHaveBeenCalledTimes(2)
+  } finally { wrapper.unmount() }
+})

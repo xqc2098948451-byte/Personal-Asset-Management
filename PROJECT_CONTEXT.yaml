@@ -82,7 +82,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-16",
     "refs": [
      "docs/evidence/formal-bond-dca-ui-20261126.json",
      "docs/evidence/account-feature-production-20261123.json"
@@ -156,7 +156,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-16",
     "refs": [
      "docs/evidence/backup-liability-release-20261115.json"
     ]
@@ -164,8 +164,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 225,
-   "summary": "全站重构为 v9 暮山紫霭/午夜雾蓝液态玻璃双主题；v3.7.1 移除显式侧栏切换按钮并对齐总览走势与绩效控制栏。",
+   "revision": 226,
+   "summary": "系统监控升级：4层SVG血缘拓扑、Span追踪与Facets、24h/7d任务与资源时间轴及跨面板联动。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -207,7 +207,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-16",
     "refs": [
      "backend/tests/api/test_system_contracts.py",
      "backend/tests/api/test_history_contracts.py",
@@ -222,8 +222,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 169,
-   "summary": "发布测试核验 Android 与正式 Web 同一源码 SHA，发布与日备脚本不变。",
+   "revision": 170,
+   "summary": "监控路由接入ADMIN_PATHS/INVESTOR隔离；巡检写8天16KiB小时历史分片；日备投影脱敏事件。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -263,8 +263,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 104,
-   "summary": "根索引拆分补充路径，CI 增补绩效、导出和组合试算契约。",
+   "revision": 105,
+   "summary": "补充正式巡检历史分片、防符号链接及16KiB上限测试；根索引与CI规则不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -571,11 +571,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "e2b2772bf95b6e35c123198a73cfe9999aec42be351e766daf4e9c740cc722bc",
-   "frontend": "8e20109a22467c4dd70bb8d447f4a7cf22f815c9bc24c21c62c99009d3eab83d",
-   "tooling": "389fc6a507ea6d8c1982b7bbaebddb0b9666a556bf1f100c5f1e45234ee29788",
+   "backend": "c8adf33d8ecb487d3bdecdb6fd0ae8fb96cd58a666aa3320eec71930433f488d",
+   "frontend": "15dd0a37d6ed112cd56b671bd2473494d016a1a66c8c9da8e384d076d75136fd",
+   "tooling": "b59500f523364505d9a04ede7963dcd6ca5f1175f0a8dd7a8ef4cef7e9252d2a",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "a9ec02f1bb408a70a6d457e82029ac50a716250cb1b9e938ede9148379717eb6"
+   "references": "f963f0e5ed16466446d34a98d69afa96d25420e1fa728936280e406728dfe538"
   }
  }
 }

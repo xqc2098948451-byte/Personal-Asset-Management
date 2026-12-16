@@ -1,0 +1,153 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { expect, it, vi } from 'vitest'
+import { api } from '../../api/client'
+import { init } from '../../charts/echarts'
+import { timelineOptions } from '../../charts/monitor-options'
+import { readTimeline } from './contracts'
+import { bucketLabel, historicalGraph, resourcePath } from './monitor-series'
+import FormalOperations from './FormalOperations.vue'
+import MonitorTimeline from './MonitorTimeline.vue'
+import BackupStatus from './BackupStatus.vue'
+import PipelineTopology from './PipelineTopology.vue'
+import { useMonitorSelection } from './useMonitorSelection'
+
+const start = '2026-12-01T00:00:00Z'
+function sample() {
+  const buckets = Array.from({ length: 288 }, (_, i) => ({
+    at: new Date(Date.parse(start) + i * 300000).toISOString(), n: 1, small_sample: true, p50_ms: 42, p95_ms: 42,
+    succeeded: 0, failed: 1, skipped: 0, retries: 0, coalesced_slots: 0,
+  }))
+  return { schema_version: 'system-monitor-v1', data: {
+    start, end: '2026-12-02T00:00:00Z', window: '24h', entity_type: 'all', entity_id: null,
+    bucket_seconds: 300, buckets, truncated: false, annotations: [{ at: start, event: 'RECOVERY' }],
+    segments: [{ index: 0, entity: 'job:calendar-refresh', status: 'FAILED' }],
+  } }
+}
+
+it('checks UTC geometry, quantiles and allowlists before projecting history', () => {
+  expect(bucketLabel(start)).toBe('12-01 08:00')
+  for (const patch of [{ owner: 'private' }, { n: 0 }, { p95_ms: 1 }, { at: '2026-12-01T08:00:00+08:00' }]) {
+    const raw = sample()
+    Object.assign(raw.data.buckets[0], patch)
+    expect(() => readTimeline(raw)).toThrow()
+  }
+  const raw = sample()
+  raw.data.segments[0].entity = 'job:private'
+  expect(() => readTimeline(raw)).toThrow()
+})
+
+it('renders SVG lanes and maintenance marks in both themes', () => {
+  const dto = readTimeline(sample())
+  // jsdom has no canvas text metrics. Use zrender's built-in SVG fallback.
+  const metrics = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  const chart = init(null, undefined, { renderer: 'svg', ssr: true, width: 390, height: 474 })
+  try {
+    for (const theme of ['light', 'dark'] as const) {
+      const options = timelineOptions(dto, theme, start)
+      expect(options.grid).toHaveLength(3)
+      expect(options.series[0].markLine?.data).toHaveLength(2)
+      chart.setOption(options, true)
+      for (const y of [55, 205, 350]) expect(chart.containPixel({ gridIndex: 'all' }, [110, y])).toBe(true)
+      expect(chart.renderToSVGString()).toContain('执行次数')
+      expect(timelineOptions(dto, theme, null, '状态').grid).toHaveLength(1)
+    }
+  } finally { chart.dispose(); metrics.mockRestore() }
+})
+
+it('fetches only on demand, inspects events and returns to live', async () => {
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(sample())
+  const wrapper = mount(MonitorTimeline)
+  try {
+    expect(request).not.toHaveBeenCalled()
+    await wrapper.findAll('button')[1].trigger('click')
+    await flushPromises()
+    expect(request).toHaveBeenCalledTimes(1)
+    await wrapper.get('.events button').trigger('click')
+    expect(wrapper.get('.banner').text()).toContain('样本少于 20')
+    expect(wrapper.emitted('inspect')?.at(-1)?.[1]).toBe(sample().data.buckets[0].at)
+    await wrapper.get('.banner button').trigger('click')
+    expect(wrapper.emitted('inspect')?.at(-1)?.[1]).toBeNull()
+    expect(wrapper.find('.banner').exists()).toBe(false)
+  } finally { wrapper.unmount(); request.mockRestore() }
+})
+
+it('keeps live status and versions out of the inspected topology', async () => {
+  const graph = { edges: [], nodes: [
+    { id: 'job:calendar-refresh', type: 'job' as const, label: '任务', version: 31, status: 'SUCCEEDED',
+      lanes: ['calendar'], evidence: 'OBSERVED' as const },
+    { id: 'service:web', type: 'service' as const, label: 'Web', status: 'HEALTHY', lanes: [], evidence: 'OBSERVED' as const },
+  ] }
+  const timeline = readTimeline(sample())
+  const copy = historicalGraph(graph, timeline, start)
+  expect(copy.nodes.map(n => n.status)).toEqual(['FAILED', 'UNKNOWN'])
+  expect(copy.nodes[0].version).toBeUndefined()
+  expect(graph.nodes[0].status).toBe('SUCCEEDED')
+  const { selection } = useMonitorSelection()
+  selection.cursorAt = start
+  const panel = mount(PipelineTopology, { props: { graph, selection, timeline, historical: false } })
+  expect(panel.text()).toContain('UNKNOWN')
+  expect(panel.get('aside').text()).toContain('FAILED')
+  panel.unmount()
+  const backup = mount(BackupStatus, { props: { formal: true } })
+  await backup.get('button').trigger('click')
+  expect(backup.emitted('history')).toHaveLength(1)
+  backup.unmount()
+})
+
+it('draws one metric at 390px and inspects a click in the latency lane', async () => {
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(sample())
+  const metrics = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390)
+  const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(182)
+  const wrapper = mount(MonitorTimeline, { attachTo: document.body })
+  try {
+    await wrapper.findAll('button')[1].trigger('click')
+    await flushPromises()
+    const tabs = wrapper.findAll('[aria-label="指标"] button')
+    expect(tabs).toHaveLength(3)
+    await tabs[2].trigger('click')
+    const svg = wrapper.get('svg')
+    for (const event of ['mousedown', 'mouseup', 'click']) await svg.trigger(event, { clientX: 150, clientY: 68 })
+    await flushPromises()
+    expect(wrapper.find('.banner').exists()).toBe(true)
+    expect(wrapper.get('.banner').text()).toContain('P95 42 ms')
+  } finally {
+    wrapper.unmount()
+    width.mockRestore()
+    height.mockRestore()
+    metrics.mockRestore()
+    request.mockRestore()
+  }
+})
+
+it('renders only actual continuous host samples and links backup receipts', async () => {
+  const raw = sample()
+  const point = { at: start, status: 'HEALTHY', memory_usage_pct: '17.25', disk_usage_pct: null }
+  Object.assign(raw.data, {
+    runtime: [point, { ...point, at: raw.data.buckets[1].at, memory_usage_pct: '0' },
+      { ...point, at: raw.data.buckets[3].at }],
+    backup_events: [{ kind: 'daily', status: 'VERIFIED', scheduled_for: start, started_at: start, finished_at: start }],
+  })
+  const dto = readTimeline(raw)
+  expect(resourcePath(dto, 'memory_usage_pct').match(/L/g)).toHaveLength(1)
+  const panel = mount(FormalOperations, { props: { now: Date.now(), health: null, settings: null } })
+  expect(panel.find('.spark').exists()).toBe(false)
+  await panel.setProps({ history: dto })
+  expect(panel.findAll('.spark')).toHaveLength(1)
+  panel.unmount()
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(raw)
+  const wrapper = mount(MonitorTimeline)
+  try {
+    await wrapper.findAll('button')[1].trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.host').text()).toContain('磁盘使用率')
+    expect(wrapper.get('.events button').text()).toContain('日备')
+    await wrapper.get('.events button').trigger('click')
+    expect(wrapper.get('.banner').text()).toContain('17.25%')
+    expect(wrapper.emitted('history')).toHaveLength(1)
+  } finally { wrapper.unmount(); request.mockRestore() }
+  for (const patch of [{ memory_usage_pct: '101' }, { path: 'private' }]) {
+    Object.assign(raw.data, { runtime: [{ ...point, ...patch }] })
+    expect(() => readTimeline(raw)).toThrow()
+  }
+})
