@@ -19,7 +19,7 @@
 - **`v3.4.0`–`v3.4.3`（Round 3.7/3.8 预设与运营闭环）**：对齐三档战略预设区间、美股 ≤ 75% 上限与 QDII 限购分配顺序，打通 `RESERVE`/`PAUSE`/`REARM` 命令与 `pam-formal-capital-services.timer`（每 15 分钟邮件投递与 FMSA 同步），隐藏总览重复 FMSA 卡片并加固 `DailyAssetSnapshot` 备份兼容链与 Android 更新校验。
 - **`v3.3.0`–`v3.3.3`（Schema v4 非对称资金体系、FMSA 与邮件告警）**：上线生存底线 `B(t)`、增量配置与 Q1/95-5 切分、目标 G 回撤熔断与人工确认恢复（`accounts.0025` / `strategy.0007`–`0010`）、Tailscale CGNAT HTTP FMSA 同步及 163 邮件告警投递，对缺项可选 TR 序列降级放行；沉淀 Round 1–3.2 历史回测（`docs/research/backtests/`）。
 
-正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-14` 06:05 日备与原生恢复已核验 `VERIFIED`，`147` 张表、`696` 项守卫）；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用约 42 GiB / 共 59 GiB，已用 16 GiB / 27%）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
+正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-16` 06:05 日备与原生恢复已核验 `VERIFIED`，`147` 张表、`696` 项守卫，并同步生成 `formal-backup-history.json`）；`pam-formal-observer.timer` 连续采样小时分片目录 `runtime-history/2026-12-16` 已于 `v3.8.0` 上线后写入运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用 `40 GiB` / 共 `59 GiB`，已用 `17 GiB` / `31%`）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
 ## 现行采集与运维排期
 

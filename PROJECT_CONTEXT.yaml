@@ -222,8 +222,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 170,
-   "summary": "监控路由接入ADMIN_PATHS/INVESTOR隔离；巡检写8天16KiB小时历史分片；日备投影脱敏事件。",
+   "revision": 171,
+   "summary": "监控路由接入ADMIN_PATHS/INVESTOR隔离；巡检写8天16KiB分片与日备事件已部署实采，更新ops运行手册。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -263,8 +263,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 105,
-   "summary": "补充正式巡检历史分片、防符号链接及16KiB上限测试；根索引与CI规则不变。",
+   "revision": 106,
+   "summary": "补齐v3.8.0系统监控与巡检模块补充路径及测试引用；根索引与CI规则不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -289,7 +289,7 @@
     "verification": "VERIFIED"
    },
    "evidence": {
-    "as_of": "2026-12-13",
+    "as_of": "2026-12-16",
     "refs": [
      "docs/evidence/project-context-20261108.json",
      "docs/DEVELOPMENT_STATUS.md"
@@ -429,8 +429,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.8.0 双端已发布，巡检分片与既有采集定时器沿用生效。",
-  "formal_slice_verification": "12月16日 v3.8.0 双端切换核验通过（ops_verify_release synced）；日备与原生恢复（147表/696守卫）已 VERIFIED。"
+  "formal_slice_deployment": "v3.8.0 双端已发布，runtime-history 小时分片已于16:25实采生效。",
+  "formal_slice_verification": "12月16日 v3.8.0 双端核验 synced，06:05 日备与原生恢复（147表/696守卫）VERIFIED。"
  },
  "open_work": [
   {
@@ -486,7 +486,7 @@
   {
    "id": "natural-evidence",
    "status": "PARTIAL",
-   "summary": "PG 写锁、指标体积、304 命中率及 Android 真机更新待观测。",
+   "summary": "runtime-history 已启动实采累积7日曲线；PG写锁、304命中率及Android真机更新持续观测。",
    "refs": [
     "docs/DEVELOPMENT_STATUS.md",
     "docs/CURRENT_VERSION.md"
@@ -512,7 +512,7 @@
   {
    "id": "group-a-acceptance",
    "status": "DEPLOYED",
-   "summary": "总览入口文案及桌面/移动端布局改版已随 v3.6.0/v3.6.1 发布上线并完成核验。",
+   "summary": "总览改版、v9双主题及v3.8.0系统监控血缘/追踪/时间轴升级均已发布核验。",
    "refs": [
     "frontend/src/features/read/overview-presentation.spec.ts",
     "frontend/src/views/OverviewView.vue",
@@ -573,9 +573,9 @@
   "fingerprints_lf_sha256": {
    "backend": "c8adf33d8ecb487d3bdecdb6fd0ae8fb96cd58a666aa3320eec71930433f488d",
    "frontend": "15dd0a37d6ed112cd56b671bd2473494d016a1a66c8c9da8e384d076d75136fd",
-   "tooling": "b59500f523364505d9a04ede7963dcd6ca5f1175f0a8dd7a8ef4cef7e9252d2a",
+   "tooling": "40827203bd249f2d20008d50a2a059db98529cffe12bf5737d35b992a8680c20",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "b7b58c2f0bcaad423cc4173485ae118fc5ff1186f6b5286cd6dbb55c49daf31e"
+   "references": "96ccf7074895f3b5821e8cc55261786055d56fac7cb42082f7f990ba23bc744c"
   }
  }
 }

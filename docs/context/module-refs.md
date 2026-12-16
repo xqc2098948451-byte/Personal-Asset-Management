@@ -88,6 +88,18 @@
 - `frontend/tests/strategy-layout.spec.ts`
 - `frontend/src/features/history/history.spec.ts`
 - `frontend/src/layouts/android-download.spec.ts`
+- `backend/pam/api/system_monitor.py`
+- `backend/pam/api/monitor_trace.py`
+- `backend/pam/api/monitor_timeline.py`
+- `frontend/src/features/settings/PipelineTopology.vue`
+- `frontend/src/features/settings/MonitorTimeline.vue`
+- `frontend/src/features/settings/RunTracePanel.vue`
+- `frontend/src/charts/monitor-options.ts`
+- `backend/tests/api/test_system_monitor_trace.py`
+- `backend/tests/api/test_system_monitor_timeline.py`
+- `frontend/src/features/settings/monitor-topology.spec.ts`
+- `frontend/src/features/settings/monitor-timeline.spec.ts`
+- `frontend/src/features/settings/run-trace.spec.ts`
 
 ## backup-runtime
 
@@ -98,6 +110,8 @@
 - `backend/tests/unit/test_trial_backup_outcome.py`
 - `backend/tests/integration/test_split_backup.py`
 - `ops/tests/test_formal_daily_backup.py`
+- `ops/server/formal_runtime_observer.py`
+- `backend/tests/api/test_formal_runtime_observation.py`
 
 ## context-tooling
 

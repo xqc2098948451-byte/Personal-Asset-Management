@@ -19,11 +19,11 @@ Caddy 继续使用受审的证书、监听和静态文件配置。切换前核�
 
 临时暂停使用运维目录的 `FORMAL_MARKET_COLLECTION_STOP` 和 `FORMAL_REFERENCE_STOP`。如需同日只放行原排期的一个槽，在同一私有目录原子安装 `0600` 的 `formal-market-single-round.json`，格式为 `{"kind":"PAMFormalMarketSingleRoundV1","slot":"2026-11-26T10:00:00+00:00"}`。槽使用带 `+00:00` 的整点或半点 UTC，限制按该槽的北京时间日期生效。确认正式调度和盘中命令均运行支持单轮限制的版本后再移走两个暂停标记。该日其他公共槽跳过，账号刷新继续，次日新槽自动恢复原排期。
 
-`pam-formal-storage-guard.timer` 每分钟检查正式数据盘与采集目录所在盘的余量。任一低于 10 GiB 时，在私有运维目录建立 `STOP_REQUESTED`，拦截正式市场采集和盘中参考采集。磁盘恢复后标记仍保留，按受控恢复流程处理。正式巡检记录计时器和最近执行结果，并读取上述三个停采标记。正式发布脚本安装并验证保护单元。
+`pam-formal-storage-guard.timer` 每分钟检查正式数据盘与采集目录所在盘的余量。任一低于 10 GiB 时，在私有运维目录建立 `STOP_REQUESTED`，拦截正式市场采集和盘中参考采集。磁盘恢复后标记仍保留，按受控恢复流程处理。正式巡检（`pam-formal-observer.timer`）每五分钟在写回 `runtime.json` 的同时，按 UTC 日期与小时写入脱敏历史分片 `runtime-history/YYYY-MM-DD/HH.json`（严格限制 `<= 16 KiB`、`0700/0600` 权限、仅含服务状态/TLS/内存与磁盘字段并保留 8 天），供管理员监控时间轴读取；写入异常独立隔离，不影响告警与停采判断。正式发布脚本安装并验证保护单元。
 
 正式日备 `pam-formal-daily-backup.timer` 每天 06:05（北京时间）执行。首次启用前，用候选发布根和正式 Web 环境执行 `python -B -m ops.server.formal.backup_daily provision` 授予专用账号列级只读权限并核定正式结构。执行 `python -B -m ops.server.formal.backup_daily run` 可补跑当前槽。发布使用 `release_formal.ps1 -Version <版本> -EnableDailyBackup` 接通定时器。正式表结构变更后，按授权使用同入口 `refresh-schema` 重新核定结构和只读权限。
 
-日备使用单次只读 PostgreSQL 快照，清除密码、会话、激活与重置凭证及正式能力密钥。在独立的服务器原生 PostgreSQL 校验恢复表内容和数据库守卫。密文、历史回执和工作目录保存在正式 staging 私有目录，监控回执写入正式运维目录。服务器保留 10 GiB 磁盘最低余量。Windows 执行 `ops/local/pull_formal_backup.py` 取回同轮密文至已批准的 D 盘路径，核对大小、SHA-256 后登记独立副本回执。
+日备使用单次只读 PostgreSQL 快照，清除密码、会话、激活与重置凭证及正式能力密钥。在独立的服务器原生 PostgreSQL 校验恢复表内容和数据库守卫。密文、历史回执和工作目录保存在正式 staging 私有目录，监控回执 `formal-backup-evidence.json` 及脱敏 8 天事件历史 `formal-backup-history.json`（`<= 16 KiB`，不含摘要路径）写入正式运维目录。服务器保留 10 GiB 磁盘最低余量。Windows 执行 `ops/local/pull_formal_backup.py` 取回同轮密文至已批准的 D 盘路径，核对大小、SHA-256 后登记独立副本回执。
 
 在运维目录准备原来源策略、私有的 `collection-data/raw-bodies` 与 `collection-data/tmp` 目录。用服务器原生证据库导出的公共日历基线核对 SHA-256，停止正式调度后，用候选代码执行 `manage.py configure_formal_collection activate --database <正式库> --calendar-seed <私有归档> --calendar-sha256 <摘要>`。同一声明重试使用同一份归档。检查正式库、Web 和两个计时器后启动正式调度，待旧租约过期并核对新代次。按原自然窗口检查正式 JobRun、源原件及数据表。
 
