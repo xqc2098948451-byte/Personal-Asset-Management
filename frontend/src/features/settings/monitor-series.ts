@@ -17,7 +17,8 @@ export function historicalGraph(graph: Topology, data: Timeline | undefined, at:
   const states = new Map(data?.segments.filter(row => row.index === index).map(row => [row.entity, row.status]))
   return {
     nodes: graph.nodes.map(node => ({
-      ...node, version: undefined, lastSuccess: undefined, status: states.get(node.id) ?? 'UNKNOWN',
+      id: node.id, label: node.label, type: node.type, lanes: node.lanes,
+      jobKey: node.jobKey, sourceIdentifier: node.sourceIdentifier, status: states.get(node.id) ?? 'UNKNOWN',
       evidence: states.has(node.id) ? 'OBSERVED' : 'DECLARED',
     })),
     edges: graph.edges.map(edge => ({ ...edge, evidence: 'DECLARED' })),

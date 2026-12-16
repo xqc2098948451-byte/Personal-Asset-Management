@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v3.8.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v3.8.1** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v3.8.0`（Web 提交 `93f7bc85`，Android `3.8.0` / `versionCode: 37`；上一版本 `v3.7.1`：`e2b2579f` / `versionCode: 36`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器待切换 `v3.8.1`（上一已上线版本 `v3.8.0`：Web 提交 `93f7bc85`，Android `3.8.0` / `versionCode: 37`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+
+- **`v3.8.1`（数据血缘与采集任务双向联动 + 来源聚合 · 方案 A+B）**：针对系统监控大规模申购来源导致血缘节点膨胀及无法从异常任务直达根因环节的问题，零数据库迁移落地前后端联合优化——后端 [system_health.py](../backend/pam/api/system_health.py) `_collection_source_ids()` 将 `eid-purchase-monitor-(catalog|document)-*` 统一归入 `'SOURCE04'`（证监会基金披露通道）；前端 [monitor-topology.ts](../frontend/src/features/settings/monitor-topology.ts) 按通道与证据级别对子来源修订去重聚合（`unmapped` 收纳入单一组）并补齐 `diagnosePath()`/`pathDiagnosis()` 4 阶段根因诊断模型与共享通道疑似隔离（`SUSPECTED`），数据集自动继承所属作业 `config_version`/`last_success_at`；[CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue) 在异常任务行内展示可点击 4 阶段微血缘与 **`定位血缘`** 直达按钮；[AdminSystemView.vue](../frontend/src/views/AdminSystemView.vue) 与 [PipelineTopology.vue](../frontend/src/features/settings/PipelineTopology.vue) 联动自动清空历史游标、切至 `完整路径`、滚动聚焦并在右侧展示 `四阶段诊断` 卡与通道明细；[monitor-options.ts](../frontend/src/charts/monitor-options.ts) 以菱形/红色边框区分故障节点与受影响边，[RunTracePanel.vue](../frontend/src/features/settings/RunTracePanel.vue) 精确锁定目标 `run_id` 并在未命中时显式提示，[monitor-series.ts](../frontend/src/features/settings/monitor-series.ts) 在历史时间点隔离实时诊断态。
 
 - **`v3.8.0`（管理员系统监控全链路可观测性与血缘升级 · Phase 1A–2B）**：零数据库迁移连续落地 4 阶段系统监控重构——**Phase 1A** 接入 ECharts `GraphChart` SVG 渲染 4 层固定分列「系统数据血缘拓扑」（[PipelineTopology.vue](../frontend/src/features/settings/PipelineTopology.vue)、[monitor-topology.ts](../frontend/src/features/settings/monitor-topology.ts)、[monitor-options.ts](../frontend/src/charts/monitor-options.ts)），区分 `OBSERVED` 实线与 `DECLARED` 虚线、支持 1 跳/全链路高亮及 `390px` 移动端路径视图并与 [MonitorOverview.vue](../frontend/src/features/settings/MonitorOverview.vue) / [CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue) 双向联动；**Phase 1B** 新增 `ACCOUNT_ADMIN` 专属追踪接口（[system_monitor.py](../backend/pam/api/system_monitor.py)、[monitor_trace.py](../backend/pam/api/monitor_trace.py)）投影 `JobAttempt`、`JobBatch` 与 `collection_diagnostics` JSONL，将任务详情升级为「概览 / 执行追踪 / 输入输出 / 版本」4 页签瀑布弹窗（[RunTracePanel.vue](../frontend/src/features/settings/RunTracePanel.vue)，按需懒加载）；**Phase 2A** 新增 `GET /api/v1/system/monitor/timeline/`（[monitor_timeline.py](../backend/pam/api/monitor_timeline.py)）与 [MonitorTimeline.vue](../frontend/src/features/settings/MonitorTimeline.vue) 提供 `24h/7d` UTC 分桶、nearest-rank P50/P95 耗时、维护注解与历史观察光标；**Phase 2B** 扩展 [formal_runtime_observer.py](../ops/server/formal_runtime_observer.py) 与 [backup_daily.py](../ops/server/formal/backup_daily.py) 写入 8 天 `<=16 KiB` 脱敏小时历史分片与备份事件历史，接入 [FormalOperations.vue](../frontend/src/features/settings/FormalOperations.vue) 真实 24 小时主机微曲线；同步发布 Web 与 Android `3.8.0`（`versionCode: 37`）。
 

@@ -4,7 +4,7 @@ import { api } from '../../api/client'
 import { readRuns, readRunDetail, type RunDetail } from './contracts'
 import { when } from './format'
 
-const props = defineProps<{ jobs: string[]; trace?: boolean; enabled: boolean }>()
+const props = defineProps<{ jobs: string[]; trace?: boolean; runId?: string; enabled: boolean }>()
 const tabs = ['概览', '执行追踪', '输入输出', '版本']
 const tab = ref(props.trace ? 1 : 0)
 const traceActivated = ref(!!props.trace)
@@ -35,11 +35,12 @@ const detail = ref<RunDetail>()
 const listError = ref(false)
 const detailError = ref(false)
 const refresh = ref(0)
+const targetRun = computed(() => job.value === props.jobs[0] ? props.runId : undefined)
 watch(() => props.jobs.join(','), () => {
   if (!props.jobs.includes(job.value)) job.value = props.jobs[0] ?? ''
 }, { immediate: true })
 watch([job, range], () => { cursor.value = '' })
-watch([job, range, cursor, refresh, traceActivated], async ([key, window, after, , activated], _, cleanup) => {
+watch([job, range, cursor, refresh, traceActivated, targetRun, () => props.enabled], async ([key, window, after, , activated, target], _, cleanup) => {
   let active = true
   cleanup(() => { active = false })
   if (!activated || !props.enabled || !key) {
@@ -58,7 +59,9 @@ watch([job, range, cursor, refresh, traceActivated], async ([key, window, after,
     if (!active) return
     if (result.runs.some(row => row.job_key !== key)) throw new Error()
     page.value = result
-    selected.value = result.runs[0]?.run_id ?? ''
+    selected.value = target
+      ? result.runs.find(row => row.run_id === target)?.run_id ?? ''
+      : result.runs[0]?.run_id ?? ''
   } catch { if (active) listError.value = true }
 }, { immediate: true })
 watch(selected, async (run, _, cleanup) => {
@@ -111,12 +114,14 @@ const facets = computed(() => detail.value?.facets)
           <select v-if="jobs.length > 1" v-model="job" aria-label="采集作业"><option v-for="key in jobs" :key="key">{{ key }}</option></select>
           <select v-model="range" aria-label="运行时间范围"><option value="24h">近 24 小时</option><option value="7d">近 7 天</option></select>
           <select v-if="page?.runs.length" v-model="selected" aria-label="运行记录">
+            <option v-if="!selected" disabled value="">请选择运行记录</option>
             <option v-for="row in page.runs" :key="row.run_id" :value="row.run_id">{{ when(row.scheduled_slot, false) }} · {{ row.status }}</option>
           </select>
           <button v-if="page?.next_cursor" type="button" @click="cursor = page.next_cursor">更早记录</button>
           <button type="button" @click="cursor = ''; refresh++">刷新最新记录</button>
         </div>
         <p v-if="listError || detailError" role="alert">运行记录读取失败，请刷新重试。</p>
+        <p v-else-if="page && !selected && targetRun" role="status">目标运行未在当前列表中找到 · {{ runId }}</p>
         <p v-else-if="page && !selected" role="status">该时段没有运行记录。</p>
         <p v-else-if="!detail" role="status">正在读取运行记录…</p>
         <p v-else-if="!detail.complete" role="status">{{ detail.truncated ? '证据已截断' : '追踪证据不完整' }}，仅展示已记录的时间点。</p>

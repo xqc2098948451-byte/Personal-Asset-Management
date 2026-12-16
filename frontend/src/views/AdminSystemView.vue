@@ -3,7 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import MonitorTimeline from '../features/settings/MonitorTimeline.vue'
 import type { Timeline } from '../features/settings/contracts'
 import PipelineTopology from '../features/settings/PipelineTopology.vue'
-import { buildTopology, type Entity } from '../features/settings/monitor-topology'
+import { buildTopology, readMonitorHealth, type Entity } from '../features/settings/monitor-topology'
 import { useMonitorSelection } from '../features/settings/useMonitorSelection'
 import { api } from '../api/client'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
@@ -14,7 +14,7 @@ import CalendarStatus from '../features/settings/CalendarStatus.vue'
 import CollectionTasks from '../features/settings/CollectionTasks.vue'
 import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
-import { adminSettingsData, monitorJobs, readAdminHealth, readSystem } from '../features/settings/contracts'
+import { adminSettingsData, monitorJobs, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
 import { collectionImpact, collectionJobLane, collectionProblemEvidence, monitorEvidence, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
@@ -33,7 +33,7 @@ const display = useDisplaySnapshotReader({
   },
 })
 const readOptions = { retainErrorWhileRefreshing: true }
-const health = display.resource(healthPath, readAdminHealth, undefined, readOptions)
+const health = display.resource(healthPath, readMonitorHealth, undefined, readOptions)
 const settings = display.resource(settingsPath, raw => readSystem(raw, adminSettingsData), undefined, readOptions)
 const healthData = health.value
 const settingsData = settings.value
@@ -148,7 +148,7 @@ function inspectHistory(range: string, at: string | null, data?: Timeline) {
   timeline.value = at ? data : undefined
 }
 const laneFilter = ref<string | null>(null)
-const openTask = ref<{ lane: string; trace?: boolean; jobKey?: string } | null>(null)
+const openTask = ref<{ lane: string; trace?: boolean; jobKey?: string; runId?: string } | null>(null)
 const traceLanes = computed(() => {
   const result = new Map<string, string>()
   for (const problem of problems.value) {
@@ -161,10 +161,10 @@ const traceLanes = computed(() => {
 function traceProblem(problem: MonitorProblem) {
   const lane = traceLanes.value.get(problem.id)
   const node = topology.value.nodes.find(item => item.id === topology.value.problemIds.get(problem.id))
-  if (lane) inspectTask(lane, true, node?.jobKey)
+  if (lane) inspectTask(lane, true, node?.jobKey, node?.runId)
 }
-function choose(node?: Entity) {
-  selectEntity(node)
+function choose(node?: Entity, lane?: string) {
+  selectEntity(node, lane)
   laneFilter.value = null
 }
 function locateProblem(problem: MonitorProblem) {
@@ -173,14 +173,17 @@ function locateProblem(problem: MonitorProblem) {
   choose(topology.value.nodes.find(node => node.id === id))
   pipeline.value?.reveal()
 }
-function locateLane(lane: string, reveal: boolean) {
+function locateLane(lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string }) {
+  selection.cursorAt = null
+  if (options?.fullChain) selection.hops = 'full'
   timelinePanel.value?.clearCursor()
   const nodes = topology.value.nodes.filter(node => node.lanes.includes(lane))
-  selectEntity(nodes.find(node => node.id === 'dataset:' + lane) ?? nodes.find(node => node.type === 'dataset') ?? nodes[0], lane)
+  const target = nodes.find(node => node.id === options?.nodeId) ?? nodes.find(node => node.id === 'dataset:' + lane)
+  selectEntity(target ?? nodes.find(node => node.type === 'dataset') ?? nodes[0], lane)
   if (reveal) pipeline.value?.reveal()
 }
-function inspectTask(lane: string, open: boolean, jobKey?: string) {
-  if (open) openTask.value = { lane, trace: !!jobKey, jobKey }
+function inspectTask(lane: string, open: boolean, jobKey?: string, runId?: string) {
+  if (open) openTask.value = { lane, trace: !!jobKey, jobKey, runId }
   else laneFilter.value = lane
 }
 watch(topology, graph => {
@@ -220,7 +223,7 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
       :problem-ids="topology.problemIds" @problems="overview?.showRelated($event)"
       @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
     <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
-    <CollectionTasks formal topology :lane-filter="laneFilter" :open-task="openTask" @clear-lane="laneFilter = null"
+    <CollectionTasks formal topology :graph="topology" :lane-filter="laneFilter" :open-task="openTask" @clear-lane="laneFilter = null"
       @select-lane="locateLane" :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
       :formal-history="currentHealth?.collectors.formal_reference_history" review-purchase-notices

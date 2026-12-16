@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import { fixtureTransport } from '../../../tests/fixtures/read'
 import { monitorOptions } from '../../charts/monitor-options'
 import { formalTaskRows } from './formal-task-catalog'
+import { historicalGraph } from './monitor-series'
 import { buildTopology, compactTopology, focusPath, traverse, type Edge } from './monitor-topology'
 import { useMonitorSelection } from './useMonitorSelection'
 import PipelineTopology from './PipelineTopology.vue'
@@ -158,4 +159,41 @@ it('routes issues and task drawers through the same selection without modal over
     expect(task.element.open).toBe(false)
     expect(transport.calls.map(call => call.path).sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/settings/'])
   } finally { wrapper.unmount() }
+})
+
+it('rolls up revisions, preserves receipt and isolates shared announcement evidence from the failing job', () => {
+  const at = '2026-12-01T09:00:00Z'
+  const before = '2026-11-30T09:00:00Z'
+  const item = { identifier: 'child0', status: 'FAILED', collection_source_id: 'SOURCE04',
+    evidence_scope: 'MARKET_SOURCE_REVISION', last_attempt_at: at }
+  const sources = [...Array.from({ length: 850 }, (_, i) => ({ ...item, identifier: 'child' + i })),
+    { ...item, last_attempt_at: before, status: 'HEALTHY' },
+    { ...item, status: 'HEALTHY', evidence_scope: 'SOURCE_IDENTIFIER' },
+    { ...item, identifier: 'email_alerts' }, { ...item, identifier: 'other', collection_source_id: null }]
+  const row = { ...directory().find(r => r.lane === 'gold-announcements')!, status: 'PARTIAL' as const,
+    checked_at: at, scheduled_slot: at, failed_items: [{ code: '018044', reason: 'SOURCE_FAILED', checked_at: at }] }
+  const job = { job_id: '1', job_key: 'purchase-constraint-gold-refresh', status: 'FAILED', last_attempt_at: at,
+    last_success_at: before, scheduled_slot: at, config_version: 9, run_id: 'target', error_summary: 'timeout' }
+  const health = { collectors: { sources, lanes: [row], jobs: [job], confirmed_collection: {
+    sources: [{ source_id: 'SOURCE04', status: 'HEALTHY', latest_job_started_at: at }] } } }
+  const result = buildTopology([row], health as any, new Map([[job.job_key, 5]]))
+  const channel = result.nodes.find(n => n.id === 'source:SOURCE04')!
+  expect(result.nodes.filter(n => n.type === 'source')).toHaveLength(2)
+  expect(channel.channel).toMatchObject({ total: 850, failed: 850, receipt: 'HEALTHY' })
+  expect(channel.channel?.unhealthySamples).toHaveLength(6)
+  expect(result.nodes.find(n => n.id === 'source:unmapped')?.channel?.unmapped).toEqual(['other · FAILED'])
+  const id = 'dataset:gold-announcements'
+  expect(result.nodes.find(n => n.id === id)).toMatchObject({ lastSuccess: before, version: 9, runId: 'target' })
+  const diagnosis = result.diagnoses.get(id)!
+  expect(diagnosis.stages.map(s => s.status)).toEqual(['SUSPECTED', 'FAILED', 'PARTIAL', 'AFFECTED'])
+  expect(diagnosis.primaryFaultStage).toBe('job')
+  expect(diagnosis.codes).toEqual(['018044'])
+  expect(diagnosis.summary).toContain('timeout')
+  const series = monitorOptions(result, new Set(), null, 'light', 800).series[0] as any
+  expect(series.data.find((n: any) => n.id === id)).toMatchObject({ symbol: 'diamond', label: { fontWeight: 'bold' } })
+  expect(series.links.find((e: Edge) => e.target === id).lineStyle.color).toBe('#B83344')
+  expect(series.links.find((e: Edge) => e.source === id).lineStyle.color).toBe('#AA6100')
+  const history = historicalGraph(result, undefined, at)
+  expect(JSON.stringify(history)).not.toMatch(/runId|lastSuccess|version|channel|abnormal/)
+  expect(history.diagnoses).toBeUndefined()
 })

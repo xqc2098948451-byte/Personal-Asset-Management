@@ -264,3 +264,15 @@ def test_calendar_unresolved_revision_reason_is_normalized_for_contract(db, monk
     assert row['status'] == 'FAILED'
     assert row['reason'] == 'CALENDAR_REVISION_UNRESOLVED'
     assert row['error_summary'] == 'CALENDAR_REVISION_UNRESOLVED:cn_sse@2027'
+
+
+def test_purchase_monitor_sources_share_announcement_channel():
+    from pam.api.system_health import _collection_source_ids
+    from pam.market.purchase_monitor_scope import universe
+
+    mapping = _collection_source_ids()
+    assert universe()
+    for parent in universe():
+        for kind in ('catalog', 'document'):
+            assert mapping[f'eid-purchase-monitor-{kind}-{parent}'] == 'SOURCE04'
+    assert 'eid-purchase-monitor-catalog-unknown' not in mapping

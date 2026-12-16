@@ -6,11 +6,11 @@ import { theme } from '../theme/seasonal-theme'
 import { historicalGraph, bucketLabel } from './monitor-series'
 import { when } from './format'
 import { monitorJobs, type Timeline } from './contracts'
-import { compactTopology, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
+import { compactTopology, pathDiagnosis, verdictLabels, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
 import type { MonitorSelection } from './useMonitorSelection'
 
 const props = defineProps<{ graph: Topology; timeline?: Timeline; selection: MonitorSelection; historical: boolean; problemIds?: Map<string, string> }>()
-const emit = defineEmits<{ selectEntity: [node?: Entity]; hops: [value: Hops]; task: [lane: string, open: boolean, jobKey?: string]; problems: [ids: string[]] }>()
+const emit = defineEmits<{ selectEntity: [node?: Entity, lane?: string]; hops: [value: Hops]; task: [lane: string, open: boolean, jobKey?: string, runId?: string]; problems: [ids: string[]] }>()
 const graph = computed(() => props.selection.cursorAt
   ? historicalGraph(props.graph, props.timeline, props.selection.cursorAt) : props.graph)
 const expanded = ref(true)
@@ -26,6 +26,9 @@ const byId = computed(() => new Map(graph.value.nodes.map(node => [node.id, node
 const selected = computed(() => byId.value.get(props.selection.entityId ?? ''))
 const current = computed(() => selected.value ?? graph.value.nodes.find(node => node.lanes.length && needsAttention(node)) ??
   graph.value.nodes.find(node => node.type === 'dataset') ?? graph.value.nodes[0])
+const inspector = ref<HTMLElement>()
+const diagnosis = computed(() => current.value && pathDiagnosis(graph.value, current.value, props.selection.lane))
+const channel = computed(() => current.value?.channel)
 const path = computed(() => focusPath(graph.value, current.value?.id ?? '', props.selection.hops))
 const focus = computed(() => selected.value ? path.value.ids : new Set<string>())
 const visible = computed(() => all.value ? graph.value : compactTopology(graph.value, focus.value))
@@ -47,10 +50,17 @@ function pathEvidence(id: string) {
     : edge.target === id && path.value.ids.has(edge.source))
   return [...new Set(evidence.map(edge => edge.evidence === 'OBSERVED' ? '实测关联' : '声明依赖'))].join(' / ')
 }
-function select(id: string) { emit('selectEntity', byId.value.get(id)) }
+function select(id: string, lane?: string) { emit('selectEntity', byId.value.get(id), lane) }
+function resetScroll() {
+  for (const el of [canvas.value?.parentElement, inspector.value]) if (el) {
+    el.scrollTop = 0
+    el.scrollLeft = 0
+  }
+}
 async function reveal() {
   expanded.value = true
   await nextTick()
+  resetScroll()
   picker.value?.focus()
   picker.value?.scrollIntoView?.({ block: 'center' })
 }
@@ -90,9 +100,7 @@ watch(canvas, el => {
   draw()
 }, { flush: 'post' })
 watch([visible, focus, theme], draw, { flush: 'post' })
-watch(() => props.selection.entityId, () => {
-  if (canvas.value?.parentElement) canvas.value.parentElement.scrollTop = 0
-}, { flush: 'post' })
+watch(() => props.selection.entityId, resetScroll, { flush: 'post' })
 onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMedia) })
 </script>
 
@@ -139,23 +147,43 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
             </template>
           </details>
         </div>
-        <aside v-if="current" aria-label="节点详情" aria-live="polite">
+        <aside ref="inspector" v-if="current" aria-label="节点详情" aria-live="polite">
+          <section v-if="diagnosis" class="diagnosis" aria-label="四阶段诊断">
+            <strong>故障诊断</strong>
+            <div class="stages">
+              <button v-for="step in diagnosis.stages" :key="step.type" type="button" :disabled="!step.nodeId"
+                :aria-pressed="step.nodeId === current.id" :class="{ fault: diagnosis.primaryFaultStage === step.type }"
+                @click="step.nodeId && select(step.nodeId, diagnosis.lane)">
+                {{ step.label }} · {{ verdictLabels[step.status] }}
+              </button>
+            </div>
+            <p v-if="diagnosis.codes.length">失败代码 · {{ diagnosis.codes.slice(0, 6).join('、') }}（共 {{ diagnosis.codes.length }} 项）</p>
+            <p v-if="diagnosis.summary">{{ diagnosis.summary }}</p>
+            <p v-if="diagnosis.impact">{{ diagnosis.impact }}</p>
+            <button v-if="diagnosis.lane && diagnosis.jobKey && monitorJobs.includes(diagnosis.jobKey)" type="button"
+              aria-haspopup="dialog" @click="emit('task', diagnosis.lane, true, diagnosis.jobKey, diagnosis.runId)">执行追踪</button>
+            <small v-if="diagnosis.runId"> {{ diagnosis.runId }}</small>
+          </section>
           <small>{{ types[current.type] }} · {{ current.id }}</small>
           <h3>{{ current.label }}</h3>
           <dl>
             <dt>状态</dt><dd>{{ current.status }}</dd>
             <dt>证据</dt><dd>{{ current.evidence === 'OBSERVED' ? (selection.cursorAt ? '时段回执' : '快照记录') : '目录声明' }}</dd>
-            <dt>配置版本</dt><dd>{{ current.version ?? '未提供' }}</dd>
-            <dt>最近成功</dt><dd>{{ when(current.lastSuccess, false) }}</dd>
+            <dt>{{ current.versionLabel ?? '配置版本' }}</dt><dd>{{ current.version ?? '未提供' }}</dd>
+            <dt>{{ current.successLabel ?? '最近成功' }}</dt><dd>{{ when(current.lastSuccess, false) }}</dd>
           </dl>
+          <details v-if="channel">
+            <summary>注册来源 · {{ channel.total }}</summary>
+            <p>通道回执 · {{ channel.receipt ?? '未提供' }}</p>
+            <p>失败 {{ channel.failed }} · 降级 {{ channel.degraded }} · 部分成功 {{ channel.partial }} · 未知 {{ channel.unknown }}</p>
+            <p v-for="item in channel.unmapped.length ? channel.unmapped : channel.unhealthySamples" :key="item">{{ item }}</p>
+          </details>
           <button v-if="selected" type="button" @click="emit('selectEntity')">清除定位</button>
           <button v-if="!selection.cursorAt && related.length" type="button" aria-haspopup="dialog" @click="emit('problems', related)">关联问题 · {{ related.length }}</button>
           <div v-for="lane in selection.cursorAt ? [] : current.lanes" :key="lane" class="actions">
             <small v-if="current.lanes.length > 1">{{ lane }}</small>
             <button type="button" :aria-label="'筛选任务 ' + lane" @click="emit('task', lane, false)">筛选任务</button>
             <button type="button" :aria-label="'打开任务 ' + lane" aria-haspopup="dialog" @click="emit('task', lane, true)">打开任务</button>
-            <button v-if="current.jobKey && monitorJobs.includes(current.jobKey)" type="button" aria-haspopup="dialog"
-              @click="emit('task', lane, true, current.jobKey)">执行追踪</button>
           </div>
         </aside>
       </div>
@@ -176,6 +204,10 @@ select, button { border: 1px solid var(--pam-border-soft); border-radius: var(--
 select { flex: 1 1 200px; width: 100%; text-overflow: ellipsis; }
 button:hover, button[aria-pressed=true] { background: var(--pam-accent-soft); border-color: var(--pam-accent); }
 :focus-visible { outline: 2px solid var(--pam-accent); outline-offset: 2px; }
+.diagnosis { font-size: 12px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--pam-border-soft); }
+.stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
+.stages button { padding: 6px 2px; font-size: 12px; }
+.stages .fault { color: var(--pam-danger); border-color: currentColor; font-weight: bold; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; }
 .columns { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin: 12px 0; font-size: 13px; }
 .viewport, aside { max-height: 420px; overflow: auto; }

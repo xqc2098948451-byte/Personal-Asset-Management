@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { monitorJobs, type Health } from './contracts'
 import { collectionJobLane, scheduleRoot } from './problem-first'
+import { buildTopology, verdictLabels, type Diagnosis, type Topology } from './monitor-topology'
 import RunTracePanel from './RunTracePanel.vue'
 import { marketDataRetention } from './formal-task-catalog'
 import type { MonitorTaskRow } from './formal-task-catalog'
@@ -17,8 +18,9 @@ type Check = NonNullable<Lane['source_checks']>[number] & Pick<Lane, 'job' | 'se
 const props = defineProps<{
   lanes: Lane[]
   laneFilter?: string | null
-  openTask?: { lane: string; trace?: boolean; jobKey?: string } | null
+  openTask?: { lane: string; trace?: boolean; jobKey?: string; runId?: string } | null
   topology?: boolean
+  graph?: Topology
   historical?: boolean
   collectors?: Pick<Health['collectors'], 'confirmed_collection' | 'weighted_yield'> & Partial<Pick<Health['collectors'], 'jobs'>>
   formal?: boolean
@@ -27,7 +29,7 @@ const props = defineProps<{
   formalHistory?: Check[] | null
   reviewPurchaseNotices?: boolean
 }>()
-const emit = defineEmits<{ purchaseReviewCommitted: []; selectLane: [lane: string, reveal: boolean]; clearLane: [] }>()
+const emit = defineEmits<{ purchaseReviewCommitted: []; selectLane: [lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string }]; clearLane: [] }>()
 const reviewPools = { 'dividend-announcements': 'DIVIDEND', 'gold-announcements': 'GOLD' } as const
 function reviewPool(check: Check) {
   if (!props.reviewPurchaseNotices || props.historical || props.unconnected?.has(check.lane)
@@ -118,6 +120,24 @@ function laneStatus(lane: Check) {
   if (lane.today?.status === 'UNKNOWN') return '待核验'
   return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', UNKNOWN: '待核验' }[lane.status]
 }
+const diagnostics = computed(() => {
+  const result = new Map<string, Diagnosis>()
+  if (!props.topology) return result
+  const graph = props.graph ?? buildTopology(props.lanes, null, props.jobVersions ?? new Map())
+  for (const [id, d] of graph.diagnoses?.entries() ?? []) {
+    if (!d.lane || id.startsWith('source:')) continue
+    if (!result.has(d.lane) || d.primaryFaultStage === 'dataset' || d.codes.length) result.set(d.lane, d)
+  }
+  return result
+})
+function abnormal(lane: Lane) {
+  return props.topology && ['异常', '失败', '部分成功'].includes(laneStatus(lane))
+}
+function jump(lane: string, id?: string) {
+  const diagnosis = diagnostics.value.get(lane)
+  const fault = diagnosis?.stages.find(s => s.type === diagnosis.primaryFaultStage)
+  emit('selectLane', lane, true, { fullChain: true, nodeId: id ?? fault?.nodeId })
+}
 const statuses = computed(() => [...new Set(props.lanes.map(laneStatus))])
 const scoped = computed(() => props.lanes.filter(lane =>
   (!props.laneFilter || lane.lane === props.laneFilter) &&
@@ -189,6 +209,7 @@ function slot(lane: Lane) {
 const selectedId = ref<string | null>(null)
 const selected = computed(() => props.lanes.find(lane => lane.lane === selectedId.value))
 const initialTrace = ref(false)
+const targetRun = ref<string>()
 const preferredJob = ref<string>()
 const traceJobs = computed(() => {
   const row = selected.value
@@ -199,7 +220,7 @@ const traceJobs = computed(() => {
   const keys = monitorJobs.filter(key => available.includes(key) && (key === row.job?.job_key ||
     lanes.some(lane => lane === collectionJobLane(key) || scheduleRoot(lane) === collectionJobLane(key))))
   const first = preferredJob.value
-  return first && keys.includes(first) ? [first, ...keys.filter(key => key !== first)] : keys
+  return first && monitorJobs.includes(first) ? [first, ...keys.filter(key => key !== first)] : keys
 })
 const selectedChecks = computed<Check[]>(() => selected.value ? selected.value.source_checks ?? [selected.value] : [])
 const selectedReceipt = computed(() => selected.value && receipt(selected.value))
@@ -212,6 +233,7 @@ const drawerTime = (value?: string | null) => when(value, false)
 const dialog = ref<HTMLDialogElement | null>(null)
 async function showDetails(lane: Lane, external = false) {
   initialTrace.value = external && !!props.openTask?.trace
+  targetRun.value = external ? props.openTask?.runId : undefined
   preferredJob.value = external ? props.openTask?.jobKey : undefined
   selectedId.value = lane.lane
   if (!external) emit('selectLane', lane.lane, false)
@@ -266,12 +288,23 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
       <tbody v-for="section in sections" :key="section.key" role="rowgroup">
         <tr class="frequency" role="row"><th scope="rowgroup" role="rowheader" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical" class="frequency-rule">{{ section.rule }}</span></th></tr>
         <tr v-for="lane in section.rows" :key="lane.lane" class="task-row" role="row" :data-status="laneStatus(lane)">
-          <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small><small v-if="formal" class="task-schedule">{{ scheduleLabel(lane) }}</small></th>
+          <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small><small v-if="formal" class="task-schedule">{{ scheduleLabel(lane) }}</small>
+            <div v-if="abnormal(lane)" class="micro" role="group" :aria-label="lane.name + '故障血缘'">
+              <button v-for="step in diagnostics.get(lane.lane)?.stages" :key="step.type" type="button"
+                :disabled="!step.nodeId" :class="{ fault: step.type === diagnostics.get(lane.lane)?.primaryFaultStage }"
+                :aria-label="step.label + ' · ' + verdictLabels[step.status]" @click="jump(lane.lane, step.nodeId)">
+                {{ step.type === diagnostics.get(lane.lane)?.primaryFaultStage ? '!' : '' }}{{ step.label }}
+              </button>
+              <span>{{ diagnostics.get(lane.lane)?.codes.slice(0, 3).join(' · ') }}</span>
+            </div>
+          </th>
           <td class="task-reading" role="cell"><span class="mobile-label" aria-hidden="true">计划轮次</span><span class="number">{{ slot(lane) }}</span></td>
           <td class="task-state" role="cell"><span class="outcome" :data-outcome="laneStatus(lane)">{{ laneStatus(lane) }}</span></td>
           <td class="task-reading task-output" role="cell"><span class="mobile-label" aria-hidden="true">{{ historical ? '上次产出' : '实际产出' }}</span><span>{{ output(lane) }}</span></td>
           <td class="task-reading" role="cell"><span class="mobile-label" aria-hidden="true">数据日期</span><span class="number">{{ lane.business_date ?? '—' }}</span></td>
-          <td class="task-action" role="cell"><button class="detail" type="button" :aria-label="`查看${lane.name}详情`" aria-haspopup="dialog" @click="showDetails(lane)">查看详情</button></td>
+          <td class="task-action" role="cell"><button class="detail" type="button" :aria-label="`查看${lane.name}详情`" aria-haspopup="dialog" @click="showDetails(lane)">查看详情</button>
+            <button v-if="abnormal(lane)" class="detail locate" type="button" @click="jump(lane.lane)">定位血缘</button>
+          </td>
         </tr>
       </tbody></table></div>
     <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
@@ -281,7 +314,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
       <div class="task-body">
         <RunTracePanel v-if="selected || !formal" :key="formal ? selected?.lane : 'local'" :jobs="traceJobs"
-          :enabled="!!formal" :trace="initialTrace">
+          :enabled="!!formal" :trace="initialTrace" :run-id="targetRun">
         <template v-if="selected">
           <button v-if="topology" type="button" @click="locate(selected.lane)">在拓扑中查看</button>
           <p class="schedule">{{ scheduleLabel(selected) }} · 北京时间</p>
@@ -386,6 +419,12 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .outcome:is([data-outcome='异常'], [data-outcome='失败']) { background: var(--pam-danger-soft); }
 .outcome:is([data-outcome='未到期'], [data-outcome='采集中'], [data-outcome='运行中'], [data-outcome='部分成功']) { color: var(--pam-warning); background: var(--pam-warning-soft); }
 .outcome:is([data-outcome='已发布'], [data-outcome='月度完成'], [data-outcome='成功'], [data-outcome='全部成功']) { color: var(--pam-success); background: var(--pam-success-soft); }
+.micro { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 11px; overflow-wrap: anywhere; }
+.micro button { font: inherit; color: var(--pam-link); border: 1px solid var(--pam-border-soft); background: var(--pam-surface); padding: 4px 6px; }
+.micro button:disabled { color: var(--pam-muted); }
+.micro .fault { color: var(--pam-danger); background: var(--pam-danger-soft); border-color: currentColor; font-weight: bold; }
+.locate { margin-top: 4px; }
+@media (max-width: 640px) { .micro button { min-height: 44px; } .locate { margin: 0 0 0 6px; } }
 .task-output { color: var(--pam-muted); }
 .mobile-label { display: none; }
 .detail { color: var(--pam-link); border: 1px solid var(--pam-border-soft); background: var(--pam-surface); padding: 4px 8px; white-space: nowrap; font-weight: 650; }

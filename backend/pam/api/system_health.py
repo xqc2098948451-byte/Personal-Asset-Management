@@ -160,6 +160,14 @@ def _collection_source_ids():
                 ('eid-live-metadata-', 'SOURCE02'), ('eid-live-catalog-', 'SOURCE04'),
                 ('eid-live-announcement-', 'SOURCE04')):
             result[prefix + parent] = source
+    from pam.market.purchase_monitor_scope import universe
+    try:
+        parents = universe()
+    except (OSError, ValueError, KeyError):
+        parents = catalog()['parents']
+    for parent in parents:
+        for kind in ('catalog', 'document'):
+            result[f'eid-purchase-monitor-{kind}-{parent}'] = 'SOURCE04'
     result.update(dict.fromkeys(DOCUMENTS, 'SOURCE06'))
     from .bonds import QUOTE_BANKS
     result.update({source: source for source in QUOTE_BANKS})

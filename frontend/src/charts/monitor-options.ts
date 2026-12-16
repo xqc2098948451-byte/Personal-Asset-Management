@@ -7,8 +7,8 @@ import type { Theme } from '../features/theme/seasonal-theme'
 const columns: Record<EntityType, number> = { source: 0, job: 1, dataset: 2, consumer: 3, service: 3 }
 // Mirror the solid theme.css tokens. SVG presentation attributes require resolved colors.
 const colors = {
-  light: { success: '#0F766E', ink: '#17192E', muted: '#656B8A', accent: '#4E46B4', danger: '#B83344', surface: '#FDFDFF' },
-  dark: { success: '#34D399', ink: '#F8FAFC', muted: '#90A0BA', accent: '#818CF8', danger: '#FB7185', surface: '#171E2E' },
+  light: { success: '#0F766E', ink: '#17192E', muted: '#656B8A', accent: '#4E46B4', warning: '#AA6100', danger: '#B83344', surface: '#FDFDFF' },
+  dark: { success: '#34D399', ink: '#F8FAFC', muted: '#90A0BA', accent: '#818CF8', warning: '#FBBF24', danger: '#FB7185', surface: '#171E2E' },
 }
 
 export function monitorOptions(graph: Topology, path: Set<string>, selected: string | null, theme: Theme, width: number) {
@@ -20,21 +20,28 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
   const cell = Math.floor(width / 4)
   const rank = (id: string) => id === selected ? 0 : path.has(id) ? 1 : 2
   const ordered = [...graph.nodes].sort((a, b) => rank(a.id) - rank(b.id))
+  const faults = new Set(ordered.filter(needsAttention).map(n => n.id))
+  // A channel alert alone does not establish impact across all its declared branches.
+  const affected = new Set(ordered.filter(n => n.type !== 'source' && faults.has(n.id)).map(n => n.id))
+  for (const id of affected) for (const edge of graph.edges) if (edge.source === id) affected.add(edge.target)
   const series: GraphSeriesOption = {
     type: 'graph', layout: 'none', roam: false, left: cell / 2, right: cell / 2, top: 18, bottom: 38,
     edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 7, emphasis: { scale: false },
     data: ordered.map(node => {
+      const fault = faults.has(node.id)
       const col = columns[node.type]
       const active = path.has(node.id)
       const opacity = !path.size || active ? 1 : 0.24
       return {
         id: node.id, name: node.id, x: col * cell,
         y: index[col]++ * 54 * (rows - 1) / Math.max(1, counts[col] - 1),
-        symbolSize: selected === node.id ? 20 : 13,
-        itemStyle: { opacity, color: needsAttention(node) ? palette.danger : active ? palette.accent : palette.muted,
-          borderWidth: selected === node.id ? 3 : 1, borderColor: palette.surface },
+        symbol: fault ? 'diamond' : 'circle',
+        symbolSize: selected === node.id ? 22 : fault ? 18 : 13,
+        itemStyle: { opacity, color: fault ? palette.danger : active ? palette.accent : palette.muted,
+          borderWidth: selected === node.id ? 4 : fault ? 3 : 1,
+          borderColor: selected === node.id ? palette.accent : fault ? palette.danger : palette.surface },
         label: { show: true, position: 'bottom', color: palette.ink, width: cell - 10, overflow: 'truncate',
-          opacity, formatter: () => node.label },
+          opacity, fontWeight: fault ? 'bold' : 'normal', formatter: () => node.label },
         tooltip: { formatter: () => [node.label, node.id, node.status, node.evidence].join('\n') },
       }
     }),
@@ -42,7 +49,8 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
       const active = path.has(edge.source) && path.has(edge.target)
       return { ...edge, lineStyle: { type: edge.evidence === 'OBSERVED' ? 'solid' : 'dashed',
         width: active ? 2.5 : 1.4, opacity: active ? 1 : path.size ? 0.12 : 0.55,
-        color: active ? palette.accent : palette.muted },
+        color: faults.has(edge.target) ? palette.danger : affected.has(edge.source) ? palette.warning
+          : active ? palette.accent : palette.muted },
         tooltip: { formatter: () => [edge.source, '→ ' + edge.target, edge.evidence].join('\n') } }
     }),
   }

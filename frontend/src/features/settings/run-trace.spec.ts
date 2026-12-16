@@ -78,3 +78,19 @@ it('ignores a previous job response after switching jobs', async () => {
     expect(request).toHaveBeenCalledTimes(2)
   } finally { wrapper.unmount() }
 })
+
+it('opens only the requested run and never silently substitutes the first run', async () => {
+  const newer = { ...row, run_id: '00000000-0000-4000-8000-000000000002' }
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(envelope({ runs: [newer, row], next_cursor: null }))
+    .mockResolvedValueOnce(envelope(trace)).mockResolvedValueOnce(page)
+  const panel = mount(RunTracePanel, { props: { jobs: [row.job_key], enabled: true, trace: true, runId: row.run_id } })
+  try {
+    await flushPromises()
+    expect(request.mock.calls[1][0]).toBe('/api/v1/system/monitor/runs/' + row.run_id + '/')
+    await panel.setProps({ runId: newer.run_id })
+    await flushPromises()
+    expect(panel.text()).toContain('目标运行未在当前列表中找到')
+    expect(panel.find('article').exists()).toBe(false)
+    expect(request).toHaveBeenCalledTimes(3)
+  } finally { panel.unmount() }
+})

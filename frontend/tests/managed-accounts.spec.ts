@@ -373,6 +373,10 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
   const health = wire.assets.health.data
   const checkedAt = '2026-11-25T10:02:00Z'
+  const runId = '00000000-0000-4000-8000-000000000019'
+  await page.route('**/system/monitor/runs/?*', route => route.fulfill({ json: {
+    schema_version: 'system-monitor-v1', data: { runs: [], next_cursor: null },
+  } }))
   const failedNoticeSlot = '2026-11-25T10:20:00Z'
   const failedNoticeCheck = '2026-11-25T10:21:00Z'
   let readMode: 'current' | 'failed' | 'pending' = 'current'
@@ -384,10 +388,15 @@ test('formal monitoring displays reported collection evidence and labels the pre
     return route.fulfill({ json: { schema_version: 'system-read-v1', data: {
       database: health.database, scheduler: health.scheduler,
       market_refresh: { status: 'HEALTHY', reason: null, last_success_data_date: '2026-11-25' },
-      collectors: { jobs: ['fund-nav-NASDAQ100', 'fund-nav-refresh',
+      collectors: { sources: Array.from({ length: 810 }, (_, index) => ({
+        identifier: 'eid-purchase-monitor-document-' + index, collection_source_id: 'SOURCE04',
+        status: 'FAILED', enabled: true, last_attempt_at: failedNoticeCheck, error_category: 'SOURCE_FAILED',
+        last_outcome: 'FAILED', evidence_scope: 'SOURCE_IDENTIFIER',
+      })), jobs: ['fund-nav-NASDAQ100', 'fund-nav-refresh',
         'purchase-constraint-sp500-refresh', 'purchase-constraint-nasdaq100-refresh'].map((jobKey, index) => {
         const failed = jobKey === 'purchase-constraint-nasdaq100-refresh'
         return {
+          ...(failed ? { run_id: runId, config_version: 19 } : {}),
           job_id: `fixture-overlap-${index}`, job_key: jobKey, enabled: true,
           status: failed ? 'FAILED' : 'SUCCEEDED', reason: null, last_attempt_at: failed ? failedNoticeCheck : checkedAt,
           last_success_at: checkedAt, scheduled_slot: failed ? '2026-11-25T10:20:00+00:00' : null,
@@ -430,7 +439,30 @@ test('formal monitoring displays reported collection evidence and labels the pre
   const ndNotice = tasks.getByRole('row', { name: /纳指100申购公告/ })
   await expect(spNotice).toContainText(/19:20.*全部成功/)
   await expect(ndNotice).toContainText(/18:20.*部分成功/)
-  await expect(tasks).toContainText('显示 30 / 30 项任务')
+  await expect(spNotice.locator('.micro')).toHaveCount(0)
+  await expect(ndNotice.locator('.micro button')).toHaveCount(4)
+  await expect(ndNotice.locator('.micro')).toContainText('018044')
+  const pipeline = page.getByRole('region', { name: '数据血缘' })
+  for (const width of [1440, 390]) {
+    await assertViewport(page, width)
+    await pipeline.getByRole('button', { name: '一跳' }).click()
+    await ndNotice.getByRole('button', { name: '定位血缘' }).click()
+    await expect(pipeline.getByRole('button', { name: '完整路径' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(pipeline.getByLabel('定位血缘节点')).toHaveValue('job:purchase-constraint-nasdaq100-refresh')
+    const card = pipeline.getByLabel('四阶段诊断')
+    await expect(card).toContainText('018044')
+    await card.getByRole('button', { name: '来源 · 疑似' }).click()
+    await expect(pipeline.getByLabel('节点详情')).toContainText('注册来源 · 810')
+    await expect(card).toContainText(runId)
+    await card.getByRole('button', { name: /数据集/ }).click()
+    await expect(pipeline.getByLabel('节点详情')).toContainText('任务最近成功')
+    await card.getByRole('button', { name: '执行追踪' }).click()
+    await expect(page.getByRole('dialog')).toContainText('目标运行未在当前列表中找到 · ' + runId)
+    await assertViewport(page, width)
+    await page.keyboard.press('Escape')
+  }
+  await assertViewport(page, 1440)
+  await expect(tasks).toContainText('显示 32 / 32 项任务')
   await expect(tasks).toContainText('原任务目录')
   await expect(tasks.getByRole('columnheader', { name: '计划轮次' })).toBeVisible()
   await expect(row).toContainText('2026-11-25')
