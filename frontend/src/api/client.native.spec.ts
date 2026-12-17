@@ -105,3 +105,73 @@ describe('Capacitor API transport', () => {
     expect(request).not.toHaveBeenCalled()
   })
 })
+
+describe('statement PDF preview', () => {
+  const path = '/api/v1/fund-statements/preview/'
+  const csrf = { csrfToken: 'preview' }
+  const common = { Accept: 'application/json', 'Cache-Control': 'no-store', 'X-CSRFToken': 'preview',
+    'X-PAM-Account-ID': '15' }
+
+  it('posts the unmodified binary file with same-origin credentials on Web', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(csrf)).mockResolvedValueOnce(Response.json({ ok: true }))
+    const client = new ApiClient(fetcher)
+    client.state.accountId = 15
+    const file = new Blob(['%PDF-1.7'])
+    await expect(client.uploadPdf(path, file)).resolves.toEqual({ ok: true })
+    expect(fetcher).toHaveBeenNthCalledWith(1, '/auth/csrf/', expect.objectContaining({ method: 'GET' }))
+    expect(fetcher).toHaveBeenNthCalledWith(2, path, expect.objectContaining({
+      method: 'POST', headers: { ...common, 'Content-Type': 'application/pdf', 'X-PAM-Statement-Channel': 'PDF_UPLOAD' },
+      credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+    }))
+    expect(fetcher.mock.calls[1][1].body).toBe(file)
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('encodes large native files without interior padding or a data URL', async () => {
+    request.mockResolvedValueOnce(reply(csrf)).mockResolvedValueOnce(reply({ ok: true }))
+    const client = new ApiClient()
+    client.state.accountId = 15
+    const bytes = new Uint8Array(262144).fill(255)
+    bytes[0] = 251
+    await client.uploadPdf(path, new Blob([bytes]), { channel: 'WECHAT_DOWNLOAD' })
+    expect(request).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      url: origin + path, method: 'POST', disableRedirects: true,
+      headers: { ...common, 'Content-Type': 'application/x-pam-pdf-base64', 'X-PAM-Statement-Channel': 'WECHAT_DOWNLOAD',
+        Origin: origin, Referer: origin + '/' },
+      data: btoa('\xfb' + '\xff'.repeat(bytes.length - 1)),
+    }))
+  })
+
+  it('rejects unsafe paths, empty and oversized files before requesting CSRF', async () => {
+    const client = new ApiClient()
+    await expect(client.uploadPdf('//other.test/', new Blob(['x']))).rejects.toThrow(TypeError)
+    await expect(client.uploadPdf(path, new Blob())).rejects.toMatchObject({ code: 'INVALID_PDF' })
+    await expect(client.uploadPdf(path, new Blob([new Uint8Array(10 * 1024 * 1024 + 1)])))
+      .rejects.toMatchObject({ status: 413, code: 'STATEMENT_TOO_LARGE' })
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('blocks a changed account before sending, and rejects a late response', async () => {
+    const client = new ApiClient()
+    client.state.accountId = 15
+    request.mockImplementationOnce(async () => { client.state.accountId = 16; return reply(csrf) })
+    await expect(client.uploadPdf(path, new Blob(['x']))).rejects.toMatchObject({ code: 'ACCOUNT_SESSION_CHANGED' })
+    expect(request).toHaveBeenCalledOnce()
+    request.mockResolvedValueOnce(reply(csrf)).mockImplementationOnce(async () => {
+      client.state.sessionEpoch++
+      return reply({ ok: true })
+    })
+    await expect(client.uploadPdf(path, new Blob(['x']))).rejects.toMatchObject({ code: 'ACCOUNT_SESSION_CHANGED' })
+  })
+
+  it('renews rejected CSRF tokens and follows the shared session expiry handler', async () => {
+    const expired = vi.fn(), client = new ApiClient(undefined, expired)
+    request.mockResolvedValueOnce(reply(csrf)).mockResolvedValueOnce(reply({ code: 'CSRF_FAILED' }, 403))
+      .mockResolvedValueOnce(reply({ csrfToken: 'renewed' }))
+      .mockResolvedValueOnce(reply({ error: { code: 'SESSION_EXPIRED', request_id: 'test' } }, 403))
+    await expect(client.uploadPdf(path, new Blob(['x']))).rejects.toMatchObject({ code: 'CSRF_FAILED' })
+    await expect(client.uploadPdf(path, new Blob(['x']))).rejects.toMatchObject({ code: 'SESSION_EXPIRED', requestId: 'test' })
+    expect(request.mock.calls[3][0].headers?.['X-CSRFToken']).toBe('renewed')
+    expect(expired).toHaveBeenCalledOnce()
+  })
+})

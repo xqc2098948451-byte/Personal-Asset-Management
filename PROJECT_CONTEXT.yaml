@@ -62,8 +62,8 @@
   },
   {
    "id": "holdings",
-   "revision": 62,
-   "summary": "开户行隔离与冻结规则不变；抽屉点击遮罩自动保存并支持一键取消关闭。",
+   "revision": 63,
+   "summary": "开户行隔离与冻结规则不变；新增易方达PDF只读对账契约、1:1转托管配对及持仓成本缺失提示。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -82,10 +82,11 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-16",
+    "as_of": "2026-12-17",
     "refs": [
      "docs/evidence/formal-bond-dca-ui-20261126.json",
-     "docs/evidence/account-feature-production-20261123.json"
+     "docs/evidence/account-feature-production-20261123.json",
+     "docs/architecture/FUND-STATEMENT-RECONCILIATION.md"
     ]
    }
   },
@@ -164,8 +165,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 228,
-   "summary": "系统监控小白友好升级与诊断精准化：解码STALE/DISABLED/NEVER_RUN与诊断字段，首屏优先问题卡、中文追踪与安全排查。",
+   "revision": 229,
+   "summary": "新增POST /api/v1/fund-statements/preview/只读对账接口与股票/黄金官方对账单抽屉（含Capacitor原生base64上传）。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -207,9 +208,10 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-16",
+    "as_of": "2026-12-17",
     "refs": [
      "backend/tests/api/test_system_contracts.py",
+     "backend/tests/api/test_fund_statement_preview.py",
      "backend/tests/api/test_history_contracts.py",
      "backend/tests/api/test_managed_accounts.py",
      "backend/tests/api/test_history_api.py",
@@ -263,8 +265,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 107,
-   "summary": "补充ops守卫诊断测试与v3.9.0系统监控索引，CI与校验规则不变。",
+   "revision": 108,
+   "summary": "补充v3.10.0官方对账模块索引与测试引用，CI与校验规则不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -412,7 +414,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-17",
-  "summary": "正式 Web 与 Android v3.9.0 已发布并核验（2884e064，versionCode 39）。",
+  "summary": "v3.10.0 官方对账单只读核对底座与工作台（Cycle 1–2）待提交上线；线上现运行 v3.9.0（2884e064，versionCode 39）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -571,11 +573,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "3f68dee033d8829c48e4ef5f96dd7f43f0f246d9ea9111c1023351b724d197b4",
-   "frontend": "33d2b1f0013457996cc0263d02b3f265c65e9e4dc93a7dbc6949a8ea28c153c5",
+   "backend": "1499ffa5c9fddf31b1b9b8e05003a4a3006a87977db3f251c2a7b0af6e75e32e",
+   "frontend": "9e40ee8a31cabb465b8e66ce10e333d23f53ab7453b7606e8a600047a9ede78b",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "b1d8bbe9e02a5b86d068e4ed3bf2650c12b194c6d9663e1b602f9b4a2ea8554f"
+   "references": "b7fd5ad513e7184c7c9ff193cac63fec339e7241ec07c2ce608989e7c7f56088"
   }
  }
 }

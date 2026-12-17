@@ -16,8 +16,26 @@ export const unresolvedMutations = reactive(new Set<string>())
 const expiredCodes = new Set(['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED'])
 type SessionRole = 'ACCOUNT_ADMIN' | 'INVESTOR'
 type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }
+export type StatementChannel = 'PDF_UPLOAD' | 'WECHAT_DOWNLOAD' | 'EML_ATTACHMENT'
 type ApiResponse = Pick<Response, 'status' | 'ok' | 'headers' | 'json'>
 const readTimeout = 30_000
+
+function validatePath(path: string) {
+  if (!/^\/(?!\/)[a-zA-Z0-9_/-]+(?:\?[^\\#\r\n]*)?$/.test(path) || path.includes('..')) {
+    throw new TypeError('An explicit same-origin API path is required.')
+  }
+}
+
+async function pdfBase64(file: Blob) {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  // Complete triples keep padding out of the middle of the encoded stream.
+  const chunk = 3 * 8192
+  const parts: string[] = []
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    parts.push(btoa(String.fromCharCode(...bytes.subarray(offset, offset + chunk))))
+  }
+  return parts.join('')
+}
 
 export function nativeApiOrigin(): string {
   const value = (import.meta.env.VITE_API_ORIGIN as string | undefined)?.trim() ?? ''
@@ -86,9 +104,7 @@ export class ApiClient {
   }
 
   async request<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
-    if (!/^\/(?!\/)[a-zA-Z0-9_/-]+(?:\?[^\\#\r\n]*)?$/.test(path) || path.includes('..')) {
-      throw new TypeError('An explicit same-origin API path is required.')
-    }
+    validatePath(path)
     const method = options.method ?? 'GET'
     if (method === 'GET' && options.body !== undefined) throw new TypeError('GET cannot contain a write body.')
     if (options.idempotencyKey !== undefined && (method !== 'POST'
@@ -109,19 +125,33 @@ export class ApiClient {
     try { return await pending } finally { if (this.reads.get(key) === pending) this.reads.delete(key) }
   }
 
-  private async send<T>(path: string, options: RequestOptions): Promise<T> {
+  async uploadPdf<T = unknown>(path: string, file: Blob, options: { channel?: StatementChannel } = {}): Promise<T> {
+    validatePath(path)
+    if (!file.size) throw new ApiError(400, 'INVALID_PDF')
+    if (file.size > 10 * 1024 * 1024) throw new ApiError(413, 'STATEMENT_TOO_LARGE')
+    // Read-only preview. Never put the file or response into the read cache.
+    return this.send<T>(path, { method: 'POST' }, { file, channel: options.channel ?? 'PDF_UPLOAD' })
+  }
+
+  private async send<T>(path: string, options: RequestOptions, pdf?: { file: Blob; channel: StatementChannel }): Promise<T> {
     const method = options.method ?? 'GET'
     const headers: Record<string, string> = { Accept: 'application/json' }
     const session = this.state.sessionEpoch
     const isApiRequest = path.startsWith('/api/v1/')
     const accountId = isApiRequest ? this.state.accountId : null
+    const assertSession = () => {
+      if ((accountId !== null || pdf) && (session !== this.state.sessionEpoch
+          || (pdf && isApiRequest && accountId !== this.state.accountId))) {
+        throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
+      }
+    }
     if (isApiRequest && this.lastAccountId !== null && accountId === null) throw new ApiError(403, 'AUTH_REQUIRED')
     if (accountId !== null) headers['X-PAM-Account-ID'] = String(accountId)
     if (options.idempotencyKey !== undefined) headers['Idempotency-Key'] = options.idempotencyKey
     if (method === 'POST') {
       if (!this.csrfToken) {
         const csrf = record(await this.request('/auth/csrf/'))
-        if (accountId !== null && session !== this.state.sessionEpoch) throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
+        assertSession()
         if (typeof csrf.csrfToken !== 'string' || !csrf.csrfToken || csrf.csrfToken.length > 128) {
           throw new ApiError(0, 'INVALID_RESPONSE')
         }
@@ -143,11 +173,19 @@ export class ApiClient {
     if (prior?.collectors) headers['X-PAM-Collectors'] = prior.collectors
     let timedOut = false
     const read = async () => {
-      const body = method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined
-      const response = !this.fetcher && Capacitor.isNativePlatform()
+      const native = !this.fetcher && Capacitor.isNativePlatform()
+      let body: string | undefined
+      if (pdf) {
+        headers['Cache-Control'] = 'no-store'
+        headers['X-PAM-Statement-Channel'] = pdf.channel
+        headers['Content-Type'] = native ? 'application/x-pam-pdf-base64' : 'application/pdf'
+        if (native) body = await pdfBase64(pdf.file)
+        assertSession()
+      } else if (method === 'POST') body = JSON.stringify(options.body ?? {})
+      const response = native
         ? await nativeRequest(path, method, headers, body)
         : await (this.fetcher ?? fetch)(path, { method, headers, credentials: 'same-origin',
-          cache: 'no-store', redirect: 'error', signal: controller?.signal, body })
+          cache: 'no-store', redirect: 'error', signal: controller?.signal, body: pdf?.file ?? body })
       if (response.status === 304) {
         if (!prior || timedOut || version !== this.readVersion) throw new ApiError(304, 'INVALID_RESPONSE')
         const cached = structuredClone(prior.value)
@@ -177,6 +215,7 @@ export class ApiClient {
       let value: unknown
       try { value = await response.json() } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
       if (timedOut) throw new ApiError(0, 'READ_TIMEOUT')
+      if (pdf) assertSession()
       if (!response.ok) {
         const responseBody = record(value), error = record(responseBody.error)
         const code = [error.code, responseBody.code]
@@ -202,7 +241,7 @@ export class ApiClient {
         }
         throw new ApiError(response.status, code, requestId, optionalRecord(error.details) ?? optionalRecord(responseBody.details))
       }
-      if (accountId !== null && session !== this.state.sessionEpoch) throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
+      assertSession()
       const collectors = health ? response.headers.get('X-PAM-Collectors') : null
       const payload = record(value)
       if (health && payload.collectors_ref !== undefined) {

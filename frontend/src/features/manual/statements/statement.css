@@ -1,0 +1,75 @@
+.statement-drawer {
+  --pad: clamp(14px, 3vw, 26px);
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(760px, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: var(--pam-surface-solid, var(--pam-surface));
+  border: 0;
+  box-shadow: var(--pam-dialog-shadow);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+.statement-drawer .drawer-body { min-height: 100%; }
+.statement-drawer header, .statement-drawer .content {
+  padding-inline: max(var(--pad), var(--pam-safe-left)) max(var(--pad), var(--pam-safe-right));
+}
+.statement-drawer header, .statement-drawer .line, .statement-drawer .upload {
+  display: flex; gap: 10px; align-items: center; justify-content: space-between;
+}
+.statement-drawer header {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--pam-surface-solid, var(--pam-surface));
+  padding-block: calc(12px + var(--pam-safe-top)) 12px;
+  border-bottom: 1px solid var(--pam-border-soft);
+}
+.statement-drawer .content { padding-block: 10px calc(24px + var(--pam-safe-bottom)); }
+.statement-drawer p { margin: 6px 0; color: var(--pam-muted); font-size: 13px; }
+.statement-drawer p[role=alert] { padding: 12px; color: var(--pam-danger); background: var(--pam-danger-soft); }
+.statement-drawer .upload { flex-wrap: wrap; margin-block: 16px 8px; }
+.statement-drawer [role=radiogroup] { display: flex; flex-wrap: wrap; gap: 12px; }
+.statement-drawer label { display: inline-flex; gap: 5px; align-items: center; min-height: 40px; cursor: pointer; }
+.statement-drawer input { margin: 0; accent-color: var(--pam-accent); }
+.statement-drawer .picker {
+  position: relative; padding: 8px 16px; border-radius: var(--pam-control-radius);
+  background: var(--pam-accent); color: var(--pam-on-accent); justify-content: center; font-weight: 600;
+}
+.statement-drawer .picker:focus-within { outline: 2px solid var(--pam-focus); outline-offset: 3px; }
+.statement-drawer .picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.statement-drawer section { margin-top: 22px; border-top: 1px solid var(--pam-border-soft); }
+.statement-drawer h3 { margin: 16px 0 10px; color: var(--pam-ink); font-size: 16px; }
+.statement-drawer small { font-size: 12px; font-weight: 500; }
+.statement-drawer .counts { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
+.statement-drawer .counts div { padding: 8px 2px; text-align: center; border-radius: var(--pam-control-radius); background: var(--pam-paper); }
+.statement-drawer dt { font-size: 12px; }
+.statement-drawer dd { margin: 0; color: var(--pam-link); font: 600 21px/1.4 var(--pam-numeric-font); }
+.statement-drawer ul { background: var(--pam-warning-soft); padding: 10px 14px 10px 30px; border-radius: var(--pam-control-radius); }
+.statement-drawer article {
+  margin-top: 12px; padding: 14px; border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-control-radius); background: var(--pam-surface);
+}
+.statement-drawer .badge {
+  flex-shrink: 0; font-size: 12px; padding: 3px 9px; border-radius: var(--pam-pill-radius);
+  background: var(--pam-accent-soft); color: var(--pam-link);
+}
+.statement-drawer .badge[data-status=MATCHED] { background: var(--pam-success-soft); color: var(--pam-success); }
+.statement-drawer .badge[data-status=DIFFERENCE] { background: var(--pam-danger-soft); color: var(--pam-danger); }
+.statement-drawer table { width: 100%; min-width: 0; margin: 10px 0; table-layout: fixed; border-collapse: collapse; }
+.statement-drawer :is(th, td) {
+  white-space: normal; text-align: right; padding: 6px; border-bottom: 1px solid var(--pam-border-soft);
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.statement-drawer thead th { background: var(--pam-table-header); }
+.statement-drawer th:first-child { text-align: left; }
+@media (max-width: 620px) {
+  .statement-drawer .counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .statement-drawer .picker { width: 100%; }
+  .statement-drawer .upload { gap: 4px; margin-top: 8px; }
+  .statement-drawer article { padding: 10px; }
+  .statement-drawer :is(th, td) { padding: 6px 3px; }
+}

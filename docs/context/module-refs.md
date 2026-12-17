@@ -37,6 +37,12 @@
 - `frontend/src/features/manual/manual-components.spec.ts`
 - `frontend/src/features/manual/entry-components.spec.ts`
 - `frontend/tests/manual-confirmation.spec.ts`
+- `docs/architecture/FUND-STATEMENT-RECONCILIATION.md`
+- `backend/pam/accounts/statements/contracts.py`
+- `backend/pam/accounts/statements/classifier.py`
+- `backend/pam/accounts/statements/reconciler.py`
+- `backend/pam/accounts/statements/parsers/efund_pdf.py`
+- `frontend/src/features/manual/statements/StatementReconciliationDrawer.vue`
 
 ## finance
 
@@ -78,6 +84,9 @@
 - `frontend/src/features/strategy/allocation.spec.ts`
 - `backend/tests/api/test_formal_collection_health.py`
 - `backend/tests/unit/test_collection_day_health.py`
+- `backend/pam/api/fund_statements.py`
+- `backend/tests/api/test_fund_statement_preview.py`
+- `frontend/tests/statement-reconciliation.spec.ts`
 - `frontend/src/features/settings/problem-page.spec.ts`
 - `frontend/src/features/settings/formal-operations.spec.ts`
 - `frontend/src/features/market-references/market-references.spec.ts`

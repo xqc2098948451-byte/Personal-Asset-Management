@@ -7,6 +7,7 @@ from . import system, system_monitor, bond_market, calendars
 from . import quote_diagnostic
 from .daily_references import daily_references
 from . import fund_checks
+from . import fund_statements
 from .fund_fees import fund_fees
 from .fund_returns import fund_returns
 from .fund_product_summary import fund_product_summary
@@ -21,6 +22,7 @@ from . import dca_deductions
 
 app_name = 'asset_read'
 urlpatterns = [
+    endpoint_path('fund-statements/preview/', fund_statements.preview, name='fund-statement-preview', methods=('post',)),
     endpoint_path('portfolio/trial/', portfolio_trial.trial, name='portfolio-trial', methods=('post',)),
     endpoint_path('finance/state/', financial_state, name='financial-state', methods=('get', 'post')),
     endpoint_path('finance/installments/preview/', installment_preview, name='installment-preview', methods=('post',)),
