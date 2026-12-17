@@ -412,7 +412,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-17",
-  "summary": "v3.9.0 系统监控精准诊断与小白友好升级（Batch 1+2）待提交上线；线上现运行 v3.8.1（c879365e，versionCode 38）。",
+  "summary": "正式 Web 与 Android v3.9.0 已发布并核验（2884e064，versionCode 39）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -429,8 +429,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.8.1 双端已发布，runtime-history 小时分片持续写入运行。",
-  "formal_slice_verification": "12月16日 v3.8.1 双端核验 synced（c879365e / versionCode 38），06:05 日备与原生恢复（147表/696守卫）VERIFIED。"
+  "formal_slice_deployment": "v3.9.0 双端已发布，runtime-history/2026-12-17 小时分片持续写入运行。",
+  "formal_slice_verification": "12月17日 v3.9.0 双端核验 synced（2884e064 / versionCode 39），12-17 补跑日备与原生恢复（147表/696守卫）VERIFIED。"
  },
  "open_work": [
   {
@@ -575,7 +575,7 @@
    "frontend": "33d2b1f0013457996cc0263d02b3f265c65e9e4dc93a7dbc6949a8ea28c153c5",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "984d59cda4a6bf3df14b0825aa992e12f6cf0883bff8e7249e9a9e322f60c963"
+   "references": "b1d8bbe9e02a5b86d068e4ed3bf2650c12b194c6d9663e1b602f9b4a2ea8554f"
   }
  }
 }
