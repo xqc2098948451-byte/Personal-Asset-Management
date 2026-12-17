@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换 `v3.11.0`（上一已上线版本 `v3.10.0`：Web 提交 `539f3f28`，Android `3.10.0` / `versionCode: 40`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器运行 `v3.11.0`（Web 提交 `cacfa19a`，Android `3.11.0` / `versionCode: 41`；上一版本 `v3.10.0`：`539f3f28` / `versionCode: 40`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v3.11.0`（资金变动只读对账清单与偿债阶梯余额时间轴 · 工作包 A+B）**：零数据库迁移、零冻结计算改写落地工作包 A 与工作包 B——**工作包 A（只读资金变动与在途核对）**：新增 [cash_reconciliation.py](../backend/pam/calculation/cash_reconciliation.py) 与 `GET /api/v1/cash/reconciliation/`（[cash.py](../backend/pam/api/cash.py)），按 `generation` 完整回放冻结账本后分类筛选与分页，明确分列**模拟投资**、**绑定定投扣款**与**持仓在途输入**三类来源，并提供 11 项数据充分性检查（缺依据保持 `UNKNOWN`）；**工作包 B（逐日偿债余额时间轴与跨页定位）**：在 [liabilities.py](../backend/pam/calculation/liabilities.py) 为 `forecast_liabilities()` 增设默认关闭的可选轨迹收集与 `coverage_timeline()` 一致性复核（新增 `GET /api/v1/finance/coverage/timeline/`），严格区分同日先还后收带来的**日内还款后余额/缺口**与后续工资/债券净回款后的**日终余额**，在首个未知定投月份截断且不补零；前端 [CashView.vue](../frontend/src/views/CashView.vue) 新增 `资金对账` 标签页（[CashReconciliation.vue](../frontend/src/features/cash/CashReconciliation.vue)），[RepaymentCoverage.vue](../frontend/src/features/finance/RepaymentCoverage.vue) 新增 ECharts SVG 无插值阶梯余额图（[options.ts](../frontend/src/charts/options.ts) `kind="step"`）与可展开每日资金来源表，并打通 [OverviewView.vue](../frontend/src/views/OverviewView.vue) 缺口与 [HoldingCashflowsPanel.vue](../frontend/src/features/bonds/HoldingCashflowsPanel.vue) 债券未来现金流直达 `#repayment-timeline` 的跨页定位。
 

@@ -417,7 +417,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-18",
-  "summary": "v3.11.0 工作包A+B（只读资金对账与偿债余额时间轴）待提交上线；线上现运行 v3.10.0（539f3f28，versionCode 40）。",
+  "summary": "正式 Web 与 Android v3.11.0 已发布并核验（cacfa19a，versionCode 41）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -434,8 +434,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.10.0 双端已发布，runtime-history/2026-12-17 小时分片持续写入运行。",
-  "formal_slice_verification": "12月17日 v3.10.0 双端核验 synced（539f3f28 / versionCode 40），12-17 日备与原生恢复（147表/696守卫）VERIFIED。"
+  "formal_slice_deployment": "v3.11.0 双端已发布，runtime-history/2026-12-18 小时分片持续写入运行。",
+  "formal_slice_verification": "12月18日 v3.11.0 双端核验 synced（cacfa19a / versionCode 41），日备与原生恢复（147表/696守卫）VERIFIED。"
  },
  "open_work": [
   {
@@ -580,7 +580,7 @@
    "frontend": "3006a52f16ad2eaa3b3b54b6205ceab7a06a96d65c85ce862c0c110e268fb097",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "9788875e5091f3f446d9033a244d71540c2d8f63ee3e1b9bd819a8ea725108f0"
+   "references": "c93562d1808175c818eb6cbac29f194c5ea9f5051d044b13ae35fc8fd3c7dbe6"
   }
  }
 }
