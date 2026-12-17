@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { operationalReason, operationalLabel } from './format'
+import { failureStage, diagnosticStatus, errorSummary, operationalReason, operationalLabel } from './format'
 
 it.each([
   ['UNSUPPORTED_OR_AMBIGUOUS_NOTICE', '公告正文表述暂未匹配现有解析规则，需核对原文并补充规则。'],
@@ -33,4 +33,22 @@ it.each([
 it.each(['SOURCE_BUDGET_UNAVAILABLE', 'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF'])('explains skip %s without claiming a new capture', code => {
   expect(operationalReason(code)).toContain('未取得新数据')
   expect(operationalReason(code)).not.toContain('尚未提供可显示的解释')
+})
+
+it.each([
+  ['WORKER_LAUNCH', 'Worker launch failed', '启动失败'],
+  ['WORKER_EXIT', 'Worker exited with status 137', '异常退出'],
+  ['WORKER_SIGNAL', 'Worker terminated by signal 9', '信号终止'],
+])('translates %s without forwarding arbitrary process output', (code, summary, text) => {
+  expect(operationalReason(code)).toContain(text)
+  expect(errorSummary(summary)).toContain(text)
+  expect(errorSummary(summary + ' stderr /private/secret')).not.toMatch(/stderr|private|secret/)
+})
+it('explains backup stages, missing evidence and HTTP responses', () => {
+  expect(['export', 'encrypt', 'publish', 'restore', 'verify'].map(failureStage))
+    .toEqual(['导出数据库', '加密备份', '发布备份文件', '还原备份', '核对还原结果'])
+  expect(diagnosticStatus('MISSING')).toContain('缺少')
+  expect(diagnosticStatus('TRUNCATED')).toContain('截断')
+  for (const status of [403, 404, 429, 500, 502, 503])
+    expect(operationalReason('HTTP_' + status)).toContain('HTTP ' + status)
 })

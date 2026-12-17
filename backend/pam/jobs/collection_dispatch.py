@@ -71,7 +71,7 @@ class ProcessSupervisor:
             try:os.killpg(process.pid,signal.SIGKILL)
             except ProcessLookupError:pass
         elif process.poll()is None:
-            subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True,timeout=5)
+            subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5)
         try:process.wait(timeout=5)
         except subprocess.TimeoutExpired:process.kill();process.wait(timeout=2)
 
@@ -94,11 +94,11 @@ class ProcessSupervisor:
     def _stop_unit(self,lane):
         unit=self.units.get(lane)
         if unit is None:return
-        result=subprocess.run(['systemctl','--user','stop',unit],capture_output=True,timeout=8)
+        result=subprocess.run(['systemctl','--user','stop',unit],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8)
         if result.returncode:
             # A collected unit may already be absent; any still-live unit is an error.
             state=subprocess.run(['systemctl','--user','show',unit,'-p','ActiveState,LoadState'],
-                capture_output=True,text=True,timeout=5)
+                stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,timeout=5)
             values=dict(x.split('=',1)for x in state.stdout.splitlines()if'='in x)
             if values.get('LoadState')!='not-found'and(state.returncode!=0 or values.get('ActiveState')not in('inactive','failed')):
                 raise RuntimeError('COLLECTION_UNIT_NOT_STOPPED')

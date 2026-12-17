@@ -82,6 +82,10 @@ it('builds a four-column SVG-compatible graph with plain tooltips and dimmed nei
   const series = option.series[0] as any
   expect(option.tooltip.renderMode).toBe('richText')
   expect(series.layout).toBe('none')
+  const source = series.data.find((node: any) => node.id === 'source:SOURCE04')
+  expect(source.tooltip.formatter()).toContain('基金申购公告来源')
+  expect(source.tooltip.formatter()).not.toMatch(/SOURCE04|DECLARED|UNKNOWN/)
+  expect(series.links[0].tooltip.formatter()).toContain('实测关联')
   expect(new Set(series.data.map((node: any) => node.x)).size).toBe(4)
   expect(series.links.slice(0, 2).map((edge: any) => edge.lineStyle.type)).toEqual(['solid', 'dashed'])
   expect(series.data.find((node: any) => node.id === id).itemStyle.opacity).toBe(1)
@@ -103,7 +107,7 @@ it('uses expandable mobile paths at 390px and 640px and restores the graph above
   try {
     await flushPromises()
     expect(wrapper.findAll('.paths details')).toHaveLength(3)
-    expect(wrapper.get('.paths').text()).toContain('source:fx-rate')
+    expect(wrapper.get('.paths').text()).toContain('美元中间价')
     await wrapper.get('.paths button').trigger('click')
     expect(selection.sourceIdentifier).toBe('fx-rate')
     expect(useMonitorSelection().selection.entityId).toBeNull()
@@ -141,10 +145,10 @@ it('routes issues and task drawers through the same selection without modal over
     issue.element.close()
     await picker.setValue('dataset:fx-rate')
     expect(wrapper.get('.pipeline aside').text()).not.toContain('关联问题')
-    await wrapper.get('[aria-label="筛选任务 fx-rate"]').trigger('click')
+    await wrapper.get('[aria-label="筛选任务 美元/人民币中间价"]').trigger('click')
     expect(wrapper.findAll('.task-row')).toHaveLength(1)
     for (let i = 0; i < 2; i++) {
-      await wrapper.get('[aria-label="打开任务 fx-rate"]').trigger('click')
+      await wrapper.get('[aria-label="打开任务 美元/人民币中间价"]').trigger('click')
       await flushPromises()
       expect(task.element.open).toBe(true)
       expect(issue.element.open).toBe(false)
@@ -188,7 +192,7 @@ it('rolls up revisions, preserves receipt and isolates shared announcement evide
   expect(diagnosis.stages.map(s => s.status)).toEqual(['SUSPECTED', 'FAILED', 'PARTIAL', 'AFFECTED'])
   expect(diagnosis.primaryFaultStage).toBe('job')
   expect(diagnosis.codes).toEqual(['018044'])
-  expect(diagnosis.summary).toContain('timeout')
+  expect(diagnosis.summary).toContain('请求超时')
   const series = monitorOptions(result, new Set(), null, 'light', 800).series[0] as any
   expect(series.data.find((n: any) => n.id === id)).toMatchObject({ symbol: 'diamond', label: { fontWeight: 'bold' } })
   expect(series.links.find((e: Edge) => e.target === id).lineStyle.color).toBe('#B83344')

@@ -133,8 +133,9 @@ def test_managed_batches_continue_after_failed_owner_and_resume_at_next_owner(ma
         assert handler(context).complete  # Resuming the same logical slot must not move the cursor twice.
         finish_run(context, succeeded=True)
         assert set(CurrentAssessment.objects.values_list('owner_id', flat=True)) == {second.pk}
-        receipts = {row.checkpoint['owner_id']: row.checkpoint
+        receipts = {int(row.batch_key.split(':')[1]): row.checkpoint
                     for row in JobBatch.objects.filter(run_id=context.ref.run_id, batch_key__startswith='account:')}
+        assert all('owner_id' not in receipt for receipt in receipts.values())
         assert receipts[first.pk]['valuation'] == 'FAILED'
         assert receipts[second.pk]['valuation'] == 'SUCCEEDED'
         assert 'synthetic private failure text' not in json.dumps(receipts)
@@ -246,3 +247,47 @@ def test_formal_simulation_runs_explicit_opt_in_on_eligible_account(managed_user
     event = CashflowEvent.objects.get(kind='SIMULATED_INVESTMENT')
     assert event.owner_id == first.pk and event.amount_minor == 10_000
     assert not CashflowEvent.objects.filter(owner=second).exists()
+
+
+def test_snapshot_errors_are_aggregated_and_fenced(db, monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from pam.history import daily_assets
+    from pam.jobs import formal_runtime as runtime
+
+    handler = runtime.ManagedAccountRefresh(account_limit=3)
+    context = SimpleNamespace(ref=SimpleNamespace(run_id=uuid4(), attempt=2))
+    sync = Mock(side_effect=[OSError('private /path'), RuntimeError('amount 123.45'), None])
+    commit = Mock()
+    monkeypatch.setattr(daily_assets, 'ensure_daily_snapshots_for_owners', sync)
+    monkeypatch.setattr(runtime, 'commit_batch', commit)
+    handler._sync_snapshots(context, [111, 222, 333])
+    assert sync.call_count == 3
+    commit.assert_called_once_with(context, 'snapshot-sync:2',
+        {'stage': 'SNAPSHOT_SYNC_FAILED', 'categories': ['IO_ERROR', 'JOB_ERROR']}, runtime.BatchResult)
+    sync.side_effect = runtime.FenceLost()
+    with pytest.raises(runtime.FenceLost):
+        handler._sync_snapshots(context, [111])
+    assert commit.call_count == 1
+
+
+def test_swallowed_snapshot_write_failure_has_a_single_private_receipt(managed_users, monkeypatch):
+    from pam.history import daily_assets
+    from pam.jobs import formal_runtime as runtime
+    from pam.jobs.models import JobBatch, JobDefinition
+    from pam.jobs.scheduler import begin_run, finish_run
+
+    managed_users('snapshot-investor')
+    monkeypatch.setattr(daily_assets, 'upsert_daily_snapshot', lambda *args: None)
+    scheduler = runtime.FormalSchedulerRuntime()
+    try:
+        scheduler.prepare()
+        job = JobDefinition.objects.get(job_key=runtime.JOB_KEY)
+        context = begin_run(job.pk, job.start_at, scheduler.token)
+        refresh = scheduler.handlers[job.handler_key]
+        assert refresh(context).complete and refresh(context).complete
+        receipt = JobBatch.objects.get(run_id=context.ref.run_id, batch_key='snapshot-sync:1')
+        assert receipt.checkpoint == {'stage': 'SNAPSHOT_SYNC_FAILED', 'categories': ['NO_SNAPSHOT']}
+        finish_run(context, succeeded=True)
+    finally:
+        scheduler.close()

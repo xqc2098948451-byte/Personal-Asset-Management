@@ -39,7 +39,7 @@ FAILURES = {"FAILED", "PARTIAL", "INTERRUPTED", "UNKNOWN", "RETRY"}
 CODES = frozenset({
     "UNCLASSIFIED", "VALIDATION", "HTTP_STATUS", "HTTP_LIMIT", "HTTP_SERVER", "NETWORK",
     "TIMEOUT", "IO", "DB_LOCKED", "DATABASE_ERROR", "DB_CONNECTION_WAIT", "RESOURCE_WAIT", "MISSED_SLOT",
-    "WORKER_LAUNCH", "WORKER_EXIT", "SCHEDULER_STOP", "JOB_ERROR", "SOURCE_FAILED",
+    "WORKER_LAUNCH", "WORKER_EXIT", "WORKER_SIGNAL", "SCHEDULER_STOP", "JOB_ERROR", "SOURCE_FAILED",
     "REPORT_MISSING", "RECEIPT_WRITE", "BUDGET_DENIED", "CLOCK_OR_WINDOW", "DNS",
     "TLS", "CONNECT", "RESPONSE_SIZE", "RESPONSE_FORMAT", "SOURCE_NOT_UPDATED",
     "PUBLISH_INCOMPLETE", "EID_DOCUMENT", "CALENDAR_FORMAT", "CURRENCY_IDENTITY",
@@ -48,6 +48,7 @@ CODES = frozenset({
     "EVIDENCE_LIMIT", "FORMAL_SINGLE_ROUND_PAUSED",
 })
 SOURCE_REASONS = re.compile(
+    r"(?!.*(?:TOKEN|PASSWORD|SECRET|CREDENTIAL|ACCOUNT|OWNER|AMOUNT|[0-9]{5}))"
     r"(?:FUND_RETURN_|EID_SUMMARY_|CALENDAR_|INTRADAY_|YIELD_|EXACT_CNY_NAV_|"
     r"CURRENT_METADATA_|SOURCE0[12456]_|BOND_REFERENCE_)[A-Z0-9_]{1,72}"
 )
@@ -180,7 +181,7 @@ def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=
         _journal_fallback(event, suffix, saturated, 'EVIDENCE_LIMIT')
         return
     try:
-        if any(part.is_symlink() for part in (path, *path.parents)):
+        if any(part.is_symlink() or part.is_junction() for part in (path, *path.parents)):
             _journal_fallback(event, suffix, saturated, 'DIAGNOSTIC_PATH_REJECTED')
             return
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -248,7 +249,8 @@ def stage(phase, *, default_error="UNCLASSIFIED"):
     try:
         yield
     except Exception as exc:
-        record(phase, "FAILED", code=error_code(exc, default=default_error),
+        code = default_error if default_error == "WORKER_LAUNCH" else error_code(exc, default=default_error)
+        record(phase, "FAILED", code=code,
                elapsed_ms=int((monotonic() - started) * 1000))
         raise
     else:
@@ -257,7 +259,40 @@ def stage(phase, *, default_error="UNCLASSIFIED"):
         _operation.reset(token)
 
 
-def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None, failures=False):
+WORKER_MESSAGES = {
+    'WORKER_LAUNCH': re.compile(r'Worker launch failed'),
+    'WORKER_EXIT': re.compile(r'Worker exited with status [0-9]{1,10}'),
+    'WORKER_SIGNAL': re.compile(r'Worker terminated by signal [1-9][0-9]{0,2}'),
+}
+
+
+def safe_category(value):
+    if isinstance(value, str) and (value in CODES or value in {
+            'INTERRUPTED', 'UNKNOWN_HANDLER', 'SKIPPED', 'SOURCE_PERMISSION', 'SOURCE_SCHEMA',
+            'SOURCE_CONFLICT', 'SOURCE_TIMEOUT', 'SOURCE_HTTP', 'SOURCE_ADAPTER_REJECTED'}
+            or re.fullmatch(r'SOURCE_HTTP_[45][0-9]{2}', value)):
+        return value
+    return 'UNCLASSIFIED' if value else None
+
+
+def safe_job_summary(run):
+    from .error_summary import job_error_summary
+    value = job_error_summary(run)
+    if value and (value == 'Request timed out' or safe_category(value) == value
+                  or re.fullmatch(r'HTTP [45][0-9]{2}(?: from \[redacted\])?', value)
+                  or any(pattern.fullmatch(value) for pattern in WORKER_MESSAGES.values())):
+        return value
+    if run and run.status == 'FAILED' and run.error_category in WORKER_MESSAGES.keys() | {
+            'JOB_ERROR', 'TIMEOUT', 'DB_LOCKED'}:
+        return run.error_category
+    return None
+
+
+def read_events(data_root, day, **filters):
+    return read_events_with_status(data_root, day, **filters)[0]
+
+
+def read_events_with_status(data_root, day, *, lane=None, slot=None, run_id=None, item=None, failures=False):
     if type(day) is not date or (lane is not None and not LANE.fullmatch(lane)):
         raise ValueError("Invalid diagnostics day or lane")
     if item is not None and not ITEM.fullmatch(item):
@@ -265,27 +300,50 @@ def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None,
     if slot is not None and slot.utcoffset() is None:
         raise ValueError("Diagnostics slot requires a timezone")
     path = Path(data_root) / "source-collection" / "diagnostics" / day.isoformat()
-    if any(part.is_symlink() for part in (path, *path.parents)):
-        return []
+    if any(part.is_symlink() or part.is_junction() for part in (path, *path.parents)):
+        return [], "UNREADABLE"
     matches = []
-    for file in sorted(path.glob("*.jsonl")):
-        if not FILE_NAME.fullmatch(file.name) or file.is_symlink() or not file.is_file():
+    truncated = unreadable = False
+    try:
+        files = sorted(path.iterdir())
+    except FileNotFoundError:
+        return [], "MISSING"
+    except OSError:
+        return [], "UNREADABLE"
+    for file in files:
+        if not FILE_NAME.fullmatch(file.name) or (lane and file.name.rsplit("-", 2)[0] != lane):
             continue
-        with file.open("rb") as stream:
-            raw = stream.read(MAX_FILE_BYTES)
+        if file.is_symlink() or not file.is_file():
+            unreadable = True
+            continue
+        try:
+            with file.open("rb") as stream:
+                raw = stream.read(MAX_FILE_BYTES + 1)
+        except OSError:
+            unreadable = True
+            continue
+        truncated |= len(raw) > MAX_FILE_BYTES
+        raw = raw[:MAX_FILE_BYTES]
         for line in raw.splitlines(keepends=True):
             if not line.endswith(b"\n") or len(line) > MAX_LINE_BYTES:
+                truncated = True
                 continue
             try:
                 row = json.loads(line)
-            except (ValueError, UnicodeError):
+            except (ValueError, RecursionError):
+                unreadable = True
                 continue
             try:
-                if (not isinstance(row, dict) or row.get("phase") not in PHASES or row.get("state") not in STATES
-                        or not isinstance(row.get("at"), str) or (lane is not None and row.get("lane") != lane)
+                if not isinstance(row, dict):
+                    unreadable = True
+                    continue
+                if ((lane is not None and row.get("lane") != lane)
                         or (run_id is not None and row.get("run_id") != str(run_id))
                         or (item is not None and row.get("item") != item)
                         or (failures and row["state"] not in FAILURES)):
+                    continue
+                if row.get("phase") not in PHASES or row.get("state") not in STATES:
+                    unreadable = True
                     continue
                 observed = datetime.fromisoformat(row["at"])
                 scheduled = datetime.fromisoformat(row["slot"])
@@ -293,7 +351,8 @@ def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None,
                         or scheduled.astimezone(SHANGHAI).date() != day or (slot is not None and slot != scheduled)
                         or not LANE.fullmatch(row["lane"]) or row["origin"] not in ("worker", "scheduler", "service")):
                     continue
-                result = {key: row[key] for key in ("at", "slot", "lane", "origin", "phase", "state")}
+                result = dict(at=observed.astimezone(timezone.utc).isoformat(), slot=scheduled.isoformat(),
+                              lane=row["lane"], origin=row["origin"], phase=row["phase"], state=row["state"])
                 if "run_id" in row:
                     result["run_id"] = str(UUID(row["run_id"]))
                     if row["origin"] != "service" and re.fullmatch(r"[a-z][a-z0-9-]{0,40}", row["lane"]):
@@ -304,6 +363,8 @@ def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None,
                     result["operation"] = row["operation"]
                 if isinstance(row.get("code"), str) and (row["code"] in CODES or SOURCE_REASONS.fullmatch(row["code"])):
                     result["code"] = row["code"]
+                if isinstance(row.get("reason"), str) and SOURCE_REASONS.fullmatch(row["reason"]):
+                    result["reason"] = row["reason"]
                 if "business_date" in row:
                     result["business_date"] = date.fromisoformat(row["business_date"]).isoformat()
                 if type(row.get("tenor_months")) is int and row["tenor_months"] in (3, 6, 12, 24, 36, 60, 84, 120):
@@ -314,10 +375,13 @@ def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None,
                 for key in ("attempt", "request", "elapsed_ms", "count", "http_status", "sqlite_code", "retry"):
                     if type(row.get(key)) is int and 0 <= row[key] <= 2**31 - 1:
                         result[key] = row[key]
-            except (ValueError, TypeError, KeyError, AttributeError):
+            except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+                unreadable = True
                 continue
             matches.append(result)
-    return sorted(matches, key=lambda row: row["at"])
+    truncated |= any(row.get("code") == "EVIDENCE_LIMIT" for row in matches)
+    status = "TRUNCATED" if truncated else "UNREADABLE" if unreadable else "OK" if matches else "MISSING"
+    return sorted(matches, key=lambda row: row["at"]), status
 
 
 def main():

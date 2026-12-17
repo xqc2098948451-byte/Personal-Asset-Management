@@ -2,11 +2,12 @@
 import { computed, ref } from 'vue'
 import { bucketLabel, resourcePath, type HostHistory } from './monitor-series'
 import type { AdminHealth, AdminSettings } from './contracts'
-import { operationalLabel, operationalReason, when } from './format'
+import { operationalLabel, operationalReason, runtimeReasons, troubleshooting, when } from './format'
 
 const props = defineProps<{ health: AdminHealth | null; settings: AdminSettings | null; now: number; history?: HostHistory }>()
 const email = computed(() => props.health?.collectors.sources?.find(s => s.identifier === 'email_alerts'))
 const runtime = computed(() => props.health?.formal_runtime)
+const alerts = computed(() => runtimeReasons(runtime.value))
 const business = computed(() => props.health?.formal_business)
 const storage = computed(() => props.health?.storage)
 const retention = computed(() => props.health?.retention_maintenance)
@@ -77,6 +78,7 @@ const dailySnapshot = computed(() => {
   const value = business.value?.daily_snapshot
   if (!value) return { text: '未提供' }
   if (value.reason === 'PRIVACY_THRESHOLD') return { text: '暂不汇总' }
+  if (value.reason === 'SNAPSHOT_SYNC_FAILED') return { text: operationalReason(value.reason), gap: true }
   const detail = value.reason === 'NO_CURRENT_ASSESSMENT' ? '尚无已发布估值'
     : value.missing == null ? '缺项暂不汇总' : `当前估值日期缺失 ${cohortLabel(value.missing)}`
   return { text: operationalLabel(value.status), detail, gap: (value.missing ?? 0) > 0 }
@@ -124,6 +126,11 @@ const resources = computed(() => [
           <h4 id="formal-inspection">独立巡检</h4>
           <small>最近采样 {{ when(runtime?.sampled_at, false) }}<span v-if="runtime?.sampled_at" class="time-zone">（北京时间）</span></small>
         </header>
+        <ul v-if="alerts.length" class="inspection-alerts">
+          <li v-for="code in alerts" :key="code">
+            <strong>{{ operationalReason(code) }}</strong> · {{ troubleshooting(code) }}
+          </li>
+        </ul>
         <dl class="facts facts-four units">
           <div v-for="(title, key) in unitLabels" :key="key">
             <dt :title="key">{{ title }}</dt>
@@ -147,7 +154,8 @@ const resources = computed(() => [
           </div>
           <div>
             <dt>正式存储守卫</dt>
-            <dd><span class="status-badge" :data-state="runtime?.storage_guard">{{ serviceLabel(runtime?.storage_guard) }}</span></dd>
+            <dd><span class="status-badge" :data-state="runtime?.storage_guard">{{ serviceLabel(runtime?.storage_guard) }}</span>
+              <small v-if="runtime?.storage_guard_reason">{{ operationalReason(runtime.storage_guard_reason) }}</small></dd>
           </div>
           <div>
             <dt>保护性停止</dt>
@@ -279,6 +287,7 @@ h2 a { color: var(--pam-ink); text-decoration: underline; text-decoration-color:
 .formal-operations > section:first-child { padding-top: 0; border-top: 0; }
 .status-badge { border-radius: var(--pam-pill-radius); }
 h3 { margin: 0 0 8px; font-size: 14px; }
+.inspection-alerts { font-size: 13px; line-height: 1.7; padding: 10px 12px 10px 28px; background: var(--pam-warning-soft); border-radius: var(--pam-control-radius); overflow-wrap: anywhere; }
 .inspection-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-bottom: 8px; }
 h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--pam-muted); }
 dl { margin: 0; }

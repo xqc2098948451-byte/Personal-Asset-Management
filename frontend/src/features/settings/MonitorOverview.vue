@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { problemGroups, type MonitorProblem as Problem } from './problem-first'
+import { problemGuidance, problemReason, problemGroups, type MonitorProblem as Problem } from './problem-first'
 import MonitorProblem from './MonitorProblem.vue'
-import { when } from './format'
+import { errorSummary, when } from './format'
 
 const props = defineProps<{
   inspectionDay?: string | null
@@ -31,6 +31,33 @@ function locate(problem: Problem) {
 const categories = computed(() => problemGroups(props.problems))
 const highest = computed(() => categories.value[0])
 const severity = { 运行异常: '高', 采集异常: '高', 无法判断: '中', 资料待补: '低' } as const
+const priority = computed(() => {
+  const ordered = categories.value.flatMap(group => group.rows)
+  const rank = (row: Problem) => ['STOP_REQUESTED', 'STOP_REQUIRED'].includes(row.reason ?? '') ? 0
+    : ['LOW_DISK_SPACE', 'FORMAL_POSTGRES_DOWN', 'FORMAL_TLS_EXPIRED'].includes(row.reason ?? '') ? 1
+      : row.kind === '运行异常' ? 2 : row.kind === '采集异常' ? 3 : row.kind === '无法判断' ? 4 : 5
+  return ordered.sort((a, b) => rank(a) - rank(b)).slice(0, 3)
+})
+const verdict = computed(() => {
+  if (priority.value[0]?.reason === 'STOP_REQUESTED') return '系统已请求停采，请先联系维护者'
+  if (!highest.value) return ''
+  return { 运行异常: '部分服务或任务异常，请优先处理', 采集异常: '部分数据未能更新，请核对采集结果',
+    无法判断: '部分状态无法确认，请先复查', 资料待补: '部分资料待核对' }[highest.value.kind]
+})
+const urgency = { 高: '优先处理', 中: '尽快核实', 低: '稍后核对' }
+function priorityAction(row: Problem) {
+  if (row.service || row.reason?.startsWith('WORKER_') || row.root.startsWith('runtime:') || row.root.startsWith('backup:')
+    || row.reason === 'STOP_REQUESTED' || row.reason === 'STOP_REQUIRED') return problemGuidance(row).next
+  if (row.root === 'scheduler') return '查看最近心跳时间，请维护者核对调度服务。'
+  if (row.root === 'database') return '查看数据库服务和结构检查结果，请维护者核对。'
+  if (row.root === 'collection-coverage') return '在采集任务中筛选“待接入”，查看缺少记录的任务。'
+  if (row.id.startsWith('job:')) return '查看任务的最近检查时间和失败明细。'
+  if (row.failure?.retry) return row.failure.retry
+  if (row.kind === '采集异常') return '查看任务的失败明细和下一检查时间。'
+  if (row.root.startsWith('read:')) return '重新读取，持续失败时联系维护者。'
+  if (row.root.startsWith('account:')) return '到对应资产页核对已保存的份额、成本和日期。'
+  return '展开问题详情，将检查时间和技术依据交给维护者核对。'
+}
 const keyword = ref('')
 const level = ref('')
 const kind = ref('')
@@ -50,7 +77,7 @@ const groups = computed(() => {
   return problemGroups(props.problems.filter(row =>
     (!related.value || related.value.has(row.id)) &&
     (!level.value || severity[row.kind] === level.value) && (!kind.value || row.kind === kind.value)
-    && (!query || [row.title, row.kind, row.source, row.reason, row.impact, row.errorSummary,
+    && (!query || [row.title, row.kind, row.source, row.reason, row.impact, problemReason(row), errorSummary(row.errorSummary),
       ...(row.failure?.groups.flatMap(group => [group.label, ...group.codes]) ?? [])]
       .some(text => text?.toLowerCase().includes(query)))))
 })
@@ -91,7 +118,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
         <span id="issue-count-label">需处理事项</span>
         <button class="issue-count" :class="{ 'issue-alert': problems.length > 0 }" type="button" data-open-problems aria-haspopup="dialog"
           aria-controls="monitor-problems" aria-labelledby="issue-count-label issue-count-value"
-          @click="issueDrawer?.showModal()">
+          @click="clearFilters(); issueDrawer?.showModal()">
           <strong id="issue-count-value">{{ unavailable ? (problems.length ? '已知 ' + problems.length + ' 项' : '待核验') : problems.length + ' 项' }}</strong>
         </button>
       </div>
@@ -101,9 +128,22 @@ function dismissIssueBackdrop(event: MouseEvent) {
     </div>
     <small v-if="formal && staleMessage" class="monitor-stale" role="status" data-snapshot-stale
       :title="staleTitle">{{ staleMessage }}</small>
-    <p class="issue-summary">{{ summary }}
-      <strong v-if="highest">最高严重度{{ severity[highest.kind] }} · {{ highest.kind }} {{ highest.count }} 项</strong>
-    </p>
+    <div class="issue-summary">
+      <span>{{ summary }}</span>
+      <strong v-if="verdict">{{ verdict }}</strong>
+      <button v-if="problems.length" type="button" class="view-all" aria-haspopup="dialog" aria-controls="monitor-problems"
+        @click="clearFilters(); issueDrawer?.showModal()">查看全部 {{ problems.length }} 项</button>
+    </div>
+    <div v-if="priority.length" class="priorities" aria-label="优先关注">
+      <article v-for="row in priority" :key="row.id" :data-priority="severity[row.kind]">
+        <h3><span>{{ urgency[severity[row.kind]] }}</span>{{ row.title }}</h3>
+        <dl>
+          <dt>原因</dt><dd>{{ problemReason(row) }}</dd>
+          <dt>影响</dt><dd>{{ row.impact }}</dd>
+          <dt>建议</dt><dd>{{ priorityAction(row) }}</dd>
+        </dl>
+      </article>
+    </div>
     <p v-if="initialLoading" role="status" class="read-notice">正在读取资料…</p>
     <slot />
     <dialog ref="issueDrawer" class="monitor-issues" id="monitor-problems" data-current-problems
@@ -136,7 +176,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
               <button v-if="topology" type="button" @click="locate(problem)">在拓扑中查看</button>
               <button v-if="traceLanes?.has(problem.id)" type="button" aria-haspopup="dialog"
                 @click="issueDrawer?.close(); emit('trace', problem)">执行追踪</button>
-              <p v-if="problem.errorSummary" class="problem-error-summary"><strong>错误摘要</strong> {{ problem.errorSummary }}</p>
+              <p v-if="problem.errorSummary" class="problem-error-summary"><strong>错误摘要</strong> {{ errorSummary(problem.errorSummary) }}</p>
               <section v-if="problem.failure?.groups.length" class="problem-failures" aria-label="待处理明细">
                 <h4>待处理明细</h4>
                 <ul>
@@ -166,8 +206,24 @@ function dismissIssueBackdrop(event: MouseEvent) {
 </template>
 
 <style scoped>
-.issue-summary { display: flex; gap: 4px 12px; flex-wrap: wrap; margin: 10px 0 0; font-size: 13px; color: var(--pam-muted); }
+.issue-summary { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin: 10px 0 0; font-size: 13px; color: var(--pam-muted); }
 .issue-summary strong { color: var(--pam-ink); }
+.view-all { margin-left: auto; padding: 7px 13px; background: var(--pam-accent-soft); border: 1px solid var(--pam-accent-border); color: var(--pam-link); }
+.priorities { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.priorities article { --tone: var(--pam-link); min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--pam-border-soft); border-left: 3px solid var(--tone); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); padding: 12px; }
+.priorities [data-priority="高"] { --tone: var(--pam-danger); }
+.priorities [data-priority="中"] { --tone: var(--pam-warning); }
+.priorities h3 { margin: 0 0 6px; font-size: 14px; }
+.priorities h3 span { color: var(--tone); font-size: 12px; margin-right: 8px; }
+.priorities dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13px; line-height: 1.55; margin: 0; }
+.priorities dt { color: var(--pam-muted); }
+.priorities dd { margin: 0; }
+@media(max-width: 480px) {
+  .monitor-summary .issue-summary { display: grid; gap: 4px; grid-template-columns: 1fr auto; }
+  .issue-summary .view-all { grid-area: 1 / 2 / 3; min-height: 42px; }
+  .priorities article { padding: 10px; }
+  .issue-filters input { min-width: 0; }
+}
 .issue-filters, .issue-filters div { display: flex; flex-wrap: wrap; gap: 6px; }
 .issue-filters input, .issue-filters div { width: 100%; }
 .issue-filters button { padding: 5px 10px; font-size: 13px; }

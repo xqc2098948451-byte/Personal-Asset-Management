@@ -160,7 +160,8 @@ it.each([false, true, false])('loads calendar evidence independently when its dr
     expect(request).not.toHaveBeenCalledWith(path)
     const dialog = wrapper.get<HTMLDialogElement>('.collection-tasks dialog')
     dialog.element.showModal = () => { dialog.element.open = true }
-    await wrapper.get('button[aria-label="查看官方交易日历详情"]').trigger('click')
+    const trigger = available ? '.calendar-link button' : 'button[aria-label="查看官方交易日历详情"]'
+    await wrapper.get(trigger).trigger('click')
     await flushPromises()
     expect(request).toHaveBeenCalledWith(path)
     const summary = dialog.get('[data-calendar-status] summary').text()
@@ -173,3 +174,47 @@ it.each([false, true, false])('loads calendar evidence independently when its dr
   } finally { wrapper.unmount(); request.mockRestore() }
 })
 
+
+it('prioritizes protective stops, separates alerts and distinguishes previous recovery evidence', async () => {
+  const runtime = {
+    status: 'DEGRADED', reason: 'STOP_REQUESTED', sampled_at: occurredAt, https_reachable: true, tls_not_after: null,
+    memory_available_bytes: null, memory_total_bytes: null, disk_free_bytes: 10, disk_total_bytes: 100,
+    storage_guard: 'failed', storage_guard_reason: 'LOW_DISK_SPACE', stop_requested: true, units: {},
+    alerts: ['FORMAL_SERVICE_RESTARTING', 'LOW_DISK_SPACE', 'STOP_REQUESTED'],
+  }
+  const failed = { status: 'FAILED', checked_at: occurredAt }
+  const backup = {
+    initial: { status: 'PENDING', captured_at: null, restored_at: null, restored_tables: null, database_guards: null },
+    daily: { ...failed, failure_stage: 'encrypt' }, restore: { ...failed, failure_stage: 'verify' },
+    independent: { status: 'VERIFIED', checked_at: occurredAt },
+  }
+  const baseline = wire.assets.health
+  const response = { ...baseline, data: { ...baseline.data, formal_runtime: runtime, formal_backup: backup } }
+  const decoded = readAdminHealth(response)
+  expect(decoded.formal_runtime).toEqual(runtime)
+  expect(decoded.formal_backup).toMatchObject(backup)
+  Object.assign(backup, { restore: { status: 'PREVIOUS_VERIFIED', checked_at: occurredAt } })
+  const transport = fixtureTransport({ '/api/v1/system/health/': response })
+  const request = vi.spyOn(api, 'request').mockImplementation(transport.request)
+  const wrapper = mount(AdminSystemView)
+  try {
+    await flushPromises()
+    const cards = wrapper.findAll('[data-priority]')
+    expect(cards).toHaveLength(3)
+    expect(cards[0].text()).toContain('切勿自行删除 STOP_REQUESTED 锁文件')
+    expect(cards[1].text()).toContain('磁盘剩余空间不足')
+    expect(cards[0].findAll('dt').map(label => label.text())).toEqual(['原因', '影响', '建议'])
+    expect(wrapper.findAll('[data-problem-root^="runtime:"]')).toHaveLength(3)
+    expect(wrapper.get('.formal-operations').text()).toContain('核心服务正在重启')
+    for (const selector of ['[data-backup]', '[data-current-problems]']) {
+      const content = wrapper.get(selector).text()
+      expect(content).toContain('加密备份时失败')
+      expect(content).toContain('不能据此确认今天已备份')
+    }
+    const drawer = wrapper.get<HTMLDialogElement>('[data-current-problems]')
+    drawer.element.showModal = () => { drawer.element.open = true }
+    expect(wrapper.get('.view-all').text()).toBe('查看全部 ' + wrapper.findAll('[data-problem-root]').length + ' 项')
+    await wrapper.get('.view-all').trigger('click')
+    expect(drawer.element.open).toBe(true)
+  } finally { wrapper.unmount(); request.mockRestore() }
+})

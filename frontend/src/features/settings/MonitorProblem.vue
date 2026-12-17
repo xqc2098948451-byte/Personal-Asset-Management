@@ -12,6 +12,7 @@ const guidance = computed(() => problemGuidance(props.problem))
     <summary>
       <span class="problem-tag" :data-tone="['采集异常', '运行异常'].includes(problem.kind) ? 'bad' : 'warn'">{{ problem.kind }}</span>
       <span class="problem-text"><strong>{{ problem.title }}</strong><span>{{ problem.impact }}</span>
+        <span v-if="problem.service || problem.failureStage || problem.root.startsWith('runtime:') || problem.reason?.startsWith('WORKER_')">{{ problemReason(problem) }}</span>
         <span v-if="problem.failure?.summary" class="failure-summary">{{ problem.failure.summary }}</span>
         <small v-if="problem.failure && (problem.nextCheck || problem.failure.retry)">
           <template v-if="problem.nextCheck">下一计划检查 <time :datetime="problem.nextCheck">{{ when(problem.nextCheck) }}</time></template>
@@ -25,7 +26,7 @@ const guidance = computed(() => problemGuidance(props.problem))
       <dl v-if="problem.today?.window_start" class="monitor-facts window-facts"><dt>本轮窗口</dt><dd>{{ when(problem.today.window_start) }} 至 {{ when(problem.today.window_end) }}</dd></dl>
       <dl class="monitor-facts"><template v-if="!formal"><dt>更新标准</dt><dd>{{ monitorCadence(problem.root).standard }}</dd></template><dt>当前原因</dt><dd>{{ problemReason(problem) }}</dd>
         <dt>影响范围</dt><dd>{{ problem.impact }}</dd>
-        <dt>目前怎么展示</dt><dd>保留此前已接纳的有效资料；缺失或无法核实的指标保留未知，不以本次读取时间替代业务日期。</dd>
+        <template v-if="problem.kind === '采集异常'"><dt>目前怎么展示</dt><dd>保留此前已接纳的有效资料；缺失或无法核实的指标保留未知，不以本次读取时间替代业务日期。</dd></template>
         <dt>最近有效业务日期</dt><dd>{{ present(problem.businessDate) }}</dd>
         <dt>上次成功</dt><dd>{{ when(problem.lastSuccess) }}</dd>
         <dt>下一计划检查</dt><dd>{{ when(problem.nextCheck) }}</dd>

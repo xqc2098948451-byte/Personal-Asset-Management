@@ -1,8 +1,9 @@
 import type { Health, Settings } from './contracts'
-import { currentIssues, type MonitorIssue } from './monitoring'
+import { currentIssues, serviceIssues, type MonitorIssue } from './monitoring'
 import type { Decoded } from '../read/decode'
 import { currentData } from '../risk/contracts'
-import { collectionFailureGuidance, collectionFailureReason, operationalReason } from './format'
+import { backupAdvice, failureExplanation, failureStage, serviceAdvice, serviceCause, serviceStatus, troubleshooting, type Service,
+  collectionFailureGuidance, collectionFailureReason, operationalReason } from './format'
 import { bondCollectionName, bondQuoteBudgetSkips, bondQuoteSources } from './bond-collection'
 
 export type ProblemKind = '采集异常' | '资料待补' | '运行异常' | '无法判断'
@@ -12,6 +13,8 @@ export interface MonitorProblem {
   lastSuccess: string | null; nextCheck: string | null; technical: string[]; today?: NonNullable<Lane['today']>; scheduledSlot?: string | null
   component?: string
   errorSummary?: string | null
+  service?: Service
+  failureStage?: string | null
   failure?: ReturnType<typeof monitorLaneFailure>
 }
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
@@ -195,6 +198,25 @@ function riskProblem(row: MonitorIssue): MonitorProblem {
       ...(row.dependencies ?? []), ...(row.rawReasons ?? [])])] }
 }
 
+function serviceProblem(service: Service): MonitorProblem {
+  const status = serviceStatus(service)
+  const disabled = status === 'DISABLED'
+  const email = service.identifier === 'email_alerts'
+  const name = email ? '邮件告警' : 'FMSA 跨库同步'
+  const kind = disabled ? '资料待补' : ['NEVER_RUN', 'UNKNOWN', 'NOT_AVAILABLE'].includes(status) ? '无法判断' : '运行异常'
+  return { id: 'source:' + service.identifier, root: service.identifier, service, kind, source: name,
+    title: name + (disabled ? '已停用' : status === 'STALE' ? '心跳过期' : status === 'NEVER_RUN' ? '尚未运行' :
+      kind === '运行异常' ? '异常' : '待核实'),
+    impact: email ? '重要提醒可能无法通过邮件送达。' : '另一套系统中的行情和估值可能仍是旧数据。',
+    reason: disabled ? status : service.error_category ?? status, checkedAt: service.last_attempt_at,
+    businessDate: null, lastSuccess: service.last_success_at, nextCheck: disabled ? null : service.next_retry_at,
+    technical: [service.identifier, status, service.failure_stage, service.error_category].filter((v): v is string => !!v) }
+}
+
+export function serviceProblems(sources?: Service[] | null) {
+  return serviceIssues(sources).map(row => serviceProblem(row.service))
+}
+
 export function monitorProblems(input: { health: Health | null; settings?: Settings | null; risk?: Risk | null;
   receivedAt?: string | null; riskCheckedAt?: string | null }) {
   const h = input.health, problems: MonitorProblem[] = []
@@ -225,6 +247,7 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
     previous.technical = [...new Set([...previous.technical, ...row.technical])]
   }
   for (const row of supporting) {
+    if (row.service) { add(serviceProblem(row.service)); continue }
     if (row.section === 'disabled') continue
     if (row.id.startsWith('risk:')) {
       if (row.rules?.length) add(riskProblem(row))
@@ -234,10 +257,11 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
     // Routine background work can have a PARTIAL aggregate while its current task is progressing.
     if (['BACKUP_RUNNING', 'EID_SUMMARY_MONTHLY_CHECK_PENDING'].includes(row.detail ?? '') &&
       ['PARTIAL', 'RUNNING'].includes(row.observedStatus ?? '')) continue
-    const root = rootFor(row.id, row.source)
-    const job = h?.collectors.jobs.find(job => row.id === `job:${job.job_id}` ||
+    const directJob = h?.collectors.jobs.find(job => row.id === `job:${job.job_id}`)
+    const root = directJob ? collectionJobLane(directJob.job_key) : rootFor(row.id, row.source)
+    const job = directJob ?? h?.collectors.jobs.find(job =>
       sourceRoots[job.job_key] === root && job.last_attempt_at && job.last_attempt_at === row.checkedAt)
-    const isSource = row.category === '数据源' || !!sourceRoots[row.source.replace('采集作业 ', '')]
+    const isSource = row.category === '数据源' || !!(job && sourceRoots[job.job_key])
     const missingCoverage = row.observedStatus === 'PARTIAL' && (root === 'fund-fees' && row.detail === 'EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE'
       || root === 'snapshot' && row.detail === 'INCOMPLETE_COVERAGE')
     if (root === 'fund-fees' && missingCoverage && onlyMonthlyChecks) continue
@@ -245,8 +269,9 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       '无法判断', title: row.id === 'snapshot' ? '月末资产快照覆盖不完整' : row.source, source: row.source,
       impact: isSource ? collectionImpact(root) : operationalImpacts[root] ?? (row.category === '估值与账户'
         ? '相关账户指标或规则评估所需依据暂不完整。' : `${row.source}的下次计划或处理结果尚待核实。`),
-      reason: row.detail, checkedAt: row.checkedAt, businessDate: row.businessDate, lastSuccess: null, nextCheck: null,
-      technical: [row.id, row.detail ?? 'UNKNOWN', ...(row.rawReasons ?? [])], scheduledSlot: job?.scheduled_slot,
+      reason: row.detail, checkedAt: row.checkedAt, businessDate: row.businessDate, lastSuccess: job?.last_success_at ?? null, nextCheck: null,
+      errorSummary: job?.error_summary,
+      technical: [row.id, ...(directJob ? [directJob.job_key] : []), row.detail ?? 'UNKNOWN', ...(row.rawReasons ?? [])], scheduledSlot: job?.scheduled_slot,
       component: combined.has(root) ? root : undefined })
   }
   const snapshotJob = h?.collectors.jobs.find(job => job.job_key === 'monthly-snapshot')
@@ -338,6 +363,13 @@ export function problemGroups(rows: readonly MonitorProblem[]) {
 }
 
 export function problemReason(row: MonitorProblem): string {
+  if (row.service) return serviceCause(row.service)
+  if (row.failureStage) return failureStage(row.failureStage) + '时失败'
+  if (row.errorSummary && (row.id.startsWith('job:') || row.reason?.startsWith('WORKER_')))
+    return failureExplanation(row.reason, row.errorSummary)
+  if (row.root.startsWith('backup:') && row.reason === 'FAILED') return '本轮执行失败，尚未记录失败环节。'
+  if (row.root === 'scheduler' && !row.reason) return '未取得有效的调度心跳或运行授权。'
+  if (!row.reason) return row.failure?.summary || '当前记录未说明具体原因，需核对最近回执。'
   if (row.reason?.startsWith('runtime-backup:') || row.reason?.startsWith('runtime-restore:')) return row.title
   if (row.reason?.startsWith('OBSERVATION_')) return ({ OBSERVATION_STALE: '最近巡检记录已过期，不能作为当前正常依据。',
     OBSERVATION_RESULT_INCOMPLETE: '已取得当前巡检记录，但部分检查尚未形成完整结论；已核实的故障仍单独列出。',
@@ -347,6 +379,14 @@ export function problemReason(row: MonitorProblem): string {
 }
 
 export function problemGuidance(row: MonitorProblem) {
+  if (row.service) {
+    return { owner: '请系统维护者核对。', next: serviceAdvice(row.service),
+      recovery: '核对最新服务心跳和实际同步或投递结果。' }
+  }
+  if (row.root.startsWith('backup:')) return { owner: '请系统维护者核对。', next: backupAdvice,
+    recovery: '确认本轮备份、恢复验证和独立副本均有成功记录。' }
+  if (row.root.startsWith('runtime:') || row.reason?.startsWith('WORKER_') || ['STOP_REQUESTED', 'STOP_REQUIRED'].includes(row.reason ?? ''))
+    return { owner: '请系统维护者核对。', next: troubleshooting(row.reason), recovery: '复查最新巡检或任务回执，确认异常已消除。' }
   if (row.root.startsWith('risk:')) return {
     owner: '系统维护者处理。',
     next: row.reason === 'EXECUTION_POLICY_MISSING' ? '核对当前策略中申购状态与风险提示级别的对应关系。'

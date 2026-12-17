@@ -101,7 +101,7 @@ describe('approved problem-first page', () => {
       expect(standalone.get('summary').text()).not.toContain(failedJob.error_summary)
       expect(standalone.attributes('open')).toBeUndefined()
       standalone.element.setAttribute('open', '')
-      expect(standalone.get('.problem-error-summary').text()).toContain(failedJob.error_summary)
+      expect(standalone.get('.problem-error-summary').text()).toContain('请求超时')
       expect(problems.find('[data-problem-root="job:nasdaq-job"]').exists()).toBe(outcome === 'CHANGED')
       const collection = problems.findAll('[data-problem-root="fund-announcements-NASDAQ100"]')
       expect(collection).toHaveLength(outcome === 'CHANGED' ? 0 : 1)

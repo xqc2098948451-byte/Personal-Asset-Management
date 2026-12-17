@@ -28,7 +28,7 @@ def read_formal_runtime(root, origin, *, now=None):
     now = now or timezone.now()
     result = dict(status='UNKNOWN', reason='OBSERVATION_UNAVAILABLE', sampled_at=None, units={},
         https_reachable=None, tls_not_after=None, memory_available_bytes=None, memory_total_bytes=None,
-        disk_free_bytes=None, disk_total_bytes=None, storage_guard=None, stop_requested=None)
+        disk_free_bytes=None, disk_total_bytes=None, storage_guard=None, storage_guard_reason=None, alerts=[], stop_requested=None)
     if root is None:
         return result
     try:
@@ -61,11 +61,37 @@ def _project(row, now, result):
     guard = _unit(row.get('storage_guard'))
     stop = row.get('stop_requested')
     stop = stop if type(stop) is bool else None
+    alerts = []
+    if stop:
+        alerts.append('STOP_REQUESTED')
+    if cert and cert - now <= timedelta(days=7):
+        alerts.append('FORMAL_TLS_EXPIRED' if cert <= now else 'FORMAL_TLS_EXPIRING')
+    if https is False:
+        alerts.append('FORMAL_HTTPS_UNREACHABLE')
+    if any(value != 'active' for value in units.values()):
+        alerts.append('FORMAL_SERVICE_UNAVAILABLE')
+    if guard != 'active':
+        alerts.append('FORMAL_STORAGE_GUARD_INACTIVE')
+    guard_reason = {'failed': 'SERVICE_FAILED', 'active': None, None: 'CHECK_PENDING'}.get(guard, 'TIMER_INACTIVE')
+    if guard == 'failed' and row.get('storage_guard_reason') == 'TIMER_INACTIVE':
+        guard_reason = 'TIMER_INACTIVE'
+    if stop:
+        guard_reason = 'STOP_REQUESTED'
+    free = _count(row.get('disk_free_bytes'))
+    if free is not None and free < 10 * 1024**3:
+        guard_reason = 'LOW_DISK_SPACE'
+        alerts.append('LOW_DISK_SPACE')
+    for resource, key in (('memory', 'memory_available_bytes'), ('disk', 'disk_free_bytes')):
+        total, available = _count(row.get(resource + '_total_bytes')), _count(row.get(key))
+        if total and available is not None and 4 * available <= total:
+            alerts.append('FORMAL_' + resource.upper() + '_USAGE_HIGH')
     status, reason = 'HEALTHY', None
     if stop is True:
         status, reason = 'DEGRADED', 'STOP_REQUESTED'
     elif cert is not None and cert <= now:
         status, reason, https = 'DEGRADED', 'FORMAL_TLS_EXPIRED', False
+    elif guard_reason == 'LOW_DISK_SPACE':
+        status, reason = 'DEGRADED', guard_reason
     elif https is False or any(value not in (None, 'active') for value in units.values()):
         status, reason = 'DEGRADED', 'FORMAL_SERVICE_UNAVAILABLE'
     elif guard is not None and guard != 'active':
@@ -74,7 +100,7 @@ def _project(row, now, result):
         status, reason = 'UNKNOWN', 'OBSERVATION_RESULT_INCOMPLETE'
     return {**result, 'status': status, 'reason': reason, 'units': units, 'https_reachable': https,
         'tls_not_after': cert.isoformat() if cert else None, 'stop_requested': stop,
-        'storage_guard': guard,
+        'storage_guard': guard, 'storage_guard_reason': guard_reason, 'alerts': alerts,
         **{key: _count(row.get(key)) for key in ('memory_available_bytes', 'memory_total_bytes',
                                                'disk_free_bytes', 'disk_total_bytes')}}
 

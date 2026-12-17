@@ -27,7 +27,7 @@ def unit_properties(name, *properties):
     try:
         response = subprocess.run(['systemctl', '--user', 'show', name, '--no-pager',
                                    '--property=' + ','.join(('LoadState', *properties))],
-                                  check=False, timeout=5, capture_output=True, text=True)
+                                  check=False, timeout=5, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         fields = dict(line.split('=', 1) for line in response.stdout.splitlines() if '=' in line)
         if response.returncode == 0 and fields.get('LoadState') == 'loaded':
             return fields
@@ -37,20 +37,27 @@ def unit_properties(name, *properties):
 
 
 def unit_state(name):
-    return unit_properties(name, 'ActiveState').get('ActiveState')
+    state = unit_properties(name, 'ActiveState').get('ActiveState')
+    return state if state in ('active', 'failed', 'inactive', 'activating', 'deactivating') else None
 
 
 def storage_guard_state():
+    return storage_guard_check()[0]
+
+
+def storage_guard_check():
     timer = unit_state(STORAGE_GUARD)
     if timer != 'active':
-        return timer
+        return timer, 'TIMER_INACTIVE' if timer else 'CHECK_PENDING'
     checked = unit_properties(STORAGE_GUARD_SERVICE, 'Result', 'ExecMainExitTimestampMonotonic')
-    if not checked:
-        return None
+    if not checked.get('Result'):
+        return None, 'CHECK_PENDING'
     if checked.get('Result') != 'success':
-        return 'failed'
+        return 'failed', 'SERVICE_FAILED'
     completed = checked.get('ExecMainExitTimestampMonotonic', '')
-    return 'active' if completed.isdecimal() and int(completed) > 0 else None
+    if isinstance(completed, str) and re.fullmatch('[0-9]{1,20}', completed) and int(completed):
+        return 'active', None
+    return None, 'CHECK_PENDING'
 
 
 def stop_state(root):
@@ -99,11 +106,17 @@ def sample(origin, data_root, receipt_root):
     https, expiry = probe_loopback_https(origin)
     units = {name: unit_state(name) for name in FORMAL_UNITS}
     usage = shutil.disk_usage(data_root)
+    guard, reason = storage_guard_check()
+    stop = stop_state(receipt_root)
+    if usage.free < 10 * 1024**3:
+        reason = 'LOW_DISK_SPACE'
+    elif stop:
+        reason = 'STOP_REQUESTED'
     return dict(kind='FormalRuntimeObservationV1', origin=origin,
         sampled_at=datetime.now(timezone.utc).isoformat(), units=units, https_reachable=https,
         tls_not_after=expiry, memory_available_bytes=available, memory_total_bytes=total,
-        disk_free_bytes=usage.free, disk_total_bytes=usage.total, storage_guard=storage_guard_state(),
-        stop_requested=stop_state(receipt_root))
+        disk_free_bytes=usage.free, disk_total_bytes=usage.total, storage_guard=guard,
+        storage_guard_reason=reason, stop_requested=stop)
 
 
 def require_private_root(root):

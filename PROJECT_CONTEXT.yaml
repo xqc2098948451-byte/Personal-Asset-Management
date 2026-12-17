@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 186,
-   "summary": "汇率按每百美元校验，估值输入去重并复核双代次。采集排期不变。",
+   "revision": 187,
+   "summary": "细分Worker失败码与诊断可读状态，快照同步失败显式落盘并补充FMSA环节重试依据。采集排期不变。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -53,7 +53,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-13",
+    "as_of": "2026-12-17",
     "refs": [
      "docs/evidence/formal-announcement-isolation-20261201.json",
      "docs/evidence/formal-single-round-20261126.json"
@@ -164,8 +164,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 227,
-   "summary": "系统监控血缘与任务联动：SOURCE04归并聚合、异常行4阶段微血缘、完整路径定位、故障诊断卡、精确run_id追踪与历史证据隔离。",
+   "revision": 228,
+   "summary": "系统监控小白友好升级与诊断精准化：解码STALE/DISABLED/NEVER_RUN与诊断字段，首屏优先问题卡、中文追踪与安全排查。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -222,8 +222,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 171,
-   "summary": "监控路由接入ADMIN_PATHS/INVESTOR隔离；巡检写8天16KiB分片与日备事件已部署实采，更新ops运行手册。",
+   "revision": 172,
+   "summary": "细化存储守卫原因、多告警列表及日备/恢复failure_stage；监控路由、8天16KiB分片与排期不变。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -255,7 +255,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-13",
+    "as_of": "2026-12-17",
     "refs": [
      "docs/AI_HANDOFF.md"
     ]
@@ -263,8 +263,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 106,
-   "summary": "补齐v3.8.0系统监控与巡检模块补充路径及测试引用；根索引与CI规则不变。",
+   "revision": 107,
+   "summary": "补充ops守卫诊断测试与v3.9.0系统监控索引，CI与校验规则不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -289,7 +289,7 @@
     "verification": "VERIFIED"
    },
    "evidence": {
-    "as_of": "2026-12-16",
+    "as_of": "2026-12-17",
     "refs": [
      "docs/evidence/project-context-20261108.json",
      "docs/DEVELOPMENT_STATUS.md"
@@ -411,8 +411,8 @@
   }
  ],
  "delivery": {
-  "as_of": "2026-12-16",
-  "summary": "正式 Web 与 Android v3.8.1 已发布并核验（c879365e，versionCode 38）。",
+  "as_of": "2026-12-17",
+  "summary": "v3.9.0 系统监控精准诊断与小白友好升级（Batch 1+2）待提交上线；线上现运行 v3.8.1（c879365e，versionCode 38）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -571,11 +571,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "f3fae80b723234625b32b2b94ea085b3cfb6b936c9e1c23685838a78542ca424",
-   "frontend": "326defe75785c39232e3ef9e45eda7ab0cb433e8f2b769443980a782f3ae8c8a",
-   "tooling": "40827203bd249f2d20008d50a2a059db98529cffe12bf5737d35b992a8680c20",
+   "backend": "3f68dee033d8829c48e4ef5f96dd7f43f0f246d9ea9111c1023351b724d197b4",
+   "frontend": "33d2b1f0013457996cc0263d02b3f265c65e9e4dc93a7dbc6949a8ea28c153c5",
+   "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "715e3a74c6c2c7e35fec6ccaf5bb5a8ec2a58856d3db1e3842347483f11ea6a8"
+   "references": "984d59cda4a6bf3df14b0825aa992e12f6cf0883bff8e7249e9a9e322f60c963"
   }
  }
 }

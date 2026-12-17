@@ -21,7 +21,7 @@ def enforce_floor(data_root, operations_root):
     except FileExistsError:
         return
     os.close(fd)
-    print('Formal market collection stopped: less than 10 GiB available.', flush=True)
+    print('LOW_DISK_SPACE STOP_REQUESTED', flush=True)
 
 
 def main():

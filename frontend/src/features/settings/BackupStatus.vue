@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { AdminHealth, Health } from './contracts'
-import { when } from './format'
+import { backupAdvice, failureStage, operationalReason, when } from './format'
 
 defineEmits<{ history: [] }>()
 const props = defineProps<{ health?: Health | null; formal?: boolean; formalEvidence?: AdminHealth['formal_backup'] }>()
@@ -45,8 +45,11 @@ const restoreLabel = computed(() => {
             :title="when(formalEvidence[key].checked_at)">{{ when(formalEvidence[key].checked_at).slice(0, 19) }}</time>
           <span v-else class="note">暂无回执</span>
         </dd>
+        <dd v-if="formalEvidence?.[key].status === 'PREVIOUS_VERIFIED'" class="note">{{ operationalReason('PREVIOUS_VERIFIED') }}</dd>
+        <dd v-if="formalEvidence?.[key].failure_stage" class="stage">{{ failureStage(formalEvidence[key].failure_stage) }}时失败</dd>
       </div>
     </dl>
+    <p v-if="formal && [formalEvidence?.daily, formalEvidence?.restore, formalEvidence?.independent].some(row => row?.status !== 'VERIFIED')" class="note">{{ backupAdvice }}</p>
     <p v-if="formal && formalEvidence?.initial.status === 'VERIFIED'" class="note initial-evidence">
       <strong>上线前基线核验</strong>
       独立密文取回及 PostgreSQL 原生恢复已核验 {{ when(formalEvidence.initial.restored_at) }}，
@@ -71,6 +74,7 @@ const restoreLabel = computed(() => {
   </section>
 </template>
 <style scoped>
+.stage { font-size: 13px; color: var(--pam-danger); }
 .backup-section { margin: 0; padding: 16px clamp(12px, 2vw, 20px); border: 1px solid var(--pam-border-soft); }
 button { margin-top: 10px; background: transparent; color: var(--pam-accent); border: 0; cursor: pointer; }
 h2 { margin:0 0 14px; font-size:16px; font-weight:650; }

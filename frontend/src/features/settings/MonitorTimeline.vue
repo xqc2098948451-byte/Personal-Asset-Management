@@ -137,10 +137,11 @@ onBeforeUnmount(dispose)
           <button v-for="lane in lanes" :key="lane" type="button" :aria-pressed="tab === lane" @click="tab = lane">{{ lane }}</button>
         </div>
         <div ref="canvas" :style="{ height: narrow ? '182px' : '474px' }" aria-hidden="true" />
+        <small>中位耗时表示一半尝试在此时间内完成，95分位慢耗时表示约 95% 的尝试在此时间内完成。</small>
         <small>绿 · 成功 / 红 · 失败 / 灰 · 跳过 / 淡色 · 无记录。紫色虚线标记维护事件，点击图表查看对应时段。</small>
         <section v-if="data.runtime.length && hostPaths" class="host" aria-label="主机资源">
           <strong>主机巡检 · 全时段</strong>
-          <small>绿 · 正常 / 红 · 异常 / 灰 · 未知。采样间隔达到 10 分钟时折线断开。</small>
+          <small>主机巡检定期检查服务和资源占用。绿 · 正常 / 红 · 异常 / 灰 · 未知。采样间隔达到 10 分钟时折线断开。</small>
           <div class="band">
             <span v-for="part in data.runtime_band" :key="part.start" :data-state="part.status"
               :title="bucketLabel(part.start) + ' · ' + stateNames[part.status]"
@@ -169,8 +170,8 @@ onBeforeUnmount(dispose)
           <strong>历史查看 · {{ bucketLabel(bucket.at) }} 起 {{ data.bucket_seconds / 60 }} 分钟</strong>
           <button type="button" @click="change('current')">返回实时</button>
           <div>成功 {{ bucket.succeeded }} · 失败 {{ bucket.failed }} · 跳过 {{ bucket.skipped }} · 重试 {{ bucket.retries }} · 合并槽位 {{ bucket.coalesced_slots }}</div>
-          <div>尝试耗时 n={{ bucket.n }} {{ !bucket.n ? '无样本' : bucket.small_sample ? '样本少于 20，仅供参考' : '' }}
-            <span v-if="bucket.n"> · P50 {{ bucket.p50_ms }} ms · P95 {{ bucket.p95_ms }} ms</span></div>
+          <div>尝试耗时 · {{ bucket.n }} 个样本 {{ !bucket.n ? '无样本' : bucket.small_sample ? '样本少于 20，仅供参考' : '' }}
+            <span v-if="bucket.n"> · 中位耗时 {{ bucket.p50_ms }} ms · 95分位慢耗时 {{ bucket.p95_ms }} ms</span></div>
           <div v-for="point in selectedHost" :key="point.at">
             {{ bucketLabel(point.at) }} · {{ stateNames[point.status] }}
             · 内存 {{ point.memory_usage_pct == null ? '—' : point.memory_usage_pct + '%' }}
@@ -193,7 +194,7 @@ onBeforeUnmount(dispose)
           <button v-for="event in data.annotations" :key="event.at + event.event" type="button"
             @click="inspect(indexAt(data, event.at))">{{ bucketLabel(event.at) }} · {{ eventNames[event.event] }}</button>
         </div>
-        <small>备份事件按实际完成时间显示，维护中的恢复记录单独列示。</small>
+        <small>备份事件按实际完成时间显示，维护事件记录发布、人工维护或恢复，供对照异常发生时间；恢复记录不能证明备份验证通过。</small>
       </template>
     </template>
   </section>

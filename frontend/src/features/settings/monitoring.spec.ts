@@ -324,7 +324,7 @@ it('keeps the highest priority visible while combining issue filters', async () 
       { ...base, id: 'b', title: '数据库', kind: '运行异常' }],
     schedulerLabel: '', databaseLabel: '', unavailable: false, busy: false, problemNote: '', summary: '2 项',
   } })
-  expect(wrapper.get('.issue-summary').text()).toContain('最高严重度高 · 运行异常 1 项')
+  expect(wrapper.get('.issue-summary').text()).toContain('部分服务或任务异常，请优先处理')
   const press = async (name: string) => wrapper.findAll('.issue-filters button').find(b => b.text() === name)!.trigger('click')
   await press('低')
   expect(wrapper.findAll('.monitor-category')).toHaveLength(1)

@@ -271,7 +271,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 except Exception:
                     self.running[lane]=context
                     self.running_slots[lane]=slot
-                    self._finished_workers[lane]=(False, False)
+                    self._finished_workers[lane]=('WORKER_LAUNCH', 'Worker launch failed', False)
         return tuple(started)
 
     def _poll(self):
@@ -279,13 +279,19 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             context=self.running[lane]
             slot=self.running_slots[lane]
             timed_out=lane in self.supervisor.timed_out
-            self._finished_workers[lane]=(timed_out, False)
+            if timed_out:
+                reason, summary = 'TIMEOUT', 'Request timed out'
+            elif code < 0:
+                reason, summary = 'WORKER_SIGNAL', f'Worker terminated by signal {-code}'
+            else:
+                reason, summary = 'WORKER_EXIT', f'Worker exited with status {code}'
+            self._finished_workers[lane]=(reason, summary, False)
             self.supervisor.timed_out.discard(lane)
             with collection_trace(getattr(self.profile,'data_root',None),lane,slot,context.ref.run_id,
                                   context.ref.attempt,origin='scheduler'):
                 record('process','FAILED' if code or timed_out else 'OK',
-                       code='TIMEOUT' if timed_out else 'WORKER_EXIT')
-        for lane,(timed_out,waiting) in tuple(self._finished_workers.items()):
+                       code=reason)
+        for lane,(reason,summary,waiting) in tuple(self._finished_workers.items()):
             context=self.running[lane]
             def trace():
                 return collection_trace(getattr(self.profile,'data_root',None),lane,self.running_slots[lane],
@@ -293,14 +299,15 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             with nullcontext() if waiting else trace():
                 try:
                     if JobRun.objects.filter(pk=context.ref.run_id,status='RUNNING').exists():
-                        finish_run(context,succeeded=False,error_category='TIMEOUT'if timed_out else'JOB_ERROR',
-                                   error='Request timed out' if timed_out else None)
+                        finish_run(context, succeeded=False,
+                                   error_category=reason,
+                                   error=summary)
                 except Exception as exc:
                     if error_code(exc) != 'DB_LOCKED':
                         raise
                     if not waiting:
                         record('persist','RETRY',code='DB_LOCKED')
-                        self._finished_workers[lane]=(timed_out, True)
+                        self._finished_workers[lane]=(reason, summary, True)
                     continue
             with trace():
                 record('finish','OK')

@@ -15,8 +15,8 @@ import CollectionTasks from '../features/settings/CollectionTasks.vue'
 import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
 import { adminSettingsData, monitorJobs, readSystem } from '../features/settings/contracts'
-import { when } from '../features/settings/format'
-import { collectionImpact, collectionJobLane, collectionProblemEvidence, monitorEvidence, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
+import { operationalLabel, runtimeReasons, when } from '../features/settings/format'
+import { serviceProblems, collectionImpact, collectionJobLane, collectionProblemEvidence, monitorEvidence, monitorLanes, monitorWindowErrorSummary, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
 import { accountRefresh, formalJobName, formalTaskRows } from '../features/settings/formal-task-catalog'
 
@@ -42,6 +42,7 @@ const settingsCurrent = computed(() => !settings.error.value && display.current(
 const historical = computed(() => (!!healthData.value && !currentHealth.value) || (!!settingsData.value && !settingsCurrent.value))
 const busy = computed(() => health.busy.value || settings.busy.value)
 const taskList = computed(() => formalTaskRows(monitorLanes(healthData.value?.collectors), healthData.value?.collectors.jobs ?? [], healthData.value?.collectors.sources))
+const calendarTask = computed(() => taskList.value.rows.find(row => row.lane === 'calendar'))
 const inspectedAt = computed(() => healthData.value?.scheduler.observed_at ?? health.receivedAt.value)
 const inspectionDay = computed(() => inspectedAt.value ? when(inspectedAt.value).slice(0, 10) : null)
 const jobVersions = computed(() => new Map(settingsCurrent.value
@@ -80,18 +81,44 @@ const problems = computed(() => {
   const { database, scheduler, collectors } = data
   const missingCollections = taskList.value.rows.filter(lane => lane.lane !== accountRefresh && taskList.value.unconnected.has(lane.lane)).length
   if (missingCollections) add('collection-coverage', '资料待补', '正式采集回执待接入',
-    missingCollections + ' 项原采集任务尚无正式回执。')
+    missingCollections + ' 项任务的更新结果暂时无法确认。', { reason: 'FORMAL_RECEIPT_MISSING' })
   const backups = data.formal_backup
-  const backupStates = [backups?.daily.status, backups?.restore.status, backups?.independent.status]
-  if (backupStates.includes('FAILED') || backupStates.includes('OVERDUE'))
-    add('backup', '运行异常', '例行备份或验证需核对', '有一项正式备份、恢复验证或独立副本回执失败或逾期。')
-  else if (backupStates.some(status => status !== 'VERIFIED'))
-    add('backup', '资料待补', '例行备份回执待接入', '暂无法在监控页确认正式例行备份、恢复验证和独立副本。')
+  rows.push(...serviceProblems(collectors.sources))
+  if (!backups) add('backup:missing', '无法判断', '备份记录待核实', '暂时无法确认能否恢复最新数据。', { reason: 'BACKUP_EVIDENCE_MISSING' })
+  else for (const [key, name, impact] of [
+    ['daily', '本机备份', '今天的数据可能还没有可用的备份。'],
+    ['restore', '本机恢复验证', '尚不能确认本轮备份可以还原。'],
+    ['independent', '独立副本', '本机故障时，可能无法从其他位置取回备份。'],
+  ] as const) {
+    const record = backups[key]
+    if (record.status === 'VERIFIED') continue
+    const failed = record.status === 'FAILED' || record.status === 'OVERDUE'
+    const outcome = { FAILED: '失败', OVERDUE: '逾期', PREVIOUS_VERIFIED: '仅上次通过', PENDING: '待核实', UNKNOWN: '待核实' }
+    add('backup:' + key, failed ? '运行异常' : '资料待补', name + outcome[record.status], impact, {
+      source: '例行备份', reason: record.status, checkedAt: record.checked_at, failureStage: record.failure_stage,
+      technical: record.failure_stage ? [record.failure_stage] : [],
+    })
+  }
   const runtime = data.formal_runtime
-  if (runtime?.status !== 'HEALTHY')
+  const alerts = runtimeReasons(runtime)
+  for (const code of alerts) {
+    const uncertain = code === 'CHECK_PENDING' || code.startsWith('OBSERVATION_')
+    const warning = ['FORMAL_TLS_EXPIRING', 'FORMAL_MEMORY_USAGE_HIGH', 'FORMAL_DISK_USAGE_HIGH'].includes(code)
+    const storage = code === runtime?.storage_guard_reason || /DISK|STORAGE_GUARD|STOP_REQUESTED/.test(code)
+    const impact = code === 'STOP_REQUESTED' ? '采集任务可能暂停，页面上的数据可能滞后。'
+      : storage ? '新数据写入和备份可能受影响。'
+        : /TLS|HTTPS/.test(code) ? '浏览器可能无法安全访问系统。' : '网页访问、定时任务或数据更新可能受影响。'
+    add('runtime:' + code, uncertain ? '无法判断' : warning ? '资料待补' : '运行异常',
+      code === 'STOP_REQUESTED' ? '采集保护' : storage ? '磁盘空间与保护检查'
+        : /TLS|HTTPS/.test(code) ? '网站安全访问' : code === 'FORMAL_MEMORY_USAGE_HIGH' ? '主机内存' : '核心服务巡检', impact,
+      { reason: code, source: '独立巡检', checkedAt: runtime?.sampled_at })
+  }
+  if (!alerts.length && runtime?.status !== 'HEALTHY')
     add('runtime-observation', runtime?.status === 'DEGRADED' ? '运行异常' : '无法判断',
-      '正式巡检需核对', '核对正式服务、HTTPS 和保护状态。', { reason: runtime?.reason, checkedAt: runtime?.sampled_at })
+      '正式巡检需核对', '无法确认核心服务、安全访问和磁盘保护是否正常。', { checkedAt: runtime?.sampled_at })
   const business = data.formal_business
+  if (business?.daily_snapshot?.reason === 'SNAPSHOT_SYNC_FAILED')
+    add('daily-snapshot', '运行异常', '日资产快照更新失败', '历史页可能缺少最新的每日资产记录。', { reason: business.daily_snapshot.reason })
   if (business) {
     const checks = [
       ['bond-duration', '债券久期', business.bond_duration], ['bond-ytm', '债券收益率', business.bond_ytm],
@@ -118,13 +145,15 @@ const problems = computed(() => {
   const matchesLane = (lane: string, root: string) => lane === root || lane.startsWith(root + '-')
   for (const job of collectors.jobs) {
     const root = collectionJobLane(job.job_key)
-    if (!job.enabled || job.status !== 'FAILED' || failedLanes.some(lane => matchesLane(lane, root))) continue
-    if (collectors.lanes?.some(lane => lane.succeeded_count != null && matchesLane(lane.lane, root) &&
+    if (!job.enabled || job.status !== 'FAILED') continue
+    const workerFailure = job.error_category?.startsWith('WORKER_')
+    if (!workerFailure && failedLanes.some(lane => matchesLane(lane, root))) continue
+    if (!workerFailure && collectors.lanes?.some(lane => lane.succeeded_count != null && matchesLane(lane.lane, root) &&
       lane.today?.status === 'FAILED' && job.scheduled_slot &&
       Date.parse(lane.today.window_start ?? '') === Date.parse(job.scheduled_slot))) continue
     const name = formalJobName(job.job_key)
-    add('job:' + job.job_id, '运行异常', (name === job.job_key ? '后台任务' : name) + '运行失败',
-      root === 'fx-rate' ? collectionImpact(root) : '该任务暂未完成本轮运行。', {
+    add('job:' + job.job_id, '运行异常', name + '运行失败',
+      root !== job.job_key ? collectionImpact(root) : '该任务暂未完成本轮运行。', {
       reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
       lastSuccess: job.last_success_at, technical: [job.job_key], errorSummary: job.error_summary,
     })
@@ -218,11 +247,6 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
         :stale-at="!display.current(settingsPath) ? display.metadata.get(settingsPath)?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
-    <MonitorTimeline ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
-    <PipelineTopology :timeline="timeline" ref="pipeline" :graph="topology" :selection="selection" :historical="!!healthData && !currentHealth"
-      :problem-ids="topology.problemIds" @problems="overview?.showRelated($event)"
-      @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
-    <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
     <CollectionTasks formal topology :graph="topology" :lane-filter="laneFilter" :open-task="openTask" @clear-lane="laneFilter = null"
       @select-lane="locateLane" :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
@@ -232,7 +256,20 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
         <CalendarStatus v-if="active" :path="settingsPath + '?calendar=1'" />
       </template>
     </CollectionTasks>
+    <MonitorTimeline ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
+    <PipelineTopology :timeline="timeline" ref="pipeline" :graph="topology" :selection="selection" :historical="!!healthData && !currentHealth"
+      :problem-ids="topology.problemIds" @problems="overview?.showRelated($event)"
+      @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
+    <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
     <BackupStatus formal @history="timelinePanel?.showEvents()" :formal-evidence="currentHealth?.formal_backup" />
+    <section v-if="calendarTask" class="calendar-link bento-card" aria-labelledby="calendar-heading">
+      <div>
+        <h2 id="calendar-heading">交易日历</h2>
+        <small>{{ historical ? '上次记录' : '更新任务' }} · {{ operationalLabel(calendarTask.job?.status ?? calendarTask.status) }} ·
+          查看交易日、休市安排和官方来源</small>
+      </div>
+      <button type="button" aria-haspopup="dialog" @click="inspectTask('calendar', true)">查看日历与检查记录</button>
+    </section>
   </div>
 </template>
 
@@ -244,4 +281,9 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
   width: 100%;
   min-width: 0;
 }
+.calendar-link { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; padding: 16px; }
+.calendar-link h2 { margin: 0 0 4px; font-size: 16px; }
+.calendar-link small { color: var(--pam-muted); }
+.calendar-link button { min-height: 42px; padding: 6px 14px; border-radius: var(--pam-pill-radius); background: var(--pam-accent-soft); color: var(--pam-link); border: 1px solid var(--pam-accent-border); }
+@media (max-width: 480px) { .calendar-link button { width: 100%; } }
 </style>

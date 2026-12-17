@@ -4,7 +4,7 @@ import { init } from '../../charts/echarts'
 import { graphHeight, monitorOptions } from '../../charts/monitor-options'
 import { theme } from '../theme/seasonal-theme'
 import { historicalGraph, bucketLabel } from './monitor-series'
-import { when } from './format'
+import { operationalLabel, when } from './format'
 import { monitorJobs, type Timeline } from './contracts'
 import { compactTopology, pathDiagnosis, verdictLabels, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
 import type { MonitorSelection } from './useMonitorSelection'
@@ -38,6 +38,9 @@ const grouped = computed(() => {
   return directory.value.map(group => ({ ...group, items: group.items.filter(node => !shown.has(node.id)) }))
     .filter(group => group.items.length)
 })
+function laneLabel(lane: string) {
+  return byId.value.get('dataset:' + lane)?.label ?? byId.value.get('service:' + lane)?.label ?? '关联任务'
+}
 const sections = computed(() => [
   { title: '上游', ids: [...path.value.upstream].reverse() },
   { title: '当前', ids: current.value ? [current.value.id] : [] },
@@ -112,13 +115,13 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
       <button type="button" :aria-expanded="expanded" aria-controls="lineage-body" @click="expanded = !expanded">{{ expanded ? '收起' : '展开' }}拓扑</button>
     </header>
     <div v-if="expanded" id="lineage-body">
-      <p v-if="selection.cursorAt" role="status">历史证据 · {{ bucketLabel(selection.cursorAt) }}（北京时间） · 主机运行状态 UNKNOWN（暂无历史采样）</p>
+      <p v-if="selection.cursorAt" role="status">历史证据 · {{ bucketLabel(selection.cursorAt) }}（北京时间） · 仅显示所选时段的任务和来源记录，缺少采样时状态待核验</p>
       <p v-else-if="historical" role="status">上次快照，仅供参考</p>
       <div class="controls">
         <select ref="picker" :value="selected?.id ?? ''" aria-label="定位血缘节点" @change="select(($event.target as HTMLSelectElement).value)">
           <option value="">全部节点</option>
           <optgroup v-for="group in directory" :key="group.label" :label="group.label">
-            <option v-for="node in group.items" :key="node.id" :value="node.id">{{ node.label }} · {{ node.id }}</option>
+            <option v-for="node in group.items" :key="node.id" :value="node.id">{{ node.label }} · {{ operationalLabel(node.status) }}</option>
           </optgroup>
         </select>
         <button v-for="value in (['full', 1] as const)" :key="value" type="button" :aria-pressed="selection.hops === value" @click="emit('hops', value)">{{ value === 1 ? '一跳' : '完整路径' }}</button>
@@ -129,7 +132,7 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
           <details v-for="section in sections" :key="section.title" open>
             <summary>{{ section.title }} · {{ section.ids.length }}</summary>
             <button v-for="id in section.ids" :key="id" type="button" :aria-pressed="id === current?.id" @click="select(id)">
-              {{ byId.get(id)?.label }} · {{ id }}
+              {{ byId.get(id)?.label }} · {{ operationalLabel(byId.get(id)?.status) }}
               <small v-if="id !== current?.id">{{ pathEvidence(id) }}</small>
             </button>
           </details>
@@ -157,33 +160,42 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
                 {{ step.label }} · {{ verdictLabels[step.status] }}
               </button>
             </div>
-            <p v-if="diagnosis.codes.length">失败代码 · {{ diagnosis.codes.slice(0, 6).join('、') }}（共 {{ diagnosis.codes.length }} 项）</p>
+            <p v-if="diagnosis.codes.length">涉及 {{ diagnosis.codes.length }} 项，展开技术依据查看代码。</p>
             <p v-if="diagnosis.summary">{{ diagnosis.summary }}</p>
             <p v-if="diagnosis.impact">{{ diagnosis.impact }}</p>
             <button v-if="diagnosis.lane && diagnosis.jobKey && monitorJobs.includes(diagnosis.jobKey)" type="button"
               aria-haspopup="dialog" @click="emit('task', diagnosis.lane, true, diagnosis.jobKey, diagnosis.runId)">执行追踪</button>
-            <small v-if="diagnosis.runId"> {{ diagnosis.runId }}</small>
+            <details :key="current.id">
+              <summary>技术依据</summary>
+              <p>{{ current.id }}</p>
+              <p v-if="diagnosis.runId">{{ diagnosis.runId }}</p>
+              <p v-if="diagnosis.codes.length">失败代码 · {{ diagnosis.codes.join('、') }}</p>
+            </details>
           </section>
-          <small>{{ types[current.type] }} · {{ current.id }}</small>
+          <details v-else :key="current.id"><summary>技术依据</summary>{{ current.id }}</details>
+          <small>{{ types[current.type] }}</small>
           <h3>{{ current.label }}</h3>
           <dl>
-            <dt>状态</dt><dd>{{ current.status }}</dd>
+            <dt>状态</dt><dd>{{ operationalLabel(current.status) }}</dd>
             <dt>证据</dt><dd>{{ current.evidence === 'OBSERVED' ? (selection.cursorAt ? '时段回执' : '快照记录') : '目录声明' }}</dd>
             <dt>{{ current.versionLabel ?? '配置版本' }}</dt><dd>{{ current.version ?? '未提供' }}</dd>
             <dt>{{ current.successLabel ?? '最近成功' }}</dt><dd>{{ when(current.lastSuccess, false) }}</dd>
           </dl>
           <details v-if="channel">
             <summary>注册来源 · {{ channel.total }}</summary>
-            <p>通道回执 · {{ channel.receipt ?? '未提供' }}</p>
+            <p>通道回执 · {{ operationalLabel(channel.receipt) }}</p>
             <p>失败 {{ channel.failed }} · 降级 {{ channel.degraded }} · 部分成功 {{ channel.partial }} · 未知 {{ channel.unknown }}</p>
-            <p v-for="item in channel.unmapped.length ? channel.unmapped : channel.unhealthySamples" :key="item">{{ item }}</p>
+            <details v-if="channel.unmapped.length || channel.unhealthySamples.length">
+              <summary>来源标识与原始状态</summary>
+              <p v-for="item in channel.unmapped.length ? channel.unmapped : channel.unhealthySamples" :key="item">{{ item }}</p>
+            </details>
           </details>
           <button v-if="selected" type="button" @click="emit('selectEntity')">清除定位</button>
           <button v-if="!selection.cursorAt && related.length" type="button" aria-haspopup="dialog" @click="emit('problems', related)">关联问题 · {{ related.length }}</button>
           <div v-for="lane in selection.cursorAt ? [] : current.lanes" :key="lane" class="actions">
-            <small v-if="current.lanes.length > 1">{{ lane }}</small>
-            <button type="button" :aria-label="'筛选任务 ' + lane" @click="emit('task', lane, false)">筛选任务</button>
-            <button type="button" :aria-label="'打开任务 ' + lane" aria-haspopup="dialog" @click="emit('task', lane, true)">打开任务</button>
+            <small v-if="current.lanes.length > 1">{{ laneLabel(lane) }}</small>
+            <button type="button" :aria-label="'筛选任务 ' + laneLabel(lane)" @click="emit('task', lane, false)">筛选任务</button>
+            <button type="button" :aria-label="'打开任务 ' + laneLabel(lane)" aria-haspopup="dialog" @click="emit('task', lane, true)">打开任务</button>
           </div>
         </aside>
       </div>

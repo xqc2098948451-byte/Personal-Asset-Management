@@ -1,3 +1,4 @@
+import { errorSummary, isService, operationalLabel, operationalReason, retryHint, serviceCause, serviceStatus } from './format'
 import { record } from '../read/decode'
 import { readAdminHealth, type AdminHealth } from './contracts'
 import { formalJobName, type MonitorTaskRow } from './formal-task-catalog'
@@ -107,7 +108,7 @@ export function groupSources(health: AdminHealth | null, services = new Set<stri
   const rank = (row: Registered) => scopeRank.get(row.evidence_scope ?? '') ?? 0
   for (const item of health?.collectors.sources ?? []) {
     const id = item.identifier
-    if (['email_alerts', 'fmsa_sync'].includes(id) || services.has(id) || Object.hasOwn(health?.formal_runtime?.units ?? {}, id)) continue
+    if (isService(id) || services.has(id) || Object.hasOwn(health?.formal_runtime?.units ?? {}, id)) continue
     const previous = latest.get(id)
     if (!previous || time(item) > time(previous) || (time(item) === time(previous) && rank(item) > rank(previous)))
       latest.set(id, item)
@@ -120,7 +121,7 @@ export function groupSources(health: AdminHealth | null, services = new Set<stri
     group.total++
     if (key === 'unmapped') group.unmapped.push(item.identifier + ' · ' + item.status)
     if (item.status === 'FAILED') group.failed++
-    else if (item.status === 'DEGRADED') group.degraded++
+    else if (item.status === 'DEGRADED' || item.status === 'STALE') group.degraded++
     else if (item.status === 'PARTIAL') group.partial++
     else if (!['HEALTHY', 'SUCCEEDED'].includes(item.status)) group.unknown++
     else continue
@@ -142,7 +143,7 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
   const jobIds = new Map<string, string>()
   function add(type: EntityType, key: string, label: string, lane?: string, status?: string | null) {
     const id = type + ':' + key
-    const node: Entity = nodes.get(id) ?? { id, type, label, lanes: [],
+    const node: Entity = nodes.get(id) ?? { id, type, label: operationalLabel(label), lanes: [],
       status: status ?? 'UNKNOWN', evidence: status ? 'OBSERVED' : 'DECLARED' }
     if (lane && !node.lanes.includes(lane)) node.lanes.push(lane)
     nodes.set(id, node)
@@ -164,9 +165,9 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
     return node
   }
   for (const row of rows) {
-    if (['email_alerts', 'fmsa_sync'].includes(row.lane)) {
-      const service = add('service', row.lane, row.name, row.lane, row.service?.status)
-      service.abnormal = !!row.service?.terminal_failures
+    if (isService(row.lane)) {
+      const service = add('service', row.lane, row.name, row.lane, row.service && serviceStatus(row.service))
+      service.abnormal = !!row.service && ['FAILED', 'DEGRADED', 'STALE', 'PARTIAL'].includes(service.status)
       continue
     }
     for (const check of row.source_checks?.length ? row.source_checks : [row]) {
@@ -248,7 +249,7 @@ export function focusPath(graph: Topology, id: string, hops: Hops) {
   return { upstream, downstream, ids: new Set([id, ...upstream, ...downstream]) }
 }
 
-export const needsAttention = (node: Entity) => !!node.abnormal || ['FAILED', 'PARTIAL', 'DEGRADED', 'failed', 'inactive', '运行异常', '无法判断', '资料待补'].includes(node.status)
+export const needsAttention = (node: Entity) => !!node.abnormal || ['FAILED', 'PARTIAL', 'DEGRADED', 'STALE', 'failed', 'inactive', '运行异常', '无法判断', '资料待补'].includes(node.status)
 
 // Keep complete paths together. The full directory remains available for keyboard selection.
 export function compactTopology(graph: Topology, focus: Set<string>) {
@@ -307,7 +308,7 @@ export function diagnosePath(node: Entity, topology: Topology, taskRows: Monitor
   const inputs = topology.nodes.filter(n => upstream.some(e => e.source === n.id))
   const source = node.type === 'source' ? node : inputs.find(needsAttention) ?? inputs[0]
   const consumer = members.find(n => n.type === 'consumer' && n.lanes.includes(lane))
-  const problem = problems.find(p => (p.component ?? p.root) === component || p.id === 'job:' + job?.job_id)
+  const problem = problems.find(p => (p.component ?? p.root) === (component ?? lane) || p.id === 'job:' + job?.job_id)
   const failure = (check && monitorLaneFailure(check)) ?? problem?.failure
   const codes = [...new Set(failure?.groups.flatMap(g => g.codes) ?? check?.failed_items?.map(i => i.code))]
   const healthy = (n?: Entity): Verdict => n && ['HEALTHY', 'SUCCEEDED', 'CHANGED', 'UNCHANGED'].includes(n.status) ? 'HEALTHY' : 'UNKNOWN'
@@ -328,10 +329,13 @@ export function diagnosePath(node: Entity, topology: Topology, taskRows: Monitor
     { type: 'consumer', label: '使用方', nodeId: consumer?.id, status: affected && consumer ? 'AFFECTED' : 'UNKNOWN' },
   ]
   const primary = stages.find(s => s.status === 'FAILED' || s.status === 'PARTIAL') ?? stages.find(s => s.status === 'SUSPECTED')
-  const reasons = [failure?.summary, check?.reason, check?.today?.reason, check?.today?.unresolved?.reason,
-    check?.error_summary, problem?.reason, problem?.errorSummary, job?.error_category, job?.error_summary,
-    row?.service?.error_category, ...(failure?.groups.map(g => g.reason) ?? [])]
+  const reasons = row?.service ? [serviceCause(row.service), problem && retryHint(row.service)] : [
+    failure?.summary,
+    ...[check?.reason, check?.today?.reason, check?.today?.unresolved?.reason, problem?.reason,
+      job?.error_category, ...(failure?.groups.map(g => g.reason) ?? [])].filter(Boolean).map(operationalReason),
+    ...[check?.error_summary, problem?.errorSummary, job?.error_summary].map(errorSummary),
+  ]
   return { stages, lane, codes, primaryFaultStage: primary?.type, jobKey, runId: job?.run_id,
     summary: [...new Set(reasons.filter(Boolean))].join(' · '),
-    impact: affected && dataset ? problem?.impact ?? (row?.job ? '该任务暂未完成本轮运行。' : collectionImpact(component ?? lane)) : undefined }
+    impact: row?.service ? problem?.impact : affected && dataset ? problem?.impact ?? (row?.job ? '该任务暂未完成本轮运行。' : collectionImpact(component ?? lane)) : undefined }
 }

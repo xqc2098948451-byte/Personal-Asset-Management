@@ -85,8 +85,8 @@ it('keeps live status and versions out of the inspected topology', async () => {
   const { selection } = useMonitorSelection()
   selection.cursorAt = start
   const panel = mount(PipelineTopology, { props: { graph, selection, timeline, historical: false } })
-  expect(panel.text()).toContain('UNKNOWN')
-  expect(panel.get('aside').text()).toContain('FAILED')
+  expect(panel.text()).toContain('缺少采样时状态待核验')
+  expect(panel.get('aside').text()).toContain('失败')
   panel.unmount()
   const backup = mount(BackupStatus, { props: { formal: true } })
   await backup.get('button').trigger('click')
@@ -110,7 +110,7 @@ it('draws one metric at 390px and inspects a click in the latency lane', async (
     for (const event of ['mousedown', 'mouseup', 'click']) await svg.trigger(event, { clientX: 150, clientY: 68 })
     await flushPromises()
     expect(wrapper.find('.banner').exists()).toBe(true)
-    expect(wrapper.get('.banner').text()).toContain('P95 42 ms')
+    expect(wrapper.get('.banner').text()).toContain('95分位慢耗时 42 ms')
   } finally {
     wrapper.unmount()
     width.mockRestore()

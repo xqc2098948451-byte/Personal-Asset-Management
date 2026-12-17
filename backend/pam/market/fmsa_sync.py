@@ -111,7 +111,15 @@ def sync_fmsa(*, transport=None, threshold=Decimal('0.20')):
             if not isinstance(summary, dict) or not summary or token in json.dumps(summary, allow_nan=False):
                 raise ValueError('Invalid valuation summary')
     except Exception as exc:
-        record_service('fmsa_sync', 'NETWORK' if isinstance(exc, httpx.HTTPError) else 'VALIDATION', now)
+        outcome = 'NETWORK' if isinstance(exc, (httpx.HTTPError, TimeoutError, ConnectionError)) else 'VALIDATION'
+        stage = outcome
+        if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+            stage = 'TIMEOUT'
+        elif isinstance(exc, (ConnectionError, httpx.ConnectError)):
+            stage = 'CONNECT'
+        elif isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (401, 403):
+            stage = 'AUTH'
+        record_service('fmsa_sync', outcome, now, failure_stage=stage)
         return None
     with transaction.atomic():
         snapshot = FmsaSnapshot.objects.create(fetched_at=now, signals=signals, valuation=summary)

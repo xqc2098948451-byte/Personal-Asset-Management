@@ -109,7 +109,7 @@ def _bound_result(kind, row, daily, now):
 
 
 def read_formal_backup(root: Path | None, *, origin, database, now=None):
-    """Project historical cutover proof and separate routine results with no I/O beyond the journal."""
+    """Project historical cutover proof and separate routine results from the journal and optional failure receipt."""
     now = datetime.now(timezone.utc) if now is None else now
     result = {kind: dict(status='PENDING', checked_at=None) for kind in _KINDS[1:]}
     result['initial'] = dict(status='PENDING', captured_at=None, restored_at=None, restored_tables=None,
@@ -152,6 +152,18 @@ def read_formal_backup(root: Path | None, *, origin, database, now=None):
                     result[kind]['status'] = 'PREVIOUS_VERIFIED'
             except (ValueError, TypeError, OverflowError):
                 result[kind]['status'] = 'UNKNOWN'
+    if daily is not None and 'FAILED' in (result['daily']['status'], result['restore']['status']):
+        try:
+            failure = read_formal_evidence(Path(root), 'formal-backup-failure.json')
+            stage = failure['stage']
+            if failure['started_at'] == daily['started_at']:
+                if result['daily']['status'] == 'FAILED' and stage in ('export', 'encrypt', 'publish'):
+                    result['daily']['failure_stage'] = stage
+                elif result['restore']['status'] == 'FAILED' and stage in ('restore', 'verify'):
+                    result['restore']['failure_stage'] = stage
+        except (OSError, KeyError, ValueError, TypeError, RecursionError):
+            # Optional diagnostic loss cannot invalidate a verified journal.
+            return result
     return result
 
 

@@ -36,10 +36,31 @@ def service_state(name):
         defaults=dict(scope='source', identifier=name, payload=initial_payload()))[0]
 
 
+SERVICE_STAGES = frozenset({'CONNECT', 'AUTH', 'TIMEOUT', 'SMTP_FAILURE', 'VALIDATION',
+                            'NO_SNAPSHOT', 'HEARTBEAT', 'NETWORK', 'EXCEPTION'})
+
+
+def smtp_stage(exc):
+    if isinstance(exc, smtplib.SMTPAuthenticationError):
+        return 'AUTH'
+    if isinstance(exc, TimeoutError):
+        return 'TIMEOUT'
+    if isinstance(exc, (ConnectionError, smtplib.SMTPConnectError, smtplib.SMTPServerDisconnected)):
+        return 'CONNECT'
+    return 'SMTP_FAILURE'
+
+
 @transaction.atomic
-def record_service(name, outcome, now, *, succeeded=None):
+def record_service(name, outcome, now, *, succeeded=None, failure_stage=None):
     row = service_state(name)
     row.generation += 1
+    if not isinstance(row.payload, dict):
+        row.payload = initial_payload()
+    if not isinstance(outcome, str) or outcome not in SERVICE_STAGES | {'OK'}:
+        outcome = 'EXCEPTION'
+    row.payload.pop('failure_stage', None)
+    if outcome != 'OK' and isinstance(failure_stage, str) and failure_stage in SERVICE_STAGES:
+        row.payload['failure_stage'] = failure_stage
     row.payload.update(last_attempt=now.isoformat(), error=outcome)
     if succeeded is None:
         succeeded = outcome == 'OK'
@@ -108,6 +129,7 @@ def deliver_due(*, now=None):
     stats = dict(sent=0, retry=0, failed=0, oldest_due=None, claimed=0)
     if not enabled():
         return stats
+    failure_stage = None
     while stats['claimed'] < MAX_DELIVERIES:
         with transaction.atomic():
             service_state('email_alerts')
@@ -130,7 +152,8 @@ def deliver_due(*, now=None):
         claimed = rows.filter(status='SENDING', error=token)
         try:
             _send(batch)
-        except Exception:
+        except Exception as exc:
+            failure_stage = smtp_stage(exc)
             with transaction.atomic():
                 stats['failed'] += claimed.filter(attempts__gte=5).update(status='FAILED', error='SMTP_FAILURE')
                 stats['retry'] += claimed.filter(attempts__lt=5).update(
@@ -138,5 +161,6 @@ def deliver_due(*, now=None):
         else:
             stats['sent'] += claimed.update(status='SENT', sent_at=now or timezone.now(), error='')
     outcome = 'NETWORK' if stats['failed'] or stats['retry'] else 'OK'
-    record_service('email_alerts', outcome, now or timezone.now(), succeeded=stats['sent'] > 0)
+    record_service('email_alerts', outcome, now or timezone.now(), succeeded=stats['sent'] > 0,
+                   failure_stage=failure_stage)
     return stats

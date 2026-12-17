@@ -141,9 +141,10 @@ def test_collection_lock_retry_does_not_run_past_worker_window(strategy_disk, mo
         connection.connection.execute('PRAGMA busy_timeout=5000')
 
 
-def test_guard_bootstrap_logs_safe_phase_and_preserves_stop_error(capsys):
+def test_guard_bootstrap_logs_safe_phase_and_preserves_stop_error(capsys, monkeypatch):
     from pam.config.storage_guard import guard_bootstrap
 
+    monkeypatch.delenv("INVOCATION_ID", raising=False)
     error = sqlite3.OperationalError("private path")
     error.sqlite_errorcode = sqlite3.SQLITE_BUSY
     with pytest.raises(sqlite3.OperationalError) as raised:
@@ -153,6 +154,7 @@ def test_guard_bootstrap_logs_safe_phase_and_preserves_stop_error(capsys):
     assert json.loads(capsys.readouterr().out) == {
         "allowed": False, "reason": "GUARD_BOOTSTRAP_FAILED",
         "phase": "gold_scope_read", "error_code": "DB_LOCKED",
+        "action": "LOG_ONLY", "invocation_id": None,
     }
 
 
@@ -172,3 +174,14 @@ def test_read_only_startup_probe_retries_only_sqlite_contention(monkeypatch):
     with pytest.raises(ValueError, match='identity mismatch'):
         sqlite_probe.retry_read_probe(read, phase='test_probe')
     assert read.call_count == 1
+
+
+def test_dispatch_launch_code_survives_io_error(tmp_path):
+    slot = datetime.now(timezone.utc)
+    with diagnostics.collection_trace(tmp_path, 'fund-nav', slot, origin='scheduler'):
+        with pytest.raises(OSError), diagnostics.stage('dispatch', default_error='WORKER_LAUNCH'):
+            raise OSError('private stderr /private/path password=secret')
+    rows, status = diagnostics.read_events_with_status(tmp_path, slot.astimezone(diagnostics.SHANGHAI).date(),
+                                                       lane='fund-nav')
+    assert status == 'OK' and rows[-1]['code'] == 'WORKER_LAUNCH'
+    assert all(b'private' not in path.read_bytes() for path in tmp_path.rglob('*.jsonl'))

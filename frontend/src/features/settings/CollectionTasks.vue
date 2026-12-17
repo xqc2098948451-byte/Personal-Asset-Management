@@ -7,7 +7,7 @@ import RunTracePanel from './RunTracePanel.vue'
 import { marketDataRetention } from './formal-task-catalog'
 import type { MonitorTaskRow } from './formal-task-catalog'
 import { formalGroups, formalTaskSchedule, type FormalGroup } from './formal-task-schedule'
-import { operationalLabel, operationalReason, when } from './format'
+import { errorSummary, operationalLabel, operationalReason, retryHint, serviceAdvice, serviceCause, serviceStatus, troubleshooting, when } from './format'
 import { bondCollectionSchedule, bondQuoteSources } from './bond-collection'
 import CurveEvidence from './CurveEvidence.vue'
 import PurchaseNoticeReview from './PurchaseNoticeReview.vue'
@@ -65,7 +65,7 @@ const sourceNames: Record<string, string> = {
 const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
 function sourceLabel(lane: Lane) {
   const nav = lane.lane.startsWith('fund-nav-') || (props.formal || lane.source_checks) && (lane.lane === 'dividend-nav' || lane.lane === 'gold-nav')
-  const source = lane.source_label ?? (nav ? sourceNames['fund-nav'] : sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : ''))
+  const source = lane.source_label ? operationalLabel(lane.source_label) : (nav ? sourceNames['fund-nav'] : sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : ''))
   return props.formal && source && props.unconnected?.has(lane.lane) ? '原来源 · ' + source : source
 }
 function cadence(lane: Lane): keyof typeof cadences {
@@ -95,9 +95,10 @@ function resetFilters() {
 }
 function laneStatus(lane: Check) {
   if (lane.service) {
-    if (lane.service.enabled === false) return '已停用'
-    if (lane.service.terminal_failures || lane.service.status === 'FAILED') return '异常'
-    return lane.service.status === 'HEALTHY' ? '成功' : lane.service.status === 'DEGRADED' ? '异常' : '待核验'
+    const state = serviceStatus(lane.service)
+    if (state === 'DISABLED') return '已停用'
+    if (['FAILED', 'DEGRADED', 'STALE', 'PARTIAL'].includes(state)) return '异常'
+    return ['HEALTHY', 'SUCCEEDED'].includes(state) ? '成功' : state === 'NEVER_RUN' ? '尚未运行' : '待核验'
   }
   if (props.unconnected?.has(lane.lane)) return '待接入'
   const job = lane.job
@@ -175,16 +176,18 @@ function receipt(lane: Check) {
   return props.collectors?.confirmed_collection?.sources.find(source =>
     source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
 }
-function output(lane: Check) {
+function output(lane: Check, compact = true) {
   if (lane.service) return [
     lane.service.terminal_failures ? '投递最终失败 ' + lane.service.terminal_failures + ' 条' : '',
     lane.service.pending_count ? '待投递 ' + lane.service.pending_count + ' 条' : '',
-    lane.service.error_category ?? lane.service.last_outcome,
+    serviceCause(lane.service),
+    compact && (laneStatus(lane) !== '成功' || lane.service.next_retry_at) ? retryHint(lane.service) : '',
     lane.checked_at ? when(lane.checked_at) : '尚无回执'].filter(Boolean).join(' · ')
   if (lane.lane === 'abc-bond' && bondReceipts.value.length)
     return `最近回执 ${bondReceipts.value.length} / ${bondQuoteSources.length} 家银行`
   if (props.unconnected?.has(lane.lane)) return '尚无正式回执'
   const job = lane.job
+  if (job?.status === 'FAILED') return job.error_category ? operationalReason(job.error_category) : errorSummary(job.error_summary) || '运行失败'
   if (job) return job.last_success_at ? '最近成功 ' + when(job.last_success_at).slice(11, 19) : '尚无成功回执'
   if (lane.reason === 'PURCHASE_MONITOR_ALREADY_COMPLETE') return '当日已完成 · 本轮请求 0 次'
   if (lane.parents_expected != null) return `当日已查 ${lane.parents_checked ?? '—'} / ${lane.parents_expected} 只母基金 · 已核验 ${lane.succeeded_count ?? '—'} / ${lane.round_expected ?? '—'} 份额`
@@ -226,7 +229,8 @@ const selectedChecks = computed<Check[]>(() => selected.value ? selected.value.s
 const selectedReceipt = computed(() => selected.value && receipt(selected.value))
 const selectedHistory = computed(() => props.formalHistory?.find(row => row.lane === selectedId.value))
 const drawerReasons = computed(() => new Map(selectedChecks.value.map(check => {
-  const reasons = [check.reason, check.today?.reason, check.today?.unresolved?.reason, ...(check.failed_items?.map(item => item.reason) ?? [])]
+  const reasons = [check.job?.job_key, check.job?.run_id, check.service?.identifier, check.service?.failure_stage, check.service?.error_category,
+    check.reason, check.today?.reason, check.today?.unresolved?.reason, ...(check.failed_items?.map(item => item.reason) ?? [])]
   return [check.lane, [...new Set(reasons.filter((code): code is string => Boolean(code)))]]
 })))
 const drawerTime = (value?: string | null) => when(value, false)
@@ -324,7 +328,10 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
               <h3>{{ check.name }}</h3>
               <span class="outcome" :data-outcome="laneStatus(check)">{{ laneStatus(check) }}</span>
             </div>
-            <p class="result-hint" :data-failed="['异常', '失败'].includes(laneStatus(check))">{{ output(check) }}<template v-if="check.reason"> · {{ operationalReason(check.reason) }}</template></p>
+            <p class="result-hint" :data-failed="['异常', '失败'].includes(laneStatus(check))">{{ output(check, false) }}<template v-if="check.reason && check.job?.error_category !== check.reason"> · {{ operationalReason(check.reason) }}</template></p>
+            <p v-if="check.job?.error_summary || check.error_summary">{{ errorSummary(check.job?.error_summary ?? check.error_summary) }}</p>
+            <p v-if="check.service && (laneStatus(check) !== '成功' || check.service.next_retry_at)">{{ serviceAdvice(check.service) }}</p>
+            <p v-if="check.job?.status === 'FAILED'">{{ troubleshooting(check.job.error_category) }}</p>
             <dl class="task-facts">
               <dt>计划窗口</dt><dd>{{ laneWindow(check) }}
                 <small v-if="check.today?.window_start">{{ drawerTime(check.today.window_start) }}<template v-if="check.today.window_end"> 至 {{ drawerTime(check.today.window_end) }}</template></small>
@@ -375,7 +382,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
             </details>
           </section>
           <p v-if="selectedHistory" class="snapshot-note">
-            正式库历史回执<template v-if="selectedHistory.source_label"> · {{ selectedHistory.source_label }}</template> · {{ modes[selectedHistory.status] }} · {{ drawerTime(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
+            正式库历史回执<template v-if="selectedHistory.source_label"> · {{ operationalLabel(selectedHistory.source_label) }}</template> · {{ modes[selectedHistory.status] }} · {{ drawerTime(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
           </p>
           <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
         </template>
@@ -482,7 +489,7 @@ dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width:
   .task-reading { display: grid; grid-column: 1 / -1; grid-template-columns: 5em minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; }
   .task-row .task-identity + .task-reading { margin-top: 4px; }
   .mobile-label { display: inline; color: var(--pam-muted); }
-  .task-action { grid-column: 1 / -1; justify-self: end; }
+  .task-action { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .detail { min-height: 36px; padding: 4px 8px; }
 }
 

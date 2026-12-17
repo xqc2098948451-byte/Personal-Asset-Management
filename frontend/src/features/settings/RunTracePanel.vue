@@ -2,7 +2,8 @@
 import { computed, ref, useId, watch } from 'vue'
 import { api } from '../../api/client'
 import { readRuns, readRunDetail, type RunDetail } from './contracts'
-import { when } from './format'
+import { formalJobName } from './formal-task-catalog'
+import { diagnosticStatus, failureExplanation, httpDescription, operationalLabel, operationalReason, spanPhase, troubleshooting, when } from './format'
 
 const props = defineProps<{ jobs: string[]; trace?: boolean; runId?: string; enabled: boolean }>()
 const tabs = ['概览', '执行追踪', '输入输出', '版本']
@@ -94,6 +95,12 @@ const cards = computed(() => {
     return { ...a, groups: [rows.filter(s => !success.has(s.state)), rows.filter(s => success.has(s.state))] }
   })
 })
+function spanExplanation(span: RunDetail['spans'][number]) {
+  const parts = [span.code, span.reason].filter((code): code is string => !!code).map(operationalReason)
+  if (span.http_status) parts.push(httpDescription(span.http_status))
+  return [...new Set(parts)].join(' · ')
+}
+const selectedRun = computed(() => detail.value?.run ?? page.value?.runs.find(row => row.run_id === selected.value))
 const duration = (ms: number | null) => ms === null ? '耗时未知' : ms + ' ms'
 const facets = computed(() => detail.value?.facets)
 </script>
@@ -110,34 +117,54 @@ const facets = computed(() => detail.value?.facets)
     <div v-show="tab !== 0">
       <p v-if="!job">该任务暂无可追踪的采集作业。</p>
       <template v-else>
+        <h3 v-if="jobs.length === 1">{{ formalJobName(job) }}</h3>
         <div class="controls">
-          <select v-if="jobs.length > 1" v-model="job" aria-label="采集作业"><option v-for="key in jobs" :key="key">{{ key }}</option></select>
+          <select v-if="jobs.length > 1" v-model="job" aria-label="采集作业"><option v-for="key in jobs" :key="key" :value="key">{{ formalJobName(key) }}</option></select>
           <select v-model="range" aria-label="运行时间范围"><option value="24h">近 24 小时</option><option value="7d">近 7 天</option></select>
           <select v-if="page?.runs.length" v-model="selected" aria-label="运行记录">
             <option v-if="!selected" disabled value="">请选择运行记录</option>
-            <option v-for="row in page.runs" :key="row.run_id" :value="row.run_id">{{ when(row.scheduled_slot, false) }} · {{ row.status }}</option>
+            <option v-for="row in page.runs" :key="row.run_id" :value="row.run_id">{{ when(row.scheduled_slot, false) }} · {{ operationalLabel(row.status) }}</option>
           </select>
           <button v-if="page?.next_cursor" type="button" @click="cursor = page.next_cursor">更早记录</button>
           <button type="button" @click="cursor = ''; refresh++">刷新最新记录</button>
         </div>
         <p v-if="listError || detailError" role="alert">运行记录读取失败，请刷新重试。</p>
-        <p v-else-if="page && !selected && targetRun" role="status">目标运行未在当前列表中找到 · {{ runId }}</p>
+        <div v-else-if="page && !selected && targetRun" role="status">
+          目标运行未在当前列表中找到 · 可切换时间范围或查看更早记录。
+          <details><summary>技术详情</summary>目标运行未在当前列表中找到 · {{ runId }}</details>
+        </div>
         <p v-else-if="page && !selected" role="status">该时段没有运行记录。</p>
         <p v-else-if="!detail" role="status">正在读取运行记录…</p>
         <p v-else-if="!detail.complete" role="status">{{ detail.truncated ? '证据已截断' : '追踪证据不完整' }}，仅展示已记录的时间点。</p>
+        <p v-if="detail?.diagnostic_status">{{ diagnosticStatus(detail.diagnostic_status) }}</p>
+        <template v-if="selectedRun">
+          <p v-if="selectedRun.error_category || selectedRun.error_summary" class="cause">
+            {{ failureExplanation(selectedRun.error_category, selectedRun.error_summary) }}
+          </p>
+          <p v-if="selectedRun.status === 'FAILED'">{{ troubleshooting(selectedRun.error_category) }}</p>
+          <details :key="selectedRun.run_id">
+            <summary>技术详情</summary>
+            <p>{{ selectedRun.job_key }} · {{ selectedRun.run_id }} · {{ selectedRun.error_category }}</p>
+            <p v-if="detail">{{ detail.facets.inputs.lane }} · {{ detail.diagnostic_status }}</p>
+            <p v-for="attempt in detail?.attempts" :key="attempt.number">第 {{ attempt.number }} 次 · {{ attempt.status }} {{ attempt.error_category }}</p>
+            <p v-for="(span, index) in detail?.spans" :key="index">{{ span.attempt }} · {{ span.phase }} · {{ span.state }} {{ span.code }} {{ span.reason }} {{ span.item }}</p>
+          </details>
+        </template>
       </template>
       <div v-show="tab === 1" :id="id + '-panel-1'" role="tabpanel" :aria-labelledby="id + '-tab-1'" tabindex="0">
         <template v-if="detail">
-          <h3>{{ detail.run.status }} · {{ duration(detail.run.duration_ms) }}</h3>
+          <h3>{{ operationalLabel(detail.run.status) }} · {{ duration(detail.run.duration_ms) }}</h3>
           <p>相对首次启动时间 · {{ when(detail.run.first_started_at) }}</p>
           <article v-for="card in cards" :key="card.number">
-            <strong>第 {{ card.number }} 次尝试 · {{ card.status }}</strong>
+            <strong>第 {{ card.number }} 次尝试 · {{ operationalLabel(card.status) }}</strong>
+            <p v-if="card.error_category" class="cause">{{ operationalReason(card.error_category) }}</p>
             <p>{{ when(card.started_at, false) }} · {{ duration(card.duration_ms) }}</p>
             <template v-for="(group, i) in card.groups" :key="i">
               <details v-if="group.length" :open="i === 0">
                 <summary>{{ i ? '成功阶段' : '其他阶段' }} · {{ group.length }}</summary>
                 <div v-for="(span, n) in group" :key="n" class="phase">
-                  {{ span.phase }} · {{ span.state }} · {{ span.offset >= 0 ? '+' : '' }}{{ span.offset }} ms
+                  {{ spanPhase(span.phase) }} · {{ operationalLabel(span.state) }} · {{ span.offset >= 0 ? '+' : '' }}{{ span.offset }} ms
+                  <small v-if="span.code || span.reason || span.http_status">{{ spanExplanation(span) }}</small>
                   <small>{{ span.started_at ? span.finished_at ? duration(span.duration_ms) : '无结束记录' : '仅结束点' }}</small>
                   <div class="track"><i :style="span.style" /></div>
                 </div>
@@ -153,8 +180,8 @@ const facets = computed(() => detail.value?.facets)
       <div v-show="tab === 2" :id="id + '-panel-2'" role="tabpanel" :aria-labelledby="id + '-tab-2'" tabindex="0">
         <template v-if="facets">
           <h3>排期与执行</h3><p>{{ when(facets.schedule.scheduled_slot) }} · 合并 {{ facets.schedule.coalesced_slots }} 个时段</p>
-          <p>{{ facets.execution.status }} · 尝试 {{ facets.execution.attempt_count }} 次 · 失败 {{ facets.quality.failed_attempts }} 次</p>
-          <h3>输入</h3><p>{{ facets.inputs.lane }} · 来源截至 {{ when(facets.inputs.latest_source_as_of) }}</p>
+          <p>{{ operationalLabel(facets.execution.status) }} · 尝试 {{ facets.execution.attempt_count }} 次 · 失败 {{ facets.quality.failed_attempts }} 次</p>
+          <h3>输入</h3><p>{{ formalJobName(job) }} · 来源截至 {{ when(facets.inputs.latest_source_as_of) }}</p>
           <h3>输出</h3><p>提交 {{ facets.outputs.batch_count }} 批 · 最近成功数据日 {{ facets.outputs.last_success_data_date ?? '未提供' }}</p>
         </template>
       </div>
@@ -171,6 +198,7 @@ const facets = computed(() => detail.value?.facets)
 </template>
 
 <style scoped>
+.cause { color: var(--pam-danger); font-weight: 600; }
 .trace { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 [role=tablist] { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--pam-surface); }
 [role=tab] { min-height: 44px; padding: 0; font-size: 14px; color: inherit; background: transparent; border: 0; }

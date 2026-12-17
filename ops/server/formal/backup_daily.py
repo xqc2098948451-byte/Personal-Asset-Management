@@ -110,6 +110,29 @@ def publish(row):
         pass
 
 
+def record_failure(stage, started):
+    # Separate from the strictly verified V1 journal. Never mask its original error.
+    if stage not in ('export', 'encrypt', 'publish', 'restore', 'verify'):
+        return
+    pending = None
+    try:
+        print(json.dumps(dict(event='FORMAL_BACKUP_FAILED', stage=stage)), flush=True)
+    except OSError:
+        pass
+    try:
+        with NamedTemporaryFile(dir=OPERATIONS, mode='w', delete=False) as stream:
+            pending = Path(stream.name)
+            json.dump(dict(started_at=started.isoformat(), stage=stage), stream)
+        os.replace(pending, OPERATIONS / 'formal-backup-failure.json')
+    except OSError:
+        try:
+            if pending is not None:
+                pending.unlink(missing_ok=True)
+            print('FORMAL_BACKUP_DIAGNOSTIC_UNAVAILABLE', flush=True)
+        except OSError:
+            pass
+
+
 def run():
     with locked_journal() as prior:
         started = datetime.now(timezone.utc)
@@ -126,7 +149,14 @@ def run():
                      status='FAILED', ciphertext_sha256=None, ciphertext_bytes=None)
         output = {key: prior[key] for key in ('kind', 'schema_version', 'initial', 'binding')}
 
+        stage = 'export'
+
+        def mark(value):
+            nonlocal stage
+            stage = value
+
         def sealed(digest, size):
+            mark('restore')
             daily.update(status='VERIFIED', ciphertext_sha256=digest, ciphertext_bytes=size,
                          finished_at=datetime.now(timezone.utc).isoformat())
 
@@ -135,16 +165,21 @@ def run():
                                      finished_at=datetime.now(timezone.utc).isoformat(), **proof)
 
         try:
-            tables, guards = backup_postgres.backup_and_restore(RELEASE, sealed)
+            tables, guards = backup_postgres.backup_and_restore(RELEASE, sealed, on_stage=mark)
             recovered('VERIFIED', restored_tables_exact=tables, database_guards=guards,
                       restricted_runtime_preflight_passed=True)
         except Exception:
+            record_failure(stage, started)
             if daily['status'] == 'VERIFIED':
                 recovered('FAILED')
             raise
         finally:
             daily.setdefault('finished_at', datetime.now(timezone.utc).isoformat())
-            publish({**output, 'daily': daily})
+            try:
+                publish({**output, 'daily': daily})
+            except Exception:
+                record_failure('publish', started)
+                raise
         print(f'Formal daily backup and native restore verified: {tables} tables, {guards} guards.')
 
 
@@ -204,7 +239,10 @@ def main():
             acknowledge(args.digest, args.size)
     except Exception as exc:
         # Keep account data, subprocess arguments and credentials out of the journal.
-        reason = str(exc) if isinstance(exc, ValueError) and re.fullmatch('FORMAL_[A-Z0-9_]+', str(exc)) else type(exc).__name__
+        known = ('FORMAL_BACKUP_SOURCE_SCHEMA_CHANGED', 'FORMAL_BACKUP_SCHEMA_UNVERIFIED',
+                 'FORMAL_BACKUP_SOURCE_COPY_UNVERIFIED', 'FORMAL_BACKUP_JOURNAL_UNVERIFIED',
+                 'FORMAL_BACKUP_COPY_MISMATCH', 'FORMAL_BACKUP_SLOT_PRECEDES_CUTOVER')
+        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in known else 'FORMAL_BACKUP_FAILED'
         if args.operation == 'check-schema':
             print(json.dumps({'status': 'PRECHECK_REFUSED', 'reason': reason}), flush=True)
         else:

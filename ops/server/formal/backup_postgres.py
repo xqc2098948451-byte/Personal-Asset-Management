@@ -44,7 +44,7 @@ def native_env():
 
 def command(tool, *arguments, env=None, stdout=subprocess.DEVNULL, stdin=None):
     return subprocess.run([str(BIN / tool), *map(str, arguments)], env=env or native_env(),
-                          stdin=stdin, stdout=stdout, stderr=subprocess.PIPE, check=True, timeout=900).stdout
+                          stdin=stdin, stdout=stdout, stderr=subprocess.DEVNULL, check=True, timeout=900).stdout
 
 
 def primary(user, password, *, autocommit=False):
@@ -312,7 +312,7 @@ def restricted_preflight(conn, port, release):
             'from pam.config.postgresql_preflight import verify_local_database; '
             'print(verify_local_database(component="web"))')
     check = subprocess.run([sys.executable, '-B', '-c', code], cwd=release / 'backend', env=environment,
-                           capture_output=True, text=True, timeout=90)
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=90)
     if check.returncode:
         # Only fixed diagnostic stage labels are safe to carry to the service log.
         raise ValueError('FORMAL_BACKUP_RESTRICTED_PREFLIGHT_FAILED')
@@ -322,7 +322,8 @@ def restricted_preflight(conn, port, release):
     return guards
 
 
-def backup_and_restore(release, on_sealed):
+def backup_and_restore(release, on_sealed, *, on_stage=lambda stage: None):
+    on_stage('export')
     policy.preflight()
     recipient = isolated_key()
     schema_expected = policy._read_private(CONFIG / 'native-backup.schema.sha256', 65)
@@ -354,20 +355,24 @@ def backup_and_restore(release, on_sealed):
             archive = root / 'native.dump'
             command('pg_dump', *target_cli(socket_root, port, SNAPSHOT), '--schema=public', '--format=custom',
                     '--no-owner', '--no-privileges', '--file=' + str(archive))
+            on_stage('encrypt')
             ciphertext = root / 'native.dump.age'
             command('age', '-r', recipient, '-o', ciphertext, archive)
             ciphertext.chmod(0o600)
             with ciphertext.open('rb') as fd:
                 digest = hashlib.file_digest(fd, 'sha256').hexdigest()
                 os.fsync(fd.fileno())
+            on_stage('publish')
             final = BACKUPS / (digest + '.age')
             os.link(ciphertext, final)
             on_sealed(digest, final.stat().st_size)
+            on_stage('restore')
             # Verify the encrypted archive selected for transfer, not the first plaintext build.
             check_disk()
             restored = root / 'verified.dump'
             command('age', '-d', '-i', IDENTITY, '-o', restored, final)
             restore(socket_root, port, VERIFY, restored)
+            on_stage('verify')
             with target(socket_root, port, VERIFY) as conn:
                 conn.execute('CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public')
                 assert_restored_rows(conn, digests)

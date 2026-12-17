@@ -146,3 +146,25 @@ def test_unprotected_report_cannot_be_treated_as_proof(tmp_path, unsafe):
         else:
             os.mkfifo(receipt, 0o600)
     assert all(row['status'] == 'UNKNOWN' for row in read(tmp_path).values())
+
+
+@pytest.mark.parametrize('stage', ['export', 'encrypt', 'publish', 'restore', 'verify'])
+def test_failure_stage_bound_to_failed_lane_and_round(tmp_path, stage):
+    lane = 'restore' if stage in ('restore', 'verify') else 'daily'
+    if lane == 'daily':
+        write_receipt(tmp_path, initial=INITIAL, daily=dict(DAILY, status='FAILED',
+                      ciphertext_sha256=None, ciphertext_bytes=None))
+    else:
+        write_receipt(tmp_path, initial=INITIAL, daily=DAILY, restore=dict(status='FAILED',
+                      finished_at=RESTORE['finished_at'], ciphertext_sha256=DAILY['ciphertext_sha256']))
+    failure = tmp_path / 'formal-backup-failure.json'
+    for value, started, expected in [(stage, DAILY['started_at'], stage), (stage, 'stale', None),
+            ('private /path', DAILY['started_at'], None),
+            ('export' if lane == 'restore' else 'verify', DAILY['started_at'], None)]:
+        failure.write_text(json.dumps(dict(stage=value, started_at=started, stderr='private')))
+        failure.chmod(0o600)
+        result = read(tmp_path)
+        assert result[lane]['status'] == 'FAILED' and result[lane].get('failure_stage') == expected
+        assert 'private' not in str(result)
+    failure.write_text('{')
+    assert read(tmp_path)[lane]['status'] == 'FAILED'

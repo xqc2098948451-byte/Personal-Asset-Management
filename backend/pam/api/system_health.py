@@ -18,7 +18,7 @@ from pam.backup.health import backup_health
 from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
-from pam.jobs.error_summary import job_error_summary
+from pam.jobs.collection_diagnostics import safe_job_summary
 from pam.jobs.market_retention import INCOMPLETE_PROTECTION_CATEGORY, INCOMPLETE_PROTECTION_REASON
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat, STATUSES as JOB_STATUSES
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshPolicy, SourceRefreshState,
@@ -132,7 +132,7 @@ def _jobs():
         accepted_date = JobRun.objects.filter(definition=definition, status='SUCCEEDED').aggregate(
             day=Max('last_success_data_date'))['day']
         accepted_date = max((d for d in (definition.last_success_data_date, accepted_date) if d), default=None)
-        summary = job_error_summary(latest)
+        summary = safe_job_summary(latest)
         result.append(state(latest.status if latest else 'UNKNOWN', None if latest else 'NEVER_RUN',
             job_id=str(definition.pk), job_key=identity(definition.job_key), enabled=definition.enabled,
             last_attempt_at=(latest.started_at if latest else None),
@@ -185,7 +185,7 @@ def _maximum_source_dates(records, field):
 
 
 def _capital_services():
-    from pam.core.email_alerts import enabled as email_enabled
+    from pam.core.email_alerts import SERVICE_STAGES, enabled as email_enabled
     from pam.jobs.capital_services import fmsa_configured
     from pam.strategy.models import AlertDelivery
 
@@ -194,12 +194,23 @@ def _capital_services():
         scope='source', identifier__in=expected)}
     now = timezone.now()
     for name, enabled in expected.items():
-        payload = records.get(name) or {}
-        outcome = payload.get('error') or None
+        payload = records.get(name, {})
+        if not isinstance(payload, dict):
+            payload = {'error': 'INVALID_HEARTBEAT'}
+        outcome = payload.get('error')
+        if outcome == '':
+            outcome = None
+        if outcome is not None and (not isinstance(outcome, str) or outcome not in SERVICE_STAGES | {'OK'}):
+            outcome = 'INVALID_HEARTBEAT'
+        try:
+            success = datetime.fromisoformat(payload['last_success'])
+            success = success.isoformat() if success.utcoffset() is not None else None
+        except (KeyError, TypeError, ValueError, OverflowError):
+            success = None
         try:
             attempted = datetime.fromisoformat(payload['last_attempt']) if payload.get('last_attempt') else None
             age = now - attempted if attempted else None
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             attempted = age = None
             outcome = 'INVALID_HEARTBEAT'
         if not enabled:
@@ -214,10 +225,24 @@ def _capital_services():
             status = 'FAILED'
         else:
             status = 'HEALTHY'
+        stage = retry_at = None
+        invalid = age is None or age < timedelta(0) or outcome in (None, 'INVALID_HEARTBEAT')
+        if status in ('STALE', 'NEVER_RUN') or (status == 'FAILED' and invalid):
+            stage = 'HEARTBEAT'
+        elif status == 'FAILED':
+            stage = payload.get('failure_stage')
+            if not isinstance(stage, str) or stage not in SERVICE_STAGES:
+                stage = 'SMTP_FAILURE' if name == 'email_alerts' and outcome == 'NETWORK' else outcome
+        if name == 'email_alerts' and enabled:
+            retry_at = AlertDelivery.objects.filter(status='PENDING', error='SMTP_FAILURE').order_by(
+                'due_at').values_list('due_at', flat=True).first()
+        retryable = retry_at is not None or (name == 'fmsa_sync' and stage in {
+            'NETWORK', 'CONNECT', 'TIMEOUT', 'NO_SNAPSHOT'})
         yield state(status, None if status == 'HEALTHY' else status, source_id=name, identifier=name,
             version='V1', collection_source_id=None, enabled=enabled, enabled_reason=None,
             evidence_kind='SourceRefreshState', evidence_scope='SOURCE_IDENTIFIER',
-            last_attempt_at=attempted, last_outcome=outcome, last_success_at=payload.get('last_success'),
+            last_attempt_at=attempted, last_outcome=outcome, last_success_at=success,
+            failure_stage=stage, retryable=retryable, next_retry_at=retry_at,
             pending_count=AlertDelivery.objects.filter(status__in=['PENDING', 'SENDING']).count()
                 if name == 'email_alerts' else 0,
             terminal_failures=AlertDelivery.objects.filter(status='FAILED').count() if name == 'email_alerts' else 0,

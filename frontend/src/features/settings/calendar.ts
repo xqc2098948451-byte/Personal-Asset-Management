@@ -64,4 +64,4 @@ export const calendarReason = (code: string) => code.startsWith('CALENDAR_REVISI
   CALENDAR_NOT_PUBLISHED: '尚无已发布日历版本', CALENDAR_PUBLISHED: '已使用已发布版本',
   OUTSIDE_CALENDAR_COVERAGE: '该日期超出已核验覆盖范围', CALENDAR_UNKNOWN: '日历尚未核验',
   TRADING_DAY: '开放日', NON_TRADING_DAY: '休市日',
-} as Record<string, string>)[code] ?? (code ? `待核对：${code}` : '未提供原因')
+} as Record<string, string>)[code] ?? (code ? '日历结果待核对，请查看官方来源' : '未提供原因')

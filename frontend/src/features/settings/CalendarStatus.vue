@@ -7,7 +7,7 @@ import { useDisplaySnapshotReader } from '../read/display-snapshot'
 import type { ReadTransport } from '../read/resource'
 import { calendarName, calendarReason, readCalendars } from './calendar'
 import type { CalendarMonitorState } from './calendar'
-import { when } from './format'
+import { operationalLabel, operationalReason, when } from './format'
 
 const props = withDefaults(defineProps<{ transport?: ReadTransport; visible?: boolean; path?: string }>(), {
   visible: true, path: '/api/v1/calendars/',
@@ -49,14 +49,14 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
       <dl class="fact-list"><dt>最近检查</dt><dd>{{ when(update?.store?.last_check?.checked_at) }}</dd>
         <dt>最近生效</dt><dd>{{ when(update?.store?.last_activation) }}</dd>
         <dt>运行版本缓存</dt><dd>{{ update?.runtime ? `${update.runtime.cache_max_age_seconds} 秒内刷新` : '状态未提供' }}</dd></dl>
-      <p v-if="update?.runtime?.read_error" role="status">运行日历读取异常：{{ update.runtime.read_error }}</p>
+      <p v-if="update?.runtime?.read_error" role="status">运行日历读取异常，{{ operationalReason(update.runtime.read_error) }}</p>
       <section v-if="update?.store?.uncovered.length" aria-label="待发布覆盖年份">
         <h3>待发布或待核验年份</h3><ul><li v-for="gap in update.store.uncovered" :key="`${gap.calendar_id}-${gap.year}`">
           {{ calendarName(gap.calendar_id) }} · {{ gap.year }}：{{ calendarReason(gap.reason) }}</li></ul>
       </section>
       <div v-if="checks.length" class="table-scroll" tabindex="0" aria-label="官方日历检查">
         <table><thead><tr><th>官方来源</th><th>最近检查</th><th>结果与原因</th></tr></thead><tbody>
-          <tr v-for="check in checks" :key="check.id"><th scope="row"><a :href="check.url" target="_blank" rel="noopener noreferrer">{{ check.source_key }}</a></th>
+          <tr v-for="check in checks" :key="check.id"><th scope="row"><a :href="check.url" target="_blank" rel="noopener noreferrer">{{ operationalLabel(check.source_key) === check.source_key ? '查看官方来源' : operationalLabel(check.source_key) }}</a></th>
             <td>{{ when(check.checked_at) }}</td><td>{{ checkStatus(check.status) }}<small v-if="check.reason">{{ calendarReason(check.reason) }}</small></td></tr>
         </tbody></table>
       </div>
@@ -67,7 +67,7 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
             {{ period.start }} ～ {{ period.end }}<br></span><span v-if="calendar.coverage_periods?.length === 0">无已核验覆盖范围</span></dd><dt>当前业务日期</dt><dd>{{ calendar.today.date }} · {{ dayStatus(calendar.today.status) }}
               <small v-if="calendar.today.status === 'UNKNOWN'">{{ calendarReason(calendar.today.reason) }}</small>
               <small v-if="calendar.today_early_close">当日提前收市 {{ calendar.today_early_close }}（当地时间）</small></dd>
-            <dt>日历版本</dt><dd>{{ calendar.version }}</dd></dl>
+            <dt>日历版本</dt><dd><details><summary>技术依据</summary>{{ calendar.version }}</details></dd></dl>
           <p v-if="calendar.early_closes?.length" class="read-note">官方提前收市（当地时间）：<span v-for="session in calendar.early_closes" :key="session.date">{{ session.date }} {{ session.time }}；</span></p>
           <ul><li v-for="source in calendar.evidence" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">来源依据</a>
             · {{ source.published_on ? `发布 ${source.published_on}` : '官网未提供发布日期' }} · 核对 {{ source.reviewed_on }}</li></ul>
@@ -79,7 +79,7 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
 </template>
 
 <style scoped>
-.collapsible-section { padding: 12px; box-shadow: none; }
+.collapsible-section { min-width: 0; overflow-wrap: anywhere; padding: 12px; box-shadow: none; }
 .calendar-entry { min-width: 0; margin-top: 10px; padding: 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-paper); }
 .calendar-entry h3 { margin-top: 0; }
 .calendar-entry dd { overflow-wrap: anywhere; }

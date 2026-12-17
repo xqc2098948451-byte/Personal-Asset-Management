@@ -24,7 +24,7 @@ const envelope = (data: unknown) => ({ schema_version: 'system-monitor-v1', data
 const page = envelope({ runs: [row], next_cursor: null })
 
 it('limits monitor data and strips unprojected private fields', () => {
-  expect(readRunDetail(envelope({ ...trace, run: { ...row, owner: 'private' } })).run).toEqual(row)
+  expect(readRunDetail(envelope({ ...trace, run: { ...row, owner: 'private' } })).run).toEqual({ ...row, error_category: null })
   expect(() => readRuns(envelope({ runs: Array(51).fill(row), next_cursor: null }))).toThrow()
   expect(() => readRuns(envelope({ runs: [{ ...row, job_key: 'private' }], next_cursor: null }))).toThrow()
   for (const spans of [Array(201).fill(span), [{ ...span, phase: 'https://private' }], [{ ...span, attempt: 2 }],
@@ -93,4 +93,31 @@ it('opens only the requested run and never silently substitutes the first run', 
     expect(panel.find('article').exists()).toBe(false)
     expect(request).toHaveBeenCalledTimes(3)
   } finally { panel.unmount() }
+})
+
+it('decodes Batch 1 evidence and presents translated failures separately from technical identifiers', async () => {
+  const run = { ...row, job_key: 'bond-quote-refresh', status: 'FAILED', error_category: 'WORKER_EXIT',
+    error_summary: 'Worker exited with status 12' }
+  const failure = { ...span, state: 'FAILED', code: 'HTTP_SERVER', reason: 'HTTP_502', http_status: 502, item: 'bond-7' }
+  const detail = { ...trace, run, diagnostic_status: 'UNREADABLE',
+    attempts: [{ ...trace.attempts[0], status: 'FAILED', error_category: 'WORKER_SIGNAL' }], spans: [failure],
+    facets: { ...trace.facets, execution: { status: 'FAILED', attempt_count: 1 }, quality: { failed_attempts: 1 } } }
+  const list = envelope({ runs: [run], next_cursor: null })
+  expect(readRuns(list).runs[0]).toEqual(run)
+  expect(readRunDetail(envelope(detail))).toMatchObject(detail)
+  for (const extra of [{ code: 'bad/path' }, { reason: 'stderr text' }, { item: '/private' }, { http_status: 600 }])
+    expect(() => readRunDetail(envelope({ ...detail, spans: [{ ...failure, ...extra }] }))).toThrow()
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(list).mockResolvedValueOnce(envelope(detail))
+  const panel = mount(RunTracePanel, { props: { enabled: true, jobs: [run.job_key], trace: true } })
+  try {
+    await flushPromises()
+    const technical = panel.get('details')
+    expect(technical.attributes('open')).toBeUndefined()
+    expect(technical.text()).toContain(run.run_id)
+    expect(technical.text()).toContain('WORKER_SIGNAL')
+    const visible = panel.text().replace(technical.text(), '')
+    for (const word of ['债券报价刷新', '失败', '退出码 12', '信号终止', '无法读取诊断记录', '解析数据', '网关', 'HTTP 502'])
+      expect(visible).toContain(word)
+    expect(visible).not.toMatch(/bond-quote-refresh|WORKER_|parse|UNREADABLE|FAILED|bond-7|00000000-/)
+  } finally { panel.unmount(); request.mockRestore() }
 })

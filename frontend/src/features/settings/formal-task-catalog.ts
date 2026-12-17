@@ -1,27 +1,18 @@
 import type { Health } from './contracts'
 import { collectionJobLane, scheduleRoot } from './problem-first'
+import { formalJobName, operationalLabel, type Service } from './format'
 import { bondCollectionName } from './bond-collection'
 
 type Collectors = Pick<Health['collectors'], 'jobs' | 'lanes'>
 type Lane = NonNullable<Collectors['lanes']>[number]
 type Job = Collectors['jobs'][number]
-type Service = Pick<Health['collectors']['sources'][number],
-  'identifier' | 'enabled' | 'status' | 'last_attempt_at' | 'last_outcome' | 'error_category' | 'pending_count' | 'terminal_failures'>
 export type MonitorTaskRow = Lane & { job?: Job; service?: Service }
 
 export const accountRefresh = 'formal-account-refresh'
 export const marketDataRetention = 'market-data-retention'
 const fxJob = 'fx-rate-refresh'
 const taskJobs: Readonly<Record<string, string>> = { 'fx-rate': fxJob, calendar: 'calendar-refresh' }
-const jobNames: Record<string, string> = {
-  [accountRefresh]: '账号估值与展示更新',
-  [marketDataRetention]: '行情数据保留清理',
-  [fxJob]: '美元/人民币中间价',
-  'fund-product-summary-refresh': '基金产品资料概要刷新',
-  'monthly-snapshot': '月末资产快照',
-  'market-reference-refresh': '行情参考数据刷新',
-}
-export const formalJobName = (key: string) => jobNames[key] ?? key
+export { formalJobName } from './format'
 
 // Display-only task directory. All receipts and timestamps
 // come from the current environment and are matched by exact task identity.
@@ -87,14 +78,13 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[], sources?: Service[] |
 }
 
 export function serviceRows(sources: Service[]): MonitorTaskRow[] {
-  return Object.entries({
-    fmsa_sync: 'FMSA 跨库行情与估值同步', email_alerts: '163 邮箱告警投递',
-  }).map(([lane,name]) => {
+  return ['fmsa_sync', 'email_alerts'].map(lane => {
+    const name = operationalLabel(lane)
     const service = sources.find(item => item.identifier === lane)
     return { lane, name, service, frequency:null, groups:[], source_label:null, status:'UNKNOWN',
       reason:null, round_checked:null, round_expected:null, succeeded_count:null, failed_count:null,
       failed_items:null, parents_checked:null, parents_expected:null, round_requests:null,
       checked_at:service?.last_attempt_at ?? null, scheduled_slot:null, business_date:null,
-      next_slot:null, today:null, source_checks:null }
+      next_slot:service?.next_retry_at ?? null, today:null, source_checks:null }
   })
 }

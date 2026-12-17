@@ -25,13 +25,16 @@ def duration(start, end):
 
 def runs_query():
     return JobRun.objects.filter(definition__job_key__in=JOB_LANES).select_related(
-        'definition').only('definition__job_key', 'scheduled_slot', 'status', 'finished_at', 'attempt',
+        'definition').only('definition__job_key', 'scheduled_slot', 'status', 'error_category', 'checkpoint',
+        'finished_at', 'attempt',
         'config_version', 'fencing_generation', 'coalesced_slots', 'version_bindings',
         'latest_source_as_of', 'last_success_data_date').annotate(first_started_at=Min('attempts__started_at'))
 
 
 def summary(run):
-    return dict(run_id=str(run.pk), job_key=run.definition.job_key, status=run.status,
+    return dict(error_category=diagnostics.safe_category(run.error_category),
+                error_summary=diagnostics.safe_job_summary(run), run_id=str(run.pk),
+                job_key=run.definition.job_key, status=run.status,
                 scheduled_slot=run.scheduled_slot, first_started_at=run.first_started_at,
                 finished_at=run.finished_at, duration_ms=duration(run.first_started_at, run.finished_at),
                 attempt=run.attempt, config_version=run.config_version,
@@ -68,17 +71,17 @@ def page(query, account):
 def project_events(run, numbers):
     root = os.environ.get('PAM_DATA_ROOT')
     if not root or not numbers:
-        return [], False, False
+        return [], False, False, 'DISABLED' if not root else 'MISSING'
     slot = run.scheduled_slot
     lane = JOB_LANES[run.definition.job_key]
     try:
-        events = diagnostics.read_events(root, slot.astimezone(diagnostics.SHANGHAI).date(),
-                                         lane=lane, slot=slot, run_id=run.pk)
+        events, status = diagnostics.read_events_with_status(
+            root, slot.astimezone(diagnostics.SHANGHAI).date(), lane=lane, slot=slot, run_id=run.pk)
     except (OSError, ValueError, OverflowError, RecursionError):
-        return [], False, False
+        return [], False, False, 'UNREADABLE'
     groups = defaultdict(list)
     seen = set()
-    truncated = False
+    truncated = status == 'TRUNCATED'
     for event in events:
         number = event.get('attempt')
         if number not in numbers:
@@ -88,32 +91,50 @@ def project_events(run, numbers):
             continue
         seen.add(number)
         key = tuple(event.get(k) for k in ('attempt', 'origin', 'phase', 'operation', 'request', 'item', 'retry'))
-        groups[key].append((datetime.fromisoformat(event['at']).astimezone(timezone.utc), event['state']))
+        groups[key].append((datetime.fromisoformat(event['at']).astimezone(timezone.utc), event['state'], event))
     spans = []
-    complete = seen == numbers
+    complete = seen == numbers and status == 'OK'
     for (number, origin, phase, *_), rows in groups.items():
         rows.sort(key=lambda pair: pair[0])
         paired = (not truncated and len(rows) == 2 and rows[0][1] == 'START'
                   and rows[1][1] not in ('START', 'WAIT'))
         if not paired:
             complete = False
-        for at, state in rows[1:] if paired else rows:
+        for at, state, event in rows[1:] if paired else rows:
             start = rows[0][0] if paired or state == 'START' else None
             end = None if state == 'START' else at
-            spans.append(dict(attempt=number, origin=origin, phase=phase, state=state,
+            extra = {}
+            code = event.get('code')
+            if isinstance(code, str) and code in diagnostics.CODES:
+                extra['code'] = code
+            reason = event.get('reason', code)
+            if isinstance(reason, str) and diagnostics.SOURCE_REASONS.fullmatch(reason):
+                extra['reason'] = reason
+            http = event.get('http_status')
+            if type(http) is int and 100 <= http <= 599:
+                extra['http_status'] = http
+            item = event.get('item')
+            if isinstance(item, str) and not item.isdecimal() and diagnostics.ITEM.fullmatch(item):
+                extra['item'] = item
+            spans.append(dict(**extra, attempt=number, origin=origin, phase=phase, state=state,
                               started_at=start, finished_at=end, duration_ms=duration(start, end)))
     spans.sort(key=lambda row: row['started_at'] or row['finished_at'])
     truncated |= len(spans) > MAX_EVIDENCE
-    return spans[:MAX_EVIDENCE], complete and not truncated, truncated
+    if truncated:
+        status = 'TRUNCATED'
+    elif not seen and status == 'OK':
+        status = 'MISSING'
+    return spans[:MAX_EVIDENCE], complete and not truncated, truncated, status
 
 
 def detail(run_id):
     run = runs_query().get(pk=run_id)
-    attempts = [dict(number=a.number, status=a.status, started_at=a.started_at, finished_at=a.finished_at,
+    attempts = [dict(number=a.number, error_category=diagnostics.safe_category(a.error_category),
+                     status=a.status, started_at=a.started_at, finished_at=a.finished_at,
                      duration_ms=duration(a.started_at, a.finished_at), fencing_generation=a.fencing_generation)
                 for a in run.attempts.filter(number__range=(1, 3))]
     numbers = {a['number'] for a in attempts}
-    spans, complete, truncated = project_events(run, numbers)
+    spans, complete, truncated, diagnostic_status = project_events(run, numbers)
     commits = list(run.batches.order_by('committed_at', 'pk').values_list('committed_at', flat=True)[:MAX_EVIDENCE + 1])
     truncated |= len(commits) > MAX_EVIDENCE
     complete = (complete and not truncated and run.status in TERMINAL
@@ -129,6 +150,7 @@ def detail(run_id):
                   outputs=dict(last_success_data_date=run.last_success_data_date, batch_count=run.batches.count()),
                   quality=dict(failed_attempts=sum(a['status'] == 'FAILED' for a in attempts)),
                   version=version, evidence=dict(complete=complete, truncated=truncated))
-    return dict(run=summary(run), attempts=attempts, spans=spans, facets=facets,
+    return dict(diagnostic_status='TRUNCATED' if truncated else diagnostic_status, run=summary(run),
+                attempts=attempts, spans=spans, facets=facets,
                 milestones=[dict(committed_at=t) for t in commits[:MAX_EVIDENCE]],
                 complete=complete, truncated=truncated)

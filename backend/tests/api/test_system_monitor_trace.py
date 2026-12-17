@@ -52,6 +52,7 @@ def test_trace(monitor, tmp_path):
     for forbidden in (b'private-host', b'secret', b'batch_key', b'owner', b'account_id', b'https://', b'checkpoint'):
         assert forbidden not in response.content
     data = response.json()['data']
+    assert data['diagnostic_status'] == 'OK'
     assert data['run']['duration_ms'] == 24000
     assert data['facets']['version'] == dict(config_version=3, previous_config_version=1, bindings_changed=True)
     assert len(data['attempts']) == 2 and len(data['spans']) == 5
@@ -94,7 +95,8 @@ def test_pages_and_roles(monitor, monkeypatch):
 def test_bound_and_missing(monitor, tmp_path):
     client, run = monitor
     path = PATH + str(run.pk) + '/'
-    assert not client.get(path).json()['data']['complete']
+    missing = client.get(path).json()['data']
+    assert not missing['complete'] and missing['diagnostic_status'] == 'MISSING'
     for lane, key, slot in [('calendar', uuid4(), run.scheduled_slot), ('fund-nav', run.pk, run.scheduled_slot),
                             ('calendar', run.pk, run.scheduled_slot + timedelta(minutes=1))]:
         with diag.collection_trace(tmp_path, lane, slot, key, 1):
@@ -104,5 +106,41 @@ def test_bound_and_missing(monitor, tmp_path):
         for _ in range(201):
             diag.record('validate', 'START')
     data = client.get(path).json()['data']
+    assert data['diagnostic_status'] == 'TRUNCATED'
     assert data['truncated'] and len(data['spans']) == 200
     assert all(span['finished_at'] is None for span in data['spans'])
+
+
+def test_diagnostic_fields_and_corrupt_evidence(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from pam.api.monitor_trace import project_events
+
+    run = SimpleNamespace(pk=uuid4(), scheduled_slot=now(), definition=SimpleNamespace(job_key='calendar-refresh'))
+    monkeypatch.delenv('PAM_DATA_ROOT', raising=False)
+    assert project_events(run, {1})[-1] == 'DISABLED'
+    monkeypatch.setenv('PAM_DATA_ROOT', str(tmp_path))
+    with diag.collection_trace(tmp_path, 'calendar', run.scheduled_slot, run.pk, 1):
+        with diag.request_item('sse'):
+            diag.record('headers', 'START')
+            diag.record('headers', 'FAILED', code='HTTP_LIMIT', http_status=429)
+        diag.source_result('sse', 'validate', 'FAILED', 'CALENDAR_FORMAT_INVALID')
+        diag.source_result('123456789', 'update', 'FAILED', 'https://private/path')
+    rows, complete, truncated, status = project_events(run, {1})
+    assert status == 'OK' and not complete and not truncated
+    by_phase = {r['phase']: r for r in rows}
+    assert by_phase['headers']['code'] == 'HTTP_LIMIT' and by_phase['headers']['http_status'] == 429
+    assert by_phase['headers']['item'] == 'sse'
+    assert by_phase['validate']['reason'] == 'CALENDAR_FORMAT_INVALID'
+    assert 'private' not in str(rows) and '123456789' not in str(rows)
+    file = next(tmp_path.rglob('*failures.jsonl'))
+    with file.open('ab') as stream:
+        stream.write(b'{invalid}\n')
+    assert project_events(run, {1})[-1] == 'UNREADABLE'
+    with file.open('ab') as stream:
+        stream.write(b'partial')
+    assert project_events(run, {1})[-1] == 'TRUNCATED'
+    run.status, run.error_category = 'FAILED', 'WORKER_LAUNCH'
+    run.checkpoint = {'last_error_summary': 'account 123456789 amount 456.78'}
+    assert diag.safe_job_summary(run) == 'WORKER_LAUNCH'
+    assert diag.safe_category('ACCOUNT_123456789') == 'UNCLASSIFIED'
+    assert not diag.SOURCE_REASONS.fullmatch('CALENDAR_TOKEN_PRIVATE')

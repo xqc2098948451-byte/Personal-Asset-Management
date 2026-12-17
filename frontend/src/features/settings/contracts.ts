@@ -35,6 +35,7 @@ function namedMap<const K extends string, T>(keys: readonly K[], decode: Decoder
 }
 export const kinds = ['nav', 'fx', 'index', 'gold', 'quote', 'constraint', 'metadata_status'] as const
 const statuses = oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED', 'PARTIAL', 'RUNNING', 'SUCCEEDED', 'FAILED', 'SKIPPED', 'QUEUED', 'NOT_AVAILABLE')
+const sourceStatuses = oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED', 'PARTIAL', 'RUNNING', 'SUCCEEDED', 'FAILED', 'SKIPPED', 'QUEUED', 'NOT_AVAILABLE', 'STALE', 'DISABLED', 'NEVER_RUN')
 const stateFields = { status: statuses, reason: nullable(category) }
 const policyConfig = shape({ version: identity, observation_days: integer, raw_body_days: integer, superseded_universe_days: integer,
   timezone, calendar: oneOf('GREGORIAN_CALENDAR_DAYS'), date_basis: oneOf('as_of_date'), cadence: oneOf('DAILY', 'WEEKLY', 'MONTHLY'),
@@ -134,14 +135,19 @@ const collectionDetails = {
 }
 const marketRefresh = shape({ ...stateFields, last_success_data_date: nullable(day) })
 const formalUnitStates = nullable(oneOf('active', 'inactive', 'failed', 'activating', 'deactivating'))
+const serviceDiagnostics = {
+  failure_stage: optional(category), retryable: optional(bool), next_retry_at: optional(timestamp),
+  last_success_at: optional(timestamp),
+}
 const formalRuntime = shape({ status: oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED'), reason: nullable(category),
   sampled_at: nullable(timestamp), https_reachable: nullable(bool), tls_not_after: nullable(timestamp),
   memory_available_bytes: nullable(integer), memory_total_bytes: nullable(integer),
   disk_free_bytes: nullable(integer), disk_total_bytes: nullable(integer), stop_requested: nullable(bool),
-  storage_guard: formalUnitStates,
+  storage_guard: formalUnitStates, storage_guard_reason: optional(category), alerts: optional(list(category)),
   units: namedMap(['pam-formal-db.service', 'pam-formal-https.service', 'pam-formal-scheduler.service', 'pam-formal-web.service'], formalUnitStates),
 })
-const routineBackup = shape({ status: oneOf('PENDING', 'UNKNOWN', 'VERIFIED', 'FAILED', 'OVERDUE', 'PREVIOUS_VERIFIED'), checked_at: nullable(timestamp) })
+const routineBackup = shape({ status: oneOf('PENDING', 'UNKNOWN', 'VERIFIED', 'FAILED', 'OVERDUE', 'PREVIOUS_VERIFIED'), checked_at: nullable(timestamp),
+  failure_stage: optional(oneOf('export', 'encrypt', 'publish', 'restore', 'verify')) })
 const formalBackup = shape({ initial: shape({ status: oneOf('PENDING', 'UNKNOWN', 'VERIFIED'),
   captured_at: nullable(timestamp), restored_at: nullable(timestamp),
   restored_tables: nullable(integer), database_guards: nullable(integer) }),
@@ -156,8 +162,8 @@ const securityAudit = shape({ pending_accounts: optional(integer), disabled_acco
 const storageCounts = { database_bytes: nullable(integer), database_status: statuses, managed_body_count: integer, managed_body_bytes: integer }
 export const adminHealthData = shape({
   database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
-    sources: optional(list(shape({ identifier:identity, enabled:nullable(bool), status:statuses,
-      terminal_failures: optional(integer), pending_count: optional(integer),
+    sources: optional(list(shape({ identifier:identity, enabled:nullable(bool), status:sourceStatuses,
+      ...serviceDiagnostics, terminal_failures: optional(integer), pending_count: optional(integer),
       last_attempt_at:nullable(timestamp), last_outcome:nullable(category), error_category:nullable(category) }))),
     formal_reference_history: optional(list(shape(collectionCheck))) }),
   market_refresh: optional(marketRefresh), formal_runtime: optional(formalRuntime), formal_backup: optional(formalBackup),
@@ -181,7 +187,7 @@ export const healthData = shape({
   scheduler: schedulerHealth,
   collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),
-      terminal_failures: optional(integer), pending_count: optional(integer),
+      ...serviceDiagnostics, terminal_failures: optional(integer), pending_count: optional(integer), status: sourceStatuses,
       collection_source_id: optional(oneOf(...collectionSources, 'EID_PRODUCT_SUMMARIES')),
       last_attempt_at: nullable(timestamp), last_outcome: nullable(category), evidence_kind: nullable(identity),
       evidence_scope: nullable(oneOf('SOURCE_IDENTIFIER', 'MARKET_SOURCE_REVISION', 'EXACT_CNY_SHARE')), error_category: nullable(category),
@@ -234,8 +240,8 @@ export const monitorJobs = [
   ...['gold', 'dividend'].flatMap(group => ['metadata', 'nav', 'return', 'fee'].map(kind => group + '-' + kind + '-refresh')),
 ]
 const runStatus = oneOf('QUEUED', 'RUNNING', 'FAILED', 'SKIPPED', 'SUCCEEDED')
-const runRow = shape({ ...traceFields, job_key: oneOf(...monitorJobs), status: runStatus,
-  scheduled_slot: timestamp, first_started_at: nullable(timestamp), duration_ms: nullable(integer) })
+const runRow = withSummary(shape({ ...traceFields, error_category: optional(category), job_key: oneOf(...monitorJobs), status: runStatus,
+  scheduled_slot: timestamp, first_started_at: nullable(timestamp), duration_ms: nullable(integer) }), 'error_summary', 160)
 const bounded = <T>(decode: Decoder<T>, max: number): Decoder<T[]> => value =>
   Array.isArray(value) && value.length <= max ? value.map(decode) : invalid()
 const cursor: Decoder<string> = value => typeof value === 'string' && /^[\w.:+-]{1,160}$/.test(value) ? value : invalid()
@@ -246,7 +252,13 @@ const phase = oneOf('schedule', 'dispatch', 'worker', 'process', 'handler', 'que
   'transaction_begin', 'transaction_write', 'transaction_commit', 'protection', 'request_guard',
   'request_binding', 'request_interval', 'request_reserve')
 const timing = { finished_at: nullable(timestamp), duration_ms: nullable(integer) }
-const span = shape({ ...timing, attempt, started_at: nullable(timestamp), origin: oneOf('worker', 'scheduler', 'service'),
+const httpStatus: Decoder<number> = value => {
+  const status = integer(value)
+  return status >= 100 && status <= 599 ? status : invalid()
+}
+const spanReason: Decoder<string> = value => typeof value === 'string' && /^[A-Z][A-Z0-9_]{0,95}$/.test(value) ? value : invalid()
+const span = shape({ ...timing, code: optional(category), reason: optional(spanReason),
+  http_status: optional(httpStatus), item: optional(identity), attempt, started_at: nullable(timestamp), origin: oneOf('worker', 'scheduler', 'service'),
   phase, state: oneOf('START', 'OK', 'WAIT', 'RETRY', 'SKIPPED', 'UNCHANGED', 'EMPTY', 'PUBLISHED',
     'PARTIAL', 'FAILED', 'INTERRUPTED', 'UNKNOWN') })
 const evidence = { complete: bool, truncated: bool }
@@ -261,7 +273,8 @@ const facets = shape({
   evidence: shape(evidence),
 })
 const detail = shape({ schema_version: schema, data: shape({ run: runRow, facets, ...evidence,
-  attempts: bounded(shape({ ...timing, number: attempt, status: runStatus, started_at: timestamp, fencing_generation: integer }), 3),
+  diagnostic_status: optional(category),
+  attempts: bounded(shape({ ...timing, error_category: optional(category), number: attempt, status: runStatus, started_at: timestamp, fencing_generation: integer }), 3),
   spans: bounded(span, 200), milestones: bounded(shape({ committed_at: timestamp }), 200) }) })
 export function readRuns(value: unknown) { return page(value).data }
 export function readRunDetail(value: unknown) {

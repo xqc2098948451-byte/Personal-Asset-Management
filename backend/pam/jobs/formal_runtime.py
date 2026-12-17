@@ -193,7 +193,7 @@ class ManagedAccountRefresh:
                                                ('FAILED', None), errors, 'valuation')
             if valuation != 'FAILED':
                 snapshots = self._checked(lambda: refresh_account(owner_id), {'FAILED': 1}, errors, 'display')
-        receipt = dict(owner_id=owner_id, cash=cash['status'], simulations=cash['recorded'],
+        receipt = dict(cash=cash['status'], simulations=cash['recorded'],
                        simulations_pending=len(cash['skipped']), valuation=valuation, display=snapshots, errors=errors)
 
         def advance():
@@ -204,6 +204,37 @@ class ManagedAccountRefresh:
             return BatchResult(skipped=int(valuation != 'SUCCEEDED'))
 
         commit_batch(context, f'account:{owner_id}', receipt, advance)
+
+    def _sync_snapshots(self, context, selected):
+        from pam.calculation.models import CurrentAssessment
+        from pam.history.daily_assets import ensure_daily_snapshots_for_owners
+        from pam.history.models import DailyAssetSnapshot
+        from .collection_diagnostics import safe_category
+
+        batch_key = f'snapshot-sync:{context.ref.attempt}'
+        if not selected or JobBatch.objects.filter(run_id=context.ref.run_id, batch_key=batch_key).exists():
+            return
+        failures = set()
+        for owner_id in selected:
+            errors = {}
+            self._checked(lambda: ensure_daily_snapshots_for_owners([owner_id]), None, errors, 'snapshot')
+            if errors:
+                failures.add(safe_category(errors['snapshot']) or 'UNCLASSIFIED')
+        # The best-effort writer absorbs database errors. Check coverage without reading amounts.
+        def missing_snapshot():
+            snapshots = DailyAssetSnapshot.objects.filter(
+                owner_id=OuterRef('owner_id'), business_date=OuterRef('assessment__run__valuation_date'))
+            return CurrentAssessment.objects.filter(owner_id__in=selected,
+                assessment__run__valuation_date__isnull=False).filter(~Exists(snapshots)).exists()
+
+        errors = {}
+        if self._checked(missing_snapshot, False, errors, 'snapshot'):
+            failures.add('NO_SNAPSHOT')
+        if errors:
+            failures.add(safe_category(errors['snapshot']) or 'UNCLASSIFIED')
+        if failures:
+            commit_batch(context, batch_key,
+                         {'stage': 'SNAPSHOT_SYNC_FAILED', 'categories': sorted(failures)}, BatchResult)
 
     def __call__(self, context):
         if not managed_accounts.enabled():
@@ -228,11 +259,7 @@ class ManagedAccountRefresh:
                     owners=self.owners, at=timezone.now(), job_context=context), {}, errors, 'reports')
                 if errors or any(status == 'CREATED' for status in statuses.values()):
                     commit_batch(context, batch_key, {'periods': statuses, 'errors': errors}, BatchResult)
-        try:
-            from pam.history.daily_assets import ensure_daily_snapshots_for_owners
-            ensure_daily_snapshots_for_owners(selected)
-        except Exception:
-            pass
+        self._sync_snapshots(context, selected)
         # A completed scan carries private per-account outcomes. It never
         # reports source success or substitutes its date for an account value.
         return JobOutcome(True)

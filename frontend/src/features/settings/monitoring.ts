@@ -1,7 +1,7 @@
 import type { Health, Settings } from './contracts'
 import type { Decoded } from '../read/decode'
 import { currentData } from '../risk/contracts'
-import { operationalLabel } from './format'
+import { formalJobName, isService, operationalLabel, serviceStatus, type Service } from './format'
 import { label } from '../read/format'
 import { bondQuoteBudgetSkips, bondQuoteSources } from './bond-collection'
 
@@ -19,13 +19,14 @@ export interface MonitorIssue {
   detail: string | null
   checkedAt: string | null
   businessDate: string | null
+  service?: Service
   rules?: RuleKey[]
   dependencies?: string[]
   rawReasons?: string[]
 }
 
-const bad = new Set(['DEGRADED', 'PARTIAL', 'FAILED'])
-const unknown = new Set(['UNKNOWN', 'NOT_AVAILABLE'])
+const bad = new Set(['DEGRADED', 'PARTIAL', 'FAILED', 'STALE'])
+const unknown = new Set(['UNKNOWN', 'NOT_AVAILABLE', 'NEVER_RUN'])
 const priority: Record<IssueCategory, number> = { 运行服务: 0, 数据源: 1, 估值与账户: 2, 备份与维护: 3 }
 export function isProblem(status: string): boolean { return bad.has(status) || unknown.has(status) }
 function severity(status: string): MonitorIssue['status'] { return bad.has(status) ? '异常' : '无法判断' }
@@ -50,6 +51,21 @@ export function checkDay(value: string | null): string {
   if (Number.isNaN(parsed.getTime())) return '检查日期未知'
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(parsed)
 }
+type ServiceIssue = MonitorIssue & { service: Service }
+export function serviceIssues(sources?: Service[] | null): ServiceIssue[] {
+  const issues: ServiceIssue[] = []
+  for (const service of sources ?? []) {
+    if (!isService(service.identifier)) continue
+    const status = serviceStatus(service)
+    if (status !== 'DISABLED' && !isProblem(status)) continue
+    issues.push({ id: 'source:' + service.identifier, category: '运行服务', source: operationalLabel(service.identifier),
+      section: 'runtime', status: status === 'DISABLED' ? '未启用' : severity(status), observedStatus: status,
+      detail: status === 'DISABLED' ? status : service.error_category ?? status,
+      checkedAt: service.last_attempt_at, businessDate: null, service })
+  }
+  return issues
+}
+
 export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: string | null,
   settings: Settings | null = null, riskCheckedAt: string | null = receivedAt): MonitorIssue[] {
   const issues: MonitorIssue[] = []
@@ -73,13 +89,13 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
     for (const job of h.collectors.jobs) {
       if (!job.enabled) continue
       const sourceIds = collectionJobs[job.job_key]
-      if (sourceIds?.some(id => confirmedIds.has(id))) {
+      if (!job.error_category?.startsWith('WORKER_') && sourceIds?.some(id => confirmedIds.has(id))) {
         // Enrichment can fail after every bank has produced a valid receipt.
         const quoteFailure = job.job_key === 'bond-quote-refresh' && bad.has(job.status)
         if (!quoteFailure || collection?.sources.some(source => sourceIds.includes(source.source_id)
           && (source.latest_job_status === null || source.enabled !== false && bad.has(source.status)))) continue
       }
-      add(`job:${job.job_id}`, '运行服务', `采集作业 ${job.job_key}`, job.status,
+      add(`job:${job.job_id}`, '运行服务', formalJobName(job.job_key), job.status,
         job.error_category ?? job.reason, job.last_attempt_at, job.last_success_data_date)
     }
     add('market-refresh', '数据源', '行情刷新', h.market_refresh.status, h.market_refresh.reason,
@@ -89,7 +105,7 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
       if (collection.reason !== 'COLLECTION_COVERAGE_INCOMPLETE' || !collection.sources.length)
         add('confirmed-collection', '数据源', '已确认来源采集', collection.status, collection.reason)
       for (const source of collection.sources) {
-        let status = source.status, detail = source.reason, attempted = source.last_attempt_at
+        let status: string = source.status, detail = source.reason, attempted = source.last_attempt_at
         const coveredAt = after(source.checked_at, attempted) ? source.checked_at : attempted
         const evidence = h.collectors.sources.filter(row => row.collection_source_id === source.source_id || row.identifier === source.source_id)
         for (const row of evidence) if (row.enabled !== false && (after(row.last_attempt_at, coveredAt) || (!row.last_attempt_at && bad.has(row.status)))) {
@@ -106,7 +122,7 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
           if (problemRank(job.status) < problemRank(status)) continue
           status = job.status; detail = job.error_category ?? job.reason; attempted = job.last_attempt_at
         }
-        add(`confirmed:${source.source_id}`, '数据源', `${source.source_id} · ${operationalLabel(source.scope)}`, status,
+        add(`confirmed:${source.source_id}`, '数据源', `${operationalLabel(source.source_id)} · ${operationalLabel(source.scope)}`, status,
           detail, bad.has(status) ? attempted : attempted ?? source.checked_at, latestDay(source.business_dates),
           source.enabled === false ? 'disabled' : source.enabled === null && !bad.has(status) ? 'pending' : 'runtime',
           source.enabled === false ? '未启用' : source.enabled === null && !bad.has(status) ? '待确认' : undefined)
@@ -123,9 +139,10 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
       }
     }
     let unbound = 0
+    issues.push(...serviceIssues(h.collectors.sources))
     const revisions = new Map<string, Health['collectors']['sources'][number]>()
     for (const source of h.collectors.sources) {
-      if (source.enabled === false) continue
+      if (isService(source.identifier) || source.enabled === false || source.status === 'DISABLED') continue
       if (confirmedIds.has(source.collection_source_id ?? source.identifier)) continue
       if (source.enabled === null && source.status === 'UNKNOWN' && source.reason === 'NEVER_RUN') { unbound++; continue }
       if (source.reason === 'PARSED_NO_NEW_DATA_DATE' && source.validation_record?.access_success && source.validation_record.parse_success) continue

@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from pam.core.transactions import run_short_write
 from pam.core.values import INT64_MAX
+from .collection_diagnostics import WORKER_MESSAGES
 from .error_summary import ERROR_SUMMARY_KEY, failure_summary
 from .lease import (FencingToken, LeaseUnavailable, ProcessLock, acquire, assert_fence, heartbeat,
                     identifier, release, require_scheduler_enabled)
@@ -273,7 +274,11 @@ def finish_run(context, *, succeeded, error_category="", error=None, latest_sour
         identifier(error_category)
         if len(error_category) > 32:
             raise ValueError("Invalid error category.")
-    summary = failure_summary(error, error_category or "INCOMPLETE") if not succeeded and error is not None else None
+    summary = None
+    if not succeeded and error is not None:
+        pattern = WORKER_MESSAGES.get(error_category)
+        summary = (error if pattern and isinstance(error, str) and pattern.fullmatch(error)
+                   else failure_summary(error, error_category or "INCOMPLETE"))
     def finish():
         run = _check_context(context, versions=succeeded)
         if succeeded and (error_category or run.result.get("rejected", 0)):
@@ -291,6 +296,7 @@ def finish_run(context, *, succeeded, error_category="", error=None, latest_sour
             try:
                 run.checkpoint = _json({**run.checkpoint, ERROR_SUMMARY_KEY: summary})
             except ValueError:
+                # Preserve resumable data. The run and attempt retain the failure category.
                 pass
             else:
                 fields.append("checkpoint")

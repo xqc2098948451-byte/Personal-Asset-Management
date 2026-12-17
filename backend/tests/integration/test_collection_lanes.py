@@ -88,6 +88,7 @@ def test_scheduler_retains_completed_worker_while_result_write_is_locked(monkeyp
     runtime._poll()
     assert lane not in runtime.running
     assert finish.call_count == 2
+    assert all(call.kwargs['error_category'] == 'WORKER_EXIT' for call in finish.call_args_list)
 
 
 def test_heartbeat_retries_lock_inside_existing_lease(monkeypatch):
@@ -160,6 +161,13 @@ def test_real_fenced_dispatch_starts_two_jobs_without_calling_collectors(strateg
         assert calls[0][1][-3:]==['sealed-runtime.py','scheduler','a'*64]
         assert JobRun.objects.filter(status='RUNNING').count()==2
         assert runtime.dispatch_due(at)==()
+        monkeypatch.setattr(runtime.supervisor, 'poll', lambda: {'fund-nav': 17, 'fund-metadata': -9})
+        runtime._poll()
+        for run in JobRun.objects.filter(status='FAILED'):
+            assert run.attempts.get().error_category == run.error_category
+        assert {row.error_category: row.checkpoint['last_error_summary'] for row in
+                JobRun.objects.filter(status='FAILED')} == {
+            'WORKER_EXIT': 'Worker exited with status 17', 'WORKER_SIGNAL': 'Worker terminated by signal 9'}
     finally:runtime.close()
 
 
@@ -210,3 +218,62 @@ def test_capacity_wait_keeps_the_unspent_persisted_slot(strategy_disk,monkeypatc
         assert JobDefinition.objects.get(job_key='fund-universe-refresh').next_slot==at
         assert JobRun.objects.count()==0
     finally:runtime.close()
+
+
+@pytest.mark.parametrize('code,timeout,expected,summary', [
+    (0, False, 'WORKER_EXIT', 'Worker exited with status 0'),
+    (-9, True, 'TIMEOUT', 'Request timed out'),
+    (-15, False, 'WORKER_SIGNAL', 'Worker terminated by signal 15'),
+])
+def test_worker_unfinished_run(monkeypatch, tmp_path, code, timeout, expected, summary):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from uuid import uuid4
+    from pam.jobs import collection_worker as worker, collection_diagnostics as diag
+
+    runtime = worker.IndependentSchedulerRuntime(SimpleNamespace(data_root=tmp_path), handlers={})
+    slot = datetime.now(timezone.utc)
+    context = SimpleNamespace(ref=SimpleNamespace(run_id=uuid4(), attempt=1))
+    runtime.running['calendar'] = context
+    runtime.running_slots['calendar'] = slot
+    runtime.supervisor.poll = lambda: {'calendar': code}
+    if timeout:
+        runtime.supervisor.timed_out.add('calendar')
+    monkeypatch.setattr(worker.JobRun.objects, 'filter', lambda **kwargs: SimpleNamespace(exists=lambda: True))
+    finish = Mock()
+    monkeypatch.setattr(worker, 'finish_run', finish)
+    runtime._poll()
+    finish.assert_called_once_with(context, succeeded=False, error_category=expected, error=summary)
+    rows = diag.read_events(tmp_path, slot.astimezone(diag.SHANGHAI).date())
+    assert [r['code'] for r in rows if r['phase'] == 'process'] == [expected]
+
+
+@pytest.mark.parametrize('raises', [False, True])
+def test_launch_failure_persisted_without_stderr(tmp_path, monkeypatch, raises):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from uuid import uuid4
+    from pam.jobs import collection_worker as worker, collection_diagnostics as diag
+
+    at = datetime(2026, 11, 6, 10, tzinfo=timezone.utc)
+    context = SimpleNamespace(ref=SimpleNamespace(run_id=uuid4(), attempt=1))
+    runtime = worker.IndependentSchedulerRuntime(SimpleNamespace(data_root=tmp_path), handlers={})
+    runtime.guard = lambda: None
+    runtime.token = SimpleNamespace(owner='scheduler', generation=1)
+    runtime.due = {'fund-nav-refresh': at}
+    runtime._refresh_calendar_due = lambda now: None
+    runtime._next_calendar_slot = lambda *args: None
+    runtime._worker_command = lambda: ['test']
+    runtime.supervisor.launch = Mock(side_effect=OSError('private stderr') if raises else None, return_value=False)
+    monkeypatch.setattr(worker.JobDefinition.objects, 'get', lambda **kwargs: SimpleNamespace(pk=1))
+    monkeypatch.setattr(worker.LeaseFenceExecutor, 'claim', lambda *args, **kwargs: context)
+    monkeypatch.setattr(worker.JobRun.objects, 'filter', lambda **kwargs: SimpleNamespace(exists=lambda: True))
+    finish = Mock()
+    monkeypatch.setattr(worker, 'finish_run', finish)
+    assert runtime.dispatch_due(at) == ()
+    runtime._poll()
+    finish.assert_called_once_with(context, succeeded=False, error_category='WORKER_LAUNCH',
+                                   error='Worker launch failed')
+    rows = diag.read_events(tmp_path, at.date(), run_id=context.ref.run_id)
+    assert [r['code'] for r in rows if r['state'] == 'FAILED'] == ['WORKER_LAUNCH']
+    assert 'private' not in str(rows)

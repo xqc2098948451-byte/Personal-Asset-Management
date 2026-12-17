@@ -109,3 +109,32 @@ def test_hour_window_cache_gaps_and_invalid_capacity(receipt, monkeypatch):
     path.write_bytes(b' ' * 16385)
     assert history.read_runtime_history(root, NOW, end) == points[:1]
     assert calls[-2:] == ['13.json', '14.json']
+
+
+@pytest.mark.parametrize('guard,raw,reason', [
+    ('failed', 'TIMER_INACTIVE', 'TIMER_INACTIVE'), ('failed', 'private', 'SERVICE_FAILED'),
+    (None, 'private', 'CHECK_PENDING'), ('inactive', None, 'TIMER_INACTIVE'),
+    ('active', 'private', None)])
+def test_guard_subreason_and_alert_thresholds(receipt, guard, raw, reason):
+    root, row, save = receipt
+    row.update(storage_guard=guard, storage_guard_reason=raw, disk_free_bytes=10 * 1024**3,
+               tls_not_after=(NOW + timedelta(days=7)).isoformat(), memory_available_bytes=2**30)
+    save()
+    public = read_formal_runtime(root, ORIGIN, now=NOW)
+    assert public['storage_guard_reason'] == reason and 'private' not in str(public)
+    assert set(public['alerts']) == {'FORMAL_TLS_EXPIRING', 'FORMAL_MEMORY_USAGE_HIGH',
+        'FORMAL_DISK_USAGE_HIGH'} | ({'FORMAL_STORAGE_GUARD_INACTIVE'} if guard != 'active' else set())
+
+
+def test_concurrent_runtime_failures_and_stale_receipt(receipt):
+    root, row, save = receipt
+    row.update(storage_guard='failed', disk_free_bytes=10 * 1024**3 - 1, stop_requested=True,
+               https_reachable=False, tls_not_after=NOW.isoformat())
+    row['units'][FORMAL_UNITS[0]] = 'failed'
+    save()
+    public = read_formal_runtime(root, ORIGIN, now=NOW)
+    assert public['reason'] == 'STOP_REQUESTED' and public['storage_guard_reason'] == 'LOW_DISK_SPACE'
+    assert set(public['alerts']) == {'STOP_REQUESTED', 'LOW_DISK_SPACE', 'FORMAL_TLS_EXPIRED',
+        'FORMAL_SERVICE_UNAVAILABLE', 'FORMAL_HTTPS_UNREACHABLE', 'FORMAL_STORAGE_GUARD_INACTIVE',
+        'FORMAL_DISK_USAGE_HIGH'}
+    assert read_formal_runtime(root, ORIGIN, now=NOW + timedelta(minutes=10))['alerts'] == []

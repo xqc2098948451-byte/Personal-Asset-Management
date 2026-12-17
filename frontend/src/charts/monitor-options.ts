@@ -1,3 +1,4 @@
+import { operationalLabel } from '../features/settings/format'
 import { bucketLabel, eventNames, indexAt, lanes, type Lane } from '../features/settings/monitor-series'
 import type { Timeline } from '../features/settings/contracts'
 import type { BarSeriesOption, LineSeriesOption, GraphSeriesOption } from 'echarts/charts'
@@ -13,6 +14,7 @@ const colors = {
 
 export function monitorOptions(graph: Topology, path: Set<string>, selected: string | null, theme: Theme, width: number) {
   const palette = colors[theme]
+  const names = new Map(graph.nodes.map(node => [node.id, operationalLabel(node.label)]))
   const counts = [0, 0, 0, 0]
   for (const node of graph.nodes) counts[columns[node.type]]++
   const index = [0, 0, 0, 0]
@@ -41,8 +43,8 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
           borderWidth: selected === node.id ? 4 : fault ? 3 : 1,
           borderColor: selected === node.id ? palette.accent : fault ? palette.danger : palette.surface },
         label: { show: true, position: 'bottom', color: palette.ink, width: cell - 10, overflow: 'truncate',
-          opacity, fontWeight: fault ? 'bold' : 'normal', formatter: () => node.label },
-        tooltip: { formatter: () => [node.label, node.id, node.status, node.evidence].join('\n') },
+          opacity, fontWeight: fault ? 'bold' : 'normal', formatter: () => operationalLabel(node.label) },
+        tooltip: { formatter: () => [names.get(node.id), operationalLabel(node.status), operationalLabel(node.evidence)].join('\n') },
       }
     }),
     links: graph.edges.map(edge => {
@@ -51,7 +53,7 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
         width: active ? 2.5 : 1.4, opacity: active ? 1 : path.size ? 0.12 : 0.55,
         color: faults.has(edge.target) ? palette.danger : affected.has(edge.source) ? palette.warning
           : active ? palette.accent : palette.muted },
-        tooltip: { formatter: () => [edge.source, '→ ' + edge.target, edge.evidence].join('\n') } }
+        tooltip: { formatter: () => [names.get(edge.source), '→ ' + names.get(edge.target), edge.evidence === 'OBSERVED' ? '实测关联' : '声明依赖'].join('\n') } }
     }),
   }
   return { animation: false, tooltip: { renderMode: 'richText' as const, confine: true,
@@ -79,7 +81,7 @@ export function timelineOptions(data: Timeline, theme: Theme, cursor: string | n
         data: data.buckets.map(b => ({ value: 1, itemStyle: {
           color: b.failed ? palette.danger : b.skipped ? palette.muted : b.succeeded ? palette.success : palette.muted,
           opacity: b.failed || b.succeeded || b.skipped ? 1 : 0.12,
-        }, tooltip: { formatter: b.failed ? '失败' : b.skipped ? '跳过' : b.succeeded ? '成功' : 'UNKNOWN' } })) })
+        }, tooltip: { formatter: b.failed ? '失败' : b.skipped ? '跳过' : b.succeeded ? '成功' : '暂无样本或未知' } })) })
     } else if (group === '执行次数') {
       for (const [field, name, color] of [['succeeded', '成功', palette.success], ['failed', '失败', palette.danger],
         ['skipped', '跳过', palette.muted]] as const)
@@ -87,7 +89,7 @@ export function timelineOptions(data: Timeline, theme: Theme, cursor: string | n
       series.push({ ...common, type: 'line', name: '重试', showSymbol: false, color: palette.accent,
         data: data.buckets.map(b => b.retries) })
     } else {
-      for (const [field, name, color] of [['p50_ms', 'P50', palette.success], ['p95_ms', 'P95', palette.accent]] as const)
+      for (const [field, name, color] of [['p50_ms', '中位耗时', palette.success], ['p95_ms', '95分位慢耗时', palette.accent]] as const)
         series.push({ ...common, type: 'line', name, color, symbol: 'circle', symbolSize: 4, showAllSymbol: true,
           data: data.buckets.map(b => b[field]) })
     }
