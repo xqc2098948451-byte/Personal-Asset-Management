@@ -65,6 +65,10 @@
 - `frontend/src/features/cash/cashflow-form.spec.ts`
 - `frontend/src/features/cash/dca-deductions.spec.ts`
 - `frontend/src/features/finance/financial-state.spec.ts`
+- `backend/pam/calculation/cash_reconciliation.py`
+- `backend/tests/calculation/test_cash_reconciliation.py`
+- `frontend/src/features/cash/CashReconciliation.vue`
+- `frontend/src/features/finance/RepaymentCoverage.vue`
 
 ## api-ui
 
@@ -87,6 +91,8 @@
 - `backend/pam/api/fund_statements.py`
 - `backend/tests/api/test_fund_statement_preview.py`
 - `frontend/tests/statement-reconciliation.spec.ts`
+- `backend/tests/api/test_cash_and_coverage_reconciliation.py`
+- `frontend/tests/cash-reconciliation.spec.ts`
 - `frontend/src/features/settings/problem-page.spec.ts`
 - `frontend/src/features/settings/formal-operations.spec.ts`
 - `frontend/src/features/market-references/market-references.spec.ts`

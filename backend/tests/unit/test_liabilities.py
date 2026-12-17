@@ -185,3 +185,41 @@ def test_future_unknown_budget_preserves_proven_earlier_payments():
     assert result['reason'] == 'DCA_CALENDAR_BUDGET_UNKNOWN'
     assert [(p['date'], p['shortfall_minor']) for p in result['payments']] == [('2026-11-15', 0)]
     assert not forecast_liabilities(captured, 22000, 0, [], date(2026, 11, 8), dca_budget=budget)['payments']
+
+
+def test_trace_conserves_same_day_reserve_group_payment_and_net_inflows():
+    value = state(salary_day=1, salary_in_balance=True, liabilities=[
+        debt(id='a', count=1, first_due='2026-12-01'), debt(id='b', count=1, first_due='2026-12-01')])
+    flows = [dict(code='T', date='2026-12-01', amount_minor=5000)] * 2
+    args = (value, 40000, 2000, flows, date(2026, 11, 8))
+    receipts = [dict(code='T', date='2026-12-01', amount_minor=6000)]
+    trace = []
+    result = forecast_liabilities(*args, settled_coupons=receipts, trace=trace)
+    assert result == forecast_liabilities(*args, settled_coupons=receipts, trace=None)
+    opening, due = trace
+    assert opening['closing_minor'] == due['opening_minor'] == 28000
+    assert due['fixed_reserve_minor'] == 2000 and due['dca_reserve_minor'] == 20000
+    assert due['payments'] == result['payments']
+    assert due['payment_minor'] == 22000 and due['shortfall_minor'] == 16000
+    assert due['intraday_after_payment_minor'] == -16000
+    assert [f['net_minor'] for f in due['bonds']] == [0, 4000]
+    assert due['net_bond_minor'] == 4000 and due['salary_minor'] == 100000
+    assert due['closing_minor'] == 88000
+
+
+def test_trace_stops_before_unknown_month_even_with_later_bond_flows():
+    trace = []
+    args = (state(salary_minor=0, liabilities=[debt(count=3)]), 0, 100,
+            [dict(code='T', date='2026-12-01', amount_minor=500)], date(2026, 11, 8))
+    budget = dict(months={'2026-11': dict(application_minor=100, remaining_minor=100)})
+    options = dict(dca_budget=budget, cash_budget=dict(remaining_fixed_minor=50), preserve_known_payments=True)
+    result = forecast_liabilities(*args, **options, trace=trace)
+    assert result == forecast_liabilities(*args, **options)
+    assert result['state'] == 'UNKNOWN'
+    assert [r['date'] for r in trace] == ['2026-11-08', '2026-11-15']
+    assert trace[-1]['shortfall_minor'] == 11000 and trace[-1]['closing_minor'] == -11150
+    trace.clear()
+    forecast_liabilities(*args, dca_budget=budget, trace=trace)
+    assert trace == []
+    forecast_liabilities(None, None, None, None, date(2026, 11, 8), trace=trace)
+    assert trace == []

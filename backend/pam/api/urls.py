@@ -1,4 +1,6 @@
 """WU024 asset and WU025 risk/goal GET resources under the existing v1 prefix."""
+from functools import wraps
+
 from .common import endpoint_path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
 from . import export, performance, portfolio_trial
@@ -16,9 +18,22 @@ from .dividend_returns import dividend_returns
 from .gold_pool import gold_pool
 from .purchase_monitor import purchase_monitor
 from .purchase_overrides import purchase_overrides
-from .finance import financial_state, coverage, installment_preview, settle_expense, repay_liability
+from .finance import financial_state, coverage, coverage_timeline, installment_preview, settle_expense, repay_liability
 from . import bond_trial
 from . import dca_deductions
+
+def _read_without_heartbeat(handler):
+    """Successful polling reads must not extend the DB-backed idle timeout."""
+    @wraps(handler)
+    def read(request):
+        response = handler(request)
+        # OwnerSessionMiddleware has already validated the session. Preserve
+        # normal middleware handling for logout, expiry and rejected requests.
+        if request.method == 'GET' and response.status_code == 200 and hasattr(request, 'session'):
+            request.session.modified = False
+        return response
+    return read
+
 
 app_name = 'asset_read'
 urlpatterns = [
@@ -29,6 +44,7 @@ urlpatterns = [
     endpoint_path('finance/expenses/settle/', settle_expense, name='expense-settlement', methods=('post',)),
     endpoint_path('finance/liabilities/repay/', repay_liability, name='liability-repayment', methods=('post',)),
     endpoint_path('finance/coverage/', coverage, name='financial-coverage'),
+    endpoint_path('finance/coverage/timeline/', _read_without_heartbeat(coverage_timeline), name='financial-coverage-timeline'),
     endpoint_path('bonds/trial/context/', bond_trial.context, name='bond-trial-context'),
     endpoint_path('bonds/trial/', bond_trial.calculate, name='bond-trial', methods=('post',)),
     endpoint_path('fund-product-summary/', fund_product_summary, name='fund-product-summary'),
@@ -70,6 +86,7 @@ urlpatterns = [
     endpoint_path('gold/', gold.gold, name='gold'),
     endpoint_path('gold/fund-pool/', gold_pool, name='gold-fund-pool'),
     endpoint_path('cash/', cash.cash, name='cash'),
+    endpoint_path('cash/reconciliation/', _read_without_heartbeat(cash.reconciliation), name='cash-reconciliation'),
     endpoint_path('cash/calibration/', cash.calibrate, name='cash-calibration', methods=('post',)),
     endpoint_path('cash/calibration-context/', cash.calibration_context, name='cash-calibration-context'),
     endpoint_path('cash/events/', cash.record_event, name='cash-event', methods=('post',)),

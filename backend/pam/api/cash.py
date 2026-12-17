@@ -7,6 +7,24 @@ from pam.accounts.cashflow import record_cashflow
 from pam.core.transactions import read_transaction
 
 
+@asset_get(selectors=('filter',), paginated=True)
+def reconciliation(ctx, query):
+    from datetime import date
+    from pam.accounts.monthly_expenses import wire_budget
+    from pam.calculation.cash_reconciliation import FILTERS, cash_reconciliation
+    from .common import AssetReadError, page
+
+    category = query.get('filter', 'all')
+    if category not in FILTERS:
+        raise AssetReadError('INVALID_REQUEST')
+    data = cash_reconciliation(ctx.manifest, date.fromisoformat(ctx.valuation_date))
+    rows = data['events']
+    if category != 'all':
+        rows = [row for row in rows if row['category'] == category]
+    data['events'], pagination = page(rows, query)
+    return wire_budget(data), pagination
+
+
 @asset_get(daily_scope='cash')
 def cash(ctx, query):
     from pam.accounts.monthly_expenses import wire_budget

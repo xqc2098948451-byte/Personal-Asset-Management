@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { repaymentLink } from '../finance/coverage'
+import { inject } from 'vue'
+import { RouterLink, routerKey } from 'vue-router'
 import { privacyMode } from '../theme/privacy'
 import { computed, ref } from 'vue'
 import { bondBanks, type BondBankCode } from '../../api/bond-banks'
@@ -20,6 +23,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ retry: []; rollover: [draft: RolloverDraft] }>()
 
+const router = inject(routerKey, null)
 const multipleBanks = computed(() => new Set(props.holdings.map(h => h.bank_code)).size > 1)
 const rows = computed(() => [...(props.flows?.cashflows ?? [])]
   .sort((a, b) => a.date.localeCompare(b.date) || a.instrument_code.localeCompare(b.instrument_code))
@@ -135,7 +139,10 @@ function rollover(row: Row) {
               <tr v-for="(row, index) in selectedGroup.payments" :key="row.holding_id ?? index">
                 <th scope="row"><span class="holding-identity bond-identity"><strong>{{ row.name }}</strong><small v-if="multipleBanks && row.bank">{{ bondBanks[row.bank] }}</small><small v-if="row.name !== row.instrument_code">{{ row.instrument_code }}</small></span></th>
                 <td>{{ row.label }}</td><td class="numeric">{{ money(row.amount.value) }}</td>
-                <td><button v-if="row.isMaturity" class="bond-trial-action" type="button" :disabled="row.amount.value === null" @click="rollover(row)">去组合试算续作</button><span v-else>—</span></td>
+                <td><button v-if="row.isMaturity" class="bond-trial-action" type="button" :disabled="row.amount.value === null" @click="rollover(row)">去组合试算续作</button>
+                  <RouterLink v-if="router" :to="repaymentLink(row.date, row.instrument_code)">查看偿债覆盖</RouterLink>
+                  <span v-else-if="!row.isMaturity">—</span>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -148,6 +155,7 @@ function rollover(row: Row) {
 </template>
 
 <style scoped>
+.flow-payment-table a { display: block; color: var(--pam-link); white-space: nowrap; }
 .flow-payments { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .flow-timeline .flow-payments .flow-payment-table { min-width: 560px; width: 100%; table-layout: auto; }
 .flow-payment-table :is(.bond-identity, .bond-trial-action) { white-space: nowrap; }

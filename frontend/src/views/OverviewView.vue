@@ -22,7 +22,7 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, metric, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Finding, Goal } from '../features/read/contracts'
 import { bool, invalid, record, shape } from '../features/read/decode'
-import { repaymentCoverage, minorAmount } from '../features/finance/coverage'
+import { repaymentCoverage, minorAmount, repaymentLink } from '../features/finance/coverage'
 import { amount, explain, fixedDecimal, label, percent, reason } from '../features/read/format'
 import { intervalPosition } from '../features/read/interval'
 import { loadMonthly } from '../features/read/monthly'
@@ -206,7 +206,7 @@ function issueDescription(row: Finding | undefined, name: string) {
 const repayment = computed(() => {
   const forecast = state.value?.coverage?.forecast
   const gap = forecast?.payments.find(row => BigInt(row.shortfall_minor) > 0n)
-  if (gap) return { status: '有缺口', state: 'YELLOW', text: gap.date + ' 应还 ' + minorAmount(gap.same_day_total_minor) + '，缺口 ' + minorAmount(gap.shortfall_minor) + '。' }
+  if (gap) return { date: gap.date, status: '有缺口', state: 'YELLOW', text: gap.date + ' 应还 ' + minorAmount(gap.same_day_total_minor) + '，缺口 ' + minorAmount(gap.shortfall_minor) + '。' }
   if (forecast?.state !== 'READY') return { status: '待核验', state: '', text: forecast?.payments.length ? '尚有期数缺少偿债预测依据' : '缺少同批偿债预测' }
   return { status: '无缺口', state: 'GREEN', text: '已知到期款项无缺口。' }
 })
@@ -393,7 +393,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
               </p>
             </article>
             <article :class="{ expanded: expanded.includes('repayment') }" :data-issue-state="repayment.state">
-              <div class="issue-title"><h3><RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink></h3><span class="issue-status" :data-state="repayment.state">{{ repayment.status }}</span></div>
+              <div class="issue-title"><h3><RouterLink :to="repaymentLink(repayment.date)">偿债覆盖</RouterLink></h3><span class="issue-status" :data-state="repayment.state">{{ repayment.status }}</span></div>
               <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('repayment')"
                 :aria-label="(expanded.includes('repayment') ? '收起' : '展开') + '偿债覆盖'" @click="toggleIssue('repayment')">{{ expanded.includes('repayment') ? '收起' : '展开' }}</button>
               <p>{{ repayment.text }}</p>
@@ -438,7 +438,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
             <RouterLink to="/cash?action=salary">工资状态</RouterLink>
             <RouterLink to="/cash">现金</RouterLink>
             <RouterLink to="/strategy">计算参数</RouterLink>
-            <RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink>
+            <RouterLink :to="repaymentLink(repayment.date)">偿债覆盖</RouterLink>
           </nav>
           <RiskTimeline ref="timeline" :key="state.overview.run_id" @close="closePanel" :open="panel === '风险记录'" :client="client" />
           <PortfolioHoldingsOverview v-if="panel === '投资持仓'" :client="client" :snapshot="state.overview" />

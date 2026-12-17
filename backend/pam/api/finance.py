@@ -116,6 +116,16 @@ from .metrics import metric
 
 
 @asset_get()
+def coverage_timeline(ctx, query):
+    from datetime import date
+    from pam.calculation.liabilities import coverage_timeline as replay
+
+    financial = ctx.assessment.get('financial') or dict(state='UNKNOWN', reason='FINANCIAL_POLICY_NOT_CAPTURED', payments=[])
+    timeline = replay(ctx.manifest, financial, date.fromisoformat(ctx.valuation_date))
+    return wire_budget(dict(forecast=financial, timeline=timeline)), None
+
+
+@asset_get()
 def coverage(ctx, query):
     return dict(net_assets=metric(ctx,'finance.net_assets'),
         forecast=wire_budget(ctx.assessment.get('financial') or dict(state='UNKNOWN',reason='FINANCIAL_POLICY_NOT_CAPTURED',payments=[]))),None

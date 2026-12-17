@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { snapshotCurrent, useSnapshotClock } from '../features/read/display-snapshot'
 import CashSchedule from '../features/cash/CashSchedule.vue'
+import CashReconciliation from '../features/cash/CashReconciliation.vue'
 import { chinaToday } from '../features/read/format'
 import { privacyMode } from '../features/theme/privacy'
 import MetricBadge from '../components/MetricBadge.vue'
@@ -51,7 +52,7 @@ const expenseList = useResource(async () => {
 const scheduleOpen = ref(false)
 const coverage = ref<InstanceType<typeof RepaymentCoverage> | null>(null)
 async function refreshBudget() {
-  await Promise.all([page.refresh(), expenseList.refresh(), coverage.value?.refresh?.()])
+  await Promise.all([page.refresh(), expenseList.refresh(), coverage.value?.refresh?.(), reconciliation.value?.refresh()])
 }
 const refreshAfterSave = usePostSaveRefresh(refreshBudget, () => page.value.value?.cash.data_generation, client)
 const value = page.value
@@ -64,14 +65,24 @@ const liabilitiesVisited = ref(false)
 watch(activeTab, tab => { if (tab === 'liabilities') liabilitiesVisited.value = true }, { flush: 'sync' })
 const expenseEditor = ref<InstanceType<typeof ExpenseBudgetEditor> | null>(null)
 const route=inject(routeLocationKey,null)
+const reconciliation = ref<InstanceType<typeof CashReconciliation> | null>(null)
 watch(() => route?.query.tab, tab => {
-  activeTab.value = tab === 'liabilities' ? 'liabilities' : 'accounts'
+  activeTab.value = tab === 'liabilities' || tab === 'reconciliation' ? tab : 'accounts'
 }, { immediate: true })
-watch(()=>[route?.hash,activeTab.value,!!data.value],async()=>{
+watch(()=>[route?.fullPath,activeTab.value,!!data.value,coverage.value?.loaded],async()=>{
+  if (route?.hash === '#repayment-timeline' && activeTab.value === 'liabilities' && coverage.value?.loaded) {
+    await nextTick()
+    document.getElementById('repayment-timeline')?.scrollIntoView?.()
+  }
   if(route?.hash==='#fixed-expenses'&&activeTab.value==='accounts'){await nextTick();document.getElementById('fixed-expenses')?.scrollIntoView?.()}
 },{immediate:true})
 const accounts = computed(() => data.value?.categories.filter(row => row.classification !== 'FIXED_EXPENSE') ?? [])
 const tabs = [{ value: 'accounts', name: '现金账户' }, { value: 'liabilities', name: '偿债覆盖' }]
+if (route) tabs.push({ value: 'reconciliation', name: '资金对账' })
+function selectTab(tab: string) {
+  if (!router || !route) { activeTab.value = tab; return }
+  void router.replace({ path: '/cash', query: { ...route.query, tab, bond: undefined, date: undefined }, hash: '' })
+}
 const budget = computed(() => data.value?.cash_budget)
 const currentExpenses = computed(() => expenseList.error.value ? null : expenseList.value.value)
 const expenseMonth = computed(() => currentExpenses.value?.month ?? budget.value?.month)
@@ -128,7 +139,7 @@ const expenseBasis = computed(() => {
 })
 const cashNumber = (value: string | null | undefined) => value == null ? '—' : privacyMode.value ? '****' : fixedDecimal(value).replace(/\B(?=(\d{3})+\.)/g, ',')
 const minor = (value: number | string | bigint | null | undefined) => value == null ? '—' : cashNumber(showMinor(value))
-const isNegative = (value: number | string | null | undefined) => Number(value) < 0
+const isNegative = (value: number | string | null | undefined) => /^-.*[1-9]/.test(String(value))
 const flow = computed(() => data.value?.cashflow)
 const cashBasis = computed(() => data.value ? balanceBasis(data.value.total_cash.value, data.value.categories) : null)
 const manual = ref<InstanceType<typeof ManualControlsComponent> | null>(null)
@@ -177,7 +188,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
       <div class="bento-card"><dt>本月剩余定投预计支出</dt><dd class="metric-line"><span>{{ minor(budget?.remaining_dca_minor) }}</span> <small>元</small></dd></div>
     </dl>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
-    <AssetTabs id-prefix="cash" v-model="activeTab" :items="tabs" />
+    <AssetTabs id-prefix="cash" :model-value="activeTab" :items="tabs" @update:model-value="selectTab" />
     <details class="bento-card asset-card" @toggle="scheduleOpen = ($event.target as HTMLDetailsElement).open">
       <summary>现金日程</summary>
       <CashSchedule v-if="scheduleOpen" :key="value?.cash.run_id + ':' + currentExpenses?.generation"
@@ -298,6 +309,9 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           <InvestmentHistory :transport="client" />
         </section>
       </template>
+    </div>
+    <div v-if="activeTab === 'reconciliation'" class="asset-panel" id="cash-panel-reconciliation" aria-labelledby="cash-tab-reconciliation" role="tabpanel">
+      <CashReconciliation v-if="value" ref="reconciliation" :cash="value.cash" :transport="client" />
     </div>
     <div v-show="activeTab === 'liabilities'" class="bento-card asset-card cash-section liability-panel" data-panel="liabilities" id="cash-panel-liabilities" aria-labelledby="cash-tab-liabilities" role="tabpanel">
       <template v-if="liabilitiesVisited">

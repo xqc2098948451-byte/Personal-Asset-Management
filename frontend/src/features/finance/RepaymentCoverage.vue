@@ -1,22 +1,45 @@
 <script setup lang="ts">
 import { maskMoney } from '../theme/privacy'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
+import { routeLocationKey } from 'vue-router'
+import ChartPanel from '../../components/ChartPanel.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import type { ReadTransport } from '../read/resource'
-import { useResource } from '../read/resource'
+import { problem, useResource } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { readEnvelope } from '../read/contracts'
 import { snapshotCurrent, useSnapshotClock } from '../read/display-snapshot'
 import { fixedDecimal, reason } from '../read/format'
-import { repaymentCoverage } from './coverage'
+import { balanceChart, readTimeline, repaymentCoverage } from './coverage'
 import { showMinor } from './contracts'
 
 const props = defineProps<{ transport: ReadTransport }>()
-const page = useResource(async () => readEnvelope(await props.transport.request('/api/v1/finance/coverage/'), 'asset-read-v1', repaymentCoverage),
-  { key: 'finance:coverage', transport: props.transport })
+const route = inject(routeLocationKey, null)
+const page = useResource(async () => {
+  const [main, detail] = await Promise.allSettled([
+    props.transport.request('/api/v1/finance/coverage/'),
+    props.transport.request('/api/v1/finance/coverage/timeline/'),
+  ])
+  if (main.status === 'rejected') throw main.reason
+  const coverage = readEnvelope(main.value, 'asset-read-v1', repaymentCoverage)
+  try {
+    if (detail.status === 'rejected') throw detail.reason
+    return { ...coverage, timeline: readTimeline(coverage, detail.value), issue: '' }
+  } catch (error) {
+    return { ...coverage, timeline: null, issue: problem(error) }
+  }
+}, { key: 'finance:coverage:timeline', transport: props.transport })
 useAutoRefresh(page.refresh, () => page.busy.value)
-defineExpose({ refresh: page.refresh })
+defineExpose({ refresh: page.refresh, loaded: computed(() => !!page.value.value) })
 const envelope = page.value
+const timeline = computed(() => envelope.value?.timeline)
+const steps = computed(() => timeline.value?.steps ?? [])
+const chart = computed(() => balanceChart(steps.value))
+const lowest = computed(() => steps.value.reduce((min, row) =>
+  BigInt(row.intraday_after_payment_minor) < BigInt(min) ? row.intraday_after_payment_minor : min,
+  steps.value[0]?.intraday_after_payment_minor))
+const selected = computed(() => steps.value.find(row => row.date === route?.query.date))
+const ordered = computed(() => selected.value ? [selected.value, ...steps.value.filter(row => row !== selected.value)] : steps.value)
 const data = computed(() => envelope.value?.data)
 const snapshot = computed(() => envelope.value?.snapshot ?? null)
 const now = useSnapshotClock(() => [snapshot.value])
@@ -79,6 +102,52 @@ const resultNote = computed(() => {
         <div><dt>已评估最大同日缺口</dt><dd :class="{ shortfall: largestGap !== null && largestGap !== '0' }">{{ largestGap === null ? '—' : minor(largestGap) }} <small v-if="largestGap !== null">元</small></dd></div>
       </dl>
 
+      <section id="repayment-timeline" aria-label="偿债余额时间轴">
+        <h3>偿债余额时间轴</h3>
+        <p v-if="envelope.issue" class="read-error">时间轴读取失败 · {{ envelope.issue }} <button type="button" @click="page.refresh">重试</button></p>
+        <template v-else-if="timeline">
+          <p v-if="timeline.state !== 'READY'" class="coverage-note-warning">
+            {{ timeline.state === 'PARTIAL' ? '部分可评估' : '暂不可评估' }}
+            <template v-if="timeline.first_unknown_month"> · 自 {{ timeline.first_unknown_month }} 起缺少依据</template>
+            {{ timeline.reason }}
+          </p>
+          <p class="coverage-note">按事件日先预留、再还款、最后计入工资及净回款。
+            <span v-if="timeline.include_cash === false">未纳入现金和工资。</span>
+            <span v-if="timeline.include_bonds === false">未纳入债券。</span>
+          </p>
+          <template v-if="steps.length">
+            <dl class="coverage-metrics">
+              <div><dt>最低日内还款后余额</dt><dd :class="{ shortfall: BigInt(lowest) < 0n }">{{ money(lowest) }}</dd></div>
+              <div><dt>末次日终余额</dt><dd>{{ money(steps[steps.length - 1].closing_minor) }}</dd></div>
+            </dl>
+            <ChartPanel :chart="chart" kind="step" compact :height="240" :show-data-table="false" />
+            <h3>每日资金来源（元）</h3>
+            <p v-if="route?.query.date && !selected">指定日期不在已评估事件日内。</p>
+            <p v-else-if="selected">指定日期已置顶{{ route?.query.bond && !selected.bonds.some(b => b.code === route?.query.bond) ? '，当天未纳入指定债券' : '' }}</p>
+            <div class="table-scroll sources" role="region" aria-label="每日资金来源" tabindex="0">
+              <table class="source-table">
+                <thead><tr><th>日期 / 明细</th><th>期初</th><th>还款后</th><th>缺口</th><th>日终</th></tr></thead>
+                <tbody><tr v-for="row in ordered" :key="row.date" :class="{ selected: row === selected }">
+                  <th scope="row">
+                    <details :open="row === selected"><summary>{{ row.date }}</summary>
+                      <small>固定预留 {{ minor(row.fixed_reserve_minor) }} · 定投预留 {{ minor(row.dca_reserve_minor) }}</small>
+                      <small>还款 {{ minor(row.payment_minor) }}</small>
+                      <small v-for="p in row.payments" :key="p.id + p.date">{{ p.name }} · {{ p.date }} · {{ minor(p.amount_minor) }}</small>
+                      <small>工资 {{ minor(row.salary_minor) }} · 债券净回款 {{ minor(row.net_bond_minor) }}</small>
+                      <small v-for="(b, i) in row.bonds" :key="i" :class="{ matched: row === selected && b.code && b.code === route?.query.bond }">
+                        {{ b.code || '未提供代码' }} · 应收 {{ minor(b.gross_minor) }} · 已结算 {{ minor(b.settled_minor) }} · 净额 {{ minor(b.net_minor) }}
+                      </small>
+                    </details>
+                  </th>
+                  <td data-label="期初">{{ minor(row.opening_minor) }}</td><td data-label="还款后">{{ minor(row.intraday_after_payment_minor) }}</td>
+                  <td data-label="缺口" :class="{ shortfall: BigInt(row.shortfall_minor) > 0n }">{{ minor(row.shortfall_minor) }}</td><td data-label="日终">{{ minor(row.closing_minor) }}</td>
+                </tr></tbody>
+              </table>
+            </div>
+          </template>
+          <p v-else-if="timeline.state === 'READY'">暂无预测事件。</p>
+        </template>
+      </section>
       <template v-if="payments.length">
         <h3>逐期偿还覆盖</h3>
         <div class="table-scroll" role="region" tabindex="0" aria-label="负债偿还覆盖表">
@@ -107,6 +176,25 @@ const resultNote = computed(() => {
 </template>
 
 <style scoped>
+#repayment-timeline { scroll-margin-top: 84px; margin-bottom: 18px; overflow-wrap: anywhere; }
+#repayment-timeline .chart-panel { margin-bottom: 14px; min-width: 0; }
+.sources { max-height: 420px; overflow: auto; }
+.sources .source-table { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+.source-table :is(th, td) { text-align: right; padding: 9px; }
+.source-table th:first-child { text-align: left; }
+.source-table small { display: block; margin-top: 4px; color: var(--pam-muted); font-weight: 400; }
+.source-table .shortfall { color: var(--pam-warning); }
+@media (max-width: 650px) {
+  .source-table, .source-table tbody { display: block; }
+  .source-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .source-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--pam-radius); padding: 0 8px; }
+  .source-table tbody th { grid-column: 1 / -1; white-space: normal; }
+  .source-table td { text-align: left; white-space: normal; }
+  .source-table td::before { content: attr(data-label); display: block; color: var(--pam-muted); font-size: 12px; }
+}
+.sources summary { color: var(--pam-link); cursor: pointer; }
+.sources .selected { background: var(--pam-accent-soft); }
+.sources small.matched { color: var(--pam-link); font-weight: 700; text-decoration: underline; }
 .coverage-meta, .snapshot-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
 .coverage-meta { color: var(--pam-muted); }
 .coverage-meta time { color: var(--pam-ink); }

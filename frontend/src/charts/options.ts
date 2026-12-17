@@ -1,4 +1,5 @@
 import type { ChartData } from '../api/types'
+import { maskMoney } from '../features/theme/privacy'
 import { fixedDecimal } from '../features/read/format'
 import type { Theme } from '../features/theme/seasonal-theme'
 import { reportMoney } from '../features/history/presentation'
@@ -16,7 +17,7 @@ const palettes = {
   },
 }
 
-export type ChartKind = 'line' | 'bar' | 'donut'
+export type ChartKind = 'line' | 'bar' | 'donut' | 'step'
 export type PeriodChartData = ChartData & { appearance: 'period-report' }
 export type AssetTrendChartData = ChartData & { assetTrend: { deltas: (string | null)[]; overview: boolean } }
 type StyledChart = ChartData & Partial<Pick<PeriodChartData, 'appearance'> & Pick<AssetTrendChartData, 'assetTrend'>>
@@ -58,7 +59,7 @@ function cartesianOptions(chart: StyledChart, theme: Theme) {
 function validate(chart: ChartData) {
   if (chart.dates.length > 10000 || chart.series.length > 64 || chart.series.some(series =>
     series.values.length !== chart.dates.length || series.values.some(value => value !== null &&
-      (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) || !Number.isFinite(Number(value)))))) {
+      (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) || value.replace(/^-/, '').split('.')[0].length > 308)))) {
     throw new TypeError('Bounded aligned decimal/null chart data required.')
   }
 }
@@ -75,7 +76,7 @@ export function chartOptions(chart: StyledChart, theme: Theme = 'light') {
         const index = (Array.isArray(params) ? params[0] : params)?.dataIndex
         if (index === undefined) return ''
         const series = chart.series[0], value = series?.values[index], delta = trend.deltas[index]
-        const comparison = delta == null ? '' : '\n较上一估值日 ' + (Number(delta) > 0 ? '+' : '') + reportMoney(delta) + ' 元'
+        const comparison = delta == null ? '' : '\n较上一估值日 ' + (!delta.startsWith('-') && /[1-9]/.test(delta) ? '+' : '') + reportMoney(delta) + ' 元'
         return chart.dates[index] + '\n' + series?.name + ' ' + reportMoney(value) + (value == null ? '' : ' 元') + comparison
       } },
       xAxis: { ...base.xAxis, boundaryGap: false, axisTick: { show: false },
@@ -95,6 +96,20 @@ export function chartOptions(chart: StyledChart, theme: Theme = 'light') {
 export function chartOptionsForKind(chart: StyledChart, theme: Theme, kind: ChartKind) {
   if (kind === 'line') return chartOptions(chart, theme)
   validate(chart)
+  if (kind === 'step') {
+    const base = cartesianOptions(chart, theme)
+    return { ...base,
+      tooltip: { ...base.tooltip, confine: true, formatter: (params: { dataIndex: number }[]) => {
+        const index = params[0]?.dataIndex
+        if (index === undefined) return ''
+        return [chart.dates[index], ...chart.series.map(s => s.name + ' ' + maskMoney(s.values[index] ?? '—') + ' 元')].join('\n')
+      } },
+      yAxis: { ...base.yAxis, axisLabel: { ...base.yAxis.axisLabel, formatter: (value: number) => maskMoney(compactNumber.format(value)) } },
+      xAxis: { ...base.xAxis, axisLabel: { ...base.xAxis.axisLabel, hideOverlap: true } },
+      series: chart.series.map(s => ({ name: s.name, type: 'line' as const, step: 'end' as const,
+        smooth: false, connectNulls: false, data: [...s.values] })),
+    }
+  }
   if (kind === 'bar') return { ...cartesianOptions(chart, theme),
     series: chart.series.map(series => ({ name: series.name, type: 'bar' as const,
       data: [...series.values], barMaxWidth: 40 })),
@@ -109,7 +124,7 @@ export function chartOptionsForKind(chart: StyledChart, theme: Theme, kind: Char
       center: ['50%', isPeriodReport ? '50%' : '45%'], label: { show: false },
       stillShowZeroSum: false,
       data: chart.dates.map((name, index) => ({
-        name, value: values?.[index] == null ? undefined : Number(values[index]),
+        name, value: values?.[index] ?? undefined,
       })),
     }],
   }
