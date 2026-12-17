@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换 `v3.10.0`（上一已上线版本 `v3.9.0`：Web 提交 `2884e064`，Android `3.9.0` / `versionCode: 39`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器运行 `v3.10.0`（Web 提交 `539f3f28`，Android `3.10.0` / `versionCode: 40`；上一版本 `v3.9.0`：`2884e064` / `versionCode: 39`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v3.10.0`（官方基金对账单只读核对底座与工作台 · Cycle 1–2）**：零数据库迁移、零原始敏感信息留存与零静默写入上线官方对账单只读预览链路——**Cycle 1（解析注册表与黄金分类契约）**：落地 `StatementDraft v1`（[contracts.py](../backend/pam/accounts/statements/contracts.py)）、[registry.py](../backend/pam/accounts/statements/registry.py)、[efund_contract.py](../backend/pam/accounts/statements/parsers/efund_contract.py) 与 [classifier.py](../backend/pam/accounts/statements/classifier.py)，实现严格 `Decimal`/别名校验、1:1 转托管增广路配对及跨表分红去重；**Cycle 2（易方达 PDF 解析与前后端只读核对工作台）**：新增 [efund_pdf.py](../backend/pam/accounts/statements/parsers/efund_pdf.py)（`efund_pdf_v1` 坐标解析与姓名/账号敏感字段阻断）、[reconciler.py](../backend/pam/accounts/statements/reconciler.py) 与 `POST /api/v1/fund-statements/preview/`（[fund_statements.py](../backend/pam/api/fund_statements.py)，支持二进制 PDF、`multipart/form-data` 与原生 base64 上传，`Cache-Control: no-store`）；前端 [client.ts](../frontend/src/api/client.ts) 新增 `uploadPdf()`（兼容 Web 与 Android Capacitor），在股票与黄金页 [FundAssetWorkspace.vue](../frontend/src/features/read/FundAssetWorkspace.vue) 接入 `官方对账单` 抽屉（[StatementReconciliationDrawer.vue](../frontend/src/features/manual/statements/StatementReconciliationDrawer.vue) 与 [StatementTransactions.vue](../frontend/src/features/manual/statements/StatementTransactions.vue)），支持邮件/微信渠道切换、按销售机构分拆持仓对比、缺总成本直达持仓管理补录及货币基金/转托管流水一键折叠。 [设计规格](architecture/FUND-STATEMENT-RECONCILIATION.md)
 
