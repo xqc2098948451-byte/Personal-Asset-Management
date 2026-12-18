@@ -310,6 +310,28 @@ def test_feeder_split_labels_and_centered_legal_name(parent, share, target, weig
         parse_layout([rows], share_code=share, parent_code=parent)
 
 
+@pytest.mark.parametrize('middle_x', [126.38, 127.0])
+def test_161130_q3_centered_target_header_with_left_aligned_wrapped_name(middle_x):
+    name = '易方达纳斯达克100交易型开放式指数证券投资基金(QDII)'
+    rows = cover('161130') + [
+        line('2.1.1 目标ETF基本情况'), line('基金名称 ' + name), line('基金主代码 159696'),
+        line('2.2 基金产品说明'), line('5.2 期末投资目标基金明细'),
+        [(95.78, '序号'), (157.34, '基金名称'), (254.81, '基金类型'),
+         (316, '基金运作方式'), (390, '公允价值'), (465, '占基金资产净值比例（%）')],
+        [(126.38, '易方达纳斯达克'), (215.57, '100')],
+        [(102, '1'), (middle_x, '交易型开放式指数'), (223.61, '证'),
+         (245, '股票型'), (316, '开放式'), (390, '1,234.56'), (490, '93.05')],
+        [(126.38, '券投资基金(QDII)')]]
+    report = parse_layout([rows], share_code='161130', parent_code='161130')
+    assert report.target_etf.security_id == '159696'
+    assert report.target_etf.weight_of_nav == Decimal('0.9305')
+    assert ''.join(report.target_etf.name.split()) == name
+
+    rows[-2][2] = (223.61, '债')
+    with pytest.raises(ValueError, match='PORTFOLIO_TARGET_MISMATCH'):
+        parse_layout([rows], share_code='161130', parent_code='161130')
+
+
 def test_target_short_name_in_section_two_still_requires_exact_code():
     rows = feeder()
     rows[7] = line('基金名称 测试红利ETF')

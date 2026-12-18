@@ -1,4 +1,5 @@
 import { withDefault } from '../finance/contracts'
+import { holdingFundName } from './fund-names'
 import { bool, day, decimal, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
 
 export const statuses = {
@@ -26,9 +27,22 @@ const pending = shape({
   last_collection_status:optionalText, last_collection_reason:optionalText,
 })
 export const decodeReadiness = shape({pending_holdings:withDefault(list(pending),[])})
+const markets = new Map(Object.entries({US:'美股', CN:'A股', SH:'A股', SZ:'A股', HK:'港股', FUND:'基金'}))
+export function marketLabel(market:string) {
+  return markets.get(market) ?? '其他'
+}
+// Input is a normalized, non-negative ratio from the decoder.
+export function hasPositiveWeight(value:string|null) {
+  return /[1-9]/.test(value ?? '')
+}
+export function fundLabel(code:string, etf=false) {
+  const name = holdingFundName(code)
+  if (name !== '名称未提供') return `${name}（${code}）`
+  return etf || /^(?:5[168]\d{4}|159\d{3})$/.test(code) ? `ETF ${code}` : `基金 ${code}`
+}
 export function pendingLabel(row:ReturnType<typeof pending>) {
   return [row.valuation_pending && '待估值', row.collection_pending && (row.coverage_kind==='TARGET_UNAVAILABLE'
-    ? '目标 ETF 待采集' : '待采集'), row.last_collection_status, row.last_collection_reason].filter(Boolean).join(' · ')
+    ? '目标 ETF 待采集' : '待采集')].filter(Boolean).join(' · ') || '披露待更新'
 }
 const disclosure = shape({
   ...route, ...coverage, target_weight:weight, coverage_kind:optionalText, stale_reason:optionalText,

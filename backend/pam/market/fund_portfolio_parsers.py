@@ -304,7 +304,7 @@ def _columns(header, kind):
         column = next((g for g in reversed(groups) if -5 <= x - g[0] <= 135), None)
         if column is not None:
             column[1] += unit
-    columns = {}
+    indices = {}
     for i, (x, label) in enumerate(groups):
         if re.fullmatch(r'占基金资产净值(?:的)?比例(?:[(（]?(?:%|％)?[)）]?)?', label):
             key = 'weight'
@@ -321,13 +321,23 @@ def _columns(header, kind):
             key = 'rank'
         else:
             continue
-        if key in columns:
+        if key in indices:
             raise ValueError('PORTFOLIO_AMBIGUOUS_COLUMN')
-        # Header text is usually centered, numbers right aligned. Use the
-        # midpoint to the next header for the right boundary of each cell.
-        left = (groups[i-1][0] + x) / 2 if i else -float('inf')
-        right = (groups[i+1][0] + x) / 2 if i+1 < len(groups) else float('inf')
-        columns[key] = left, right
+        indices[key] = i
+    edges = [-float('inf')]
+    for i in range(1, len(groups)):
+        left, right = groups[i-1][0], groups[i][0]
+        edge = (left + right) / 2
+        # Wrapped target names can fill most of the gap between centered
+        # labels. Reserve the outer quarter for rank or unmapped metadata.
+        if kind == 'TARGET':
+            if indices.get('name') == i and indices.get('rank') == i-1:
+                edge = (left + edge) / 2
+            elif indices.get('name') == i-1 and i not in indices.values():
+                edge = (edge + right) / 2
+        edges.append(edge)
+    edges.append(float('inf'))
+    columns = {key: (edges[i], edges[i+1]) for key, i in indices.items()}
     if 'weight' not in columns:
         raise ValueError('PORTFOLIO_NAV_DENOMINATOR')
     if 'value' in columns and columns['value'][1] == columns['weight'][0]:

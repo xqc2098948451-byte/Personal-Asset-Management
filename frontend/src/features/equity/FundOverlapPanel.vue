@@ -4,7 +4,7 @@ import type { ApiClient } from '../../api/client'
 import { record } from '../read/decode'
 import { percent } from '../read/format'
 import { privacyMode } from '../theme/privacy'
-import { decodeOverlap, disclosureBody, limit, pendingLabel, statuses } from './fundOverlap'
+import { decodeOverlap, disclosureBody, fundLabel, hasPositiveWeight, limit, marketLabel, pendingLabel, statuses } from './fundOverlap'
 
 const props = defineProps<{client:Pick<ApiClient,'request'> & {state?:Pick<ApiClient['state'],'accountId'|'authenticated'>}; valuationDate:string|null}>()
 const source = ref(''), error = ref(''), busy = ref(false)
@@ -13,22 +13,37 @@ type Group = NonNullable<ReturnType<typeof decodeOverlap>['proxy']>
 const expanded = ref<string[]>([])
 const manual = ref(false)
 const canShowWeights = computed(() => result.value?.status==='READY' || result.value?.status==='PARTIAL')
-const kinds:Record<string,string> = {
-  DIRECT:'直接持股', ETF_FEEDER:'ETF 联接', TARGET_UNAVAILABLE:'目标 ETF 同期披露缺失',
-  DISCLOSURES_MISSING:'待补充披露',
+const coverageLabel = computed(() => {
+  const data = result.value
+  if (!data) return busy.value ? '核验中' : '披露待更新'
+  if (!canShowWeights.value) return statuses[data.status]
+  const pending = new Set(data.pending_holdings.map(row => row.share_code))
+  const total = new Set([...data.owner_fund_codes, ...pending, ...data.disclosures.map(row => row.share_code)])
+  const covered = data.disclosures.filter(row => row.disclosure && !pending.has(row.share_code)
+    && row.coverage_kind !== 'TARGET_UNAVAILABLE' && (row.disclosed_coverage===null || hasPositiveWeight(row.disclosed_coverage)))
+  const count = new Set(covered.map(row => row.share_code)).size
+  if (!total.size) return statuses[data.status]
+  return count===total.size ? `已穿透全部 ${count} 只` : `已穿透 ${count}/${total.size} 只`
+})
+function group(name:string, data:Group) {
+  return {
+    name, data,
+    positive:data.pairs.filter(pair => hasPositiveWeight(pair.overlap_lower_bound)),
+    zero:data.pairs.filter(pair => pair.overlap_lower_bound!==null && !hasPositiveWeight(pair.overlap_lower_bound)),
+    unknown:data.pairs.filter(pair => pair.overlap_lower_bound===null),
+  }
 }
 const groups = computed(() => {
   const data = result.value
   if (!data || !canShowWeights.value) return []
-  const items:{name:string;data:Group}[] = [{name:'实际持仓',data}]
-  if (data.proxy)
-    items.push({name:'代理组（单列）',data:data.proxy})
+  const items = [group('实际',data)]
+  if (data.proxy) items.push(group('代理',data.proxy))
   return items
 })
 function pct(value:string|null) {
   if (value===null) return '未知'
   const rounded=percent(value,2)
-  if (rounded==='0.00' && /[1-9]/.test(value)) return '<0.01%'
+  if (rounded==='0.00' && hasPositiveWeight(value)) return '<0.01%'
   if (rounded==='100.00' && value.startsWith('0.')) return '>99.99%'
   return rounded+'%'
 }
@@ -81,19 +96,104 @@ async function preview(empty=false) {
 </script>
 <template>
   <section class="bento-card asset-card overlap">
-    <h2>基金重合度与集中度</h2>
-    <div class="badges">
-      <strong>{{ (result?.mode ?? (manual ? 'MANUAL' : 'AUTO'))==='AUTO' ? '自动接入 · AUTO' : '手动预览 · MANUAL' }}</strong>
-      <template v-if="result && result.mode!=='MANUAL' && (result.mode || !manual)">
-        <span>已披露 {{ result.disclosures.filter(item => item.disclosure).length }}</span>
-        <span>待处理 {{ result.pending_holdings.length }}</span>
-      </template>
+    <div class="heading">
+      <h2>持仓穿透与重合度</h2>
+      <span class="pill">{{ coverageLabel }}</span>
     </div>
-    <p>截至 {{ valuationDate ?? '服务端当日' }} · {{ result ? statuses[result.status] : busy ? '核验中' : '待补充披露 / 未知' }}
-      <span v-if="result?.reason && result.reason!=='UNKNOWN'"> · {{ result.reason }}</span></p>
-    <p>重合下限仅计两只基金共同披露的较小净值权重。未披露部分未知，代理组不并入实际持仓。</p>
+    <p class="note">
+      <strong v-if="result && (result.mode==='MANUAL' || manual)">手动预览 · </strong>
+      截至 {{ valuationDate ?? result?.owner_valuation_date ?? '服务端当日' }}
+      <template v-if="result && canShowWeights"> · 披露覆盖 {{ pct(result.disclosed_coverage) }}，未披露部分保持未知（未补全至 100%）</template>
+    </p>
+    <p v-if="error" role="status">{{ error }}</p>
+    <div v-if="result?.pending_holdings.length" class="pending" role="status">
+      {{ result.pending_holdings.length }} 只持仓基金底层持仓待更新：
+      <span v-for="(row,i) in result.pending_holdings" :key="row.share_code">
+        {{ i ? '、' : '' }}{{ fundLabel(row.share_code) }} · {{ pendingLabel(row) }}
+      </span>
+    </div>
+    <article v-for="{name,data,positive,zero,unknown} in groups" :key="name">
+      <h3 v-if="name==='代理'">代理组（单列） · 披露覆盖 {{ pct(data.disclosed_coverage) }}</h3>
+      <h3>基金重仓重合提醒</h3>
+      <p class="note">重合下限仅计共同披露的持仓，逐项取较小净值权重。</p>
+      <div v-for="pair in positive" :key="JSON.stringify([pair.fund_a,pair.fund_b])" class="pair">
+        <div>{{ fundLabel(pair.fund_a) }} 与 {{ fundLabel(pair.fund_b) }}
+          <small v-if="pair.same_parent" class="pill">同一母基金</small>
+        </div>
+        <strong>重合下限 {{ pct(pair.overlap_lower_bound) }}</strong>
+        <div class="bar" aria-hidden="true"><span :style="{transform:'scaleX('+pair.overlap_lower_bound+')'}"></span></div>
+      </div>
+      <details v-if="zero.length">
+        <summary>其余 {{ zero.length }} 组暂无已披露重合</summary>
+        <p v-for="pair in zero" :key="JSON.stringify([pair.fund_a,pair.fund_b])">
+          {{ fundLabel(pair.fund_a) }} 与 {{ fundLabel(pair.fund_b) }} · 0.00%
+          <small v-if="pair.same_parent">同一母基金</small>
+        </p>
+      </details>
+      <details v-if="unknown.length">
+        <summary>{{ unknown.length }} 组重合下限未知</summary>
+        <p v-for="pair in unknown" :key="JSON.stringify([pair.fund_a,pair.fund_b])">
+          {{ fundLabel(pair.fund_a) }} 与 {{ fundLabel(pair.fund_b) }}
+        </p>
+      </details>
+      <p v-if="!data.pairs.length">缺少可比较的基金对。</p>
+      <table v-if="data.look_through.length" class="holdings">
+        <caption>
+          <div class="heading">
+            <strong>{{ name }}穿透底层持仓 {{ expanded.includes(name) ? '全部' : 'Top 10' }}</strong>
+            <button v-if="data.look_through.length>10" type="button" :aria-expanded="expanded.includes(name)"
+              @click="expanded=expanded.includes(name) ? expanded.filter(n => n!==name) : [...expanded,name]">
+              {{ expanded.includes(name) ? '收起' : '展开全部' }}
+            </button>
+          </div>
+        </caption>
+        <thead><tr><th>市场</th><th>证券名称 / 代码</th><th>组合权重</th></tr></thead>
+        <tbody><tr v-for="row in data.look_through.slice(0, expanded.includes(name) ? undefined : 10)" :key="JSON.stringify([row.market,row.security_id])">
+          <td><span class="pill">{{ marketLabel(row.market) }}</span></td>
+          <td>
+            <strong>{{ row.security_name || (row.market==='FUND' ? fundLabel(row.security_id) : row.security_id) }}</strong>
+            <small v-if="row.security_name"> {{ row.security_id }}</small>
+            <details v-if="row.contributions.length">
+              <summary>贡献明细（{{ row.contributions.length }}）</summary>
+              <p v-for="part in row.contributions" :key="part.share_code">
+                {{ fundLabel(part.share_code) }} · 组合贡献 {{ pct(part.portfolio_weight) }}
+                <span v-if="hasPositiveWeight(part.direct_weight)"> · 直接持股 {{ pct(part.direct_weight) }}</span>
+                <span v-if="part.target_etf_code && hasPositiveWeight(part.target_equity_weight)">
+                  · 通过 {{ part.target_etf_code }} ETF 穿透（{{ pct(part.target_weight) }} × {{ pct(part.target_equity_weight) }}）
+                </span>
+              </p>
+            </details>
+          </td><td>{{ pct(row.portfolio_weight) }}</td>
+        </tr></tbody>
+      </table>
+      <p v-else>暂无已披露的底层持仓。</p>
+      <details v-if="data.funds.length && (name==='代理' || !result?.disclosures.length)">
+        <summary>各基金披露占比</summary>
+        <p v-for="fund in data.funds" :key="fund.fund_code">{{ fundLabel(fund.fund_code) }} · {{ pct(fund.disclosed_coverage) }}</p>
+      </details>
+    </article>
+    <details v-if="canShowWeights && result?.disclosures.length" class="metadata">
+      <summary>查看各持仓基金披露明细</summary>
+      <table>
+        <thead><tr><th>基金名称 / 代码</th><th>穿透链路</th><th>报告期与发布日</th><th>披露占比</th></tr></thead>
+        <tbody><tr v-for="row in result.disclosures" :key="row.share_code">
+          <td>{{ fundLabel(row.share_code) }}</td>
+          <td>
+            <span v-if="!row.target_etf_code && (!row.parent_code || row.parent_code===row.share_code)">直接持股</span>
+            <span v-if="row.parent_code && row.parent_code!==row.share_code">母基金 {{ row.parent_code }} </span>
+            <span v-if="row.target_etf_code">{{ fundLabel(row.target_etf_code,true) }}（{{ pct(row.target_weight) }}）</span>
+          </td>
+          <td>
+            <template v-if="row.disclosure">{{ row.disclosure.report_end_date ?? '报告期待核验' }} · 发布 {{ row.disclosure.published_at?.slice(0,10) ?? '待核验' }}</template>
+            <template v-else>披露待更新</template>
+            <div v-if="row.target_disclosure">ETF {{ row.target_disclosure.report_end_date ?? '报告期待核验' }} · 发布 {{ row.target_disclosure.published_at?.slice(0,10) ?? '待核验' }}</div>
+          </td>
+          <td>{{ row.disclosure ? pct(row.disclosed_coverage) : '未知' }}</td>
+        </tr></tbody>
+      </table>
+    </details>
     <details>
-      <summary>预览已核验披露 JSON</summary>
+      <summary>手动导入已核验披露 JSON（高级）</summary>
       <p>提供 funds 数组，可附 direct_holdings。使用组合权重或统一市值（分），最多 512,000 字节。仅提交至重合度接口，不保存。</p>
       <template v-if="!privacyMode">
         <input type="file" accept=".json,application/json" aria-label="选择披露文件" @change="load">
@@ -103,84 +203,47 @@ async function preview(empty=false) {
       <span v-else>隐私模式下隐藏披露原文。</span>
       <button :disabled="busy" @click="source=''; preview(true)">清空并重新核验</button>
     </details>
-    <p v-if="error" role="status">{{ error }}</p>
-    <template v-if="result && result.status!=='REJECTED_FUTURE_DISCLOSURE'">
-      <div v-if="result.pending_holdings.length" class="cards" role="status">
-        <div v-for="row in result.pending_holdings" :key="row.share_code" class="pending">
-          <strong>份额 {{ row.share_code }}</strong>
-          <span v-if="row.parent_code"> → 母基金 {{ row.parent_code }}</span>
-          <span v-if="row.target_etf_code"> → 目标 ETF {{ row.target_etf_code }}</span>
-          <p>{{ pendingLabel(row) }}</p>
-        </div>
-      </div>
-      <p v-if="result.owner_valuation_date">账户估值 {{ result.owner_valuation_date }} · 已纳入 {{ result.owner_fund_codes.length }} 只基金</p>
-      <div class="cards" v-if="result.disclosures.length">
-        <div v-for="row in result.disclosures" :key="row.share_code">
-          <strong>份额 {{ row.share_code }}</strong> → 母基金 {{ row.parent_code ?? '待核验' }}
-          <template v-if="row.target_etf_code"> → 目标 ETF {{ row.target_etf_code }}
-            <span v-if="canShowWeights">（{{ pct(row.target_weight) }}）</span>
-          </template>
-          <p>{{ kinds[row.coverage_kind ?? ''] ?? row.coverage_kind }} {{ row.stale_reason }}</p>
-          <p v-if="row.disclosure">报告期末 {{ row.disclosure.report_end_date }} · 发布 {{ row.disclosure.published_at }}</p>
-          <p v-if="row.target_disclosure">ETF 报告期末 {{ row.target_disclosure.report_end_date }} · 发布 {{ row.target_disclosure.published_at }}</p>
-          <p v-if="canShowWeights && row.disclosure">覆盖 {{ pct(row.disclosed_coverage) }} · 未知 {{ pct(row.unknown_weight) }}</p>
-        </div>
-      </div>
-    </template>
-    <article v-for="{name,data} in groups" :key="name">
-      <h3>{{ name }}</h3>
-      <p>披露覆盖 {{ pct(data.disclosed_coverage) }} · 未知权重 {{ pct(data.unknown_weight) }}</p>
-      <details v-if="data.funds.length"><summary>各基金覆盖率</summary>
-        <p v-for="fund in data.funds" :key="fund.fund_code">{{ fund.fund_code }} · 已披露 {{ pct(fund.disclosed_coverage) }} · 未知 {{ pct(fund.unknown_weight) }}</p>
-      </details>
-      <div class="pairs">
-        <p v-for="pair in data.pairs" :key="JSON.stringify([pair.fund_a,pair.fund_b])">{{ pair.fund_a }} / {{ pair.fund_b }} <small v-if="pair.same_parent">同母基金</small> · 重合下限 {{ pct(pair.overlap_lower_bound) }}</p>
-        <p v-if="!data.pairs.length">重合下限未知，缺少可比较的基金对。</p>
-      </div>
-      <table v-if="data.look_through.length">
-        <caption>穿透持仓 {{ expanded.includes(name) ? '全部' : 'Top 10' }}
-          <button v-if="data.look_through.length>10" type="button" :aria-expanded="expanded.includes(name)"
-            @click="expanded=expanded.includes(name) ? expanded.filter(n => n!==name) : [...expanded,name]">
-            {{ expanded.includes(name) ? '收起' : '查看全部' }}
-          </button>
-        </caption>
-        <thead><tr><th>市场</th><th>证券名称 / 代码</th><th>组合权重</th></tr></thead>
-        <tbody><tr v-for="row in data.look_through.slice(0, expanded.includes(name) ? undefined : 10)" :key="JSON.stringify([row.market,row.security_id])">
-          <td>{{ row.market }}</td><td>
-            <strong v-if="row.security_name">{{ row.security_name }} </strong>{{ row.security_id }}
-            <details v-if="row.contributions.length">
-              <summary>贡献明细（{{ row.contributions.length }}）</summary>
-              <p v-for="part in row.contributions" :key="part.share_code">
-                份额 {{ part.share_code }} · 组合贡献 {{ pct(part.portfolio_weight) }}
-                <span v-if="part.direct_weight!==null"> · 直接持股 {{ pct(part.direct_weight) }}</span>
-                <span v-if="part.target_etf_code"> · ETF {{ part.target_etf_code }} {{ pct(part.target_weight) }} × 持股 {{ pct(part.target_equity_weight) }}</span>
-              </p>
-            </details>
-          </td><td>{{ pct(row.portfolio_weight) }}</td>
-        </tr></tbody>
-      </table>
-    </article>
   </section>
 </template>
 <style scoped>
-.overlap { min-width:0; overflow-wrap:anywhere; scroll-margin-top:calc(160px + var(--pam-safe-top)); font-variant-numeric:tabular-nums }
-input, textarea, table { display:block; width:100%; max-width:100%; box-sizing:border-box; margin:10px 0 }
+.overlap {
+  min-width:0; overflow-wrap:anywhere; scroll-margin-top:calc(160px + var(--pam-safe-top));
+  font-variant-numeric:tabular-nums; container-type:inline-size;
+}
+.heading, .pair { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.heading h2, h3 { margin:0; font-size:1rem }
+.heading h2 { font-size:clamp(15px,5cqi,19px) }
+.note, small { color:var(--pam-muted) }
+.note { font-size:.85rem; margin:6px 0 0 }
+.pill { font-size:12px; border-radius:1em; padding:4px 8px; color:var(--pam-accent); background:var(--pam-inset); white-space:nowrap }
+.pending { margin-top:12px; border-inline-start:3px solid var(--pam-accent-border); background:var(--pam-inset); padding:10px 12px; border-radius:var(--pam-control-radius); font-size:.9rem }
+article, .overlap > details { border-top:1px solid var(--pam-border-soft); margin-top:16px; padding-top:14px }
+h3 + h3 { margin-top:14px }
+.pair { margin:16px 0; font-size:.9rem }
+.pair strong { color:var(--pam-accent) }
+.bar { width:100%; height:5px; background:var(--pam-inset); border-radius:5px; overflow:hidden }
+.bar span { display:block; height:100%; background:var(--pam-accent); transform-origin:left }
+summary { cursor:pointer; color:var(--pam-link); font-size:.9rem }
+details + details, td details { margin-top:6px }
+td summary, td p { font-size:.82rem }
+input, textarea, table { width:100%; max-width:100%; box-sizing:border-box; margin:10px 0 }
 textarea { color:inherit; background:transparent; border:1px solid var(--pam-border-soft); padding:8px }
-.overlap table { min-width:0; display:table; table-layout:fixed; border-collapse:collapse }
-th,td,caption { white-space:normal; text-align:left; padding:6px; border-bottom:1px solid var(--pam-border-soft) }
-th:last-child,td:last-child { text-align:right }
-article { border-top:1px solid var(--pam-border-soft); margin-top:12px }
-.pairs { max-height:14rem; overflow:auto }
-button { margin:4px }
-summary { cursor:pointer }
-.badges { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
-.badges span, small { border-radius:1em; padding:3px 9px; background:var(--pam-inset) }
-.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:10px; margin-top:12px }
-.cards > div { padding:12px; border-radius:var(--pam-control-radius); background:var(--pam-inset) }
-.cards .pending { border-inline-start:3px solid var(--pam-accent-border) }
-.cards p, td p { margin:6px 0 0 }
-th:first-child { width:15% }
-th:last-child { width:25% }
-td { vertical-align:top }
-td details { margin-top:4px; font-size:.9em }
+.overlap table { min-width:0; table-layout:fixed; border-collapse:collapse }
+.overlap :is(th,td,caption) { white-space:normal; text-align:left; padding:10px 4px; border-bottom:1px solid var(--pam-border-soft); vertical-align:top }
+.overlap :is(th,td):last-child { text-align:right; width:5.5rem }
+.holdings th:first-child { width:3.4rem }
+.metadata th:first-child { width:32% }
+.metadata table { font-size:.85rem }
+button { max-width:100%; margin:4px 0 }
+@container (max-width: 560px) {
+  .heading { gap:4px }
+  .pill { padding:3px 6px }
+  .overlap table { font-size:.85rem }
+  .metadata :is(table,tbody,tr,td) { display:block; width:auto }
+  .metadata thead { display:none }
+  .metadata tr { padding:8px 0; border-bottom:1px solid var(--pam-border-soft) }
+  .metadata tr td, .metadata tr td:last-child { width:auto; border:0; padding:2px 0; text-align:left }
+  .metadata td:first-child { font-weight:600 }
+  .metadata td:last-child::before { content:'披露占比 ' }
+}
 </style>

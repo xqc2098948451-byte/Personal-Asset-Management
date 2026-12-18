@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { fixtureTransport } from '../../../tests/fixtures/read'
 import { overlap } from '../../../tests/fixtures/stress'
 import FundOverlapPanel from './FundOverlapPanel.vue'
-import { decodeOverlap, disclosureBody } from './fundOverlap'
+import { decodeOverlap, disclosureBody, fundLabel, hasPositiveWeight, marketLabel, pendingLabel } from './fundOverlap'
 
 const path='/api/v1/equity/overlap/', valuationDate='2026-01-01'
 it('keeps decimals exact, blocks large, unsafe or off-date previews',()=>{
@@ -28,15 +28,31 @@ it('previews pasted JSON and clears it when the owner changes',async()=>{
   const client={...fixtureTransport({[path]:{data:overlap}}),state}
   const w=mount(FundOverlapPanel,{props:{client,valuationDate}})
   await flushPromises()
+  expect(w.find('.pending').exists()).toBe(false)
+  await w.get('section > details:last-child summary').trigger('click')
   await w.get('textarea').setValue('{"funds":[]}')
   expect(w.find('table').exists()).toBe(false)
   await w.get('button').trigger('click')
   await flushPromises()
   expect(w.findAll('tbody tr')).toHaveLength(10)
   expect(w.text()).toContain('重合下限 12.00%')
+  expect(w.text()).toContain('代理组（单列）')
+  expect(w.text()).toContain('手动预览')
+  expect(w.text()).not.toMatch(/AUTO|MANUAL/)
   state.accountId++
   await flushPromises()
   expect(w.get('textarea').element.value).toBe('')
   expect(client.calls.at(-1)?.options).toEqual({method:'POST',body:{valuation_date:valuationDate}})
   w.unmount()
+})
+
+it('labels markets, funds and pending states without exposing diagnostic codes',()=>{
+  expect(['US','CN','HK','FUND'].map(marketLabel)).toEqual(['美股','A股','港股','基金'])
+  expect(fundLabel('563020')).toBe('ETF 563020')
+  expect(fundLabel('000307')).toBe('易方达黄金ETF联接A（000307）')
+  const [row]=decodeOverlap({status:'PARTIAL', pending_holdings:[{share_code:'A', valuation_pending:false,
+    collection_pending:true, coverage_kind:'TARGET_UNAVAILABLE',last_collection_status:'FAILED',
+    last_collection_reason:'PORTFOLIO_FAILED'}]}).pending_holdings
+  expect(pendingLabel(row!)).toBe('目标 ETF 待采集')
+  expect([null,'0','0.000','0.'+'0'.repeat(350)+'1','1'].map(hasPositiveWeight)).toEqual([false,false,false,true,true])
 })

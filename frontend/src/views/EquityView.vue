@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { decodeReadiness, pendingLabel } from '../features/equity/fundOverlap'
+import { decodeReadiness, fundLabel, pendingLabel } from '../features/equity/fundOverlap'
 import { record } from '../features/read/decode'
 import FundOverlapPanel from '../features/equity/FundOverlapPanel.vue'
 import { routeLocationKey } from 'vue-router'
@@ -72,7 +72,7 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
     id="fund-overlap" class="bento-card asset-card" role="status">
     <h2>持仓基金披露进度</h2>
     <p v-for="row in readiness.value.value.pending_holdings" :key="row.share_code">
-      <strong>{{ row.share_code }}</strong> <span v-if="row.target_etf_code">→ ETF {{ row.target_etf_code }}</span>
+      <strong>{{ fundLabel(row.share_code) }}</strong>
       · {{ pendingLabel(row) }}
     </p>
   </section>

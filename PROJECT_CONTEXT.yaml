@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 188,
-   "summary": "新增持仓基金底仓披露采集、份额归属证据与0039迁移。启用后每半小时检查补采，按报告期复核。未部署或现场验证。",
+   "revision": 189,
+   "summary": "修复目标ETF联接表左对齐跨列截断，实测通过161130三季报；保留0039迁移与持仓披露采集范围门禁。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -167,8 +167,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 233,
-   "summary": "权益重合分析支持自动披露与手动预览，估值不可用时独立读取待处理份额。监控接入底仓刷新与持仓重合分析血缘。",
+   "revision": 234,
+   "summary": "优化持仓穿透与重合度面板展示：基金中文命名、正重合高亮、零重合与披露明细折叠，移除冗余调试标签。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -577,11 +577,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "d810769cfe03d913ecfd8226d00576106043156f37693413e4157f1a7533e1a5",
-   "frontend": "52e8d1946d749fb6d987af024f899aee1cdf9e4e27e57e359ead6a7ae85a1510",
+   "backend": "25a296611da23c9d382d73f736af775fe39eba1ec17fb71e297579c6f9c45420",
+   "frontend": "cd94e8e872377ad8a508883dfde5469a2240e9bd9ce5eaffc39d32046bad2556",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "b9b12d2e67691e83ee3291c068f0b2eae75294312ffbef231deda2a59a554c51"
+   "references": "830e05113a5607fc5dc528958640e35543b2af0b73c46ae788e7d3be20e586a7"
   }
  }
 }

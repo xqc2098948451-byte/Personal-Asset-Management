@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v4.0.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v4.0.1** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v4.0.0`（Web 提交 `f7fc3941`，Android `4.0.0` / `versionCode: 44`；上一版本 `v3.13.0`：`89a95875` / `versionCode: 43`），已完成数据库迁移 `market.0039_fund_portfolio_disclosures`、日备读库权限刷新及正式准入激活 `formal-fund-portfolio-v1`（自动识别 7 只在持股票基金）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器待切换至 `v4.0.1`（前序线上版本 `v4.0.0`：`f7fc3941`，Android `4.0.0` / `versionCode: 44`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+
+- **`v4.0.1`（持仓穿透面板展示精简与 `161130` 目标 ETF 列边界修复）**：零数据库迁移优化股票页与解析边界——**展示精简（[FundOverlapPanel.vue](../frontend/src/features/equity/FundOverlapPanel.vue)、[fundOverlap.ts](../frontend/src/features/equity/fundOverlap.ts)、[EquityView.vue](../frontend/src/views/EquityView.vue)）**：移除 `AUTO`/`MANUAL`、英文状态码及重复 7 张披露大卡等冗余信息，改为顶部单行总览 + 基金中文名温和待更新提示 + 仅高亮正重合基金对（`0.00%` 零重合折叠）+ 实际穿透底层持仓 Top 10（附市场标签与中文基金贡献明细），并将各持仓基金披露表与高级手动 JSON 导入折叠收起；**解析修复（[fund_portfolio_parsers.py](../backend/pam/market/fund_portfolio_parsers.py)）**：针对 `TARGET` 表左对齐换行名称跨列场景调整相邻列边界（经 `tencent-pam` 现网 `161130` 真实三季报 PDF 验证通过，识别目标 ETF `159696` 权重 `0.9305`），补充 [test_fund_portfolio_parsers.py](../backend/tests/market/test_fund_portfolio_parsers.py) 坐标回归用例。
 
 - **`v4.0.0`（持有股票基金底层持仓公开披露自动接入、2 跳穿透核对与监控拓扑联动 · 大版本升级）**：新增数据库迁移 [0039_fund_portfolio_disclosures.py](../backend/pam/market/migrations/0039_fund_portfolio_disclosures.py)（4 张不可变披露/尝试/结果表 `Market`）、独立正式准入开关 `formal-fund-portfolio-v1`（[configure_formal_collection.py](../backend/pam/jobs/management/commands/configure_formal_collection.py) `enable-fund-portfolio` / `disable-fund-portfolio`）、证监会 EID（`eid.csrc.gov.cn`）`FB030`/`FB010` 季报/年报隔离 PDF 解析与严格在持/联接份额范围门禁（[fund_portfolio_scope.py](../backend/pam/market/fund_portfolio_scope.py)、[fund_portfolio_resolver.py](../backend/pam/market/fund_portfolio_resolver.py)、[fund_portfolio_parsers.py](../backend/pam/market/fund_portfolio_parsers.py)、[fund_portfolio_collection.py](../backend/pam/market/fund_portfolio_collection.py)）、持仓/定投提交事务后自动唤醒（[confirmation.py](../backend/pam/accounts/confirmation.py) `transaction.on_commit(wakeup)`）、按 `published_at <= valuation_date` 时点门禁与 2 跳联接穿透且绝不将前十大归一至 100% 的穿透计算引擎（[fund_portfolio_projection.py](../backend/pam/calculation/fund_portfolio_projection.py)、[fund_portfolio_read.py](../backend/pam/api/fund_portfolio_read.py)）、`POST /api/v1/equity/overlap/` 自动在持模式与 `GET /api/v1/equity/portfolio-disclosures/`（[equity.py](../backend/pam/api/equity.py)），以及股票页「底层持仓重合与集中度」自动穿透展示与系统监控血缘/排期接入（[FundOverlapPanel.vue](../frontend/src/features/equity/FundOverlapPanel.vue)、[EquityView.vue](../frontend/src/views/EquityView.vue)、[CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue)、[monitor-topology.ts](../frontend/src/features/settings/monitor-topology.ts)）。
 
