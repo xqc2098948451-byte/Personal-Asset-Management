@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换至 `v4.1.0`（前序线上版本 `v4.0.1`：`6ea86cdd`，Android `4.0.1` / `versionCode: 45`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+正式服务器运行 `v4.1.0`（Web 提交 `d0ca2723`，Android `4.1.0` / `versionCode: 46`；上一版本 `v4.0.1`：`6ea86cdd` / `versionCode: 45`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v4.1.0`（按已核验跟踪指数汇总对比跨指数重合度与覆盖口径精修）**：零数据库迁移新增双层指数分组模型——**后端计算（[fund_index_identity.py](../backend/pam/market/fund_index_identity.py)、[fund_portfolio_projection.py](../backend/pam/calculation/fund_portfolio_projection.py)、[fund_portfolio_read.py](../backend/pam/api/fund_portfolio_read.py)）**：从离线校验的美股/红利目录解析唯一已核验跟踪指数（遇 `review_flag` 或冲突降级单列），在保留原有 `look_through`、Top 10 穿透与 21 组原始 `pairs` 基础上新增 `index_groups`、`index_pairs`（含篮子重合下限 `overlap_lower_bound`、组合共同暴露下限 `portfolio_common_exposure_lower_bound` 与成员对范围，缺披露保持 `null`）及 `ungrouped_funds`（`proxy` 组同步独立隔离），并补充 [test_fund_portfolio_projection.py](../backend/tests/calculation/test_fund_portfolio_projection.py) 与 [test_fund_portfolio_overlap.py](../backend/tests/api/test_fund_portfolio_overlap.py) 回归用例；**前端界面（[FundOverlapPanel.vue](../frontend/src/features/equity/FundOverlapPanel.vue)、[fundOverlap.ts](../frontend/src/features/equity/fundOverlap.ts)）**：首屏改为「指数间重合提醒」（把标普 500 × 纳指 100 的 6 组重复基金对收敛为 1 张指数对比主卡，零重合与未对比指数组折叠）、区分采集完整度与重仓占比说明（「已获取全部 N 只……已识别重仓占权益组合 XX%」）、强化右上角 `.pill` 对比度并将同指数产品配置及原始基金逐对明细收进可展开折叠栏。
 
