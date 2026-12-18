@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换至 `v4.0.1`（前序线上版本 `v4.0.0`：`f7fc3941`，Android `4.0.0` / `versionCode: 44`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+正式服务器运行 `v4.0.1`（Web 提交 `6ea86cdd`，Android `4.0.1` / `versionCode: 45`；上一版本 `v4.0.0`：`f7fc3941` / `versionCode: 44`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v4.0.1`（持仓穿透面板展示精简与 `161130` 目标 ETF 列边界修复）**：零数据库迁移优化股票页与解析边界——**展示精简（[FundOverlapPanel.vue](../frontend/src/features/equity/FundOverlapPanel.vue)、[fundOverlap.ts](../frontend/src/features/equity/fundOverlap.ts)、[EquityView.vue](../frontend/src/views/EquityView.vue)）**：移除 `AUTO`/`MANUAL`、英文状态码及重复 7 张披露大卡等冗余信息，改为顶部单行总览 + 基金中文名温和待更新提示 + 仅高亮正重合基金对（`0.00%` 零重合折叠）+ 实际穿透底层持仓 Top 10（附市场标签与中文基金贡献明细），并将各持仓基金披露表与高级手动 JSON 导入折叠收起；**解析修复（[fund_portfolio_parsers.py](../backend/pam/market/fund_portfolio_parsers.py)）**：针对 `TARGET` 表左对齐换行名称跨列场景调整相邻列边界（经 `tencent-pam` 现网 `161130` 真实三季报 PDF 验证通过，识别目标 ETF `159696` 权重 `0.9305`），补充 [test_fund_portfolio_parsers.py](../backend/tests/market/test_fund_portfolio_parsers.py) 坐标回归用例。
 
