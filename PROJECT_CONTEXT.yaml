@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 113,
-   "summary": "同步持仓指数分组规则与基金穿透规则摘要，校验工具不变。",
+   "revision": 114,
+   "summary": "同步持仓指数分组规则、交付状态、运维回执与AI交接手册，校验工具不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -417,7 +417,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-18",
-  "summary": "正式 Web 与 Android v3.13.0 已发布并核验（89a95875，versionCode 43）。",
+  "summary": "正式 Web 与 Android v4.1.0 已发布并核验（d0ca2723，versionCode 46），底仓采集与指数重合上线。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -434,8 +434,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.13.0 双端已发布，runtime-history/2026-12-18 小时分片持续写入运行。",
-  "formal_slice_verification": "12月18日 v3.13.0 双端核验 synced（89a95875 / versionCode 43），日备与原生恢复（147表/696守卫）VERIFIED。"
+  "formal_slice_deployment": "v4.1.0 双端已发布，formal-fund-portfolio-v1 已激活（7 只全部入组），runtime-history/2026-12-18 持续写入。",
+  "formal_slice_verification": "12月18日 v4.1.0 双端 synced（d0ca2723 / versionCode 46）；06:05 日备与恢复（147表/696守卫）VERIFIED，0039 新表已过 refresh-schema 预检。"
  },
  "open_work": [
   {
@@ -492,7 +492,7 @@
   {
    "id": "natural-evidence",
    "status": "PARTIAL",
-   "summary": "runtime-history 已启动实采累积7日曲线；PG写锁、304命中率及Android真机更新持续观测。",
+   "summary": "runtime-history/2026-12-18 持续写入；v4.1.0 7 只持仓基金已实采穿透；PG写锁、0039 次日日备与Android更新持续观测。",
    "refs": [
     "docs/DEVELOPMENT_STATUS.md",
     "docs/CURRENT_VERSION.md"
@@ -518,7 +518,7 @@
   {
    "id": "group-a-acceptance",
    "status": "DEPLOYED",
-   "summary": "总览改版、v9双主题及v3.8.0–v3.8.1系统监控血缘/追踪/联动均已发布核验。",
+   "summary": "总览改版、v9双主题、监控血缘及 v4.0.0–v4.1.0 持仓基金披露与指数重合均已发布核验。",
    "refs": [
     "frontend/src/features/read/overview-presentation.spec.ts",
     "frontend/src/views/OverviewView.vue",
@@ -581,7 +581,7 @@
    "frontend": "e673c08af0d09e64e753b9e039981ac2e87a5e37e7f7f7e02a65ac5017476b4e",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "01b62670b4915b69817c25830fc47275d239b3419cc56a81ab4af975b16ccf26"
+   "references": "302f86ca877e2edec88cab338c9dbe7ecad99b620402820e53f4f4d0fc3788a6"
   }
  }
 }

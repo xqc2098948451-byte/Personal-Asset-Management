@@ -37,7 +37,7 @@
 - **`v3.4.0`–`v3.4.3`（Round 3.7/3.8 预设与运营闭环）**：对齐三档战略预设区间、美股 ≤ 75% 上限与 QDII 限购分配顺序，打通 `RESERVE`/`PAUSE`/`REARM` 命令与 `pam-formal-capital-services.timer`（每 15 分钟邮件投递与 FMSA 同步），隐藏总览重复 FMSA 卡片并加固 `DailyAssetSnapshot` 备份兼容链与 Android 更新校验。
 - **`v3.3.0`–`v3.3.3`（Schema v4 非对称资金体系、FMSA 与邮件告警）**：上线生存底线 `B(t)`、增量配置与 Q1/95-5 切分、目标 G 回撤熔断与人工确认恢复（`accounts.0025` / `strategy.0007`–`0010`）、Tailscale CGNAT HTTP FMSA 同步及 163 邮件告警投递，对缺项可选 TR 序列降级放行；沉淀 Round 1–3.2 历史回测（`docs/research/backtests/`）。
 
-正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-17` 06:05 补跑日备与原生恢复已核验 `VERIFIED`，`147` 张表、`696` 项守卫，并同步生成 `formal-backup-history.json`）；`pam-formal-observer.timer` 连续采样小时分片目录 `runtime-history/2026-12-17` 持续写入运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用 `39 GiB` / 共 `59 GiB`，已用 `18 GiB` / `32%`）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
+正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-18` 06:05 日备与原生恢复已核验 `VERIFIED`，当次基线 `147` 张表、`696` 项守卫；当日 `v4.0.0` 新增 `market.0039` 4 张表并已通过 `refresh-schema` 预检，将在次日 06:05 日备纳入核验）；`pam-formal-observer.timer` 连续采样小时分片目录 `runtime-history/2026-12-18` 持续写入运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用 `38 GiB` / 共 `59 GiB`，已用 `19 GiB` / `33%`）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
 ## 现行采集与运维排期
 
@@ -62,7 +62,7 @@
 | 周日 | 美股基金 09:00，黄金 10:00，红利 11:00、14:00 | 收益报告 |
 | 周日 | 15:00，16:00 | 15:00 红利与黄金费率补缺，16:00 三路报告补缺 |
 | 周六、周日 | 19:00、21:00 | 三路净值按需补缺 |
-| 每 30 分钟 / 持仓变更即时唤醒 | 每 `:00` / `:30` 第 20 秒 | 已持有或新增股票基金的证监会 EID（`FB030`/`FB010`）底层持仓公开披露与联接目标核验（需启用 `enable-fund-portfolio`） |
+| 每 30 分钟 / 持仓变更即时唤醒 | 每 `:00` / `:30` 第 20 秒 | 已持有或新增股票基金的证监会 EID（`FB030`/`FB010`）底层持仓公开披露与联接目标核验（已启用 `formal-fund-portfolio-v1`） |
 | 每天 | 05:30 后 / 05:45 | 05:30 后正式行情保留清理（日备前）；05:45 正式日志留存清理（`pam-formal-log-retention.timer`） |
 | 每天 | 06:05 | 正式 PostgreSQL 加密备份及服务器原生恢复验证（`pam-formal-daily-backup.timer`） |
 | 每月 2 日及以后 | 随正式账号轮询 | 月度报告自动归档（7 月同步生成 H1 半年报，1 月生成 H2 半年报与年报） |

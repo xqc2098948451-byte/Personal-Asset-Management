@@ -16,8 +16,8 @@
 | `backend/pam/accounts/` | 账户持仓、现金、定投计划、定投自动扣款（`0022_dca_deductions`）、全链路资金闭环（`0023_cash_account_settlements`）与人工确认账本 |
 | `backend/pam/authentication/` & `backend/pam/managed_accounts/` | 正式多账号体系、认证中间件白名单（`middleware.py`，含 `ADMIN_PATHS` 与管理员专属监控路由 `MONITOR_PATHS`）、密码重置、受控彻底删号（`account_purge.py`） |
 | `backend/pam/calculation/` & `backend/pam/strategy/` | 纯函数估值、债券 YTM/久期/试算/滚动骑乘推荐（`bonds/`）、风险评估、Schema v4 非对称资金管理与策略预设（回测归档见 `docs/research/backtests/`） |
-| `backend/pam/market/` & `backend/pam/jobs/` | 基金/债券/黄金/汇率/收益率曲线采集、公告规则子包（`purchase_notices/`）、FMSA 同步、7×24 错峰排期与正式账户调度运行时 |
-| `backend/pam/core/postgresql_guards.py` | 正式库 696 项防删/防篡改守卫（**严禁破坏或绕过**） |
+| `backend/pam/market/` & `backend/pam/jobs/` | 基金/债券/黄金/汇率/收益率曲线/持仓基金底仓披露（`0039_fund_portfolio_disclosures`、`enable-fund-portfolio`）与离线指数身份（`fund_index_identity.py`）、公告规则子包（`purchase_notices/`）、FMSA 同步、7×24 错峰排期与正式账户调度运行时 |
+| `backend/pam/core/postgresql_guards.py` | 正式库全表防删/防篡改触发器与结构守卫（**严禁破坏或绕过**） |
 | `backend/pam/core/security_audit.py` | 结构化安全审计事件白名单（新增写操作事件必须先登记到 `EVENTS`） |
 | `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `history` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
 | `frontend/src/views/`, `features/` & `charts/` | Vue 3 + TypeScript + Vite 前端（v9「暮山紫霭 / 午夜雾蓝」液态玻璃双主题、ECharts SVG 图表与系统监控血缘/时间轴交互） |
@@ -30,14 +30,14 @@
 ## 2. 本地测试与校验命令（Windows）
 
 ### 后端（使用锁定虚拟环境，不要污染全局 Python）
-- **锁定后端测试 venv**（两套等价已配置环境按实际本机可用路径选用）：`D:\Asset Manage\历史归档-2026-12-07\.pam-dca-test-env\Scripts\python.exe` 或 `D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe`
+- **锁定后端测试 venv**：`D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe`（Windows 下运行 `pytest` 建议追加 `--basetemp=D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\<run_name>`）
 - **运行定向单元测试**（在 `backend/` 目录下）：
   ```powershell
-  & 'D:\Asset Manage\历史归档-2026-12-07\.pam-dca-test-env\Scripts\python.exe' -m pytest -q tests/api/test_managed_accounts.py -p no:cacheprovider
+  & 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe' -m pytest -q tests/api/test_managed_accounts.py --basetemp=D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\test_tmp -p no:cacheprovider
   ```
 - **检查迁移一致性**：
   ```powershell
-  & 'D:\Asset Manage\历史归档-2026-12-07\.pam-dca-test-env\Scripts\python.exe' manage.py makemigrations --check --dry-run
+  & 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6\backend-venv\Scripts\python.exe' manage.py makemigrations --check --dry-run
   ```
 
 ### 前端
