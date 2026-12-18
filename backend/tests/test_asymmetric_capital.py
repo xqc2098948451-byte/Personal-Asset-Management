@@ -225,8 +225,11 @@ def test_service_queue(env, monkeypatch):
     enqueue('qdii', now=now)
     assert deliver_due(now=now)['sent'] == 0
     assert AlertDelivery.objects.get(rule_key='qdii:').error == 'SMTP_FAILURE'
-    assert _state('source', 'email_alerts').payload['error'] == 'NETWORK'
-    assert {'email_alerts', 'fmsa_sync'} <= {r['identifier'] for r in _sources()}
+    # Service heartbeats carry failure_stage outside the collector policy schema.
+    sources = {r['identifier']: r for r in _sources()}
+    assert {'email_alerts', 'fmsa_sync'} <= sources.keys()
+    assert sources['email_alerts']['last_outcome'] == 'NETWORK'
+    assert sources['email_alerts']['failure_stage'] == 'SMTP_FAILURE'
 
 
 def test_guard_translation():
@@ -839,3 +842,80 @@ def test_chinese_email_uses_public_scope_and_local_date(monkeypatch):
         body = message.get_content()
         assert '资产管理' in message['Subject'] and title in body and action in body
         assert '2026-01-02' in body and 'private' not in body + message['Subject']
+
+
+def test_handoff_largest_remainders_are_exact_and_bounded():
+    from pam.calculation.asymmetric_capital import InvalidHandoff, scale_handoff_legs
+
+    buys = dict(gold=1, bond=1, china_low_vol_dividend=1, nasdaq100=1, sp500=1)
+    assert scale_handoff_legs(buys, 2) == dict(cash=-2, gold=0, bond=0, china_low_vol_dividend=0,
+                                             nasdaq100=1, sp500=1)
+    for invalid in (0, -1, True, 6, D('1.1')):
+        with pytest.raises(InvalidHandoff):
+            scale_handoff_legs(buys, invalid)
+    buys['bond'] = 2**60 + 5
+    for amount in (1, 13, 2**59, sum(buys.values())):
+        legs = scale_handoff_legs(buys, amount, 2**61)
+        assert sum(legs.values()) == 2**61
+        assert legs['cash'] == 2**61 - amount
+        assert all(0 <= legs[k] <= v for k, v in buys.items())
+
+
+def test_marginal_plan_floor_freeze_conflicts_disabled_and_parity():
+    from pam.calculation.asymmetric_capital import explain_allocation_plan
+
+    config = preset('BALANCED')
+    config['parameters']['settings.bond.enabled']['value'] = False
+    state = dict(reserved_minor=300, spent={}, queue={}, plan_buckets={'A': 'sp500', 'B': 'nasdaq100'})
+    p = dict(strategy_configuration=config, capital_ruleset='ROUND_3_7', capital_state=state,
+             accounts=[], data_status='FRESH')
+    captured = dict(floor=survival_floor(100, 0, 100, [], DAY), plan={}, phase='ACTIVE')
+    amounts = dict(cash_total=100, equity=0, bond=0, gold=0)
+    buckets = dict(sp500=0, nasdaq100=0, china_low_vol_dividend=0)
+    constraints = [dict(code='A', aggregation_codes=['B'], state='NORMAL')]
+
+    def explain(inflow):
+        return explain_allocation_plan(p, captured, amounts, buckets, constraints, hypothetical_inflow_minor=inflow)
+
+    assert explain(0)['reason'] == 'CAPITAL_PLAN_MISMATCH'
+    tiny = explain(100)
+    assert tiny['executable_minor'] == 0 and tiny['handoff_legs_minor']['cash'] == 100
+    marginal = explain(10500)
+    steps = marginal['steps']
+    assert steps['free_cash_minor'] == 0 and steps['tier1_gap_minor'] == 100
+    assert steps['disabled_groups'] == ['bond'] and marginal['plan']['buy_minor']['bond'] == 0
+    assert steps['limit_conflicts'][0]['codes'] == ['A', 'B']
+    split = steps['savings_split']
+    assert split['top_up_minor'] == 500 and split['tactical_minor'] > 0
+    assert marginal['executable_minor'] + sum(marginal['plan']['q1_minor'].values()) + (
+        marginal['plan']['unallocated_minor']) == split['strategic_minor']
+    captured['drawdown_alert'] = True
+    assert explain(10500)['steps']['savings_split']['tactical_minor'] == 0
+    assert captured['plan'] == {} and state['reserved_minor'] == 300
+
+
+def test_trial_coverage_partial_reserves_and_bond_sale(monkeypatch):
+    from pam.calculation import liabilities
+    from pam.calculation.portfolio_trial import simulate_coverage
+    from tests.unit.test_liabilities import debt, state
+
+    day = date(2026, 11, 8)
+    p = dict(financial_state=dict(payload=state(salary_minor=0, include_bonds=False,
+             liabilities=[debt(count=2)])), cash_bridge=dict(available_minor=16000),
+             cashflow=dict(events=[]), settled_bond_coupons=[], liability_forecast_policy=liabilities.POLICY,
+             dca_budget=dict(months={'2026-11': dict(application_minor=5000, remaining_minor=3000)}))
+    financial = dict(cash_budget=dict(total_minor=6000, remaining_fixed_minor=2000))
+    timeline = dict(state='PARTIAL', first_unknown_month='2026-12', reason='DCA_CALENDAR_BUDGET_UNKNOWN',
+                    include_cash=True, include_bonds=False,
+                    steps=[dict(shortfall_minor=0, intraday_after_payment_minor=0)])
+    monkeypatch.setattr(liabilities, 'coverage_timeline', lambda *args: timeline)
+    after = simulate_coverage(p, financial, day, dict(cash=D('-0.01'), gold=D('10')))['after']
+    assert after['state'] == 'PARTIAL' and after['first_unknown_month'] == '2026-12'
+    assert after['earliest_shortfall_date'] == '2026-11-15'
+    assert after['lowest_intraday_minor'] == -1 and after['max_shortfall_minor'] == 1
+    sale = simulate_coverage(p, financial, day, dict(cash=D('1'), bond=D('-1')))
+    assert sale['baseline']['state'] == 'PARTIAL'
+    assert sale['after']['state'] == 'UNAVAILABLE'
+    assert sale['after']['reason'] == 'BOND_SELL_CONTRACTS_UNSPECIFIED'
+    assert sale['after']['max_shortfall_minor'] is None
+    assert p['cash_bridge']['available_minor'] == 16000

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { maskMoney } from '../theme/privacy'
+import { coverageComparison, type PlanOptions } from './trialPlan'
+import { maskMoney, privacyMode } from '../theme/privacy'
 import { showMinor } from '../finance/contracts'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { ApiError, type ApiClient } from '../../api/client'
@@ -15,7 +16,7 @@ const row = shape({ weight:nullable(decimal), boundary_gap:v=>v==null?null:decim
 const snapshot = shape({ personal_total:decimal, strategic_base:decimal, us_share:nullable(decimal),
   over_cap:nullable(bool), floor_shortfall:nullable(decimal),
   rows:shape({ equity:row, cash:row, bond:row, gold:row, sp500:row, nasdaq100:row, china_low_vol_dividend:row }) })
-const decode = shape({ before:snapshot, after:snapshot, floor_delta:nullable(decimal) })
+const decode = shape({ coverage_comparison:coverageComparison, before:snapshot, after:snapshot, floor_delta:nullable(decimal) })
 const result = ref<ReturnType<typeof decode>>()
 const busy = ref(false), error = ref('')
 const sides = ['before','after'] as const
@@ -24,14 +25,27 @@ const panel = ref<HTMLElement>()
 const expanded = ref(false)
 const filled = ref(false)
 const automatic = ref(false)
+function scaledMinor(text:string) {
+  const [whole, fraction=''] = text.split('.')
+  return BigInt(whole+fraction.padEnd(2,'0'))
+}
+const coverageNotes:Record<string,string> = {
+  FINANCIAL_STATE_UNSET:'尚未设置财务状态',
+  CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED:'当月工资到账情况未确认',
+  BUDGET_CASH_OR_BOND_INPUT_UNSET:'预算、现金或债券依据缺失',
+  BOND_SELL_CONTRACTS_UNSPECIFIED:'卖出债券未指定合同，无法推算回款',
+  BOND_BUY_CASHFLOWS_EXCLUDED:'新增债券的未来回款未计入',
+  CASH_EXCLUDED:'现金未纳入覆盖', BONDS_EXCLUDED:'债券未纳入覆盖',
+  DCA_CALENDAR_BUDGET_UNKNOWN:'定投日历预算未知', FORECAST_INPUTS_INVALID:'预测依据无效',
+}
+const coverageFields = {earliest_shortfall_minor:'首次缺口金额', max_shortfall_minor:'最大缺口', lowest_intraday_minor:'日内最低余额'}
 const balancedCash = computed(()=>{
   let total = 0n
   for (const key of legs) {
     if (key==='cash') continue
     const text = changes[key]?.trim() || '0'
     if (!/^-?[0-9]{1,16}([.][0-9]{1,2})?$/.test(text)) return ''
-    const [whole, fraction=''] = text.split('.')
-    total += BigInt(whole+fraction.padEnd(2,'0'))
+    total += scaledMinor(text)
   }
   return showMinor(-total)
 })
@@ -41,6 +55,7 @@ function invalidate() {
   revision++
   busy.value=false
   filled.value=false
+  inflow.value=null
   result.value=undefined
   error.value=''
 }
@@ -54,11 +69,16 @@ function clearDraft() {
   for (const key of legs) changes[key]=''
   baselineChanged.value=false
 }
-function applyPlan(values:Record<string,string>) {
+const inflow = ref<string|null>(null)
+function applyPlan(values:Record<string,string>, options?:PlanOptions) {
   invalidate()
   baselineChanged.value=false
-  Object.assign(changes,values)
-  automatic.value=true
+  for (const key of legs) changes[key]=values[key] ?? '0'
+  automatic.value=options?.mode !== 'HYPOTHETICAL_INFLOW'
+  inflow.value=options?.mode === 'HYPOTHETICAL_INFLOW' ? options.inflow : null
+  if (inflow.value !== null && balancedCash.value) {
+    changes.cash=showMinor(scaledMinor(inflow.value) + scaledMinor(balancedCash.value))
+  }
   expanded.value=true
   filled.value=true
   void nextTick(() => panel.value?.scrollIntoView?.({ block:'start' }))
@@ -74,7 +94,7 @@ async function calculate() {
   try {
     const body = Object.fromEntries(legs.map(k=>[k,changes[k]?.trim()||'0']))
     if (automatic.value) body.cash=balancedCash.value
-    const response = readEnvelope(await props.client.request('/api/v1/portfolio/trial/',{method:'POST',body}),'asset-read-v1',decode)
+    const response = readEnvelope(await props.client.request('/api/v1/portfolio/trial/',{method:'POST',body:{...body,include_coverage:true}}),'asset-read-v1',decode)
     if (submitted!==revision) return
     if (response.run_id!==props.runId || response.data_generation!==props.dataGeneration) {
       error.value='估值批次已变化，请刷新配置后重新试算。'
@@ -102,12 +122,13 @@ async function calculate() {
       <p>仅模拟，不改变真实账本、持仓或定投。各项独立增减（元），买入填正数，卖出填负数。手动模式下用现金买入请同时填写现金负数。</p>
       <p>现金按策略口径调整，重算底线占用，不含在途申购。新增债券不计入合格短债，卖出优先扣减合格短债。</p>
       <p v-if="runId===null || dataGeneration===null" role="status">等待同版估值，请刷新配置偏差与下一笔。</p>
+      <p v-if="inflow !== null">假设流入 {{ maskMoney(inflow) }} 元，现金为流入减去本次买入。手动修改后请重新核对现金。</p>
       <form @submit.prevent="calculate">
         <fieldset :disabled="busy">
           <div class="trial-inputs">
             <label v-for="key in legs" :key="key">{{ labels[key] }}
-              <input v-if="automatic && key==='cash'" :value="balancedCash" readonly>
-              <input v-else v-model="changes[key]" type="text" placeholder="0.00" maxlength="20" pattern="-?[0-9]{1,16}([.][0-9]{1,2})?">
+              <input v-if="automatic && key==='cash'" :value="maskMoney(balancedCash)" readonly>
+              <input v-else v-model="changes[key]" :type="privacyMode?'password':'text'" autocomplete="off" placeholder="金额" maxlength="20" pattern="-?[0-9]{1,16}([.][0-9]{1,2})?">
             </label>
           </div>
           <label class="automatic"><input v-model="automatic" type="checkbox">自动从现金扣除净买入</label>
@@ -120,6 +141,20 @@ async function calculate() {
       <p v-if="error" role="alert">{{ error }}</p>
       <div v-if="result" aria-live="polite">
         <p>净外部变动 {{ maskMoney(display(scaled(result.after.personal_total)-scaled(result.before.personal_total))) }} 元 · 边界缺口为正表示不足，负值表示超额。</p>
+        <section v-if="result.coverage_comparison" class="coverage" aria-label="偿债覆盖对比">
+          <h3>偿债覆盖对比 · 元</h3>
+          <p>现金调整 {{ maskMoney(showMinor(result.coverage_comparison.cash_delta_minor)) }}，仅按纳入预测的现金计算。</p>
+          <div class="coverage-grid">
+            <article v-for="(item,index) in [result.coverage_comparison.baseline,result.coverage_comparison.after]" :key="index">
+              <strong>{{ index ? '试算后' : '试算前' }} · {{ {READY:'完整',PARTIAL:'部分可用',UNAVAILABLE:'不可用'}[item.state] }}（{{ item.state }}）</strong>
+              <p v-if="item.reason">{{ coverageNotes[item.reason] }} {{ item.reason }}</p>
+              <p v-if="item.first_unknown_month">首个未知月份 {{ item.first_unknown_month }}</p>
+              <p>首次缺口日 {{ item.earliest_shortfall_date ?? (item.state === 'READY' ? '无缺口' : '—') }}</p>
+              <p v-for="(title,key) in coverageFields" :key="key">{{ title }} {{ item[key] === null ? '—' : maskMoney(showMinor(item[key])) }}</p>
+              <small v-for="code in item.exclusions" :key="code">{{ coverageNotes[code] }}（{{ code }}）</small>
+            </article>
+          </div>
+        </section>
         <div class="comparison"><strong>配置权重</strong><strong>试算前</strong><strong>试算后</strong>
           <div class="asset-comparison" v-for="key in assets" :key="key">
             <span>{{ labels[key] }}</span>
@@ -142,6 +177,11 @@ async function calculate() {
   </section>
 </template>
 <style scoped>
+.trial { overflow-wrap:anywhere; }
+.coverage-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; margin-bottom:16px; }
+.coverage article { padding:12px; background:var(--pam-glass-inset); border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); }
+.coverage p { margin:5px 0; font-size:13px; }
+.coverage small { display:block; color:var(--pam-warning); }
 .trial { scroll-margin-top:calc(160px + var(--pam-safe-top)); }
 header,.automatic,.actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 h2 { font-size:17px; margin:0; }

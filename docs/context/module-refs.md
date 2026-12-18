@@ -97,6 +97,9 @@
 - `frontend/src/features/settings/formal-operations.spec.ts`
 - `frontend/src/features/market-references/market-references.spec.ts`
 - `frontend/src/features/bonds/bond-portfolio-trial.spec.ts`
+- `frontend/src/features/strategy/PlanSteps.vue`
+- `frontend/src/features/strategy/trialPlan.ts`
+- `frontend/tests/wealth-plan.spec.ts`
 - `docs/evidence/formal-account-admin-release-20261125.json`
 - `frontend/src/runtime.spec.ts`
 - `frontend/src/components/icons.spec.ts`

@@ -45,6 +45,17 @@ const { value: data, busy, error, refresh } = useResource(async () => {
   return result
 }, { key: () => 'performance:' + props.runId + ':' + period.value, transport: props.client })
 
+const benchmarks = computed(() => {
+  const result = data.value
+  if (!result) return []
+  const dates = new Set(result.curve.map(point => point.date))
+  return result.benchmarks.map(row => {
+    const start = row.curve[0]?.date, end = row.curve.at(-1)?.date
+    const aligned = row.curve.length >= 2 && start === result.start_date && end === result.end_date &&
+      row.curve.every((point,i) => dates.has(point.date) && (!i || point.date > row.curve[i-1]!.date))
+    return { ...row, start, end, aligned }
+  })
+})
 const chart = computed(() => {
   const result = data.value
   if (!result || result.curve.length < 2 || result.twr.state !== 'EVALUATED') return null
@@ -52,10 +63,10 @@ const chart = computed(() => {
   const values = result.curve.map(p => percent(p.twr, 6))
   const series: { name: string; values: (string | null)[] }[] = [{ name: '累计 TWR', values }]
   const bases: string[] = []
-  for (const row of result.benchmarks) {
+  for (const row of benchmarks.value) {
     const points = new Map(row.curve.map(p => [p.date, percent(p.rate, 6)]))
     const overlap = dates.filter(d => points.has(d))
-    if (!row.price_only || overlap.length < 2 || overlap.length !== points.size) continue
+    if (!row.aligned || !row.price_only || overlap.length < 2 || overlap.length !== points.size) continue
     bases.push(row.name + '（' + row.currency + '）从 ' + overlap[0] + ' 起算，至 ' + overlap.at(-1))
     series.push({ name: row.name, values: dates.map(d => points.get(d) ?? null) })
   }
@@ -86,7 +97,15 @@ function display(item: Metric) {
     <p v-else-if="busy" role="status">正在读取绩效…</p>
     <template v-else-if="data?.window === period">
       <small v-if="data.start_date && data.end_date">个人总资产 · {{ data.start_date }} 至 {{ data.end_date }}</small>
-      <small v-if="chart?.basis">{{ chart.basis }}</small>
+      <div class="basis">
+        <small>组合 · 人民币 CNY</small><small>累计 TWR</small><small>年化 MWR · ACT/365</small>
+      </div>
+      <small v-for="row in benchmarks" :key="row.name">
+        {{ row.name }}（{{ row.currency }}）从 {{ row.start ?? '—' }} 起算，至 {{ row.end ?? '—' }} ·
+        {{ row.aligned ? '起止日对齐' : '日期未对齐，不叠加' }} · {{ row.currency === 'CNY' ? '同币种' : '币种不同，仅作走势参考' }}
+        {{ row.price_only ? ' · 价格指数不含分红' : ' · 非价格指数，不叠加' }}
+      </small>
+      <small v-if="benchmarks.length">未折算汇率。币种或区间不同，不能直接比较收益率。</small>
       <ChartPanel v-if="chart" compact :chart="chart" collapsed-table height="auto" />
       <small v-if="!data.benchmarks.length || (chart && !chart.basis)">本区间暂无可比指数</small>
       <dl>
@@ -99,6 +118,7 @@ function display(item: Metric) {
           <dd v-else>区间内无回撤</dd>
         </div>
       </dl>
+      <small>期初基数非正时不计算 TWR。短于一年的 MWR 会放大短期波动，不代表全年实际收益。</small>
       <small v-if="data.unattributed_cash_change === null || /[1-9]/.test(data.unattributed_cash_change)">
         未归因现金变动 {{ data.unattributed_cash_change === null ? '缺少校对依据' : maskMoney(data.unattributed_cash_change) + ' 元' }}。余额校对和负债变化可能影响收益率。
       </small>
@@ -114,7 +134,9 @@ function display(item: Metric) {
 </template>
 
 <style scoped>
-.performance { display: grid; grid-template-columns:minmax(0,1fr); gap: 8px; }
+.basis { display:flex; flex-wrap:wrap; gap:6px; }
+.basis small { color:var(--pam-link); background:var(--pam-accent-soft); border-radius:var(--pam-pill-radius); padding:3px 8px; }
+.performance { overflow-wrap:anywhere; display: grid; grid-template-columns:minmax(0,1fr); gap: 8px; }
 .performance :deep(.chart-panel) { min-width:0; padding:0; border:0; box-shadow:none; }
 .performance :deep(.chart-canvas) { height: 220px; }
 @media (max-width: 650px) { .performance :deep(.chart-canvas) { height: 190px; } }

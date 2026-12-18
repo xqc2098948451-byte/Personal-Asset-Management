@@ -247,7 +247,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
           <strong v-if="model.dirtyCount.value || state.pending || errorPaths.length"> · 参数修改尚未保存，当前试算未采用草稿。</strong>
         </p>
         <CapitalStatus v-if="state.current?.schema_version === 4" :key="'capital-'+state.current.id" @assessment="assessment=$event" :client="client" :version="state.current" :blocked="state.pending || !!model.dirtyCount.value || state.recovery || !!state.error || !!errorPaths.length" @recovered="model.load(true)" />
-        <AllocationWorkbench @batch="batch=$event" @apply-plan="trial?.applyPlan($event)" :key="state.current.id" :client="client" :version="state.current" />
+        <AllocationWorkbench @batch="batch=$event" @apply-plan="(values, options) => trial?.applyPlan(values, options)" :key="state.current.id" :client="client" :version="state.current" />
         <PortfolioTrial ref="trial" :run-id="batch?.runId ?? null" :data-generation="batch?.dataGeneration ?? null" :client="client" :version="state.current.id" />
       </div>
       <div v-show="tab==='allocation'" class="strategy-content bento-card">

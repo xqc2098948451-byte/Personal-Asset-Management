@@ -2,6 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { ApiClient } from '../../api/client'
 import { fixtureTransport, wire } from '../../../tests/fixtures/read'
+import { comparisonFixture, planFixture } from '../../../tests/fixtures/trial-plan'
+import { coverageComparison, decodePlan, planPath, positiveMinor } from './trialPlan'
 import { assets, distances } from './allocation'
 import PortfolioTrial from './PortfolioTrial.vue'
 import RiskTimeline from '../risk/RiskTimeline.vue'
@@ -113,4 +115,63 @@ it('balances only executable purchases and invalidates the result but retains th
   expect(trial.text()).not.toContain('已保留试算草稿')
   workbench.unmount()
   trial.unmount()
+})
+
+it('checks exact cents, strips unknown fields and rejects inconsistent handoffs',()=>{
+  expect(positiveMinor('90071992547409.93')).toBe(9007199254740993n)
+  for (const v of ['0','-1','0.001','1e2','']) expect(positiveMinor(v)).toBeNull()
+  expect(decodePlan({...planFixture(),extra:1})).not.toHaveProperty('extra')
+  expect(()=>decodePlan({...planFixture(),executable_minor:299})).toThrow()
+  expect(()=>decodePlan({...planFixture(),hypothetical_inflow_minor:9007199254740992})).toThrow()
+  expect(coverageComparison(undefined)).toBeNull()
+  expect(coverageComparison(comparisonFixture)?.baseline.earliest_shortfall_minor).toBeNull()
+  expect(()=>coverageComparison({...comparisonFixture,after:{...comparisonFixture.after,state:'MAYBE'}})).toThrow()
+})
+
+it('uses the returned partial legs and retains the hypothetical cash remainder for coverage',async()=>{
+  const overview=wire.assets.overview
+  const version={...parseVersion(contract.current.data),id:overview.strategy_version_id,schema_version:4 as const}
+  const rows=Object.fromEntries(assets.map(key=>[key,{weight:null}]))
+  const before={personal_total:'10',strategic_base:'5',us_share:null,over_cap:null,floor_shortfall:null,rows}
+  const path='/api/v1/portfolio/trial/'
+  const plan={...overview,data:planFixture()}
+  const result={...overview,data:{before,after:before,floor_delta:null,coverage_comparison:{...comparisonFixture}}}
+  const transport=fixtureTransport({[planPath]:plan,[path]:result})
+  const client=transport as unknown as ApiClient
+  const workbench=mount(AllocationWorkbench,{props:{client,version}})
+  await flushPromises()
+  expect(workbench.text()).toContain('限额归属冲突')
+  expect(workbench.get<HTMLInputElement>('.budget input').element.value).toBe('3.00')
+  for (const amount of ['0','3.01','1.234']) {
+    await workbench.get('.budget input').setValue(amount)
+    expect(workbench.get('.budget button').attributes('disabled')).toBeDefined()
+  }
+  await workbench.get('select').setValue('HYPOTHETICAL_INFLOW')
+  await workbench.get('.plan-controls input').setValue('10')
+  plan.data=planFixture(1000)
+  await workbench.get('.plan-controls button').trigger('click')
+  await flushPromises()
+  await workbench.get('.budget input').setValue('1')
+  plan.data=planFixture(1000,100)
+  await workbench.get('.budget button').trigger('click')
+  await flushPromises()
+  expect(transport.calls.at(-1)).toMatchObject({options:{method:'POST',body:{hypothetical_inflow:'10',handoff_amount:'1'}}})
+  const trial=mount(PortfolioTrial,{props:{client,version:version.id,runId:overview.run_id,dataGeneration:overview.data_generation}})
+  const args=workbench.emitted<Parameters<typeof trial.vm.applyPlan>>('apply-plan')![0]!
+  expect(args[0]).toMatchObject({cash:'9.00',sp500:'0.33',bond:'0.67'})
+  trial.vm.applyPlan(...args)
+  await trial.get('form').trigger('submit')
+  await flushPromises()
+  expect(transport.calls.at(-1)).toMatchObject({options:{body:{cash:'9.00',include_coverage:true}}})
+  expect(trial.text()).toContain('90071992547409.93')
+  expect(trial.text()).toContain('2027-02')
+  expect(trial.text()).toContain('BOND_BUY_CASHFLOWS_EXCLUDED')
+  Object.assign(result.data.coverage_comparison,{after:{state:'UNAVAILABLE',reason:'BOND_SELL_CONTRACTS_UNSPECIFIED',exclusions:[]}})
+  await trial.get('input').setValue('-1')
+  await trial.get('form').trigger('submit')
+  await flushPromises()
+  expect(trial.text()).toContain('BOND_SELL_CONTRACTS_UNSPECIFIED')
+
+  trial.unmount()
+  workbench.unmount()
 })

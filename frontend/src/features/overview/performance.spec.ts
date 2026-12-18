@@ -36,6 +36,10 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
   expect(panel.get('table caption').text()).toContain('累计收益率')
   expect(panel.findAll('tbody tr')).toHaveLength(3)
   panel.unmount()
+  expect(view.text()).toContain('人民币 CNY')
+  expect(view.text()).toContain('ACT/365')
+  expect(view.text()).toContain('币种不同，仅作走势参考')
+  expect(view.text()).toContain('价格指数不含分红')
   expect(chart.basis).toContain('未折算汇率')
   expect(chart.series).toEqual([
     { name: '累计 TWR', values: ['0.000000', '-2.000000', '15.000000'] },
@@ -56,5 +60,24 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
   expect(view.text()).toContain('本区间暂无可比指数')
   expect(view.find('[role="alert"]').exists()).toBe(false)
   expect(paths).toEqual(['/api/v1/performance/?window=ALL', '/api/v1/performance/?window=1M'])
+  view.unmount()
+})
+
+it.each(['-0.00000001','0.00000001','-0.000'])('guards signed cash changes and mismatched dates (%s)',async amount=>{
+  const metric = {metric_key:'performance',state:'EVALUATED',value:'-0.01',unit:'RATIO',as_of_date:null,
+    input_dates:[],provenance:[],data_status:null,data_status_reason:null,not_evaluated_reason:null}
+  const curve = ['2026-01-01','2026-01-02','2026-01-03'].map(date=>({date,twr:'0',rate:'0'}))
+  const client = {async request<T>() {return {schema_version:'asset-read-v1',run_id:null,data:{
+    window:'ALL',convention:'EOD_EXTERNAL_FLOW',start_date:curve[0]!.date,end_date:curve[2]!.date,
+    twr:metric,annualized_mwr:{...metric,state:'NOT_EVALUATED',value:null,not_evaluated_reason:'NON_POSITIVE_BASE'},
+    max_drawdown:metric,peak_date:null,trough_date:null,recovery_date:null,duration_days:null,unrecovered_days:null,
+    curve,benchmarks:[{name:'错期',currency:'CNY',price_only:true,curve:curve.slice(1)}],unattributed_cash_change:amount,
+  }} as T}}
+  const view=mount(RealPerformance,{global:{stubs:{ChartPanel:true}},props:{client,runId:'r'}})
+  await flushPromises()
+  expect(view.text()).toContain('日期未对齐')
+  expect(view.text()).toContain('期初资产非正')
+  expect(view.getComponent({name:'ChartPanel'}).props('chart').series).toHaveLength(1)
+  expect(view.text().includes('未归因现金变动')).toBe(amount!=='-0.000')
   view.unmount()
 })

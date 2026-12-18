@@ -38,6 +38,8 @@ def _read_without_heartbeat(handler):
 app_name = 'asset_read'
 urlpatterns = [
     endpoint_path('fund-statements/preview/', fund_statements.preview, name='fund-statement-preview', methods=('post',)),
+    endpoint_path('portfolio/trial/plan/', _read_without_heartbeat(portfolio_trial.plan),
+                  name='portfolio-trial-plan', methods=('get', 'post')),
     endpoint_path('portfolio/trial/', portfolio_trial.trial, name='portfolio-trial', methods=('post',)),
     endpoint_path('finance/state/', financial_state, name='financial-state', methods=('get', 'post')),
     endpoint_path('finance/installments/preview/', installment_preview, name='installment-preview', methods=('post',)),

@@ -92,8 +92,8 @@
   },
   {
    "id": "finance",
-   "revision": 64,
-   "summary": "新增只读现金对账投影与可选偿债余额时间轴（日内先还后收与日终结余一致校验）；既有绩效与估值公式不变。",
+   "revision": 65,
+   "summary": "新增只读下一笔配置拆解与最大余数部分执行计算、假设流入试算及试算前后偿债覆盖对比；既有估值公式与冻结报告不变。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -167,8 +167,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 230,
-   "summary": "新增cash/reconciliation与coverage/timeline只读接口（零写库），集成资金对账、阶梯图及总览/债券跨页跳转。",
+   "revision": 231,
+   "summary": "新增trial/plan接口与include_coverage对比，落地三层财富变动桥、绩效基准对齐、配置步骤拆解及部分试算联动。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 109,
-   "summary": "同步v3.11.0工作包A+B规则说明与模块测试引用，CI与校验规则不变。",
+   "revision": 110,
+   "summary": "同步v3.12.0工作包C+D模块测试与前端试算引用，CI与校验规则不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -417,7 +417,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-18",
-  "summary": "正式 Web 与 Android v3.11.0 已发布并核验（cacfa19a，versionCode 41）。",
+  "summary": "v3.12.0 工作包C+D（三层财富桥、绩效口径对齐、配置拆解与偿债对比）待提交上线；线上现运行 v3.11.0（cacfa19a，versionCode 41）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -576,11 +576,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "fa9694866631fec988602028e8719443cedc78f62b0f8fc3b36f029af3faa22d",
-   "frontend": "3006a52f16ad2eaa3b3b54b6205ceab7a06a96d65c85ce862c0c110e268fb097",
+   "backend": "4262faec1f0d78e32e69cb770e2a05860911a1abdd750e2f847d9bb12291f758",
+   "frontend": "a630d65a5cee8f93c40fe14964fdc383f3f7ac0d3dfa4e166fdfb711ae869af0",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "c93562d1808175c818eb6cbac29f194c5ea9f5051d044b13ae35fc8fd3c7dbe6"
+   "references": "a02ce9d0803b535b4b2542016b7ae4a9f74df46a3b780e2908a750de784b17dd"
   }
  }
 }

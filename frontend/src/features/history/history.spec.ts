@@ -6,7 +6,7 @@ import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/clien
 import { chartOptionsForKind, periodChartColors } from '../../charts/options'
 import { clone, wire } from '../../../tests/fixtures/read'
 import { readDetail, readIndex, validId } from './contracts'
-import { frozenPositions, grossShare, months, reportPeriodTitle } from './presentation'
+import { wealthBridge, frozenPositions, grossShare, months, reportPeriodTitle } from './presentation'
 
 type Call = { path: string; options?: { method?: string; body?: unknown; idempotencyKey?: string } }
 function transport(overrides: Record<string, unknown> = {}) {
@@ -574,4 +574,23 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     expect((restored.get('[name="correction-reason"]').element as HTMLTextAreaElement).value).toBe(wire.history.snapshot_request.reason)
     expect(restored.find('[data-commit]').exists()).toBe(false); expect(unresolvedMutations.size).toBe(0); restored.unmount()
   })
+})
+
+it('bridges frozen totals, real positions and signed ledger entries at their original scales',()=>{
+  const review = {
+    totals:{gross:{change:'9007199254740993.000001'},net:{change:'9007199254740992.99'}},
+    assets:['gold','equity','bond','cash'].map((scope,i)=>({scope,change:['0.000001','9007199254740990','1','4'][i]!})),
+    pending_investment:{change:'1.00'},cash_reconciliation:{change:'-3'},
+    simulated_pending_investment:{change:'80'},unexplained_cash_change:'0.125',
+    cash_movements:{SALARY:'10',EXPENSE:'-2.125',INVESTMENT_BUY:'-6',BOND_COUPON:'2'},
+  }
+  const result = wealthBridge(review)
+  expect(result.layer1.debt_impact).toBe('-0.010001')
+  expect(result.layer2.real_sum).toBe(result.layer1.gross_change)
+  expect(result.layer2.simulated_pending_investment_change).toBe('80')
+  expect(result.layer3).toMatchObject({external_flow_F:'7.875',internal_flow_I:'-4',residual_R:'0.125'})
+  expect(wealthBridge({...review,pending_investment:null}).layer2.real_sum).toBeNull()
+  expect(wealthBridge({...review,assets:[]}).layer2.real_sum).toBeNull()
+  expect(wealthBridge({...review,cash_movements:null}).layer3.external_flow_F).toBeNull()
+  expect(wealthBridge(null).layer1.debt_impact).toBeNull()
 })

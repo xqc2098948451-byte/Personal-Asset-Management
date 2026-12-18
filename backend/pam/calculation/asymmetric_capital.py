@@ -74,7 +74,7 @@ def split_savings(amount, shortfall, tactical_share=Decimal('0.05'), paused=Fals
     return dict(top_up_minor=reserve, tactical_minor=tactical, strategic_minor=available - tactical)
 
 
-def allocate_increment(cash, holdings, bands, remaining):
+def allocate_increment(cash, holdings, bands, remaining, *, trace=None):
     """Allocate pro rata within each priority, deterministic residual cents. Never issue sales."""
     if cash < 0 or any(value < 0 for value in remaining.values()):
         raise ValueError('Negative budget')
@@ -86,12 +86,18 @@ def allocate_increment(cash, holdings, bands, remaining):
                               - holdings[key] - orders[key]) for key, (low, high) in bands.items()}
         demand = sum(deficits.values())
         budget = min(pending, demand)
+        if trace is not None:
+            stage = dict(deficits_minor=deficits, demand_minor=demand, budget_minor=budget,
+                         shares_minor=dict.fromkeys(deficits, 0))
+            trace['midpoint' if midpoint else 'lower'] = stage
         if not budget:
             continue
         amounts = {key: value * budget // demand for key, value in deficits.items()}
         residual = budget - sum(amounts.values())
         for key in sorted(amounts, key=lambda k: -(deficits[k] * budget % demand))[:residual]:
             amounts[key] += 1
+        if trace is not None:
+            stage['shares_minor'] = amounts
         for key, value in amounts.items():
             orders[key] += value
         pending -= budget
@@ -202,15 +208,19 @@ def remaining_limits(accounts, constraints, spent, budget, plan_buckets=None, *,
     return limits
 
 
-def equity_increment(budget, holdings, bands, limits):
+def equity_increment(budget, holdings, bands, limits, *, trace=None):
     cap = us_equity_cap()
     us = ('sp500', 'nasdaq100')
     domestic = 'china_low_vol_dividend'
     total = sum(holdings.values())
     current = sum(holdings[k] for k in us)
     capped = bool(total and current >= total * cap)
-    detail = allocate_increment(budget, holdings, bands, limits)
+    detail = allocate_increment(budget, holdings, bands, limits, trace=trace)
     buys = detail['buy_minor']
+    if trace is not None:
+        trace.update(us_cap=format(cap, 'f'), us_current_minor=current,
+                     us_cap_room_minor=0 if capped else max(0, int((total + sum(buys.values())) * cap) - current),
+                     before_cap_minor=buys.copy(), before_cap_q1_minor=detail['q1_minor'])
     if capped:
         buys.update(sp500=0, nasdaq100=0, china_low_vol_dividend=budget)
         detail.update(q1_minor={}, unallocated_minor=0)
@@ -264,13 +274,27 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
     if (not allocation.coverage_complete or floor['state'] == 'UNKNOWN'
             or allocation.cash_total.value is None or not parameter('settings.allocation.enabled')):
         return result
-    def bands(group, keys):
-        return {key: tuple(parameter(f'{group}.{key}.{side}') for side in ('lower', 'upper')) for key in keys}
     free = max(0, minor(allocation.cash_total.value) - floor['cash_used_minor']
                - floor['tier1_gap_minor'] - state['reserved_minor'])
     assets = {key: minor(getattr(allocation, key).value) for key in ('equity', 'bond', 'gold')}
     assets['bond'] -= floor['bond_used_minor']
-    plan = allocate_increment(free, assets, bands('allocation', assets), {})
+    equity = {key: sum(minor(pos.value) for pos in positions if pos.equity_bucket == key)
+              for key in ('sp500', 'nasdaq100', 'china_low_vol_dividend')}
+    result.update(_allocation_plan(p, parameter, assets, equity, constraints, fresh, free, ruleset))
+    return result
+
+
+def _allocation_plan(p, parameter, assets, equity, constraints, fresh, free, ruleset, *, trace=None):
+    state = p['capital_state']
+    result = {}
+    asset_trace = equity_trace = None
+    if trace is not None:
+        asset_trace, equity_trace = {}, {}
+        trace.update(allocation=asset_trace, equity=equity_trace)
+
+    def bands(group, keys):
+        return {key: tuple(parameter(f'{group}.{key}.{side}') for side in ('lower', 'upper')) for key in keys}
+    plan = allocate_increment(free, assets, bands('allocation', assets), {}, trace=asset_trace)
     disabled = set()
     for group in ('equity', 'bond', 'gold'):
         try:
@@ -284,8 +308,6 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
             disabled.add(group)
             plan['unallocated_minor'] += plan['buy_minor'][group]
             plan['buy_minor'][group] = 0
-    equity = {key: sum(minor(pos.value) for pos in positions if pos.equity_bucket == key)
-              for key in ('sp500', 'nasdaq100', 'china_low_vol_dividend')}
     budget = plan['buy_minor']['equity']
     conflicts = []
     if 'equity' in disabled:
@@ -298,9 +320,12 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
         if conflicts:
             result['limit_conflicts'] = sorted(conflicts, key=lambda row: row['codes'])
         allocate = equity_increment if ruleset else allocate_increment
-        detail = allocate(budget, equity, bands('equity', equity), limits)
+        detail = allocate(budget, equity, bands('equity', equity), limits, trace=equity_trace)
         if ruleset:
             plan.update(us_equity_share=detail['us_equity_share'], us_equity_capped=detail['us_equity_capped'])
+    if trace is not None:
+        trace.update(disabled_groups=sorted(disabled), qdii_remaining_minor=limits,
+                     limit_conflicts=result.get('limit_conflicts', []))
     plan['q1_destinations'] = ['MMF', 'SHORT_BOND']
     plan.update(equity_minor=detail['buy_minor'], q1_minor=detail['q1_minor'],
                 unallocated_minor=plan['unallocated_minor'] + detail['unallocated_minor'])
@@ -318,3 +343,81 @@ def capital_report(p, parameter, floor, allocation, positions, constraints, net,
                   anomaly=bool(conflicts) or any(row['state'] in (None, 'SUSPENDED') for row in constraints
                               if row['code'] in qdii_codes))
     return result
+
+
+class InvalidHandoff(ValueError):
+    pass
+
+
+def scale_handoff_legs(buys, handoff_executable_minor, hypothetical_inflow_minor=0):
+    """Largest remainders, breaking ties by the fixed trial leg order."""
+    keys = ('sp500', 'nasdaq100', 'china_low_vol_dividend', 'bond', 'gold')
+    if set(buys) != set(keys) or any(type(v) is not int or v < 0 for v in
+                                     (*buys.values(), hypothetical_inflow_minor)):
+        raise InvalidHandoff
+    total = sum(buys.values())
+    amount = handoff_executable_minor
+    if type(amount) is not int or not 0 < amount <= total:
+        raise InvalidHandoff
+    legs = {k: buys[k] * amount // total for k in keys}
+    order = sorted(keys, key=lambda k: -(buys[k] * amount % total))
+    for key in order[:amount - sum(legs.values())]:
+        legs[key] += 1
+    return dict(cash=hypothetical_inflow_minor - amount, **legs)
+
+
+def explain_allocation_plan(p, captured, amounts, equity, constraints, *,
+                            hypothetical_inflow_minor=0, handoff_executable_minor=None):
+    """Amounts and per-position-rounded equity buckets are in integer cents."""
+    from .context import arithmetic
+
+    inflow = hypothetical_inflow_minor
+    if type(inflow) is not int or inflow < 0:
+        raise ValueError('Invalid inflow')
+    config = p['strategy_configuration']
+    result = dict(state='UNAVAILABLE', hypothetical_inflow_minor=inflow,
+                  mode='HYPOTHETICAL_INFLOW' if inflow else 'EXISTING_CASH',
+                  parity_verified=None, plan=None, executable_minor=None, handoff_legs_minor=None)
+    if config['schema_version'] < 4:
+        return dict(result, reason='LEGACY_STRATEGY')
+    if not captured or captured.get('plan') is None:
+        return dict(result, reason='CAPITAL_PLAN_UNAVAILABLE')
+
+    def parameter(key):
+        item = config['parameters'].get(key)
+        if item is None:
+            return None
+        return Decimal(item['value']) if item['type'] == 'decimal' else item['value']
+
+    floor = captured['floor']
+    reserved = p['capital_state']['reserved_minor']
+    free = max(0, amounts['cash_total'] - floor['cash_used_minor'] - floor['tier1_gap_minor'] - reserved)
+    assets = {k: amounts[k] for k in ('equity', 'bond', 'gold')}
+    assets['bond'] -= floor['bond_used_minor']
+    trace = dict(cash_total_minor=amounts['cash_total'], floor_cash_minor=floor['cash_used_minor'],
+                 tier1_gap_minor=floor['tier1_gap_minor'], tactical_reserved_minor=reserved,
+                 free_cash_minor=free, holdings_minor=assets, equity_holdings_minor=equity,
+                 constraints_fresh=p['data_status'] == 'FRESH')
+    with arithmetic():
+        budget = free
+        if inflow:
+            paused = captured['phase'] != 'ACTIVE' or captured.get('drawdown_alert', False)
+            split = split_savings(inflow, floor['shortfall_minor'], parameter('asymmetric.tactical_share'), paused)
+            trace.update(savings_split=split, tactical_paused=paused)
+            budget = split['strategic_minor']
+        trace['budget_minor'] = budget
+        plan = _allocation_plan(p, parameter, assets, equity, constraints, trace['constraints_fresh'],
+                                budget, capital_generation(p), trace=trace)['plan']
+    if not inflow:
+        if plan != captured['plan'] or trace['limit_conflicts'] != captured.get('limit_conflicts', []):
+            return dict(result, reason='CAPITAL_PLAN_MISMATCH', parity_verified=False)
+        result['parity_verified'] = True
+    buys = dict(plan['equity_minor'], bond=plan['buy_minor']['bond'], gold=plan['buy_minor']['gold'])
+    executable = sum(buys.values())
+    amount = executable if handoff_executable_minor is None else handoff_executable_minor
+    if executable or handoff_executable_minor is not None:
+        legs = scale_handoff_legs(buys, amount, inflow)
+    else:
+        legs = dict(buys, cash=inflow)
+    return dict(result, state='READY', reason=None, steps=trace, plan=plan,
+                executable_minor=executable, handoff_executable_minor=amount, handoff_legs_minor=legs)

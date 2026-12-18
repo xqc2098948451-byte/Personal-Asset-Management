@@ -1,4 +1,4 @@
-import { privacyMode } from '../theme/privacy'
+import { maskMoney } from '../theme/privacy'
 import type { ChartData } from '../../api/types'
 import type { Detail, HistoryItem, Report, Snapshot } from './contracts'
 import { day } from '../read/decode'
@@ -55,10 +55,9 @@ export function historyMetric(snapshot: Snapshot | null, key: string) {
   return metric?.state === 'EVALUATED' ? metric.value : null
 }
 export function reportMoney(value: string | null | undefined) {
-  if (value != null && privacyMode.value) return '****'
   if (value == null) return '—'
   const [whole, cents] = fixedDecimal(value, 2).split('.')
-  return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + cents
+  return maskMoney(whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + cents)
 }
 function scaled(value: string, scale: number) {
   const [whole, fraction = ''] = value.split('.')
@@ -122,4 +121,38 @@ function unscale(n: bigint, scale: number) {
   if (scale === 0) return String(n)
   const digits = (n < 0n ? -n : n).toString().padStart(scale + 1, '0')
   return (n < 0n ? '-' : '') + digits.slice(0, -scale) + '.' + digits.slice(-scale)
+}
+
+type FrozenChange = { change:string|null }
+type BridgeReview = {
+  totals:{gross:FrozenChange; net:FrozenChange}
+  assets:Array<FrozenChange & {scope:string}>
+  pending_investment?:FrozenChange|null
+  simulated_pending_investment?:FrozenChange|null
+  cash_reconciliation?:FrozenChange|null
+  cash_movements:Record<string,string>|null
+  unexplained_cash_change:string|null
+}
+export function wealthBridge(review: BridgeReview|null) {
+  const gross_change = review?.totals.gross.change ?? null
+  const net_change = review?.totals.net.change ?? null
+  const assets = (['equity','bond','gold','cash'] as const).map(scope => {
+    const rows = review?.assets.filter(row => row.scope === scope)
+    return { scope, change: rows?.length === 1 ? rows[0]!.change : null }
+  })
+  const pending_investment_change = review?.pending_investment?.change ?? null
+  const cash_reconciliation_change = review?.cash_reconciliation?.change ?? null
+  const movements = review?.cash_movements ?? null
+  // Frozen ledgers are sparse. Only a present ledger implies zero for absent categories.
+  const sum = (...keys:string[]) => movements && reportSum(keys.map(key => movements[key] ?? '0'))
+  const external_flow_F = sum('SALARY','INCOME','EXPENSE')
+  const internal_flow_I = sum('INVESTMENT_BUY','INVESTMENT_SELL','BOND_COUPON','BOND_REDEMPTION')
+  const residual_R = movements && assets[3]?.change != null ? review?.unexplained_cash_change ?? null : null
+  return {
+    layer1: { gross_change, net_change, debt_impact: reportDifference(net_change, gross_change) },
+    layer2: { assets, pending_investment_change, cash_reconciliation_change,
+      real_sum: reportSum([...assets.map(row => row.change), pending_investment_change, cash_reconciliation_change]),
+      simulated_pending_investment_change: review?.simulated_pending_investment?.change ?? null },
+    layer3: { external_flow_F, internal_flow_I, residual_R, movements },
+  }
 }

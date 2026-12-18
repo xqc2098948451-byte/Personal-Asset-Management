@@ -4,7 +4,7 @@ import ChartPanel from '../../components/ChartPanel.vue'
 import AssetTrendControls from '../../components/AssetTrendControls.vue'
 import { periodChartColors, type PeriodChartData } from '../../charts/options'
 import type { Detail, Snapshot } from './contracts'
-import { frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf, reportSum, trend } from './presentation'
+import { wealthBridge, frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf, reportSum, trend } from './presentation'
 import { theme } from '../theme/seasonal-theme'
 import { assetTrend } from '../overview/trend'
 import type { AssetCategory } from '../read/daily-assets'
@@ -45,16 +45,21 @@ const assets = computed(() => scopes.map(scope => {
       : historyMetric(last.value?.snapshot ?? null, scope === 'cash' ? 'cashflow.balance' : 'allocation.' + scope),
   }
 }))
-const drivers = computed(() => {
-  const flows = review.value?.cash_movements
-  const external = flows ? reportSum(['SALARY', 'INCOME', 'EXPENSE'].map(k => flows[k] ?? '0')) : null
-  const { net, gross } = change.value
+const bridge = computed(() => wealthBridge(review.value))
+const layers = computed(() => {
+  const { layer1:a, layer2:b, layer3:c } = bridge.value
   return [
-    { label: '期初净资产', value: reportDifference(closing.value.net, net) },
-    { label: '净外部流入', value: external },
-    { label: '负债本金变化（减少为正）', value: reportDifference(net, gross) },
-    { label: '投资估值变化（含未归因差额）', value: reportDifference(gross, external) },
-    { label: '期末净资产', value: closing.value.net },
+    { title:'① 净资产变动 = 总资产变动 + 负债影响', rows:[
+      { label:'期初净资产', value:reportDifference(closing.value.net,a.net_change) },
+      { label:'总资产变动', value:a.gross_change }, { label:'负债本金变化（减少为正）', value:a.debt_impact },
+      { label:'净资产变动', value:a.net_change }, { label:'期末净资产', value:closing.value.net }] },
+    { title:'② 总资产变动明细', rows:[
+      ...b.assets.map(row => ({ label:scopeNames[row.scope], value:row.change })),
+      { label:'真实在途定投', value:b.pending_investment_change }, { label:'现金口径差额', value:b.cash_reconciliation_change },
+      { label:'真实变动合计', value:b.real_sum }] },
+    { title:'③ 账本现金变动 = F + I + R', rows:[
+      { label:'净外部流入', value:c.external_flow_F }, { label:'内部收付 I', value:c.internal_flow_I },
+      { label:'待核对差额 R', value:c.residual_R }] },
   ]
 })
 const cash = computed(() => assets.value.find(row => row.scope === 'cash'))
@@ -141,11 +146,18 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
     </dl>
     <section class="report-section attribution">
       <h3>本期净资产变化归因</h3>
-      <p v-if="drivers.some(row => row.value === null)" class="period-meta">部分依据缺失，缺项不按零计算。</p>
-      <dl><div v-for="(row, i) in drivers" :key="row.label">
-        <dt>{{ row.label }}</dt><dd>{{ i === 0 || i === 4 ? reportMoney(row.value) : signedMoney(row.value) }}</dd>
-      </div></dl>
-      <small>单位为元。净外部流入按冻结的工资、其他收入和支出合计。估值项为总资产变动扣除净流入后的余额，含校对等差额，不等同投资收益。</small>
+      <p v-if="layers.some(layer => layer.rows.some(row => row.value === null))" class="period-meta">部分依据缺失，缺项不按零计算。</p>
+      <template v-for="(layer,index) in layers" :key="layer.title">
+        <h4>{{ layer.title }}</h4>
+        <dl v-if="index === 0"><div v-for="(row,i) in layer.rows" :key="row.label">
+          <dt>{{ row.label }}</dt><dd>{{ i===0 || i===4 ? reportMoney(row.value) : signedMoney(row.value) }}</dd>
+        </div></dl>
+        <ul v-else class="bridge-items"><li v-for="row in layer.rows" :key="row.label">
+          <small>{{ row.label }}</small><strong>{{ signedMoney(row.value) }}</strong>
+        </li></ul>
+        <small v-if="index === 1">模拟在途变动 {{ signedMoney(bridge.layer2.simulated_pending_investment_change) }} 元，仅供核对，不计入合计。</small>
+      </template>
+      <small>单位为元。F 包含工资、其他收入和支出，I 包含投资买卖、票息及还本。R 为未解释的现金变动，不等同投资收益。</small>
     </section>
     <section class="report-section report-composition" aria-label="期末资产构成">
       <h3>期末资产构成</h3>
@@ -174,7 +186,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
       <h3>资金变化</h3>
       <div class="table-scroll"><table aria-label="报告期资金变化"><thead><tr><th>项目</th><th>金额（元）</th></tr></thead><tbody>
         <tr><th>{{ report ? '期初现金' : '上月末现金' }}</th><td>{{ reportMoney(cash?.opening) }}</td></tr>
-        <tr v-for="(value,key) in review?.cash_movements" :key="key"><th>{{ movementNames[key] ?? key }}</th><td>{{ signedMoney(value) }}</td></tr>
+        <tr v-for="(value,key) in bridge.layer3.movements" :key="key"><th>{{ movementNames[key] ?? key }}</th><td>{{ signedMoney(value) }}</td></tr>
         <tr v-if="review?.cash_movements == null"><th>实际收付</th><td>当期缺少冻结流水</td></tr>
         <tr v-if="direction(review?.unexplained_cash_change ?? null) !== 0"><th>待核对差额</th><td>{{ signedMoney(review?.unexplained_cash_change) }}</td></tr>
         <tr><th>{{ report ? '期间现金净变动' : '本月现金净变动' }}</th><td>{{ signedMoney(cash?.change) }}</td></tr><tr><th>{{ report ? '期末现金（账本）' : '本月末现金（账本）' }}</th><td>{{ reportMoney(cash?.closing) }}</td></tr>
@@ -216,6 +228,9 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
   border:1px solid var(--pam-border-soft);
   box-shadow:var(--pam-glass-rim);
 }
+.bridge-items { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:6px 16px; padding:0; margin:8px 0; }
+.bridge-items li { display:flex; align-items:baseline; justify-content:space-between; gap:6px; border-bottom:1px solid var(--pam-border-soft); padding:5px 0; font-size:13px; overflow-wrap:anywhere; }
+.attribution h4 { margin:14px 0 0; font-size:13px; }
 .attribution dl { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:10px 0; }
 .attribution dl > div { display:flex; flex-direction:column; justify-content:space-between; padding:10px; border-radius:var(--pam-control-radius); }
 .attribution dl > :is(:first-child,:last-child) { background:var(--pam-accent-soft); border-color:var(--pam-accent-border); }
