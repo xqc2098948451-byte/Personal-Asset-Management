@@ -417,7 +417,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-18",
-  "summary": "正式 Web 与 Android v4.1.0 已发布并核验（d0ca2723，versionCode 46），底仓采集与指数重合上线。",
+  "summary": "正式 Web 与 Android v4.2.0 已发布并核验（9139cd54，versionCode 47），全项目审查双向优化上线。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -434,8 +434,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v4.1.0 双端已发布，formal-fund-portfolio-v1 已激活（7 只全部入组），runtime-history/2026-12-18 持续写入。",
-  "formal_slice_verification": "12月18日 v4.1.0 双端 synced（d0ca2723 / versionCode 46）；06:05 日备与恢复（147表/696守卫）VERIFIED，0039 新表已过 refresh-schema 预检。"
+  "formal_slice_deployment": "v4.2.0 双端已发布，formal-fund-portfolio-v1 已激活，FMSA去重、CSV对账与409锁上线。",
+  "formal_slice_verification": "12月18日 v4.2.0 双端 synced（9139cd54 / versionCode 47）；06:05 日备与恢复（147表/696守卫）VERIFIED。"
  },
  "open_work": [
   {
@@ -581,7 +581,7 @@
    "frontend": "ede45dcf4574f445aefca3100634a319376a0a3f3802cbd60b4846efdb7a46cd",
    "tooling": "d13b5e2af4c8358541bbb5307d0d3993db001b1b38e3fefdb375d1efcbb27fbe",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "8ebab97741c4aa874420705cf1d36f70ffc54672be9681d67e08f49516db8577"
+   "references": "5a358ce5ed4e8cbe1be342e577239b426300456e2d12f3a9048eb5777dc470e6"
   }
  }
 }
