@@ -1,10 +1,10 @@
 import { withDefault } from '../finance/contracts'
 import { holdingFundName } from './fund-names'
-import { bool, day, decimal, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+import { bool, day, decimal, integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
 
 export const statuses = {
   DISCLOSURES_MISSING:'待补充披露 / 未知', REJECTED_FUTURE_DISCLOSURE:'披露晚于估值日，已拒绝',
-  MANUAL_REVIEW_REQUIRED:'需要人工复核', PARTIAL:'部分披露', READY:'披露完整',
+  MANUAL_REVIEW_REQUIRED:'需要人工复核', PARTIAL:'部分披露', READY:'披露可用',
 }
 // Django may encode a very small Decimal as 1E-8 or an empty sum as integer zero.
 function ratio(raw:unknown) {
@@ -59,7 +59,30 @@ const contribution = shape({
   ...route, portfolio_weight:weight, direct_weight:weight, target_weight:weight,
   target_equity_weight:weight, weight_of_nav:weight,
 })
+// Projection amounts can include fractional minor units. Keep Decimal strings intact.
+function marketValue(raw:unknown) {
+  if (typeof raw==='number') return integer(raw)
+  const value=decimal(raw)
+  return value.startsWith('-') ? invalid() : value
+}
+const security = {market:text, security_id:text}
+const indexGroup = shape({
+  index_id:text, index_name:text, member_codes:list(text), market_value_minor:marketValue,
+  portfolio_weight:ratio, ...coverage, holdings:list(shape({...security, weight_of_nav:ratio})),
+})
+const indexPair = shape({
+  index_a:text, index_b:text, overlap_lower_bound:nullable(ratio),
+  portfolio_common_exposure_lower_bound:nullable(ratio), common_securities:list(shape(security)),
+  member_pair_count:integer, member_pair_min:nullable(ratio), member_pair_max:nullable(ratio),
+})
+const ungroupedFund = shape({
+  share_code:text, parent_code:optionalText, index_id:optionalText, index_name:optionalText,
+  verification_status:text, reason:optionalText,
+})
 const fields = {
+  index_groups:withDefault(list(indexGroup),[]),
+  index_pairs:withDefault(list(indexPair),[]),
+  ungrouped_funds:withDefault(list(ungroupedFund),[]),
   ...coverage,
   funds:withDefault(list(shape({fund_code:text,...coverage})),[]),
   pairs:withDefault(list(shape({fund_a:text,fund_b:text,same_parent:withDefault(bool,false),overlap_lower_bound:weight})),[]),

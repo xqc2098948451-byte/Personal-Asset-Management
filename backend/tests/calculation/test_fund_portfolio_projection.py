@@ -4,6 +4,7 @@ from decimal import Decimal as D, localcontext
 import pytest
 
 from pam.calculation.fund_portfolio_projection import project_portfolio, select_disclosure
+from pam.market.fund_index_identity import resolve_fund_index
 
 DAY = date(2026, 10, 31)
 END = date(2026, 9, 30)
@@ -86,3 +87,67 @@ def test_full_precision_and_proxy():
         assert result['disclosed_coverage'] == D(t)**2 / 2
     assert result['proxy']['disclosed_coverage'] == D('.5')
     assert result['pairs'] == []
+
+
+def test_seven_funds_preserve_raw_pairs_and_compress_us_indices():
+    codes = ['007721', '050025', '000834', '015299', '016452', '025388', '999999']
+    rows = {c: [report(c, [item('X', f'.{i}')])] for i, c in enumerate(codes, 1)}
+    result = project_portfolio([position(c) for c in codes], rows, DAY)
+    assert result['status'] == 'PARTIAL'
+    assert result['disclosed_coverage'] == D('.4')
+    stock, = result['look_through']
+    assert stock['portfolio_weight'] == D('.4')
+    assert [c['share_code'] for c in stock['contributions']] == codes
+    assert result['pairs'] == [
+        dict(fund_a=a, fund_b=b, same_parent=False, overlap_lower_bound=D(f'.{i}'))
+        for i, a in enumerate(codes, 1) for b in codes[i:]]
+    assert [g['member_codes'] for g in result['index_groups']] == [codes[2:5], codes[:2]]
+    assert [f['share_code'] for f in result['ungrouped_funds']] == codes[5:]
+    assert all(f['verification_status'] == 'UNVERIFIED' for f in result['ungrouped_funds'])
+    pair, = result['index_pairs']
+    with localcontext() as ctx:
+        ctx.prec = 100
+        assert pair == dict(index_a='NASDAQ100', index_b='SP500', overlap_lower_bound=D('.15'),
+                            portfolio_common_exposure_lower_bound=D('.3') / 7,
+                            common_securities=[dict(market='US', security_id='X')],
+                            member_pair_count=6, member_pair_min=D('.1'), member_pair_max=D('.2'))
+
+
+def test_missing_member_value_and_proxy_isolation():
+    codes = ['007721', '050025', '016452', '000834', '009051', '999999']
+    positions = [dict(position(c, value), is_proxy=i >= 3)
+                 for i, (c, value) in enumerate(zip(codes, [1, 3, 1, 2, 2, 1]))]
+    rows = {c: [report(c, [item('X', '.8')])] for c in codes}
+    rows['050025'][0]['published_at'] = '2026-11-01'
+    with localcontext() as ctx:
+        ctx.prec = 4
+        result = project_portfolio(positions, rows, DAY)
+    nasdaq, sp = result['index_groups']
+    assert nasdaq['member_codes'] == ['016452']
+    assert sp['market_value_minor'] == 4 and sp['unknown_weight'] == D('.8')
+    assert sp['holdings'][0]['weight_of_nav'] == sp['disclosed_coverage'] == D('.2')
+    pair, = result['index_pairs']
+    assert pair['overlap_lower_bound'] == D('.2')
+    assert pair['portfolio_common_exposure_lower_bound'] == D('.08')
+    assert pair['member_pair_count'] == 1 and pair['member_pair_min'] == D('.8')
+    assert result['ungrouped_funds'] == []
+    proxy = result['proxy']
+    assert [g['member_codes'] for g in proxy['index_groups']] == [['009051'], ['000834']]
+    assert proxy['index_pairs'][0]['portfolio_common_exposure_lower_bound'] == D('.16')
+    assert proxy['ungrouped_funds'][0]['share_code'] == '999999'
+
+
+def test_dividend_identity_and_conflicting_bindings(monkeypatch):
+    codes = ['009051', '012761']
+    result = project_portfolio([position(c) for c in codes], {}, DAY)
+    assert [(g['index_id'], g['index_name']) for g in result['index_groups']] == [
+        ('000015', '上证红利'), ('000922', '中证红利')]
+    assert result['index_pairs'][0]['overlap_lower_bound'] is None
+    assert result['index_pairs'][0]['portfolio_common_exposure_lower_bound'] is None
+    assert result['index_pairs'][0]['member_pair_min'] is None
+    assert resolve_fund_index('025388')['reason'] == 'REVIEW_REQUIRED'
+    assert resolve_fund_index('999999', '009051')['verification_status'] == 'UNVERIFIED'
+    assert resolve_fund_index('009051', '012761')['verification_status'] == 'UNVERIFIED'
+    monkeypatch.setattr('pam.market.fund_index_identity._us_shares',
+                        lambda: {'007721': dict(parent_code='007721', target_index=['SP500', 'NASDAQ100'])})
+    assert resolve_fund_index('007721')['verification_status'] == 'UNVERIFIED'

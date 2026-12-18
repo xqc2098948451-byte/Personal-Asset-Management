@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 189,
-   "summary": "修复目标ETF联接表左对齐跨列截断，实测通过161130三季报；保留0039迁移与持仓披露采集范围门禁。",
+   "revision": 190,
+   "summary": "新增离线已核验指数身份解析器（美股目录与红利目录review_flag过滤）；保留TARGET表列边界修复与0039持仓披露采集。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -92,8 +92,8 @@
   },
   {
    "id": "finance",
-   "revision": 67,
-   "summary": "按估值日选择可用披露，联接基金穿透同期目标ETF一层，保留同母标识、个股贡献与未知权重。估值公式不变。",
+   "revision": 68,
+   "summary": "新增按已核验跟踪指数市值加权分组及跨指数组重合/共同暴露下限，保留原有组合穿透Top10与原始基金对；未核验单列。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -167,8 +167,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 234,
-   "summary": "优化持仓穿透与重合度面板展示：基金中文命名、正重合高亮、零重合与披露明细折叠，移除冗余调试标签。",
+   "revision": 235,
+   "summary": "持仓穿透默认按指数汇总对比跨指数重合，区分采集完整度与重仓占比文案，增强状态胶囊对比度并折叠同指数产品与原始基金对。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 112,
-   "summary": "同步持仓基金自动披露规则、测试入口与迁移摘要，校验工具不变。",
+   "revision": 113,
+   "summary": "同步持仓指数分组规则与基金穿透规则摘要，校验工具不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -577,11 +577,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "25a296611da23c9d382d73f736af775fe39eba1ec17fb71e297579c6f9c45420",
-   "frontend": "cd94e8e872377ad8a508883dfde5469a2240e9bd9ce5eaffc39d32046bad2556",
+   "backend": "299051e29d62ef23c24afc1dc4d8c652892eafe040156ef9f8f3f1040b47bf5f",
+   "frontend": "e673c08af0d09e64e753b9e039981ac2e87a5e37e7f7f7e02a65ac5017476b4e",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "fb0a7291b2dddbeb7d67887f02c011e31e661c7ceaafacbbc6566623bc5c3e4e"
+   "references": "3d2c590dd4072a5e080257a29ccd5ef61c091ed5cf988d0c929cfa64c7d7eb90"
   }
  }
 }

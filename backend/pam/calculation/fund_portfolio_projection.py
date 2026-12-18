@@ -2,6 +2,9 @@
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
+from itertools import combinations
+
+from pam.market.fund_index_identity import resolve_fund_index
 
 from .context import arithmetic
 from .fund_overlap import CST, Review, fraction, group, security
@@ -95,6 +98,70 @@ def project_share(code, disclosures, valuation_date, parents):
     return detail
 
 
+def _index_view(rows, pairs, denominator):
+    members = defaultdict(list)
+    by_code = {}
+    ungrouped = []
+    for fund, amount in rows:
+        identity = fund.get('index_identity') or {}
+        index = identity.get('index_id')
+        code = fund['share_code']
+        if identity.get('verification_status') != 'VERIFIED' or not isinstance(index, str) or not index:
+            ungrouped.append(dict(share_code=code, parent_code=fund['parent_code'], **identity))
+            continue
+        members[index].append((fund, Decimal(amount)))
+        by_code[code] = index
+
+    bounds = defaultdict(list)
+    for pair in pairs:
+        a, b = by_code.get(pair['fund_a']), by_code.get(pair['fund_b'])
+        if a and b and a != b:
+            bounds[tuple(sorted((a, b)))].append(pair['overlap_lower_bound'])
+
+    groups, exposures = [], {}
+    for index in sorted(members):
+        rows_in_group = members[index]
+        # Every valued member contributes to the denominator, even without a report.
+        value = sum((amount for _, amount in rows_in_group), Decimal(0))
+        amounts = defaultdict(Decimal)
+        for fund, amount in rows_in_group:
+            for item in fund['holdings']:
+                exposure = amount * item['weight_of_nav']
+                if exposure:
+                    amounts[security(item)] += exposure
+        coverage = sum(amounts.values(), Decimal(0)) / value if value else Decimal(0)
+        weights = {key: amount / value for key, amount in amounts.items()}
+        if value:
+            exposures[index] = (amounts, weights)
+        groups.append(dict(index_id=index, index_name=rows_in_group[0][0]['index_identity']['index_name'],
+                           member_codes=[fund['share_code'] for fund, _ in rows_in_group],
+                           market_value_minor=value, portfolio_weight=value / denominator,
+                           disclosed_coverage=coverage, unknown_weight=Decimal(1) - coverage,
+                           holdings=[dict(market=k[0], security_id=k[1], weight_of_nav=weights[k])
+                                     for k in sorted(weights)]))
+
+    index_pairs = []
+    for a, b in combinations(exposures, 2):
+        left, left_weights = exposures[a]
+        right, right_weights = exposures[b]
+        common = sorted(left.keys() & right.keys())
+        stats = bounds[a, b]
+        # Use original exposure amounts for I to avoid rounding V * (amount / V).
+        if not left or not right:
+            overlap = None
+            portfolio_common = None
+        else:
+            shared = sum((min(left[k], right[k]) for k in common), Decimal(0))
+            overlap = sum((min(left_weights[k], right_weights[k]) for k in common), Decimal(0))
+            portfolio_common = shared / denominator
+        index_pairs.append(dict(index_a=a, index_b=b, overlap_lower_bound=overlap,
+                                portfolio_common_exposure_lower_bound=portfolio_common,
+                                common_securities=[dict(market=k[0], security_id=k[1]) for k in common],
+                                member_pair_count=len(stats), member_pair_min=min(stats, default=None),
+                                member_pair_max=max(stats, default=None)))
+    return dict(index_groups=groups, index_pairs=index_pairs, ungrouped_funds=ungrouped)
+
+
 def _aggregate(rows, denominator):
     result = group(rows, (), denominator=denominator)
     parents = {}
@@ -117,14 +184,23 @@ def _aggregate(rows, denominator):
             item['security_name'] = sec_name
     for pair in result['pairs']:
         pair['same_parent'] = parents[pair['fund_a']] == parents[pair['fund_b']]
+    result.update(_index_view(rows, result['pairs'], denominator))
     return result
 
 
 def project_portfolio(positions, disclosures, valuation_date, *, parents=None):
     """Use only stored, single-layer projected weights. Client JSON uses calculate_overlap."""
-    details = {p['share_code']: project_share(p['share_code'], disclosures, valuation_date, parents or {})
-               for p in positions}
+    details = project_details((p['share_code'] for p in positions), disclosures, valuation_date, parents or {})
     return aggregate_positions(positions, details)
+
+
+def project_details(codes, disclosures, valuation_date, parents):
+    details = {}
+    for code in codes:
+        detail = project_share(code, disclosures, valuation_date, parents)
+        detail['index_identity'] = resolve_fund_index(code, detail['parent_code'])
+        details[code] = detail
+    return details
 
 
 def aggregate_positions(positions, details):

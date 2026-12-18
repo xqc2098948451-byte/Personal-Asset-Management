@@ -168,8 +168,8 @@
   {
    "id": "fund-portfolio-disclosure-auto",
    "status": "IMPLEMENTED",
-   "summary": "自动读取本账户持仓，按估值日筛选已发布的母基金披露。联接基金仅穿透同期目标ETF一层，个股权重为直接权重加目标占比乘ETF内权重。未披露部分未知，同母份额单独标识。待估值或待采集单列，手动预览不落库。未部署或现场验收。",
-   "refs": ["backend/pam/market/fund_portfolio_collection.py", "backend/pam/calculation/fund_portfolio_projection.py", "backend/pam/api/fund_portfolio_read.py", "backend/tests/api/test_fund_portfolio_overlap.py", "backend/tests/calculation/test_fund_portfolio_projection.py", "backend/tests/market/test_fund_portfolio_collection_job.py", "frontend/src/features/equity/FundOverlapPanel.vue", "frontend/src/views/EquityView.vue", "frontend/src/features/equity/fund-portfolio-overlap.spec.ts", "frontend/src/features/settings/settings.spec.ts"]
+   "summary": "自动读取本账户持仓，按估值日筛选已发布的母基金披露。联接基金仅穿透同期目标ETF一层，个股权重为直接权重加目标占比乘ETF内权重。仅单一已核验跟踪指数按持仓市值加权汇总指数篮子并区分篮子重合与组合共同暴露，缺披露不向成员分摊且前十大绝不归一至100%；未核验或待复核基金单列，待估值或待采集单列，手动预览不落库。",
+   "refs": ["backend/pam/market/fund_index_identity.py", "backend/pam/market/fund_portfolio_collection.py", "backend/pam/calculation/fund_portfolio_projection.py", "backend/pam/api/fund_portfolio_read.py", "backend/tests/api/test_fund_portfolio_overlap.py", "backend/tests/calculation/test_fund_portfolio_projection.py", "backend/tests/market/test_fund_portfolio_collection_job.py", "frontend/src/features/equity/FundOverlapPanel.vue", "frontend/src/views/EquityView.vue", "frontend/src/features/equity/fund-portfolio-overlap.spec.ts", "frontend/src/features/settings/settings.spec.ts"]
   }
  ]
 }

@@ -13,25 +13,42 @@ type Group = NonNullable<ReturnType<typeof decodeOverlap>['proxy']>
 const expanded = ref<string[]>([])
 const manual = ref(false)
 const canShowWeights = computed(() => result.value?.status==='READY' || result.value?.status==='PARTIAL')
-const coverageLabel = computed(() => {
+const acquisition = computed(() => {
   const data = result.value
-  if (!data) return busy.value ? '核验中' : '披露待更新'
-  if (!canShowWeights.value) return statuses[data.status]
+  if (!data || manual.value || data.mode==='MANUAL' || !canShowWeights.value) return null
   const pending = new Set(data.pending_holdings.map(row => row.share_code))
   const total = new Set([...data.owner_fund_codes, ...pending, ...data.disclosures.map(row => row.share_code)])
   const covered = data.disclosures.filter(row => row.disclosure && !pending.has(row.share_code)
-    && row.coverage_kind !== 'TARGET_UNAVAILABLE' && (row.disclosed_coverage===null || hasPositiveWeight(row.disclosed_coverage)))
+    && row.coverage_kind !== 'TARGET_UNAVAILABLE')
   const count = new Set(covered.map(row => row.share_code)).size
-  if (!total.size) return statuses[data.status]
-  return count===total.size ? `已穿透全部 ${count} 只` : `已穿透 ${count}/${total.size} 只`
+  if (!total.size) return null
+  const quantity = count===total.size ? `全部 ${count}` : `${count}/${total.size}`
+  return {count,total:total.size,description:`已获取${quantity} 只持仓基金可用持仓披露，`}
 })
-function group(name:string, data:Group) {
+const coverageLabel = computed(() => {
+  if (!result.value) return busy.value ? '核验中' : '披露待更新'
+  const info = acquisition.value
+  return info ? `已获取 ${info.count}/${info.total} 只` : statuses[result.value.status]
+})
+function splitPairs<T extends {overlap_lower_bound:string|null}>(pairs:T[]) {
   return {
-    name, data,
-    positive:data.pairs.filter(pair => hasPositiveWeight(pair.overlap_lower_bound)),
-    zero:data.pairs.filter(pair => pair.overlap_lower_bound!==null && !hasPositiveWeight(pair.overlap_lower_bound)),
-    unknown:data.pairs.filter(pair => pair.overlap_lower_bound===null),
+    positive:pairs.filter(pair => hasPositiveWeight(pair.overlap_lower_bound)),
+    zero:pairs.filter(pair => pair.overlap_lower_bound!==null && !hasPositiveWeight(pair.overlap_lower_bound)),
+    unknown:pairs.filter(pair => pair.overlap_lower_bound===null),
   }
+}
+function group(name:string, data:Group) {
+  const indices = new Map(data.index_groups.map(index => [index.index_id,index]))
+  const ungrouped = new Set(data.ungrouped_funds.map(fund => fund.share_code))
+  const fundPairs = indices.size
+    ? data.pairs.filter(pair => ungrouped.has(pair.fund_a) || ungrouped.has(pair.fund_b))
+    : data.pairs
+  const indexPairs = data.index_pairs.map(pair => {
+    const a = indices.get(pair.index_a), b = indices.get(pair.index_b)
+    return {...pair, label:`${a?.index_name ?? pair.index_a} × ${b?.index_name ?? pair.index_b}`,
+      members:(a?.member_codes.length ?? 0)+(b?.member_codes.length ?? 0)}
+  })
+  return {name,data,index:splitPairs(indexPairs),...splitPairs(fundPairs)}
 }
 const groups = computed(() => {
   const data = result.value
@@ -103,7 +120,9 @@ async function preview(empty=false) {
     <p class="note">
       <strong v-if="result && (result.mode==='MANUAL' || manual)">手动预览 · </strong>
       截至 {{ valuationDate ?? result?.owner_valuation_date ?? '服务端当日' }}
-      <template v-if="result && canShowWeights"> · 披露覆盖 {{ pct(result.disclosed_coverage) }}，未披露部分保持未知（未补全至 100%）</template>
+      <template v-if="result && canShowWeights">
+        · {{ acquisition?.description }}已识别重仓占权益组合 {{ pct(result.disclosed_coverage) }}（其余部分可能包括非前十大成分股、现金或衍生品等，保持未知，未补全至 100%）
+      </template>
     </p>
     <p v-if="error" role="status">{{ error }}</p>
     <div v-if="result?.pending_holdings.length" class="pending" role="status">
@@ -112,10 +131,38 @@ async function preview(empty=false) {
         {{ i ? '、' : '' }}{{ fundLabel(row.share_code) }} · {{ pendingLabel(row) }}
       </span>
     </div>
-    <article v-for="{name,data,positive,zero,unknown} in groups" :key="name">
+    <article v-for="{name,data,index,positive,zero,unknown} in groups" :key="name">
       <h3 v-if="name==='代理'">代理组（单列） · 披露覆盖 {{ pct(data.disclosed_coverage) }}</h3>
-      <h3>基金重仓重合提醒</h3>
-      <p class="note">重合下限仅计共同披露的持仓，逐项取较小净值权重。</p>
+      <template v-if="data.index_groups.length">
+        <h3>指数间重合提醒</h3>
+        <p class="note">按已核验的跟踪指数归组，按持仓市值加权。下限仅计共同披露的持仓。</p>
+        <div v-for="pair in index.positive" :key="pair.index_a + ':' + pair.index_b" class="pair index-card">
+          <b>{{ pair.label }}</b>
+          <strong>篮子重合下限 {{ pct(pair.overlap_lower_bound) }}</strong>
+          <div class="bar" aria-hidden="true"><span :style="{transform:'scaleX('+pair.overlap_lower_bound+')'}"></span></div>
+          <span>组合共同敞口下限 {{ pct(pair.portfolio_common_exposure_lower_bound) }}</span>
+          <small>{{ pair.members }} 只基金 · {{ pair.member_pair_count }} 对可比
+            <template v-if="pair.member_pair_min!==null && pair.member_pair_max!==null">
+              · 逐对重合 {{ pct(pair.member_pair_min) }} – {{ pct(pair.member_pair_max) }}
+            </template>
+          </small>
+        </div>
+        <details v-if="index.zero.length">
+          <summary>{{ index.zero.length }} 组指数暂无已披露重合（0.00%）</summary>
+          <p v-for="pair in index.zero" :key="pair.label">{{ pair.label }} · 0.00%</p>
+        </details>
+        <details v-if="index.unknown.length">
+          <summary>{{ index.unknown.length }} 组指数披露不足，暂不可比较</summary>
+          <p v-for="pair in index.unknown" :key="pair.label">{{ pair.label }} · 重合下限未知</p>
+        </details>
+        <p v-if="!data.index_pairs.length">暂无可比较的指数对。</p>
+      </template>
+      <h3 v-else>基金重仓重合提醒</h3>
+      <div v-if="data.ungrouped_funds.length" class="pending">
+        未核验单一跟踪指数，以下基金单独列示
+        <div v-for="fund in data.ungrouped_funds" :key="fund.share_code">{{ fundLabel(fund.share_code) }}</div>
+      </div>
+      <p v-if="!data.index_groups.length || data.ungrouped_funds.length" class="note">重合下限仅计共同披露的持仓，逐项取较小净值权重。</p>
       <div v-for="pair in positive" :key="JSON.stringify([pair.fund_a,pair.fund_b])" class="pair">
         <div>{{ fundLabel(pair.fund_a) }} 与 {{ fundLabel(pair.fund_b) }}
           <small v-if="pair.same_parent" class="pill">同一母基金</small>
@@ -136,7 +183,7 @@ async function preview(empty=false) {
           {{ fundLabel(pair.fund_a) }} 与 {{ fundLabel(pair.fund_b) }}
         </p>
       </details>
-      <p v-if="!data.pairs.length">缺少可比较的基金对。</p>
+      <p v-if="!data.index_groups.length && !data.pairs.length">缺少可比较的基金对。</p>
       <table v-if="data.look_through.length" class="holdings">
         <caption>
           <div class="heading">
@@ -167,6 +214,22 @@ async function preview(empty=false) {
         </tr></tbody>
       </table>
       <p v-else>暂无已披露的底层持仓。</p>
+      <details v-if="data.index_groups.length" class="products">
+        <summary>同指数产品与逐对明细</summary>
+        <div v-for="item in data.index_groups" :key="item.index_id" class="index-card">
+          <b>{{ item.index_name }} · {{ item.member_codes.length }} 只基金</b>
+          <div>组合权重 {{ pct(item.portfolio_weight) }} · 已披露 {{ pct(item.disclosed_coverage) }} · 未知 {{ pct(item.unknown_weight) }}</div>
+          <div v-for="code in item.member_codes" :key="code">{{ fundLabel(code) }}</div>
+        </div>
+        <details v-if="data.pairs.length" class="raw">
+          <summary>全部基金逐对明细（{{ data.pairs.length }} 对）</summary>
+          <p v-for="pair in data.pairs" :key="JSON.stringify([pair.fund_a,pair.fund_b])">
+            {{ fundLabel(pair.fund_a) }} 与 {{ fundLabel(pair.fund_b) }}
+            <small v-if="pair.same_parent">同一母基金</small>
+            · 重合下限 {{ pct(pair.overlap_lower_bound) }}
+          </p>
+        </details>
+      </details>
       <details v-if="data.funds.length && (name==='代理' || !result?.disclosures.length)">
         <summary>各基金披露占比</summary>
         <p v-for="fund in data.funds" :key="fund.fund_code">{{ fundLabel(fund.fund_code) }} · {{ pct(fund.disclosed_coverage) }}</p>
@@ -215,12 +278,14 @@ async function preview(empty=false) {
 .heading h2 { font-size:clamp(15px,5cqi,19px) }
 .note, small { color:var(--pam-muted) }
 .note { font-size:.85rem; margin:6px 0 0 }
-.pill { font-size:12px; border-radius:1em; padding:4px 8px; color:var(--pam-accent); background:var(--pam-inset); white-space:nowrap }
+.pill { font-size:12px; border-radius:1em; padding:4px 8px; color:var(--pam-text); background:var(--pam-inset); border:1px solid var(--pam-border-soft); font-weight:600; display:inline-block; box-sizing:border-box; max-width:100% }
 .pending { margin-top:12px; border-inline-start:3px solid var(--pam-accent-border); background:var(--pam-inset); padding:10px 12px; border-radius:var(--pam-control-radius); font-size:.9rem }
 article, .overlap > details { border-top:1px solid var(--pam-border-soft); margin-top:16px; padding-top:14px }
 h3 + h3 { margin-top:14px }
 .pair { margin:16px 0; font-size:.9rem }
-.pair strong { color:var(--pam-accent) }
+.pair strong { color:var(--pam-text) }
+.index-card { margin:12px 0; border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); padding:12px; font-size:.9rem }
+.products { margin-top:14px }
 .bar { width:100%; height:5px; background:var(--pam-inset); border-radius:5px; overflow:hidden }
 .bar span { display:block; height:100%; background:var(--pam-accent); transform-origin:left }
 summary { cursor:pointer; color:var(--pam-link); font-size:.9rem }

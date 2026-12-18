@@ -7,7 +7,7 @@ import json
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 
 from pam.calculation.fund_overlap import CST, Review, calculate_overlap
-from pam.calculation.fund_portfolio_projection import aggregate_positions, project_share
+from pam.calculation.fund_portfolio_projection import aggregate_positions, project_details
 from pam.calculation.models import ValuationRun
 from pam.calculation.portfolio_scenarios import equity_positions
 from pam.history.provenance import eligible_publication
@@ -131,7 +131,8 @@ def owner_portfolio(owner, requested, now):
     historical = requested is not None and requested < today
     day = requested or today
     data = dict(calculate_overlap([], [], day), mode='AUTO', funds=[], pending_holdings=[],
-                owner_fund_codes=[], owner_valuation_date=None, run_id=None, disclosures=[])
+                owner_fund_codes=[], owner_valuation_date=None, run_id=None, disclosures=[],
+                index_groups=[], index_pairs=[], ungrouped_funds=[])
     try:
         if historical:
             manifest, metrics, run_id = _historical(owner, day, now)
@@ -154,7 +155,7 @@ def owner_portfolio(owner, requested, now):
         if not historical:
             held.update(held_equity_share_codes(owner_ids=(owner,), at=now))
         stored, parents = _stored(held, day)
-        details = {code: project_share(code, stored, day, parents) for code in sorted(held)}
+        details = project_details(sorted(held), stored, day, parents)
         summaries = [{k: v for k, v in detail.items() if k != 'holdings'} for detail in details.values()]
         data.update(owner_fund_codes=sorted(codes), owner_valuation_date=day if run_id else None,
                     run_id=run_id, disclosures=summaries,

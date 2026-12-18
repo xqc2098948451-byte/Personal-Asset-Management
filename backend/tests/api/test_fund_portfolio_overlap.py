@@ -82,6 +82,14 @@ def test_auto_projection(asset_browser, asset_env, monkeypatch):
     assert Decimal(data['denominator_minor']) == Decimal('600.6')
     assert Decimal(data['disclosed_coverage']) == Decimal('.0057')
     assert data['pairs'][0]['same_parent']
+    group, = data['index_groups']
+    assert group['member_codes'] == ['016452', '016453']
+    assert group['index_name'] == '纳斯达克100指数'
+    assert data['index_pairs'] == []
+    assert data['ungrouped_funds'][0]['share_code'] == '000001'
+    identity = next(d['index_identity'] for d in data['disclosures'] if d['share_code'] == '016453')
+    assert identity == data['funds'][1]['index_identity'] == dict(
+        index_id='NASDAQ100', index_name='纳斯达克100指数', verification_status='VERIFIED', reason=None)
     assert data['look_through'][0]['security_id'] == 'NVDA'
     assert len(data['look_through'][0]['contributions']) == 2
     missing = data['funds'][2]
@@ -92,6 +100,22 @@ def test_auto_projection(asset_browser, asset_env, monkeypatch):
     manual = dict(fund_code='A', parent_fund_code='P', holdings=[], portfolio_weight='1',
                   published_at='2026-10-20', report_end_date='2026-09-30')
     assert post(asset_browser, POST, dict(funds=[manual])).json()['data']['reason'] == 'FOF_ALLOCATION_UNVERIFIED'
+
+
+def test_auto_cross_index_and_manual_preview(asset_browser, monkeypatch):
+    context(monkeypatch, [(c, 1, '1') for c in ('007721', '016452', '025388')])
+    data = both(asset_browser)
+    assert data['status'] == 'DISCLOSURES_MISSING'
+    assert data['ungrouped_funds'][0]['reason'] == 'REVIEW_REQUIRED'
+    pair, = data['index_pairs']
+    assert pair['member_pair_count'] == 0 and pair['member_pair_max'] is None
+    assert pair['overlap_lower_bound'] is None and pair['portfolio_common_exposure_lower_bound'] is None
+    funds = [dict(fund_code=c, holdings=[dict(market='US', security_id='X', weight_of_nav='1')],
+                  portfolio_weight='.5', published_at='2026-10-20', report_end_date='2026-09-30')
+             for c in ('007721', '016452')]
+    preview = post(asset_browser, POST, dict(funds=funds)).json()['data']
+    assert preview['mode'] == 'MANUAL' and len(preview['pairs']) == 1
+    assert {'index_groups', 'index_pairs', 'ungrouped_funds'}.isdisjoint(preview)
 
 
 def test_missing_metric_fails_closed(history_browser, monkeypatch):

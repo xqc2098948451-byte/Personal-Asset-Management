@@ -38,6 +38,8 @@ it('previews pasted JSON and clears it when the owner changes',async()=>{
   expect(w.text()).toContain('重合下限 12.00%')
   expect(w.text()).toContain('代理组（单列）')
   expect(w.text()).toContain('手动预览')
+  expect(w.get('article h3').text()).toBe('基金重仓重合提醒')
+  expect(w.find('.products').exists()).toBe(false)
   expect(w.text()).not.toMatch(/AUTO|MANUAL/)
   state.accountId++
   await flushPromises()
@@ -55,4 +57,28 @@ it('labels markets, funds and pending states without exposing diagnostic codes',
     last_collection_reason:'PORTFOLIO_FAILED'}]}).pending_holdings
   expect(pendingLabel(row!)).toBe('目标 ETF 待采集')
   expect([null,'0','0.000','0.'+'0'.repeat(350)+'1','1'].map(hasPositiveWeight)).toEqual([false,false,false,true,true])
+})
+
+it('decodes index baskets and proxy pairs losslessly and rejects malformed evidence',()=>{
+  const security={market:'US',security_id:'X'}
+  const basket={index_id:'A',index_name:'甲',member_codes:['a'],market_value_minor:'9007199254740993.01',
+    portfolio_weight:'0.123456789012345678901',disclosed_coverage:'1E-8',unknown_weight:'0.99999999',
+    holdings:[{...security,weight_of_nav:'1E-8'}]}
+  const pair={index_a:'A',index_b:'B',overlap_lower_bound:'1E-8',portfolio_common_exposure_lower_bound:'1.23E-10',
+    common_securities:[security],member_pair_count:1,member_pair_min:'1E-8',member_pair_max:'1E-8'}
+  const fields={index_groups:[basket],index_pairs:[pair],ungrouped_funds:[{share_code:'C',parent_code:null,
+    verification_status:'UNVERIFIED',reason:'UNKNOWN_SHARE',index_id:null,index_name:null}]}
+  const decoded=decodeOverlap({status:'PARTIAL',...fields,proxy:fields})
+  expect(decoded.index_groups[0]).toEqual({...basket,disclosed_coverage:'0.00000001',
+    holdings:[{...security,weight_of_nav:'0.00000001'}]})
+  expect(decoded.proxy?.index_groups).toEqual(decoded.index_groups)
+  expect(decoded.proxy?.index_pairs).toEqual(decoded.index_pairs)
+  expect(decoded.proxy?.ungrouped_funds).toEqual(fields.ungrouped_funds)
+  expect(decoded.index_pairs[0]).toMatchObject({...pair,overlap_lower_bound:'0.00000001',
+    portfolio_common_exposure_lower_bound:'0.000000000123',member_pair_min:'0.00000001',member_pair_max:'0.00000001'})
+  for(const invalid of [{index_groups:[{...basket,portfolio_weight:0.25}]},
+    {index_groups:[{...basket,market_value_minor:9007199254740992}]},
+    {index_pairs:[{...pair,member_pair_count:-1}]},{index_pairs:[{...pair,member_pair_min:'1.01'}]},
+    {ungrouped_funds:[{share_code:12}]}])
+    expect(()=>decodeOverlap({status:'PARTIAL',proxy:invalid})).toThrow()
 })
