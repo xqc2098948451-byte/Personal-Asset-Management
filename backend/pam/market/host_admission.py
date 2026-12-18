@@ -12,6 +12,11 @@ def _key(host):
     from .fund_return_scope import enabled
     from pam.jobs.collection_context import current
     worker=current()
+    if worker and worker[0] == 'fund-portfolio':
+        from .fund_portfolio_policy import require_live_setting
+        from .fund_portfolio_transport import PROFILE_HOST
+        require_live_setting()
+        allowed.add(PROFILE_HOST)
     if enabled() and worker is not None and worker[0]=='fund-returns':
         allowed|={'workplace.vanguard.com','personal1.vanguard.com','www.invesco.com','dng-api.invesco.com','www.safe.gov.cn'}
     from . import dividend_return_scope

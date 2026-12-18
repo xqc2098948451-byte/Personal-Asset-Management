@@ -167,3 +167,59 @@ def test_announcement_admission_is_forward_only_and_reversible(env, tmp_path, mo
     assert not JobDefinition.objects.filter(job_key__in=new_keys, enabled=True).exists()
     assert not JobDefinition.objects.filter(job_key__in=new_keys, next_slot__isnull=False).exists()
     assert SystemSetting.objects.get(pk=key).value == manifest
+
+
+def test_fund_portfolio_admission_is_idempotent_and_reversible(env, tmp_path, monkeypatch):
+    from pam.api import formal_evidence
+    from pam.jobs.management.commands import configure_formal_collection as command
+    from pam.jobs.models import JobDefinition, SystemSetting
+    from pam.market import formal_reference_schedule, fund_portfolio_policy
+
+    active = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    manifest = {'active_from': active.isoformat(), 'jobs': sorted(formal_collection_scope.JOBS)}
+    SystemSetting.objects.create(pk=formal_collection_scope.SETTING_KEY, value=manifest, version=1)
+    binding = lambda: ('https://formal.example', 'fixture-db', tmp_path)
+    monkeypatch.setattr(formal_reference_schedule, 'deployment_binding', binding)
+    monkeypatch.setattr(formal_evidence, 'read_formal_evidence', lambda *_: manifest)
+    monkeypatch.setattr(formal_collection_scope, 'admission_manifest', lambda *_: manifest)
+    monkeypatch.setattr(command, 'deployment_binding', binding)
+    monkeypatch.setattr(command, 'os', SimpleNamespace(name='posix'))
+    monkeypatch.setattr(command, 'utc_now', lambda: active)
+    monkeypatch.setattr(command, '_scheduler_inactive', lambda: None)
+
+    assert fund_portfolio_policy.JOB not in formal_collection_scope.require_collection(active).job_keys
+    for _ in range(2):
+        call_command('configure_formal_collection', 'enable-fund-portfolio', database='fixture-db')
+    admitted = formal_collection_scope.require_collection(active)
+    assert fund_portfolio_policy.JOB in admitted.job_keys
+    assert admitted.portfolio_binding == fund_portfolio_policy.expected_manifest(manifest)['market_admission_sha256']
+
+    JobDefinition.objects.create(
+        job_key=fund_portfolio_policy.JOB,
+        handler_key=fund_portfolio_policy.JOB,
+        start_at=active,
+        interval_seconds=1800,
+        next_slot=active + timedelta(minutes=30),
+    )
+    fund_portfolio_policy.wakeup()
+    assert SystemSetting.objects.filter(pk=fund_portfolio_policy.WAKE).exists()
+
+    call_command('configure_formal_collection', 'disable-fund-portfolio', database='fixture-db')
+    call_command('configure_formal_collection', 'disable-fund-portfolio', database='fixture-db')
+    disabled = formal_collection_scope.require_collection(active)
+    assert fund_portfolio_policy.JOB not in disabled.job_keys
+    assert disabled.portfolio_binding is None
+    assert SystemSetting.objects.get(pk=fund_portfolio_policy.KEY).value == fund_portfolio_policy.disabled_manifest(manifest)
+    assert SystemSetting.objects.get(pk=fund_portfolio_policy.WAKE).value is False
+    assert not JobDefinition.objects.filter(job_key=fund_portfolio_policy.JOB, enabled=True).exists()
+    assert not JobDefinition.objects.filter(job_key=fund_portfolio_policy.JOB, next_slot__isnull=False).exists()
+
+    call_command('configure_formal_collection', 'enable-fund-portfolio', database='fixture-db')
+    restored = formal_collection_scope.require_collection(active)
+    assert fund_portfolio_policy.JOB in restored.job_keys
+    assert restored.portfolio_binding == admitted.portfolio_binding
+    reloaded = JobDefinition.objects.get(job_key=fund_portfolio_policy.JOB)
+    assert reloaded.enabled is True
+    assert reloaded.version_bindings[fund_portfolio_policy.KEY] == 3
+    fund_portfolio_policy.wakeup()
+    assert SystemSetting.objects.get(pk=fund_portfolio_policy.WAKE).value is True

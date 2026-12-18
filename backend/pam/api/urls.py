@@ -39,6 +39,8 @@ app_name = 'asset_read'
 urlpatterns = [
     endpoint_path('portfolio/trial/scenarios/', portfolio_trial.scenarios, name='portfolio-scenarios', methods=('post',)),
     endpoint_path('equity/overlap/', equity.overlap, name='equity-overlap', methods=('post',)),
+    endpoint_path('equity/portfolio-disclosures/', _read_without_heartbeat(equity.portfolio_disclosures),
+                  name='equity-portfolio-disclosures'),
     endpoint_path('fund-statements/preview/', fund_statements.preview, name='fund-statement-preview', methods=('post',)),
     endpoint_path('portfolio/trial/plan/', _read_without_heartbeat(portfolio_trial.plan),
                   name='portfolio-trial-plan', methods=('get', 'post')),

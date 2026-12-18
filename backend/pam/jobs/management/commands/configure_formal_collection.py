@@ -24,6 +24,7 @@ from pam.jobs.formal_collection_scope import (
     fx_admission, policy_settings, require_collection, verify_policy_bindings,
 )
 from pam.jobs.models import JobDefinition, SystemSetting
+from pam.market import fund_portfolio_policy as portfolio
 from pam.market.evidence import BodyStore
 from pam.market.formal_calendar_seed import MAX_BUNDLE_BYTES, import_calendar_seed
 from pam.market.formal_reference_schedule import deployment_binding
@@ -92,6 +93,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('action', choices=['activate', 'withdraw', 'enable-fx',
+                                               'enable-fund-portfolio', 'disable-fund-portfolio',
                                                'enable-announcement-split', 'disable-announcement-split',
                                                'enable-rolling-announcement-split', 'disable-rolling-announcement-split'])
         parser.add_argument('--database', required=True)
@@ -110,6 +112,8 @@ class Command(BaseCommand):
         if options['action'] in ('enable-rolling-announcement-split', 'disable-rolling-announcement-split'):
             return self._configure_announcement_split(
                 enabled=options['action'] == 'enable-rolling-announcement-split', rolling=True)
+        if options['action'] in ('enable-fund-portfolio', 'disable-fund-portfolio'):
+            return self._configure_fund_portfolio(enabled=options['action'] == 'enable-fund-portfolio')
         if options['action'] == 'enable-fx':
             require_collection(utc_now())
 
@@ -220,6 +224,64 @@ class Command(BaseCommand):
         if not changed:
             status = 'ALREADY_' + status
         self.stdout.write(('FORMAL_ROLLING_ANNOUNCEMENT_SPLIT_' if rolling else 'FORMAL_ANNOUNCEMENT_SPLIT_') + status)
+
+    def _configure_fund_portfolio(self, *, enabled):
+        now = utc_now()
+        if enabled:
+            require_collection(now)
+
+        def configure():
+            manifest = SystemSetting.objects.get(pk=SETTING_KEY, version=1).value
+            row = SystemSetting.objects.filter(pk=portfolio.KEY).first()
+            target_value = portfolio.expected_manifest(manifest) if enabled else portfolio.disabled_manifest(manifest)
+            if not enabled:
+                changed = False
+                if row is not None and row.value != target_value:
+                    if portfolio.admission(manifest) is not None:
+                        SystemSetting.objects.filter(pk=portfolio.KEY, version=row.version).update(
+                            value=target_value, version=row.version + 1, updated_at=now)
+                        changed = True
+                wake = SystemSetting.objects.filter(pk=portfolio.WAKE, value=True).first()
+                if wake is not None:
+                    SystemSetting.objects.filter(pk=portfolio.WAKE, version=wake.version).update(
+                        value=False, version=wake.version + 1, updated_at=now)
+                    changed = True
+                jobs = JobDefinition.objects.filter(job_key=portfolio.JOB)
+                if jobs.filter(enabled=True).update(enabled=False, config_version=F('config_version') + 1):
+                    changed = True
+                jobs.update(next_slot=None)
+                return changed
+
+            if row is None:
+                SystemSetting.objects.create(pk=portfolio.KEY, version=1, value=target_value)
+                version = 1
+                changed = True
+            elif row.value == target_value:
+                version = row.version
+                changed = False
+            elif row.value == portfolio.disabled_manifest(manifest):
+                version = row.version + 1
+                SystemSetting.objects.filter(pk=portfolio.KEY, version=row.version).update(
+                    value=target_value, version=version, updated_at=now)
+                changed = True
+            else:
+                raise CommandError(f'Existing collection policy differs for {portfolio.KEY}.')
+
+            job = JobDefinition.objects.filter(job_key=portfolio.JOB).first()
+            if job is not None:
+                bindings = {SETTING_KEY: 1, portfolio.KEY: version}
+                if not job.enabled or job.version_bindings != bindings:
+                    JobDefinition.objects.filter(pk=job.pk, config_version=job.config_version).update(
+                        enabled=True, version_bindings=bindings, config_version=job.config_version + 1)
+            return changed
+
+        changed = run_short_write(configure, idempotent=True, max_attempts=3)
+        if enabled:
+            if not require_collection(utc_now()).portfolio_binding:
+                raise CommandError('Formal fund portfolio collection admission did not verify.')
+            self.stdout.write('FORMAL_FUND_PORTFOLIO_ADMITTED' if changed else 'FORMAL_FUND_PORTFOLIO_ALREADY_ADMITTED')
+            return
+        self.stdout.write('FORMAL_FUND_PORTFOLIO_WITHDRAWN' if changed else 'FORMAL_FUND_PORTFOLIO_ALREADY_WITHDRAWN')
 
     def _withdraw(self, root):
         try:

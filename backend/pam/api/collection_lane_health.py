@@ -6,6 +6,7 @@ LABELS={'fund-nav':'基金净值','fund-metadata':'基金基础资料','fund-ann
     'fund-fees':'基金交易费率','abc-bond':'农行报价与资料补齐','yield-curve':'收盘收益率曲线',
     'valuation':'持仓估值','SP500':'标普500参考行情','NASDAQ100':'纳斯达克100参考行情',
     'SGE_AU9999':'国内黄金参考行情','XAU_CFD':'国际黄金CFD参考行情'}
+LABELS['fund-portfolio']='持仓基金底层持仓披露'
 LABELS['fund-returns']='基金季度与年度收益对比'
 LABELS.update({'dividend-nav':'红利基金净值与资料', 'dividend-returns':'红利季度与年度收益对比',
                'dividend-fees':'红利基金交易费率', 'calendar':'官方交易日历'})
@@ -372,6 +373,11 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         if run:
             row.update(status={'RUNNING':'RUNNING','FAILED':'FAILED'}.get(run.status,'UNKNOWN'),
                 business_date=run.last_success_data_date,reason=run.error_category or None)
+            if lane == 'fund-portfolio' and run.status == 'SUCCEEDED':
+                from pam.market.models import FundPortfolioResult
+                published = FundPortfolioResult.objects.filter(attempt__slot_at=run.scheduled_slot,
+                    disclosure__observed_at__gte=run.started_at, completed_at__lte=at).exists()
+                row.update(status='CHANGED' if published else 'UNCHANGED', checked_at=run.finished_at)
             if lane == FX_LANE:
                 _fx_result(row, run, at)
             report=reports.get(sources.get(lane))

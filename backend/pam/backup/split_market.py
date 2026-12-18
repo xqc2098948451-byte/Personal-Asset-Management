@@ -90,7 +90,8 @@ def _snapshot_contract(database):
     from .fund_returns import TABLES as FUND_RETURN_TABLES
     from .dividend_returns import TABLES as DIVIDEND_RETURN_TABLES
     from .calendar_data import TABLES as CALENDAR_TABLES
-    additive = (*FUND_RETURN_TABLES, *DIVIDEND_RETURN_TABLES, *CALENDAR_TABLES,
+    from .fund_portfolios import TABLES as PORTFOLIO_TABLES
+    additive = (*PORTFOLIO_TABLES, *FUND_RETURN_TABLES, *DIVIDEND_RETURN_TABLES, *CALENDAR_TABLES,
                 'market_yieldbenchmarksnapshot', 'market_yieldcollectionattempt',
                 'market_yieldwirereceipt', 'market_yieldcollectionresult', 'market_dailyreferencesnapshot',
                 'market_dailyreferenceattempt', 'market_dailyreferenceresult', 'market_fundfeesnapshot','market_fundfeeattempt','market_fundfeeresult',
@@ -517,6 +518,10 @@ def _validate_projection(manifest, tables, personal_tables=None):
         if (('market_dividenddatarevision' in tables)
                 != (list(DIVIDEND_DATA_MIGRATION) in manifest['migrations'])):
             raise RestoreInvalid('MARKET_LATEST dividend revision table/schema differs.')
+        from . import fund_portfolios
+        if any((t in tables) != (list(fund_portfolios.MIGRATION) in manifest['migrations'])
+               for t in fund_portfolios.TABLES):
+            raise RestoreInvalid('MARKET_LATEST fund portfolio table/schema differs.')
         if (('market_goldfunddatarevision' in tables) != (list(GOLD_MIGRATION) in manifest['migrations'])):
             raise RestoreInvalid('MARKET_LATEST gold revision table/schema differs.')
         attempt=tables.get('market_fundproductsummaryattempt')

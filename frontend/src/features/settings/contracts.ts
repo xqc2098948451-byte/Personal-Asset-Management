@@ -234,7 +234,7 @@ export type AdminSettings = Decoded<typeof adminSettingsData>
 
 export const monitorJobs = [
   'calendar-refresh', 'fx-rate-refresh', 'bond-quote-refresh', 'yield-curve-refresh', 'valuation-risk-refresh',
-  'fund-nav-refresh', 'fund-universe-refresh', 'fund-product-summary-refresh', 'fund-return-refresh',
+  'fund-portfolio-refresh', 'fund-nav-refresh', 'fund-universe-refresh', 'fund-product-summary-refresh', 'fund-return-refresh',
   'purchase-constraint-refresh', 'purchase-constraint-sp500-refresh', 'purchase-constraint-nasdaq100-refresh',
   'purchase-constraint-dividend-refresh', 'purchase-constraint-gold-refresh',
   ...['gold', 'dividend'].flatMap(group => ['metadata', 'nav', 'return', 'fee'].map(kind => group + '-' + kind + '-refresh')),

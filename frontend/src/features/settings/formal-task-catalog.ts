@@ -11,12 +11,13 @@ export type MonitorTaskRow = Lane & { job?: Job; service?: Service }
 export const accountRefresh = 'formal-account-refresh'
 export const marketDataRetention = 'market-data-retention'
 const fxJob = 'fx-rate-refresh'
-const taskJobs: Readonly<Record<string, string>> = { 'fx-rate': fxJob, calendar: 'calendar-refresh' }
+const taskJobs: Readonly<Record<string, string>> = { 'fund-portfolio': 'fund-portfolio-refresh', 'fx-rate': fxJob, calendar: 'calendar-refresh' }
 export { formalJobName } from './format'
 
 // Display-only task directory. All receipts and timestamps
 // come from the current environment and are matched by exact task identity.
 const referenceTasks: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>[] = [
+  { lane: 'fund-portfolio', name: '基金持仓底仓披露', frequency: 'REPORT', groups: [] },
   { lane: 'SP500', name: '标普500参考行情', frequency: 'INTRADAY', groups: [] },
   { lane: 'NASDAQ100', name: '纳斯达克100参考行情', frequency: 'INTRADAY', groups: [] },
   { lane: 'SGE_AU9999', name: '国内黄金参考行情', frequency: 'INTRADAY', groups: [] },
@@ -49,8 +50,8 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[], sources?: Service[] |
   const unconnected = new Set<string>()
   function row(identity: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>): MonitorTaskRow {
     const evidence = byId.get(identity.lane)
-    if (evidence) return { ...evidence, name: ['abc-bond', 'fx-rate', marketDataRetention].includes(identity.lane) ? identity.name : evidence.name,
-      frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
+    if (evidence) return { ...evidence, name: ['fund-portfolio', 'abc-bond', 'fx-rate', marketDataRetention].includes(identity.lane) ? identity.name : evidence.name,
+      frequency: identity.lane === 'fund-portfolio' ? identity.frequency : evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
     const job = byJob.get(taskJobs[identity.lane] ?? identity.lane)
     if (!job) unconnected.add(identity.lane)
     return { ...identity, job, source_label: null, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
@@ -59,7 +60,9 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[], sources?: Service[] |
       checked_at: job?.last_attempt_at ?? null, scheduled_slot: job?.scheduled_slot ?? null,
       business_date: job?.last_success_data_date ?? null, next_slot: null, today: null, source_checks: null }
   }
-  const rows = referenceTasks.map(row)
+  // Portfolio collection is opt-in. Older environments advertise neither lane nor job.
+  const rows = referenceTasks.filter(task => task.lane !== 'fund-portfolio' ||
+    byId.has(task.lane) || byJob.has('fund-portfolio-refresh')).map(row)
   const known = new Set(rows.map(lane => lane.lane))
   for (const lane of lanes) if (!known.has(lane.lane)) {
     rows.push(lane)

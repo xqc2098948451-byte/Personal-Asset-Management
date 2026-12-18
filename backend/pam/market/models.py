@@ -954,3 +954,6 @@ from .dividend_return_models import DividendReturnObservation
 from .dividend_data_models import DividendDataRevision
 from .gold_data_models import GoldFundDataRevision
 from .calendar_models import CalendarDocument, CalendarRevision, CalendarCheck
+
+from .fund_portfolio_models import (FundPortfolioAttempt, FundPortfolioDisclosure,
+                                    FundPortfolioResult, FundShareParentEvidence)

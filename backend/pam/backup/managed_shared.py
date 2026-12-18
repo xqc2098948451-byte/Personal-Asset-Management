@@ -22,6 +22,7 @@ from .postgresql_split import postgresql_snapshot
 MANAGED_IDENTITY = 'pam-managed-account-control-v1'
 SHARED_MARKET = 'pam-managed-shared-market-v1'
 _PUBLIC_FACTS = ['bodyreference', 'bondcollectionfailure', 'bondinstrumentrevision', 'bondmetricsnapshot', 'bondquotecurrent', 'bondquotepublication', 'bondquoteside', 'bondquotesnapshot', 'bondreferencesnapshot', 'bondrevisionevidence', 'bondsourceadmission', 'calendarcheck', 'calendardocument', 'calendarrevision', 'dailyreferencesnapshot', 'dividenddatarevision', 'dividendreturnobservation', 'evidenceparse', 'funddisclosure', 'fundfeesnapshot', 'fundmetadatarevision', 'fundproductsummaryattempt', 'fundproductsummaryevidence', 'fundproductsummaryresult', 'fundproductsummarysnapshot', 'fundreturnattempt', 'fundreturncomparison', 'fundreturnevidence', 'fundreturninput', 'fundreturnresult', 'funduniverseartifact', 'funduniversecurrent', 'funduniversemember', 'funduniversepublication', 'funduniversesnapshot', 'funduniversevalidationclosure', 'funduniversevalidationwindow', 'goldfunddatarevision', 'intradayreferencesnapshot', 'marketsource', 'observation', 'purchaseconstraintartifact', 'purchaseconstraintobservation', 'purchaseconstraintvalidationclosure', 'purchaseconstraintvalidationwindow', 'rawbody', 'rawmarketevidence', 'retentionpolicy', 'sourceadmission', 'sourcevalidationrecord', 'yieldbenchmarksnapshot']
+_PUBLIC_FACTS.extend(table.removeprefix('market_') for table in market.PORTFOLIO_TABLES)
 MARKET_TABLES = {table: market.TABLES[table] for table in (f'market_{name}' for name in _PUBLIC_FACTS)}
 
 
@@ -87,8 +88,18 @@ def create_shared_market_backup(store, package_root, recipient, *, age_executabl
         raise BackupInvalid('Shared market backup must be separate from its source body store.')
     with storage_lock():
         with postgresql_snapshot(connection, scoped_reader=True) as (snapshot, cutoff):
-            tables = market_base.read_tables(snapshot, MARKET_TABLES)
-            market_base.validate_tables(tables, MARKET_TABLES)
+            from . import fund_portfolios
+            tables = market.read_tables(snapshot, MARKET_TABLES)
+            present = tables.keys() & fund_portfolios.TABLES.keys()
+            if present and present != fund_portfolios.TABLES.keys():
+                raise BackupInvalid('Incomplete fund portfolio tables')
+            market_base.validate_tables(tables, MARKET_TABLES if present else
+                                        {t: v for t, v in MARKET_TABLES.items() if t not in fund_portfolios.TABLES})
+            if present:
+                subset = present | {'market_rawbody', 'market_marketsource', 'market_rawmarketevidence'}
+                objects = market._objects(tables, subset=subset)
+                fund_portfolios.validate_objects(objects, cutoff)
+                fund_portfolios.validate_originals(objects, store.read)
             raw = contract.canonical({'format': SHARED_MARKET, 'snapshot_at': cutoff.isoformat(), 'tables': tables})
             bodies = [(row['content_hash'], row['size']) for row in market_base.records(tables, 'market_rawbody')
                       if row['availability'] == 'PRESENT']

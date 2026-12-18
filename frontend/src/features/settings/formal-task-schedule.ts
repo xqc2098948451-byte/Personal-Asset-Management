@@ -43,6 +43,7 @@ const schedules: Record<Exclude<FormalGroup, 'UNKNOWN'>, readonly (readonly [str
     ['fund-fees-SP500', fundFees], ['fund-fees-NASDAQ100', fundFees],
   ],
   REPORT_WINDOW: [
+    ['fund-portfolio', '启用后每半小时检查补采 · 按报告期复核'],
     ['fund-returns-SP500', fundReports], ['fund-returns-NASDAQ100', fundReports],
     ['gold-returns', '周日 10:00 / 披露期工作日 14:10'],
     ['dividend-returns', '周日 11:00、14:00 / 披露期工作日 16:10'],

@@ -11,14 +11,15 @@ from pam.core.values import require_utc, utc_now
 
 from .collection_schedule import ANNOUNCEMENT_GROUP_JOBS, ANNOUNCEMENT_JOB, FX_JOB, JOB_LANES, ROLLING_ANNOUNCEMENT_JOBS
 from .collection_scope import encoded
+from pam.market import fund_portfolio_policy as portfolio
 
 
 FILENAME = 'formal-market-collection.json'
 SETTING_KEY = 'formal-market-collection-v1'
 STOP_MARKER = 'FORMAL_MARKET_COLLECTION_STOP'
 _ANNOUNCEMENT_SPLIT_JOBS = frozenset(ANNOUNCEMENT_GROUP_JOBS)
-JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh', FX_JOB} - _ANNOUNCEMENT_SPLIT_JOBS - ROLLING_ANNOUNCEMENT_JOBS.keys()
-SUPPORTED_JOBS = JOBS | {FX_JOB} | _ANNOUNCEMENT_SPLIT_JOBS | ROLLING_ANNOUNCEMENT_JOBS.keys()
+JOBS = frozenset(JOB_LANES) - {'valuation-risk-refresh', FX_JOB, portfolio.JOB} - _ANNOUNCEMENT_SPLIT_JOBS - ROLLING_ANNOUNCEMENT_JOBS.keys()
+SUPPORTED_JOBS = JOBS | {FX_JOB, portfolio.JOB} | _ANNOUNCEMENT_SPLIT_JOBS | ROLLING_ANNOUNCEMENT_JOBS.keys()
 FX_SETTING_KEY = 'formal-fx-rate-v1'
 ANNOUNCEMENT_SPLIT_SETTING_KEY = 'formal-fund-announcement-split-v1'
 ROLLING_ANNOUNCEMENT_SETTING_KEY = 'formal-rolling-announcement-split-v1'
@@ -115,13 +116,15 @@ class FormalMarketProfile:
     fx_enabled: bool = False
     announcement_split_from: datetime | None = None
     rolling_announcement_from: datetime | None = None
+    portfolio_binding: str | None = None
+    portfolio_version: int = 1
 
     @property
     def job_keys(self):
         fx = {FX_JOB} if self.fx_enabled else set()
         announcements = _ANNOUNCEMENT_SPLIT_JOBS if self.announcement_split_from is not None else set()
         rolling = ROLLING_ANNOUNCEMENT_JOBS.keys() if self.rolling_announcement_from is not None else set()
-        return JOBS | fx | announcements | rolling
+        return JOBS | ({portfolio.JOB} if self.portfolio_binding else set()) | fx | announcements | rolling
 
     @property
     def data_root(self):
@@ -135,6 +138,8 @@ class FormalMarketProfile:
     def policy_context(self):
         verify_policy_bindings(self.policy_root)
         token = _policy.set(True)
+        portfolio_token = portfolio.binding.set(self.portfolio_binding)
+        portfolio_version_token = portfolio.binding_version.set(self.portfolio_version)
         split = _announcement_split.set(self.announcement_split_from)
         rolling = _rolling_announcement.set(self.rolling_announcement_from)
         try:
@@ -142,6 +147,8 @@ class FormalMarketProfile:
         finally:
             _rolling_announcement.reset(rolling)
             _announcement_split.reset(split)
+            portfolio.binding_version.reset(portfolio_version_token)
+            portfolio.binding.reset(portfolio_token)
             _policy.reset(token)
 
     @staticmethod
@@ -208,8 +215,12 @@ def require_collection(at):
                     if rolling is not None else None)
     if rolling_from is not None and (split_from is None or rolling_from < split_from):
         raise ValueError('FORMAL_ROLLING_ANNOUNCEMENT_REQUIRES_SPLIT')
+    portfolio_binding = portfolio.admission(manifest)
+    portfolio_row = (SystemSetting.objects.filter(pk=portfolio.KEY).values_list('version', flat=True).first()
+                     if portfolio_binding else 1)
     return FormalMarketProfile(active_from, operations, fx_enabled=fx == fx_admission(manifest),
-                               announcement_split_from=split_from, rolling_announcement_from=rolling_from)
+                               announcement_split_from=split_from, rolling_announcement_from=rolling_from,
+                               portfolio_binding=portfolio_binding, portfolio_version=portfolio_row or 1)
 
 
 def fx_admission(manifest):
@@ -255,6 +266,10 @@ def definition_fields(active_from, *, fx_enabled=False, announcement_split_from=
             fields.update({key: {**fields[ANNOUNCEMENT_JOB], 'handler_key': key, 'config_version': 1,
                                  'config': {'group': group}, 'start_at': start}
                            for key, group in jobs.items()})
+    if portfolio.enabled():
+        fields[portfolio.JOB] = dict(handler_key=portfolio.JOB, enabled=True, config_version=1, config={},
+            start_at=active_from, interval_seconds=1800, max_attempts=1, misfire_grace_seconds=1800,
+            missed_policy='LATEST', version_bindings={SETTING_KEY: 1, portfolio.KEY: portfolio.setting_version()})
     if fx_enabled:
         fields[FX_JOB] = dict(handler_key=FX_JOB, enabled=True, config_version=1, config={},
             start_at=active_from, interval_seconds=86400, max_attempts=1, misfire_grace_seconds=900,

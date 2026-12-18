@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v3.13.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v4.0.0** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器运行 `v3.13.0`（Web 提交 `89a95875`，Android `3.13.0` / `versionCode: 43`；上一版本 `v3.12.0`：`494e8901` / `versionCode: 42`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器待切换至 `v4.0.0`（前序线上版本 `v3.13.0`：`89a95875`，Android `3.13.0` / `versionCode: 43`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+
+- **`v4.0.0`（持有股票基金底层持仓公开披露自动接入、2 跳穿透核对与监控拓扑联动 · 大版本升级）**：新增数据库迁移 [0039_fund_portfolio_disclosures.py](../backend/pam/market/migrations/0039_fund_portfolio_disclosures.py)（4 张不可变披露/尝试/结果表 `Market`）、独立正式准入开关 `formal-fund-portfolio-v1`（[configure_formal_collection.py](../backend/pam/jobs/management/commands/configure_formal_collection.py) `enable-fund-portfolio` / `disable-fund-portfolio`）、证监会 EID（`eid.csrc.gov.cn`）`FB030`/`FB010` 季报/年报隔离 PDF 解析与严格在持/联接份额范围门禁（[fund_portfolio_scope.py](../backend/pam/market/fund_portfolio_scope.py)、[fund_portfolio_resolver.py](../backend/pam/market/fund_portfolio_resolver.py)、[fund_portfolio_parsers.py](../backend/pam/market/fund_portfolio_parsers.py)、[fund_portfolio_collection.py](../backend/pam/market/fund_portfolio_collection.py)）、持仓/定投提交事务后自动唤醒（[confirmation.py](../backend/pam/accounts/confirmation.py) `transaction.on_commit(wakeup)`）、按 `published_at <= valuation_date` 时点门禁与 2 跳联接穿透且绝不将前十大归一至 100% 的穿透计算引擎（[fund_portfolio_projection.py](../backend/pam/calculation/fund_portfolio_projection.py)、[fund_portfolio_read.py](../backend/pam/api/fund_portfolio_read.py)）、`POST /api/v1/equity/overlap/` 自动在持模式与 `GET /api/v1/equity/portfolio-disclosures/`（[equity.py](../backend/pam/api/equity.py)），以及股票页「底层持仓重合与集中度」自动穿透展示与系统监控血缘/排期接入（[FundOverlapPanel.vue](../frontend/src/features/equity/FundOverlapPanel.vue)、[EquityView.vue](../frontend/src/views/EquityView.vue)、[CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue)、[monitor-topology.ts](../frontend/src/features/settings/monitor-topology.ts)）。
 
 - **`v3.13.0`（债券独立复核、压力情景比较、基金穿透与全站依据收敛 · 工作包 E–H）**：零数据库迁移、零生产定价与历史快照改写完成工作包 E–H 收口——**工作包 E（债券结果独立离线复核）**：新增 [bond_verification_vectors.py](../backend/tests/calculation/bond_verification_vectors.py) 与 [test_bond_independent_verification.py](../backend/tests/calculation/test_bond_independent_verification.py)，脱离生产适配路径独立构造 `Decimal` 50 位闭合折现与原生 `QuantLib` 基准，覆盖贴现/平价/溢价、负收益率、闰年、付息日前后、双边报价方向（`CLIENT_BUY` / `CLIENT_SELL`）、对齐排期交叉比对与多批次部分卖出 `cost_xirr` 残差守恒；**工作包 F（压力情景比较）**：新增 [portfolio_scenarios.py](../backend/pam/calculation/portfolio_scenarios.py) 与只读接口 `POST /api/v1/portfolio/trial/scenarios/`（[api/portfolio_trial.py](../backend/pam/api/portfolio_trial.py)，同批绑定及 `409` 上下文错配校验、`session.modified = False`），输出 `BASELINE`、6 个月未来工资中断、`+150BP` 逐券精确重定价（固定利率回款不变、缺条款标记 `SKIPPED`）、权益 `-40%`（未卖出不扣现金）及组合冲击「继续 / 暂停未来定投」双列比较，前端落地 [scenarioComparison.ts](../frontend/src/features/strategy/scenarioComparison.ts) 与 [ScenarioComparison.vue](../frontend/src/features/strategy/ScenarioComparison.vue)（[StrategyView.vue](../frontend/src/views/StrategyView.vue) `#scenario-comparison`）并修复切换账号/登出/跨批时 [PortfolioTrial.vue](../frontend/src/features/strategy/PortfolioTrial.vue) 与 [AllocationWorkbench.vue](../frontend/src/features/strategy/AllocationWorkbench.vue) 草稿彻底清理；**工作包 G（基金披露重合度与集中度）**：新增 [fund_overlap.py](../backend/pam/calculation/fund_overlap.py) 与只读预览接口 `POST /api/v1/equity/overlap/`（[equity.py](../backend/pam/api/equity.py)）及前端 [fundOverlap.ts](../frontend/src/features/equity/fundOverlap.ts)、[FundOverlapPanel.vue](../frontend/src/features/equity/FundOverlapPanel.vue)（[EquityView.vue](../frontend/src/views/EquityView.vue) `#fund-overlap`），强制估值日前披露门禁、单列未知权重（绝不将前十大归一至 100%）与代理分组（无披露保持中性未知）；**工作包 H（全站页面整合与 H4 证据对账）**：完善 [OverviewView.vue](../frontend/src/views/OverviewView.vue) 关注项一行口径、估值日与「查看依据」直达链路并阻止过期/未知结果呈绿色安全态，[BondsView.vue](../frontend/src/views/BondsView.vue) 补充 XIRR/YTM/`CLIENT_SELL`/久期口径与情景直达，[HistoryView.vue](../frontend/src/views/HistoryView.vue) 明示冻结历史不回填现时情景与披露，同步核对 [PROJECT_CONTEXT.yaml](../PROJECT_CONTEXT.yaml) 待办证据引用。
 
@@ -56,6 +58,7 @@
 | 周日 | 美股基金 09:00，黄金 10:00，红利 11:00、14:00 | 收益报告 |
 | 周日 | 15:00，16:00 | 15:00 红利与黄金费率补缺，16:00 三路报告补缺 |
 | 周六、周日 | 19:00、21:00 | 三路净值按需补缺 |
+| 每 30 分钟 / 持仓变更即时唤醒 | 每 `:00` / `:30` 第 20 秒 | 已持有或新增股票基金的证监会 EID（`FB030`/`FB010`）底层持仓公开披露与联接目标核验（需启用 `enable-fund-portfolio`） |
 | 每天 | 05:30 后 / 05:45 | 05:30 后正式行情保留清理（日备前）；05:45 正式日志留存清理（`pam-formal-log-retention.timer`） |
 | 每天 | 06:05 | 正式 PostgreSQL 加密备份及服务器原生恢复验证（`pam-formal-daily-backup.timer`） |
 | 每月 2 日及以后 | 随正式账号轮询 | 月度报告自动归档（7 月同步生成 H1 半年报，1 月生成 H2 半年报与年报） |

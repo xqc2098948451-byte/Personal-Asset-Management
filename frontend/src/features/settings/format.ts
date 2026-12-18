@@ -66,6 +66,7 @@ const jobNames: Record<string, string> = {
   'market-data-retention': '行情数据保留清理',
   'fx-rate-refresh': '美元/人民币中间价',
   'fund-product-summary-refresh': '基金产品资料概要刷新',
+  'fund-portfolio-refresh': '基金持仓底仓披露刷新',
   'fund-nav-refresh': '基金净值刷新', 'fund-universe-refresh': '基金基础资料刷新',
   'calendar-refresh': '官方交易日历刷新', 'bond-quote-refresh': '债券报价刷新', 'bond-contract-refresh': '债券条款刷新',
   'yield-curve-refresh': '收盘收益率曲线刷新', 'valuation-risk-refresh': '估值与风险评估',

@@ -593,4 +593,13 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                 model.objects.filter(pk=change["holding_id"], archived_at__isnull=True).update(archived_at=confirmation.confirmed_at)
         return CommitResult(confirmation, False)
 
-    return run_short_write(mutate, idempotent=True, max_attempts=3)
+    result = run_short_write(mutate, idempotent=True, max_attempts=3)
+    # The retryable short-write primitive forbids hooks inside its callback.
+    # After a durable commit, on_commit runs immediately in autocommit mode.
+    if (not result.replayed and isinstance(result.confirmation, AccountConfirmation)
+            and normalized['module'] == 'equity'
+            and (summary.get('holdings') or any('plan_id' in change for change in summary.get('dca_plans', ())))):
+        from django.db import transaction
+        from pam.market.fund_portfolio_policy import wakeup
+        transaction.on_commit(wakeup, robust=True)
+    return result

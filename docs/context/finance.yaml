@@ -1,290 +1,175 @@
 {
-  "schema_version": 1,
-  "kind": "finance",
-  "scope": "资金成本、偿债、估值、债券收益及日历。正式账号隔离，公共行情按原窗口接续。现场证据见根索引。",
-  "rules": [
-    {
-      "id": "display-index-reference",
-      "status": "IMPLEMENTED",
-      "summary": "正式标普500和纳指100盘中参考行情使用新浪财经独立指数，按美东交易日和来源更新时间校验，仅供展示。旧东方财富回执按原来源校验。",
-      "refs": [
-        "backend/pam/market/intraday_reference_store.py",
-        "docs/implementation/changes/IPCR-025-formal-reference-collection.md"
-      ]
-    },
-    {
-      "id": "captured-facts",
-      "status": "IMPLEMENTED",
-      "summary": "同批账户/策略/行情输入，Decimal及显式币种单位；缺少非零持仓输入时不把已知子集当全组合。GET只读持久化估值，历史不补新报价。旧备份缺日快照须提示历史峰值缺失。正式策略、持仓与冻结批次按账号取值，只有初始策略和公共行情可共享。 正式库接续原公共来源和日历，基金净值按启用投资账号的持有范围取数。共享采集不改变账号隔离与原估值公式。",
-      "refs": [
-        "backend/pam/calculation/assessment.py",
-        "backend/pam/calculation/context.py",
-        "backend/pam/jobs/valuation_refresh.py",
-        "docs/implementation/FORMAL-ACCOUNTS.md",
-        "backend/pam/jobs/formal_market_handlers.py"
-      ]
-    },
-    {
-      "id": "fund-current",
-      "status": "IMPLEMENTED",
-      "summary": "估值市值为确认份额乘同份额 NAV，浮动盈亏为市值减账面成本。汇总收益率为汇总盈亏除以汇总成本，零成本无定义。录入成本按平台市值减带符号盈亏，以整数分推算，须为非负的有符号 64 位分值。旧请求可仅提供成本，兼报平台值时须一致。运作费已计入 NAV。此收益口径限于当前持仓。 历史校对绑定所选业务日的冻结估值、当日份额及净值；完整留存模拟、实际及差额，回溯记录不覆盖当前持仓。 已确认零份额且无在途可以零市值进入组合。",
-      "refs": [
-        "backend/pam/accounts/funds.py",
-        "backend/pam/accounts/fund_reconciliation.py",
-        "backend/pam/calculation/fund_summary.py",
-        "backend/pam/accounts/dated_fund_checks.py"
-      ]
-    },
-    {
-      "id": "reinvested-distribution",
-      "status": "DESIGNED",
-      "summary": "Owner通常红利再投，通过月度确认份额/市值/平台收益校对；新增份额不自动算现金收入或外部净投入。不要求独立分红流水；实际现金分红仍应按真实到账处理。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
-      ]
-    },
-    {
-      "id": "allocation",
-      "status": "IMPLEMENTED",
-      "summary": "个人总资产含真实持仓、可用现金和明确在途归属；战略分母单独按策略选择，现金是否纳入不改变总资产。模拟待确认不生成真实份额，不充当可偿债现金。",
-      "refs": [
-        "backend/pam/calculation/allocation.py",
-        "backend/pam/calculation/closure_inputs.py"
-      ]
-    },
-    {
-      "id": "cash-facts",
-      "status": "IMPLEMENTED",
-      "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。 UI会区分账户校对快照与账本可用现金；差异只提示完整校对，不自动摊分或改历史。 同时核对多个既有账户，保存实际明细；可用现金取账面合计减本月尚未扣除的固定支出和定投。同笔支出依关联流水或余额校对证据去重，缺依据显示未知。 逐账户展示账面、实际和差额，预览后确认。 长账本新批次保留全量事件，并验证历史前缀摘要、余额和后续增量引用。 固定支出同一表单编辑金额与付款依据，删除须确认目标项目及当前版本。只读对账按generation回放后分类分页，三类在途分列不混算。",
-      "refs": [
-        "backend/pam/accounts/cashflow.py",
-        "backend/pam/accounts/cashflow_models.py",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
-        "backend/pam/accounts/monthly_expenses.py",
-        "docs/evidence/nine-pages-v12-20261121.json"
-      ]
-    },
-    {
-      "id": "account-plan-removal",
-      "status": "IMPLEMENTED",
-      "summary": "现金账户须按最新资料确认为零且未有待核验现金扣款；归档追加终态，保留原余额与校对。基金须为零份额、零成本及无在途，债券须为零面额及零成本。定投删除停止往后的排期及尚未发起的结转，已记账的模拟仍可核验或撤销。月度固定支出已发布，按当前预算项目 ID 操作，保留原支出流水。旧月份按已保存数据展示。现金账户、基金定投和持仓归档保留旧修订，已用原生 PostgreSQL 模拟线上迁移别名，验证升级与事务回滚。已基于服务器原生加密恢复点发布。现场通过账户迁移和只读处理器核验，写入用例在隔离环境通过。",
-      "refs": [
-        "backend/pam/accounts/cash.py",
-        "backend/pam/accounts/confirmation.py",
-        "backend/pam/accounts/dca_schedule.py",
-        "backend/pam/accounts/migrations/0021_asset_removal.py",
-        "frontend/src/features/cash/ExpenseBudgetEditor.vue",
-        "docs/DEVELOPMENT_STATUS.md",
-        "docs/evidence/account-feature-production-20261123.json"
-      ]
-    },
-    {
-      "id": "living-coverage",
-      "status": "IMPLEMENTED",
-      "summary": "生活费覆盖月数=可用现金余额/固定月生活开支；固定支出为0或缺失均无有效覆盖倍数，未设置不当作0。",
-      "refs": [
-        "backend/pam/calculation/goals.py",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
-      ]
-    },
-    {
-      "id": "goal-net-assets",
-      "status": "IMPLEMENTED",
-      "summary": "新PERSONAL_FINANCIAL_STATE_V1捕获按总资产减未偿本金计算目标；未知本金不当零，负完成度保留，负净资产不套资产复利路径。旧捕获保持原含义，已发布；真实用户流程仍待验。 0020 已隔离验证未来资料日追加纠正与预算恢复，试运行数据库待新恢复点后迁移。",
-      "refs": [
-        "backend/pam/calculation/goals.py",
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
-        "backend/pam/accounts/migrations/0020_financial_date_correction.py"
-      ]
-    },
-    {
-      "id": "goal-planning",
-      "status": "IMPLEMENTED",
-      "summary": "固定年收益率、年末投入近似；年度投入指新增外部净储蓄，不把已有现金转入定投重复算新增。新policy以净资产为起点；负净资产保留完成度但不套资产复利路径。工资/偿债预测不冒充真实收入或确定实现。",
-      "refs": [
-        "backend/pam/calculation/goals.py"
-      ]
-    },
-    {
-      "id": "bond-price",
-      "status": "IMPLEMENTED",
-      "summary": "份额每份面值100CNY；价格每百元面额全价。市场估值及现有风险取CLIENT_SELL，买入参考CLIENT_BUY。Owner确认买卖报价均含交易费用，三个试算模式不得再次扣费；手工总价优先于数量乘报价。",
-      "refs": [
-        "backend/pam/accounts/bonds.py",
-        "backend/pam/calculation/assessment.py",
-        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
-      ]
-    },
-    {
-      "id": "bond-metrics",
-      "status": "IMPLEMENTED",
-      "summary": "新持仓组合估值要求所有正面额持仓同一报价业务日且证据齐全。单利及半年复利现金流按等效年复利计算组合YTM、修正久期和DV01，前两项按市值加权，DV01按面额缩放求和。组合贡献用同一口径，个券及官方收益率曲线保留来源口径。旧估值按原口径复算。合同使用未调整付款日与报价T+0；贴现兑付100沿用已确认口径。持仓到期日按估值时已见的债券资料核对，缺失或冲突保留未知。",
-      "refs": [
-        "backend/pam/calculation/assessment.py",
-        "backend/pam/calculation/bonds/",
-        "backend/pam/api/bond_maturities.py",
-        "docs/evidence/asset-screens-20261121.json"
-      ]
-    },
-    {
-      "id": "bond-cost-return",
-      "status": "IMPLEMENTED",
-      "summary": "新增当前组合各批买入成本与合同现金流合并求唯一ACT365 XIRR；缺批次/日期不补造；卖出按比例移出成本和已实现盈亏分列。保留原市场组合指标，已发布；真实用户流程仍待验。",
-      "refs": [
-        "backend/pam/calculation/bonds/cost_xirr.py",
-        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
-      ]
-    },
-    {
-      "id": "five-curve-benchmark",
-      "status": "IMPLEMENTED",
-      "summary": "策略v3冻结五类及3月/6月/1/2/3/5/7/10年权重；用户可调，每组精确100%，不自动归一。新建/显式恢复保守默认50/20/10/10/10及10/15/25/25/15/5/3/2；旧v1/v2沿用40/25/10/10/15与5/5/15/15/25/20/10/5。有效期限点单独保留供核对。正式发布仍须同日完整，缺项不补零、不跨日拼接或重配权，沿用上次有效基准并保留原日期。基准独立于持仓，非零息贴现曲线。",
-      "refs": [
-        "backend/pam/market/weighted_yield.py",
-        "backend/pam/market/yield_store.py",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
-      ]
-    },
-    {
-      "id": "liability-forecast",
-      "status": "IMPLEMENTED",
-      "summary": "个人负债与预算使用同批不可变输入。仅选现金和债券自然回款，月初预占生活费和剩余定投，同日先还后收，扣除已确认票息。新偿债预测捕获到达发薪日前可使用计划工资，发薪日已过且本月工资未计入余额时不给当期工资虚构到账日。V2 开账使用已核实可用余额及实际固定支出，独立于未确认的股票/黄金/债券持仓。工资确认按月防重，到账后不再预测。固定支出和还款可选账户扣款。已归档持仓可用截止日内的签名修订链证明已结算现金，未核对实际交易仍带原因保持未知。历史捕获按原版本重放。 等额本息、等额本金、按月付息到期还本及合同逐期还款冻结到日期、本金和利息；净资产扣未偿本金，覆盖使用当期应还本息。超出浏览器安全整数的分值以十进制文本传输。 编辑分期规则、期数或计划数据后须重新预览逐期本息。 新批次须有明确债券确认。远期定投资料不足时，列出已有依据的较早还款期。当前资料日以北京时间为上限。偿债页区分过期、部分可评估、暂不可评估和零缺口；逐期结果优先。预测设置直接显示，依据与各笔合同明细按需展开，保存规则及预测资金口径保留。时间轴仅在冻结输入与原预测一致时提供，区分日内与日末并截断未知月。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
-        "backend/pam/calculation/liabilities.py",
-        "backend/pam/accounts/installments.py",
-        "backend/pam/accounts/cashflow_settlement.py"
-      ]
-    },
-    {
-      "id": "temporary-bond-trial",
-      "status": "IMPLEMENTED",
-      "summary": "ADD/EMPTY/RIDE临时试算；前两类用独立五类参考，骑乘另留市场YTM；同资金、回款0%不再投，3月至10年同日类型YTM情景，不外推/不重扣费。EMPTY不依赖个人估值，其余拦截持仓/合同版本前移。20买入行/32非零券/256批次、5秒协作限时、Owner跨进程互斥及10秒冷却；已发布；真实用户流程仍待验。 可手输或选取代码，提交须命中同一试算上下文可用报价。",
-      "refs": [
-        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
-      ]
-    },
-    {
-      "id": "report-comparison",
-      "status": "IMPLEMENTED",
-      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。 红利基金池在全部跟踪指数下展示相对 H00922 的收益，选定单一指数后切换为跟踪偏差。黄金基金池在全部分类下展示相对 Au99.99 的收益，选定分类后展示基金报告基准偏差。范围之外的筛选只影响份额集合。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。 月度、半年度和年度比较只取所属账户且在报告冻结时已有的期初、期末原件，列示四类资产、现金流与余额差额。未归因的市值变化单列；缺资料不填零。 半年与年度评价列示期末占比，月报直接展示资产、资金及可用项目明细。 现金明细取最近校对日。复盘以冻结在途及现金差额核对总资产。 红利指数归档可在可信原始查询区间内重放，只按对应期间收盘端点计算。 红利报告复用最新官方披露目录与可核验 PDF，同日优先较新的文档编号。官方金价和全收益指数不得以其他交易币种、价格指数或不完整期间替代。 H00015 使用中证官方收盘；T95082 取华证 995082 图中同名人民币全收益序列，查询起点固定在官方基日 2010-12-31。较晚起点产生缩放点位，旧证据保留供回放，当前读数排除这种区间。中诚信、标普待核验。 红利年报按原件确认年内起算、份额名单和转型分期；未覆盖全年只记录原因，旧待核验修订按旧规则复算。 新估值用正常绿、限额黄、暂停红提示申购约束，证据缺失保留未知。 新增全基金申购公告记录按人民币份额、业务、客户、渠道与有效期保留。解除公告仅解除同生效日和限额的旧约束；公告待核验期间保留近证据。新记录与既有定投、估值执行输入隔离。 V5处理官方PDF跨页的精确重复标题，并从现有人民币份额排除明示仅限T类的公告。申购复核隔离到基金和公告，未核对份额不可按新鲜许可使用。 红利与黄金按北京时间每日复用公告证据。V3 核对公告身份及份额，除息暂停至明示恢复日前一日。旧版可回放。",
-      "refs": [
-        "backend/pam/market/fund_return_bundle.py",
-        "backend/pam/market/dividend_return_store.py",
-        "backend/pam/market/gold_store.py",
-        "backend/pam/history/period_review.py",
-        "docs/context/module-refs.md"
-      ]
-    },
-    {
-      "id": "dividend-operating-fee",
-      "status": "PARTIAL",
-      "summary": "年化综合费率取对应人民币份额官方测算。V5按份额识别跨页、分表及合表。无数值区分未披露和暂无测算。歧义或解析失败仅关联可识别份额，旧版证据沿原版本回放。首发与更新两类目录按日期、分页和预算接续。28 个无披露数值、4 个暂无测算沿原状态。共用概要与红利、黄金费率复用同编号原件及按提取器版本绑定的文本，原采集时戳、份额证据与费用解析口径继续独立校验。",
-      "refs": [
-        "backend/pam/market/dividend_fee_parser.py",
-        "backend/pam/market/dividend_fee_collection.py",
-        "backend/pam/market/disclosure_reuse.py",
-        "docs/context/module-refs.md"
-      ]
-    },
-    {
-      "id": "gold-units",
-      "status": "PARTIAL",
-      "summary": "当前黄金汇总会合计各基金份额；不同基金份额不是同一黄金克数或经济单位。保留逐只份额，跨基金以市值/成本/盈亏为主；真实物理克数须另有每份含金量依据。",
-      "refs": [
-        "backend/pam/calculation/fund_summary.py"
-      ]
-    },
-    {
-      "id": "investment-settlement",
-      "status": "IMPLEMENTED",
-      "summary": "签名投资结算同根短事务写持仓/现金/收益成本/不可变证据；实际结算业务日不得晚于北京时间当天，买入日期及后续批次分摊必须与成交证据一致；总价优先，部分卖出保留成本half-up、批次精确分配；普通校对不自动结算。新增、加仓可选账户扣款。结果不明可原请求幂等重试，或凭持久化撤回证明封锁迟到提交；已成功不反向撤销。PERSONAL含结算/状态/撤回事实；已发布；真实用户流程仍待验。 股、债、金清仓以服务端最新持仓确定全部数量，由本人确认真实净到账和收款账户。单一事务追加出售、现金账户入账、旧持仓归档三条确认。现金总账只记一次卖出回款。已连结的定投随归档停止，待核验申请先处理。阅览旧估值及备份保留旧修订和已入账回执。 减仓已发布，签名绑定实际份额、净到账及指定本人账户，两条确认原子入账，保留剩余持仓与定投。普通表单空白处保存仍走规则校验。未完成稿可关闭后恢复，减仓稿按持仓分别保留，结果未知时沿用原请求。资金转移和高影响变更需明确确认。 持仓管理在同一抽屉切换操作，校对或修改、减仓、清仓与归档分别使用原签名及到账校验。",
-      "refs": [
-        "backend/pam/accounts/investment_settlement.py",
-        "backend/tests/api/test_investment_settlement.py"
-      ]
-    },
-    {
-      "id": "bond-presentation-v1",
-      "status": "IMPLEMENTED",
-      "summary": "新捕获BOND_PRESENTATION_V1保存ACT365上界包含六期限区间1/3/5/7/10/以上，按市值计占比；零面额不污染覆盖，非零缺失不以子集代替。久期贡献=市值权重×修正久期；风险占比用已有双向重定价DV01/组合DV01。普通与独立token去重均先查policy，下一自然任务新捕获一次后去重，不改旧批次；GET只读结果。",
-      "refs": [
-        "backend/pam/calculation/bonds/presentation.py",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
-      ]
-    },
-    {
-      "id": "dca-accrual-v1",
-      "status": "IMPLEMENTED",
-      "summary": "每日定投关闭日累至首个已核实开放日，按合并金额定费率；工作日计划仅开放日申请。真实估值按cutoff冻结日历，预算依启用计划而非手填，跨月预占与已结算不重复；未知费用/限额/权限/日历不假定成功。渠道直销默认0；第三方为官方适用费率×折数/10。跨月顺延按应计月预留，延长预测不改当月可用余额。美指公告每日五槽，最新有效证据逐份额生效，过期暂停该份额的新模拟，已申请结算沿用原依据。 股票、黄金按模块查看预计申请与校对差额，沿用后端金额。手动及调度模拟扣款按同日同份额公告、渠道与共享限额校验；有效启用的独立计划纳入估值证据。结算份额按净额÷净值half-up至0.01份；确认日取北京时间的结算日期。",
-      "refs": [
-        "backend/pam/accounts/dca_schedule.py",
-        "backend/pam/market/calendar_runtime.py",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "backend/pam/market/announcement_checks.py",
-        "docs/evidence/monitor-streamline-20261121.json"
-      ]
-    },
-    {
-      "id": "strategy-autosave-defaults",
-      "status": "IMPLEMENTED",
-      "summary": "900ms自动预览保存，无效保留原配置，未知仅幂等重试。旧版默认不变。v4预设用R3.8稳态容忍、总债久期与战略债期限权重，YTM按指定双侧0.25pp。收入先补底线再95/5，冻结时不留战术份额。工资减固定开支和剩余定投，缺输入未知。v4新捕获R3.7限美股75%，无标记沿旧规则。聚合取严扣一次，净值链失效冻结，冻结禁跨版或升档。",
-      "refs": [
-        "backend/pam/strategy/schema.py",
-        "frontend/src/features/strategy/model.ts",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/nine-pages-v12-20261121.json",
-        "docs/research/backtests/runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md"
-      ]
-    },
-    {
-      "id": "official-fund-comparison-evidence",
-      "status": "IMPLEMENTED",
-      "summary": "同期间比较用分红再投NAV总回报。按原窗口优先复核QQQM官方USD Growth of 10K，以同期间官方人民币中间价折算，输入齐备发布。境内报告核对完整期间。黄金以正式年报的份额代码、人民币口径和收益行入库；诺安C类于2026-05-29增设，2025年留未覆盖原因。普通个人零申购费须有无条件条款。产品概要窗口开始15分钟后停止领取新份额。",
-      "refs": [
-        "backend/pam/market/fund_return_parsers.py",
-        "backend/pam/market/fund_fee_supplement.py",
-        "backend/pam/market/fund_product_summary_runtime.py",
-        "docs/context/module-refs.md"
-      ]
-    },
-    {
-      "id": "display-projection-authority",
-      "status": "IMPLEMENTED",
-      "summary": "展示JSON可重建且非金融权威；账户沿用同批估值run/策略/代次，公共底稿只重新绑定引用注释。命令/预览依据不缓存，历史不回填。过期展示不改变来源采集结果；系统健康需合并实时保护观察，缺失保留未知。仅本地实现、开关默认关。 总览及现金随上次成功值标注过期或更新失败，原地跨过到期时间也提示。",
-      "refs": [
-        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
-        "backend/pam/api/display_snapshot_response.py",
-        "backend/pam/api/display_snapshot_registry.py",
-        "backend/tests/api/test_display_snapshots.py"
-      ]
-    },
-    {
-      "id": "scheduled-active-nav",
-      "status": "IMPLEMENTED",
-      "summary": "净值与独立估值按持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。共用补采已有符合日历的合格同份额净值时记录正常跳过。零份额且无在途市值为零，历史缺值保持未知，旧批次按原口径回放。资料周频与费率月频各自留证；同槽净值、资料和文件索引共用母基金详情。五类日历区分市场开闭与发布源，未绑定的黄金境外市场保持未知。",
-      "refs": [
-        "backend/pam/market/nav_collection_scope.py",
-        "backend/pam/market/fund_live_collectors.py",
-        "docs/evidence/active-nav-collection-release-20261114.json",
-        "backend/pam/jobs/weekly_fund_policy.py",
-        "docs/implementation/changes/IPCR-023-weekend-fund-collection.md"
-      ]
-    },
-    {
-      "id": "personal-performance",
-      "status": "IMPLEMENTED",
-      "summary": "个人总资产按日末外部流计算，首日已含流量。当前批次截至估值时点，同月工资优先显式流水，累计校对支出扣除已计付款。校对差额单列，不能解释为投资收益。试算只转入可执行金额，队列与停用组预算保留现金。债券回款逐持仓核对。价格指数至少两个重合日，首个重合日归零，不含分红及汇兑。净资产变化按冻结收支、本金减少和总资产变动扣除净流入后的余额分解，缺项留空。日程按月初预留，工作日定投仅估算，不修改账本。",
-      "refs": [
-        "backend/pam/api/performance.py",
-        "backend/pam/calculation/asymmetric_capital.py",
-        "backend/pam/api/bonds.py",
-        "backend/tests/api/test_performance_and_export.py"
-      ]
-    }
-  ]
+ "schema_version": 1,
+ "kind": "finance",
+ "scope": "资金成本、偿债、估值、债券收益及日历。正式账号隔离，公共行情按原窗口接续。现场证据见根索引。",
+ "rules": [
+  {
+   "id": "display-index-reference",
+   "status": "IMPLEMENTED",
+   "summary": "正式标普500和纳指100盘中参考行情使用新浪财经独立指数，按美东交易日和来源更新时间校验，仅供展示。旧东方财富回执按原来源校验。",
+   "refs": ["backend/pam/market/intraday_reference_store.py", "docs/implementation/changes/IPCR-025-formal-reference-collection.md"]
+  },
+  {
+   "id": "captured-facts",
+   "status": "IMPLEMENTED",
+   "summary": "同批账户/策略/行情输入，Decimal及显式币种单位；缺少非零持仓输入时不把已知子集当全组合。GET只读持久化估值，历史不补新报价。旧备份缺日快照须提示历史峰值缺失。正式策略、持仓与冻结批次按账号取值，只有初始策略和公共行情可共享。 正式库接续原公共来源和日历，基金净值按启用投资账号的持有范围取数。共享采集不改变账号隔离与原估值公式。",
+   "refs": ["backend/pam/calculation/assessment.py", "backend/pam/calculation/context.py", "backend/pam/jobs/valuation_refresh.py", "docs/implementation/FORMAL-ACCOUNTS.md", "backend/pam/jobs/formal_market_handlers.py"]
+  },
+  {
+   "id": "fund-current",
+   "status": "IMPLEMENTED",
+   "summary": "估值市值为确认份额乘同份额 NAV，浮动盈亏为市值减账面成本。汇总收益率为汇总盈亏除以汇总成本，零成本无定义。录入成本按平台市值减带符号盈亏，以整数分推算，须为非负的有符号 64 位分值。旧请求可仅提供成本，兼报平台值时须一致。运作费已计入 NAV。此收益口径限于当前持仓。 历史校对绑定所选业务日的冻结估值、当日份额及净值；完整留存模拟、实际及差额，回溯记录不覆盖当前持仓。 已确认零份额且无在途可以零市值进入组合。",
+   "refs": ["backend/pam/accounts/funds.py", "backend/pam/accounts/fund_reconciliation.py", "backend/pam/calculation/fund_summary.py", "backend/pam/accounts/dated_fund_checks.py"]
+  },
+  {
+   "id": "reinvested-distribution",
+   "status": "DESIGNED",
+   "summary": "Owner通常红利再投，通过月度确认份额/市值/平台收益校对；新增份额不自动算现金收入或外部净投入。不要求独立分红流水；实际现金分红仍应按真实到账处理。",
+   "refs": ["docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"]
+  },
+  {
+   "id": "allocation",
+   "status": "IMPLEMENTED",
+   "summary": "个人总资产含真实持仓、可用现金和明确在途归属；战略分母单独按策略选择，现金是否纳入不改变总资产。模拟待确认不生成真实份额，不充当可偿债现金。",
+   "refs": ["backend/pam/calculation/allocation.py", "backend/pam/calculation/closure_inputs.py"]
+  },
+  {
+   "id": "cash-facts",
+   "status": "IMPLEMENTED",
+   "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。 UI会区分账户校对快照与账本可用现金；差异只提示完整校对，不自动摊分或改历史。 同时核对多个既有账户，保存实际明细；可用现金取账面合计减本月尚未扣除的固定支出和定投。同笔支出依关联流水或余额校对证据去重，缺依据显示未知。 逐账户展示账面、实际和差额，预览后确认。 长账本新批次保留全量事件，并验证历史前缀摘要、余额和后续增量引用。 固定支出同一表单编辑金额与付款依据，删除须确认目标项目及当前版本。只读对账按generation回放后分类分页，三类在途分列不混算。",
+   "refs": ["backend/pam/accounts/cashflow.py", "backend/pam/accounts/cashflow_models.py", "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md", "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md", "backend/pam/accounts/monthly_expenses.py", "docs/evidence/nine-pages-v12-20261121.json"]
+  },
+  {
+   "id": "account-plan-removal",
+   "status": "IMPLEMENTED",
+   "summary": "现金账户须按最新资料确认为零且未有待核验现金扣款；归档追加终态，保留原余额与校对。基金须为零份额、零成本及无在途，债券须为零面额及零成本。定投删除停止往后的排期及尚未发起的结转，已记账的模拟仍可核验或撤销。月度固定支出已发布，按当前预算项目 ID 操作，保留原支出流水。旧月份按已保存数据展示。现金账户、基金定投和持仓归档保留旧修订，已用原生 PostgreSQL 模拟线上迁移别名，验证升级与事务回滚。已基于服务器原生加密恢复点发布。现场通过账户迁移和只读处理器核验，写入用例在隔离环境通过。",
+   "refs": ["backend/pam/accounts/cash.py", "backend/pam/accounts/confirmation.py", "backend/pam/accounts/dca_schedule.py", "backend/pam/accounts/migrations/0021_asset_removal.py", "frontend/src/features/cash/ExpenseBudgetEditor.vue", "docs/DEVELOPMENT_STATUS.md", "docs/evidence/account-feature-production-20261123.json"]
+  },
+  {
+   "id": "living-coverage",
+   "status": "IMPLEMENTED",
+   "summary": "生活费覆盖月数=可用现金余额/固定月生活开支；固定支出为0或缺失均无有效覆盖倍数，未设置不当作0。",
+   "refs": ["backend/pam/calculation/goals.py", "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"]
+  },
+  {
+   "id": "goal-net-assets",
+   "status": "IMPLEMENTED",
+   "summary": "新PERSONAL_FINANCIAL_STATE_V1捕获按总资产减未偿本金计算目标；未知本金不当零，负完成度保留，负净资产不套资产复利路径。旧捕获保持原含义，已发布；真实用户流程仍待验。 0020 已隔离验证未来资料日追加纠正与预算恢复，试运行数据库待新恢复点后迁移。",
+   "refs": ["backend/pam/calculation/goals.py", "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md", "backend/pam/accounts/migrations/0020_financial_date_correction.py"]
+  },
+  {
+   "id": "goal-planning",
+   "status": "IMPLEMENTED",
+   "summary": "固定年收益率、年末投入近似；年度投入指新增外部净储蓄，不把已有现金转入定投重复算新增。新policy以净资产为起点；负净资产保留完成度但不套资产复利路径。工资/偿债预测不冒充真实收入或确定实现。",
+   "refs": ["backend/pam/calculation/goals.py"]
+  },
+  {
+   "id": "bond-price",
+   "status": "IMPLEMENTED",
+   "summary": "份额每份面值100CNY；价格每百元面额全价。市场估值及现有风险取CLIENT_SELL，买入参考CLIENT_BUY。Owner确认买卖报价均含交易费用，三个试算模式不得再次扣费；手工总价优先于数量乘报价。",
+   "refs": ["backend/pam/accounts/bonds.py", "backend/pam/calculation/assessment.py", "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"]
+  },
+  {
+   "id": "bond-metrics",
+   "status": "IMPLEMENTED",
+   "summary": "新持仓组合估值要求所有正面额持仓同一报价业务日且证据齐全。单利及半年复利现金流按等效年复利计算组合YTM、修正久期和DV01，前两项按市值加权，DV01按面额缩放求和。组合贡献用同一口径，个券及官方收益率曲线保留来源口径。旧估值按原口径复算。合同使用未调整付款日与报价T+0；贴现兑付100沿用已确认口径。持仓到期日按估值时已见的债券资料核对，缺失或冲突保留未知。",
+   "refs": ["backend/pam/calculation/assessment.py", "backend/pam/calculation/bonds/", "backend/pam/api/bond_maturities.py", "docs/evidence/asset-screens-20261121.json"]
+  },
+  {
+   "id": "bond-cost-return",
+   "status": "IMPLEMENTED",
+   "summary": "新增当前组合各批买入成本与合同现金流合并求唯一ACT365 XIRR；缺批次/日期不补造；卖出按比例移出成本和已实现盈亏分列。保留原市场组合指标，已发布；真实用户流程仍待验。",
+   "refs": ["backend/pam/calculation/bonds/cost_xirr.py", "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"]
+  },
+  {
+   "id": "five-curve-benchmark",
+   "status": "IMPLEMENTED",
+   "summary": "策略v3冻结五类及3月/6月/1/2/3/5/7/10年权重；用户可调，每组精确100%，不自动归一。新建/显式恢复保守默认50/20/10/10/10及10/15/25/25/15/5/3/2；旧v1/v2沿用40/25/10/10/15与5/5/15/15/25/20/10/5。有效期限点单独保留供核对。正式发布仍须同日完整，缺项不补零、不跨日拼接或重配权，沿用上次有效基准并保留原日期。基准独立于持仓，非零息贴现曲线。",
+   "refs": ["backend/pam/market/weighted_yield.py", "backend/pam/market/yield_store.py", "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"]
+  },
+  {
+   "id": "liability-forecast",
+   "status": "IMPLEMENTED",
+   "summary": "个人负债与预算使用同批不可变输入。仅选现金和债券自然回款，月初预占生活费和剩余定投，同日先还后收，扣除已确认票息。新偿债预测捕获到达发薪日前可使用计划工资，发薪日已过且本月工资未计入余额时不给当期工资虚构到账日。V2 开账使用已核实可用余额及实际固定支出，独立于未确认的股票/黄金/债券持仓。工资确认按月防重，到账后不再预测。固定支出和还款可选账户扣款。已归档持仓可用截止日内的签名修订链证明已结算现金，未核对实际交易仍带原因保持未知。历史捕获按原版本重放。 等额本息、等额本金、按月付息到期还本及合同逐期还款冻结到日期、本金和利息；净资产扣未偿本金，覆盖使用当期应还本息。超出浏览器安全整数的分值以十进制文本传输。 编辑分期规则、期数或计划数据后须重新预览逐期本息。 新批次须有明确债券确认。远期定投资料不足时，列出已有依据的较早还款期。当前资料日以北京时间为上限。偿债页区分过期、部分可评估、暂不可评估和零缺口；逐期结果优先。预测设置直接显示，依据与各笔合同明细按需展开，保存规则及预测资金口径保留。时间轴仅在冻结输入与原预测一致时提供，区分日内与日末并截断未知月。",
+   "refs": ["docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md", "backend/pam/calculation/liabilities.py", "backend/pam/accounts/installments.py", "backend/pam/accounts/cashflow_settlement.py"]
+  },
+  {
+   "id": "temporary-bond-trial",
+   "status": "IMPLEMENTED",
+   "summary": "ADD/EMPTY/RIDE临时试算；前两类用独立五类参考，骑乘另留市场YTM；同资金、回款0%不再投，3月至10年同日类型YTM情景，不外推/不重扣费。EMPTY不依赖个人估值，其余拦截持仓/合同版本前移。20买入行/32非零券/256批次、5秒协作限时、Owner跨进程互斥及10秒冷却；已发布；真实用户流程仍待验。 可手输或选取代码，提交须命中同一试算上下文可用报价。",
+   "refs": ["docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"]
+  },
+  {
+   "id": "report-comparison",
+   "status": "IMPLEMENTED",
+   "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。 红利基金池在全部跟踪指数下展示相对 H00922 的收益，选定单一指数后切换为跟踪偏差。黄金基金池在全部分类下展示相对 Au99.99 的收益，选定分类后展示基金报告基准偏差。范围之外的筛选只影响份额集合。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。 月度、半年度和年度比较只取所属账户且在报告冻结时已有的期初、期末原件，列示四类资产、现金流与余额差额。未归因的市值变化单列；缺资料不填零。 半年与年度评价列示期末占比，月报直接展示资产、资金及可用项目明细。 现金明细取最近校对日。复盘以冻结在途及现金差额核对总资产。 红利指数归档可在可信原始查询区间内重放，只按对应期间收盘端点计算。 红利报告复用最新官方披露目录与可核验 PDF，同日优先较新的文档编号。官方金价和全收益指数不得以其他交易币种、价格指数或不完整期间替代。 H00015 使用中证官方收盘；T95082 取华证 995082 图中同名人民币全收益序列，查询起点固定在官方基日 2010-12-31。较晚起点产生缩放点位，旧证据保留供回放，当前读数排除这种区间。中诚信、标普待核验。 红利年报按原件确认年内起算、份额名单和转型分期；未覆盖全年只记录原因，旧待核验修订按旧规则复算。 新估值用正常绿、限额黄、暂停红提示申购约束，证据缺失保留未知。 新增全基金申购公告记录按人民币份额、业务、客户、渠道与有效期保留。解除公告仅解除同生效日和限额的旧约束；公告待核验期间保留近证据。新记录与既有定投、估值执行输入隔离。 V5处理官方PDF跨页的精确重复标题，并从现有人民币份额排除明示仅限T类的公告。申购复核隔离到基金和公告，未核对份额不可按新鲜许可使用。 红利与黄金按北京时间每日复用公告证据。V3 核对公告身份及份额，除息暂停至明示恢复日前一日。旧版可回放。",
+   "refs": ["backend/pam/market/fund_return_bundle.py", "backend/pam/market/dividend_return_store.py", "backend/pam/market/gold_store.py", "backend/pam/history/period_review.py", "docs/context/module-refs.md"]
+  },
+  {
+   "id": "dividend-operating-fee",
+   "status": "PARTIAL",
+   "summary": "年化综合费率取对应人民币份额官方测算。V5按份额识别跨页、分表及合表。无数值区分未披露和暂无测算。歧义或解析失败仅关联可识别份额，旧版证据沿原版本回放。首发与更新两类目录按日期、分页和预算接续。28 个无披露数值、4 个暂无测算沿原状态。共用概要与红利、黄金费率复用同编号原件及按提取器版本绑定的文本，原采集时戳、份额证据与费用解析口径继续独立校验。",
+   "refs": ["backend/pam/market/dividend_fee_parser.py", "backend/pam/market/dividend_fee_collection.py", "backend/pam/market/disclosure_reuse.py", "docs/context/module-refs.md"]
+  },
+  {
+   "id": "gold-units",
+   "status": "PARTIAL",
+   "summary": "当前黄金汇总会合计各基金份额；不同基金份额不是同一黄金克数或经济单位。保留逐只份额，跨基金以市值/成本/盈亏为主；真实物理克数须另有每份含金量依据。",
+   "refs": ["backend/pam/calculation/fund_summary.py"]
+  },
+  {
+   "id": "investment-settlement",
+   "status": "IMPLEMENTED",
+   "summary": "签名投资结算同根短事务写持仓/现金/收益成本/不可变证据；实际结算业务日不得晚于北京时间当天，买入日期及后续批次分摊必须与成交证据一致；总价优先，部分卖出保留成本half-up、批次精确分配；普通校对不自动结算。新增、加仓可选账户扣款。结果不明可原请求幂等重试，或凭持久化撤回证明封锁迟到提交；已成功不反向撤销。PERSONAL含结算/状态/撤回事实；已发布；真实用户流程仍待验。 股、债、金清仓以服务端最新持仓确定全部数量，由本人确认真实净到账和收款账户。单一事务追加出售、现金账户入账、旧持仓归档三条确认。现金总账只记一次卖出回款。已连结的定投随归档停止，待核验申请先处理。阅览旧估值及备份保留旧修订和已入账回执。 减仓已发布，签名绑定实际份额、净到账及指定本人账户，两条确认原子入账，保留剩余持仓与定投。普通表单空白处保存仍走规则校验。未完成稿可关闭后恢复，减仓稿按持仓分别保留，结果未知时沿用原请求。资金转移和高影响变更需明确确认。 持仓管理在同一抽屉切换操作，校对或修改、减仓、清仓与归档分别使用原签名及到账校验。",
+   "refs": ["backend/pam/accounts/investment_settlement.py", "backend/tests/api/test_investment_settlement.py"]
+  },
+  {
+   "id": "bond-presentation-v1",
+   "status": "IMPLEMENTED",
+   "summary": "新捕获BOND_PRESENTATION_V1保存ACT365上界包含六期限区间1/3/5/7/10/以上，按市值计占比；零面额不污染覆盖，非零缺失不以子集代替。久期贡献=市值权重×修正久期；风险占比用已有双向重定价DV01/组合DV01。普通与独立token去重均先查policy，下一自然任务新捕获一次后去重，不改旧批次；GET只读结果。",
+   "refs": ["backend/pam/calculation/bonds/presentation.py", "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md", "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"]
+  },
+  {
+   "id": "dca-accrual-v1",
+   "status": "IMPLEMENTED",
+   "summary": "每日定投关闭日累至首个已核实开放日，按合并金额定费率；工作日计划仅开放日申请。真实估值按cutoff冻结日历，预算依启用计划而非手填，跨月预占与已结算不重复；未知费用/限额/权限/日历不假定成功。渠道直销默认0；第三方为官方适用费率×折数/10。跨月顺延按应计月预留，延长预测不改当月可用余额。美指公告每日五槽，最新有效证据逐份额生效，过期暂停该份额的新模拟，已申请结算沿用原依据。 股票、黄金按模块查看预计申请与校对差额，沿用后端金额。手动及调度模拟扣款按同日同份额公告、渠道与共享限额校验；有效启用的独立计划纳入估值证据。结算份额按净额÷净值half-up至0.01份；确认日取北京时间的结算日期。",
+   "refs": ["backend/pam/accounts/dca_schedule.py", "backend/pam/market/calendar_runtime.py", "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md", "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md", "backend/pam/market/announcement_checks.py", "docs/evidence/monitor-streamline-20261121.json"]
+  },
+  {
+   "id": "strategy-autosave-defaults",
+   "status": "IMPLEMENTED",
+   "summary": "900ms自动预览保存，无效保留原配置，未知仅幂等重试。旧版默认不变。v4预设用R3.8稳态容忍、总债久期与战略债期限权重，YTM按指定双侧0.25pp。收入先补底线再95/5，冻结时不留战术份额。工资减固定开支和剩余定投，缺输入未知。v4新捕获R3.7限美股75%，无标记沿旧规则。聚合取严扣一次，净值链失效冻结，冻结禁跨版或升档。",
+   "refs": ["backend/pam/strategy/schema.py", "frontend/src/features/strategy/model.ts", "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md", "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md", "docs/evidence/nine-pages-v12-20261121.json", "docs/research/backtests/runs/20261212-224749-round3_8-duration-ytm-tolerance/report.md"]
+  },
+  {
+   "id": "official-fund-comparison-evidence",
+   "status": "IMPLEMENTED",
+   "summary": "同期间比较用分红再投NAV总回报。按原窗口优先复核QQQM官方USD Growth of 10K，以同期间官方人民币中间价折算，输入齐备发布。境内报告核对完整期间。黄金以正式年报的份额代码、人民币口径和收益行入库；诺安C类于2026-05-29增设，2025年留未覆盖原因。普通个人零申购费须有无条件条款。产品概要窗口开始15分钟后停止领取新份额。",
+   "refs": ["backend/pam/market/fund_return_parsers.py", "backend/pam/market/fund_fee_supplement.py", "backend/pam/market/fund_product_summary_runtime.py", "docs/context/module-refs.md"]
+  },
+  {
+   "id": "display-projection-authority",
+   "status": "IMPLEMENTED",
+   "summary": "展示JSON可重建且非金融权威；账户沿用同批估值run/策略/代次，公共底稿只重新绑定引用注释。命令/预览依据不缓存，历史不回填。过期展示不改变来源采集结果；系统健康需合并实时保护观察，缺失保留未知。仅本地实现、开关默认关。 总览及现金随上次成功值标注过期或更新失败，原地跨过到期时间也提示。",
+   "refs": ["docs/implementation/DISPLAY-SNAPSHOTS-20261111.md", "backend/pam/api/display_snapshot_response.py", "backend/pam/api/display_snapshot_registry.py", "backend/tests/api/test_display_snapshots.py"]
+  },
+  {
+   "id": "scheduled-active-nav",
+   "status": "IMPLEMENTED",
+   "summary": "净值与独立估值按持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。共用补采已有符合日历的合格同份额净值时记录正常跳过。零份额且无在途市值为零，历史缺值保持未知，旧批次按原口径回放。资料周频与费率月频各自留证；同槽净值、资料和文件索引共用母基金详情。五类日历区分市场开闭与发布源，未绑定的黄金境外市场保持未知。",
+   "refs": ["backend/pam/market/nav_collection_scope.py", "backend/pam/market/fund_live_collectors.py", "docs/evidence/active-nav-collection-release-20261114.json", "backend/pam/jobs/weekly_fund_policy.py", "docs/implementation/changes/IPCR-023-weekend-fund-collection.md"]
+  },
+  {
+   "id": "personal-performance",
+   "status": "IMPLEMENTED",
+   "summary": "个人总资产按日末外部流计算，首日已含流量。当前批次截至估值时点，同月工资优先显式流水，累计校对支出扣除已计付款。校对差额单列，不能解释为投资收益。试算只转入可执行金额，队列与停用组预算保留现金。债券回款逐持仓核对。价格指数至少两个重合日，首个重合日归零，不含分红及汇兑。净资产变化按冻结收支、本金减少和总资产变动扣除净流入后的余额分解，缺项留空。日程按月初预留，工作日定投仅估算，不修改账本。",
+   "refs": ["backend/pam/api/performance.py", "backend/pam/calculation/asymmetric_capital.py", "backend/pam/api/bonds.py", "backend/tests/api/test_performance_and_export.py"]
+  },
+  {
+   "id": "fund-portfolio-disclosure-auto",
+   "status": "IMPLEMENTED",
+   "summary": "自动读取本账户持仓，按估值日筛选已发布的母基金披露。联接基金仅穿透同期目标ETF一层，个股权重为直接权重加目标占比乘ETF内权重。未披露部分未知，同母份额单独标识。待估值或待采集单列，手动预览不落库。未部署或现场验收。",
+   "refs": ["backend/pam/market/fund_portfolio_collection.py", "backend/pam/calculation/fund_portfolio_projection.py", "backend/pam/api/fund_portfolio_read.py", "backend/tests/api/test_fund_portfolio_overlap.py", "backend/tests/calculation/test_fund_portfolio_projection.py", "backend/tests/market/test_fund_portfolio_collection_job.py", "frontend/src/features/equity/FundOverlapPanel.vue", "frontend/src/views/EquityView.vue", "frontend/src/features/equity/fund-portfolio-overlap.spec.ts", "frontend/src/features/settings/settings.spec.ts"]
+  }
+ ]
 }

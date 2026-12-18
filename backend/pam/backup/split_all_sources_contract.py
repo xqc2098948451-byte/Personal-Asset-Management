@@ -82,6 +82,8 @@ from .dividend_data import TABLES as DIVIDEND_DATA_TABLES
 TABLES.update(DIVIDEND_DATA_TABLES)
 from .calendar_data import TABLES as CALENDAR_TABLES
 TABLES.update(CALENDAR_TABLES)
+from .fund_portfolios import TABLES as PORTFOLIO_TABLES
+TABLES.update(PORTFOLIO_TABLES)
 from .gold_data import TABLES as GOLD_DATA_TABLES
 TABLES.update(GOLD_DATA_TABLES)
 
@@ -102,7 +104,7 @@ AUDIT_ONLY = {**legacy.AUDIT_ONLY, **YIELD_RUNTIME_AUDIT,
 UNSUPPORTED = ('bondquoterefreshstate',)
 
 
-OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,*CALENDAR_TABLES,*GOLD_DATA_TABLES)
+OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,*CALENDAR_TABLES,*PORTFOLIO_TABLES,*GOLD_DATA_TABLES)
 
 
 def records(tables, table):
@@ -123,6 +125,7 @@ def read_tables(database, allowlist=TABLES):
 
 
 _SCHEMA_PREFIXES = (
+    (tuple(PORTFOLIO_TABLES), tuple(GOLD_DATA_TABLES), 'fund-portfolio'),
     (tuple(GOLD_DATA_TABLES), tuple(CALENDAR_TABLES), 'gold'),
     (tuple(CALENDAR_TABLES), tuple(DIVIDEND_DATA_TABLES), 'calendar'),
     (tuple(DIVIDEND_DATA_TABLES), tuple(DIVIDEND_RETURN_TABLES), 'dividend-data'),
@@ -149,7 +152,13 @@ def validate_tables(tables):
     attempt='market_fundproductsummaryattempt'
     if attempt in tables and tables[attempt]['columns']==list(TABLES[attempt][:-1]):
         allowlist={**allowlist,attempt:TABLES[attempt][:-1]}
-    _SCHEMA_GRAPH.require_closed(tables, partial=(tuple(GOLD_DATA_TABLES),), errors=_SCHEMA_ERRORS)
+    # A legacy import into a migrated, empty target can carry the four
+    # empty destination tables. Nonempty facts always require their prefix.
+    schema = tables.keys()
+    if (PORTFOLIO_TABLES.keys() <= schema and not GOLD_DATA_TABLES.keys() & schema
+            and all(tables[name]['rows'] == [] for name in PORTFOLIO_TABLES)):
+        schema = schema - PORTFOLIO_TABLES.keys()
+    _SCHEMA_GRAPH.require_closed(schema, partial=(tuple(GOLD_DATA_TABLES),), errors=_SCHEMA_ERRORS)
     legacy.validate_tables(tables, allowlist=allowlist)
 
 
@@ -157,11 +166,13 @@ def _models():
     return {m._meta.db_table: m for m in apps.get_app_config('market').get_models() if m._meta.db_table in TABLES}
 
 
-def _objects(tables):
+def _objects(tables, *, subset=None):
     """Missing archive FK values must never fall through to a live ORM lookup."""
     result = {}
     raw_index = {}
     for table, model in _models().items():
+        if subset is not None and table not in subset:
+            continue
         result[table] = {}
         raw_index[table] = {}
         for row in records(tables, table):
@@ -192,7 +203,7 @@ def _objects(tables):
     return result
 
 
-NEW_OWNERS = frozenset(('wu014-fund-universe','wu016-purchase-constraints','WU017_BOND_QUOTE',
+NEW_OWNERS = frozenset(('fund-portfolio-disclosures','wu014-fund-universe','wu016-purchase-constraints','WU017_BOND_QUOTE',
     'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current','fund-live-disclosures','EID_PRODUCT_SUMMARY_HISTORY','FUND_RETURN_HISTORY','OFFICIAL_CALENDAR_HISTORY'))
 
 
@@ -227,6 +238,8 @@ def _nav_tables(tables):
 
 def _owner_supported(owner, reference, tables, personal_tables, nav_tables):
     def has(table, field, value): return any(r[field] == value for r in records(tables,table))
+    if owner == 'fund-portfolio-disclosures':
+        return has('market_rawmarketevidence', 'id', UUID(reference).hex)
     if owner not in NEW_OWNERS:
         return legacy._owner_reference_supported(owner,reference,nav_tables,personal_tables)
     if owner=='wu014-fund-universe':
@@ -330,7 +343,10 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         nav_sources={r['id'] for r in records(nav_tables,'market_marketsource')}
         for source in objects['market_marketsource'].values():
             if source.pk.hex in nav_sources: continue
-            if source.identifier.startswith(MONITOR_SOURCE_PREFIX):
+            if source.identifier.startswith('fund-portfolio-'):
+                from pam.market.fund_portfolio_store import validate_source
+                validate_source(source)
+            elif source.identifier.startswith(MONITOR_SOURCE_PREFIX):
                 from pam.market.purchase_monitor_store import validate_source
                 validate_source(source)
             elif source.identifier.startswith('eid-live-'):
@@ -414,6 +430,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         validate_dividend_data(objects,cutoff)
         from .gold_data import validate_objects as validate_gold_data
         validate_gold_data(objects,cutoff)
+        from .fund_portfolios import validate_objects as validate_portfolios
+        validate_portfolios(objects, cutoff)
         from .calendar_data import validate_objects as validate_calendars
         validate_calendars(objects,cutoff)
         from pam.market.calendar_runtime import archive_context
@@ -571,6 +589,8 @@ def validate_body_provenance(tables, read_body, snapshot_at):
     validate_dividend_data_originals(objects,read_body)
     from .gold_data import validate_originals as validate_gold_originals
     validate_gold_originals(objects,read_body)
+    from .fund_portfolios import validate_originals as validate_portfolio_originals
+    validate_portfolio_originals(objects, read_body)
     from .calendar_data import validate_originals as validate_calendar_originals
     validate_calendar_originals(objects,read_body)
     from .product_summaries import validate_originals
@@ -689,7 +709,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     def take(t,r): selected[t].add(r[TABLES[t][0]])
     # These originals have explicit permanent historical protection: future
     # fee checks and accepted plan snapshots can refer to any old document.
-    for table in (*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,*CALENDAR_TABLES,*GOLD_DATA_TABLES):
+    for table in (*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,*CALENDAR_TABLES,*PORTFOLIO_TABLES,*GOLD_DATA_TABLES):
         for row in rows[table]: take(table,row)
     for code in {r['code'] for r in rows['market_fundfeesnapshot']}:
         values=[r for r in rows['market_fundfeesnapshot'] if r['code']==code]
@@ -894,7 +914,7 @@ def import_projection(database, tables):
         insert_row(database, table, row)
         allowed.clear()
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
-        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,*CALENDAR_TABLES,*GOLD_DATA_TABLES,'market_rawmarketevidence','market_observation',
+        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,*CALENDAR_TABLES,*GOLD_DATA_TABLES,'market_rawmarketevidence',*PORTFOLIO_TABLES,'market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
         'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',
@@ -903,6 +923,10 @@ def import_projection(database, tables):
         'market_purchaseconstraintvalidationwindow','market_purchaseconstraintvalidationclosure','market_retentionpin')
     try:
         dependencies = {
+            'market_fundshareparentevidence': ('market_rawmarketevidence',),
+            'market_fundportfoliodisclosure': ('market_rawmarketevidence',),
+            'market_fundportfolioresult': ('market_fundportfolioattempt', 'market_fundportfoliodisclosure',
+                                           'market_rawmarketevidence'),
             'market_bondrevisionevidence': ('market_bondinstrumentrevision', 'market_rawmarketevidence'),
             'market_funddisclosure': ('market_rawmarketevidence',),
             'market_funduniversemember': ('market_funduniversesnapshot',),

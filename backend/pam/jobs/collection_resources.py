@@ -8,7 +8,7 @@ POOL_MIB=1280
 POSTGRESQL_WORKERS = 2
 HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond','gold-fees','gold-returns'))
 EID_COLLECTION_LANES = ANNOUNCEMENT_LANES | {
-    'fund-nav', 'dividend-nav', 'gold-nav', 'fund-metadata', 'dividend-metadata', 'gold-metadata',
+    'fund-portfolio', 'fund-nav', 'dividend-nav', 'gold-nav', 'fund-metadata', 'dividend-metadata', 'gold-metadata',
     'fund-fees', 'dividend-fees', 'gold-fees', 'fund-returns', 'dividend-returns', 'gold-returns',
 }
 
@@ -57,6 +57,9 @@ def can_start(lane,slot,running):
     from . import weekly_fund_policy as weekly
     from .collection_schedule import uses_gap_window
 
+    if (lane == 'fund-portfolio' and EID_COLLECTION_LANES.intersection(running)
+            or 'fund-portfolio' in running and lane in EID_COLLECTION_LANES):
+        return False
     if lane in ROLLING_ANNOUNCEMENT_TIMES and EID_COLLECTION_LANES.intersection(running):
         return False
 

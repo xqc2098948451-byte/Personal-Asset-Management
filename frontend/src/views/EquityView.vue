@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { decodeReadiness, pendingLabel } from '../features/equity/fundOverlap'
+import { record } from '../features/read/decode'
 import FundOverlapPanel from '../features/equity/FundOverlapPanel.vue'
 import { routeLocationKey } from 'vue-router'
 import { computed, inject, nextTick, ref, watch } from 'vue'
@@ -20,6 +22,12 @@ import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const workspace = useFundWorkspace(client, 'equity', equityData)
 const { tab, value, data } = workspace
+const readiness = useResource(async () =>
+  decodeReadiness(record(await client.request('/api/v1/equity/portfolio-disclosures/')).data),
+  undefined, { immediate:false })
+watch([value, workspace.page.busy], ([current, busy]) => {
+  if (!current && !busy && api.state.authenticated !== false) void readiness.refresh()
+})
 const route = inject(routeLocationKey,null)
 watch([() => route?.hash, () => !!value.value], async ([hash,loaded]) => {
   if (hash==='#fund-overlap' && loaded) {
@@ -60,6 +68,14 @@ watch([holdingBucket, holdingIndex], () => { holdingOffset.value = 0 })
 watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.length) holdingOffset.value = 0 })
 </script>
 <template>
+  <section v-if="!value && tab==='holdings' && readiness.value.value?.pending_holdings.length"
+    id="fund-overlap" class="bento-card asset-card" role="status">
+    <h2>持仓基金披露进度</h2>
+    <p v-for="row in readiness.value.value.pending_holdings" :key="row.share_code">
+      <strong>{{ row.share_code }}</strong> <span v-if="row.target_etf_code">→ ETF {{ row.target_etf_code }}</span>
+      · {{ pendingLabel(row) }}
+    </p>
+  </section>
   <FundAssetWorkspace module="equity" :client="client" :workspace="workspace" name="股票"
     :holdings="cnyHoldings" :plans="data ? cnyPlans : undefined">
     <template #overview>
@@ -72,8 +88,8 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
             <span class="band-status">{{ item.status }}</span>
           </div>
           <div class="allocation-track" aria-hidden="true">
-            <i v-if="item.target?.lower != null && item.target?.upper != null" :style="{ left: Number(item.target.lower) * 100 + '%', width: (Number(item.target.upper) - Number(item.target.lower)) * 100 + '%' }"></i>
-            <b v-if="item.weight != null" :style="{ left: Number(item.weight) * 100 + '%' }"></b>
+            <i v-if="item.target?.lower != null && item.target?.upper != null" :style="{ left: percent(item.target.lower) + '%', right: 'calc(100% - ' + percent(item.target.upper) + '%)' }"></i>
+            <b v-if="item.weight != null" :style="{ left: percent(item.weight) + '%' }"></b>
           </div>
           <small>目标 {{ item.target ? explain(item.target, 'fraction') : '未设置' }}</small></dd>
         </div>

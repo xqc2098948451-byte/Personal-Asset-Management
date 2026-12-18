@@ -16,7 +16,7 @@ _binding=None
 FIELDS=('id job_key handler_key enabled config_version config version_bindings start_at interval_seconds '
     'missed_policy misfire_grace_seconds max_attempts').split()
 FORMAL_ANNOUNCEMENT_JOBS = ANNOUNCEMENT_GROUP_JOBS.keys() | ROLLING_ANNOUNCEMENT_JOBS.keys()
-BASE_KEYS=set(JOB_LANES)-{'dividend-metadata-refresh','gold-metadata-refresh','yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh','gold-nav-refresh','gold-fee-refresh','gold-return-refresh',FX_JOB}-FORMAL_ANNOUNCEMENT_JOBS|{'bond-contract-refresh'}
+BASE_KEYS=set(JOB_LANES)-{'fund-portfolio-refresh','dividend-metadata-refresh','gold-metadata-refresh','yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh','gold-nav-refresh','gold-fee-refresh','gold-return-refresh',FX_JOB}-FORMAL_ANNOUNCEMENT_JOBS|{'bond-contract-refresh'}
 
 
 def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
@@ -196,7 +196,7 @@ def validate_original(original):
 def active_lanes():
     from . import weekly_fund_policy as weekly
 
-    disabled = FORMAL_ANNOUNCEMENT_JOBS | {FX_JOB}
+    disabled = FORMAL_ANNOUNCEMENT_JOBS | {FX_JOB, 'fund-portfolio-refresh'}
     disabled |= {key for source, keys in _optional_sources() if not source.enabled() for key in keys}
     disabled |= {key for key, parent in weekly.EXTRA.items() if not weekly.enabled() or parent in disabled}
     return {key: lane for key, lane in JOB_LANES.items() if key not in disabled}

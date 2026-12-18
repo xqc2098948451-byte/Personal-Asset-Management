@@ -59,3 +59,22 @@ def next_report_check(after: datetime, *, report_kind: str, period_complete: boo
             if slot >= after and report_check_due(slot, report_kind=report_kind, period_complete=period_complete, lane=lane):
                 return slot
     raise ValueError('FUND_RETURN_SCHEDULE_UNCOVERED')
+
+
+def portfolio_periods(at):
+    """Check the last completed quarter and half-year on the report calendar."""
+    from datetime import date
+    local = require_utc(at).astimezone(SHANGHAI)
+    if local.time() == time(10, 30):
+        at -= timedelta(minutes=20)  # align the weekday 10:10 check with catch-up slots
+    elif local.time() == time(10, 10):
+        return ()
+    day = local.date()
+    periods = []
+    for kind, months, report in (('QUARTERLY', 3, 'FB030'), ('ANNUAL', 6, 'FB010')):
+        end = date(day.year, (day.month-1)//months*months+1, 1) - timedelta(days=1)
+        if (report_check_due(at, report_kind=kind, period_complete=False)
+                or report == 'FB010' and day.month == 8 and day.day >= 20
+                and local.time() == time(10, 30) and day.weekday() < 5):
+            periods.append((report, end))
+    return tuple(periods)

@@ -22,6 +22,7 @@ type Risk = Decoded<typeof currentData>
 const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'fund-metadata', SOURCE04: 'fund-announcements',
   ...Object.fromEntries(bondQuoteSources.map(source => [source, 'abc-bond'])),
   SOURCE06: 'bond-contract', EID_PRODUCT_SUMMARIES: 'fund-fees',
+  'fund-portfolio-refresh': 'fund-portfolio',
   'fund-nav-refresh': 'fund-nav', 'fund-universe-refresh': 'fund-metadata', 'purchase-constraint-refresh': 'fund-announcements',
   'purchase-constraint-sp500-refresh': 'fund-announcements-SP500',
   'purchase-constraint-nasdaq100-refresh': 'fund-announcements-NASDAQ100',
@@ -36,6 +37,7 @@ const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'f
   'calendar-refresh': 'calendar', 'yield-curve-refresh': 'yield-curve', 'valuation-risk-refresh': 'valuation',
   'fx-rate-refresh': 'fx-rate' }
 const impacts: Record<string, string> = {
+  'fund-portfolio': '持仓重合分析可能缺少基金底仓披露，穿透权重不完整。',
   'fund-nav': '部分基金的最新净值、市值与收益暂时无法更新。', 'gold-nav': '黄金基金净值、市值与收益暂时无法更新。',
   'fund-fees': '基金池费率及定投申购费用依据可能不完整。', 'dividend-fees': 'A 股红利基金的综合运作费率暂不完整。',
   'gold-fees': '黄金基金的综合运作费率与收费依据暂不完整。',

@@ -18,7 +18,7 @@ from .collection_schedule import ANNOUNCEMENT_LANES
 KEY='calendar-bound-collection-v2'
 TRIAL_END=datetime(2026,11,29,16,8,51,590327,tzinfo=timezone.utc)
 DECISION_NOT_BEFORE=datetime(2026,11,7,9,39,43,tzinfo=timezone.utc)
-HEAVY_LANES=frozenset(('fund-fees','dividend-fees','fund-returns','dividend-returns'))
+HEAVY_LANES=frozenset(('fund-portfolio','fund-fees','dividend-fees','fund-returns','dividend-returns'))
 REFERENCE_LANES=frozenset(('SP500','NASDAQ100','SGE_AU9999','XAU_CFD'))
 KNOWN_LANES=HEAVY_LANES|REFERENCE_LANES|ANNOUNCEMENT_LANES|frozenset(('fund-nav','fund-metadata',
     'dividend-nav','abc-bond','yield-curve','valuation','calendar','fx-rate',
@@ -61,7 +61,7 @@ def expected_manifest(effective_from_utc):
     at=_instant(effective_from_utc)
     return dict(kind='PAMCalendarBoundCollectionV2',schema_version=2,
         profile_sha256=BASE_PROFILE,rc_manifest_sha256=BASE_RC,month_sha256=MONTH,
-        effective_from_utc=at.isoformat(),heavy_lanes=sorted(HEAVY_LANES),
+        effective_from_utc=at.isoformat(),heavy_lanes=sorted(HEAVY_LANES - {'fund-portfolio'}),
         heavy_seconds=3000,ordinary_seconds=900,reference_seconds=180,valuation_seconds=120,
         host_interval_seconds=5.1,fee_regular_hour=18,fee_frequency='MONTHLY_SUCCESS_MISSING_ONLY',
         nontrading='MONITOR_CHANGED_ONLY',unknown_calendar='MONITOR_EXPLICIT_UNKNOWN',
@@ -101,6 +101,7 @@ def applies_on(day):
 def window_seconds(lane,slot):
     require_utc(slot)
     if lane not in KNOWN_LANES:raise ValueError('COLLECTION_POLICY_LANE')
+    if lane == 'fund-portfolio':return 1800
     if lane.startswith('gold-'):
         from pam.market import gold_scope
         return 3000 if lane in ('gold-fees','gold-returns') and gold_scope.active_at(slot) else 900

@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 187,
-   "summary": "细分Worker失败码与诊断可读状态，快照同步失败显式落盘并补充FMSA环节重试依据。采集排期不变。",
+   "revision": 188,
+   "summary": "新增持仓基金底仓披露采集、份额归属证据与0039迁移。启用后每半小时检查补采，按报告期复核。未部署或现场验证。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -62,8 +62,8 @@
   },
   {
    "id": "holdings",
-   "revision": 63,
-   "summary": "开户行隔离与冻结规则不变；新增易方达PDF只读对账契约、1:1转托管配对及持仓成本缺失提示。",
+   "revision": 64,
+   "summary": "权益持仓或定投变更提交后唤醒底仓披露采集，重放不重复触发。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -92,8 +92,8 @@
   },
   {
    "id": "finance",
-   "revision": 66,
-   "summary": "新增只读六情景压力对比（收入中断/加息150bp重定价/股跌40%/组合暂停定投）与基金披露重合度/集中度纯计算，补齐债券离线QuantLib独立复核矩阵；既有估值与公式不变。",
+   "revision": 67,
+   "summary": "按估值日选择可用披露，联接基金穿透同期目标ETF一层，保留同母标识、个股贡献与未知权重。估值公式不变。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -167,8 +167,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 232,
-   "summary": "新增portfolio/trial/scenarios与equity/overlap只读接口，交付压力对比/重合度面板、跨账号草稿清理与全站关注依据直达（H4证据同步对齐）。",
+   "revision": 233,
+   "summary": "权益重合分析支持自动披露与手动预览，估值不可用时独立读取待处理份额。监控接入底仓刷新与持仓重合分析血缘。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -227,8 +227,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 172,
-   "summary": "细化存储守卫原因、多告警列表及日备/恢复failure_stage；监控路由、8天16KiB分片与排期不变。",
+   "revision": 173,
+   "summary": "公共行情备份与分拆恢复契约纳入底仓披露及份额归属证据，兼容旧结构。未执行现场恢复。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 111,
-   "summary": "同步v3.13.0工作包E-H模块测试与H4待办证据引用，CI与校验规则不变。",
+   "revision": 112,
+   "summary": "同步持仓基金自动披露规则、测试入口与迁移摘要，校验工具不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -573,15 +573,15 @@
    "history": "0007_daily_asset_snapshot",
    "jobs": "0002_execution_guards",
    "managed_accounts": "0002_account_admin_enhancements",
-   "market": "0038_chinabond_bank_guards",
+   "market": "0039_fund_portfolio_disclosures",
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "9ae31180113af45aa4ee3b5ec4bbf6614d0fe288a8e77e8c0617e259d3cae62d",
-   "frontend": "757432d4345153589159070758215dff00d9a930f0816826de3817bb821f9a73",
+   "backend": "d810769cfe03d913ecfd8226d00576106043156f37693413e4157f1a7533e1a5",
+   "frontend": "52e8d1946d749fb6d987af024f899aee1cdf9e4e27e57e359ead6a7ae85a1510",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "2e7659c6480a2a62acb3a7283be9a19b7bf3056819cd2f42e1b28ca9bea62380"
+   "references": "227ae45d83f41590d0bf7e5f545949109338d6fcedfe3e9655f6b05dbc345419"
   }
  }
 }

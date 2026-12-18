@@ -6,9 +6,9 @@ from pam.accounts.api import _body, endpoint
 from pam.authentication.errors import error
 from pam.calculation.context import arithmetic
 from pam.calculation.fund_overlap import calculate_overlap, CST
-from pam.calculation.portfolio_scenarios import equity_positions
+from .fund_portfolio_read import manual_owner_hint, owner_portfolio
 from pam.core.transactions import read_transaction
-from .common import AssetReadError, CurrentAssetReadContext, json_response
+from .common import json_response
 from hashlib import sha256
 from zoneinfo import ZoneInfo
 
@@ -266,20 +266,38 @@ def overlap(request):
     if request.GET or not isinstance(funds, list) or not isinstance(direct, list):
         return error(request, 'INVALID_DISCLOSURE', 'Expected holding lists.', 400)
     try:
-        today = timezone.now().astimezone(CST).date()
+        now = timezone.now()
+        today = now.astimezone(CST).date()
         day = date.fromisoformat(body['valuation_date']) if 'valuation_date' in body else today
         if day > today:
             raise ValueError
     except (TypeError, ValueError):
         return error(request, 'INVALID_VALUATION_DATE', 'Invalid valuation date.', 400)
     with read_transaction(), arithmetic():
-        data = calculate_overlap(funds, direct, day)
-        if not funds:
-            try:
-                ctx = CurrentAssetReadContext.load(request.user.pk)
-                data['owner_fund_codes'] = sorted(set(equity_positions(ctx.manifest).values()))
-                data['owner_valuation_date'] = ctx.valuation_date
-            except AssetReadError as exc:
-                data['owner_lookup_reason'] = exc.code
-        response = json_response(request, dict(data=data, valuation_date=day.isoformat()))
-        return response
+        if 'funds' in body or 'direct_holdings' in body:
+            data = dict(calculate_overlap(funds, direct, day), mode='MANUAL')
+            if not funds:
+                data.update(manual_owner_hint(request.user.pk, day, now))
+        else:
+            data = owner_portfolio(request.user.pk, day if 'valuation_date' in body else None, now)
+            day = data['owner_valuation_date'] or day
+        return json_response(request, dict(data=data, valuation_date=day))
+
+
+@endpoint('GET')
+def portfolio_disclosures(request):
+    if hasattr(request, 'session'):
+        request.session.modified = False
+    now = timezone.now()
+    try:
+        if set(request.GET) - {'valuation_date'} or len(request.GET.getlist('valuation_date')) > 1:
+            raise ValueError
+        day = date.fromisoformat(request.GET['valuation_date']) if request.GET else None
+        if day and day > now.astimezone(CST).date():
+            raise ValueError
+    except ValueError:
+        return error(request, 'INVALID_VALUATION_DATE', 'Invalid valuation date.', 400)
+    with read_transaction(), arithmetic():
+        data = owner_portfolio(request.user.pk, day, now)
+        return json_response(request, dict(data=data, valuation_date=data['owner_valuation_date']
+                                           or day or now.astimezone(CST).date()))

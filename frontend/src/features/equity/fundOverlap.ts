@@ -1,5 +1,5 @@
 import { withDefault } from '../finance/contracts'
-import { day, decimal, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+import { bool, day, decimal, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
 
 export const statuses = {
   DISCLOSURES_MISSING:'待补充披露 / 未知', REJECTED_FUTURE_DISCLOSURE:'披露晚于估值日，已拒绝',
@@ -14,13 +14,48 @@ function ratio(raw:unknown) {
 }
 const weight = withDefault(nullable(ratio),null)
 const coverage = {disclosed_coverage:weight,unknown_weight:weight}
+const optionalText = withDefault(nullable(text),null)
+const optionalDay = withDefault(nullable(day),null)
+const evidence = withDefault(nullable(shape({
+  parent_code:optionalText, report_type:optionalText, report_end_date:optionalDay, published_at:optionalText,
+  document_id:optionalText, evidence_hash:optionalText, payload_hash:optionalText,
+})),null)
+const route = {share_code:text, parent_code:optionalText, target_etf_code:optionalText}
+const pending = shape({
+  ...route, coverage_kind:optionalText, valuation_pending:bool, collection_pending:bool,
+  last_collection_status:optionalText, last_collection_reason:optionalText,
+})
+export const decodeReadiness = shape({pending_holdings:withDefault(list(pending),[])})
+export function pendingLabel(row:ReturnType<typeof pending>) {
+  return [row.valuation_pending && '待估值', row.collection_pending && (row.coverage_kind==='TARGET_UNAVAILABLE'
+    ? '目标 ETF 待采集' : '待采集'), row.last_collection_status, row.last_collection_reason].filter(Boolean).join(' · ')
+}
+const disclosure = shape({
+  ...route, ...coverage, target_weight:weight, coverage_kind:optionalText, stale_reason:optionalText,
+  disclosure:evidence, target_disclosure:evidence,
+  fund_holdings:withDefault(list(shape({security_id:text, weight_of_nav:weight})),[]),
+})
+function decodeDisclosure(raw:unknown) {
+  const {fund_holdings,...row} = disclosure(raw)
+  // The current projection includes the ETF in the fund instruments list.
+  row.target_weight ??= fund_holdings.find(item => item.security_id===row.target_etf_code)?.weight_of_nav ?? null
+  return row
+}
+const contribution = shape({
+  ...route, portfolio_weight:weight, direct_weight:weight, target_weight:weight,
+  target_equity_weight:weight, weight_of_nav:weight,
+})
 const fields = {
   ...coverage,
   funds:withDefault(list(shape({fund_code:text,...coverage})),[]),
-  pairs:withDefault(list(shape({fund_a:text,fund_b:text,overlap_lower_bound:weight})),[]),
-  look_through:withDefault(list(shape({market:text,security_id:text,portfolio_weight:weight})),[]),
+  pairs:withDefault(list(shape({fund_a:text,fund_b:text,same_parent:withDefault(bool,false),overlap_lower_bound:weight})),[]),
+  look_through:withDefault(list(shape({market:text,security_id:text,security_name:optionalText,portfolio_weight:weight,
+    contributions:withDefault(list(contribution),[])})),[]),
 }
 export const decodeOverlap = shape({
+  mode:withDefault(nullable(oneOf('AUTO','MANUAL')),null),
+  owner_fund_codes:withDefault(list(text),[]), owner_valuation_date:optionalDay,
+  disclosures:withDefault(list(decodeDisclosure),[]), pending_holdings:withDefault(list(pending),[]),
   ...fields, status:oneOf(...Object.keys(statuses) as (keyof typeof statuses)[]),
   reason:withDefault(nullable(text),null),proxy:withDefault(nullable(shape(fields)),null),
 })

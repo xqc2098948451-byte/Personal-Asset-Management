@@ -43,8 +43,8 @@ FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividen
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
 WEEKLY_LANES=('dividend-metadata','gold-metadata')
-LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES+tuple(ANNOUNCEMENT_GROUP_LANES.values())+tuple(ROLLING_ANNOUNCEMENT_LANES.values())
-JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
+LANES=('fund-portfolio',)+FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES+tuple(ANNOUNCEMENT_GROUP_LANES.values())+tuple(ROLLING_ANNOUNCEMENT_LANES.values())
+JOB_LANES={'fund-portfolio-refresh':'fund-portfolio','fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     ANNOUNCEMENT_JOB:ANNOUNCEMENT_LANE,'fund-product-summary-refresh':'fund-fees',
     **{job: ANNOUNCEMENT_GROUP_LANES[group] for job, group in ANNOUNCEMENT_GROUP_JOBS.items()},
     **{job: ROLLING_ANNOUNCEMENT_LANES[group] for job, group in ROLLING_ANNOUNCEMENT_JOBS.items()},
@@ -120,6 +120,12 @@ def weekly_calendar(lane, day, *, whole_week=False):
 
 
 def slots(lane: str, day: date) -> tuple[datetime,...]:
+    if lane == 'fund-portfolio' and type(day) is date:
+        from pam.market.fund_portfolio_policy import enabled
+        if not enabled():
+            return ()
+        start = datetime.combine(day, time(), SHANGHAI).astimezone(timezone.utc)
+        return tuple(start + timedelta(minutes=30*i) for i in range(48))
     if lane in ANNOUNCEMENT_LANES and type(day) is date:
         return _announcement_slots(lane, day)
     ordinary = _regular_slots(lane, day)

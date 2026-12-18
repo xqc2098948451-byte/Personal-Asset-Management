@@ -49,7 +49,7 @@ export function traverse(edges: Edge[], id: string, direction: 'upstream' | 'dow
 
 // Reverse the existing exact mapping. A split announcement job takes precedence over the shared schedule.
 const keys = [
-  'fund-nav-refresh', 'fund-universe-refresh', 'fund-product-summary-refresh', 'fund-return-refresh',
+  'fund-portfolio-refresh', 'fund-nav-refresh', 'fund-universe-refresh', 'fund-product-summary-refresh', 'fund-return-refresh',
   'purchase-constraint-refresh', 'purchase-constraint-sp500-refresh', 'purchase-constraint-nasdaq100-refresh',
   'purchase-constraint-dividend-refresh', 'purchase-constraint-gold-refresh',
   'bond-quote-refresh', 'bond-contract-refresh', 'yield-curve-refresh', 'calendar-refresh',
@@ -61,6 +61,7 @@ const references = new Set(['SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'])
 const sources = ['SOURCE01', 'SOURCE02', 'SOURCE04', 'SOURCE06', 'EID_PRODUCT_SUMMARIES', ...bondQuoteSources]
 
 function consumer(lane: string) {
+  if (lane === 'fund-portfolio') return ['fund-overlap', '持仓重合分析']
   if (references.has(lane)) return ['reference', '参考行情']
   if (['abc-bond', 'bond-contract', 'yield-curve'].includes(lane)) return ['bonds', '债券分析']
   if (lane === 'fx-rate') return ['cash', '固定支出']

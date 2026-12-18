@@ -57,6 +57,7 @@ const sourceNames: Record<string, string> = {
   [marketDataRetention]: '正式数据库与归档目录',
   'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
   valuation: '持仓与估值输入', 'fund-nav': '基金管理人 · 证监会基金披露',
+  'fund-portfolio': '证监会基金披露 · 天天基金（仅识别下属份额全称）',
   'fund-returns': '证监会基金披露 · Vanguard · Invesco · 外汇局',
   'fund-returns-SP500': '证监会基金披露 · Vanguard（VOO） · 国家外汇管理局',
   'fund-returns-NASDAQ100': '证监会基金披露 · Invesco（QQQM） · 国家外汇管理局',
@@ -69,6 +70,7 @@ function sourceLabel(lane: Lane) {
   return props.formal && source && props.unconnected?.has(lane.lane) ? '原来源 · ' + source : source
 }
 function cadence(lane: Lane): keyof typeof cadences {
+  if (lane.lane === 'fund-portfolio') return 'REPORT'
   if (lane.frequency === 'INTRADAY') {
     if (['SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(lane.lane)) return 'REFERENCE'
     if (lane.lane === 'abc-bond') return 'HOURLY'
@@ -84,6 +86,7 @@ function frequencyGroup(lane: Lane) {
   return formalTaskSchedule.get(lane.lane)?.group ?? (lane.frequency ? formalFallback[lane.frequency] : 'UNKNOWN')
 }
 function scheduleLabel(lane: Lane) {
+  if (lane.lane === 'fund-portfolio') return formalTaskSchedule.get(lane.lane)!.label
   if (lane.lane === 'abc-bond') return bondCollectionSchedule
   return (props.formal ? formalTaskSchedule.get(lane.lane)?.label : undefined) ?? cadences[cadence(lane)][0]
 }

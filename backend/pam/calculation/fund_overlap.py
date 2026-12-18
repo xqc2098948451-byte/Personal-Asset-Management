@@ -23,11 +23,11 @@ def security(item):
     return identifier(item.get('market')), identifier(item.get('security_id'))
 
 
-def fraction(value):
+def fraction(value, *, places=24):
     if type(value) not in (int, str, float, Decimal) or len(str(value)) > 64:
         raise Review('INVALID_WEIGHT')
     number = Decimal(str(value))
-    if not number.is_finite() or not 0 <= number <= 1 or number.as_tuple().exponent < -24:
+    if not number.is_finite() or not 0 <= number <= 1 or number.as_tuple().exponent < -places:
         raise Review('INVALID_WEIGHT')
     return number
 
@@ -65,7 +65,9 @@ def check_parents(funds):
         raise Review('FOF_ALLOCATION_UNVERIFIED')
 
 
-def group(rows, direct):
+def group(rows, direct, *, denominator=None):
+    # Two validated 24-place fractions may produce 48 places in a projection.
+    places = 48 if denominator is not None else 24
     exposure = defaultdict(Decimal)
     maps = {}
     coverage = []
@@ -76,10 +78,10 @@ def group(rows, direct):
             key = security(item)
             if key in positions:
                 raise Review('DUPLICATE_SECURITY')
-            positions[key] = fraction(item.get('weight_of_nav'))
+            positions[key] = fraction(item.get('weight_of_nav'), places=places)
             exposure[key] += weight * positions[key]
         known = sum(positions.values(), Decimal(0))
-        if fraction(fund.get('disclosed_coverage_ratio', known)) != known:
+        if fraction(fund.get('disclosed_coverage_ratio', known), places=places) != known:
             raise Review('COVERAGE_CONFLICT')
         if known:
             maps[code] = positions
@@ -96,7 +98,13 @@ def group(rows, direct):
         common = left.keys() & right.keys()
         pairs.append(dict(fund_a=a, fund_b=b,
                           overlap_lower_bound=sum((min(left[k], right[k]) for k in common), Decimal(0))))
-    known = min(Decimal(1), sum(exposure.values(), Decimal(0)))
+    total = sum(exposure.values(), Decimal(0))
+    if denominator is not None:
+        # Stored valuations can contain fractional cents. Divide only once,
+        # after summing exact amounts, even for recurring portfolio fractions.
+        total /= denominator
+        exposure = {key: value / denominator for key, value in exposure.items()}
+    known = min(Decimal(1), total)
     return dict(pairs=pairs, funds=coverage, disclosed_coverage=known, unknown_weight=1-known,
                 look_through=[dict(market=k[0], security_id=k[1], portfolio_weight=v)
                               for k, v in sorted(exposure.items(), key=lambda item: (-item[1], item[0]))])

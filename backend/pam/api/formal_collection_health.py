@@ -198,6 +198,10 @@ def read_formal_collection_lanes(profile, *, at):
         job_lanes = {key: lane for key, lane in JOB_LANES.items() if key in profile.job_keys}
         rows = read_lanes(profile, at=at, job_lanes=job_lanes, active_from=profile.active_from,
                           reports=_reports(profile), fee_items=_fee_items(at, profile.active_from))
+        for row in rows:
+            if row['lane'] == 'fund-portfolio':
+                from pam.market.fund_portfolio_collection import telemetry
+                row.update(telemetry(owner_ids=profile.owner_ids(), at=at))
         add_lane_error_summaries(rows, job_lanes=job_lanes, at=at)
         rolling = [item for row in rows if row['lane'] in ROLLING_ANNOUNCEMENT_LANES.values()
                    for item in row.get('failed_items', ())]

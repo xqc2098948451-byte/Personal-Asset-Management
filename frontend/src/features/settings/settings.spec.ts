@@ -5,6 +5,19 @@ import SettingsView from '../../views/SettingsView.vue'
 import { api, ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
+import { formalTaskRows } from './formal-task-catalog'
+import { buildTopology } from './monitor-topology'
+
+it('links portfolio refresh to its report dataset and overlap analysis', () => {
+  const base = formalTaskRows([], []).rows[0]!
+  const { rows } = formalTaskRows([{ ...base, lane:'fund-portfolio', frequency:'DAILY' }], [])
+  expect(rows.find(r => r.lane === 'fund-portfolio')).toMatchObject({ frequency:'REPORT', name:'基金持仓底仓披露' })
+  const graph = buildTopology(rows, null, new Map())
+  expect(graph.edges).toContainEqual(expect.objectContaining({ source:'job:fund-portfolio-refresh', target:'dataset:fund-portfolio' }))
+  expect(graph.edges).toContainEqual(expect.objectContaining({ source:'dataset:fund-portfolio', target:'consumer:fund-overlap' }))
+  expect(graph.nodes.find(n => n.id === 'consumer:fund-overlap')?.label).toBe('持仓重合分析')
+})
+
 afterEach(() => { api.state.authenticated = null })
 describe('WU038 typed system health/settings', () => {
   it('shows independent check time separately from source business date', async () => {

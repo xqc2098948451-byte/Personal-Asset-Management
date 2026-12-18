@@ -99,6 +99,17 @@ def build_formal_market_handlers(profile):
         announcement = partial(fund_handler, 'monitor_constraints', group='US_EQUITY')
         specs.extend(JobSpec(key, partial(fund_handler, 'monitor_constraints', group=group))
                      for key, group in ROLLING_ANNOUNCEMENT_JOBS.items())
+    if getattr(profile, 'portfolio_binding', None):
+        from pam.market import fund_portfolio_policy as policy
+        from pam.market.fund_portfolio_collection import run_refresh
+        from .collection_tasks import scheduled_collector
+
+        def portfolios(context, inputs):
+            return run_refresh(owner_ids=owner_ids(), **inputs)
+
+        handler = scheduled_collector(profile, portfolios, scope=policy, scope_checker=scope_checker,
+                                      body_error='PORTFOLIO_BODY_ROOT', recheck=False)
+        specs.append(JobSpec(policy.JOB, lambda: handler))
     if profile.fx_enabled:
         specs.append(JobSpec(FX_JOB, partial(fx_handler, scope_checker, store)))
     specs.extend((

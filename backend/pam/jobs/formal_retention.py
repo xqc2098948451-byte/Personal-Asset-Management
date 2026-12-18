@@ -44,7 +44,7 @@ def prepare_retention(profile):
 def _service(profile, context):
     from pam.calculation import inputs
     from pam.history import replay, snapshots
-    from pam.market import calendar_store, fund_disclosure_store, fund_product_summary_store, fund_return_store
+    from pam.market import calendar_store, fund_disclosure_store, fund_portfolio_store, fund_product_summary_store, fund_return_store
     from pam.market.adapters.bond_contracts import register_bond_owners
     from pam.market.adapters.fund_nav import FundNAVAdapter
     from pam.market.body_intents import register_source05_validation_owner
@@ -82,6 +82,7 @@ def _service(profile, context):
         register_source05_validation_owner(owners)
         register_bond_owners(owners)
         fund_disclosure_store.register_owner(owners)
+        fund_portfolio_store.register_owner(owners)
         fund_product_summary_store.register_history_owner(owners)
         fund_return_store.register_history_owner(owners)
         inputs.register_owners(owners)
