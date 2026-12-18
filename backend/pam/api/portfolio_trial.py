@@ -161,3 +161,28 @@ def _plan(request, body):
         return error(request, exc.code, 'Trial assessment unavailable.', exc.status)
     except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError, KeyError, DecimalException):
         return error(request, 'TRIAL_INPUT_UNAVAILABLE', 'Trial inputs unavailable.', 503)
+
+
+@endpoint('POST')
+def scenarios(request):
+    from pam.calculation.portfolio_scenarios import scenarios as compare
+
+    if hasattr(request, 'session'):
+        request.session.modified = False
+    body = _body(request, set(), optional=('run_id', 'strategy_version_id', 'data_generation', 'pause_window_months'))
+    months = body.pop('pause_window_months', 6)
+    if (request.GET or type(months) is not int or not 1 <= months <= 120
+            or any(type(value) is not (int if key == 'data_generation' else str) for key, value in body.items())):
+        return error(request, 'TRIAL_INVALID_CONTEXT', 'Invalid scenario parameters.', 400)
+    try:
+        with read_transaction(), arithmetic():
+            ctx = CurrentAssetReadContext.load(request.user.pk)
+            if any(getattr(ctx, key) != value for key, value in body.items()):
+                return error(request, 'TRIAL_CONTEXT_MISMATCH', 'Published context changed.', 409)
+            params = inputs(ctx)
+            data = compare(ctx, params['amounts'], params['floor_inputs'], params['include_emergency'], months)
+            return _trial_response(request, ctx, wire_budget(data))
+    except AssetReadError as exc:
+        return error(request, exc.code, 'Trial assessment unavailable.', exc.status)
+    except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError, KeyError, DecimalException):
+        return error(request, 'TRIAL_INPUT_UNAVAILABLE', 'Trial inputs unavailable.', 503)

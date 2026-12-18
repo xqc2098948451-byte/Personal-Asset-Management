@@ -73,8 +73,13 @@ function closeOnBackdrop(event: MouseEvent) {
     event.clientY < bounds.top || event.clientY >= bounds.bottom)) closePanel()
 }
 onDeactivated(closePanel)
+function reproductionFailed(raw:unknown) {
+  const value=record(raw)
+  return value.calculation_reproduced === false || value.baseline_parity_ok === false
+}
 async function loadOverview() {
-  const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1', overviewData)
+  const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1',
+    raw => ({...overviewData(raw), unreproduced:reproductionFailed(raw)}))
   let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = '', coverage: ReturnType<typeof repaymentCoverage> | null = null
   const snapshots = [{ label: '总览估值与风险', snapshot: overview.snapshot }]
   const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/'), client.request('/api/v1/finance/coverage/')])
@@ -89,7 +94,11 @@ async function loadOverview() {
   } catch (cause) { denominatorProblem = problem(cause) }
   if (results[2].status === 'fulfilled') {
     try {
-      const response = readEnvelope(results[2].value, 'asset-read-v1', repaymentCoverage)
+      const response = readEnvelope(results[2].value, 'asset-read-v1', raw => {
+        const decoded = repaymentCoverage(raw)
+        if (reproductionFailed(raw) || reproductionFailed(record(raw).forecast)) return invalid()
+        return decoded
+      })
       sameRun(overview, response)
       snapshots.push({ label: '偿债覆盖', snapshot: response.snapshot })
       coverage = response.data
@@ -178,8 +187,16 @@ function leadFinding(module: string) {
 }
 const allocation = computed(() => leadFinding('ALLOCATION'))
 const duration = computed(() => leadFinding('BOND_DURATION'))
+const uncertain = computed(() => !!outdated.value.length || !!page.error.value || data.value?.unreproduced || data.value?.data_status !== 'FRESH')
+function issueState(row?: Finding) {
+  if (row?.status === 'GREEN' && (uncertain.value || intervalPosition(row.current,row.target)?.direction !== 'WITHIN' ||
+      !row.applicable || row.missing_dependency_ids.length || !row.input_hash ||
+      row.strategy_version_ref.id !== state.value?.overview.strategy_version_id ||
+      !data.value?.evaluation_coverage.complete)) return 'NOT_EVALUATED'
+  return row?.status
+}
 function issueStatus(row?: Finding) {
-  if (!row || row.status === 'NOT_EVALUATED') return '待核验'
+  if (!row || issueState(row) === 'NOT_EVALUATED') return '待核验'
   const position = intervalPosition(row.current, row.target)
   if (position?.direction === 'LOW') return '低于目标'
   if (position?.direction === 'HIGH') return '高于目标'
@@ -200,7 +217,7 @@ function issueDescription(row: Finding | undefined, name: string) {
     const distance = unit === 'fraction' || unit === 'DECIMAL_RATE' ? percent(position.distance, 2) + ' 个百分点' : amount(position.distance, unit, 2)
     description += (position.direction === 'HIGH' ? '超出上限 ' : '距下限 ') + distance + '。'
   }
-  if (row.status === 'NOT_EVALUATED') description += '本期暂无法判断。'
+  if (issueState(row) === 'NOT_EVALUATED') description += '本期暂无法判断。'
   return description
 }
 const repayment = computed(() => {
@@ -208,6 +225,7 @@ const repayment = computed(() => {
   const gap = forecast?.payments.find(row => BigInt(row.shortfall_minor) > 0n)
   if (gap) return { date: gap.date, status: '有缺口', state: 'YELLOW', text: gap.date + ' 应还 ' + minorAmount(gap.same_day_total_minor) + '，缺口 ' + minorAmount(gap.shortfall_minor) + '。' }
   if (forecast?.state !== 'READY') return { status: '待核验', state: '', text: forecast?.payments.length ? '尚有期数缺少偿债预测依据' : '缺少同批偿债预测' }
+  if (uncertain.value || forecast.reason) return { status:'待核验', state:'', text:'预测依据未确认，暂不能判断是否无缺口。' }
   return { status: '无缺口', state: 'GREEN', text: '已知到期款项无缺口。' }
 })
 const trendEndDate = computed(() => state.value ? trendEnd(state.value.overview.valuation_date,
@@ -369,18 +387,21 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
               <small v-if="timeline?.unread">未读</small> 风险记录 ›
             </button>
           </div>
+          <p v-if="uncertain" class="basis">估值依据过期或不完整，以下结果待核验。</p>
           <div class="issue-list">
-            <article :class="{ expanded: expanded.includes('allocation') }" :data-issue-state="allocation?.status">
-              <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="allocation?.status">{{ issueStatus(allocation) }}</span></div>
+            <article :class="{ expanded: expanded.includes('allocation') }" :data-issue-state="issueState(allocation)">
+              <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="issueState(allocation)">{{ issueStatus(allocation) }}</span></div>
               <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('allocation')"
                 :aria-label="(expanded.includes('allocation') ? '收起' : '展开') + '资产配置'" @click="toggleIssue('allocation')">{{ expanded.includes('allocation') ? '收起' : '展开' }}</button>
               <p>{{ issueDescription(allocation, '资产配置') }}</p>
+              <p class="basis">{{ state.overview.valuation_date }} · 战略基数 {{ money(data.strategic_base.value) }} 元，按策略区间判断偏离。<RouterLink to="/strategy?tab=execution">查看依据</RouterLink> · 基金重合下限 <RouterLink to="/equity#fund-overlap">查看依据</RouterLink></p>
             </article>
-            <article :class="{ expanded: expanded.includes('duration') }" :data-issue-state="duration?.status">
-              <div class="issue-title"><h3>债券久期</h3><span class="issue-status" :data-state="duration?.status">{{ issueStatus(duration) }}</span></div>
+            <article :class="{ expanded: expanded.includes('duration') }" :data-issue-state="issueState(duration)">
+              <div class="issue-title"><h3>债券久期</h3><span class="issue-status" :data-state="issueState(duration)">{{ issueStatus(duration) }}</span></div>
               <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('duration')"
                 :aria-label="(expanded.includes('duration') ? '收起' : '展开') + '债券久期'" @click="toggleIssue('duration')">{{ expanded.includes('duration') ? '收起' : '展开' }}</button>
               <p>{{ issueDescription(duration, '债券久期') }}</p>
+              <p class="basis">{{ state.overview.valuation_date }} · 债券 {{ money(data.bond.value) }} 元，修正久期反映利率敏感度。<RouterLink to="/bonds">查看依据</RouterLink> · 利率冲击 <RouterLink to="/strategy?tab=execution#scenario-comparison">查看依据</RouterLink></p>
             </article>
             <article :class="{ expanded: expanded.includes('returns') }" class="overview-returns" aria-labelledby="returns-heading">
               <h3 id="returns-heading">收益</h3>
@@ -388,15 +409,17 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
                 :aria-label="(expanded.includes('returns') ? '收起' : '展开') + '收益'" @click="toggleIssue('returns')">{{ expanded.includes('returns') ? '收起' : '展开' }}</button>
               <p v-if="!returnSummary" role="status">正在读取收益。</p>
               <p v-else>
-                <template v-for="row in returnSummary" :key="row.name">{{ row.name }} <span v-if="row.value !== null" :class="row.tone">{{ row.value }}</span>{{ row.suffix }}</template>
+                <template v-for="row in returnSummary" :key="row.name">{{ row.name }} <span v-if="row.value !== null" :class="outdated.length ? undefined : row.tone">{{ row.value }}</span>{{ row.suffix }}</template>
                 <button v-if="returns.value.value?.some(item => item.failed)" type="button" :disabled="returns.busy.value" @click="returns.refresh">重试读取</button>
               </p>
+              <p class="basis">{{ state.overview.valuation_date }} · 成本年化与浮动收益率口径不同，历史以冻结报告为准。<RouterLink to="/history">查看依据</RouterLink></p>
             </article>
             <article :class="{ expanded: expanded.includes('repayment') }" :data-issue-state="repayment.state">
               <div class="issue-title"><h3><RouterLink :to="repaymentLink(repayment.date)">偿债覆盖</RouterLink></h3><span class="issue-status" :data-state="repayment.state">{{ repayment.status }}</span></div>
               <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('repayment')"
                 :aria-label="(expanded.includes('repayment') ? '收起' : '展开') + '偿债覆盖'" @click="toggleIssue('repayment')">{{ expanded.includes('repayment') ? '收起' : '展开' }}</button>
               <p>{{ repayment.text }}</p>
+              <p class="basis">{{ state.overview.valuation_date }} · 按到期日核对付款前可用资金。{{ state.coverage?.forecast.reason ? reason(state.coverage.forecast.reason) : '' }} <RouterLink to="/cash?tab=liabilities#repayment-timeline">查看依据</RouterLink></p>
             </article>
           </div>
         </section>
@@ -450,6 +473,9 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
 
 <style scoped>
 .overview-topline { flex-wrap: wrap; }
+.basis { font-size:12px; overflow-wrap:anywhere }
+.basis a { color:var(--pam-link); white-space:nowrap }
+@media(max-width:650px){ .issue-list article:not(.expanded) p.basis { display:none } }
 [data-snapshot-badge] { display:inline-block; font-size:12px; max-width:100%; overflow-wrap:anywhere; }
 [data-snapshot-badge] summary { cursor:pointer; border:1px solid currentColor; border-radius:1em; padding:2px 8px; width:fit-content; }
 </style>

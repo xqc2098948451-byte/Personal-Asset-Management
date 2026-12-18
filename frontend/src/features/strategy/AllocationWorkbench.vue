@@ -25,6 +25,7 @@ const emit = defineEmits<{
 const props = defineProps<{ client:ApiClient; version:Version }>()
 const {value, busy, error, refresh} = useResource(async () => {
   const { client, version } = props
+  if (client.state?.authenticated === false) throw new Error('session')
   const overview = readEnvelope(await client.request('/api/v1/overview/'),'asset-read-v1',
     shape({strategic_base:metric, equity:metric, top_level_weights:dictionary(metric), equity_bucket_weights:dictionary(metric)}))
   if (overview.strategy_version_id !== version.id) throw new Error('strategy')
@@ -114,6 +115,20 @@ watch([mode,inflow,value,busy], () => {
   pending.value=false
   requestId++
 }, {flush:'sync'})
+function resetPlan() {
+  requestId++
+  simulation.value=undefined
+  mode.value='EXISTING_CASH'
+  inflow.value=handoff.value=message.value=''
+  pending.value=false
+}
+watch([()=>props.client.state?.accountId, ()=>props.client.state?.authenticated, ()=>props.version.id], () => {
+  value.value=null
+  resetPlan()
+  emit('batch',null)
+  void refresh()
+}, {flush:'sync'})
+watch([()=>value.value?.batch.runId, ()=>value.value?.batch.dataGeneration],resetPlan,{flush:'sync'})
 watch(active, data => { handoff.value=data ? showMinor(data.executable_minor) : '' }, {immediate:true})
 async function requestPlan(apply:boolean) {
   const current = value.value

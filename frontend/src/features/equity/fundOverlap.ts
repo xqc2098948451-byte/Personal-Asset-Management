@@ -1,0 +1,42 @@
+import { withDefault } from '../finance/contracts'
+import { day, decimal, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+
+export const statuses = {
+  DISCLOSURES_MISSING:'待补充披露 / 未知', REJECTED_FUTURE_DISCLOSURE:'披露晚于估值日，已拒绝',
+  MANUAL_REVIEW_REQUIRED:'需要人工复核', PARTIAL:'部分披露', READY:'披露完整',
+}
+// Django may encode a very small Decimal as 1E-8 or an empty sum as integer zero.
+function ratio(raw:unknown) {
+  if (raw === 0 || raw === 1) return String(raw)
+  const match = /^(\d)(?:\.(\d+))?[Ee]-(\d{1,3})$/.exec(text(raw))
+  const value = decimal(match ? '0.' + '0'.repeat(Math.max(0,parseInt(match[3]!,10)-1)) + match[1] + (match[2] ?? '') : raw)
+  return /^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value) ? value : invalid()
+}
+const weight = withDefault(nullable(ratio),null)
+const coverage = {disclosed_coverage:weight,unknown_weight:weight}
+const fields = {
+  ...coverage,
+  funds:withDefault(list(shape({fund_code:text,...coverage})),[]),
+  pairs:withDefault(list(shape({fund_a:text,fund_b:text,overlap_lower_bound:weight})),[]),
+  look_through:withDefault(list(shape({market:text,security_id:text,portfolio_weight:weight})),[]),
+}
+export const decodeOverlap = shape({
+  ...fields, status:oneOf(...Object.keys(statuses) as (keyof typeof statuses)[]),
+  reason:withDefault(nullable(text),null),proxy:withDefault(nullable(shape(fields)),null),
+})
+export const limit = 512000
+export function disclosureBody(source:string, valuationDate:string|null) {
+  const size = (value:string) => new TextEncoder().encode(value).length
+  if (size(source)>limit) invalid()
+  JSON.parse(source) // Reject malformed tokens before the lossless transformation.
+  // Preserve decimal tokens as strings before JSON.parse can round NAV fractions.
+  const exact = source.replace(/"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+    token => token.startsWith('"') || !/[.eE]/.test(token) ? token : JSON.stringify(token))
+  const body = record(JSON.parse(exact, (_,v) => typeof v==='number' && !Number.isSafeInteger(v) ? invalid() : v))
+  if (Object.keys(body).some(k => !['valuation_date','funds','direct_holdings'].includes(k)) ||
+      !Array.isArray(body.funds) || (body.direct_holdings!==undefined && !Array.isArray(body.direct_holdings))) invalid()
+  if (body.valuation_date!==undefined && day(body.valuation_date)!==valuationDate) invalid()
+  if (valuationDate) body.valuation_date=valuationDate
+  if (size(JSON.stringify(body))>limit) invalid()
+  return body
+}

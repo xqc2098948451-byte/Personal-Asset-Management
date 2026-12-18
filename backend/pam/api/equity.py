@@ -1,5 +1,14 @@
 """Equity run facts and independent accepted fund pool source state."""
 import json
+from datetime import date
+from decimal import Decimal, DecimalException
+from pam.accounts.api import _body, endpoint
+from pam.authentication.errors import error
+from pam.calculation.context import arithmetic
+from pam.calculation.fund_overlap import calculate_overlap, CST
+from pam.calculation.portfolio_scenarios import equity_positions
+from pam.core.transactions import read_transaction
+from .common import AssetReadError, CurrentAssetReadContext, json_response
 from hashlib import sha256
 from zoneinfo import ZoneInfo
 
@@ -239,3 +248,38 @@ def fund_pool(ctx, query):
                 row.update(business_state='UNRESOLVED',availability_evidence_basis='CURRENT_NOTICE_UNRESOLVED')
     data['members'] = rows
     return data, pagination
+
+
+@endpoint('POST')
+def overlap(request):
+    if hasattr(request, 'session'):
+        request.session.modified = False
+    # Keep the common size, field, duplicate-key and nonfinite checks, then
+    # read numeric NAV fractions directly from their original decimal tokens.
+    _body(request, set(), optional=('valuation_date', 'funds', 'direct_holdings'), max_bytes=512000)
+    try:
+        body = json.loads(request.body, parse_float=Decimal)
+    except DecimalException:
+        return error(request, 'INVALID_DISCLOSURE', 'Invalid decimal.', 400)
+    funds = body.get('funds', [])
+    direct = body.get('direct_holdings', [])
+    if request.GET or not isinstance(funds, list) or not isinstance(direct, list):
+        return error(request, 'INVALID_DISCLOSURE', 'Expected holding lists.', 400)
+    try:
+        today = timezone.now().astimezone(CST).date()
+        day = date.fromisoformat(body['valuation_date']) if 'valuation_date' in body else today
+        if day > today:
+            raise ValueError
+    except (TypeError, ValueError):
+        return error(request, 'INVALID_VALUATION_DATE', 'Invalid valuation date.', 400)
+    with read_transaction(), arithmetic():
+        data = calculate_overlap(funds, direct, day)
+        if not funds:
+            try:
+                ctx = CurrentAssetReadContext.load(request.user.pk)
+                data['owner_fund_codes'] = sorted(set(equity_positions(ctx.manifest).values()))
+                data['owner_valuation_date'] = ctx.valuation_date
+            except AssetReadError as exc:
+                data['owner_lookup_reason'] = exc.code
+        response = json_response(request, dict(data=data, valuation_date=day.isoformat()))
+        return response

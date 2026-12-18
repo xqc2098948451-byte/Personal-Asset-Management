@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { routeLocationKey, useRoute } from 'vue-router'
+import ScenarioComparison from '../features/strategy/ScenarioComparison.vue'
+import { inject, computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { readEnvelope, metric } from '../features/read/contracts'
@@ -77,6 +79,16 @@ watch([tab, () => !!state.current], ([active, hasCurrent]) => {
   if (active === 'goals' && hasCurrent && !publishedGoal.busy.value) void publishedGoal.refresh()
 })
 const tabs = { allocation:'配置目标', execution:'执行与试算', bond:'债券控制', goals:'长期目标', income:'收入假设' }
+const route = inject(routeLocationKey, null) ? useRoute() : null
+watch(() => route?.query.tab, key => {
+  tab.value = typeof key === 'string' && Object.hasOwn(tabs,key) ? key : 'allocation'
+}, {immediate:true})
+watch([tab, () => state.current?.id, () => route?.hash], async () => {
+  if (tab.value === 'execution' && route?.hash === '#scenario-comparison') {
+    await nextTick()
+    document.getElementById('scenario-comparison')?.scrollIntoView?.({block:'start'})
+  }
+})
 const groups = { allocation:'资产配置目标', equity:'股票子类配置', bond:'债券控制', cash:'现金口径', rebalance:'再平衡检查' }
 const mainGoalFields = ['target_assets', 'target_date', 'annual_contribution']
 const otherGoalFields = Object.keys(goalFields).filter(name => !['enabled', 'monthly_living_expense', ...mainGoalFields].includes(name))
@@ -248,6 +260,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
         </p>
         <CapitalStatus v-if="state.current?.schema_version === 4" :key="'capital-'+state.current.id" @assessment="assessment=$event" :client="client" :version="state.current" :blocked="state.pending || !!model.dirtyCount.value || state.recovery || !!state.error || !!errorPaths.length" @recovered="model.load(true)" />
         <AllocationWorkbench @batch="batch=$event" @apply-plan="(values, options) => trial?.applyPlan(values, options)" :key="state.current.id" :client="client" :version="state.current" />
+        <ScenarioComparison id="scenario-comparison" :run-id="batch?.runId ?? null" :data-generation="batch?.dataGeneration ?? null" :client="client" :version="state.current.id" />
         <PortfolioTrial ref="trial" :run-id="batch?.runId ?? null" :data-generation="batch?.dataGeneration ?? null" :client="client" :version="state.current.id" />
       </div>
       <div v-show="tab==='allocation'" class="strategy-content bento-card">

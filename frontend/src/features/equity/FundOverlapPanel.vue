@@ -1,0 +1,121 @@
+<script setup lang="ts">
+import { computed, ref, shallowRef, watch } from 'vue'
+import type { ApiClient } from '../../api/client'
+import { record } from '../read/decode'
+import { percent } from '../read/format'
+import { privacyMode } from '../theme/privacy'
+import { decodeOverlap, disclosureBody, limit, statuses } from './fundOverlap'
+
+const props = defineProps<{client:Pick<ApiClient,'request'> & {state?:Pick<ApiClient['state'],'accountId'|'authenticated'>}; valuationDate:string|null}>()
+const source = ref(''), error = ref(''), busy = ref(false)
+const result = shallowRef<ReturnType<typeof decodeOverlap>>()
+type Group = Omit<ReturnType<typeof decodeOverlap>,'status'|'reason'|'proxy'>
+const groups = computed(() => {
+  const data = result.value
+  if (!data) return []
+  const items:{name:string;data:Group}[] = ['PARTIAL','READY'].includes(data.status) ? [{name:'实际持仓',data}] : []
+  if (data.proxy && ['PARTIAL','READY','DISCLOSURES_MISSING'].includes(data.status))
+    items.push({name:'代理组（单列）',data:data.proxy})
+  return items
+})
+function pct(value:string|null) {
+  if (value===null) return '未知'
+  const rounded=percent(value,2)
+  if (rounded==='0.00' && /[1-9]/.test(value)) return '<0.01%'
+  if (rounded==='100.00' && value.startsWith('0.')) return '>99.99%'
+  return rounded+'%'
+}
+let revision = 0
+function reset() {
+  revision++
+  result.value=undefined
+  busy.value=false
+  error.value=''
+}
+watch(source,reset,{flush:'sync'})
+watch(() => [props.client.state?.accountId,props.client.state?.authenticated,props.valuationDate], () => {
+  source.value=''
+  reset()
+  if (props.client.state?.authenticated !== false) void preview(true)
+},{immediate:true,flush:'sync'})
+async function load(event:Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value=''
+  if (!file) return
+  source.value=''
+  reset()
+  const id=revision
+  if (file.size>limit) { error.value='文件超过 512,000 字节。'; return }
+  try {
+    const value=await file.text()
+    if (id===revision) source.value=value
+  } catch { if (id===revision) error.value='无法读取文件。' }
+}
+async function preview(empty=false) {
+  if (props.client.state?.authenticated === false) return
+  reset()
+  const id=revision
+  let body
+  try {
+    body=empty ? (props.valuationDate ? {valuation_date:props.valuationDate} : {}) : disclosureBody(source.value,props.valuationDate)
+  } catch { error.value='请核对 JSON、估值日和大小。金额请使用安全整数分，或改用组合权重。'; return }
+  busy.value=true
+  try {
+    const response=record(await props.client.request('/api/v1/equity/overlap/',{method:'POST',body}))
+    if (id!==revision) return
+    if (response.valuation_date && props.valuationDate && response.valuation_date!==props.valuationDate) throw new Error()
+    result.value=decodeOverlap(response.data)
+  } catch { if (id===revision) error.value='披露核验暂不可用，重合度未知。' }
+  finally { if (id===revision) busy.value=false }
+}
+</script>
+<template>
+  <section class="bento-card asset-card overlap">
+    <h2>基金重合度与集中度</h2>
+    <p>截至 {{ valuationDate ?? '服务端当日' }} · {{ result ? statuses[result.status] : busy ? '核验中' : '待补充披露 / 未知' }}
+      <span v-if="result?.reason && result.reason!=='UNKNOWN'"> · {{ result.reason }}</span></p>
+    <p>重合下限仅计两只基金共同披露的较小净值权重。未披露部分未知，代理组不并入实际持仓。</p>
+    <details>
+      <summary>预览已核验披露 JSON</summary>
+      <p>提供 funds 数组，可附 direct_holdings。使用组合权重或统一市值（分），最多 512,000 字节。仅提交至重合度接口，不保存。</p>
+      <template v-if="!privacyMode">
+        <input type="file" accept=".json,application/json" aria-label="选择披露文件" @change="load">
+        <textarea v-model="source" aria-label="披露 JSON" rows="4" autocomplete="off" spellcheck="false" placeholder='{"funds":[]}'></textarea>
+        <button :disabled="busy || !source.trim()" @click="preview()">预览重合度</button>
+      </template>
+      <span v-else>隐私模式下隐藏披露原文。</span>
+      <button :disabled="busy" @click="source=''; preview(true)">清空并重新核验</button>
+    </details>
+    <p v-if="error" role="status">{{ error }}</p>
+    <article v-for="{name,data} in groups" :key="name">
+      <h3>{{ name }}</h3>
+      <p>披露覆盖 {{ pct(data.disclosed_coverage) }} · 未知权重 {{ pct(data.unknown_weight) }}</p>
+      <details v-if="data.funds.length"><summary>各基金覆盖率</summary>
+        <p v-for="fund in data.funds" :key="fund.fund_code">{{ fund.fund_code }} · 已披露 {{ pct(fund.disclosed_coverage) }} · 未知 {{ pct(fund.unknown_weight) }}</p>
+      </details>
+      <div class="pairs">
+        <p v-for="pair in data.pairs" :key="JSON.stringify([pair.fund_a,pair.fund_b])">{{ pair.fund_a }} / {{ pair.fund_b }} · 重合下限 {{ pct(pair.overlap_lower_bound) }}</p>
+        <p v-if="!data.pairs.length">重合下限未知，缺少可比较的基金对。</p>
+      </div>
+      <table v-if="data.look_through.length">
+        <caption>穿透持仓 Top 10</caption>
+        <thead><tr><th>市场</th><th>证券代码</th><th>组合权重</th></tr></thead>
+        <tbody><tr v-for="row in data.look_through.slice(0,10)" :key="JSON.stringify([row.market,row.security_id])">
+          <td>{{ row.market }}</td><td>{{ row.security_id }}</td><td>{{ pct(row.portfolio_weight) }}</td>
+        </tr></tbody>
+      </table>
+    </article>
+  </section>
+</template>
+<style scoped>
+.overlap { min-width:0; overflow-wrap:anywhere; scroll-margin-top:calc(160px + var(--pam-safe-top)); font-variant-numeric:tabular-nums }
+input, textarea, table { display:block; width:100%; max-width:100%; box-sizing:border-box; margin:10px 0 }
+textarea { color:inherit; background:transparent; border:1px solid var(--pam-border-soft); padding:8px }
+.overlap table { min-width:0; display:table; table-layout:fixed; border-collapse:collapse }
+th,td,caption { white-space:normal; text-align:left; padding:6px; border-bottom:1px solid var(--pam-border-soft) }
+th:last-child,td:last-child { text-align:right }
+article { border-top:1px solid var(--pam-border-soft); margin-top:12px }
+.pairs { max-height:14rem; overflow:auto }
+button { margin:4px }
+</style>

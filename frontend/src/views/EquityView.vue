@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import FundOverlapPanel from '../features/equity/FundOverlapPanel.vue'
+import { routeLocationKey } from 'vue-router'
+import { computed, inject, nextTick, ref, watch } from 'vue'
 import { api } from '../api/client'
 import { reportSum } from '../features/history/presentation'
 import { maskMoney } from '../features/theme/privacy'
@@ -18,6 +20,14 @@ import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const workspace = useFundWorkspace(client, 'equity', equityData)
 const { tab, value, data } = workspace
+const route = inject(routeLocationKey,null)
+watch([() => route?.hash, () => !!value.value], async ([hash,loaded]) => {
+  if (hash==='#fund-overlap' && loaded) {
+    tab.value='holdings'
+    await nextTick()
+    document.getElementById('fund-overlap')?.scrollIntoView?.({block:'start'})
+  }
+},{immediate:true})
 const identities = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
 const holdingIndex = ref('ALL')
 const indexByCode = computed(() => new Map((identities.value.value?.records ?? []).flatMap(row => row.shares.map(share => [share.code, row.index_code] as const))))
@@ -68,6 +78,7 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
           <small>目标 {{ item.target ? explain(item.target, 'fraction') : '未设置' }}</small></dd>
         </div>
       </dl></section>
+      <FundOverlapPanel v-if="value" v-show="tab==='holdings'" id="fund-overlap" :client="client" :valuation-date="value?.valuation_date ?? null" />
     </template>
     <template #holding-filters>
       <div class="read-actions filter-choices holding-filters">

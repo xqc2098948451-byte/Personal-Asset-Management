@@ -2,7 +2,8 @@ import { readMinor, withDefault } from '../finance/contracts'
 import { bool, day, decimal, invalid, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
 
 const optionalMinor = withDefault(nullable(readMinor), null)
-const coverage = shape({
+export const coverage = shape({
+  horizon_end_date: withDefault(nullable(day), null),
   state: oneOf('READY','PARTIAL','UNAVAILABLE'), reason: nullable(text),
   earliest_shortfall_date: withDefault(nullable(day), null), earliest_shortfall_minor: optionalMinor,
   max_shortfall_minor: optionalMinor, lowest_intraday_minor: optionalMinor,

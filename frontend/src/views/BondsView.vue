@@ -152,6 +152,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    </div>
  </template>
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
+ <p class="bond-basis">XIRR 按实际日期折算现金流年化，YTM 按全价推算到期收益率，CLIENT_SELL 是客户卖出侧，修正久期衡量利率敏感度。<RouterLink to="/strategy?tab=execution#scenario-comparison">查看压力情景</RouterLink></p>
  <AssetTabs id-prefix="bonds" v-model="tab" :items="tabs" />
  <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
  <section v-if="!data" v-show="tab==='holdings'" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" class="bento-card asset-card" role="tabpanel">
@@ -220,6 +221,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 <style scoped>
 .floating-return.positive { color: var(--pam-success); }
 .floating-return.negative { color: var(--pam-danger); }
+.bond-basis { font-size:13px; overflow-wrap:anywhere; margin:4px 0 }
 .duration-gap { color: var(--pam-warning); font-variant-numeric: tabular-nums; }
 .duration-gap.at-target { color: var(--pam-success); }
 .bond-page, .bond-cashflows, [data-panel="quotes"] { container-type:inline-size; }

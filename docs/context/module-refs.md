@@ -100,6 +100,16 @@
 - `frontend/src/features/strategy/PlanSteps.vue`
 - `frontend/src/features/strategy/trialPlan.ts`
 - `frontend/tests/wealth-plan.spec.ts`
+- `backend/pam/calculation/portfolio_scenarios.py`
+- `backend/pam/calculation/fund_overlap.py`
+- `backend/tests/calculation/test_bond_independent_verification.py`
+- `backend/tests/unit/test_portfolio_scenarios.py`
+- `backend/tests/api/test_portfolio_scenarios.py`
+- `backend/tests/calculation/test_fund_overlap.py`
+- `backend/tests/api/test_fund_overlap.py`
+- `frontend/src/features/strategy/ScenarioComparison.vue`
+- `frontend/src/features/equity/FundOverlapPanel.vue`
+- `frontend/tests/stress-overlap.spec.ts`
 - `docs/evidence/formal-account-admin-release-20261125.json`
 - `frontend/src/runtime.spec.ts`
 - `frontend/src/components/icons.spec.ts`

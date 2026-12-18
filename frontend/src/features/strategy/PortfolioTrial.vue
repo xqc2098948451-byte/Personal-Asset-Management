@@ -60,7 +60,12 @@ function invalidate() {
   error.value=''
 }
 watch([changes,automatic],invalidate,{flush:'sync'})
-watch(()=>[props.version,props.runId,props.dataGeneration],()=>{
+watch([()=>props.client.state?.accountId, ()=>props.client.state?.authenticated,
+  ()=>props.version, ()=>props.runId], () => {
+  clearDraft()
+  automatic.value=false
+}, {flush:'sync'})
+watch(()=>props.dataGeneration,()=>{
   baselineChanged.value ||= !!result.value || busy.value || legs.some(key => !!changes[key])
   invalidate()
 },{flush:'sync'})
@@ -85,7 +90,7 @@ function applyPlan(values:Record<string,string>, options?:PlanOptions) {
 }
 defineExpose({applyPlan})
 async function calculate() {
-  if (busy.value || props.runId===null || props.dataGeneration===null) return
+  if (props.client.state?.authenticated === false || busy.value || props.runId===null || props.dataGeneration===null) return
   filled.value=false
   const submitted = revision
   busy.value=true

@@ -92,8 +92,8 @@
   },
   {
    "id": "finance",
-   "revision": 65,
-   "summary": "新增只读下一笔配置拆解与最大余数部分执行计算、假设流入试算及试算前后偿债覆盖对比；既有估值公式与冻结报告不变。",
+   "revision": 66,
+   "summary": "新增只读六情景压力对比（收入中断/加息150bp重定价/股跌40%/组合暂停定投）与基金披露重合度/集中度纯计算，补齐债券离线QuantLib独立复核矩阵；既有估值与公式不变。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -167,8 +167,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 231,
-   "summary": "新增trial/plan接口与include_coverage对比，落地三层财富变动桥、绩效基准对齐、配置步骤拆解及部分试算联动。",
+   "revision": 232,
+   "summary": "新增portfolio/trial/scenarios与equity/overlap只读接口，交付压力对比/重合度面板、跨账号草稿清理与全站关注依据直达（H4证据同步对齐）。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 110,
-   "summary": "同步v3.12.0工作包C+D模块测试与前端试算引用，CI与校验规则不变。",
+   "revision": 111,
+   "summary": "同步v3.13.0工作包E-H模块测试与H4待办证据引用，CI与校验规则不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -417,7 +417,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-18",
-  "summary": "正式 Web 与 Android v3.12.0 已发布并核验（494e8901，versionCode 42）。",
+  "summary": "v3.13.0 工作包E–H（债券独立复核、压力情景比较、基金穿透与全站依据收敛）待提交上线；线上现运行 v3.12.0（494e8901，versionCode 42）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -482,10 +482,11 @@
   {
    "id": "bond-trial",
    "status": "PARTIAL",
-   "summary": "试算按分校验面额与成本，现场及WU/Gate待验。",
+   "summary": "试算按分校验面额与成本，已补齐离线QuantLib独立复核矩阵，现场及WU/Gate待验。",
    "refs": [
     "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md",
-    "backend/tests/api/test_bond_trial.py"
+    "backend/tests/api/test_bond_trial.py",
+    "backend/tests/calculation/test_bond_independent_verification.py"
    ]
   },
   {
@@ -576,11 +577,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "4262faec1f0d78e32e69cb770e2a05860911a1abdd750e2f847d9bb12291f758",
-   "frontend": "a630d65a5cee8f93c40fe14964fdc383f3f7ac0d3dfa4e166fdfb711ae869af0",
+   "backend": "9ae31180113af45aa4ee3b5ec4bbf6614d0fe288a8e77e8c0617e259d3cae62d",
+   "frontend": "757432d4345153589159070758215dff00d9a930f0816826de3817bb821f9a73",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "f5cbf7316240f732300547703538ff30ab8e323226ba0fb3e9cd163a13f1d0d7"
+   "references": "2a478fc0a053b59835fce5408dae98ec29dce7924259ed1677a5ef3d5f461045"
   }
  }
 }
