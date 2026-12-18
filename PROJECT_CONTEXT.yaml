@@ -417,7 +417,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-18",
-  "summary": "v3.12.0 工作包C+D（三层财富桥、绩效口径对齐、配置拆解与偿债对比）待提交上线；线上现运行 v3.11.0（cacfa19a，versionCode 41）。",
+  "summary": "正式 Web 与 Android v3.12.0 已发布并核验（494e8901，versionCode 42）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -434,8 +434,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.11.0 双端已发布，runtime-history/2026-12-18 小时分片持续写入运行。",
-  "formal_slice_verification": "12月18日 v3.11.0 双端核验 synced（cacfa19a / versionCode 41），日备与原生恢复（147表/696守卫）VERIFIED。"
+  "formal_slice_deployment": "v3.12.0 双端已发布，runtime-history/2026-12-18 小时分片持续写入运行。",
+  "formal_slice_verification": "12月18日 v3.12.0 双端核验 synced（494e8901 / versionCode 42），日备与原生恢复（147表/696守卫）VERIFIED。"
  },
  "open_work": [
   {
@@ -580,7 +580,7 @@
    "frontend": "a630d65a5cee8f93c40fe14964fdc383f3f7ac0d3dfa4e166fdfb711ae869af0",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "a02ce9d0803b535b4b2542016b7ae4a9f74df46a3b780e2908a750de784b17dd"
+   "references": "f5cbf7316240f732300547703538ff30ab8e323226ba0fb3e9cd163a13f1d0d7"
   }
  }
 }
