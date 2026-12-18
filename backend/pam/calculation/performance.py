@@ -114,7 +114,7 @@ def calculate_performance(points, flows):
     gaps = [(b[0] - a[0]).days for a, b in zip(points, points[1:])]
     result = dict(basis='PERSONAL_TOTAL', observation_count=len(points), max_gap_days=max(gaps, default=0),
                   convention='EOD_EXTERNAL_FLOW', start_date=points[0][0] if points else None,
-                  end_date=points[-1][0] if points else None, curve=[], twr=None, annualized_mwr=None,
+                  end_date=points[-1][0] if points else None, curve=[], twr=None, twr_is_approximated=False, annualized_mwr=None,
                   max_drawdown=None, peak_date=None, trough_date=None, recovery_date=None,
                   duration_days=None, unrecovered_days=None, not_evaluated_reason=None, mwr_reason=None)
 
@@ -145,15 +145,20 @@ def calculate_performance(points, flows):
         worst = Decimal(0)
         worst_peak = trough = recovered = None
         previous = opening
+        prev_day = start
+        approximated = False
         for day, value in points[1:]:
             adjusted = value
             while event and event[0] <= day:
+                if prev_day < event[0] < day:
+                    approximated = True
                 adjusted -= event[1]
                 event = next(pending, None)
             if adjusted < 0:
                 return dict(result, not_evaluated_reason='NEGATIVE_ADJUSTED_VALUE')
             wealth = wealth * adjusted / previous
             previous = value
+            prev_day = day
             curve.append(dict(date=day, twr=wealth - ONE))
             if wealth >= high:
                 if trough and not recovered:
@@ -163,6 +168,6 @@ def calculate_performance(points, flows):
             if drawdown > worst:
                 worst, worst_peak, trough, recovered = drawdown, peak, day, None
         duration = ((recovered or end) - worst_peak).days if worst_peak else 0
-        return dict(result, curve=curve, twr=wealth - ONE,
+        return dict(result, curve=curve, twr=wealth - ONE, twr_is_approximated=approximated,
                     max_drawdown=worst, peak_date=worst_peak, trough_date=trough, recovery_date=recovered,
                     duration_days=duration, unrecovered_days=duration if trough and not recovered else 0)

@@ -120,7 +120,7 @@ def _transactions(trades, records, start, end, labels):
         by_day[pam['fund_key'], record.deduction_date.toordinal()].add(j)
         by_confirmation[pam['fund_key'], pam['confirm_date']].add(j)
 
-    # Reserve exact matches first, even if an earlier row has the same day and amount.
+    # Process explicit DCA purchases first, then compare dates and economic fields.
     choices = defaultdict(list)
     for i, tx in enumerate(trades):
         if tx.tx_type not in ('PURCHASE', 'DCA_PURCHASE') or tx.confirm_status != 'CONFIRMED':
@@ -139,23 +139,29 @@ def _transactions(trades, records, start, end, labels):
             if terms.get('channel') == 'OTHER' and terms.get('channel_name') != labels.get(tx.sales_agency):
                 continue
             changed, missing = _compare(tx, pam)
-            rank = ('confirm_date' in changed or 'confirm_date' in missing, len(changed), len(missing))
-            choices[i].append((rank, j, changed, missing))
+            rank = (tx.tx_type != 'DCA_PURCHASE', 'confirm_date' in changed or 'confirm_date' in missing,
+                    len(changed), len(missing))
+            choices[rank].append((i, j, changed, missing))
 
     used, ambiguous, matches = set(), set(), {}
-    for i in sorted(choices, key=lambda i: (min(choices[i])[0], len(choices[i]), i)):
-        available = sorted(c for c in choices[i] if c[1] not in used)
-        if not available:
-            continue
-        rank, j, changed, missing = available[0]
-        tied = {c[1] for c in available if c[0] == rank}
-        if len(tied) > 1:
-            ambiguous.update(tied)
-            matches[i] = dict(status='AMBIGUOUS', pam=None, differences=[], unavailable=[])
-            continue
-        used.add(j)
-        status = 'DIFFERENCE' if changed else 'AMBIGUOUS' if missing else 'MATCHED'
-        matches[i] = dict(status=status, pam=records[j][1], differences=changed, unavailable=missing)
+    for rank in sorted(choices):
+        # Freeze both sides of this rank before consuming any candidate.
+        by_trade = defaultdict(list)
+        by_record = defaultdict(list)
+        for i, j, changed, missing in choices[rank]:
+            if i not in matches and j not in used and j not in ambiguous:
+                by_trade[i].append((j, changed, missing))
+                by_record[j].append(i)
+        for i, candidates in by_trade.items():
+            j, changed, missing = candidates[0]
+            if len(candidates) > 1 or len(by_record[j]) > 1:
+                ambiguous.update(candidate[0] for candidate in candidates)
+                matches[i] = dict(status='AMBIGUOUS', pam=None, differences=[], unavailable=[])
+                continue
+            used.add(j)
+            status = 'DIFFERENCE' if changed else 'AMBIGUOUS' if missing else 'MATCHED'
+            matches[i] = dict(status=status, pam=records[j][1], differences=changed, unavailable=missing)
+        used.update(j for j, competitors in by_record.items() if len(competitors) > 1)
 
     result = []
     for i, tx in enumerate(trades):

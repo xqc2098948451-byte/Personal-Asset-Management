@@ -12,19 +12,21 @@ import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
 import CashCutoffNotice from './CashCutoffNotice.vue'
 import DcaPurchaseFields from './DcaPurchaseFields.vue'
-import { cents, centsText } from './bond-lots'
+import { cents } from './bond-lots'
 import { quotePurchase } from './purchase'
 import { ManualSession } from './state'
 import type { PendingManualOperation } from './state'
 import type { FactReceipt } from '../read/pending-receipts'
 import { copy, dcaIdentity, facts, identity } from './types'
-import type { CashKind, ChangeSummary, ConfirmationPreview, InTransit, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
+import type { CashKind, ConfirmationPreview, InTransit, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
+import { bondShortName, buildConflictSummary, buildFundingOptions, buildLabels, cashNames, factBalance as balance,
+  formatFactAmount as amount, fundingKey, resolveRowId as rowId, resolveRowTitle } from './drawer-helpers'
 import './manual.css'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 import { readBankQuotes } from '../bonds/quotes'
-import { bondBankCode, bondBanks, defaultBondBank } from '../../api/bond-banks'
+import { bondBankCode, defaultBondBank } from '../../api/bond-banks'
 import { useResource } from '../read/resource'
 const goldIdentity = useGoldIdentity()
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
@@ -121,31 +123,7 @@ const drawerSize = computed(() => {
 const cashConfirmationDates = computed(() => props.module === 'cash' && !cashEntry.value && !props.archiveHoldingId)
 const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value || cashConfirmationDates.value)
 const basis = ref<string | null>(null)
-const fundingOptions = computed(() => {
-  const draft = state.value?.draft, context = state.value?.context, options = context?.funding_options
-  if (!draft || !context || draft.module === 'cash' || !draft.changes.length || !options) return []
-  const choices: { label: string; source: NonNullable<typeof draft.funding_source> }[] = []
-  if (options.baseline_date && draft.as_of <= options.baseline_date) {
-    choices.push({ label: `补录期初持仓（现金基线 ${options.baseline_date}）`, source: { kind: 'HISTORICAL' } })
-  }
-  if (options.anchor?.as_of === draft.as_of) {
-    choices.push({ label: `与 ${options.anchor.as_of} 余额校对对账`, source: { kind: 'HISTORICAL', anchor_id: options.anchor.id } })
-  }
-  const change = draft.changes[0]
-  if (draft.changes.length === 1 && change && 'holding_id' in change) {
-    const code = 'fund_code' in change ? change.fund_code : context.holdings?.find(row => row.holding_id === change.holding_id)?.fund_code
-    for (const row of options.pending) if (row.code === code && row.date <= draft.as_of) {
-      choices.push({ label: `待结算定投资金 · ${row.date} · ${centsText(BigInt(row.amount_minor))} 元`,
-        source: { kind: 'PENDING_INVESTMENT', simulation_id: row.id } })
-    }
-    for (const row of options.reserves) if (row.code === code && row.date <= draft.as_of) {
-      choices.push({ label: `已扣款定投 · ${row.date} · ${centsText(BigInt(row.amount_minor))} 元`,
-        source: { kind: 'DCA_RESERVE', deduction_id: row.id } })
-    }
-  }
-  return choices
-})
-function fundingKey(source: unknown) { return source ? JSON.stringify(source) : '' }
+const fundingOptions = computed(() => buildFundingOptions(state.value?.draft, state.value?.context))
 function selectFunding(event: Event) {
   const key = (event.target as HTMLSelectElement).value
   const selected = fundingOptions.value.find(item => fundingKey(item.source) === key)
@@ -246,16 +224,11 @@ const managedBond = computed(() => {
   return current.value.find(row => row.holding_id === action.holdingId)
 })
 const needsBondQuotes = computed(() => props.modelValue && typeof managedBond.value?.bond_code === 'string'
-  && !bondShortName(managedBond.value))
+  && !bondShortName(managedBond.value, props.bondNames))
 const managedBank = computed(() => bondBankCode(managedBond.value?.bank_code))
 const bondQuotes = useResource(() => needsBondQuotes.value ? readBankQuotes(props.transport, managedBank.value) : Promise.resolve(null),
   { key: () => needsBondQuotes.value ? `bonds:bank-quotes:${managedBank.value}` : 'bonds:drawer-idle', transport: props.transport }, { immediate: false })
 
-function bondShortName(row: Fact) {
-  if (typeof row.bond_code !== 'string') return undefined
-  return props.bondNames?.get(row.bond_code)?.trim()
-    || (typeof row.bond_name === 'string' ? row.bond_name.trim() : undefined)
-}
 const eligibleDcaHoldings = computed(() => current.value.filter(row => !row.archived && row.holding_id &&
   !state.value?.context?.dca_plans?.some(plan => plan.holding_id === row.holding_id || plan.fund_code === row.fund_code)))
 watch(() => state.value?.draft.dca_changes[0]?.holding_id, draftId => {
@@ -267,7 +240,6 @@ function pendingButtonLabel(operation: PendingManualOperation): string {
   return operation.kind === 'archive' ? '返回归档操作查询结果' : operation.kind === 'confirmation'
     ? '返回人工确认操作查询结果' : `返回${actionTitles[operation.kind]}操作查询结果`
 }
-const cashNames = { EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
 const addCashNames = { INVESTMENT: '现金余额', FIXED_EXPENSE: '固定支出' }
 const locked = computed(() => blockedAction.value || !!state.value?.busy || !!session.value?.hasOtherPending || ['uncertain', 'saved'].includes(state.value?.phase ?? ''))
 function purchased(id: string, generation: number) {
@@ -386,15 +358,8 @@ watch(() => state.value?.saved?.id, id => {
     emit('update:modelValue', false)
   }
 })
-function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
 function rowTitle(row: Fact, showBank = true) {
-  if (props.module === 'bond' && typeof row.bond_code === 'string') {
-    const code = row.bond_code
-    const name = bondShortName(row) || bondQuotes.value.value?.data.find(quote => quote.instrument_code === code)?.name.trim()
-    const label = name && name !== code ? `${name} ${code}` : code
-    return showBank ? `${label} · ${bondBanks[bondBankCode(row.bank_code)]}` : label
-  }
-  return String(row.fund_code ?? row.bond_code ?? row.storage_label ?? cashNames[row.cash_kind as CashKind] ?? rowId(row))
+  return resolveRowTitle(row, props.module, showBank, props.bondNames, bondQuotes.value.value?.data)
 }
 function dcaHoldingLabel(row: Fact) {
   const code = rowTitle(row)
@@ -415,47 +380,9 @@ const drawerTitle = computed(() => {
   const title = action ? actionTitles[action.kind] : '人工确认'
   return `${titles[props.module]} · ${title}`
 })
-const labels = computed<Record<string, string>>(() => {
-  const result = Object.fromEntries(current.value.map(row => [rowId(row), rowTitle(row)]))
-  for (const change of state.value?.draft.changes ?? []) if (change.operation === 'CREATE') {
-    result[identity(change)] = 'fund_code' in change ? change.fund_code || '新增基金' : 'bond_code' in change
-      ? change.bond_code || '新增债券' : 'cash_kind' in change && change.cash_kind ? cashNames[change.cash_kind] : '新增事实'
-  }
-  for (const plan of state.value?.context?.dca_plans ?? []) result[plan.plan_id] = plan.fund_code
-  for (const plan of state.value?.draft.dca_changes ?? []) if (plan.plan_id && plan.operation === 'CREATE') result[plan.plan_id] = plan.fund_code || '新增基金'
-  return result
-})
-function amount(value: unknown) { const row = value as { value?: string; unit?: string } | null; return row?.value ? `${row.value} ${row.unit === 'CNY' ? '元' : '份'}` : '未提供' }
-function balance(row: Fact) { return row.units ?? row.amount ?? (row.quantity as { face_amount?: unknown } | undefined)?.face_amount }
-function economic(row: Fact): Record<string, unknown> {
-  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label', 'planned_use'] : props.module === 'bond' ? ['quantity', 'total_cost', 'purchase_lots', 'bank_code'] : ['units', 'total_cost', 'in_transit']
-  return Object.fromEntries(keys.map(key => [key, row[key] === undefined ? null : copy(row[key])]))
-}
-const conflictSummary = computed<ChangeSummary>(() => {
-  if (!state.value?.latestContext) return {} as ChangeSummary
-  const latest = facts(state.value.latestContext), baseline = current.value
-  const changes = state.value.draft.changes.map(change => {
-    const id = identity(change), old = latest.find(row => rowId(row) === id)
-    return { holding_id: id, operation: change.operation, old: old ? { ...economic(old), as_of_date: old.as_of_date, archived: old.archived ?? false } : null,
-      new: { ...change, as_of_date: state.value!.draft.as_of } as Record<string, unknown> }
-  })
-  for (const carry of state.value.draft.carry_forward) {
-    const id = identity(carry), old = latest.find(row => rowId(row) === id), draft = baseline.find(row => rowId(row) === id)
-    changes.push({ holding_id: id, operation: 'REVISE', old: old ? { ...economic(old), as_of_date: old.as_of_date, archived: old.archived ?? false } : null,
-      new: draft ? { ...economic(draft), as_of_date: state.value.draft.as_of } : {} })
-  }
-  const dca = state.value.draft.dca_changes.map(plan => ({ holding_id: plan.holding_id, plan_id: plan.plan_id, operation: plan.operation,
-    old: state.value!.latestContext!.dca_plans?.find(row => (plan.plan_id ? row.plan_id : row.holding_id) === dcaIdentity(plan)) ?? null,
-    new: { ...plan } as Record<string, unknown> }))
-  for (const carry of state.value.draft.carry_forward) {
-    if (!('include_dca' in carry) || !carry.include_dca) continue
-    const plan = state.value.context?.dca_plans?.find(row => row.holding_id === carry.holding_id)
-    dca.push({ holding_id: carry.holding_id, plan_id: undefined, operation: 'REVISE',
-      old: state.value.latestContext.dca_plans?.find(row => row.holding_id === carry.holding_id) ?? null,
-      new: plan ? copy(plan) : {} })
-  }
-  return { [props.module === 'cash' ? 'cash_positions' : 'holdings']: changes, dca_plans: dca }
-})
+const labels = computed(() => buildLabels(current.value, rowTitle, state.value?.draft, state.value?.context))
+const conflictSummary = computed(() => buildConflictSummary(props.module, state.value?.draft,
+  current.value, state.value?.context, state.value?.latestContext))
 function add() { applyAction(session.value!, { kind: 'holding-add' }) }
 function addCash(kind: keyof typeof addCashNames) { session.value!.addCash(crypto.randomUUID(), kind) }
 function kind(id: string): CashKind | undefined { return current.value.find(row => rowId(row) === id)?.cash_kind as CashKind | undefined }

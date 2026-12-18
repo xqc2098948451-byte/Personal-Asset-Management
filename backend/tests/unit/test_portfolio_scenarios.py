@@ -33,6 +33,15 @@ def test_filtered_events_and_remaining_reserves():
     assert s.replay(today, DAY, end, True)[1][0]['closing_minor'] == 500
 
 
+def test_equity_positions_exclude_plan_revisions():
+    entity = dict(module='equity', fund_code='A')
+    holding = dict(reference=dict(id='f', entity_type='holding_revision'), entity=entity)
+    plan = dict(reference=dict(id='p', entity_type='dca_plan_revision'), entity=entity)
+    assert s.equity_positions(dict(accounts=[holding])) == {'f': 'A'}
+    assert s.equity_positions(dict(accounts=[holding, plan])) == {'f': 'A'}
+    assert s.equity_positions(dict(accounts=[plan])) == {}
+
+
 def test_combined_shock_and_unique_positions(monkeypatch):
     end = date(2024, 8, 29)
     terms = ContractualBond('X', DAY, end, D(0), 0, (DAY, end), D(100))
@@ -44,7 +53,8 @@ def test_combined_shock_and_unique_positions(monkeypatch):
     bond = dict(reference=dict(id='b', entity_type='bond_holding_revision'), entity=dict(bond_code='X'),
                 data=dict(face_amount_minor=10000))
     fund = dict(reference=dict(id='f', entity_type='holding_revision'), entity=dict(module='equity', fund_code='A'))
-    p = dict(accounts=[fund, bond], market=leaves, cash_bridge=dict(available_minor=500),
+    plan = dict(reference=dict(id='p', entity_type='dca_plan_revision'), entity=dict(module='equity', fund_code='A'))
+    p = dict(accounts=[fund, bond, plan], market=leaves, cash_bridge=dict(available_minor=500),
              financial_state=dict(payload=dict(liabilities_confirmed=True, liabilities=[])),
              strategy_configuration=dict(parameters={'survival.short_bond_max_days': dict(value=365)}),
              dca_deduction_effects=dict(funds={'A': dict(module='equity', bucket='sp500', manual_holding=False,

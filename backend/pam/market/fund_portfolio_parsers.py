@@ -242,6 +242,10 @@ def _etf_name(name):
     return re.sub(r'交易型开放式指数证券投资基金$', 'ETF', compact(name))
 
 
+def clean_security_name(name):
+    return re.sub(r'(?<=[\u3400-\u9fff])\s+|\s+(?=[\u3400-\u9fff])', '', re.sub(r'\s+', ' ', name.strip()))
+
+
 def _position(cells, kind, target):
     raw = compact(cells['weight'])
     if not re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{1,8})?%?', raw):
@@ -251,6 +255,8 @@ def _position(cells, kind, target):
         raise ValueError('PORTFOLIO_PERCENT')
     code = cells.get('code', '')
     name = cells.get('name', '').strip()
+    if kind == 'EQUITY':
+        name = clean_security_name(name)
     if kind == 'TARGET':
         if not target or _etf_name(name) != _etf_name(target[1]) or code and compact(code) != target[0]:
             raise ValueError('PORTFOLIO_TARGET_MISMATCH')

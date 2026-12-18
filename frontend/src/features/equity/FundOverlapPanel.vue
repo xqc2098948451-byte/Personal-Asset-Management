@@ -6,7 +6,7 @@ import { percent } from '../read/format'
 import { privacyMode } from '../theme/privacy'
 import { decodeOverlap, disclosureBody, fundLabel, hasPositiveWeight, limit, marketLabel, pendingLabel, statuses } from './fundOverlap'
 
-const props = defineProps<{client:Pick<ApiClient,'request'> & {state?:Pick<ApiClient['state'],'accountId'|'authenticated'>}; valuationDate:string|null}>()
+const props = defineProps<{client:Pick<ApiClient,'request'> & {state?:Pick<ApiClient['state'],'accountId'|'authenticated'>}; valuationDate:string|null; runId?:string|null}>()
 const source = ref(''), error = ref(''), busy = ref(false)
 const result = shallowRef<ReturnType<typeof decodeOverlap>>()
 type Group = NonNullable<ReturnType<typeof decodeOverlap>['proxy']>
@@ -24,6 +24,11 @@ const acquisition = computed(() => {
   if (!total.size) return null
   const quantity = count===total.size ? `全部 ${count}` : `${count}/${total.size}`
   return {count,total:total.size,description:`已获取${quantity} 只持仓基金可用持仓披露，`}
+})
+const mixedPeriods = computed(() => {
+  const dates = result.value?.disclosures.flatMap(row =>
+    [row.disclosure?.report_end_date, row.target_disclosure?.report_end_date])
+  return new Set(dates?.filter(Boolean)).size > 1
 })
 const coverageLabel = computed(() => {
   if (!result.value) return busy.value ? '核验中' : '披露待更新'
@@ -57,6 +62,10 @@ const groups = computed(() => {
   if (data.proxy) items.push(group('代理',data.proxy))
   return items
 })
+function issuerLabel(issuer: Group['issuer_groups'][number]) {
+  const symbols = '(' + issuer.share_classes.join('/') + ')'
+  return issuer.issuer_name.endsWith(symbols) ? issuer.issuer_name : issuer.issuer_name + ' ' + symbols
+}
 function pct(value:string|null) {
   if (value===null) return '未知'
   const rounded=percent(value,2)
@@ -73,7 +82,7 @@ function reset() {
   error.value=''
 }
 watch(source,reset,{flush:'sync'})
-watch(() => [props.client.state?.accountId,props.client.state?.authenticated,props.valuationDate], () => {
+watch(() => [props.client.state?.accountId,props.client.state?.authenticated,props.valuationDate,props.runId], () => {
   source.value=''
   reset()
   if (props.client.state?.authenticated !== false) void preview(true)
@@ -98,15 +107,21 @@ async function preview(empty=false) {
   const id=revision
   let body
   try {
-    body=empty ? (props.valuationDate ? {valuation_date:props.valuationDate} : {}) : disclosureBody(source.value,props.valuationDate)
+    if (!empty) body=disclosureBody(source.value,props.valuationDate)
   } catch { error.value='请核对 JSON、估值日和大小。金额请使用安全整数分，或改用组合权重。'; return }
   manual.value=!empty
   busy.value=true
   try {
-    const response=record(await props.client.request('/api/v1/equity/overlap/',{method:'POST',body}))
+    const url='/api/v1/equity/portfolio-disclosures/' +
+      (props.valuationDate ? '?valuation_date=' + encodeURIComponent(props.valuationDate) : '')
+    const response=record(empty
+      ? await props.client.request(url)
+      : await props.client.request('/api/v1/equity/overlap/',{method:'POST',body}))
     if (id!==revision) return
     if (response.valuation_date && props.valuationDate && response.valuation_date!==props.valuationDate) throw new Error()
-    result.value=decodeOverlap(response.data)
+    const decoded=decodeOverlap(response.data)
+    if (decoded.run_id != null && props.runId != null && decoded.run_id !== props.runId) throw new Error()
+    result.value=decoded
   } catch { if (id===revision) error.value='披露核验暂不可用，重合度未知。' }
   finally { if (id===revision) busy.value=false }
 }
@@ -116,6 +131,7 @@ async function preview(empty=false) {
     <div class="heading">
       <h2>持仓穿透与重合度</h2>
       <span class="pill">{{ coverageLabel }}</span>
+      <button type="button" :disabled="busy" @click="source=''; preview(true)">重新核验披露</button>
     </div>
     <p class="note">
       <strong v-if="result && (result.mode==='MANUAL' || manual)">手动预览 · </strong>
@@ -124,6 +140,7 @@ async function preview(empty=false) {
         · {{ acquisition?.description }}已识别重仓占权益组合 {{ pct(result.disclosed_coverage) }}（其余部分可能包括非前十大成分股、现金或衍生品等，保持未知，未补全至 100%）
       </template>
     </p>
+    <p v-if="mixedPeriods" class="note">当前各持仓披露报告期不完全一致（含多期报告混用），跨期重合下限仅供参考。</p>
     <p v-if="error" role="status">{{ error }}</p>
     <div v-if="result?.pending_holdings.length" class="pending" role="status">
       {{ result.pending_holdings.length }} 只持仓基金底层持仓待更新：
@@ -138,9 +155,9 @@ async function preview(empty=false) {
         <p class="note">按已核验的跟踪指数归组，按持仓市值加权。下限仅计共同披露的持仓。</p>
         <div v-for="pair in index.positive" :key="pair.index_a + ':' + pair.index_b" class="pair index-card">
           <b>{{ pair.label }}</b>
-          <strong>篮子重合下限 {{ pct(pair.overlap_lower_bound) }}</strong>
+          <strong>组合共同敞口下限 {{ pct(pair.portfolio_common_exposure_lower_bound) }}</strong>
           <div class="bar" aria-hidden="true"><span :style="{transform:'scaleX('+pair.overlap_lower_bound+')'}"></span></div>
-          <span>组合共同敞口下限 {{ pct(pair.portfolio_common_exposure_lower_bound) }}</span>
+          <span>篮子重合下限 {{ pct(pair.overlap_lower_bound) }}</span>
           <small>{{ pair.members }} 只基金 · {{ pair.member_pair_count }} 对可比
             <template v-if="pair.member_pair_min!==null && pair.member_pair_max!==null">
               · 逐对重合 {{ pct(pair.member_pair_min) }} – {{ pct(pair.member_pair_max) }}
@@ -214,6 +231,9 @@ async function preview(empty=false) {
         </tr></tbody>
       </table>
       <p v-else>暂无已披露的底层持仓。</p>
+      <p v-if="data.issuer_groups.length" class="note">同一发行人多类股份合计：
+        <span v-for="(issuer,i) in data.issuer_groups" :key="issuer.issuer_id">{{ i ? '、' : '' }}{{ issuerLabel(issuer) }} {{ pct(issuer.portfolio_weight) }}</span>
+      </p>
       <details v-if="data.index_groups.length" class="products">
         <summary>同指数产品与逐对明细</summary>
         <div v-for="item in data.index_groups" :key="item.index_id" class="index-card">
@@ -261,7 +281,7 @@ async function preview(empty=false) {
       <template v-if="!privacyMode">
         <input type="file" accept=".json,application/json" aria-label="选择披露文件" @change="load">
         <textarea v-model="source" aria-label="披露 JSON" rows="4" autocomplete="off" spellcheck="false" placeholder='{"funds":[]}'></textarea>
-        <button :disabled="busy || !source.trim()" @click="preview()">预览重合度</button>
+        <button data-test="preview-overlap" :disabled="busy || !source.trim()" @click="preview()">预览重合度</button>
       </template>
       <span v-else>隐私模式下隐藏披露原文。</span>
       <button :disabled="busy" @click="source=''; preview(true)">清空并重新核验</button>

@@ -649,3 +649,42 @@ def test_managed_investor_cannot_read_link_or_reverse_another_book(managed_users
     assert post(other, f'{RECORDS}{deduction.pk}/reverse/', {}).status_code == 404
     deduction.refresh_from_db()
     assert deduction.status == 'PENDING_NAV'
+
+
+def test_binding_and_reversal_compare_expected_state(book):
+    from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
+
+    browser, _, plan, position = book
+    command = dict(plan_id=plan, cash_position_id=position, expected_cash_position_id=None)
+    assert post(browser, BIND, command).status_code == 200
+    stale = post(browser, BIND, dict(command, cash_position_id=None))
+    assert stale.status_code == 409 and stale.json()['code'] == 'DCA_BINDING_CONFLICT'
+    assert post(browser, BIND, dict(command, cash_position_id=None, expected_cash_position_id=position)).status_code == 200
+    bind(book)
+    row = DCADeductionRecord.objects.create(plan_id=plan, plan_revision=DCAPlanRevision.objects.get(plan_id=plan),
+        cash_position_id=position, deduction_date=DAY, amount_minor=5025)
+    route = f'{RECORDS}{row.pk}/reverse/'
+    stale = post(browser, route, {'expected_status': 'CONFIRMED'})
+    assert stale.status_code == 409 and stale.json()['code'] == 'DCA_DEDUCTION_STATE_CONFLICT'
+    assert post(browser, route, {'expected_status': 'PENDING_NAV'}).status_code == 200
+    assert post(browser, route, {'expected_status': 'PENDING_NAV'}).status_code == 409
+    assert post(browser, route, b'').status_code == 200
+
+
+def test_query_count_independent_of_record_count(book, offline_calendars):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+    from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
+
+    browser, _, plan, position = book
+    revision = DCAPlanRevision.objects.get(plan_id=plan)
+    counts = []
+    for start, stop in ((0, 2), (2, 15)):
+        for i in range(start, stop):
+            DCADeductionRecord.objects.create(plan_id=plan, plan_revision=revision, cash_position_id=position,
+                deduction_date=DAY - timedelta(days=i), amount_minor=5025)
+        with CaptureQueriesContext(connection) as queries:
+            records = browser.get(RECORDS).json()['data']['records']
+        assert len(records) == stop and all(r['cash_account_name'] for r in records)
+        counts.append(len(queries))
+    assert counts[0] == counts[1]

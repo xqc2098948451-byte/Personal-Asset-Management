@@ -12,7 +12,8 @@ from .portfolio_trial import _coverage_summary
 
 def equity_positions(p):
     positions = {a['reference']['id']: a['entity']['fund_code'] for a in p['accounts']
-                 if a['entity'].get('module') == 'equity'}
+                 if a['reference'].get('entity_type') == 'holding_revision'
+                 and a['entity'].get('module') == 'equity'}
     for fund in p.get('dca_deduction_effects', {}).get('funds', {}).values():
         if (fund['module'] == 'equity' and fund['bucket'] is not None
                 and not fund['manual_holding'] and fund['confirmed_ref']):

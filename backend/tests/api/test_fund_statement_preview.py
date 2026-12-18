@@ -1,5 +1,7 @@
 """Full session middleware, real worker, and isolated synthetic owner databases."""
 import base64
+from dataclasses import replace
+from types import SimpleNamespace
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from time import time
@@ -11,7 +13,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import resolve
 
 from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
-from pam.accounts.statements.reconciler import reconcile
+from pam.accounts.statements.reconciler import _transactions, reconcile
 from pam.core.transactions import read_generation
 from tests.account_fixtures import accept, candidate, money, quantity
 from tests.cash_fixtures import candidate as cash_candidate
@@ -110,6 +112,26 @@ def test_investor_isolation_csrf_and_admin_denial(managed_users):
     assert response.json()['data']['holding_comparison'][0]['status'] == 'STATEMENT_ONLY'
 
 
+def test_same_record_competition_is_independent_of_statement_order():
+    tx = next(t for t in parse(document(layout())).draft.transactions if t.tx_type == 'DCA_PURCHASE')
+    day = date.fromisoformat(tx.confirmation_date)
+    record = SimpleNamespace(deduction_date=day, plan_revision=SimpleNamespace(purchase_terms={}))
+    pam = dict(fund_key=tx.normalized_fund_key, confirm_date=tx.confirmation_date, amount=tx.amount,
+               fee=tx.fee, shares=tx.confirmed_shares, nav=tx.unit_nav)
+
+    def compare(*trades):
+        return _transactions(trades, [(record, pam)], day, day, {})
+
+    a, b = replace(tx, amount='11'), replace(tx, amount='12')
+    for rows in (compare(a, b), compare(b, a)):
+        assert [(row['status'], row['pam']) for row in rows] == [('AMBIGUOUS', None)] * 2
+
+    purchase = replace(tx, tx_type='PURCHASE')
+    for rows in (compare(tx, purchase), compare(purchase, tx)):
+        assert {row['statement']['tx_type']: row['status'] for row in rows} == {
+            'DCA_PURCHASE': 'MATCHED', 'PURCHASE': 'STATEMENT_ONLY'}
+
+
 def test_period_dca_exact_before_difference_and_zero_writes(strategy_browser, strategy_owner, tmp_path):
     value = candidate(code='000307')
     value['changes'][0].update(units=quantity('0'), total_cost=money('0'))
@@ -142,11 +164,21 @@ def test_period_dca_exact_before_difference_and_zero_writes(strategy_browser, st
     assert not writes(queries)
     rows = result['tx_diffs']
     assert rows[1]['status'] == 'MATCHED' and rows[1]['pam']['deduction_id'] == str(exact.pk)
-    assert rows[0]['status'] == 'DIFFERENCE' and rows[0]['pam']['deduction_id'] == str(other.pk)
-    assert set(rows[0]['differences']) == {'amount', 'fee', 'nav', 'shares', 'confirm_date'}
+    # Both ordinary purchases tie for the remaining deduction after the exact DCA match.
+    assert [(rows[i]['status'], rows[i]['pam']) for i in (0, 2)] == [('AMBIGUOUS', None)] * 2
     assert rows[-1]['status'] == 'PAM_ONLY' and rows[-1]['pam']['deduction_id'] == str(unmatched.pk)
-    assert len({row['pam']['deduction_id'] for row in rows if row['pam']}) == 3
-    assert result['summary']['matched'] == result['summary']['differences'] == result['summary']['pam_only'] == 1
+    assert result['summary']['matched'] == result['summary']['pam_only'] == 1
+    assert result['summary']['ambiguous'] == 2 and result['summary']['differences'] == 0
+    assert all(not row['pam'] or row['pam']['deduction_id'] != str(other.pk) for row in rows)
+
+    trades = parsed.draft.transactions
+    unique = replace(parsed.draft, transactions=trades[:2] + trades[3:], warnings=())
+    resolved = reconcile(unique, owner_id=strategy_owner.pk, fund_names=parsed.fund_names,
+                         agency_labels=parsed.agency_labels)
+    difference = resolved['tx_diffs'][0]
+    assert difference['status'] == 'DIFFERENCE' and difference['pam']['deduction_id'] == str(other.pk)
+    assert set(difference['differences']) == {'amount', 'fee', 'nav', 'shares', 'confirm_date'}
+    assert resolved['summary']['differences'] == 1
     assert result['agency_groups'][0]['dca_plans'][0]['amount'] == '50.25'
     response = upload(strategy_browser, pdf(pages))
     assert response.status_code == 200
@@ -169,3 +201,25 @@ def test_published_valuation_and_overlapping_dividends(asset_publication):
     assert Decimal(by_code['X']['pam_units']) == 100
     assert by_code['GOLD-HELD']['pam_module'] == 'gold'
     assert by_code['GOLD-HELD']['pam_market_value'] is None
+
+
+def test_standard_csv_preview(asset_browser):
+    raw = ('业务分类,基金代码,基金名称,销售机构,确认日期,业务类型,确认结果,确认金额,手续费,确认份额,单位净值,参考市值\n'
+           '持仓,000001,测试基金,测试银行,2026-01-31,,,,,10,1,10\n'
+           '交易,000001,测试基金,测试银行,2026-01-02,申购,确认成功,10.00,0,10,1,\n').encode()
+    for kind in ('text/csv', 'application/csv', 'text/plain', None):
+        body = raw if kind else dict(file=SimpleUploadedFile('private.csv', raw, 'text/csv'))
+        with CaptureQueriesContext(connection) as queries:
+            response = upload(asset_browser, body, kind)
+        assert all('django_session' in sql for sql in writes(queries))
+        assert response.status_code == 200 and response['Cache-Control'] == 'no-store'
+        result = response.json()
+        assert set(result) == {'schema_version', 'request_id', 'data_generation', 'data'}
+        assert result['schema_version'] == 'fund-statement-preview-v1'
+        data = result['data']
+        assert data['parser_id'] == 'generic_csv_v1' and b'private.csv' not in response.content
+        assert (data['period_start'], data['period_end']) == ('2026-01-02', '2026-01-31')
+    for bad in ('身份证123', '=PRIVATE', '1e2'):
+        target = '10.00' if bad == '1e2' else '测试基金'
+        response = upload(asset_browser, raw.replace(target.encode(), bad.encode()), 'text/csv')
+        assert response.status_code == 400 and bad not in response.content.decode()

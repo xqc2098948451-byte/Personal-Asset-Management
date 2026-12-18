@@ -14,6 +14,7 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
       calculated_at: '2026-01-01', valuation_date: '2026-01-01', input_dates: [],
       data: { window: path.split('=')[1], convention: 'EOD_EXTERNAL_FLOW', twr: metric,
         curve: [{ date: '2025-12-30', twr: '0' }, { date: '2025-12-31', twr: '-0.02' }, { date: '2026-01-01', twr: '0.15' }],
+        twr_is_approximated: path.endsWith('ALL') ? true : undefined,
         benchmarks: path.endsWith('1M') ? [] : [{ name: '测试指数', price_only: true, currency: 'USD',
           curve: [{ date: '2025-12-30', rate: '0' }, { date: '2026-01-01', rate: '0.05' }] }],
         annualized_mwr: { ...metric, state: 'NOT_EVALUATED', value: null, not_evaluated_reason: 'MULTIPLE_ROOTS' },
@@ -23,6 +24,8 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
   } }
   const view = mount(RealPerformance, { global: { stubs: { ChartPanel: true } }, props: { client, runId: 'r' } })
   await flushPromises()
+  expect(view.get('.basis').text()).toContain('含缺日估值近似')
+  expect(view.get('details').text()).toContain('外部现金流')
   const chart = view.getComponent({ name: 'ChartPanel' }).props('chart')
   expect(view.getComponent({ name: 'ChartPanel' }).props('collapsedTable')).toBe(true)
   expect(view.text()).toContain('测试指数（USD）从 2025-12-30 起算，至 2026-01-01')
@@ -59,6 +62,7 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
   await flushPromises()
   expect(view.text()).toContain('本区间暂无可比指数')
   expect(view.find('[role="alert"]').exists()).toBe(false)
+  expect(view.get('.basis').text()).not.toContain('含缺日估值近似')
   expect(paths).toEqual(['/api/v1/performance/?window=ALL', '/api/v1/performance/?window=1M'])
   view.unmount()
 })

@@ -2,6 +2,7 @@
 from .contracts import validate_parser_identity
 from .parsers import BaseStatementParser, DetectionResult, RawStatementDocument
 from .parsers.efund_pdf import EFundPDFParser
+from .parsers.generic_csv import GenericCSVStatementParser
 
 
 class RegistryError(ValueError):
@@ -43,3 +44,4 @@ class StatementParserRegistry:
 
 DEFAULT_REGISTRY = StatementParserRegistry()
 DEFAULT_REGISTRY.register(EFundPDFParser())
+DEFAULT_REGISTRY.register(GenericCSVStatementParser())

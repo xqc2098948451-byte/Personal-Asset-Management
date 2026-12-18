@@ -144,3 +144,48 @@ it('定投明细和续作预算随隐私切换，公开报价可见且保留导�
     privacyMode.value = previous
   }
 })
+
+it('masks trial amounts and preserves drafts when focus leaves the trial', async () => {
+  const previous = privacyMode.value
+  privacyMode.value = false
+  const context = { context_hash: 'test', run_id: 'run', as_of: '2026-11-08', benchmark: '0.02',
+    missing_holdings: [], holdings: [{ code: 'T', units: '8765' }],
+    instruments: [{ code: 'T', name: '合成债券', buy: '100', sell: '99' }], basis: 'TEMPORARY' }
+  const metrics = { cost: '100', market_value: '100', cost_xirr: null, cost_reason: null, duration: '1', dv01: '0.01' }
+  const request = vi.fn().mockResolvedValueOnce({ data: context }).mockResolvedValueOnce({ data: {
+    mode: 'RIDE', as_of: context.as_of, benchmark: context.benchmark, before: metrics, after: metrics,
+    purchase_total: '111', sale_total: '222', cash_after: '333', basis: context.basis,
+    scenario: { state: 'READY', end: '2027-05-08', hold_terminal: '444', switched_terminal: '555',
+      initial_capital: '100', hold_net_return: null, switched_net_return: null, excess_profit: '111' },
+  } })
+  const w = mount(BondPortfolioTrial, { attachTo: document.body, props: { transport: { request }, active: true } })
+  try {
+    await flushPromises()
+    await w.get('[data-test=trial-mode]').setValue('RIDE')
+    await w.findAll('button').find(button => button.text() === '添加拟卖出旧券')!.trigger('click')
+    await w.get('[data-test=trial-sell-code]').setValue('T')
+    await w.get('[data-test=trial-code]').setValue('T')
+    const input = w.get<HTMLInputElement>('.buy-order input[inputmode=decimal]')
+    await input.setValue('123')
+    await w.get('[data-test=trial-calculate]').trigger('click')
+    await flushPromises()
+    expect(w.get('.trial-result').text()).toContain('555.00')
+    privacyMode.value = true
+    await nextTick()
+    expect(w.get('.trial-result').text()).not.toMatch(/(111|222|333|444|555)\.00/)
+    expect(w.findAll('input[type=password]')).toHaveLength(4)
+    input.element.focus()
+    window.dispatchEvent(new Event('blur'))
+    expect(document.activeElement).not.toBe(input.element)
+    input.element.focus()
+    await w.setProps({ active: false })
+    expect(document.activeElement).not.toBe(input.element)
+    privacyMode.value = false
+    await nextTick()
+    expect(input.element.type).toBe('text')
+    expect(input.element.value).toBe('123')
+  } finally {
+    w.unmount()
+    privacyMode.value = previous
+  }
+})

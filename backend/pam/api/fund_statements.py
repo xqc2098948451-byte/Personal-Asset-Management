@@ -8,7 +8,7 @@ from django.http.request import UnreadablePostError
 from pam.accounts.api import endpoint
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.statements.contracts import CHANNEL
-from pam.accounts.statements.extract import ExtractionError, MAX_BYTES, extract_pdf
+from pam.accounts.statements.extract import ExtractionError, MAX_BYTES, extract_statement
 from pam.accounts.statements.reconciler import reconcile
 from pam.accounts.statements.registry import DEFAULT_REGISTRY, RegistryError
 
@@ -25,7 +25,7 @@ def _upload(request):
         if files[0].size > MAX_BYTES:
             raise ConfirmationError('STATEMENT_TOO_LARGE', 413)
         return files[0].read(MAX_BYTES + 1)
-    if raw.content_type == 'application/pdf':
+    if raw.content_type in ('application/pdf', 'text/csv', 'application/csv', 'text/plain'):
         return raw.read(MAX_BYTES + 1)
     if raw.content_type == 'application/x-pam-pdf-base64':
         encoded = raw.read(MAX_ENCODED + 1)
@@ -48,7 +48,7 @@ def preview(request):
     if channel not in CHANNEL:
         raise ConfirmationError('INVALID_CHANNEL')
     try:
-        document = extract_pdf(_upload(request), channel=channel)
+        document = extract_statement(_upload(request), channel=channel)
         parsed = DEFAULT_REGISTRY.select(document).parse(document)
     except ExtractionError as exc:
         raise ConfirmationError(exc.code, 413 if exc.code == 'STATEMENT_TOO_LARGE' else 400) from None

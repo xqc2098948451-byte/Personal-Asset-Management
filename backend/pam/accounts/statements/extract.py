@@ -1,7 +1,10 @@
 """Bounded, in-memory transport. No PDF content in command arguments or errors."""
+import csv
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -48,3 +51,25 @@ def extract_pdf(raw: bytes, *, channel='PDF_UPLOAD') -> RawStatementDocument:
                                     positioned_pages=pages)
     except (TypeError, KeyError, ValueError, OverflowError, RecursionError):
         raise ExtractionError('INVALID_PDF') from None
+
+
+def extract_statement(raw: bytes, *, channel='PDF_UPLOAD') -> RawStatementDocument:
+    if raw.startswith(b'%PDF-'):
+        return extract_pdf(raw, channel=channel)
+    if len(raw) > MAX_BYTES:
+        raise ExtractionError('STATEMENT_TOO_LARGE')
+    try:
+        text = raw.decode('utf-8-sig')
+        if not text.strip() or re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', text):
+            raise ValueError
+        # Bound even a comma-only line before allocating the reader's cell list.
+        for number, line in enumerate(StringIO(text, newline=''), 1):
+            if number > 5000 or len(line) > 12 * (2 * 256 + 3) + 2:
+                raise ValueError
+        for row in csv.reader(StringIO(text, newline=''), strict=True):
+            if len(row) > 12 or any(len(cell) > 256 for cell in row):
+                raise ValueError
+    except (ValueError, csv.Error):
+        raise ExtractionError('INVALID_STATEMENT') from None
+    return RawStatementDocument(channel=channel, source_digest=sha256(raw).hexdigest(),
+                                source_bytes=raw, text_pages=(text,))

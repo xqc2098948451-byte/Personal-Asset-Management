@@ -44,6 +44,15 @@ it('disables duplicate downloads and reports failures', async () => {
   }
 })
 
+it('exports deductions alone or in full bundles and accepts legacy all exports', () => {
+  const deductions = { dca_deductions: [{ amount_minor: '9007199254740993' }] }
+  for (const data of [{ scope: 'dca_deductions', ...deductions }, { ...bundle, ...deductions }]) {
+    expect(ledgerCsv(data)).toContain('"dca_deductions","9007199254740993"')
+  }
+  expect(ledgerCsv({ ...bundle, scope: 'all' })).not.toContain('dca_deductions')
+  expect(() => ledgerCsv({ scope: 'dca_deductions' })).toThrow()
+})
+
 it('exports selected sections with their own columns and units',()=>{
   const csv = ledgerCsv({scope:'holdings',holdings:[{units_scaled:'9007199254740993'}],
     bond_holdings:[{face_amount_minor:'10000'}],unit_notes:{money:'分'}})

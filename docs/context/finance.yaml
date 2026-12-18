@@ -162,13 +162,13 @@
   {
    "id": "personal-performance",
    "status": "IMPLEMENTED",
-   "summary": "个人总资产按日末外部流计算，首日已含流量。当前批次截至估值时点，同月工资优先显式流水，累计校对支出扣除已计付款。校对差额单列，不能解释为投资收益。试算只转入可执行金额，队列与停用组预算保留现金。债券回款逐持仓核对。价格指数至少两个重合日，首个重合日归零，不含分红及汇兑。净资产变化按冻结收支、本金减少和总资产变动扣除净流入后的余额分解，缺项留空。日程按月初预留，工作日定投仅估算，不修改账本。",
+   "summary": "个人总资产按日末外部流计算，首日已含流量。当前批次截至估值时点，同月工资优先显式流水，累计校对支出扣除已计付款；跨无估值缺日外部现金流标记 twr_is_approximated 提示含缺日估值近似。校对差额单列。试算只转入可执行金额。债券回款逐持仓核对。价格指数至少两个重合日归零。净资产变化扣除净流入分解。日程校验跨接口 data_generation 一致，工作日定投仅估算。",
    "refs": ["backend/pam/api/performance.py", "backend/pam/calculation/asymmetric_capital.py", "backend/pam/api/bonds.py", "backend/tests/api/test_performance_and_export.py"]
   },
   {
    "id": "fund-portfolio-disclosure-auto",
    "status": "IMPLEMENTED",
-   "summary": "自动读取本账户持仓，按估值日筛选已发布的母基金披露。联接基金仅穿透同期目标ETF一层，个股权重为直接权重加目标占比乘ETF内权重。仅单一已核验跟踪指数按持仓市值加权汇总指数篮子并区分篮子重合与组合共同暴露，缺披露不向成员分摊且前十大绝不归一至100%；未核验或待复核基金单列，待估值或待采集单列，手动预览不落库。",
+   "summary": "自动读取持仓（含零初始确认定投持仓），按估值日选母基金披露。联接穿透同报告期目标ETF一层。单核验跟踪指数按市值汇总并优先展示组合共同敞口与篮子重合，缺披露不补齐且前十大不归一；跨期披露提示仅供参考，非破坏性汇总多类份额（如 GOOGL/GOOG）；未核验、待估值与待采集均单列，手动预览不落库。",
    "refs": ["backend/pam/market/fund_index_identity.py", "backend/pam/market/fund_portfolio_collection.py", "backend/pam/calculation/fund_portfolio_projection.py", "backend/pam/api/fund_portfolio_read.py", "backend/tests/api/test_fund_portfolio_overlap.py", "backend/tests/calculation/test_fund_portfolio_projection.py", "backend/tests/market/test_fund_portfolio_collection_job.py", "frontend/src/features/equity/FundOverlapPanel.vue", "frontend/src/views/EquityView.vue", "frontend/src/features/equity/fund-portfolio-overlap.spec.ts", "frontend/src/features/settings/settings.spec.ts"]
   }
  ]

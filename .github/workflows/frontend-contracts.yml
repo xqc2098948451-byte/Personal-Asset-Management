@@ -51,6 +51,10 @@ jobs:
           src/features/equity/dividend-research.spec.ts
           src/features/equity/fee-sort.spec.ts
           src/features/equity/holding-filters.spec.ts
+          src/features/equity/fundOverlap.spec.ts
+          src/features/equity/fund-portfolio-overlap.spec.ts
+          src/features/manual/drawer-helpers.spec.ts
+          src/features/manual/statements/statement-reconciliation.spec.ts
           src/features/equity/purchase-filter.spec.ts
           src/features/equity/readability.spec.ts
           src/features/cash/cash-calibration.spec.ts

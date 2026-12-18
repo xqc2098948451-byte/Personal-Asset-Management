@@ -35,6 +35,7 @@ async function save(format: 'JSON' | 'CSV') {
     <select id="ledger-scope" v-model="scope" aria-label="导出范围" :disabled="busy" @change="message=''">
       <option value="all">全部账本</option><option value="cashflow">现金与流水</option>
       <option value="holdings">持仓</option><option value="settlements">结算</option>
+      <option value="dca_deductions">定投扣款明细</option>
       <option value="snapshots">快照与报告</option>
     </select>
     <button type="button" :disabled="busy" @click="save('JSON')">导出 JSON</button>

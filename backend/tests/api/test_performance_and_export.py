@@ -6,6 +6,7 @@ from django.test import Client
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
+from tests.accounts.test_dca_deduction import book  # noqa: F401
 from tests.api.history_helpers import env, market_template, history_env, history_api, history_browser
 from tests.history.helpers import cash, historical_run, snapshot
 
@@ -35,6 +36,11 @@ def test_owner_ledger_and_performance(history_api, history_browser, monkeypatch)
     data = response.json()['data']
     assert data['twr']['value'] == data['annualized_mwr']['value'] == '0.1'
     assert data['max_drawdown']['value'] == '0'
+    assert data['twr_is_approximated'] is False
+    CashflowEvent.objects.create(owner=owner, kind='INCOME', amount_minor=100,
+        as_of_date=date(2025, 6, 1), idempotency_key=str(uuid4()), request_hash='b'*64, published_generation=200)
+    gap = history_browser.get('/api/v1/performance/?window=1Y').json()['data']
+    assert gap['twr_is_approximated'] is True and gap['twr']['value'] == '0.09'
     body = exported.json()
     assert body['performance_summary']['twr'] == data['twr']
     assert data['benchmarks'] == [] and 'benchmarks' not in body['performance_summary']
@@ -148,3 +154,19 @@ def test_price_benchmarks_require_matching_dates(monkeypatch):
     assert [point['rate'] for point in result['curve']] == [0, Decimal('0.1')]
     rows[-1][2]['close'] = '0'
     assert _benchmarks(curve) == []
+
+
+def test_dca_export_allowlist(book):
+    from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
+
+    browser, _, plan, position = book
+    row = DCADeductionRecord.objects.create(plan_id=plan, plan_revision=DCAPlanRevision.objects.get(plan_id=plan),
+        cash_position_id=position, deduction_date=date(2026, 10, 1), amount_minor=5025)
+    scoped = browser.get('/api/v1/export/?scope=dca_deductions').json()
+    assert 'cash_positions' not in scoped
+    assert scoped['dca_deductions'] == browser.get('/api/v1/export/').json()['dca_deductions']
+    record, = scoped['dca_deductions']
+    assert set(record) == {'id', 'plan_id', 'fund_code', 'cash_position_id', 'deduction_date', 'amount_minor',
+                           'status', 'skip_reason', 'confirmation_nav_date', 'confirmed_units_micro',
+                           'net_amount_minor', 'fee_minor', 'created_at', 'reversed_at'}
+    assert (record['id'], record['fund_code'], record['amount_minor']) == (str(row.pk), '021707', '5025')

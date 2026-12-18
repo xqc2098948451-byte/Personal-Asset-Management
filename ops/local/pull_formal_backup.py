@@ -1,7 +1,7 @@
 """Retrieve verified formal backup ciphertext to the operator's Windows D drive."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -10,6 +10,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 
 
@@ -113,6 +114,7 @@ def retrieve(root, digest, size, download):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--initial-cutover', action='store_true', help='Retrieve the separate pre-cutover recovery point.')
+    parser.add_argument('--require-current', action='store_true', help='Exit non-zero for an overdue daily backup.')
     arguments = parser.parse_args()
     if os.name != 'nt' or not _DESTINATION.parent.is_dir():
         parser.exit(1, 'The operator D drive backup parent is unavailable.\n')
@@ -121,7 +123,10 @@ def main():
             'ssh', *_SSH_OPTIONS, _HOST,
             f'head -c {_MAX_JOURNAL_BYTES + 1} {_SERVER_JOURNAL}',
         ], timeout=30)
-        digest, size = archive_identity(journal, initial_cutover=arguments.initial_cutover, now=datetime.now(timezone.utc))
+        now = datetime.now(timezone.utc)
+        digest, size = archive_identity(journal, initial_cutover=arguments.initial_cutover, now=now)
+        scheduled = None if arguments.initial_cutover else json.loads(journal)['daily']['scheduled_for']
+        overdue = scheduled is not None and now >= _timestamp(scheduled) + timedelta(days=1)
         source = _INITIAL_ARCHIVE if arguments.initial_cutover else f'{_SERVER_ROOT}/backups/{digest}.age'
 
         def download(partial):
@@ -138,7 +143,12 @@ def main():
                            check=True, timeout=30, stdout=subprocess.DEVNULL)
         except (OSError, subprocess.SubprocessError):
             parser.exit(1, 'The D drive copy was verified. Server acknowledgment is pending.\n')
-    print(json.dumps({'status': outcome, 'ciphertext_sha256': digest, 'ciphertext_bytes': size}))
+    if overdue:
+        print('WARNING: pulled verified backup is OVERDUE relative to current daily slot', file=sys.stderr)
+    print(json.dumps({'status': outcome, 'ciphertext_sha256': digest, 'ciphertext_bytes': size,
+                      'backup_status': 'OVERDUE' if overdue else 'CURRENT', 'scheduled_for': scheduled}))
+    if overdue and arguments.require_current:
+        parser.exit(1)
 
 
 if __name__ == '__main__':

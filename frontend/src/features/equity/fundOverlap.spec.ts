@@ -7,6 +7,35 @@ import FundOverlapPanel from './FundOverlapPanel.vue'
 import { decodeOverlap, disclosureBody, fundLabel, hasPositiveWeight, marketLabel, pendingLabel } from './fundOverlap'
 
 const path='/api/v1/equity/overlap/', valuationDate='2026-01-01'
+const disclosures='/api/v1/equity/portfolio-disclosures/'
+const readPath=disclosures+'?valuation_date='+valuationDate
+
+it('loads the latest disclosures without a date',async()=>{
+  const client=fixtureTransport({[disclosures]:{data:overlap}})
+  const w=mount(FundOverlapPanel,{props:{client,valuationDate:null}})
+  await flushPromises()
+  expect(client.calls).toStrictEqual([{path:disclosures,options:undefined}])
+  w.unmount()
+})
+
+it('rechecks each valuation run and discloses mixed periods and issuer totals',async()=>{
+  const data={...overlap,run_id:'second',disclosures:[{share_code:'016453',
+    disclosure:{report_end_date:'2025-09-30'},target_disclosure:{report_end_date:'2025-06-30'}}],
+    issuer_groups:[{issuer_id:'alpha',issuer_name:'Alphabet (GOOGL/GOOG)',share_classes:['GOOGL','GOOG'],portfolio_weight:'0.1'}]}
+  const client=fixtureTransport({[readPath]:{data}})
+  const w=mount(FundOverlapPanel,{props:{client,valuationDate,runId:'first'}})
+  await flushPromises()
+  expect(w.text()).toContain('披露核验暂不可用')
+  await w.setProps({runId:'second'})
+  await flushPromises()
+  expect(w.text()).toContain('跨期重合下限仅供参考')
+  expect(w.text()).toContain('Alphabet (GOOGL/GOOG) 10.00%')
+  await w.get('.heading button').trigger('click')
+  await flushPromises()
+  expect(client.calls).toHaveLength(3)
+  w.unmount()
+})
+
 it('keeps decimals exact, blocks large, unsafe or off-date previews',()=>{
   expect(disclosureBody('{"funds":[{"portfolio_weight":0.1234567890123456789}]}',valuationDate))
     .toEqual({valuation_date:valuationDate,funds:[{portfolio_weight:'0.1234567890123456789'}]})
@@ -16,24 +45,25 @@ it('keeps decimals exact, blocks large, unsafe or off-date previews',()=>{
   expect(()=>decodeOverlap({status:'READY',unknown_weight:'1.2'})).toThrow()
 })
 it.each(['DISCLOSURES_MISSING','REJECTED_FUTURE_DISCLOSURE','MANUAL_REVIEW_REQUIRED'])('suppresses unsupported percentages for %s',async status=>{
-  const client=fixtureTransport({[path]:{data:{status,unknown_weight:null,disclosed_coverage:'0'}}})
+  const client=fixtureTransport({[readPath]:{data:{status,unknown_weight:null,disclosed_coverage:'0'}}})
   const w=mount(FundOverlapPanel,{props:{client,valuationDate}})
   await flushPromises()
   expect(w.text()).not.toContain('%')
-  expect(client.calls).toEqual([{path,options:{method:'POST',body:{valuation_date:valuationDate}}}])
+  expect(client.calls).toStrictEqual([{path:readPath,options:undefined}])
   w.unmount()
 })
 it('previews pasted JSON and clears it when the owner changes',async()=>{
   const state=reactive({accountId:1,authenticated:true})
-  const client={...fixtureTransport({[path]:{data:overlap}}),state}
+  const client={...fixtureTransport({[readPath]:{data:overlap},[path]:{data:overlap}}),state}
   const w=mount(FundOverlapPanel,{props:{client,valuationDate}})
   await flushPromises()
   expect(w.find('.pending').exists()).toBe(false)
   await w.get('section > details:last-child summary').trigger('click')
   await w.get('textarea').setValue('{"funds":[]}')
   expect(w.find('table').exists()).toBe(false)
-  await w.get('button').trigger('click')
+  await w.get('[data-test="preview-overlap"]').trigger('click')
   await flushPromises()
+  expect(client.calls.at(-1)).toEqual({path,options:{method:'POST',body:{valuation_date:valuationDate,funds:[]}}})
   expect(w.findAll('tbody tr')).toHaveLength(10)
   expect(w.text()).toContain('重合下限 12.00%')
   expect(w.text()).toContain('代理组（单列）')
@@ -44,7 +74,7 @@ it('previews pasted JSON and clears it when the owner changes',async()=>{
   state.accountId++
   await flushPromises()
   expect(w.get('textarea').element.value).toBe('')
-  expect(client.calls.at(-1)?.options).toEqual({method:'POST',body:{valuation_date:valuationDate}})
+  expect(client.calls.at(-1)).toStrictEqual({path:readPath,options:undefined})
   w.unmount()
 })
 

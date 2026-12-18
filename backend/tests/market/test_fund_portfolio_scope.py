@@ -54,6 +54,7 @@ def test_live_books(strategy_browser, strategy_owner, monkeypatch):
             return dict(module=module, fund_code=code, manual_holding=manual,
                         units_micro=units, confirmed_ref=ref)
         return dict(funds=dict(confirmed=effect('007721'), pending=effect('000002', units=0),
+                               foreign=dict(effect('000007'), currency='USD'),
                                simulation=effect('000003', ref=None), bound=effect('016453', manual=True),
                                gold=effect('000004', 'gold'), bond=effect('000005', 'bond'),
                                cash=effect('000006', 'cash'), invalid=effect('SYNTH')))
@@ -74,15 +75,19 @@ def test_pending_one_hop(monkeypatch):
         is_current=lambda c, at: c == '021707' and at == AT) == ['016452', '016453', '159525']
 
 
-def test_independent_dca_as_of_confirmation_and_reversal(strategy_owner, strategy_browser):
+@pytest.mark.parametrize('attached', [False, True])
+def test_dca_as_of_confirmation_and_reversal(strategy_owner, strategy_browser, attached):
     from pam.accounts.models import DCADeductionRecord, DCAPlanRevision
     from tests.cash_fixtures import candidate as cash_candidate
 
     plan = base_candidate(code='021707')
-    plan['changes'] = []
-    change = plan['dca_changes'][0]
-    del change['holding_id']
-    change.update(plan_id=str(uuid4()), fund_code='021707')
+    if attached:
+        plan['changes'][0].update(units=quantity('0'), total_cost=money('0'))
+    else:
+        plan['changes'] = []
+        change = plan['dca_changes'][0]
+        del change['holding_id']
+        change.update(plan_id=str(uuid4()), fund_code='021707')
     accept(strategy_browser, plan, key='plan')
     cash, _ = accept(strategy_browser, cash_candidate(amount='100'), key='cash')
     revision = DCAPlanRevision.objects.get()

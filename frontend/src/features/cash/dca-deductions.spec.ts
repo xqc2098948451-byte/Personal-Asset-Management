@@ -78,7 +78,7 @@ describe('自动定投扣款', () => {
     await save.trigger('click')
     await flushPromises()
     expect(request.mock.calls.filter(([url]) => url === bindingPath)).toEqual([planId, secondPlanId].map(plan_id => [
-      bindingPath, { method: 'POST', body: { plan_id, cash_position_id: accountId } },
+      bindingPath, { method: 'POST', body: { plan_id, cash_position_id: accountId, expected_cash_position_id: null } },
     ]))
     expect(wrapper.get('[role="status"]').text()).toBe('已保存 2 项扣款账户绑定。')
     expect(request.mock.calls.filter(([url]) => url === path)).toHaveLength(2)
@@ -88,7 +88,7 @@ describe('自动定投扣款', () => {
     await save.trigger('click')
     await flushPromises()
     expect(request).toHaveBeenCalledWith(bindingPath, {
-      method: 'POST', body: { plan_id: planId, cash_position_id: null },
+      method: 'POST', body: { plan_id: planId, cash_position_id: null, expected_cash_position_id: accountId },
     })
     expect(request.mock.calls.filter(([url]) => url === bindingPath)).toHaveLength(3)
     expect(wrapper.emitted('saved')).toHaveLength(2)
@@ -112,9 +112,21 @@ describe('自动定投扣款', () => {
     expect(row('SKIPPED').querySelector('button')).toBeNull()
     const buttons = wrapper.findAll('button').filter(button => button.text() === '撤销')
     expect(buttons).toHaveLength(2)
+    await buttons[0]!.trigger('click')
+    expect(wrapper.get('.reverse-confirm').text()).toContain('取消待确认申购')
+    await wrapper.findAll('button').find(button => button.text() === '取消')!.trigger('click')
+    expect(wrapper.find('.reverse-confirm').exists()).toBe(false)
     await buttons[1]!.trigger('click')
+    expect(request).toHaveBeenCalledTimes(1)
+    const confirmation = wrapper.get('.reverse-confirm')
+    for (const text of ['冲回已确认份额', 'TEST001', '2026-11-25', '123.45', '合成现金账户']) {
+      expect(confirmation.text()).toContain(text)
+    }
+    await confirmation.findAll('button').find(button => button.text() === '确认撤销')!.trigger('click')
     await flushPromises()
-    expect(request).toHaveBeenCalledWith(path + baseRecords[1]!.id + '/reverse/', { method: 'POST' })
+    expect(request).toHaveBeenCalledWith(path + baseRecords[1]!.id + '/reverse/', {
+      method: 'POST', body: { expected_status: 'CONFIRMED' },
+    })
     expect(wrapper.findAll('[data-status="REVERSED"]')).toHaveLength(2)
     expect(wrapper.get('[role="status"]').text()).toBe('已撤销扣款。')
     expect(wrapper.emitted('saved')).toHaveLength(1)

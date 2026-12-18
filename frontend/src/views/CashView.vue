@@ -193,7 +193,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
       <summary>现金日程</summary>
       <CashSchedule v-if="scheduleOpen" :key="value?.cash.run_id + ':' + currentExpenses?.generation"
         :client="client" :snapshot="value?.cash" :start="currentExpenses?.date ?? chinaToday()"
-        :expenses="listedExpenses" :missing="!currentExpenses?.items" :plans="data?.cashflow?.available_plans ?? []" />
+        :expenses-generation="currentExpenses?.generation" :expenses="listedExpenses" :missing="!currentExpenses?.items" :plans="data?.cashflow?.available_plans ?? []" />
     </details>
     <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
     <div v-show="activeTab === 'accounts'" class="asset-panel" data-panel="accounts" id="cash-panel-accounts" aria-labelledby="cash-tab-accounts" role="tabpanel">

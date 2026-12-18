@@ -74,6 +74,34 @@ def test_missing_target_fails_without_replacing_root(env, monkeypatch):
     assert client.get.call_args.args[0].code == '159525'
     assert FundPortfolioDisclosure.objects.get() == root
     assert FundPortfolioResult.objects.get().reason == 'PORTFOLIO_SOURCE_FAILED'
+    failure = FundPortfolioResult.objects.get()
+    stats = job.telemetry(owner_ids=(1,), at=failure.completed_at)
+    assert stats['earliest_retry_at'] == failure.retry_at.isoformat()
+    assert stats['failure_reasons'] == {failure.reason: 1}
+
+
+def test_only_latest_unresolved_failures_contribute(env, monkeypatch):
+    from pam.market.models import FundPortfolioAttempt
+    root = seed(env)
+    held = ['016453', '016454', '016455']
+    monkeypatch.setattr(job, 'coverage', lambda *_: (held, {}, {}, set(held[:2]), {}))
+    for i, (code, status) in enumerate([(0, 'FAILED'), (1, 'FAILED'), (2, 'FAILED'),
+                                         (0, 'SUCCEEDED'), (1, 'FAILED')]):
+        when = root.observed_at + timedelta(minutes=i)
+        attempt = FundPortfolioAttempt.objects.create(request_key=held[code]+'/LATEST', slot_at=when, claimed_at=when)
+        fields = (dict(disclosure=root, evidence=root.evidence) if status == 'SUCCEEDED'
+                  else dict(reason='PORTFOLIO_SOURCE_FAILED', retry_at=when+timedelta(minutes=30)))
+        FundPortfolioResult.objects.create(attempt=attempt, status=status, completed_at=when, **fields)
+    period = FundPortfolioAttempt.objects.create(request_key='016454/FB030/20260930', slot_at=when, claimed_at=when)
+    FundPortfolioResult.objects.create(attempt=period, status='FAILED', reason='PORTFOLIO_REPORT_FAILED',
+                                       completed_at=when, retry_at=when+timedelta(minutes=15))
+    stats = job.telemetry(owner_ids=(1,), at=when)
+    assert stats['failure_reasons'] == {'PORTFOLIO_SOURCE_FAILED': 1, 'PORTFOLIO_REPORT_FAILED': 1}
+    first = when + timedelta(minutes=15)
+    assert stats['earliest_retry_at'] == first.isoformat()
+    expiry = when + timedelta(minutes=30)
+    assert job.telemetry(owner_ids=(1,), at=first)['earliest_retry_at'] == expiry.isoformat()
+    assert job.telemetry(owner_ids=(1,), at=expiry)['earliest_retry_at'] is None
 
 
 def test_real_confirmation_wakes_after_commit_only(strategy_browser, strategy_owner, monkeypatch):

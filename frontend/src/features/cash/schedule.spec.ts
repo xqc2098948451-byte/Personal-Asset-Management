@@ -1,9 +1,30 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import type { ReadTransport } from '../read/resource'
 import CashSchedule from './CashSchedule.vue'
 import { describe, expect, it, vi } from 'vitest'
 import { budgets, calendar, due, type Entry } from './schedule'
 
 describe('现金日程', () => {
+  it('代次不一致时暂停合计和导出，同步后恢复', async () => {
+    const request = vi.fn(async (path: string) => {
+      if (!path.includes('dca-deductions')) throw new Error('offline')
+      return { schema_version: 'dca-deductions-v1', request_id: 'test', data_generation: 2,
+        data: { plans: [], records: [], cash_accounts: [] } }
+    })
+    const w = mount(CashSchedule, { props: {
+      client: { request } as ReadTransport,
+      start: '2026-12-01', plans: [], missing: false, expensesGeneration: 1,
+      expenses: [{ cadence: 'MONTHLY', due_month: null, amount_minor: 100, paid: 0n, status: 'UNPAID' }],
+    } })
+    await flushPromises()
+    expect(w.text()).toContain('数据同步中，待各模块代次一致后展示')
+    expect(w.find('.schedule-metrics').exists()).toBe(false)
+    expect(w.get('header > button').attributes('disabled')).toBeDefined()
+    await w.setProps({ expensesGeneration: 2 })
+    expect(w.find('.schedule-metrics').exists()).toBe(true)
+    expect(w.get('header > button').attributes('disabled')).toBeUndefined()
+    w.unmount()
+  })
   it('来源不全时标注合计，取消导出后不创建日历', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     const w = mount(CashSchedule, { props: {

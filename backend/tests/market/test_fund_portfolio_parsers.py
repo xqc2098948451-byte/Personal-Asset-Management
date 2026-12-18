@@ -455,3 +455,10 @@ def test_empty_or_unrelated_section(section):
     rows = cover('515080') + stocks() + [stock(1, '600000')] + section
     item, = parse_layout([rows], share_code='515080', parent_code='515080').holdings
     assert item.security_id == '600000'
+
+
+def test_equity_layout_whitespace():
+    from pam.market.fund_portfolio_parsers import _position
+
+    for name, expected in [('腾 讯\n控 股', '腾讯控股'), ('APPLE   INC', 'APPLE INC')]:
+        assert _position(dict(name=name, code='00700', weight='1'), 'EQUITY', None).name == expected

@@ -355,6 +355,9 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
               <template v-if="check.round_requests != null"><dt>本轮外部请求</dt><dd>{{ check.round_requests }} 次</dd></template>
               <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
               <template v-if="check.lane === 'yield-curve' && !unconnected?.has(check.lane) && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
+              <template v-if="check.earliest_retry_at">
+                <dt>最近失败重试</dt><dd>{{ drawerTime(check.earliest_retry_at) }}</dd>
+              </template>
               <dt>下一计划</dt><dd>{{ drawerTime(check.today?.next_start ?? check.next_slot) }}</dd>
               <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ drawerTime(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
             </dl>

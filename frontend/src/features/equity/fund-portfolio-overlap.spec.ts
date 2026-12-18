@@ -5,6 +5,7 @@ import EquityView from '../../views/EquityView.vue'
 import FundOverlapPanel from './FundOverlapPanel.vue'
 
 const valuationDate = '2026-12-18'
+const readPath = '/api/v1/equity/portfolio-disclosures/?valuation_date=' + valuationDate
 const route = { share_code:'020602', parent_code:'012344', target_etf_code:'563020' }
 const disclosure = { report_end_date:'2026-09-30', published_at:'2026-10-24' }
 const pending_holdings = [{ share_code:'161130', valuation_pending:true, collection_pending:true,
@@ -36,10 +37,10 @@ const grouped={
   pairs:left.flatMap(fund_a=>right.map(fund_b=>({fund_a,fund_b,overlap_lower_bound:fund_b==='D'?'0.10':'0.20'}))),
 }
 const panel = (status:string) => mount(FundOverlapPanel, { props:{ valuationDate,
-  client:fixtureTransport({'/api/v1/equity/overlap/':{data:{...data,...grouped,proxy:grouped,status}}}) } })
+  client:fixtureTransport({[readPath]:{data:{...data,...grouped,proxy:grouped,status}}}) } })
 
 it('shows feeder evidence, pending collection, same-parent pairs and all contributions', async () => {
-  const w = mount(FundOverlapPanel,{props:{valuationDate,client:fixtureTransport({'/api/v1/equity/overlap/':{data}})}})
+  const w = mount(FundOverlapPanel,{props:{valuationDate,client:fixtureTransport({[readPath]:{data}})}})
   await flushPromises()
   for (const label of ['持仓穿透与重合度','已获取 1/2 只','已识别重仓占权益组合 >99.99%','未补全至 100%',
     '易方达中证红利低波动ETF联接发起式A（020602）','012344','ETF 563020','95.56%','2026-10-24','2026-10-22',
@@ -94,7 +95,7 @@ it('reads pending shares before the first valuation', async () => {
 it('compresses six comparisons and separates collection from disclosed weight',async()=>{
   const response={...data,...grouped,pending_holdings:[],disclosed_coverage:'0.35',
     disclosures:[...left,...right].map(share_code=>({share_code,disclosure}))}
-  const w=mount(FundOverlapPanel,{props:{valuationDate,client:fixtureTransport({'/api/v1/equity/overlap/':{data:response}})}})
+  const w=mount(FundOverlapPanel,{props:{valuationDate,client:fixtureTransport({[readPath]:{data:response}})}})
   await flushPromises()
   expect(w.get('.heading .pill').text()).toBe('已获取 5/5 只')
   expect(w.get('.note').text()).toContain('已获取全部 5 只持仓基金可用持仓披露，已识别重仓占权益组合 35.00%')
@@ -120,7 +121,7 @@ it('keeps zero and unavailable baskets separate and unverified funds visible wit
         member_pair_count:0,member_pair_min:null,member_pair_max:null}],
     ungrouped_funds:[{share_code:'020602',verification_status:'UNVERIFIED',reason:'UNKNOWN_SHARE'}],
     pairs:[...grouped.pairs,{fund_a:'020602',fund_b:'A',overlap_lower_bound:'0.03'}]}
-  const w=mount(FundOverlapPanel,{props:{valuationDate,client:fixtureTransport({'/api/v1/equity/overlap/':{data:response}})}})
+  const w=mount(FundOverlapPanel,{props:{valuationDate,client:fixtureTransport({[readPath]:{data:response}})}})
   await flushPromises()
   const [actual,proxy]=w.findAll('article')
   expect(actual!.get('.pending').text()).toContain('020602')

@@ -1,7 +1,7 @@
 """Allowlisted ledger facts only. Never serialize raw manifests or model dictionaries."""
 
 from pam.accounts.models import (BondHoldingRevision, CashPositionRevision, CashflowEvent,
-                                 HoldingRevision, InvestmentSettlement)
+                                 DCADeductionRecord, HoldingRevision, InvestmentSettlement)
 from pam.core.values import utc_now
 from pam.history.amendments import effective_artifact
 from pam.history.models import HistoricalReport, MonthlySnapshot
@@ -42,10 +42,11 @@ def _effective_rows(owner_id, kind):
 @owner_get(selectors=('scope',))
 def export_ledger(owner_id, query):
     scope = query.get('scope', 'all')
-    if scope not in ('all', 'cashflow', 'holdings', 'settlements', 'snapshots'):
+    if scope not in ('all', 'cashflow', 'holdings', 'settlements', 'snapshots', 'dca_deductions'):
         raise AssetReadError('INVALID_REQUEST')
     body = dict(schema_version='ledger-export-v1', exported_at=utc_now(), currency='CNY', scope=scope,
                 unit_notes={'*_minor': '人民币分', '*_units_scaled / units_scaled': '百万分之一份',
+                            'confirmed_units_micro': '百万分之一份',
                             'quantity_delta': '基金为百万分之一份，债券为面值分',
                             'snapshots': '人民币元，报告取期末有效值', 'performance': '收益率与回撤为小数比率，现金变动为元'})
     if scope in ('all', 'cashflow'):
@@ -69,6 +70,14 @@ def export_ledger(owner_id, query):
     if scope in ('all', 'snapshots'):
         body['monthly_snapshots'] = list(_effective_rows(owner_id, 'SNAPSHOT'))
         body['historical_reports'] = list(_effective_rows(owner_id, 'REPORT'))
+    if scope in ('all', 'dca_deductions'):
+        records = DCADeductionRecord.objects.filter(plan__owner_id=owner_id, cash_position__owner_id=owner_id)
+        body['dca_deductions'] = _rows(records.order_by('deduction_date', 'created_at', 'pk'),
+            'id', 'plan_id', 'plan__fund__fund_code', 'cash_position_id', 'deduction_date', 'amount_minor',
+            'status', 'skip_reason', 'confirmation_nav_date', 'confirmed_units_micro', 'net_amount_minor',
+            'fee_minor', 'created_at', 'reversed_at')
+        for record in body['dca_deductions']:
+            record['fund_code'] = record.pop('plan__fund__fund_code')
     if scope == 'all':
         summary = performance_body(owner_id, 'ALL')['data']
         summary.pop('curve')

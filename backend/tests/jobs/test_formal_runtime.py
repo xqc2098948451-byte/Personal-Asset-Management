@@ -187,3 +187,84 @@ def test_formal_retention_beijing_window_and_monitor_receipt(managed_users, monk
     now = slot + timedelta(minutes=35)
     runtime.tick(now)
     assert JobRun.objects.get(definition=definition).attempt == 1
+
+
+def test_fingerprint_ignores_only_poll_metadata():
+    from pam.jobs.formal_runtime import _fingerprint
+
+    signal = dict(date='2026-12-01', data_date='2026-12-01', drawdown='-0.1',
+                  freshness='STALE', reason='BEFORE_MARKET_CLOSE', fetched_at='first')
+    fmsa = dict(fetched_at='first', signals={'a': signal.copy(), 'b': signal.copy()},
+                valuation={'PE': 20, 'fetched_at': 'source'})
+    facts = dict(fmsa_id=1, capital=dict(fmsa=fmsa), fetched_at='other')
+    original = json.loads(json.dumps(facts))
+    expected = _fingerprint({}, facts)
+    assert facts == original
+    facts['fmsa_id'] = 2
+    fmsa['fetched_at'] = 'second'
+    for item in fmsa['signals'].values():
+        item['fetched_at'] = 'second'
+    assert _fingerprint({}, facts) == expected
+    for mapping, changes in [
+        (fmsa['signals']['b'], dict(date='2026-11-30', data_date='2026-11-30', drawdown='-0.2',
+                                   freshness='FRESH', reason='OTHER')),
+        (fmsa['valuation'], dict(PE=21, fetched_at='updated')),
+        (facts, dict(fetched_at='updated')),
+    ]:
+        for key, value in changes.items():
+            previous = mapping[key]
+            mapping[key] = value
+            assert _fingerprint({}, facts) != expected, key
+            mapping[key] = previous
+
+
+def test_formal_refresh_skips_repeat_fmsa_polls_and_publishes_changes(managed_users, monkeypatch, settings):
+    from uuid import uuid4
+    from pam.calculation.models import InputCapture, ValuationRun
+    from pam.core.transactions import read_generation
+    from pam.jobs import formal_runtime as formal
+    from pam.jobs.models import JobBatch, JobDefinition
+    from pam.jobs.scheduler import begin_run, finish_run
+    from pam.strategy.models import FmsaSnapshot
+    from pam.strategy.presets import preset
+    from pam.strategy.service import create_version, current_activation, preview
+
+    now = datetime(2026, 12, 1, 9, tzinfo=UTC)
+    monkeypatch.setattr(timezone, 'now', lambda: now)
+    owner = managed_users('fmsa-investor')
+    settings.PAM_AUTH_KEY_CONFIGURED = True
+    auth = dict(actor=owner, session_key=uuid4().hex)
+    binding = preview(candidate=preset(), base_generation=read_generation(),
+                      base_version=str(current_activation(owner.pk).strategy_version_id), **auth)
+    create_version(**{k: v for k, v in binding.items() if k not in ('expires_at', 'change_summary')},
+                   idempotency_key=uuid4().hex, **auth)
+    runtime = formal.FormalSchedulerRuntime()
+    try:
+        runtime.prepare()
+        definition = JobDefinition.objects.get(job_key=formal.JOB_KEY)
+        expected_runs = 0
+        # Shanghai close at 07:00 UTC changes freshness even with identical prices.
+        for minute, day, loss, pe, freshness, status in [
+            (0, '2026-12-01', '-0.1', 20, 'STALE', 'SUCCEEDED'),
+            (15, '2026-12-01', '-0.1', 20, 'STALE', 'UNCHANGED'),
+            (30, '2026-12-01', '-0.1', 20, 'FRESH', 'SUCCEEDED'),
+            (45, '2026-12-01', '-0.2', 20, 'FRESH', 'SUCCEEDED'),
+            (60, '2026-11-30', '-0.2', 20, 'STALE', 'SUCCEEDED'),
+            (75, '2026-11-30', '-0.2', 21, 'STALE', 'SUCCEEDED'),
+        ]:
+            now += timedelta(seconds=3)
+            fetched = datetime(2026, 12, 1, 6, 30, tzinfo=UTC) + timedelta(minutes=minute)
+            FmsaSnapshot.objects.create(fetched_at=fetched, valuation={'PE': pe},
+                signals={'csi_div_lowvol': dict(date=day, drawdown=loss)})
+            _, facts = formal.managed_input_config(owner.pk, at=now, with_business_inputs=True)
+            assert facts['capital']['fmsa']['signals']['csi_div_lowvol']['freshness'] == freshness
+            context = begin_run(definition.pk, now, runtime.token)
+            assert runtime.handlers[formal.JOB_KEY](context).complete
+            finish_run(context, succeeded=True)
+            receipt = JobBatch.objects.get(run_id=context.ref.run_id, batch_key=f'account:{owner.pk}').checkpoint
+            assert receipt['valuation'] == status, receipt
+            expected_runs += int(status == 'SUCCEEDED')
+            assert ValuationRun.objects.filter(owner=owner).count() == expected_runs
+            assert InputCapture.objects.filter(owner=owner).count() == expected_runs
+    finally:
+        runtime.close()

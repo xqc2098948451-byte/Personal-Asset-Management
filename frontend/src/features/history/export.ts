@@ -1,6 +1,11 @@
 import { record } from '../read/decode'
 
+function legacyMissing(bundle: Record<string, unknown>, key: string) {
+  return (bundle.scope ?? 'all') === 'all' && bundle[key] === undefined &&
+    (key === 'historical_reports' || key === 'dca_deductions')
+}
 const sections = {
+  dca_deductions: ['dca_deductions'],
   cashflow: ['cash_positions','cashflow_events'], holdings: ['holdings','bond_holdings'],
   settlements: ['investment_settlements'], snapshots: ['monthly_snapshots','historical_reports'],
 }
@@ -26,7 +31,7 @@ export function ledgerCsv(bundle: Record<string, unknown>) {
   }
   for (const key of selected(bundle.scope)) {
     const entries = bundle[key]
-    if (entries === undefined && key === 'historical_reports' && !bundle.scope) continue
+    if (legacyMissing(bundle, key)) continue
     if (!Array.isArray(entries)) throw new Error()
     add(key,entries.map(entry=>record(entry)))
   }
@@ -49,7 +54,7 @@ export function downloadLedger(raw: unknown, format: 'JSON' | 'CSV', scope = 'al
   const bundle = record(raw)
   if (bundle.schema_version !== 'ledger-export-v1' || bundle.currency !== 'CNY' ||
     (bundle.scope ?? 'all') !== scope || (scope==='all' && !bundle.performance_summary) ||
-    !selected(scope).every(key=>Array.isArray(bundle[key]) || (!bundle.scope && key==='historical_reports'))) throw new Error()
+    !selected(scope).every(key=>Array.isArray(bundle[key]) || legacyMissing(bundle, key))) throw new Error()
   const csv = format === 'CSV'
   const blob = new Blob([csv ? ledgerCsv(bundle) : JSON.stringify(bundle, null, 2)],
     { type: csv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8' })

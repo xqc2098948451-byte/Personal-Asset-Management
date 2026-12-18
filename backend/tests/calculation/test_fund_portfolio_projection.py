@@ -64,6 +64,16 @@ def test_unavailable_target_keeps_direct_only(change):
     assert result['look_through'][0]['portfolio_weight'] == D('.01')
 
 
+def test_same_june_end_different_report_type_keeps_direct_only():
+    end = date(2026, 6, 30)
+    root = dict(feeder(), report_end_date=end, report_type='FB010')
+    etf = report('159525', [item('GOOG', '.5')], report_end_date=end, report_type='FB030')
+    rows = {'016452': [root], '159525': [etf]}
+    result = project_portfolio([position('016452')], rows, DAY)
+    assert result['funds'][0]['coverage_kind'] == 'TARGET_UNAVAILABLE'
+    assert result['unknown_weight'] == D('.99')
+
+
 def test_selection():
     a = report('A', [], id='a', report_type='FB010', published_at='2026-10-31T15:59:59Z')
     b = dict(a, id='b', observed_at='2026-10-30', payload=dict(a['payload'], supersedes_id='a'))
@@ -151,3 +161,23 @@ def test_dividend_identity_and_conflicting_bindings(monkeypatch):
     monkeypatch.setattr('pam.market.fund_index_identity._us_shares',
                         lambda: {'007721': dict(parent_code='007721', target_index=['SP500', 'NASDAQ100'])})
     assert resolve_fund_index('007721')['verification_status'] == 'UNVERIFIED'
+
+
+def test_archived_names_and_additive_issuer_view():
+    holdings = [dict(item('00700', '.03', market='HK'), security_name='腾 讯\n控 股'),
+                dict(item('AAPL', '.05'), security_name='APPLE   INC'),
+                item('GOOG', '.01'), item('GOOGL', '.02'), item('BRK.A', '.03'), item('BRK.B', '.04')]
+
+    def project(rows):
+        return project_portfolio([position('000001')], {'000001': [report('000001', rows)]}, DAY)
+
+    result = project(holdings)
+    assert result['disclosed_coverage'] == D('.18')
+    names = {r['security_id']: r.get('security_name') for r in result['look_through']}
+    assert len(names) == 6 and names['00700'] == '腾讯控股' and names['AAPL'] == 'APPLE INC'
+    assert result['issuer_groups'] == [
+        dict(issuer_id='alphabet', issuer_name='Alphabet (GOOGL/GOOG)',
+             share_classes=['GOOGL', 'GOOG'], portfolio_weight=D('.03')),
+        dict(issuer_id='berkshire_hathaway', issuer_name='Berkshire Hathaway',
+             share_classes=['BRK.A', 'BRK.B'], portfolio_weight=D('.07'))]
+    assert project(holdings[:3])['issuer_groups'] == []

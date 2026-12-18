@@ -100,17 +100,22 @@ function manage(row: StatementData['holding_comparison'][number]) {
             <label><input v-model="channel" type="radio" value="WECHAT_DOWNLOAD" :disabled="busy">微信下载 PDF</label>
           </div>
           <label class="picker">
-            {{ busy ? '正在核对…' : '选择 PDF 并核对' }}
-            <input ref="picker" type="file" accept="application/pdf,.pdf" aria-label="选择 PDF 并核对"
+            {{ busy ? '正在核对…' : '选择 PDF / CSV 并核对' }}
+            <input ref="picker" type="file" accept="application/pdf,.pdf,text/csv,.csv" aria-label="选择 PDF / CSV 并核对"
               :disabled="busy" @change="upload">
           </label>
         </div>
-        <p role="status">{{ busy ? '正在解析对账单，请稍候。' : '支持易方达官方文字版 PDF，最大 10 MiB。' }}</p>
+        <p role="status">{{ busy ? '正在解析对账单，请稍候。' : '支持易方达官方文字版 PDF 及通用标准 CSV（UTF-8），最大 10 MiB。' }}</p>
+        <details>
+          <summary>标准 CSV v1 表头模板</summary>
+          <p>业务分类填写持仓、交易或分红。保留全部列，基金代码保留前导零。</p>
+          <code>业务分类,基金代码,基金名称,销售机构,确认日期,业务类型,确认结果,确认金额,手续费,确认份额,单位净值,参考市值</code>
+        </details>
         <p v-if="error" role="alert">{{ error }}</p>
         <template v-if="data">
           <section aria-label="核对总览">
             <h3>核对总览</h3>
-            <p>{{ data.period_start }} 至 {{ data.period_end }} · 解析器 {{ data.parser_id === 'efund_pdf_v1' ? '易方达 PDF v1' : data.parser_id }}</p>
+            <p>{{ data.period_start }} 至 {{ data.period_end }} · 解析器 {{ data.parser_id === 'efund_pdf_v1' ? '易方达 PDF v1' : data.parser_id === 'generic_csv_v1' ? '标准 CSV v1' : data.parser_id }}</p>
             <dl class="counts">
               <div v-for="(label, key) in counters" :key="key">
                 <dt>{{ label }}</dt><dd>{{ data.summary[key] }}</dd>

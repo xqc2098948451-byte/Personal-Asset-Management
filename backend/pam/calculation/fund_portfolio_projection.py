@@ -5,6 +5,7 @@ from decimal import Decimal
 from itertools import combinations
 
 from pam.market.fund_index_identity import resolve_fund_index
+from pam.market.fund_portfolio_parsers import clean_security_name
 
 from .context import arithmetic
 from .fund_overlap import CST, Review, fraction, group, security
@@ -38,7 +39,8 @@ def _stocks(row):
                 key = security(item)
                 if key in stocks:
                     raise Review('DUPLICATE_SECURITY')
-                stocks[key] = (fraction(item['weight_of_nav']), str(item.get('security_name') or item.get('name') or ''))
+                name = str(item.get('security_name') or item.get('name') or '')
+                stocks[key] = (fraction(item['weight_of_nav']), clean_security_name(name))
     return stocks
 
 
@@ -76,7 +78,8 @@ def project_share(code, disclosures, valuation_date, parents):
             raise Review('INVALID_TARGET_BINDING')
         t = fraction(target['weight_of_nav'])
         child = select_disclosure((r for r in disclosures.get(etf, ()) if r['parent_code'] == etf
-                                   and etf in r['payload']['share_codes']),
+                                   and etf in r['payload']['share_codes']
+                                   and r['report_type'] == root['report_type']),
                                   valuation_date, report_end_date=_day(root['report_end_date']))
         if child and (child.get('target_etf_code') or child['payload'].get('target_etf')):
             child = None  # No recursive feeders.
@@ -162,6 +165,20 @@ def _index_view(rows, pairs, denominator):
     return dict(index_groups=groups, index_pairs=index_pairs, ungrouped_funds=ungrouped)
 
 
+def _issuer_groups(look_through):
+    weights = {security(item): item['portfolio_weight'] for item in look_through}
+    groups = []
+    for identity, name, symbols in (
+        ('alphabet', 'Alphabet (GOOGL/GOOG)', ('GOOGL', 'GOOG')),
+        ('berkshire_hathaway', 'Berkshire Hathaway', ('BRK.A', 'BRK.B')),
+    ):
+        classes = [symbol for symbol in symbols if ('US', symbol) in weights]
+        if len(classes) >= 2:
+            groups.append(dict(issuer_id=identity, issuer_name=name, share_classes=classes,
+                               portfolio_weight=sum(weights['US', symbol] for symbol in classes)))
+    return groups
+
+
 def _aggregate(rows, denominator):
     result = group(rows, (), denominator=denominator)
     parents = {}
@@ -181,7 +198,8 @@ def _aggregate(rows, denominator):
         item['contributions'] = contribs
         sec_name = next((c['security_name'] for c in contribs if c.get('security_name')), '')
         if sec_name:
-            item['security_name'] = sec_name
+            item['security_name'] = clean_security_name(sec_name)
+    result['issuer_groups'] = _issuer_groups(result['look_through'])
     for pair in result['pairs']:
         pair['same_parent'] = parents[pair['fund_a']] == parents[pair['fund_b']]
     result.update(_index_view(rows, result['pairs'], denominator))

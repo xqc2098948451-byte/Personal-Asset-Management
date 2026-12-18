@@ -80,6 +80,8 @@ const ungroupedFund = shape({
   verification_status:text, reason:optionalText,
 })
 const fields = {
+  run_id:withDefault(nullable(text),null),
+  issuer_groups:withDefault(list(shape({issuer_id:text,issuer_name:text,share_classes:list(text),portfolio_weight:ratio})),[]),
   index_groups:withDefault(list(indexGroup),[]),
   index_pairs:withDefault(list(indexPair),[]),
   ungrouped_funds:withDefault(list(ungroupedFund),[]),

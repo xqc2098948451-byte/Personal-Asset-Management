@@ -1,6 +1,7 @@
 """Scheduled cash transfers and exact NAV settlement for bound DCA plans."""
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP, localcontext
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.utils import timezone as django_timezone
@@ -22,6 +23,7 @@ from .models import (CashPosition, CashPositionRevision, DCACashBinding, DCADedu
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 CUTOFF = time(17)
 STATUS = DCADeductionRecord.Status
+_UNSET = object()
 
 
 def cutoff(day):
@@ -72,11 +74,20 @@ def deduction_purchase_quote(row, active_revision_for=active_plan_revision):
     return None
 
 
-def change_binding(owner_id, plan_id, cash_position_id, *, at=None):
+def change_binding(owner_id, plan_id, cash_position_id, *, expected_cash_position_id=_UNSET, at=None):
+    if isinstance(cash_position_id, str):
+        cash_position_id = UUID(cash_position_id)
+    if isinstance(expected_cash_position_id, str):
+        expected_cash_position_id = UUID(expected_cash_position_id)
+
     def write():
         plan = DCAPlan.objects.filter(pk=plan_id, owner_id=owner_id).select_related('holding').first()
         if plan is None:
             raise ConfirmationError('NOT_FOUND', 404)
+        current = DCACashBinding.objects.filter(plan=plan).first()
+        current_id = current.cash_position_id if current else None
+        if expected_cash_position_id is not _UNSET and current_id != expected_cash_position_id:
+            raise ConfirmationError('DCA_BINDING_CONFLICT', 409)
         if cash_position_id is not None:
             position = CashPosition.objects.filter(pk=cash_position_id, owner_id=owner_id).first()
             if position is None:
@@ -86,7 +97,6 @@ def change_binding(owner_id, plan_id, cash_position_id, *, at=None):
             revision = active_plan_revision(plan)
             if revision is None or _purchase_quote(revision.amount_minor, revision) is None:
                 raise ConfirmationError('DCA_PURCHASE_TERMS_REQUIRED', 409)
-        current = DCACashBinding.objects.filter(plan=plan).first()
         if current is None or current.cash_position_id != cash_position_id:
             DCACashBinding.objects.update_or_create(plan=plan, defaults={
                 'cash_position_id': cash_position_id, 'bound_at': at or django_timezone.now()})
@@ -95,11 +105,13 @@ def change_binding(owner_id, plan_id, cash_position_id, *, at=None):
     return run_short_write(write, idempotent=True, max_attempts=3)
 
 
-def reverse_deduction(owner_id, identity, *, at=None):
+def reverse_deduction(owner_id, identity, *, expected_status=_UNSET, at=None):
     def write():
         row = DCADeductionRecord.objects.filter(pk=identity, plan__owner_id=owner_id, cash_position__owner_id=owner_id).first()
         if row is None:
             raise ConfirmationError('NOT_FOUND', 404)
+        if expected_status is not _UNSET and row.status != expected_status:
+            raise ConfirmationError('DCA_DEDUCTION_STATE_CONFLICT', 409)
         if row.status == STATUS.SKIPPED:
             raise ConfirmationError('DCA_DEDUCTION_NOT_REVERSIBLE', 409)
         if row.status != STATUS.REVERSED:

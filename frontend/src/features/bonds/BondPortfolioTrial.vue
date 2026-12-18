@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { maskMoney } from '../theme/privacy'
-import { computed,ref,reactive,useId,watch,onBeforeUnmount,nextTick } from 'vue'
+import { maskMoney, privacyMode } from '../theme/privacy'
+import { computed,ref,reactive,useId,watch,onMounted,onDeactivated,onBeforeUnmount,nextTick } from 'vue'
 import { api } from '../../api/client'
 import { bondBanks, bondBankCode, bondBankOptions, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
 import AssetTabs from '../../components/AssetTabs.vue'
@@ -138,7 +138,17 @@ function sellIssue(code: string) {
 const invalidCodes = computed(() => form.buys.some(buyIssue)
   || (form.mode === 'RIDE' && form.sells.some(row => sellIssue(row.code))))
 const busy=ref(false),error=ref('');let alive=true
-onBeforeUnmount(()=>{alive=false})
+const trialRoot = ref<HTMLElement>()
+function blurTrialInput() {
+  const active = document.activeElement
+  if (active instanceof HTMLInputElement && trialRoot.value?.contains(active)) active.blur()
+}
+onMounted(() => window.addEventListener('blur', blurTrialInput))
+onDeactivated(blurTrialInput)
+onBeforeUnmount(() => {
+  alive = false
+  window.removeEventListener('blur', blurTrialInput)
+})
 watch(()=>api.state.sessionEpoch,()=>{source.value=null;result.value=null;form.buys=[emptyBuy()];form.sells=[];error.value='登录已变化，请重新载入。'},{flush:'sync'})
 watch(form,()=>{result.value=null},{deep:true,flush:'sync'})
 async function load(refreshClose = false) {
@@ -169,10 +179,11 @@ async function calculate(){if(!source.value?.as_of||busy.value||invalidCodes.val
   trial:structuredClone({...form,buys:form.buys.filter(b => b.code || b.units || b.total).map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
 const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'DECIMAL_RATE'}, {key:'duration',label:'修正久期',unit:'years'},{key:'dv01',label:'DV01',unit:'CNY_PER_1BP'}] as const
 watch(() => props.active, active => {
+  if (!active) blurTrialInput()
   if (active && !source.value && !error.value) void load()
 }, { immediate: true })
 </script>
-<template><section class="bento-card asset-card bond-trial" aria-label="债券组合试算">
+<template><section ref="trialRoot" class="bento-card asset-card bond-trial" aria-label="债券组合试算">
  <div v-if="rolloverDraft" class="trial-budget">
   <p><strong>续作预算</strong>：来自 {{ rolloverDraft.name }}（{{ rolloverDraft.maturityDate }} 到期），预计回款 {{ maskMoney(budgetAmount ?? '—') }} 元</p>
   <p>回款来源银行 {{ rolloverDraft.bank_code ? bondBanks[rolloverDraft.bank_code] : '未提供' }} · 试算报价银行 {{ bondBanks[bank] }}</p>
@@ -229,8 +240,8 @@ watch(() => props.active, active => {
   <label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">骑乘调仓</option></select></label>
   <div v-for="(row,index) in form.buys" :key="index" class="read-controls buy-order">
    <label>买入债券代码 <input v-model.trim="row.code" :list="listId+'-buy'" data-test="trial-code" placeholder="输入或选择代码" autocomplete="off" spellcheck="false" :aria-invalid="!!buyIssue(row)"></label>
-   <label>买入份额（每份面值100元）<input v-model="row.units" inputmode="decimal"></label>
-   <label>预计支付总价（元）<input v-model="row.total" placeholder="留空按买入报价" inputmode="decimal"></label>
+   <label>买入份额（每份面值100元）<input v-model="row.units" :type="privacyMode ? 'password' : 'text'" autocomplete="off" inputmode="decimal"></label>
+   <label>预计支付总价（元）<input v-model="row.total" :type="privacyMode ? 'password' : 'text'" autocomplete="off" placeholder="留空按买入报价" inputmode="decimal"></label>
    <div class="order-tools">
     <small v-if="instruments.has(row.code)">{{ instruments.get(row.code)!.name }} · 买入 {{ instruments.get(row.code)!.buy }}</small>
     <small v-if="buyIssue(row)" role="status">{{ buyIssue(row) }}</small>
@@ -241,13 +252,13 @@ watch(() => props.active, active => {
  <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=20" @click="form.buys.push(emptyBuy())">添加拟买入债券</button>
  <template v-if="form.mode==='RIDE'">
   <datalist :id="listId+'-sell'"><option v-for="bond in source.holdings" :key="bond.code" :value="bond.code"
-    :label="(instruments.get(bond.code)?.name ?? bond.code) + ' · 当前 ' + bond.units + ' 份'"></option></datalist>
+    :label="(instruments.get(bond.code)?.name ?? bond.code) + ' · 当前 ' + maskMoney(bond.units) + ' 份'"></option></datalist>
   <button type="button" :disabled="form.sells.length>=32" @click="form.sells.push({code:'',units:'1'})">添加拟卖出旧券</button>
   <div v-for="(row,index) in form.sells" :key="index" class="read-controls">
     <label>卖出债券代码 <input v-model.trim="row.code" :list="listId+'-sell'" data-test="trial-sell-code" placeholder="输入或选择持仓代码" autocomplete="off" spellcheck="false" :aria-invalid="!!sellIssue(row.code)"></label>
     <small v-if="sellIssue(row.code)" role="status">{{ sellIssue(row.code) }}</small>
-    <label>卖出份额 <input v-model="row.units" inputmode="decimal"></label><button type="button" @click="form.sells.splice(index,1)">移除拟卖出</button></div>
-  <label>额外投入（元，两条路径均计入相同初始资金）<input v-model="form.extra_cash" inputmode="decimal"></label>
+    <label>卖出份额 <input v-model="row.units" :type="privacyMode ? 'password' : 'text'" autocomplete="off" inputmode="decimal"></label><button type="button" @click="form.sells.splice(index,1)">移除拟卖出</button></div>
+  <label>额外投入（元，两条路径均计入相同初始资金）<input v-model="form.extra_cash" :type="privacyMode ? 'password' : 'text'" autocomplete="off" inputmode="decimal"></label>
   <label>持有月数 <input v-model.number="form.months" type="number" min="1" max="600"></label>
   <label>收益率曲线平移（基点）<input v-model="form.shift_bp" inputmode="decimal"></label>
   <label>未来买卖价差倍数 <input v-model="form.spread_multiplier" inputmode="decimal"></label>
@@ -265,11 +276,11 @@ watch(() => props.active, active => {
  <p v-if="result.after.cost_reason">成本收益率不可评估：{{ trialReason(result.after.cost_reason) }}</p>
  <details><summary>调整前后明细</summary><div class="table-scroll"><table><thead><tr><th>指标</th><th>调整前</th><th>调整后</th></tr></thead><tbody><tr v-for="field in fields" :key="field.key"><td>{{ field.label }}</td><td>{{ amount(result.before[field.key],field.unit,2) }}</td><td>{{ amount(result.after[field.key],field.unit,2) }}</td></tr>
  <tr v-if="result.mode==='RIDE'"><td>市场组合YTM</td><td>{{ amount(result.before.market_ytm,'DECIMAL_RATE',2) }}</td><td>{{ amount(result.after.market_ytm,'DECIMAL_RATE',2) }}</td></tr></tbody></table></div>
- <p>拟买入总支出 {{ amount(result.purchase_total,'CNY',2) }}；拟卖出实收 {{ amount(result.sale_total,'CNY',2) }}；保留现金 {{ amount(result.cash_after,'CNY',2) }}。</p></details>
+ <p>拟买入总支出 {{ maskMoney(amount(result.purchase_total,'CNY',2)) }}；拟卖出实收 {{ maskMoney(amount(result.sale_total,'CNY',2)) }}；保留现金 {{ maskMoney(amount(result.cash_after,'CNY',2)) }}。</p></details>
  <template v-if="result.scenario"><h3>持有至 {{ result.scenario.end }} 的情景比较</h3>
  <p v-if="scenarioCurveHint" class="read-note">{{ scenarioCurveHint }}</p>
  <p v-if="result.scenario.state!=='READY'">情景不可评估：{{ trialReason(result.scenario.reason) }}</p>
- <div v-else class="table-scroll"><table><thead><tr><th>路径</th><th>期末合计</th><th>同起始资金净收益率</th></tr></thead><tbody><tr><td>继续持有</td><td>{{ amount(result.scenario.hold_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.hold_net_return,'fraction',2) }}</td></tr><tr><td>卖旧买新</td><td>{{ amount(result.scenario.switched_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.switched_net_return,'fraction',2) }}</td></tr></tbody></table><p>调仓相对收益差 {{ amount(result.scenario.excess_profit,'CNY',2) }}。</p></div>
+ <div v-else class="table-scroll"><table><thead><tr><th>路径</th><th>期末合计</th><th>同起始资金净收益率</th></tr></thead><tbody><tr><td>继续持有</td><td>{{ maskMoney(amount(result.scenario.hold_terminal,'CNY',2)) }}</td><td>{{ amount(result.scenario.hold_net_return,'fraction',2) }}</td></tr><tr><td>卖旧买新</td><td>{{ maskMoney(amount(result.scenario.switched_terminal,'CNY',2)) }}</td><td>{{ amount(result.scenario.switched_net_return,'fraction',2) }}</td></tr></tbody></table><p>调仓相对收益差 {{ maskMoney(amount(result.scenario.excess_profit,'CNY',2)) }}。</p></div>
  </template>
  </section>
 </section></template>

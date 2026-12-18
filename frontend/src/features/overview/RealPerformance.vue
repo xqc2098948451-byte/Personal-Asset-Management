@@ -32,6 +32,7 @@ const decode = shape({
   observation_count: v => v == null ? null : integer(v), max_gap_days: v => v == null ? null : integer(v),
   unattributed_cash_change: v => v == null ? null : decimal(v),
   window: oneOf(...windows), convention: oneOf('EOD_EXTERNAL_FLOW'),
+  twr_is_approximated: v => v == null ? false : bool(v),
   start_date: nullable(day), end_date: nullable(day), twr: metric, annualized_mwr: metric,
   max_drawdown: metric, peak_date: nullable(day), trough_date: nullable(day),
   recovery_date: nullable(day), duration_days: nullable(integer), unrecovered_days: nullable(integer),
@@ -98,6 +99,7 @@ function display(item: Metric) {
     <template v-else-if="data?.window === period">
       <small v-if="data.start_date && data.end_date">个人总资产 · {{ data.start_date }} 至 {{ data.end_date }}</small>
       <div class="basis">
+        <small v-if="data.twr_is_approximated && data.twr.state === 'EVALUATED'">含缺日估值近似</small>
         <small>组合 · 人民币 CNY</small><small>累计 TWR</small><small>年化 MWR · ACT/365</small>
       </div>
       <small v-for="row in benchmarks" :key="row.name">
@@ -124,6 +126,7 @@ function display(item: Metric) {
       </small>
       <details>
         <summary>计算口径</summary>
+        <p>连续多日缺少估值且期间有外部现金流时，TWR 在下一次有估值的日期近似衔接。</p>
         <p>{{ data.observation_count ?? '—' }} 个估值日 · 最大间隔 {{ data.max_gap_days ?? '—' }} 天</p>
         <p>按日末调整工资、其他收入和支出，回撤按 TWR 曲线计算。</p>
         <p v-if="data.peak_date">峰值 {{ data.peak_date }}，谷底 {{ data.trough_date ?? '—' }}</p>

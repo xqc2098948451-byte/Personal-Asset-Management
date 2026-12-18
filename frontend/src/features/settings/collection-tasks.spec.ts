@@ -3,6 +3,20 @@ import { expect, it } from 'vitest'
 import CollectionTasks from './CollectionTasks.vue'
 import { formalTaskRows } from './formal-task-catalog'
 
+it('separates failed retries from the next scheduled slot', async () => {
+  const { rows } = formalTaskRows([], [])
+  const lane = { ...rows[0]!, source_checks: null, today: null,
+    earliest_retry_at: '2026-12-01T01:15:00Z', next_slot: '2026-12-01T02:30:00Z' }
+  const w = mount(CollectionTasks, { props: { lanes: [lane] } })
+  const dialog = w.get<HTMLDialogElement>('dialog')
+  dialog.element.showModal ??= () => { dialog.element.open = true }
+  await w.get('button[aria-haspopup="dialog"]').trigger('click')
+  await flushPromises()
+  expect(dialog.text()).toMatch(/最近失败重试.*09:15/)
+  expect(dialog.text()).toMatch(/下一计划.*10:30/)
+  w.unmount()
+})
+
 it('groups the formal task catalogue in schedule order and keeps schedule labels on the task rows', async () => {
   const { rows, unconnected } = formalTaskRows([], [])
   const w = mount(CollectionTasks, { props: { lanes: rows.reverse(), unconnected, formal: true } })

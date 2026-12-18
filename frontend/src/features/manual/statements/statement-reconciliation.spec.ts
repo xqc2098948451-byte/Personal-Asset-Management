@@ -59,9 +59,9 @@ function open(module: 'equity' | 'gold' = 'equity') {
   const onManageHolding = vi.fn()
   const wrapper = mount(Drawer, { props: { client, module, holdings: [holding], onManageHolding } })
   const file = new File(['%PDF-1.7'], 'synthetic.pdf', { type: 'application/pdf' })
-  async function select() {
+  async function select(selected = file) {
     const input = wrapper.get('input[type=file]')
-    Object.defineProperty(input.element, 'files', { configurable: true, value: [file] })
+    Object.defineProperty(input.element, 'files', { configurable: true, value: [selected] })
     await input.trigger('change')
     await flushPromises()
   }
@@ -69,6 +69,19 @@ function open(module: 'equity' | 'gold' = 'equity') {
 }
 
 describe('官方对账单', () => {
+  it('uploads a standard CSV and identifies the parser', async () => {
+    const { wrapper, upload, select } = open()
+    expect(wrapper.get('input[type=file]').attributes('accept')).toContain('text/csv,.csv')
+    const file = new File(['业务分类,基金代码'], 'statement.csv', { type: 'text/csv' })
+    const preview = statementPreview()
+    Object.assign(preview.data, { parser_id: 'generic_csv_v1' })
+    upload.mockResolvedValueOnce(preview)
+    await select(file)
+    expect(upload).toHaveBeenCalledWith('/api/v1/fund-statements/preview/', file, { channel: 'PDF_UPLOAD' })
+    expect(wrapper.text()).toContain('解析器 标准 CSV v1')
+    wrapper.unmount()
+  })
+
   it('compares sources, filters rows, folds custody and opens the matching holding', async () => {
     const { wrapper, file, upload, select, onManageHolding, holding } = open()
     await wrapper.get('input[value=WECHAT_DOWNLOAD]').setValue()

@@ -6,12 +6,12 @@ from django.http import JsonResponse
 from django.utils import timezone
 
 from pam.accounts.api import _body, endpoint
-from pam.accounts.dca_deduction import (SHANGHAI, STATUS, active_cash_revision, active_plan_revision,
+from pam.accounts.dca_deduction import (SHANGHAI, STATUS, active_plan_revision,
                                         change_binding, deduction_confirmation_dates, deduction_purchase_quote,
                                         reverse_deduction)
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.funds import uuid_text
-from pam.accounts.models import CashPosition, CashPositionRevision, DCACashBinding, DCADeductionRecord, DCAPlan
+from pam.accounts.models import CashPositionRevision, DCACashBinding, DCADeductionRecord, DCAPlan
 from pam.accounts.confirmation import current_revision
 from pam.core.transactions import read_generation, read_transaction
 from pam.market.calendar_runtime import snapshot_context
@@ -24,8 +24,9 @@ def _response(request, data):
     return response
 
 
-def _record(row, *, forecast_through=None, active_revision_for=active_plan_revision):
-    revision = current_revision(row.cash_position_id, CashPositionRevision, 'position')
+def _record(row, *, cash_revisions=None, forecast_through=None, active_revision_for=active_plan_revision):
+    revision = (cash_revisions[row.cash_position_id] if cash_revisions is not None
+                else current_revision(row.cash_position_id, CashPositionRevision, 'position'))
     expected_date = pending_reason = None
     if row.status == STATUS.PENDING_NAV:
         if forecast_through is not None:
@@ -64,10 +65,12 @@ def deductions(request):
                     frequency_kind=revision.frequency_kind, amount_minor=str(revision.amount_minor),
                     cash_position_id=bindings.get(plan.pk)))
         cash_accounts = []
-        for position in CashPosition.objects.filter(owner=owner).order_by('pk'):
-            revision = active_cash_revision(position)
-            if revision is not None:
-                cash_accounts.append(dict(id=position.pk, name=revision.storage_label or revision.cash_kind,
+        chain = CashPositionRevision.objects.filter(position__owner=owner)
+        predecessors = chain.filter(previous_revision__isnull=False).values('previous_revision_id')
+        cash_revisions = {r.position_id: r for r in chain.exclude(pk__in=predecessors).order_by('position_id')}
+        for revision in cash_revisions.values():
+            if revision.operation != 'ARCHIVE' and revision.cash_kind != 'FIXED_EXPENSE':
+                cash_accounts.append(dict(id=revision.position_id, name=revision.storage_label or revision.cash_kind,
                                           cash_kind=revision.cash_kind))
         records = DCADeductionRecord.objects.filter(
             Q(deduction_date__range=(today - timedelta(days=29), today)) | Q(status=STATUS.PENDING_NAV),
@@ -75,20 +78,20 @@ def deductions(request):
         ).select_related('plan__fund', 'plan__holding', 'plan_revision').order_by('-deduction_date', 'pk')
         forecast_through = today + timedelta(days=365)
         return _response(request, dict(plans=plans, cash_accounts=cash_accounts,
-            records=[_record(row, forecast_through=forecast_through,
+            records=[_record(row, cash_revisions=cash_revisions, forecast_through=forecast_through,
                              active_revision_for=lambda plan: active_revisions.get(plan.pk)) for row in records]))
 
 
 @endpoint('POST')
 def binding(request):
-    body = _body(request, {'plan_id', 'cash_position_id'})
-    position = body['cash_position_id']
-    return _response(request, change_binding(request.user.pk, uuid_text(body['plan_id']),
-                                             uuid_text(position) if position is not None else None))
+    body = _body(request, {'plan_id', 'cash_position_id'}, optional={'expected_cash_position_id'})
+    for field in ('plan_id', 'cash_position_id', 'expected_cash_position_id'):
+        if field == 'plan_id' or body.get(field) is not None:
+            uuid_text(body[field], field=field)
+    return _response(request, change_binding(request.user.pk, **body))
 
 
 @endpoint('POST')
 def reverse(request, deduction_id):
-    if request.body:
-        _body(request, set())
-    return _response(request, _record(reverse_deduction(request.user.pk, deduction_id)))
+    body = _body(request, set(), optional={'expected_status'}) if request.body else {}
+    return _response(request, _record(reverse_deduction(request.user.pk, deduction_id, **body)))

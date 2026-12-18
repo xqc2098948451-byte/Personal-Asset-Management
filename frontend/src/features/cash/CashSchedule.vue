@@ -12,28 +12,42 @@ import { maskMoney } from '../theme/privacy'
 import { budgets, calendar, due, plusDays, type Entry, type Expense } from './schedule'
 
 const props = defineProps<{ client: ReadTransport; start: string; expenses: Expense[]; missing: boolean
+  expensesGeneration?: number
   snapshot?: { run_id: string; data_generation: number; strategy_version_id: string }
   plans: { plan_id: string; effective_date: string; active: boolean; frequency_kind: string }[] }>()
 const days = ref(30)
-async function bonds() {
+async function bonds(generations: Set<number>) {
   const body = readEnvelope(await props.client.request('/api/v1/bonds/'), 'asset-read-v1', bondPortfolioData)
+  generations.add(body.data_generation)
   if (props.snapshot) sameRun(props.snapshot, body)
   const flows = await readCashflows(props.client, body)
   return { holdings: body.data.holdings, ...flows.data }
 }
 const { value, busy, refresh } = useResource(async () => {
+  const generations = new Set<number>()
   const [coverage, deductions, contracts] = await Promise.allSettled([
     (async () => {
       const body = readEnvelope(await props.client.request('/api/v1/finance/coverage/'), 'asset-read-v1', repaymentCoverage)
+      generations.add(body.data_generation)
       if (props.snapshot) sameRun(props.snapshot, body)
       return body.data.forecast
     })(),
-    (async () => dcaDeductions(await props.client.request('/api/v1/cash/dca-deductions/')).data)(),
-    bonds(),
+    (async () => {
+      const body = dcaDeductions(await props.client.request('/api/v1/cash/dca-deductions/'))
+      generations.add(body.data_generation)
+      return body.data
+    })(),
+    bonds(generations),
   ])
-  return { debt: coverage.status === 'fulfilled' ? coverage.value : null,
+  return { generations, debt: coverage.status === 'fulfilled' ? coverage.value : null,
     dca: deductions.status === 'fulfilled' ? deductions.value : null,
     bond: contracts.status === 'fulfilled' ? contracts.value : null }
+})
+const staleGeneration = computed(() => {
+  const generations = new Set(value.value?.generations)
+  if (props.snapshot) generations.add(props.snapshot.data_generation)
+  if (props.expensesGeneration != null) generations.add(props.expensesGeneration)
+  return generations.size > 1
 })
 const schedule = computed(() => {
   const { start } = props
@@ -85,6 +99,7 @@ const schedule = computed(() => {
 })
 const money = (n: bigint) => maskMoney(showMinor(n))
 function download() {
+  if (staleGeneration.value) return
   if (schedule.value.missing && !window.confirm(schedule.value.missing + '依据不全，导出的日历仅含已知来源。继续导出？')) return
   const url = URL.createObjectURL(new Blob([calendar(schedule.value.events)], { type: 'text/calendar;charset=utf-8' }))
   const link = document.createElement('a')
@@ -97,8 +112,9 @@ function download() {
 <template>
   <section class="schedule" :aria-busy="busy">
     <header><div class="asset-tabs" role="group" aria-label="日程范围"><button v-for="n in [7, 30, 90]" :key="n" type="button" :aria-pressed="days === n" @click="days = n">{{ n }}天</button></div>
-      <button type="button" :disabled="busy || !schedule.events.length" @click="download">导出日历 .ics</button></header>
+      <button type="button" :disabled="busy || staleGeneration || !schedule.events.length" @click="download">导出日历 .ics</button></header>
     <p v-if="busy" role="status">正在读取日程…</p>
+    <p v-else-if="staleGeneration" role="status">数据同步中，待各模块代次一致后展示。<button type="button" @click="refresh()">重试</button></p>
     <template v-else>
       <p v-if="schedule.missing" role="status">{{ schedule.missing }}依据不全，仅汇总已知项目。<button type="button" @click="refresh()">重试</button></p>
       <small>{{ start }} 起 · 单位为元 <strong v-if="schedule.missing">· 合计仅含已知来源</strong></small>

@@ -56,8 +56,12 @@ function jumpToPendingDate() {
   const page = pages.slice(index + 1).find(hasPending) ?? pages.slice(0, index).find(hasPending)
   if (page) selectedDate.value = page.date
 }
+type Deduction = ReturnType<typeof dcaDeductions>['data']['records'][number]
+const reversingRow = ref<Deduction | null>(null)
+watch([selectedDate, data], () => { reversingRow.value = null })
 const { capture } = useCommandSession()
 watch(() => api.state.sessionEpoch, () => {
+  reversingRow.value = null
   edits.clear()
   allAccount.value = null
   selectedDate.value = datePages.value[0]?.date ?? ''
@@ -73,6 +77,8 @@ const errors: Record<string, string> = {
   NOT_FOUND: '计划、账户或扣款记录已变化，请重试读取。',
   DCA_CASH_ACCOUNT_UNAVAILABLE: '该扣款账户已停用，请选择其他账户。',
   DCA_PURCHASE_TERMS_REQUIRED: '请先补充定投计划的申购费率，再绑定扣款账户。',
+  DCA_BINDING_CONFLICT: '扣款账户绑定已变更，请核对最新账户后重新保存。',
+  DCA_DEDUCTION_STATE_CONFLICT: '扣款状态已变更，请核对最新记录后再撤销。',
   DCA_DEDUCTION_NOT_REVERSIBLE: '该笔扣款已无法撤销，请重试读取。',
 }
 function fundTitle(code: string) {
@@ -119,7 +125,7 @@ function applyAll() {
 
 function saveBindings() {
   const changes = changedPlans.value.map(plan => ({
-    plan, body: { plan_id: plan.plan_id, cash_position_id: edits.get(plan.plan_id) || null },
+    plan, body: { plan_id: plan.plan_id, expected_cash_position_id: plan.cash_position_id ?? null, cash_position_id: edits.get(plan.plan_id) || null },
   }))
   if (!changes.length) return
   void change(async current => {
@@ -147,9 +153,13 @@ function saveBindings() {
   })
 }
 
-function reverse(id: string) {
+function reverse() {
+  const row = reversingRow.value
+  if (!row || disabled.value) return
+  const { id } = row
+  reversingRow.value = null
   void change(async () => {
-    const { data: result } = dcaReversalResult(await props.transport.request(path + id + '/reverse/', { method: 'POST' }))
+    const { data: result } = dcaReversalResult(await props.transport.request(path + id + '/reverse/', { method: 'POST', body: { expected_status: row.status } }))
     if (result.id !== id || result.status !== 'REVERSED' || result.reversible) throw new ApiError(0, 'INVALID_RESPONSE')
     return () => {
       const current = data.value!
@@ -256,7 +266,16 @@ const deductionColumns = [{ label: '扣款日期' }, { label: '基金' }, { labe
                 {{ skipReasons[row.skip_reason as keyof typeof skipReasons] ?? row.skip_reason }}
               </small>
             </td>
-            <td role="cell" class="deduction-action"><button v-if="row.reversible" type="button" :disabled="pending || loading || !!readError" @click="reverse(row.id)">撤销</button><span v-else>—</span></td>
+            <td role="cell" class="deduction-action">
+              <div v-if="reversingRow?.id === row.id" class="reverse-confirm">
+                <p>{{ fundTitle(row.fund_code) }} · {{ row.deduction_date }} · {{ maskMoney(showMinor(row.amount_minor)) }} 元 · {{ row.cash_account_name }}</p>
+                <p>{{ row.status === 'PENDING_NAV' ? '取消待确认申购，扣款退回原现金账户。' : '冲回已确认份额和对应成本，扣款退回原现金账户。' }}</p>
+                <button type="button" :disabled="disabled" @click="reverse">确认撤销</button>
+                <button type="button" @click="reversingRow = null">取消</button>
+              </div>
+              <button v-else-if="row.reversible" type="button" :disabled="disabled" @click="reversingRow = row">撤销</button>
+              <span v-else>—</span>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -281,6 +300,7 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
 .deduction-badge { display: inline-block; padding: 1px 6px; font-size: .8rem; background: var(--pam-surface); color: var(--pam-muted); border: 1px solid var(--pam-border); }
 .deduction-badge[data-status="PENDING_NAV"] { color: var(--pam-warning); background: var(--pam-warning-soft); border-color: currentColor; }
 .deduction-badge[data-status="CONFIRMED"] { color: var(--pam-success); background: var(--pam-success-soft); border-color: currentColor; }
+.reverse-confirm { white-space: normal; min-width: 12em; max-width: 24em; text-align: start; }
 .deduction-error { color: var(--pam-danger); }
 .deduction-success { color: var(--pam-success); }
 .deduction-manager .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
@@ -330,6 +350,7 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
   .deduction-records .deduction-date { grid-area: 2 / 1; }
   .deduction-records :is(.deduction-date, .deduction-account, .deduction-badge) { font-size: 11px; }
   .deduction-records :is(time, .deduction-badge) { white-space: normal; }
+  .deduction-records .deduction-action:has(.reverse-confirm) { grid-column: 1 / -1; }
   .deduction-records .deduction-action { text-align: end; }
   .deduction-records .deduction-action button { min-height: 34px; padding-inline: 7px; }
 }

@@ -58,3 +58,14 @@ def test_missing(points, reason):
 def test_month_end():
     assert window_start(date(2024, 3, 31), '1M') == date(2024, 2, 29)
     assert window_start(START, 'YTD') == date(2024, 12, 31)
+
+
+def test_gap_approximation_requires_nonzero_flow_and_evaluated_return():
+    points = series(100, 120, 132, step=3)
+    gap = START + timedelta(days=1)
+    result = calculate_performance(points, {gap: D(10)})
+    assert result['twr_is_approximated'] is True and result['twr'] == D('.21')
+    exact = calculate_performance(points, {gap: D(0), points[1][0]: D(10)})
+    assert exact['twr_is_approximated'] is False and exact['twr'] == result['twr']
+    assert calculate_performance(points, {gap: D(130)})['twr_is_approximated'] is False
+    assert calculate_performance([], {})['twr_is_approximated'] is False

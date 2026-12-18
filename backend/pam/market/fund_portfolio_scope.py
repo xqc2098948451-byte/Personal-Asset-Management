@@ -28,14 +28,24 @@ def held_equity_share_codes(*, owner_ids, at):
         effective = HoldingRevision.objects.filter(as_of_date__lte=day, created_at__lte=at)
         active = effective.filter(
             ~Exists(effective.filter(previous_revision_id=OuterRef('pk'))),
-            holding__in=books.filter(archived_at__isnull=True), units_scaled__gt=0,
+            holding__in=books.filter(archived_at__isnull=True),
         ).exclude(operation='ARCHIVE')
-        codes.update(active.values_list('holding__fund__fund_code', flat=True))
+        revisions = defaultdict(list)
+        for revision in active.select_related('holding__fund'):
+            holding = revision.holding
+            if getattr(holding, 'currency', getattr(revision, 'currency', 'CNY')) == 'CNY':
+                revisions[holding.owner_id].append(revision)
         for owner in set(owner_ids):
             effects = capture_effects(owner, accounts[owner], day, at)
-            for fund in (effects or {}).get('funds', {}).values():
+            funds = (effects or {}).get('funds', {})
+            for revision in revisions[owner]:
+                dca_micro = funds.get(str(revision.holding_id), {}).get('units_micro', 0)
+                if revision.units_scaled + dca_micro > 0:
+                    codes.add(revision.holding.fund.fund_code)
+            for fund in funds.values():
                 if (fund['module'] == 'equity' and not fund['manual_holding']
-                        and fund['units_micro'] > 0 and fund['confirmed_ref']):
+                        and fund['units_micro'] > 0 and fund['confirmed_ref']
+                        and fund.get('currency', 'CNY') == 'CNY'):
                     codes.add(fund['fund_code'])
     return sorted(c for c in codes if isinstance(c, str) and re.fullmatch('[0-9]{6}', c))
 

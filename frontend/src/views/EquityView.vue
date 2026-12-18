@@ -94,7 +94,7 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
           <small>目标 {{ item.target ? explain(item.target, 'fraction') : '未设置' }}</small></dd>
         </div>
       </dl></section>
-      <FundOverlapPanel v-if="value" v-show="tab==='holdings'" id="fund-overlap" :client="client" :valuation-date="value?.valuation_date ?? null" />
+      <FundOverlapPanel v-if="value" v-show="tab==='holdings'" id="fund-overlap" :client="client" :run-id="value?.run_id ?? null" :valuation-date="value?.valuation_date ?? null" />
     </template>
     <template #holding-filters>
       <div class="read-actions filter-choices holding-filters">

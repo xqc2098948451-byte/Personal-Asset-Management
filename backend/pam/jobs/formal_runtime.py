@@ -55,6 +55,23 @@ def _assessment_id(owner_id):
     return CurrentAssessment.objects.filter(owner_id=owner_id).values_list('assessment_id', flat=True).first()
 
 
+def _fingerprint_facts(facts):
+    """Ignore repeat polls only for refresh decisions, leaving capture evidence intact."""
+    inputs = facts.copy()
+    inputs.pop('fmsa_id', None)
+    capital = inputs.get('capital')
+    if isinstance(capital, dict) and isinstance(capital.get('fmsa'), dict):
+        fmsa = capital['fmsa'].copy()
+        fmsa.pop('fetched_at', None)
+        if isinstance(fmsa.get('signals'), dict):
+            fmsa['signals'] = {
+                name: {k: v for k, v in signal.items() if k != 'fetched_at'} if isinstance(signal, dict) else signal
+                for name, signal in fmsa['signals'].items()
+            }
+        inputs['capital'] = capital | {'fmsa': fmsa}
+    return inputs
+
+
 def _fingerprint(config, facts):
     # The time of an otherwise unchanged same-day attempt is not new evidence.
     from pam.accounts.monthly_expenses import RECURRING_POLICY
@@ -62,7 +79,7 @@ def _fingerprint(config, facts):
     transient = {'valuation_at', 'expected_generation', 'expected_market_generation'}
     values = {key: sorted(value, key=str) if key.endswith('_ids') else value
               for key, value in config.items() if key not in transient}
-    values['business_inputs'] = facts
+    values['business_inputs'] = _fingerprint_facts(facts)
     values['expense_budget_policy'] = RECURRING_POLICY
     return sha256(json.dumps(values, default=str, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 

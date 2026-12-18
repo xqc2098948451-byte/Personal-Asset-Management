@@ -127,10 +127,14 @@ const jobHealth = (value: unknown) => {
   }
   return { ...baseJob(value), ...extra }
 }
+function withRetry<T extends object>(decode: Decoder<T>): Decoder<T & { earliest_retry_at?: string | null }> {
+  const retry = shape({ earliest_retry_at: optional(timestamp) })
+  return value => ({ ...decode(value), ...retry(value) })
+}
 const collectionDetails = {
-  lanes: optional(list(withSummary(shape({ ...collectionCheck,
+  lanes: optional(list(withSummary(withRetry(shape({ ...collectionCheck,
     frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
-    source_checks: optional(list(withSummary(shape(collectionCheck), 'error_summary', 160))) }), 'error_summary', 160))),
+    source_checks: optional(list(withSummary(withRetry(shape(collectionCheck)), 'error_summary', 160))) })), 'error_summary', 160))),
   weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection),
 }
 const marketRefresh = shape({ ...stateFields, last_success_data_date: nullable(day) })

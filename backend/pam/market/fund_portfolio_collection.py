@@ -94,20 +94,27 @@ def coverage(owner_ids, at):
 
 def telemetry(*, owner_ids, at):
     from collections import Counter
+    from django.db.models import Q
+    from django.db.models.functions import Substr
     from .models import FundPortfolioResult
     held, latest, _, pending, missing = coverage(owner_ids, at)
     uncovered = set(held).intersection(pending).union(missing)
-    relevant = set(held) | {key[0] for key in missing.values()}
+    target_keys = {f'{code}/{kind}/{end:%Y%m%d}' for code, kind, end in missing.values()}
     outcomes = {}
-    for key, reason in FundPortfolioResult.objects.filter(completed_at__lte=at).order_by(
-            'completed_at').values_list('attempt__request_key', 'reason'):
-        if key[:6] in relevant:
-            outcomes[key] = reason
+    rows = FundPortfolioResult.objects.alias(share=Substr('attempt__request_key', 1, 6)).filter(
+        Q(share__in=uncovered) | Q(attempt__request_key__in=target_keys), completed_at__lte=at,
+    ).order_by('completed_at', 'attempt__slot_at', 'pk').values_list(
+        'attempt__request_key', 'status', 'reason', 'retry_at')
+    for key, status, reason, retry in rows:
+        outcomes[key] = (status, reason, retry)
+    failures = [(reason, retry) for status, reason, retry in outcomes.values() if status == 'FAILED']
+    earliest = min((retry for _, retry in failures if retry and retry > at), default=None)
     dates = [latest[code].report_end_date for code in held if code in latest]
     return dict(held_equity_count=len(held), pending_count=len(uncovered),
                 covered_count=len(held)-len(uncovered),
                 latest_report_end_date=max(dates).isoformat() if dates else None,
-                failure_reasons=dict(Counter(filter(None, outcomes.values()))))
+                earliest_retry_at=earliest.isoformat() if earliest else None,
+                failure_reasons=dict(Counter(reason for reason, _ in failures if reason)))
 
 
 class ArchivingClient:

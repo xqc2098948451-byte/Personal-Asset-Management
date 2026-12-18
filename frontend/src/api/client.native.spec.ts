@@ -127,6 +127,16 @@ describe('statement PDF preview', () => {
     expect(request).not.toHaveBeenCalled()
   })
 
+  it.each(['text/csv', 'application/csv', ''])('posts CSV bytes on Web with MIME %s', async type => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(csrf)).mockResolvedValueOnce(Response.json({ ok: true }))
+    const client = new ApiClient(fetcher)
+    client.state.accountId = 15
+    const file = new File(['record_type,fund_code'], type ? 'data' : 'data.CSV', { type })
+    await client.uploadPdf(path, file)
+    expect(fetcher.mock.calls[1][1].headers['Content-Type']).toBe('text/csv')
+    expect(fetcher.mock.calls[1][1].body).toBe(file)
+  })
+
   it('encodes large native files without interior padding or a data URL', async () => {
     request.mockResolvedValueOnce(reply(csrf)).mockResolvedValueOnce(reply({ ok: true }))
     const client = new ApiClient()

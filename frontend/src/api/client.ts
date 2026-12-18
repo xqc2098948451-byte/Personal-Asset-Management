@@ -178,7 +178,10 @@ export class ApiClient {
       if (pdf) {
         headers['Cache-Control'] = 'no-store'
         headers['X-PAM-Statement-Channel'] = pdf.channel
-        headers['Content-Type'] = native ? 'application/x-pam-pdf-base64' : 'application/pdf'
+        const { file } = pdf
+        const csv = !native && (file.type === 'text/csv' || file.type === 'application/csv' ||
+          (file instanceof File && /\.csv$/i.test(file.name)))
+        headers['Content-Type'] = native ? 'application/x-pam-pdf-base64' : csv ? 'text/csv' : 'application/pdf'
         if (native) body = await pdfBase64(pdf.file)
         assertSession()
       } else if (method === 'POST') body = JSON.stringify(options.body ?? {})

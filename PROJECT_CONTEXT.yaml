@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 190,
-   "summary": "新增离线已核验指数身份解析器（美股目录与红利目录review_flag过滤）；保留TARGET表列边界修复与0039持仓披露采集。",
+   "revision": 191,
+   "summary": "纳入零初始确认定投持仓，活跃失败去重及重试时间；formal_runtime指纹忽略FMSA时戳减膨胀。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -62,8 +62,8 @@
   },
   {
    "id": "holdings",
-   "revision": 64,
-   "summary": "权益持仓或定投变更提交后唤醒底仓披露采集，重放不重复触发。",
+   "revision": 65,
+   "summary": "新增generic_csv_v1通用CSV解析与rank冻结匹配、定投并发校验，并拆分确认抽屉辅助模块。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -92,8 +92,8 @@
   },
   {
    "id": "finance",
-   "revision": 68,
-   "summary": "新增按已核验跟踪指数市值加权分组及跨指数组重合/共同暴露下限，保留原有组合穿透Top10与原始基金对；未核验单列。",
+   "revision": 69,
+   "summary": "修复情景过滤与联接ETF同报告期匹配，新增twr_is_approximated、简称规整及多类份额汇总。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -134,8 +134,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 62,
-   "summary": "现金页新增资金对账标签页（分类分页、三类在途与充分性检查）；偿债时间轴支持日内缺口与每日来源排查。",
+   "revision": 63,
+   "summary": "现金日程校验跨接口代次一致性；定投绑定与撤销接入并发校验及影响摘要二次确认。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -167,8 +167,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 235,
-   "summary": "持仓穿透默认按指数汇总对比跨指数重合，区分采集完整度与重仓占比文案，增强状态胶囊对比度并折叠同指数产品与原始基金对。",
+   "revision": 236,
+   "summary": "自动披露GET并对齐run_id与跨期提示、支持CSV对账与定投导出/N+1消除，补试算隐私遮罩与绩效/重试提示。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -227,8 +227,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 173,
-   "summary": "公共行情备份与分拆恢复契约纳入底仓披露及份额归属证据，兼容旧结构。未执行现场恢复。",
+   "revision": 174,
+   "summary": "pull_formal_backup显式校验OVERDUE/CURRENT并支持--require-current。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 114,
-   "summary": "同步持仓指数分组规则、交付状态、运维回执与AI交接手册，校验工具不变。",
+   "revision": 115,
+   "summary": "扩展CI合约测试白名单，同步审查优化模块修订与金融规则说明；校验工具不变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -577,11 +577,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "299051e29d62ef23c24afc1dc4d8c652892eafe040156ef9f8f3f1040b47bf5f",
-   "frontend": "e673c08af0d09e64e753b9e039981ac2e87a5e37e7f7f7e02a65ac5017476b4e",
-   "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
+   "backend": "7bde5bc4ebb7ee723aa5ee330f0425a465694f0d8edb9164ade86be97caf8d10",
+   "frontend": "ede45dcf4574f445aefca3100634a319376a0a3f3802cbd60b4846efdb7a46cd",
+   "tooling": "d13b5e2af4c8358541bbb5307d0d3993db001b1b38e3fefdb375d1efcbb27fbe",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "302f86ca877e2edec88cab338c9dbe7ecad99b620402820e53f4f4d0fc3788a6"
+   "references": "8ebab97741c4aa874420705cf1d36f70ffc54672be9681d67e08f49516db8577"
   }
  }
 }

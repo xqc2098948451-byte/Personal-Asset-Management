@@ -370,3 +370,66 @@ def test_pairing_requires_two_positive_confirmed_legs(shares, status):
     rows = [tx(OUT, shares, confirm_status=status), tx(IN, shares, 'AGENCY_B')]
     assert all(r.pairing_status == 'PENDING_PAIRING' and r.pair_id is None
                for r in pair_custody_transfers(rows))
+
+
+CSV_HEADER = ('record_type,fund_code,fund_name,sales_agency,confirm_date,tx_type,confirm_status,'
+              'amount,fee,shares,unit_nav,market_value\n')
+CSV_ROW = 'transaction,000001,测试基金,AGENCY_A,2026-01-02,PURCHASE,CONFIRMED,10.00,0,10,1,\n'
+
+
+def test_csv_detection_metadata_and_classification():
+    from pam.accounts.statements.extract import extract_statement
+    from pam.accounts.statements.registry import DEFAULT_REGISTRY
+
+    rows = (CSV_ROW.replace('PURCHASE', 'DIVIDEND_REINVEST') +
+            CSV_ROW.replace('transaction', 'dividend').replace('PURCHASE', 'REINVEST') +
+            CSV_ROW.replace('PURCHASE', 'CUSTODY_TRANSFER_OUT').replace('10.00', '0') +
+            CSV_ROW.replace('PURCHASE', 'CUSTODY_TRANSFER_IN').replace('10.00', '0').replace('AGENCY_A', 'AGENCY_B'))
+    raw = ('# account_alias: ACCT_TEST\n# period: 2026-01-01..2026-01-31\n' + CSV_HEADER + rows).encode('utf-8-sig')
+    doc = extract_statement(raw, channel='WECHAT_DOWNLOAD')
+    parser = DEFAULT_REGISTRY.select(doc)
+    assert parser.parser_id == 'generic_csv_v1'
+    assert not DEFAULT_REGISTRY.detect(doc)['efund_pdf_v1'].matched
+    assert not parser.detect(RawStatementDocument(channel=doc.channel, source_digest=doc.source_digest,
+        positioned_pages=[[(0, 0, 'PDF')]], text_pages=doc.text_pages)).matched
+    assert not parser.detect(extract_statement(b'other,header')).matched
+    draft = parser.parse(doc).draft
+    assert draft.source_digest == sha256(raw).hexdigest() and draft.account_alias == 'ACCT_TEST'
+    assert draft.period_end == '2026-01-31' and draft.channel == 'WECHAT_DOWNLOAD'
+    assert not draft.dividends and len(draft.transactions) == 3
+    assert all(t.pairing_status == 'PAIRED' for t in draft.transactions[1:])
+
+
+@pytest.mark.parametrize('raw', [b'', b'a\x00b', b'\xff', b'a\x01', b'x\n' * 5001, b'x' * 257, b'"unterminated'])
+def test_invalid_csv_transport(raw):
+    from pam.accounts.statements.extract import ExtractionError, extract_statement
+
+    with pytest.raises(ExtractionError, match='INVALID_STATEMENT'):
+        extract_statement(raw)
+
+
+@pytest.mark.parametrize('field,bad', [('测试基金', '姓名张三'), ('测试基金', '=SUM(A1)'), ('AGENCY_A', '电话123'),
+                                       ('10.00', '1e2'), ('10.00', '-1'), ('10.00', 'NaN'), ('10.00', '01')])
+def test_csv_fails_closed(field, bad):
+    from pam.accounts.statements.extract import extract_statement
+    from pam.accounts.statements.registry import DEFAULT_REGISTRY
+
+    doc = extract_statement((CSV_HEADER + CSV_ROW.replace(field, bad)).encode())
+    with pytest.raises(ValueError) as exc:
+        DEFAULT_REGISTRY.select(doc).parse(doc)
+    assert bad not in str(exc.value)
+
+
+def test_csv_limits_and_period_scope():
+    from pam.accounts.statements.extract import ExtractionError, MAX_BYTES, extract_statement
+    from pam.accounts.statements.registry import DEFAULT_REGISTRY
+
+    with pytest.raises(ExtractionError, match='STATEMENT_TOO_LARGE'):
+        extract_statement(b'x' * (MAX_BYTES + 1))
+    assert extract_statement(b'x' * 256 + b'\r\n' * 5000).text_pages
+    with pytest.raises(ExtractionError, match='INVALID_STATEMENT'):
+        extract_statement(b',' * 100000)
+    for prefix in ('# period: 2026-01-03/2026-01-04\n', '# account_alias: ACCT_PHONE\n'):
+        doc = extract_statement((prefix + CSV_HEADER + CSV_ROW).encode())
+        with pytest.raises(ValueError):
+            DEFAULT_REGISTRY.select(doc).parse(doc)
