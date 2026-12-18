@@ -417,7 +417,7 @@
  ],
  "delivery": {
   "as_of": "2026-12-18",
-  "summary": "v3.13.0 工作包E–H（债券独立复核、压力情景比较、基金穿透与全站依据收敛）待提交上线；线上现运行 v3.12.0（494e8901，versionCode 42）。",
+  "summary": "正式 Web 与 Android v3.13.0 已发布并核验（89a95875，versionCode 43）。",
   "formal_progress": "44/44",
   "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
   "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -434,8 +434,8 @@
    "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
    "docs/evidence/EVIDENCE_ARCHIVE.md"
   ],
-  "formal_slice_deployment": "v3.12.0 双端已发布，runtime-history/2026-12-18 小时分片持续写入运行。",
-  "formal_slice_verification": "12月18日 v3.12.0 双端核验 synced（494e8901 / versionCode 42），日备与原生恢复（147表/696守卫）VERIFIED。"
+  "formal_slice_deployment": "v3.13.0 双端已发布，runtime-history/2026-12-18 小时分片持续写入运行。",
+  "formal_slice_verification": "12月18日 v3.13.0 双端核验 synced（89a95875 / versionCode 43），日备与原生恢复（147表/696守卫）VERIFIED。"
  },
  "open_work": [
   {
@@ -581,7 +581,7 @@
    "frontend": "757432d4345153589159070758215dff00d9a930f0816826de3817bb821f9a73",
    "tooling": "07125cf77b8143a542d9cf4979b5759897b4efc044dc8fe326cc15cf1a5d55ce",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "2a478fc0a053b59835fce5408dae98ec29dce7924259ed1677a5ef3d5f461045"
+   "references": "2e7659c6480a2a62acb3a7283be9a19b7bf3056819cd2f42e1b28ca9bea62380"
   }
  }
 }
