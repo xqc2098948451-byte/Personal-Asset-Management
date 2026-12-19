@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换至 `v4.2.2`（现运行 `v4.2.1`，Web 提交 `d605272b`，Android `4.2.0` / `versionCode: 47`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器现已切换运行 `v4.2.2`（Web 提交 `5402608d`，纯后端解析规则升级未变更前端，Android 沿用 `4.2.0` / `versionCode: 47`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v4.2.2`（红利与黄金公告自动解析规则升级 · `PURCHASE_MONITOR_NOTICE_V6_2`）**：零数据库迁移、零修改冻结回放版本（`V6_1` 与 `V7` 保持原样，且严格维持仅 `V7` 含跨份额合并限额，不向定投/扣款链路输出伪单份额限额），在 [contracts.py](../backend/pam/market/purchase_notices/contracts.py)、[purchase_monitor_parser.py](../backend/pam/market/purchase_monitor_parser.py)、[parser.py](../backend/pam/market/purchase_notices/parser.py) 及 [v62.py](../backend/pam/market/purchase_notices/v62.py)、[v62_caps.py](../backend/pam/market/purchase_notices/v62_caps.py)、[v62_gold.py](../backend/pam/market/purchase_notices/v62_gold.py)、[v62_tables.py](../backend/pam/market/purchase_notices/v62_tables.py) 升级默认解析版本为 `PURCHASE_MONITOR_NOTICE_V6_2`：自动覆盖机构/非个人投资者（含多份额前缀及取消限额）、未在持 `T`/`Y` 类及费率优惠活动过滤、新发日常开放、富国/汇添富/华安/华夏/景顺长城/银河/鹏扬/长城/泰康/太平/华宝/申万菱信/嘉实/易方达/诺安单份额限额/恢复/续停提示/短期闭市日历及诺安 2026 境外节假日表，同时严格保持「合并计算/合计」跨份额限额及歧义条款为 `PENDING` 交由人工核对。上线后现网 `V6_1` 遗留 `PENDING` 项将通过 `_parser_upgrade` 在下一常规窗自动复用本地原件重跑消警。
 

@@ -269,8 +269,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 118,
-   "summary": "将test_purchase_monitor_v6_2纳入backend-contracts并更新v4.2.2索引与版本文档。",
+   "revision": 119,
+   "summary": "记录v4.2.2（NOTICE_V6_2）正式Web上线回执。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -582,7 +582,7 @@
    "frontend": "ede45dcf4574f445aefca3100634a319376a0a3f3802cbd60b4846efdb7a46cd",
    "tooling": "44af0a1c683a7a07e4ec0b7011fb1c7543df214ef7e6b8a9b330b4bca9bd645c",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "33b3ad662add0fce41bed17be5978536ea1f8f913999932c83f2bbe4e197f37c"
+   "references": "343cac340b723959fa698c87c2c8154f9bfda1ed4074d86a3fb8bdbd17b60e92"
   }
  }
 }
