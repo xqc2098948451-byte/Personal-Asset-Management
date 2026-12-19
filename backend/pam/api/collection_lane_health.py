@@ -1,4 +1,6 @@
 """Read-only per-lane observations; checks never manufacture business dates."""
+from datetime import datetime
+
 from django.utils import timezone
 from pam.jobs.collection_schedule import FX_LANE, JOB_LANES, REFERENCE_LANES
 
@@ -190,13 +192,24 @@ def _unresolved_calendar_check(at, *, active_from=None):
     failed = failures.filter(~Exists(recovered), status='FAILED',
         checked_at__lte=at).order_by('checked_at', 'id').first()
     if failed:
-        return dict(checked_at=failed.checked_at, scheduled_slot=failed.slot_at, reason=failed.reason)
+        from pam.jobs.models import JobRun
+        # A logical slot is unique within its definition. Calendar checks have no run FK.
+        key = 'calendar-refresh'
+        run_id = JobRun.objects.filter(
+            definition__job_key=key, scheduled_slot=failed.slot_at,
+        ).values_list('pk', flat=True).first()
+        reason = failed.reason
+        if reason.startswith('CALENDAR_REVISION_UNRESOLVED:'):
+            reason = 'CALENDAR_REVISION_UNRESOLVED'
+        return dict(checked_at=failed.checked_at, scheduled_slot=failed.slot_at, reason=reason,
+                    job_key=key, run_id=str(run_id) if run_id else None)
     return None
 
 
 def _unresolved_failure(lane, terminal, report=None):
     """Preserve the failure's real source check time when that proof exists."""
-    value=dict(checked_at=terminal.finished_at,scheduled_slot=terminal.scheduled_slot,
+    value=dict(run_id=str(terminal.pk), job_key=terminal.definition.job_key,
+        checked_at=terminal.finished_at,scheduled_slot=terminal.scheduled_slot,
         reason=terminal.error_category or 'JOB_ERROR')
     if report and report['run_id']==str(terminal.pk):
         value['checked_at']=report['checked_at']
@@ -324,14 +337,16 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
             announcement_receipts = {code: item for code, item in announcement_receipts.items()
                                      if item['checked_at'] >= active_from}
     rows=[]
+    producers = {}
     for job,lane in job_lanes.items():
         definition=JobDefinition.objects.filter(job_key=job).first()
         runs = JobRun.objects.filter(definition=definition)
         if active_from is not None:
             runs = runs.filter(scheduled_slot__range=(active_from, at))
         run = runs.filter(started_at__lte=at).order_by('-started_at', '-id').first() if definition else None
+        producers[job] = run
         name = LABELS['fund-announcements' if lane in ANNOUNCEMENT_LANES or lane in ROLLING_NOTICE_LANES else lane]
-        row=dict(lane=lane,name=name,status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
+        row=dict(lane=lane,name=name,producer_job_key=job,status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
             next_slot=definition.next_slot if definition else None,checked_at=None,business_date=None,reason=None)
         if lane == FX_LANE:
             row['source_label'] = '中国货币网（CFETS）'
@@ -570,7 +585,7 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
             if terminal:
                 unresolved=_unresolved_failure(lane,terminal,reports.get(sources.get(lane)))
                 if recovery_unknown and row['status']=='FAILED' and run.scheduled_slot>uncertain.scheduled_slot:
-                    unresolved=dict(checked_at=row['checked_at'],scheduled_slot=run.scheduled_slot,reason=row['reason'])
+                    unresolved=dict(run_id=str(run.pk),job_key=job,checked_at=row['checked_at'],scheduled_slot=run.scheduled_slot,reason=row['reason'])
                     recovery_unknown=False
                 if recovery_unknown:
                     unresolved['recovery_status']='UNKNOWN'
@@ -629,4 +644,22 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         if 'groups' not in row:
             row['groups'] = (['DIVIDEND'] if lane.startswith('dividend-') else ['GOLD'] if lane.startswith('gold-')
                              else ['SP500','NASDAQ100'] if lane.startswith('fund-') else [])
-    return combine_shared_rows(rows)
+    # The combined row selects one component. Restore each child's own identity
+    # after combine_shared_rows projects its fixed list of public fields.
+    identities = {}
+    for row in rows:
+        key = row.get('producer_job_key')
+        run = producers.get(key)
+        stamp = row.get('checked_at')
+        checked = datetime.fromisoformat(stamp) if isinstance(stamp, str) else stamp
+        matched = (run and checked and run.started_at and run.started_at <= checked <= (run.finished_at or at)
+                   and row['scheduled_slot'] == run.scheduled_slot and row.get('round_checked') != 0)
+        identity = dict(producer_job_key=key, observed_at=stamp,
+                        evidence_run_id=str(run.pk) if matched else None)
+        identities[row['lane']] = identity
+        row.update(identity)
+    combined = combine_shared_rows(rows)
+    for row in combined:
+        for check in row.get('source_checks', ()):
+            check.update(identities[check['lane']])
+    return combined

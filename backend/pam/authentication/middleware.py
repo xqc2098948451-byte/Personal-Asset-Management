@@ -19,7 +19,7 @@ from pam.authentication.owner import is_owner
 from . import managed_accounts as managed
 
 PUBLIC_PATHS = frozenset({"/alive/", "/auth/csrf/", "/auth/login/"})
-MONITOR_PATHS = frozenset({'system-monitor-runs', 'system-monitor-run-detail', 'system-monitor-timeline'})
+MONITOR_PATHS = frozenset({'system-monitor-sources', 'system-monitor-runs', 'system-monitor-run-detail', 'system-monitor-timeline'})
 ADMIN_PATHS = MONITOR_PATHS | frozenset({'csrf', 'login', 'logout', 'session', 'managed-accounts',
     'managed-account-activate', 'managed-account-reset-complete', 'managed-account-reissue',
     'managed-account-disable', 'managed-account-note', 'managed-account-enable',

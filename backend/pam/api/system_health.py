@@ -124,13 +124,17 @@ def _scheduler(summary):
 
 def _jobs():
     result = []
+    ranked = JobRun.objects.annotate(latest_rank=Window(
+        RowNumber(), partition_by=F('definition_id'),
+        order_by=[F('started_at').desc(nulls_last=True), F('scheduled_slot').desc(), F('id').desc()]
+    )).filter(latest_rank=1).defer('result')
+    latest_runs = {run.definition_id: run for run in ranked}
+    successes = dict(JobRun.objects.filter(status='SUCCEEDED').values('definition_id')
+        .annotate(day=Max('last_success_data_date')).values_list('definition_id', 'day'))
     for definition in JobDefinition.objects.order_by('job_key'):
-        # A newly queued logical slot is not a new execution attempt. Preserve
-        # the latest actual start/outcome until that slot really starts.
-        latest = JobRun.objects.filter(definition=definition).order_by(
-            F('started_at').desc(nulls_last=True), '-scheduled_slot', '-id').first()
-        accepted_date = JobRun.objects.filter(definition=definition, status='SUCCEEDED').aggregate(
-            day=Max('last_success_data_date'))['day']
+        # Queued slots cannot displace an actual execution.
+        latest = latest_runs.get(definition.pk)
+        accepted_date = successes.get(definition.pk)
         accepted_date = max((d for d in (definition.last_success_data_date, accepted_date) if d), default=None)
         summary = safe_job_summary(latest)
         result.append(state(latest.status if latest else 'UNKNOWN', None if latest else 'NEVER_RUN',
@@ -250,25 +254,26 @@ def _capital_services():
             schema_validation_status='UNKNOWN', last_success_data_date=None)
 
 
-def _sources():
+def _market_sources(rows=None):
     from .bonds import QUOTE_BANKS, bank_fields
 
     result = []
     collection_ids = _collection_source_ids()
     # Transport attempts belong to a source identifier shared by revisions.
     # Quote/validation evidence and accepted business dates belong to the exact revision.
-    identifiers = MarketSource.objects.values('identifier')
+    identifiers = MarketSource.objects.values('identifier') if rows is None else [r.identifier for r in rows]
+    scope = {} if rows is None else {'source_id__in': [r.pk for r in rows]}
     attempts = SourceRefreshAttempt.objects.filter(source_id__in=identifiers)
     latest_attempts = _latest_by_source(attempts.only('source_id', 'reserved_at', 'claimed_at', 'phase', 'outcome'),
         'reserved_at')
-    validation_records = SourceValidationRecord.objects.all()
+    validation_records = SourceValidationRecord.objects.filter(**scope)
     latest_validations = _latest_by_source(validation_records.only('source_id', 'recorded_at', 'access_success',
         'parse_success', 'new_data_date', 'validation_status'), 'recorded_at')
-    quotes = {r.source_id: r for r in BondQuoteRefreshState.objects.only('source_id', 'attempted_at', 'outcome')}
+    quotes = {r.source_id: r for r in BondQuoteRefreshState.objects.filter(**scope).only('source_id', 'attempted_at', 'outcome')}
     refreshes = {r.identifier: r for r in SourceRefreshState.objects.filter(scope='source', identifier__in=identifiers)
         .only('identifier', 'payload', 'status')}
-    observation_days = _maximum_source_dates(Observation.objects.all(), 'as_of_date')
-    published_quote_days = _maximum_source_dates(BondQuoteSnapshot.objects.filter(bondquotepublication__isnull=False),
+    observation_days = _maximum_source_dates(Observation.objects.filter(**scope), 'as_of_date')
+    published_quote_days = _maximum_source_dates(BondQuoteSnapshot.objects.filter(bondquotepublication__isnull=False, **scope),
         'quote_date')
     validation_days = _maximum_source_dates(validation_records.filter(new_data_date__isnull=False), 'new_data_date')
     policy_enabled = {}
@@ -280,7 +285,9 @@ def _sources():
     for source_id, profile in QUOTE_SOURCE_PROFILES.items():
         policy_enabled[source_id] = policy_enabled.get(source_id, False) or profile.policy_id in enabled_policies
 
-    for source in MarketSource.objects.only('id', 'identifier', 'version', 'validation_status').order_by('identifier', 'version', 'id'):
+    if rows is None:
+        rows = MarketSource.objects.only('id', 'identifier', 'version', 'validation_status').order_by('identifier', 'version', 'id')
+    for source in rows:
         attempt = latest_attempts.get(source.identifier)
         quote = quotes.get(source.pk)
         refresh = refreshes.get(source.identifier)
@@ -344,6 +351,69 @@ def _sources():
                 validation_status=category(validation.validation_status), new_data_date=validation.new_data_date)
                 if validation else None),
             schema_validation_status=category(source.validation_status), last_success_data_date=day))
+    return result
+
+
+SERVICES = frozenset({'fmsa_sync', 'email_alerts'})
+CHANNELS = frozenset(QUOTE_SOURCE_PROFILES) | {
+    'SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE06', 'EID_PRODUCT_SUMMARIES',
+    'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD', 'UDR015_CLOSING_YIELD', 'calendar', 'fx-rate'}
+
+
+def source_channel(row):
+    for key in (row.get('collection_source_id'), row['identifier']):
+        if key in CHANNELS:
+            return key
+    if row['identifier'].startswith('SOURCE06_REFERENCE_'):
+        return 'SOURCE06'
+    if row['identifier'] == 'cfets-usd-cny-midpoint':
+        return 'fx-rate'
+    return 'unmapped'
+
+
+def compact_sources(collectors, units):
+    rows = collectors['sources']
+    collectors['sources'] = [r for r in rows if r['source_id'] in SERVICES | {'EID_PRODUCT_SUMMARIES'}]
+    receipts = {r['source_id']: r['status'] for r in
+                (collectors.get('confirmed_collection') or {}).get('sources', [])}
+    ranks = {'SOURCE_IDENTIFIER': 1, 'MARKET_SOURCE_REVISION': 2, 'EXACT_CNY_SHARE': 3}
+
+    def priority(row):
+        at = row.get('last_attempt_at')
+        return (at is not None, at, ranks.get(row.get('evidence_scope'), 0))
+
+    latest = {}
+    for row in rows:
+        key = row['identifier']
+        if key in SERVICES or key in units:
+            continue
+        if key not in latest or priority(row) > priority(latest[key]):
+            latest[key] = row
+
+    groups = collectors['channel_groups'] = {}
+    for row in latest.values():
+        status = row['status']
+        if row.get('enabled') is False or status == 'DISABLED':
+            continue
+        key = source_channel(row)
+        group = groups.setdefault(key, dict(total=0, failed=0, degraded=0, partial=0, unknown=0,
+            receipt_status=receipts.get(key), unhealthy_samples=[], unmapped_count=0, unmapped_samples=[]))
+        group['total'] += 1
+        sample = dict(identifier=row['identifier'], status=status)
+        if key == 'unmapped':
+            group['unmapped_count'] += 1
+            if len(group['unmapped_samples']) < 20:
+                group['unmapped_samples'].append(sample)
+        if status not in ('HEALTHY', 'SUCCEEDED'):
+            field = {'FAILED': 'failed', 'DEGRADED': 'degraded', 'STALE': 'degraded',
+                     'PARTIAL': 'partial'}.get(status, 'unknown')
+            group[field] += 1
+            if len(group['unhealthy_samples']) < 6:
+                group['unhealthy_samples'].append(sample)
+
+
+def _sources():
+    result = _market_sources()
     result.extend(_capital_services())
     from pam.market import fund_product_summary_scope
     if fund_product_summary_scope.enabled():
@@ -472,7 +542,10 @@ def _confirmed_collection(*, formal_profile=None):
         newer_run = bool(latest_at and (report_at is None or latest_at >= report_at))
         # A shared run may fail after a bank completes (for example during
         # enrichment). Its own receipt is more precise than the job outcome.
-        if tracked and latest and (same_run or newer_run) and latest_status != 'SUCCEEDED' and not (quote_source and same_run):
+        if quote_source and tracked and newer_run and not same_run:
+            # The shared job outcome is not a bank-specific observation.
+            status, reason = 'UNKNOWN', 'LATEST_COLLECTION_REPORT_UNAVAILABLE'
+        elif tracked and latest and (same_run or newer_run) and latest_status != 'SUCCEEDED' and not (quote_source and same_run):
             status = {'FAILED': 'DEGRADED', 'RUNNING': 'RUNNING', 'SKIPPED': 'SKIPPED'}.get(latest_status, 'UNKNOWN')
             reason = ('COLLECTION_RUNNING' if latest_status == 'RUNNING' else
                 'COLLECTION_JOB_STATE_UNVERIFIED' if latest_status == 'UNKNOWN' else
@@ -501,7 +574,9 @@ def _confirmed_collection(*, formal_profile=None):
         else:
             active_start, active_end, opportunities = '18:00:00', '22:00:00', 5
         result.append(state(status, reason, source_id=source, scope=scope, expected_count=expected,
-            enabled=enabled, enabled_at=enabled_at.get(source),
+            enabled=enabled, enabled_at=enabled_at.get(source), producer_job_key=key,
+            evidence_run_id=str(latest.pk) if same_run else None,
+            observed_at=(report['checked_at'] or report['attempted_at']) if report else None,
             last_attempt_at=attempted_at,
             latest_job_status=latest_status,
             latest_job_error_category=category(latest.error_category) if latest else None,
@@ -616,6 +691,9 @@ def read_system_health(owner_id, *, include_account=True, include_lanes: bool = 
     from .yield_health import read_yield_health
     collectors = dict(jobs=jobs, sources=sources, weighted_yield=read_yield_health())
     profile = evidence.get('profile')
+    if formal_profile is not None or profile is not None:
+        from .monitor_lineage import lineage
+        collectors['lineage'] = lineage(formal_profile=formal_profile, profile=profile, jobs=jobs)
     if include_lanes and profile:
         from pam.jobs import collection_scope
         from .collection_lane_health import read_lanes

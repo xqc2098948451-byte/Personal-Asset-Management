@@ -159,7 +159,9 @@ def _health(owner_id):
                 database=app_settings.DATABASES['default']['NAME'], now=at)
             result['formal_business'] = read_formal_business(at=at)
             result['security_audit'] = read_security_audit(at=at)
+            from .system_health import compact_sources
             collectors = result['collectors']
+            compact_sources(collectors, result['formal_runtime'].get('units', {}))
             try:
                 profile = require_collection(at)
                 collectors['lanes'] = read_formal_collection_lanes(profile, at=at)

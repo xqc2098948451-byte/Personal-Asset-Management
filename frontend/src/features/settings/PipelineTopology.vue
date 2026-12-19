@@ -5,8 +5,9 @@ import { graphHeight, monitorOptions } from '../../charts/monitor-options'
 import { theme } from '../theme/seasonal-theme'
 import { historicalGraph, bucketLabel } from './monitor-series'
 import { operationalLabel, when } from './format'
-import { monitorJobs, type Timeline } from './contracts'
-import { compactTopology, pathDiagnosis, verdictLabels, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
+import { api } from '../../api/client'
+import { monitorJobs, readSourcePage, type Timeline } from './contracts'
+import { indexEdges, compactTopology, pathDiagnosis, verdictLabels, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
 import type { MonitorSelection } from './useMonitorSelection'
 
 const props = defineProps<{ graph: Topology; timeline?: Timeline; selection: MonitorSelection; historical: boolean; problemIds?: Map<string, string> }>()
@@ -27,8 +28,34 @@ const selected = computed(() => byId.value.get(props.selection.entityId ?? ''))
 const current = computed(() => selected.value ?? graph.value.nodes.find(node => node.lanes.length && needsAttention(node)) ??
   graph.value.nodes.find(node => node.type === 'dataset') ?? graph.value.nodes[0])
 const inspector = ref<HTMLElement>()
-const diagnosis = computed(() => current.value && pathDiagnosis(graph.value, current.value, props.selection.lane))
+const diagnosis = computed(() => !props.selection.cursorAt && current.value && pathDiagnosis(graph.value, current.value, props.selection.lane))
 const channel = computed(() => current.value?.channel)
+const details = ref<ReturnType<typeof readSourcePage>>()
+const loading = ref(false)
+const detailError = ref(false)
+let generation = 0
+watch([() => current.value?.id, () => props.selection.cursorAt], () => {
+  generation++
+  details.value = undefined
+  loading.value = detailError.value = false
+})
+async function loadSources() {
+  const id = current.value?.sourceIdentifier
+  if (!id || loading.value || props.selection.cursorAt) return
+  const token = ++generation
+  const params = new URLSearchParams({ channel: id, limit: '25' })
+  if (details.value?.next_cursor) params.set('cursor', details.value.next_cursor)
+  loading.value = true
+  detailError.value = false
+  try {
+    const page = readSourcePage(await api.request('/api/v1/system/monitor/sources/?' + params))
+    if (generation === token) details.value = { ...page, sources: [...(details.value?.sources ?? []), ...page.sources] }
+  } catch {
+    if (generation === token) detailError.value = true
+  } finally {
+    if (generation === token) loading.value = false
+  }
+}
 const path = computed(() => focusPath(graph.value, current.value?.id ?? '', props.selection.hops))
 const focus = computed(() => selected.value ? path.value.ids : new Set<string>())
 const visible = computed(() => all.value ? graph.value : compactTopology(graph.value, focus.value))
@@ -46,11 +73,12 @@ const sections = computed(() => [
   { title: '当前', ids: current.value ? [current.value.id] : [] },
   { title: '下游', ids: path.value.downstream },
 ])
+const adjacency = computed(() => indexEdges(graph.value.edges))
+const upstreamIds = computed(() => new Set(path.value.upstream))
 function pathEvidence(id: string) {
-  const upstream = path.value.upstream.includes(id)
-  const evidence = graph.value.edges.filter(edge => upstream
-    ? edge.source === id && path.value.ids.has(edge.target)
-    : edge.target === id && path.value.ids.has(edge.source))
+  const upstream = upstreamIds.value.has(id)
+  const edges = upstream ? adjacency.value.forward : adjacency.value.reverse
+  const evidence = (edges.get(id) ?? []).filter(edge => path.value.ids.has(upstream ? edge.target : edge.source))
   return [...new Set(evidence.map(edge => edge.evidence === 'OBSERVED' ? '实测关联' : '声明依赖'))].join(' / ')
 }
 function select(id: string, lane?: string) { emit('selectEntity', byId.value.get(id), lane) }
@@ -73,15 +101,29 @@ let chart: ReturnType<typeof init> | undefined
 let observer: ResizeObserver | undefined
 let media: MediaQueryList | undefined
 function syncMedia() { mobile.value = !!media?.matches }
-function draw() {
+let width = 0, height = 0
+function draw(reset = false) {
   const el = canvas.value
   if (!el?.clientWidth) return
   if (!chart) {
+    width = el.clientWidth
+    height = el.clientHeight
     chart = init(el, undefined, { renderer: 'svg' })
     chart.on('click', event => { if (event.dataType === 'node') select(event.name) })
   }
-  chart.resize()
-  chart.setOption(monitorOptions(visible.value, focus.value, selected.value?.id ?? null, theme.value, el.clientWidth), true)
+  chart.setOption(monitorOptions(visible.value, focus.value, selected.value?.id ?? null, theme.value, el.clientWidth), reset)
+}
+function resize() {
+  const el = canvas.value
+  if (!el?.clientWidth || (chart && width === el.clientWidth && height === el.clientHeight)) return
+  width = el.clientWidth
+  height = el.clientHeight
+  chart?.resize()
+  draw()
+}
+function resetView() {
+  resetScroll()
+  draw(true)
 }
 function dispose() {
   observer?.disconnect()
@@ -97,12 +139,12 @@ watch(canvas, el => {
   dispose()
   if (!el) return
   if (typeof ResizeObserver !== 'undefined') {
-    observer = new ResizeObserver(draw)
+    observer = new ResizeObserver(resize)
     observer.observe(el)
   }
   draw()
 }, { flush: 'post' })
-watch([visible, focus, theme], draw, { flush: 'post' })
+watch([visible, focus, theme], () => draw(), { flush: 'post' })
 watch(() => props.selection.entityId, resetScroll, { flush: 'post' })
 onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMedia) })
 </script>
@@ -115,8 +157,9 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
       <button type="button" :aria-expanded="expanded" aria-controls="lineage-body" @click="expanded = !expanded">{{ expanded ? '收起' : '展开' }}拓扑</button>
     </header>
     <div v-if="expanded" id="lineage-body">
-      <p v-if="selection.cursorAt" role="status">历史证据 · {{ bucketLabel(selection.cursorAt) }}（北京时间） · 仅显示所选时段的任务和来源记录，缺少采样时状态待核验</p>
+      <p v-if="selection.cursorAt" role="status">当前目录上的历史时段回放 · {{ bucketLabel(selection.cursorAt) }}（北京时间） · 仅显示所选时段的任务和来源记录，缺少采样时状态待核验</p>
       <p v-else-if="historical" role="status">上次快照，仅供参考</p>
+      <p v-if="graph.unmatchedHistoricalEntities?.length">当前目录未匹配的历史实体（单独显示） · {{ graph.unmatchedHistoricalEntities.join('、') }}</p>
       <div class="controls">
         <select ref="picker" :value="selected?.id ?? ''" aria-label="定位血缘节点" @change="select(($event.target as HTMLSelectElement).value)">
           <option value="">全部节点</option>
@@ -125,6 +168,7 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
           </optgroup>
         </select>
         <button v-for="value in (['full', 1] as const)" :key="value" type="button" :aria-pressed="selection.hops === value" @click="emit('hops', value)">{{ value === 1 ? '一跳' : '完整路径' }}</button>
+        <button v-if="!mobile" type="button" @click="resetView">重置视角</button>
         <button v-if="!mobile && graph.nodes.length > 40" type="button" @click="all = !all">{{ all ? '精简视图' : '展开全部' }} · {{ visible.nodes.length }}/{{ graph.nodes.length }}</button>
       </div>
       <div class="layout">
@@ -139,7 +183,7 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
         </div>
         <div v-else>
           <small>实线 · 实测关联 / 虚线 · 声明依赖 / 红色 · 需关注</small>
-          <div class="columns"><span>来源</span><span>任务</span><span>数据集</span><span>使用方 / 服务</span></div>
+          <div class="columns"><span>来源</span><span>任务</span><span>数据集</span><span>使用方</span><span>服务</span></div>
           <div class="viewport" tabindex="0" role="region" aria-label="血缘图，可用上方列表定位节点">
             <div ref="canvas" aria-hidden="true" :style="{ height: graphHeight(visible) + 'px' }" />
           </div>
@@ -160,6 +204,11 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
                 {{ step.label }} · {{ verdictLabels[step.status] }}
               </button>
             </div>
+            <p v-if="diagnosis.completeness">{{ diagnosis.completeness }}</p>
+            <div v-if="diagnosis.failingSources.length > 1">异常来源
+              <button v-for="id in diagnosis.failingSources" :key="id" type="button"
+                @click="select(id, diagnosis.lane)">{{ byId.get(id)?.label }}</button>
+            </div>
             <p v-if="diagnosis.codes.length">涉及 {{ diagnosis.codes.length }} 项，展开技术依据查看代码。</p>
             <p v-if="diagnosis.summary">{{ diagnosis.summary }}</p>
             <p v-if="diagnosis.impact">{{ diagnosis.impact }}</p>
@@ -175,13 +224,14 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
           <details v-else :key="current.id"><summary>技术依据</summary>{{ current.id }}</details>
           <small>{{ types[current.type] }}</small>
           <h3>{{ current.label }}</h3>
+          <p v-if="current.hadFailure">{{ current.recoveredInBucket ? '时段内曾失败，随后成功' : '时段内有失败记录' }}</p>
           <dl>
             <dt>状态</dt><dd>{{ operationalLabel(current.status) }}</dd>
             <dt>证据</dt><dd>{{ current.evidence === 'OBSERVED' ? (selection.cursorAt ? '时段回执' : '快照记录') : '目录声明' }}</dd>
             <dt>{{ current.versionLabel ?? '配置版本' }}</dt><dd>{{ current.version ?? '未提供' }}</dd>
             <dt>{{ current.successLabel ?? '最近成功' }}</dt><dd>{{ when(current.lastSuccess, false) }}</dd>
           </dl>
-          <details v-if="channel">
+          <details v-if="channel" :key="current.id">
             <summary>注册来源 · {{ channel.total }}</summary>
             <p>通道回执 · {{ operationalLabel(channel.receipt) }}</p>
             <p>失败 {{ channel.failed }} · 降级 {{ channel.degraded }} · 部分成功 {{ channel.partial }} · 未知 {{ channel.unknown }}</p>
@@ -189,6 +239,16 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
               <summary>来源标识与原始状态</summary>
               <p v-for="item in channel.unmapped.length ? channel.unmapped : channel.unhealthySamples" :key="item">{{ item }}</p>
             </details>
+            <template v-if="channel.paginated">
+              <p v-for="item in details?.sources" :key="item.source_id">
+                {{ item.identifier }} · {{ item.version }} · {{ operationalLabel(item.status) }} · {{ when(item.last_attempt_at, false) }}
+              </p>
+              <p v-if="details && !details.sources.length">无注册版本明细</p>
+              <p v-if="detailError" role="alert">来源明细读取失败</p>
+              <button v-if="!details || details.next_cursor" type="button" :disabled="loading" @click="loadSources">
+                {{ loading ? '读取中…' : detailError ? '重试' : details ? '加载更多' : '加载来源明细（含各版本）' }}
+              </button>
+            </template>
           </details>
           <button v-if="selected" type="button" @click="emit('selectEntity')">清除定位</button>
           <button v-if="!selection.cursorAt && related.length" type="button" aria-haspopup="dialog" @click="emit('problems', related)">关联问题 · {{ related.length }}</button>
@@ -221,7 +281,7 @@ button:hover, button[aria-pressed=true] { background: var(--pam-accent-soft); bo
 .stages button { padding: 6px 2px; font-size: 12px; }
 .stages .fault { color: var(--pam-danger); border-color: currentColor; font-weight: bold; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; }
-.columns { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin: 12px 0; font-size: 13px; }
+.columns { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; margin: 12px 0; font-size: 13px; }
 .viewport, aside { max-height: 420px; overflow: auto; }
 aside, details { padding: 12px; background: var(--pam-glass-inset); border-radius: var(--pam-control-radius); }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 8px; font-size: 13px; }

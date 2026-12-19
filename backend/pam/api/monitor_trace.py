@@ -2,8 +2,10 @@
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 import os
+from pathlib import Path
 import re
 
+from django.conf import settings
 from django.core import signing
 from django.db.models import Min
 from django.utils.timezone import now
@@ -69,7 +71,11 @@ def page(query, account):
 
 
 def project_events(run, numbers):
-    root = os.environ.get('PAM_DATA_ROOT')
+    root = os.environ.get('PAM_DATA_ROOT') or getattr(settings, 'PAM_PG_COLLECTION_DATA_ROOT', None)
+    if not root:
+        operations = getattr(settings, 'PAM_FORMAL_OPERATIONS_ROOT', None) or os.environ.get('PAM_FORMAL_OPERATIONS_ROOT')
+        if operations:
+            root = str(Path(operations) / 'collection-data')
     if not root or not numbers:
         return [], False, False, 'DISABLED' if not root else 'MISSING'
     slot = run.scheduled_slot

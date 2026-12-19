@@ -30,8 +30,10 @@ def lane(env, tmp_path, monkeypatch):
             finished_at=finished_at, status=status, last_success_data_date=None, error_category=reason)
         with patch.object(JobDefinition.objects, 'filter') as definitions, patch.object(JobRun.objects, 'filter') as runs:
             definitions.return_value.first.return_value = SimpleNamespace(next_slot=AT + timedelta(hours=1))
-            runs.return_value.order_by.return_value.first.return_value = run
+            # Both the latest attempt and the scheduled slot are filtered as of the read.
             terminals = runs.return_value.filter.return_value
+            terminals.order_by.return_value.first.return_value = run
+            runs.return_value.values_list.return_value.first.return_value = run.pk
             terminals.filter.return_value.order_by.return_value.first.return_value = None
             terminals.filter.return_value.order_by.return_value.exclude.return_value.first.return_value = None
             with CaptureQueriesContext(connection) as queries:
@@ -76,6 +78,8 @@ def test_calendar_failed_notice_cannot_be_hidden_by_successful_http_or_activatio
     row = lane['read']()
     assert row['status'] == 'FAILED' and row['reason'] == 'CALENDAR_NOTICE_UNRESOLVED'
     assert row['checked_at'] == failed.checked_at
+    assert row['today']['unresolved']['job_key'] == 'calendar-refresh'
+    assert row['today']['unresolved']['run_id'] == row['evidence_run_id'] is not None
     assert row['business_date'] is None
 
 

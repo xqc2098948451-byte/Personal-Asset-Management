@@ -154,6 +154,9 @@ def test_first_formal_round_provides_all_rows_without_historical_results(strateg
     assert rows['calendar']['today']['status'] == 'WAITING'
     assert rows['calendar']['scheduled_slot'] is None
     assert rows['calendar']['today']['unresolved'] is None
+    checks = rows['gold-fees']['source_checks']
+    assert [check['producer_job_key'] for check in checks] == ['gold-fee-refresh', 'fund-product-summary-refresh']
+    assert all(check['evidence_run_id'] is None for check in checks)
     assert [component['lane'] for component in rows['gold-fees']['source_checks']] == ['gold-fees', 'fund-fees-GOLD']
     assert not any(query['sql'].startswith(('INSERT', 'UPDATE', 'DELETE')) for query in queries)
 

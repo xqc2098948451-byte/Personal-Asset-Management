@@ -84,6 +84,11 @@ def test_formal_bond_summary_keeps_same_run_receipts_independent(system_env, tmp
     summary = health['collectors']['confirmed_collection']
     banks = {row['source_id']: row for row in summary['sources']}
     assert set(banks) == SCOPES.keys()
+    assert {key for key, row in banks.items() if row['evidence_run_id'] == str(latest.pk)} == {
+        'SOURCE05_ICBC', 'SOURCE05_CMB'}
+    assert all(row['producer_job_key'] == 'bond-quote-refresh' for row in banks.values())
     assert summary['status'] == 'PARTIAL'
+    assert banks['SOURCE05']['status'] == 'UNKNOWN'
+    assert banks['SOURCE05']['observed_at'] is None
     assert banks['SOURCE05_ICBC']['reason'] == 'QUOTE_HTTP_STATUS'
     assert (banks['SOURCE05_CMB']['status'], banks['SOURCE05_CMB']['latest_job_status']) == ('SKIPPED', 'FAILED')

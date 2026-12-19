@@ -120,3 +120,49 @@ def test_optional_history_never_backfilled(admin, settings, tmp_path):
     assert not admin.get(PATH, {'entity_type': 'backup', 'entity_id': 'restore'}).json()['data']['backup_events']
     path.write_bytes(b'[')
     assert admin.get(PATH).json()['data']['backup_events'] == []
+
+
+def test_split_metrics_recovery_and_services(admin, monkeypatch):
+    from pam.market.models import SourceRefreshState
+
+    job = JobDefinition.objects.create(job_key='calendar-refresh', handler_key='calendar-refresh',
+                                       start_at=AT, interval_seconds=3600)
+    for i, status in enumerate(('FAILED', 'SUCCEEDED')):
+        at = AT + timedelta(seconds=i)
+        run = JobRun.objects.create(definition=job, scheduled_slot=at, config_version=1, status=status, finished_at=at)
+        JobAttempt.objects.create(run=run, number=1, owner='private', fencing_generation=1,
+                                  started_at=at-timedelta(seconds=2), finished_at=at)
+    policy = SourceRefreshPolicy.objects.create(policy_id='private')
+    SourceRefreshAttempt.objects.create(policy=policy, policy_version=1, source_id='SOURCE06_REFERENCE_123456',
+        local_date=AT.date(), local_hour=1, reserved_at=AT, claimed_at=AT,
+        completed_at=AT+timedelta(seconds=1), phase='COMPLETED', outcome='OK', host_id='private')
+    for key in ('fmsa_sync', 'email_alerts', *timeline.EXTRA):
+        SourceRefreshState.objects.create(key='source:' + key, scope='source', identifier=key,
+            payload=dict(last_attempt=AT.isoformat(), error='OK', host='private'))
+    response = admin.get(PATH, {'v': '2'})
+    assert response.json()['schema_version'] == 'system-monitor-v2' and b'private' not in response.content
+    data = response.json()['data']
+    assert data['job_buckets'][-1]['job_p95_ms'] == 2000
+    assert data['source_buckets'][-1]['source_p50_ms'] == 1000
+    assert data['source_buckets'][-1]['succeeded'] == data['job_buckets'][-1]['succeeded'] == 1
+    rows = {r['entity']: r for r in data['segments']}
+    assert rows['job:calendar-refresh'] == dict(index=287, entity='job:calendar-refresh', status='FAILED',
+        had_failure=True, latest_status='SUCCEEDED', recovered_in_bucket=True, sample_run_id=str(run.pk))
+    assert all('source:' + key in rows for key in (*timeline.EXTRA, 'SOURCE06'))
+    assert all('service:' + key in rows for key in timeline.SERVICES)
+    assert data['coverage_notes'] and data['unsupported_entities']
+    assert 'job_buckets' not in admin.get(PATH).json()['data']
+    monkeypatch.setattr(timeline, 'ROW_CAP', 1)
+    assert 'JobRun' in admin.get(PATH, {'v': '2'}).json()['data']['truncation']['tables']
+
+
+def test_same_instant_is_not_proof_of_recovery(admin):
+    job = JobDefinition.objects.create(job_key='calendar-refresh', handler_key='calendar-refresh',
+                                       start_at=AT, interval_seconds=3600)
+    for i, status in enumerate(('FAILED', 'SUCCEEDED')):
+        JobRun.objects.create(definition=job, scheduled_slot=AT-timedelta(seconds=i),
+                              config_version=1, status=status, finished_at=AT)
+    query = dict(v='2', entity_type='job', entity_id=job.job_key)
+    segment, = admin.get(PATH, query).json()['data']['segments']
+    assert segment['had_failure'] and segment['latest_status'] == 'FAILED'
+    assert not segment['recovered_in_bucket']

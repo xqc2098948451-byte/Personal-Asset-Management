@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { monitorJobs, type Health } from './contracts'
 import { collectionJobLane, scheduleRoot } from './problem-first'
-import { buildTopology, verdictLabels, type Diagnosis, type Topology } from './monitor-topology'
+import { buildTopology, portfolioSummary, verdictLabels, type Diagnosis, type Topology } from './monitor-topology'
 import RunTracePanel from './RunTracePanel.vue'
 import { marketDataRetention } from './formal-task-catalog'
 import type { MonitorTaskRow } from './formal-task-catalog'
@@ -170,14 +170,15 @@ const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '�
 const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04' }
 const bondReceipts = computed(() => {
   const reports = props.collectors?.confirmed_collection?.sources ?? []
-  return bondQuoteSources.flatMap(id => reports.filter(report => report.source_id === id && report.last_outcome))
+  return bondQuoteSources.flatMap(id => reports.filter(report => report.source_id === id && report.enabled !== false && report.last_outcome))
 })
 function receipt(lane: Check) {
   // Source-wide totals cannot be attributed to a subgroup or a different check.
   if (!lane.checked_at) return
   const checkedAt = Date.parse(lane.checked_at)
   return props.collectors?.confirmed_collection?.sources.find(source =>
-    source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
+    source.source_id === sourceIds[lane.lane] && source.enabled !== false && source.checked_at &&
+    checkedAt === Date.parse(source.checked_at) && (!lane.evidence_run_id || lane.evidence_run_id === source.evidence_run_id))
 }
 function output(lane: Check, compact = true) {
   if (lane.service) return [
@@ -240,8 +241,10 @@ const drawerTime = (value?: string | null) => when(value, false)
 const dialog = ref<HTMLDialogElement | null>(null)
 async function showDetails(lane: Lane, external = false) {
   initialTrace.value = external && !!props.openTask?.trace
-  targetRun.value = external ? props.openTask?.runId : undefined
-  preferredJob.value = external ? props.openTask?.jobKey : undefined
+  const fault = lane.today?.unresolved
+  const active = fault && fault.recovery_status !== 'UNKNOWN' && lane.today?.phase !== 'DISABLED' ? fault : undefined
+  targetRun.value = external && props.openTask?.jobKey ? props.openTask.runId : active?.run_id ?? undefined
+  preferredJob.value = external && props.openTask?.jobKey ? props.openTask.jobKey : active?.job_key ?? undefined
   selectedId.value = lane.lane
   if (!external) emit('selectLane', lane.lane, false)
   await nextTick()
@@ -296,6 +299,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         <tr class="frequency" role="row"><th scope="rowgroup" role="rowheader" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical" class="frequency-rule">{{ section.rule }}</span></th></tr>
         <tr v-for="lane in section.rows" :key="lane.lane" class="task-row" role="row" :data-status="laneStatus(lane)">
           <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small><small v-if="formal" class="task-schedule">{{ scheduleLabel(lane) }}</small>
+            <small v-if="lane.held_equity_count != null">{{ portfolioSummary(lane) }}</small>
             <div v-if="abnormal(lane)" class="micro" role="group" :aria-label="lane.name + '故障血缘'">
               <button v-for="step in diagnostics.get(lane.lane)?.stages" :key="step.type" type="button"
                 :disabled="!step.nodeId" :class="{ fault: step.type === diagnostics.get(lane.lane)?.primaryFaultStage }"
@@ -327,6 +331,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <p class="schedule">{{ scheduleLabel(selected) }} · 北京时间</p>
           <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
           <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
+            <p v-if="check.held_equity_count != null" class="result-hint" :data-failed="!!check.pending_count">{{ portfolioSummary(check) }}</p>
             <div v-if="selected.source_checks" class="check-heading">
               <h3>{{ check.name }}</h3>
               <span class="outcome" :data-outcome="laneStatus(check)">{{ laneStatus(check) }}</span>

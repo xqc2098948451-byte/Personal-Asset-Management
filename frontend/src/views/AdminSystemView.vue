@@ -117,7 +117,7 @@ const problems = computed(() => {
     add('runtime-observation', runtime?.status === 'DEGRADED' ? '运行异常' : '无法判断',
       '正式巡检需核对', '无法确认核心服务、安全访问和磁盘保护是否正常。', { checkedAt: runtime?.sampled_at })
   const business = data.formal_business
-  if (business?.daily_snapshot?.reason === 'SNAPSHOT_SYNC_FAILED')
+  if (business?.daily_snapshot?.reason === 'SNAPSHOT_SYNC_FAILED' || business?.daily_snapshot?.reason === 'DAILY_SNAPSHOT_MISSING')
     add('daily-snapshot', '运行异常', '日资产快照更新失败', '历史页可能缺少最新的每日资产记录。', { reason: business.daily_snapshot.reason })
   if (business) {
     const checks = [
@@ -170,8 +170,11 @@ const overview = ref<InstanceType<typeof MonitorOverview>>()
 const { selection, selectEntity } = useMonitorSelection()
 const timelinePanel = ref<InstanceType<typeof MonitorTimeline>>()
 const timeline = shallowRef<Timeline>()
+const playbackCatalog = shallowRef<typeof topology.value>()
 const hostHistory = shallowRef<Timeline>()
 function inspectHistory(range: string, at: string | null, data?: Timeline) {
+  if (!at) playbackCatalog.value = undefined
+  else playbackCatalog.value ??= topology.value
   selection.range = range
   selection.cursorAt = at
   timeline.value = at ? data : undefined
@@ -190,7 +193,7 @@ const traceLanes = computed(() => {
 function traceProblem(problem: MonitorProblem) {
   const lane = traceLanes.value.get(problem.id)
   const node = topology.value.nodes.find(item => item.id === topology.value.problemIds.get(problem.id))
-  if (lane) inspectTask(lane, true, node?.jobKey, node?.runId)
+  if (lane) inspectTask(lane, true, node?.jobKey, node?.faultRunId ?? node?.runId)
 }
 function choose(node?: Entity, lane?: string) {
   selectEntity(node, lane)
@@ -215,7 +218,8 @@ function inspectTask(lane: string, open: boolean, jobKey?: string, runId?: strin
   if (open) openTask.value = { lane, trace: !!jobKey, jobKey, runId }
   else laneFilter.value = lane
 }
-watch(topology, graph => {
+watch([topology, () => selection.cursorAt], ([graph, at]) => {
+  if (at) return
   if (selection.entityId && !graph.nodes.some(node => node.id === selection.entityId)) choose()
   if (laneFilter.value && !taskList.value.rows.some(row => row.lane === laneFilter.value)) laneFilter.value = null
 })
@@ -257,7 +261,8 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
       </template>
     </CollectionTasks>
     <MonitorTimeline ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
-    <PipelineTopology :timeline="timeline" ref="pipeline" :graph="topology" :selection="selection" :historical="!!healthData && !currentHealth"
+    <p v-if="selection.cursorAt" role="status">当前目录上的历史时段回放 · 目录和依赖关系固定于进入回放时，其他面板继续实时更新。</p>
+    <PipelineTopology :timeline="timeline" ref="pipeline" :graph="playbackCatalog ?? topology" :selection="selection" :historical="!!healthData && !currentHealth"
       :problem-ids="topology.problemIds" @problems="overview?.showRelated($event)"
       @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
     <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />

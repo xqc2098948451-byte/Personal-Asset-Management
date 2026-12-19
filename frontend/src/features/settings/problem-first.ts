@@ -118,7 +118,10 @@ export function monitorEvidence(collectors?: Pick<Health['collectors'], 'lanes' 
     ? lane.source_checks.map(check => ({ root: lane.lane, evidence: {
       ...lane, ...check, error_summary: check.error_summary, name: `${lane.name} · ${check.name}`,
     } }))
-    : [{ root: lane.lane, evidence: lane }])
+    : [{ root: lane.lane, evidence: lane }]).filter(({ evidence }) =>
+      evidence.today?.phase !== 'DISABLED' && evidence.today?.status !== 'DISABLED' &&
+      !collectors?.jobs.some(job => job.enabled === false && (evidence.producer_job_key
+        ? job.job_key === evidence.producer_job_key : collectionJobLane(job.job_key) === evidence.lane)))
 }
 
 export function collectionProblemEvidence(root: string, lane: Lane, detail: string[] = []) {

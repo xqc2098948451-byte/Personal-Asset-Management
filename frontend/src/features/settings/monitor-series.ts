@@ -1,5 +1,5 @@
 import type { Timeline } from './contracts'
-import type { Topology } from './monitor-topology'
+import type { Entity, Topology } from './monitor-topology'
 
 const beijing = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit',
   day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -14,14 +14,27 @@ export function indexAt(data: Timeline, at: string) {
 
 export function historicalGraph(graph: Topology, data: Timeline | undefined, at: string): Topology {
   const index = data ? indexAt(data, at) : -1
-  const states = new Map(data?.segments.filter(row => row.index === index).map(row => [row.entity, row.status]))
+  const states = new Map(data?.segments.filter(row => row.index === index).map(row => [row.entity, row]))
+  const catalog = graph.nodes.filter(node => !node.faultOnly)
+  const ids = new Set(catalog.map(node => node.id))
+  const unmatchedHistoricalEntities = [...states.keys()].filter(id => !ids.has(id))
+  for (const id of unmatchedHistoricalEntities) {
+    const type = id.split(':')[0] as Entity['type']
+    const key = id.slice(type.length + 1)
+    catalog.push({ id, type, label: key, lanes: [], status: 'UNKNOWN', evidence: 'DECLARED',
+      jobKey: type === 'job' ? key : undefined, sourceIdentifier: type === 'source' ? key : undefined })
+  }
   return {
-    nodes: graph.nodes.map(node => ({
-      id: node.id, label: node.label, type: node.type, lanes: node.lanes,
-      jobKey: node.jobKey, sourceIdentifier: node.sourceIdentifier, status: states.get(node.id) ?? 'UNKNOWN',
-      evidence: states.has(node.id) ? 'OBSERVED' : 'DECLARED',
-    })),
-    edges: graph.edges.map(edge => ({ ...edge, evidence: 'DECLARED' })),
+    unmatchedHistoricalEntities,
+    nodes: catalog.map(node => {
+      const segment = states.get(node.id)
+      return { id: node.id, label: node.label, type: node.type, lanes: node.lanes,
+        jobKey: node.jobKey, sourceIdentifier: node.sourceIdentifier, status: segment?.latest_status ?? 'UNKNOWN',
+        hadFailure: segment?.had_failure, recoveredInBucket: segment?.recovered_in_bucket,
+        runId: segment?.sample_run_id ?? undefined, evidence: segment ? 'OBSERVED' : 'DECLARED' }
+    }),
+    edges: graph.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target))
+      .map(edge => ({ ...edge, evidence: 'DECLARED' })),
   }
 }
 

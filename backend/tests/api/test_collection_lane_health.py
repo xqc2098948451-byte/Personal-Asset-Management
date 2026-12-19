@@ -228,12 +228,12 @@ def test_new_running_round_retains_last_failed_result_until_success(strategy_dis
     slot=datetime(2026,11,10,10,tzinfo=timezone.utc)
     definition=JobDefinition.objects.create(job_key='fund-nav-refresh',handler_key='fund-nav-refresh',start_at=slot-timedelta(days=1),interval_seconds=3600)
     old=slot-timedelta(days=1)
-    JobRun.objects.create(definition=definition,scheduled_slot=old,config_version=1,status='FAILED',
+    failed = JobRun.objects.create(definition=definition,scheduled_slot=old,config_version=1,status='FAILED',
         started_at=old,finished_at=old+timedelta(minutes=1),error_category='SOURCE_FETCH_FAILED')
     JobRun.objects.create(definition=definition,scheduled_slot=slot,config_version=1,status='RUNNING',started_at=slot)
     row=read_lanes(SimpleNamespace(data_root=tmp_path),reports={},at=slot+timedelta(minutes=1))[0]
     assert row['today']['status']=='RUNNING'
-    assert row['today']['unresolved']==dict(checked_at=old+timedelta(minutes=1),scheduled_slot=old,reason='SOURCE_FETCH_FAILED')
+    assert row['today']['unresolved']==dict(run_id=str(failed.pk),job_key=definition.job_key,checked_at=old+timedelta(minutes=1),scheduled_slot=old,reason='SOURCE_FETCH_FAILED')
     assert row['today']['continuing'] is True
     # A fresh failure is still part of the uninterrupted fault chain.
     current=JobRun.objects.get(definition=definition,scheduled_slot=slot)

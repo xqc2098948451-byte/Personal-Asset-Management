@@ -2,6 +2,9 @@
 import { expect, it, vi } from 'vitest'
 import AdminSystemView from '../../views/AdminSystemView.vue'
 import { api } from '../../api/client'
+import PipelineTopology from './PipelineTopology.vue'
+import { buildTopology } from './monitor-topology'
+import { useMonitorSelection } from './useMonitorSelection'
 import FormalOperations from './FormalOperations.vue'
 import { adminSettingsData, readAdminHealth } from './contracts'
 import { fixtureTransport, wire } from '../../../tests/fixtures/read'
@@ -216,5 +219,34 @@ it('prioritizes protective stops, separates alerts and distinguishes previous re
     expect(wrapper.get('.view-all').text()).toBe('查看全部 ' + wrapper.findAll('[data-problem-root]').length + ' 项')
     await wrapper.get('.view-all').trigger('click')
     expect(drawer.element.open).toBe(true)
+  } finally { wrapper.unmount(); request.mockRestore() }
+})
+
+it('reads aggregate totals without loading raw source revisions until the drawer requests them', async () => {
+  const baseline = wire.assets.health
+  const health = readAdminHealth({ ...baseline, data: { ...baseline.data, collectors: {
+    ...baseline.data.collectors, sources: [], channel_groups: { unmapped: {
+      total: 850, failed: 1, degraded: 0, partial: 0, unknown: 0, receipt_status: null,
+      unhealthy_samples: [], unmapped_count: 850, unmapped_samples: [],
+    } },
+  } } })
+  const graph = buildTopology([], health, new Map())
+  const { selection, selectEntity } = useMonitorSelection()
+  selectEntity(graph.nodes.find(n => n.id === 'source:unmapped'))
+  const page = (identifier: string, next_cursor: string | null) => ({ schema_version: 'system-monitor-v1',
+    data: { sources: [{ identifier, source_id: identifier, version: 'V1', status: 'HEALTHY',
+      last_attempt_at: null, last_outcome: null, enabled: true }], next_cursor } })
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(page('child1', 'cursor')).mockResolvedValueOnce(page('child2', null))
+  const wrapper = mount(PipelineTopology, { props: { graph, selection, historical: false } })
+  try {
+    expect(wrapper.text()).toContain('注册来源 · 850')
+    expect(request).not.toHaveBeenCalled()
+    await wrapper.get('aside details button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('child1')
+    await wrapper.get('aside details button').trigger('click')
+    await flushPromises()
+    expect(request.mock.calls[1][0]).toContain('channel=unmapped&limit=25&cursor=cursor')
+    expect(wrapper.text()).toContain('child2')
   } finally { wrapper.unmount(); request.mockRestore() }
 })

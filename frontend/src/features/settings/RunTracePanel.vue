@@ -40,14 +40,20 @@ const targetRun = computed(() => job.value === props.jobs[0] ? props.runId : und
 watch(() => props.jobs.join(','), () => {
   if (!props.jobs.includes(job.value)) job.value = props.jobs[0] ?? ''
 }, { immediate: true })
-watch([job, range], () => { cursor.value = '' })
-watch([job, range, cursor, refresh, traceActivated, targetRun, () => props.enabled], async ([key, window, after, , activated, target], _, cleanup) => {
+watch([job, range, targetRun], () => { cursor.value = '' })
+watch([job, range, cursor, refresh, traceActivated, targetRun, () => props.enabled], async ([key, window, after, , activated, target], previous, cleanup) => {
   let active = true
   cleanup(() => { active = false })
   if (!activated || !props.enabled || !key) {
     page.value = undefined
     selected.value = ''
     listError.value = false
+    return
+  }
+  // Changing the target within an already loaded job only needs the detail request.
+  if (target && page.value && previous?.[0] === key && previous[1] === window &&
+      previous[2] === after && previous[5] !== target) {
+    selected.value = target
     return
   }
   page.value = undefined
@@ -60,9 +66,7 @@ watch([job, range, cursor, refresh, traceActivated, targetRun, () => props.enabl
     if (!active) return
     if (result.runs.some(row => row.job_key !== key)) throw new Error()
     page.value = result
-    selected.value = target
-      ? result.runs.find(row => row.run_id === target)?.run_id ?? ''
-      : result.runs[0]?.run_id ?? ''
+    selected.value = target && !after ? target : result.runs[0]?.run_id ?? ''
   } catch { if (active) listError.value = true }
 }, { immediate: true })
 watch(selected, async (run, _, cleanup) => {
@@ -72,9 +76,12 @@ watch(selected, async (run, _, cleanup) => {
   detailError.value = false
   if (!run) return
   try {
-    const result = readRunDetail(await api.request(path + run + '/'))
+    const result = readRunDetail(await api.request(path + encodeURIComponent(run) + '/'))
     if (result.run.run_id !== run || result.run.job_key !== job.value) throw new Error()
-    if (active) detail.value = result
+    if (active) {
+      detail.value = result
+      if (page.value && !page.value.runs.some(row => row.run_id === run)) page.value.runs.unshift(result.run)
+    }
   } catch { if (active) detailError.value = true }
 })
 
@@ -128,7 +135,10 @@ const facets = computed(() => detail.value?.facets)
           <button v-if="page?.next_cursor" type="button" @click="cursor = page.next_cursor">更早记录</button>
           <button type="button" @click="cursor = ''; refresh++">刷新最新记录</button>
         </div>
-        <p v-if="listError || detailError" role="alert">运行记录读取失败，请刷新重试。</p>
+        <p v-if="listError || detailError" role="alert">
+          <template v-if="detailError && selected === targetRun">目标运行未在当前列表中找到或详情无法核实。</template>
+          运行记录读取失败，请刷新重试。
+        </p>
         <div v-else-if="page && !selected && targetRun" role="status">
           目标运行未在当前列表中找到 · 可切换时间范围或查看更早记录。
           <details><summary>技术详情</summary>目标运行未在当前列表中找到 · {{ runId }}</details>

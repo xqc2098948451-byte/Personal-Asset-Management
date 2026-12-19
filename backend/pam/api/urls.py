@@ -61,6 +61,8 @@ urlpatterns = [
     endpoint_path('market-references/', daily_references, name='market-references'),
     endpoint_path('system/health/', system.health, name='system-health'),
     endpoint_path('system/monitor/timeline/', system_monitor.timeline, name='system-monitor-timeline'),
+    # Previously: Share the monitor ACL name. Keep runs last so reverse('asset_read:system-monitor-runs') remains stable.
+    endpoint_path('system/monitor/sources/', system_monitor.sources, name='system-monitor-sources'),
     endpoint_path('system/monitor/runs/', system_monitor.runs, name='system-monitor-runs'),
     endpoint_path('system/monitor/runs/<uuid:run_id>/', system_monitor.run_detail, name='system-monitor-run-detail'),
     endpoint_path('system/settings/', system.settings, name='system-settings'),

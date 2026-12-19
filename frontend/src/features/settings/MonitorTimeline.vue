@@ -22,6 +22,15 @@ const narrow = ref(false)
 const tab = ref<Lane>('状态')
 const refresh = ref(0)
 const bucket = computed(() => cursor.value === undefined ? undefined : data.value?.buckets[cursor.value])
+const metric = ref<'jobs' | 'requests'>('jobs')
+const selectedStats = computed(() => {
+  const i = cursor.value
+  const dto = data.value
+  if (!dto || i === undefined) return []
+  return dto.requests ? [{ label: '任务', row: dto.buckets[i] }, { label: '来源请求', row: dto.requests[i] }]
+    : [{ label: '任务与来源', row: dto.buckets[i] }]
+})
+const failures = computed(() => data.value?.segments.filter(s => s.index === cursor.value && s.had_failure) ?? [])
 const selectedEvents = computed(() => {
   const dto = data.value
   return dto?.annotations.filter(a => indexAt(dto, a.at) === cursor.value) ?? []
@@ -69,7 +78,7 @@ watch([range, refresh], async ([window], _, cleanup) => {
   if (window !== '7d') jumpPending = false
   if (window === 'current') return
   try {
-    const dto = readTimeline(await api.request('/api/v1/system/monitor/timeline/?window=' + window))
+    const dto = readTimeline(await api.request('/api/v1/system/monitor/timeline/?v=2&window=' + window))
     if (dto.window !== window || dto.entity_type !== 'all') throw new Error()
     if (!active) return
     data.value = dto
@@ -104,7 +113,7 @@ function draw() {
     })
   }
   chart.resize({ height: narrow.value ? 182 : 474 })
-  chart.setOption(timelineOptions(data.value, theme.value, bucket.value?.at ?? null, narrow.value ? tab.value : undefined),
+  chart.setOption(timelineOptions(data.value, theme.value, bucket.value?.at ?? null, narrow.value ? tab.value : undefined, metric.value),
     { replaceMerge: ['series', 'grid', 'xAxis', 'yAxis', 'title'] })
 }
 watch(canvas, el => {
@@ -116,7 +125,7 @@ watch(canvas, el => {
   }
   draw()
 }, { flush: 'post' })
-watch([theme, tab, bucket], draw, { flush: 'post' })
+watch([theme, tab, bucket, metric], draw, { flush: 'post' })
 onBeforeUnmount(dispose)
 </script>
 
@@ -132,6 +141,11 @@ onBeforeUnmount(dispose)
       <p v-else-if="!data" role="status">正在读取时间线…</p>
       <template v-else>
         <small>北京时间 · {{ bucketLabel(data.start) }} 至 {{ bucketLabel(data.end) }} · 每 {{ data.bucket_seconds / 60 }} 分钟汇总任务和来源回执</small>
+        <div v-if="data.requests" class="row" role="group" aria-label="统计口径">
+          <button type="button" :aria-pressed="metric === 'jobs'" @click="metric = 'jobs'">任务执行</button>
+          <button type="button" :aria-pressed="metric === 'requests'" @click="metric = 'requests'">来源请求</button>
+        </div>
+        <small v-for="note in data.coverage_notes" :key="note">{{ note }}</small>
         <p v-if="data.truncated" role="status">已达读取上限，仅显示部分记录。</p>
         <div v-if="narrow" class="row" role="group" aria-label="指标">
           <button v-for="lane in lanes" :key="lane" type="button" :aria-pressed="tab === lane" @click="tab = lane">{{ lane }}</button>
@@ -169,9 +183,14 @@ onBeforeUnmount(dispose)
         <div v-if="bucket" class="banner" role="status">
           <strong>历史查看 · {{ bucketLabel(bucket.at) }} 起 {{ data.bucket_seconds / 60 }} 分钟</strong>
           <button type="button" @click="change('current')">返回实时</button>
-          <div>成功 {{ bucket.succeeded }} · 失败 {{ bucket.failed }} · 跳过 {{ bucket.skipped }} · 重试 {{ bucket.retries }} · 合并槽位 {{ bucket.coalesced_slots }}</div>
-          <div>尝试耗时 · {{ bucket.n }} 个样本 {{ !bucket.n ? '无样本' : bucket.small_sample ? '样本少于 20，仅供参考' : '' }}
-            <span v-if="bucket.n"> · 中位耗时 {{ bucket.p50_ms }} ms · 95分位慢耗时 {{ bucket.p95_ms }} ms</span></div>
+          <div v-for="{ label, row } in selectedStats" :key="label">
+            <strong>{{ label }}</strong> · 成功 {{ row.succeeded }} · 失败 {{ row.failed }} · 跳过 {{ row.skipped }}
+            <span v-if="label !== '来源请求'"> · 重试 {{ row.retries }} · 合并槽位 {{ row.coalesced_slots }}</span>
+            <div>尝试耗时 · {{ row.n }} 个样本 {{ !row.n ? '无样本' : row.small_sample ? '样本少于 20，仅供参考' : '' }}
+              <span v-if="row.n"> · 中位耗时 {{ row.p50_ms }} ms · 95分位慢耗时 {{ row.p95_ms }} ms</span></div>
+          </div>
+          <div v-for="s in failures" :key="s.entity">{{ s.entity }} · {{ s.recovered_in_bucket ? '时段内曾失败，随后成功' :
+            s.latest_status === 'FAILED' ? '最近一次失败' : '曾失败，最近一次跳过' }}</div>
           <div v-for="point in selectedHost" :key="point.at">
             {{ bucketLabel(point.at) }} · {{ stateNames[point.status] }}
             · 内存 {{ point.memory_usage_pct == null ? '—' : point.memory_usage_pct + '%' }}

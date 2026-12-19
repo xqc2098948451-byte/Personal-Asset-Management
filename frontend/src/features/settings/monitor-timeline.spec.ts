@@ -6,6 +6,9 @@ import { timelineOptions } from '../../charts/monitor-options'
 import { readTimeline } from './contracts'
 import { bucketLabel, historicalGraph, resourcePath } from './monitor-series'
 import FormalOperations from './FormalOperations.vue'
+import AdminSystemView from '../../views/AdminSystemView.vue'
+import { fixtureTransport, wire } from '../../../tests/fixtures/read'
+import MonitorOverview from './MonitorOverview.vue'
 import MonitorTimeline from './MonitorTimeline.vue'
 import BackupStatus from './BackupStatus.vue'
 import PipelineTopology from './PipelineTopology.vue'
@@ -150,4 +153,66 @@ it('renders only actual continuous host samples and links backup receipts', asyn
     Object.assign(raw.data, { runtime: [{ ...point, ...patch }] })
     expect(() => readTimeline(raw)).toThrow()
   }
+})
+
+function splitSample() {
+  const { buckets, ...base } = sample().data
+  return { schema_version: 'system-monitor-v2', data: { ...base,
+    job_buckets: buckets.map(({ p50_ms, p95_ms, ...b }) => ({ ...b, succeeded: 1, job_p50_ms: p50_ms, job_p95_ms: p95_ms })),
+    source_buckets: buckets.map(({ p50_ms, p95_ms, ...b }) => ({ ...b, source_p50_ms: p50_ms * 2, source_p95_ms: p95_ms * 2 })),
+    segments: [
+      { index: 0, entity: 'job:calendar-refresh', status: 'FAILED', latest_status: 'SUCCEEDED',
+        had_failure: true, recovered_in_bucket: true, sample_run_id: null },
+      { index: 0, entity: 'source:fx-rate', status: 'FAILED', latest_status: 'FAILED',
+        had_failure: true, recovered_in_bucket: false, sample_run_id: null },
+    ], coverage_notes: [], unsupported_entities: [], truncation: { tables: [], row_cap: 12000, event_cap: 256 },
+  } }
+}
+
+it('separates requests and jobs and retains missing historical nodes without live fault labels', async () => {
+  const raw = splitSample()
+  const dto = readTimeline(raw)
+  const graph = historicalGraph({ nodes: [{ id: 'service:runtime', type: 'service', label: '实时故障',
+    status: 'FAILED', evidence: 'OBSERVED', lanes: [], faultOnly: true }], edges: [] }, dto, start)
+  expect(graph.unmatchedHistoricalEntities).toEqual(['job:calendar-refresh', 'source:fx-rate'])
+  expect(graph.nodes.map(n => n.status)).toEqual(['SUCCEEDED', 'FAILED'])
+  expect(graph.nodes[0].recoveredInBucket).toBe(true)
+  expect(timelineOptions(dto, 'light', null, '耗时（毫秒）', 'requests').series[0].data?.[0]).toBe(84)
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(raw)
+  const wrapper = mount(MonitorTimeline)
+  try {
+    await wrapper.findAll('button')[1].trigger('click')
+    await flushPromises()
+    expect(request).toHaveBeenCalledWith('/api/v1/system/monitor/timeline/?v=2&window=24h')
+    await wrapper.get('.events button').trigger('click')
+    for (const label of ['来源请求', '42 ms', '84 ms', '时段内曾失败，随后成功', '最近一次失败'])
+      expect(wrapper.get('.banner').text()).toContain(label)
+    raw.data.source_buckets[0].source_p95_ms = 1
+    expect(() => readTimeline(raw)).toThrow()
+  } finally { wrapper.unmount(); request.mockRestore() }
+})
+
+it('keeps the selected historical entity when the live health catalog refreshes', async () => {
+  const raw = splitSample()
+  raw.data.segments[1].entity = 'job:bond-contract-refresh'
+  const transport = fixtureTransport({
+    '/api/v1/system/monitor/timeline/?v=2&window=24h': raw,
+    '/api/v1/system/health/?refresh=1': wire.assets.health,
+  })
+  const request = vi.spyOn(api, 'request').mockImplementation(transport.request)
+  const wrapper = mount(AdminSystemView)
+  try {
+    await flushPromises()
+    const panel = wrapper.getComponent(MonitorTimeline)
+    await panel.findAll('button')[1].trigger('click')
+    await flushPromises()
+    await panel.get('.events button').trigger('click')
+    const picker = wrapper.get<HTMLSelectElement>('select[aria-label="定位血缘节点"]')
+    await picker.setValue('job:bond-contract-refresh')
+    wrapper.getComponent(MonitorOverview).vm.$emit('recheck')
+    await flushPromises()
+    expect(transport.calls.some(call => call.path.endsWith('?refresh=1'))).toBe(true)
+    expect(wrapper.text()).toContain('当前目录上的历史时段回放')
+    expect(picker.element.value).toBe('job:bond-contract-refresh')
+  } finally { wrapper.unmount(); request.mockRestore() }
 })

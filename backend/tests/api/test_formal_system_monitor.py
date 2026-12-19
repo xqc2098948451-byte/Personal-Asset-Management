@@ -54,6 +54,10 @@ def test_formal_monitor_privacy_coverage_and_per_request_metadata(managed, setti
         return response.json()
 
     first = fetch()
+    collectors = first['data']['collectors']
+    assert 'channel_groups' in collectors
+    assert {'fmsa_sync', 'email_alerts'} <= {r['identifier'] for r in collectors['sources']} <= {
+        'fmsa_sync', 'email_alerts', 'EID_PRODUCT_SUMMARIES'}
     assert first['data']['database']['connections'] is None
     assert first['data']['formal_business']['daily_snapshot'] == {
         'status': 'UNKNOWN', 'reason': 'PRIVACY_THRESHOLD', 'missing': None}
