@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 116,
-   "summary": "将T类概要折行、申购公告与V6节假日回归纳入backend-contracts白名单并同步模块索引。",
+   "revision": 117,
+   "summary": "记录v4.2.1正式Web上线、151表/696守卫日备及自然补采槽位排期。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -294,7 +294,7 @@
     "verification": "VERIFIED"
    },
    "evidence": {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-19",
     "refs": [
      "docs/evidence/project-context-20261108.json",
      "docs/DEVELOPMENT_STATUS.md"
@@ -492,7 +492,7 @@
   {
    "id": "natural-evidence",
    "status": "PARTIAL",
-   "summary": "runtime-history/2026-12-18 持续写入；v4.1.0 7 只持仓基金已实采穿透；PG写锁、0039 次日日备与Android更新持续观测。",
+   "summary": "runtime-history/2026-12-19 持续写入；151 表/696 守卫日备 VERIFIED；v4.2.1 采集修复已上线，待 12-19 14:00/12-20 11:00/12-21 自然槽位回执。",
    "refs": [
     "docs/DEVELOPMENT_STATUS.md",
     "docs/CURRENT_VERSION.md"
@@ -581,7 +581,7 @@
    "frontend": "ede45dcf4574f445aefca3100634a319376a0a3f3802cbd60b4846efdb7a46cd",
    "tooling": "a4964071a29f188c0b36188f1207f832675f481dcdb35c0f24cb43a89c0fac24",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "dd4e8278ae2325f7207fd689f69cb4c783d31044a673d05182d577bc1f2aa547"
+   "references": "a0f7b92858f3f0a67e7bc63ceaed192bfc6fd880c7939b02daf633213de66ca5"
   }
  }
 }

@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换至 `v4.2.1`（当前运行 `v4.2.0`：Web 提交 `9139cd54`，Android `4.2.0` / `versionCode: 47`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器现行代码基线与运行版本 `v4.2.1`（Web 提交 `d605272b`，纯后端与解析修复未变更前端，Android 沿用 `4.2.0` / `versionCode: 47`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v4.2.1`（QDII 申购公告解析与红利基金 T 类费率概要折行解析修复）**：零数据库迁移修复 4 项现网采集失败/异常——**申购状态/限额公告解析（[fund_announcements.py](../backend/pam/market/fund_announcements.py)、[calendars.py](../backend/pam/market/purchase_notices/calendars.py)、[holidays.py](../backend/pam/market/purchase_notices/holidays.py)）**：扩展博时 `2026` 境外主要市场节假日 `016055` 纳指与 `050025` 标普只读排除路径（含 `I类` / `博时基金管理有限公司` 页脚兼容），精准识别博时/广发/华泰柏瑞/建信仅针对未纳入人民币在持范围 `T` 类投顾份额的公告（含 `T(人民币)`、折行 `交易代码` 表格与 `T类...暂停` 正文），并落地万家 `019441` 全渠道 `5` 元限额（`ALL_CHANNELS`/`SEPARATE`/不含本数）、国泰 `160213` 恢复限额 `10.00` 元（`ALL_CHANNELS`/`含10.00元`）、广发 `270042` `A/C/F` 分档限额（`5.00`/`200.00` 元）与华泰柏瑞 `019524` `A/C/I/T` 合并计算 `5` 元限额（`COMBINED`）；**红利产品概要费率（[eid_fee_document.py](../backend/pam/market/eid_fee_document.py)）**：补齐 `2026-11-30` T 类概要 PDF 新增的 9 类两行折行后缀与同门兄弟份额（`021375`/`021376`、`025388`/`025389` 及单独 `T` 折行 `024252`/`030169`）恢复识别（零放松既有身份/日期校验）。
 
@@ -41,7 +41,7 @@
 - **`v3.4.0`–`v3.4.3`（Round 3.7/3.8 预设与运营闭环）**：对齐三档战略预设区间、美股 ≤ 75% 上限与 QDII 限购分配顺序，打通 `RESERVE`/`PAUSE`/`REARM` 命令与 `pam-formal-capital-services.timer`（每 15 分钟邮件投递与 FMSA 同步），隐藏总览重复 FMSA 卡片并加固 `DailyAssetSnapshot` 备份兼容链与 Android 更新校验。
 - **`v3.3.0`–`v3.3.3`（Schema v4 非对称资金体系、FMSA 与邮件告警）**：上线生存底线 `B(t)`、增量配置与 Q1/95-5 切分、目标 G 回撤熔断与人工确认恢复（`accounts.0025` / `strategy.0007`–`0010`）、Tailscale CGNAT HTTP FMSA 同步及 163 邮件告警投递，对缺项可选 TR 序列降级放行；沉淀 Round 1–3.2 历史回测（`docs/research/backtests/`）。
 
-正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-18` 06:05 日备与原生恢复已核验 `VERIFIED`，当次基线 `147` 张表、`696` 项守卫；当日 `v4.0.0` 新增 `market.0039` 4 张表并已通过 `refresh-schema` 预检，将在次日 06:05 日备纳入核验）；`pam-formal-observer.timer` 连续采样小时分片目录 `runtime-history/2026-12-18` 持续写入运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用 `38 GiB` / 共 `59 GiB`，已用 `19 GiB` / `33%`）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
+正式日备、服务器原生恢复与 D 盘独立副本机制均已启用并按每日 06:05（北京时间）自动运行（最近 `2026-12-19` 06:05 日备与原生恢复已核验 `VERIFIED`，含 `market.0039` 在内 `151` 张表、`696` 项守卫全部通过）；`pam-formal-observer.timer` 连续采样小时分片目录 `runtime-history/2026-12-19` 持续写入运行；存储守卫持续运行（保留 10 GiB 最低余量，当前磁盘可用 `37 GiB` / 共 `59 GiB`，已用 `20 GiB` / `35%`）。 [发布与核对记录](DEVELOPMENT_STATUS.md) · [正式运行手册](../ops/server/formal/README.md)
 
 ## 现行采集与运维排期
 
