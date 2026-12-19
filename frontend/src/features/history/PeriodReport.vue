@@ -157,7 +157,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
         </li></ul>
         <small v-if="index === 1">模拟在途变动 {{ signedMoney(bridge.layer2.simulated_pending_investment_change) }} 元，仅供核对，不计入合计。</small>
       </template>
-      <small>单位为元。F 包含工资、其他收入和支出，I 包含投资买卖、票息及还本。R 为未解释的现金变动，不等同投资收益。</small>
+      <small>单位为元。F 是工资等收入减支出，I 是投资买卖、票息和还本带来的现金净变动，R 是待核对的差额，不能当作投资收益。</small>
     </section>
     <section class="report-section report-composition" aria-label="期末资产构成">
       <h3>期末资产构成</h3>

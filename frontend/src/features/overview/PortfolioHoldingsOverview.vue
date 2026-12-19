@@ -8,7 +8,7 @@ import { maskMoney } from '../theme/privacy'
 import { useCompactAssetLayout } from '../read/compact-asset-layout'
 import '../read/asset-bento.css'
 import { holdings, type Holding } from '../read/assets'
-import { shape } from '../read/decode'
+import { list, oneOf, shape, text } from '../read/decode'
 import { useResource, type ReadTransport } from '../read/resource'
 import { decodeProductSummary } from '../fund-fees/contracts'
 import { reportMoney } from '../history/presentation'
@@ -69,23 +69,42 @@ const visible = computed(() => {
   })
 })
 
+const summaryPath = '/api/v1/fund-product-summary/'
+const admission = shape({ schema_version: oneOf('fund-product-summary-v1'), data: shape({ admitted_codes: list(text) }) })
 watch([value, busy, error, cacheKey], ([result, loading, failure], _, cleanup) => {
   rates.clear()
   if (!result || loading || failure) return
   let active = true
   cleanup(() => { active = false })
-  const codes = [...new Set(result.rows.flatMap(row => row.module !== 'bond' && row.asset_code && /^\d{6}$/.test(row.asset_code) ? [row.asset_code] : []))]
+  const candidates = [...new Set(result.rows.flatMap(row => row.module !== 'bond' && row.asset_code && /^\d{6}$/.test(row.asset_code) ? [row.asset_code] : []))]
 
+  if (!candidates.length) return
+  const codes: string[] = []
+  async function loadRates() {
+    try {
+      const raw = await props.client.request(summaryPath)
+      if (!active) return
+      const admitted = new Set(admission(raw).data.admitted_codes)
+      for (const code of candidates) {
+        if (admitted.has(code)) codes.push(code)
+        else rates.set(code, null)
+      }
+    } catch {
+      if (active) for (const code of candidates) rates.set(code, false)
+      return
+    }
+    await Promise.all([worker(), worker(), worker()])
+  }
   async function worker() {
     while (active && codes.length) {
       const code = codes.pop()!
       try {
-        const raw = await props.client.request('/api/v1/fund-product-summary/?code=' + code)
+        const raw = await props.client.request(summaryPath + '?code=' + code)
         if (active) rates.set(code, decodeProductSummary(raw, code).summary?.comprehensive_rate ?? null)
       } catch { if (active) rates.set(code, false) }
     }
   }
-  void Promise.all([worker(), worker(), worker()])
+  void loadRates()
 })
 function fee(row: Holding) {
   const rate = rates.get(row.asset_code ?? '')

@@ -3,7 +3,7 @@ import type { Json } from './decode'
 export const names: Record<string, string> = { equity: '股票', bond: '债券', gold: '黄金', cash: '投资现金',
   sp500: 'S&P 500', nasdaq100: 'Nasdaq 100', china_low_vol_dividend: '中国低波红利', EMERGENCY: '现金余额（旧记录）',
   INVESTMENT: '投资现金', PENDING_ALLOCATION: '待分配现金', FIXED_EXPENSE: '固定支出', ALLOCATION: '配置', BOND_DURATION: '债券久期',
-  BOND_YTM: '债券收益率', LIQUIDITY: '流动性', EXECUTION: '执行约束', portfolio: '组合',
+  BOND_YTM: '债券收益率', LIQUIDITY: '流动性', EXECUTION: '执行约束', portfolio: '组合', bond_portfolio: '债券组合',
   HEALTHY: '正常', PARTIAL: '部分可用', DEGRADED: '异常', UNKNOWN: '未知', NOT_AVAILABLE: '不可用',
   RUNNING: '运行中', SUCCEEDED: '成功', FAILED: '失败', SKIPPED: '已跳过', READY: '待确认',
   NOT_EVALUATED: '无法可靠评估', GREEN: '区间内', YELLOW: '需关注', RED: '需人工检查', INFO: '信息',
@@ -52,7 +52,7 @@ export function fixedDecimal(value: string, places = 2): string {
   const digits = magnitude.toString().padStart(places + 1, '0')
   return `${negative && magnitude !== 0n ? '-' : ''}${places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits}`
 }
-export const amount = (value: string | null | undefined, unit = 'CNY', decimalPlaces?: number) => value == null ? '未提供' : privacyMode.value && unit.startsWith('CNY') ? '****' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value, decimalPlaces) : decimalPlaces === undefined ? value : fixedDecimal(value, decimalPlaces)} ${label(unit)}`
+export const amount = (value: string | null | undefined, unit = 'CNY', decimalPlaces?: number) => value == null ? '未提供' : privacyMode.value && (unit.startsWith('CNY') || unit === 'fund_units') ? '****' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value, decimalPlaces) : decimalPlaces === undefined ? value : fixedDecimal(value, decimalPlaces)} ${label(unit)}`
 export function reason(value: string | null | undefined): string {
   const messages: Record<string, string> = { GOAL_DISABLED: '目标已关闭', INPUT_MISSING: '输入数据缺失',
     FIELD_LEVEL_STATUS_NOT_AVAILABLE: '字段状态未提供', CASHFLOW_INPUT_UNAVAILABLE: '现金流输入不足',

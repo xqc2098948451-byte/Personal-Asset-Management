@@ -152,7 +152,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    </div>
  </template>
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
- <p class="bond-basis">XIRR 按实际日期折算现金流年化，YTM 按全价推算到期收益率，CLIENT_SELL 是客户卖出侧，修正久期衡量利率敏感度。<RouterLink to="/strategy?tab=execution#scenario-comparison">查看压力情景</RouterLink></p>
+ <p class="bond-basis">XIRR 按实际收付日期算年化回报，YTM 按当前全价估算持有到期的年化收益率。DV01 表示收益率变动 0.01 个百分点时市值约变动多少元。卖出价是银行向你买入的价格。<RouterLink to="/strategy?tab=execution#scenario-comparison">查看压力情景</RouterLink></p>
  <AssetTabs id-prefix="bonds" v-model="tab" :items="tabs" />
  <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
  <section v-if="!data" v-show="tab==='holdings'" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" class="bento-card asset-card" role="tabpanel">

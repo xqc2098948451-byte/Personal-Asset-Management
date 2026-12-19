@@ -2,6 +2,7 @@
 import { expect, it, vi } from 'vitest'
 import AdminSystemView from '../../views/AdminSystemView.vue'
 import { api } from '../../api/client'
+import MonitorOverview from './MonitorOverview.vue'
 import PipelineTopology from './PipelineTopology.vue'
 import { buildTopology } from './monitor-topology'
 import { useMonitorSelection } from './useMonitorSelection'
@@ -249,4 +250,19 @@ it('reads aggregate totals without loading raw source revisions until the drawer
     expect(request.mock.calls[1][0]).toContain('channel=unmapped&limit=25&cursor=cursor')
     expect(wrapper.text()).toContain('child2')
   } finally { wrapper.unmount(); request.mockRestore() }
+})
+
+it('routes priority actions directly without opening the problem list', async () => {
+  const row = { id: 'calendar', root: 'calendar', kind: '采集异常' as const, title: '日历异常', impact: '待更新',
+    source: '日历', reason: null, checkedAt: null, businessDate: null, lastSuccess: null, nextCheck: null, technical: [] }
+  const panel = mount(MonitorOverview, { props: { topology: true, traceLanes: new Map([[row.id, 'calendar']]),
+    schedulerLabel: '', databaseLabel: '', problems: [row], unavailable: false, busy: false, problemNote: '', summary: '' } })
+  try {
+    const actions = panel.findAll('.priorities article button')
+    expect(actions.map(button => button.text())).toEqual(['定位血缘', '执行追踪'])
+    for (const button of actions) await button.trigger('click')
+    expect(panel.emitted('selectEntity')).toEqual([[row]])
+    expect(panel.emitted('trace')).toEqual([[row]])
+    expect(panel.get('dialog').attributes('open')).toBeUndefined()
+  } finally { panel.unmount() }
 })

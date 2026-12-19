@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { api } from '../../api/client'
 import { init } from '../../charts/echarts'
 import { timelineOptions } from '../../charts/monitor-options'
@@ -215,4 +216,47 @@ it('keeps the selected historical entity when the live health catalog refreshes'
     expect(wrapper.text()).toContain('当前目录上的历史时段回放')
     expect(picker.element.value).toBe('job:bond-contract-refresh')
   } finally { wrapper.unmount(); request.mockRestore() }
+})
+
+it('restores the selected request bucket on reload and returns to live from the topology', async () => {
+  const history = createMemoryHistory()
+  const router = createRouter({ history, routes: [{ path: '/system', component: AdminSystemView }] })
+  await router.push('/system?keep=1#monitor')
+  const transport = fixtureTransport({ '/api/v1/system/monitor/timeline/?v=2&window=24h': splitSample() })
+  const request = vi.spyOn(api, 'request').mockImplementation(transport.request)
+  const open = () => mount(AdminSystemView, { global: { plugins: [router] } })
+  let wrapper = open()
+  try {
+    await flushPromises()
+    await wrapper.get('.timeline header button:nth-of-type(2)').trigger('click')
+    await flushPromises()
+    await wrapper.get('[aria-label="统计口径"] button:last-child').trigger('click')
+    await wrapper.get('[aria-label="选择历史时段"]').setValue('3')
+    const at = sample().data.buckets[3].at
+    expect(history.location).toContain('cursor=' + encodeURIComponent(at))
+    wrapper.unmount()
+    wrapper = open()
+    await flushPromises()
+    expect(wrapper.get('[aria-label="统计口径"] button:last-child').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.getComponent(PipelineTopology).props('selection').cursorAt).toBe(at)
+    await wrapper.get('.pipeline .replay button').trigger('click')
+    expect(wrapper.find('.replay').exists()).toBe(false)
+    expect(history.location).toBe('/system?keep=1#monitor')
+  } finally { wrapper.unmount(); request.mockRestore() }
+})
+
+it('drops expired replay timestamps and v2-only request mode on v1 data', async () => {
+  const original = location.href
+  window.history.replaceState(null, '', '?window=24h&metric=requests&cursor=expired')
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(sample())
+  const wrapper = mount(MonitorTimeline, { props: { persist: true } })
+  try {
+    await flushPromises()
+    expect(location.search).toBe('?window=24h&metric=jobs')
+    expect(wrapper.find('.banner').exists()).toBe(false)
+  } finally {
+    wrapper.unmount()
+    request.mockRestore()
+    window.history.replaceState(null, '', original)
+  }
 })

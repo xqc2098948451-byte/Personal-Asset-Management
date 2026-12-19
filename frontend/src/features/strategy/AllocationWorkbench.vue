@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import PrivateAmountInput from '../overview/PrivateAmountInput.vue'
 import PlanSteps from './PlanSteps.vue'
 import { decodePlan, planPath, positiveMinor, type PlanOptions, type ReadyPlan } from './trialPlan'
-import { maskMoney, privacyMode } from '../theme/privacy'
+import { maskMoney } from '../theme/privacy'
 import { useCompactAssetLayout } from '../read/compact-asset-layout'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { ApiClient } from '../../api/client'
 import { readEnvelope, sameRun, metric } from '../read/contracts'
 import { dictionary, shape } from '../read/decode'
@@ -22,7 +23,7 @@ const emit = defineEmits<{
   batch: [value: {runId:string; dataGeneration:number} | null]
   'apply-plan': [changes: Record<string,string>, options?:PlanOptions]
 }>()
-const props = defineProps<{ client:ApiClient; version:Version }>()
+const props = defineProps<{ client:ApiClient; version:Version; visible?:boolean }>()
 const {value, busy, error, refresh} = useResource(async () => {
   const { client, version } = props
   if (client.state?.authenticated === false) throw new Error('session')
@@ -108,6 +109,16 @@ const valid = computed(() => {
     !!value.value?.reconciliation?.complete && mode.value === 'EXISTING_CASH'
 })
 let requestId = 0
+onBeforeUnmount(() => { requestId++ })
+watch(() => props.visible, visible => {
+  if (visible === false) {
+    requestId++
+    mode.value = 'EXISTING_CASH'
+    inflow.value = handoff.value = message.value = ''
+    simulation.value = undefined
+  }
+}, { flush: 'sync' })
+watch(mode, () => { inflow.value = handoff.value = '' }, { flush: 'sync' })
 watch([mode,inflow,value,busy], () => {
   if (!value.value?.explanation) mode.value='EXISTING_CASH'
   simulation.value=undefined
@@ -181,7 +192,7 @@ const capped = computed(()=>mode.value === 'EXISTING_CASH' ? value.value?.capped
           </select>
         </label>
         <template v-if="mode === 'HYPOTHETICAL_INFLOW'">
-          <label>假设流入 H（元）<input v-model="inflow" inputmode="decimal" :type="privacyMode?'password':'text'" autocomplete="off" :disabled="pending"></label>
+          <label>假设流入 H（元）<PrivateAmountInput v-model="inflow" :disabled="pending" /></label>
           <button :disabled="busy || pending || !positiveMinor(inflow)" @click="requestPlan(false)">测算分配</button>
         </template>
       </div>
@@ -194,7 +205,7 @@ const capped = computed(()=>mode.value === 'EXISTING_CASH' ? value.value?.capped
         </dl>
         <PlanSteps v-if="active" :data="active" />
         <label v-if="active" class="plan-controls">填入金额 A（元）
-          <input v-model="handoff" :disabled="pending" :type="privacyMode?'password':'text'" autocomplete="off" inputmode="decimal">
+          <PrivateAmountInput v-model="handoff" :disabled="pending" />
           <small>0 &lt; A ≤ 本期可执行额 E，最多两位小数</small>
         </label>
         <button class="action-primary" type="button" :disabled="busy || pending || !valid || !BigInt(budget.executable)"

@@ -68,6 +68,41 @@ const largestGap = computed(() => {
 })
 const principal = computed(() => data.value?.forecast.outstanding_principal_minor ?? null)
 const netAssets = computed(() => data.value?.net_assets.state === 'EVALUATED' ? data.value.net_assets.value : null)
+const nextValuation = '本次估值缺少预测依据，请在下次估值后查看。'
+const checkCash = '请核对现金账户余额和实际收支记录。'
+const checkBudget = '请核对固定支出预算和本月已付金额。'
+const timelineReasons: Record<string, string> = {
+  BUDGET_CASH_OR_BOND_INPUT_UNSET: '请核对还款计划、支出和定投预算，并补齐纳入预测的现金、工资或债券资料。',
+  FINANCIAL_STATE_UNSET: '请先核对负债明细和偿债资金来源。',
+  FINANCIAL_STATE_NOT_CAPTURED: nextValuation,
+  FINANCIAL_POLICY_NOT_CAPTURED: nextValuation,
+  FORECAST_POLICY_UNSUPPORTED: '本次估值使用旧版预测规则，请查看最新估值。',
+  FORECAST_INPUTS_INVALID: '预测资料有误，请核对还款计划和资金来源。',
+  FORECAST_MISMATCH: '重算结果与本次估值不一致，请刷新后核对。',
+  BUDGET_NOT_CAPTURED: nextValuation,
+  BOND_INPUTS_NOT_CAPTURED: '本次估值缺少债券资料，请核对持仓后等待下次估值。',
+  BOND_CONFIRMATION_MISSING: '请先确认本期债券持仓。',
+  BOND_TERMS_UNAVAILABLE: '债券还本付息资料不全，请核对到期日和付息安排。',
+  CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED: '请在余额校对中确认本月工资是否到账。',
+  SALARY_INPUTS_UNSET: '请补齐工资金额和发薪日。',
+  LIABILITIES_UNCONFIRMED: '请确认负债和还款计划。',
+  DCA_CALENDAR_BUDGET_UNKNOWN: '部分月份的定投扣款尚不确定，请核对计划和交易日历。',
+  DCA_BUDGET_UNSET: '请核对定投计划和本月剩余扣款。',
+  EXPENSE_BUDGET_UNAVAILABLE: checkBudget,
+  EXPENSE_BUDGET_UNSET: checkBudget,
+  CASH_BASELINE_UNSET: '请先在现金页校对账户余额。',
+  CASH_CONFIRMATION_MISSING: '请先确认本期现金余额。',
+  CASH_PENDING_ACTUAL_CONFIRMATION_REQUIRED: '请核对待确认的实际扣款。',
+  CASH_RECONCILIATION_NOT_CAPTURED: nextValuation,
+  EXPENSE_POLICY_UNSUPPORTED: nextValuation,
+  CASHFLOW_INVALID: checkCash,
+  CHECKPOINT_MISMATCH: checkCash,
+  CASH_BRIDGE_MISMATCH: checkCash,
+  BRIDGE_INPUTS_MISSING: checkCash,
+  CLOSURE_NOT_CAPTURED: nextValuation,
+  CLOSURE_EVIDENCE_MISSING: checkCash,
+  CASHFLOW_NOT_CAPTURED: nextValuation,
+}
 const resultNote = computed(() => {
   switch (data.value?.forecast.reason) {
     case 'CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED': return '请在余额校对中确认本月工资实际到账状态。'
@@ -109,7 +144,7 @@ const resultNote = computed(() => {
           <p v-if="timeline.state !== 'READY'" class="coverage-note-warning">
             {{ timeline.state === 'PARTIAL' ? '部分可评估' : '暂不可评估' }}
             <template v-if="timeline.first_unknown_month"> · 自 {{ timeline.first_unknown_month }} 起缺少依据</template>
-            {{ timeline.reason }}
+            · {{ timelineReasons[timeline.reason ?? ''] ?? '请核对偿债资料，待估值更新后再查看。' }}
           </p>
           <p class="coverage-note">按事件日先预留、再还款、最后计入工资及净回款。
             <span v-if="timeline.include_cash === false">未纳入现金和工资。</span>

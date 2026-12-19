@@ -210,6 +210,7 @@ async function preview(empty=false) {
               {{ expanded.includes(name) ? '收起' : '展开全部' }}
             </button>
           </div>
+          <small>集中度看前十大重仓占已披露持仓的比例，披露覆盖率看已披露持仓占整组的比例。未披露部分保持未知。</small>
         </caption>
         <thead><tr><th>市场</th><th>证券名称 / 代码</th><th>组合权重</th></tr></thead>
         <tbody><tr v-for="row in data.look_through.slice(0, expanded.includes(name) ? undefined : 10)" :key="JSON.stringify([row.market,row.security_id])">

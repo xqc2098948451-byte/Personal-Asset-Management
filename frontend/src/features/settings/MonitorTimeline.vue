@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { routerKey } from 'vue-router'
 import { api } from '../../api/client'
 import { init } from '../../charts/echarts'
 import { timelineOptions } from '../../charts/monitor-options'
@@ -10,7 +11,17 @@ import { backupNames, hostMetrics, position, resourcePath, bucketLabel, eventNam
 const ranges = { current: '实时', '24h': '24 小时', '7d': '7 天' }
 type Range = keyof typeof ranges
 const emit = defineEmits<{ history: [data: Timeline]; inspect: [range: Range, at: string | null, timeline?: Timeline] }>()
-const range = ref<Range>('current')
+const props = defineProps<{ persist?: boolean }>()
+const history = inject(routerKey, null)?.options.history
+function locationUrl() {
+  try {
+    return new URL(history?.location ?? window.location.href, 'http://localhost')
+  } catch { return undefined }
+}
+const initial = props.persist ? locationUrl()?.searchParams : undefined
+const savedRange = initial?.get('window')
+const range = ref<Range>(savedRange === '24h' || savedRange === '7d' ? savedRange : 'current')
+const pendingAt = ref(range.value === 'current' ? null : initial?.get('cursor') ?? null)
 const data = shallowRef<Timeline>()
 const failed = ref(false)
 const cursor = ref<number>()
@@ -22,7 +33,32 @@ const narrow = ref(false)
 const tab = ref<Lane>('状态')
 const refresh = ref(0)
 const bucket = computed(() => cursor.value === undefined ? undefined : data.value?.buckets[cursor.value])
-const metric = ref<'jobs' | 'requests'>('jobs')
+const metric = ref<'jobs' | 'requests'>(range.value !== 'current' && initial?.get('metric') === 'requests' ? 'requests' : 'jobs')
+
+// Replace this entry without triggering the app's navigation scroll reset.
+function persistReplay() {
+  if (!props.persist) return
+  const url = locationUrl()
+  if (!url) return
+  const previous = url.search
+  const params = url.searchParams
+  if (range.value === 'current') {
+    for (const key of ['window', 'metric', 'cursor']) params.delete(key)
+  } else {
+    params.set('window', range.value)
+    params.set('metric', metric.value)
+    const at = bucket.value?.at ?? pendingAt.value
+    if (at) params.set('cursor', at)
+    else params.delete('cursor')
+  }
+  if (url.search === previous) return
+  const path = url.pathname + url.search + url.hash
+  try {
+    if (history) history.replace(path)
+    else window.history.replaceState(window.history.state, '', path)
+  } catch { /* Embedded browsers may disable history writes. */ }
+}
+watch([range, metric, bucket, pendingAt], persistReplay, { flush: 'post', immediate: true })
 const selectedStats = computed(() => {
   const i = cursor.value
   const dto = data.value
@@ -52,6 +88,7 @@ function inspect(index?: number) {
   emit('inspect', range.value, bucket.value?.at ?? null, data.value)
 }
 function change(value: Range) {
+  pendingAt.value = null
   if (range.value === value) inspect()
   else range.value = value
 }
@@ -65,13 +102,16 @@ function showEvents() {
   focusSection(jumpPending ? root.value : events.value)
 }
 function clearCursor() {
+  pendingAt.value = null
   if (bucket.value) inspect()
 }
-defineExpose({ showEvents, clearCursor })
+function returnLive() { change('current') }
+defineExpose({ showEvents, clearCursor, returnLive })
 
-watch([range, refresh], async ([window], _, cleanup) => {
+watch([range, refresh], async ([window], [previousRange], cleanup) => {
   let active = true
   cleanup(() => { active = false })
+  if (range.value === previousRange) pendingAt.value ??= bucket.value?.at ?? null
   data.value = undefined
   failed.value = false
   inspect()
@@ -82,6 +122,12 @@ watch([range, refresh], async ([window], _, cleanup) => {
     if (dto.window !== window || dto.entity_type !== 'all') throw new Error()
     if (!active) return
     data.value = dto
+    if (!dto.requests) metric.value = 'jobs'
+    if (pendingAt.value) {
+      const index = dto.buckets.findIndex(row => row.at === pendingAt.value)
+      if (index >= 0) inspect(index)
+      pendingAt.value = null
+    }
     if (dto.window === '24h') emit('history', dto)
     await nextTick()
     if (active && jumpPending) focusSection(events.value)
@@ -90,7 +136,7 @@ watch([range, refresh], async ([window], _, cleanup) => {
   } finally {
     if (active) jumpPending = false
   }
-})
+}, { immediate: range.value !== 'current' })
 
 let chart: ReturnType<typeof init> | undefined
 let observer: ResizeObserver | undefined
@@ -182,7 +228,7 @@ onBeforeUnmount(dispose)
         </div>
         <div v-if="bucket" class="banner" role="status">
           <strong>历史查看 · {{ bucketLabel(bucket.at) }} 起 {{ data.bucket_seconds / 60 }} 分钟</strong>
-          <button type="button" @click="change('current')">返回实时</button>
+          <button type="button" @click="returnLive">返回实时</button>
           <div v-for="{ label, row } in selectedStats" :key="label">
             <strong>{{ label }}</strong> · 成功 {{ row.succeeded }} · 失败 {{ row.failed }} · 跳过 {{ row.skipped }}
             <span v-if="label !== '来源请求'"> · 重试 {{ row.retries }} · 合并槽位 {{ row.coalesced_slots }}</span>

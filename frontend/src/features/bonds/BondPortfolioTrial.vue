@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { maskMoney, privacyMode } from '../theme/privacy'
+import PrivateAmountInput from '../overview/PrivateAmountInput.vue'
+import { maskMoney } from '../theme/privacy'
 import { computed,ref,reactive,useId,watch,onMounted,onDeactivated,onBeforeUnmount,nextTick } from 'vue'
 import { api } from '../../api/client'
 import { bondBanks, bondBankCode, bondBankOptions, defaultBondBank, type BondBankCode } from '../../api/bond-banks'
@@ -240,8 +241,8 @@ watch(() => props.active, active => {
   <label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">骑乘调仓</option></select></label>
   <div v-for="(row,index) in form.buys" :key="index" class="read-controls buy-order">
    <label>买入债券代码 <input v-model.trim="row.code" :list="listId+'-buy'" data-test="trial-code" placeholder="输入或选择代码" autocomplete="off" spellcheck="false" :aria-invalid="!!buyIssue(row)"></label>
-   <label>买入份额（每份面值100元）<input v-model="row.units" :type="privacyMode ? 'password' : 'text'" autocomplete="off" inputmode="decimal"></label>
-   <label>预计支付总价（元）<input v-model="row.total" :type="privacyMode ? 'password' : 'text'" autocomplete="off" placeholder="留空按买入报价" inputmode="decimal"></label>
+   <label>买入份额（每份面值100元）<PrivateAmountInput v-model="row.units" /></label>
+   <label>预计支付总价（元）<PrivateAmountInput v-model="row.total" placeholder="留空按买入报价" /></label>
    <div class="order-tools">
     <small v-if="instruments.has(row.code)">{{ instruments.get(row.code)!.name }} · 买入 {{ instruments.get(row.code)!.buy }}</small>
     <small v-if="buyIssue(row)" role="status">{{ buyIssue(row) }}</small>
@@ -257,8 +258,8 @@ watch(() => props.active, active => {
   <div v-for="(row,index) in form.sells" :key="index" class="read-controls">
     <label>卖出债券代码 <input v-model.trim="row.code" :list="listId+'-sell'" data-test="trial-sell-code" placeholder="输入或选择持仓代码" autocomplete="off" spellcheck="false" :aria-invalid="!!sellIssue(row.code)"></label>
     <small v-if="sellIssue(row.code)" role="status">{{ sellIssue(row.code) }}</small>
-    <label>卖出份额 <input v-model="row.units" :type="privacyMode ? 'password' : 'text'" autocomplete="off" inputmode="decimal"></label><button type="button" @click="form.sells.splice(index,1)">移除拟卖出</button></div>
-  <label>额外投入（元，两条路径均计入相同初始资金）<input v-model="form.extra_cash" :type="privacyMode ? 'password' : 'text'" autocomplete="off" inputmode="decimal"></label>
+    <label>卖出份额 <PrivateAmountInput v-model="row.units" /></label><button type="button" @click="form.sells.splice(index,1)">移除拟卖出</button></div>
+  <label>额外投入（元，两条路径均计入相同初始资金）<PrivateAmountInput v-model="form.extra_cash" /></label>
   <label>持有月数 <input v-model.number="form.months" type="number" min="1" max="600"></label>
   <label>收益率曲线平移（基点）<input v-model="form.shift_bp" inputmode="decimal"></label>
   <label>未来买卖价差倍数 <input v-model="form.spread_multiplier" inputmode="decimal"></label>

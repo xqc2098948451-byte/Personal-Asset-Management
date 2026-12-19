@@ -1,5 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { privacyMode } from '../theme/privacy'
+import ManualFactFields from './ManualFactFields.vue'
 import ManualConfirmationDrawer from './ManualConfirmationDrawer.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
 import ManualControls from '../read/ManualControls.vue'
@@ -381,6 +383,51 @@ describe('shared manual drawer interactions', () => {
       ['', '输入基金代码'], [id, '易方达标普500指数（QDII-LOF）A · 161125'],
       [otherId, '易方达纳斯达克100ETF联接（QDII-LOF）A · 161130'],
     ])
+  })
+  it('遮住债券面额、成本和历史批次，保留原始金额', async () => {
+    const previous = privacyMode.value
+    const money = (value: string) => ({ value, unit: 'CNY', scale: 2 } as const)
+    const wrapper = mount(ManualFactFields, { props: { module: 'bond', change: {
+      operation: 'REVISE', holding_id: id, quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money('1250') },
+      total_cost: money('1234.56'), purchase_lots: [{ settlement_date: null, face_amount: money('1250'), total_cost: money('1234.56') }],
+    } } })
+    try {
+      privacyMode.value = true
+      await flushPromises()
+      const fields = wrapper.findAll<HTMLInputElement>('input[inputmode="decimal"]')
+      expect(fields.map(field => field.element.value)).toEqual(Array(4).fill('****'))
+      privacyMode.value = false
+      await flushPromises()
+      expect(fields.map(field => field.element.value)).toEqual(['1250', '1234.56', '1250', '1234.56'])
+    } finally {
+      wrapper.unmount()
+      privacyMode.value = previous
+    }
+  })
+  it('只在编辑时显示基金份额，保留原值和必填校验', async () => {
+    const previous = privacyMode.value
+    const { wrapper } = drawer('gold', { kind: 'holding-edit', holdingId: id })
+    try {
+      privacyMode.value = true
+      await flushPromises()
+      const input = wrapper.get<HTMLInputElement>('input[inputmode="decimal"]')
+      expect(input.element.type).toBe('text')
+      expect(input.element.value).toBe('****')
+      await input.trigger('focus')
+      expect(input.element.value).toBe('12.5')
+      await input.setValue('2700')
+      await input.trigger('blur')
+      expect(input.element.value).toBe('****')
+      expect(input.element.checkValidity()).toBe(true)
+      await input.trigger('focus')
+      expect(input.element.value).toBe('2700')
+      await input.setValue('')
+      await input.trigger('blur')
+      expect(input.element.validity.valueMissing).toBe(true)
+    } finally {
+      wrapper.unmount()
+      privacyMode.value = previous
+    }
   })
   it('groups the month and as-of date in the bond edit form', async () => {
     const { wrapper } = drawer('bond', { kind: 'holding-edit', holdingId: id })

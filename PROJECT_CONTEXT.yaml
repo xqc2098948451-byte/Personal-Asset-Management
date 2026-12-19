@@ -63,8 +63,8 @@
   },
   {
    "id": "holdings",
-   "revision": 65,
-   "summary": "新增generic_csv_v1通用CSV解析与rank冻结匹配、定投并发校验，并拆分确认抽屉辅助模块。",
+   "revision": 66,
+   "summary": "新增generic_csv_v1通用CSV解析与rank冻结匹配、定投并发校验，拆分确认抽屉辅助模块；隐私模式下预填份额与金额改用PrivateAmountInput失焦脱敏，消除密码保存弹窗与明文泄露。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -83,11 +83,12 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-17",
+    "as_of": "2026-12-19",
     "refs": [
      "docs/evidence/formal-bond-dca-ui-20261126.json",
      "docs/evidence/account-feature-production-20261123.json",
-     "docs/architecture/FUND-STATEMENT-RECONCILIATION.md"
+     "docs/architecture/FUND-STATEMENT-RECONCILIATION.md",
+     "frontend/src/features/manual/manual-components.spec.ts"
     ]
    }
   },
@@ -135,8 +136,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 63,
-   "summary": "现金日程校验跨接口代次一致性；定投绑定与撤销接入并发校验及影响摘要二次确认。",
+   "revision": 64,
+   "summary": "现金日程校验跨接口代次一致性；定投绑定与撤销接入并发校验及影响摘要二次确认；补充还款覆盖率提示文案单测（消除BUDGET_CASH_OR_BOND_INPUT_UNSET原样枚举透传）。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -159,17 +160,18 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-19",
     "refs": [
      "docs/evidence/backup-liability-release-20261115.json",
-     "backend/tests/api/test_cash_and_coverage_reconciliation.py"
+     "backend/tests/api/test_cash_and_coverage_reconciliation.py",
+     "frontend/src/features/cash/coverage-banner.spec.ts"
     ]
    }
   },
   {
    "id": "api-ui",
-   "revision": 239,
-   "summary": "随v4.2.3上线：完成数据血缘拓扑1-3阶段升级（运行级实证、lineage清单、channel_groups/sources分页、时间线v2与5列重心缩放画布）及Web+Android同步发布。",
+   "revision": 240,
+   "summary": "随v4.2.4准备发布（Skydive巡检修复）：引入PrivateAmountInput脱敏输入消除密码保存弹窗与份额明文泄漏，修复投资持仓费率400报错，优化风险时间线分组标题、文案指引及管理监控血缘检索、历史回放状态同步与移动端跳转操作。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -213,6 +215,7 @@
    "evidence": {
     "as_of": "2026-12-19",
     "refs": [
+     "backend/tests/api/test_fund_product_summary.py",
      "backend/tests/api/test_system_contracts.py",
      "backend/tests/api/test_lineage_contract_parity.py",
      "backend/tests/api/test_system_monitor_sources.py",
@@ -581,11 +584,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "43d1d5dbde64f370f335118be6bba9e7e897b863ea2e08998fbae25b8c1075f2",
-   "frontend": "ce8d4b24d5e1998c2bac2ff5e2bc48d323e09397d3379759c7f786f607d0b7da",
+   "backend": "42cc6e50721e5056c5ae96cb32521b8ae6e7731e283532d43e93e82219a2014c",
+   "frontend": "3927e982458420027400b43eda5f86d73f1efc202aeaf4d789cae6e7555b42bb",
    "tooling": "44af0a1c683a7a07e4ec0b7011fb1c7543df214ef7e6b8a9b330b4bca9bd645c",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "5608c6f1a391552d3597c9eca9f48bd1b3929ca36ca8761acb8b29153415842d"
+   "references": "de63d30876c4dbac5fc8bc1c9f488877d40cdf002d2a8b267615602f50ef3242"
   }
  }
 }

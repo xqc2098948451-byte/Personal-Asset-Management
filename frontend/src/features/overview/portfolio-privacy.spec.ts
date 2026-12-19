@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { vi, expect, it } from 'vitest'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
@@ -8,7 +8,9 @@ import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
 import BondsView from '../../views/BondsView.vue'
 import BondPortfolioTrial from '../bonds/BondPortfolioTrial.vue'
 import DcaTable from '../read/DcaTable.vue'
-import { dca } from '../read/assets'
+import HoldingsTable from '../read/HoldingsTable.vue'
+import BondHoldingsTable from '../bonds/BondHoldingsTable.vue'
+import { dca, holding } from '../read/assets'
 import LedgerExport from '../history/LedgerExport.vue'
 import IncomeAssumptions from '../finance/IncomeAssumptions.vue'
 import { newState } from '../finance/contracts'
@@ -40,14 +42,46 @@ it('弹窗挂载后请求持仓，隐私切换保留百分比', async () => {
   }
 })
 
+it('隐私模式遮住份额、在途份额和展开后的债券面额', async () => {
+  const previous = privacyMode.value
+  const fund = holding(wire.assets.gold.data.funds[0])
+  const bond = holding(wire.assets.bonds.data.holdings[0])
+  const funds = mount(HoldingsTable, { props: { rows: [{ ...fund, units: '7654321',
+    pending_fields: { ...fund.pending_fields, units: '9876543' } }] } })
+  const bonds = mount(BondHoldingsTable, { props: { rows: [{ ...bond, face_amount: '4567890' }] } })
+  try {
+    privacyMode.value = true
+    await bonds.get('.holding-details-toggle').trigger('click')
+    expect(funds.text()).toContain('在途份额 ****')
+    expect(funds.text()).not.toMatch(/7654321|9876543/)
+    expect(bonds.text()).toContain('面额****')
+    privacyMode.value = false
+    await nextTick()
+    expect(funds.text()).toContain('7654321 份')
+    expect(funds.text()).toContain('9876543 份')
+    expect(bonds.text()).toContain('4567890')
+  } finally {
+    privacyMode.value = previous
+    funds.unmount()
+    bonds.unmount()
+  }
+})
+
 it('同批持仓先显示，产品概要返回后补充费率', async () => {
   const equity = clone(wire.assets.equity)
   equity.data.holdings[0]!.asset_code = '123456'
-  const transport = fixtureTransport({ '/api/v1/equity/': equity })
+  const gold = clone(wire.assets.gold)
+  gold.data.funds[0]!.asset_code = '654321'
+  const requests: string[] = []
+  const transport = fixtureTransport({ '/api/v1/equity/': equity, '/api/v1/gold/': gold })
   let release!: () => void
   const pending = new Promise<void>(resolve => { release = resolve })
   const client = { async request<T>(path: string): Promise<T> {
     if (!path.startsWith('/api/v1/fund-product-summary/')) return transport.request<T>(path)
+    requests.push(path)
+    if (path === '/api/v1/fund-product-summary/') return {
+      schema_version: 'fund-product-summary-v1', data: { admitted_codes: ['123456'] },
+    } as T
     await pending
     return { schema_version: 'fund-product-summary-v1', data: { code: '123456', issue: null, summary: {
       version: 'EID_PRODUCT_SUMMARY_V1', code: '123456', currency: 'CNY', customer: 'ORDINARY',
@@ -60,6 +94,8 @@ it('同批持仓先显示，产品概要返回后补充费率', async () => {
   await flushPromises()
   expect(wrapper.get('tbody tr').text()).toContain('123456')
   expect(wrapper.get('tbody td:last-child').text()).toBe('加载中…')
+  expect(requests).toEqual(['/api/v1/fund-product-summary/', '/api/v1/fund-product-summary/?code=123456'])
+  expect(wrapper.findAll('tbody tr').find(row => row.text().includes('654321'))?.text()).toContain('暂无数据')
   release()
   await flushPromises()
   expect(wrapper.get('tbody td:last-child').text()).toBe('1.25%')
@@ -127,7 +163,7 @@ it('定投明细和续作预算随隐私切换，公开报价可见且保留导�
   const plans = mount(DcaTable, { props: { rows: [plan], holdings: [] } })
   const trial = mount(BondPortfolioTrial, { props: { transport, active: false, rolloverDraft:
     { code: 'OLD', name: '合成到期券', amount: '76543.21', maturityDate: '2027-05-15' } } })
-  const bonds = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
+  const bonds = mount(BondsView, { props: { transport }, global: { components: { RouterLink: RouterLinkStub }, stubs: { ManualConfirmationDrawer: true } } })
   const ledger = mount(LedgerExport, { props: { client: transport } })
   try {
     await flushPromises()
@@ -173,7 +209,8 @@ it('masks trial amounts and preserves drafts when focus leaves the trial', async
     privacyMode.value = true
     await nextTick()
     expect(w.get('.trial-result').text()).not.toMatch(/(111|222|333|444|555)\.00/)
-    expect(w.findAll('input[type=password]')).toHaveLength(4)
+    expect(w.findAll('input[type=password]')).toHaveLength(0)
+    expect(input.element.value).toBe('****')
     input.element.focus()
     window.dispatchEvent(new Event('blur'))
     expect(document.activeElement).not.toBe(input.element)

@@ -174,11 +174,15 @@ const playbackCatalog = shallowRef<typeof topology.value>()
 const hostHistory = shallowRef<Timeline>()
 function inspectHistory(range: string, at: string | null, data?: Timeline) {
   if (!at) playbackCatalog.value = undefined
-  else playbackCatalog.value ??= topology.value
+  else if (!busy.value || healthData.value) playbackCatalog.value ??= topology.value
   selection.range = range
   selection.cursorAt = at
   timeline.value = at ? data : undefined
 }
+// A restored timeline can arrive before the initial health catalog.
+watch(busy, loading => {
+  if (!loading && selection.cursorAt) playbackCatalog.value ??= topology.value
+})
 const laneFilter = ref<string | null>(null)
 const openTask = ref<{ lane: string; trace?: boolean; jobKey?: string; runId?: string } | null>(null)
 const traceLanes = computed(() => {
@@ -260,9 +264,8 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
         <CalendarStatus v-if="active" :path="settingsPath + '?calendar=1'" />
       </template>
     </CollectionTasks>
-    <MonitorTimeline ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
-    <p v-if="selection.cursorAt" role="status">当前目录上的历史时段回放 · 目录和依赖关系固定于进入回放时，其他面板继续实时更新。</p>
-    <PipelineTopology :timeline="timeline" ref="pipeline" :graph="playbackCatalog ?? topology" :selection="selection" :historical="!!healthData && !currentHealth"
+    <MonitorTimeline persist ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
+    <PipelineTopology @clear-cursor="timelinePanel?.returnLive()" :timeline="timeline" ref="pipeline" :graph="playbackCatalog ?? topology" :selection="selection" :historical="!!healthData && !currentHealth"
       :problem-ids="topology.problemIds" @problems="overview?.showRelated($event)"
       @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
     <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />

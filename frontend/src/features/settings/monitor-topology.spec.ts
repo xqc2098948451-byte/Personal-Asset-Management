@@ -362,7 +362,11 @@ it('preserves the viewport on polling and only resizes on dimension changes', as
     notify()
     notify()
     expect(chart.resize).toHaveBeenCalledTimes(1)
+    const canvas = wrapper.get<HTMLElement>('.viewport > div').element
+    await wrapper.findAll('button').find(b => b.text() === '100%')!.trigger('click')
+    expect(parseInt(canvas.style.height)).toBeGreaterThan(420)
     await wrapper.findAll('button').find(b => b.text() === '重置视角')!.trigger('click')
+    expect(parseInt(canvas.style.height)).toBeLessThanOrEqual(420)
     expect(chart.setOption).toHaveBeenLastCalledWith(expect.anything(), true)
     expect(init).toHaveBeenCalledTimes(1)
   } finally {
@@ -411,4 +415,34 @@ if (contractDir) it('decodes the Django health, cursor and timeline envelopes', 
   const current = readTimeline(read('timeline2'))
   expect(current.buckets).toMatchObject(old.buckets)
   expect(current.requests).toHaveLength(288)
+})
+
+it('filters the picker independently of the graph and labels paginated fund sources', async () => {
+  const data = graph()
+  const source = data.nodes.find(n => n.id === 'source:SOURCE04')!
+  source.channel = { total: 2, failed: 0, partial: 0, degraded: 0, unknown: 0, paginated: true,
+    unhealthySamples: [], unmapped: [] }
+  const { selection } = useMonitorSelection()
+  selection.entityId = source.id
+  const page = (kind: string, next_cursor: string | null) => ({ schema_version: 'system-monitor-v1', data: {
+    sources: [{ source_id: kind, identifier: 'eid-purchase-monitor-' + kind + '-000307', version: 'v1',
+      status: 'HEALTHY', last_attempt_at: null, last_outcome: null, enabled: true }], next_cursor,
+  } })
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(page('catalog', 'next')).mockResolvedValueOnce(page('document', null))
+  const panel = mount(PipelineTopology, { props: { graph: data, selection, historical: false } })
+  try {
+    await panel.get('input[type=search]').setValue('申购公告')
+    const options = panel.findAll('optgroup option')
+    expect(options.length).toBeGreaterThan(0)
+    expect(options.every(option => option.text().includes('申购公告'))).toBe(true)
+    await panel.get('aside details button').trigger('click')
+    await flushPromises()
+    expect(panel.text()).toContain('已加载 1 / 总计 2 条')
+    expect(panel.get('aside article strong').text()).toContain('易方达黄金ETF联接A · 000307 · 基金申购公告目录')
+    await panel.findAll('button').find(b => b.text() === '加载更多')!.trigger('click')
+    await flushPromises()
+    expect(panel.text()).toContain('已加载 2 / 总计 2 条')
+    expect(panel.text()).toContain('基金申购公告原文')
+    expect(panel.get('aside article details').attributes('open')).toBeUndefined()
+  } finally { panel.unmount(); request.mockRestore() }
 })

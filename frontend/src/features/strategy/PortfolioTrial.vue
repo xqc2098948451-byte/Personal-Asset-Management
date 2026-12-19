@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { coverageComparison, type PlanOptions } from './trialPlan'
-import { maskMoney, privacyMode } from '../theme/privacy'
+import PrivateAmountInput from '../overview/PrivateAmountInput.vue'
+import { maskMoney } from '../theme/privacy'
 import { showMinor } from '../finance/contracts'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { ApiError, type ApiClient } from '../../api/client'
@@ -11,7 +12,7 @@ import { assets, labels, scaled, display } from './allocation'
 
 const props = defineProps<{client:ApiClient; version:string; runId:string|null; dataGeneration:number|null}>()
 const legs = assets.filter(k=>k!=='equity')
-const changes = reactive<Record<string,string>>({})
+const changes = reactive(Object.fromEntries(legs.map(key => [key, ''])))
 const row = shape({ weight:nullable(decimal), boundary_gap:v=>v==null?null:decimal(v) })
 const snapshot = shape({ personal_total:decimal, strategic_base:decimal, us_share:nullable(decimal),
   over_cap:nullable(bool), floor_shortfall:nullable(decimal),
@@ -133,7 +134,7 @@ async function calculate() {
           <div class="trial-inputs">
             <label v-for="key in legs" :key="key">{{ labels[key] }}
               <input v-if="automatic && key==='cash'" :value="maskMoney(balancedCash)" readonly>
-              <input v-else v-model="changes[key]" :type="privacyMode?'password':'text'" autocomplete="off" placeholder="金额" maxlength="20" pattern="-?[0-9]{1,16}([.][0-9]{1,2})?">
+              <PrivateAmountInput v-else v-model="changes[key]" placeholder="金额" maxlength="20" pattern="-?[0-9]{1,16}([.][0-9]{1,2})?" />
             </label>
           </div>
           <label class="automatic"><input v-model="automatic" type="checkbox">自动从现金扣除净买入</label>

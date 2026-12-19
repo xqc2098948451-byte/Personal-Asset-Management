@@ -1,5 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { privacyMode } from '../theme/privacy'
 import BondPortfolioTrial from './BondPortfolioTrial.vue'
 import BondsView from '../../views/BondsView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
@@ -11,15 +12,16 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     row.client_buy_price.used_in_current_run = true; row.client_buy_price.valuation_input_binding = 'IN_CURRENT_RUN'
     row.used_in_current_run = missing
     if (missing) { row.client_sell_price.value = null; row.client_sell_price.availability = 'MISSING'; row.coverage.available_sides = ['CLIENT_BUY'] }
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
+    expect(w.get('.bond-basis').text()).toContain('收益率变动 0.01 个百分点')
     const rendered = w.get('[aria-label="债券公开报价"] tbody tr')
     expect(rendered.text()).not.toContain('客户买入方向：')
     expect(rendered.text()).not.toContain('客户卖出方向：')
     w.unmount()
   })
   it('shows buy quotations without sell price, sell yield, maturity date or availability', async () => {
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
     expect(w.findAll('[role=tab]').map(node => node.text())).toEqual(['持仓', '行情', '组合试算'])
     const table = w.find('[aria-label="债券公开报价"]')
@@ -38,7 +40,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
   it('keeps an unavailable buy price unknown and never substitutes the sell price', async () => {
     const quote = quotedBonds(); quote.data[0]!.client_buy_price.value = null
     quote.data[0]!.client_buy_price.availability = 'MISSING'; quote.data[0]!.client_buy_price.not_evaluated_reason = 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE'
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
     const row = w.find('[aria-label="债券公开报价"] tbody tr')
     expect(row.get('[data-price-side="CLIENT_BUY"]').text()).toContain('未提供')
@@ -56,7 +58,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     Object.assign(holding.modified_duration, { value: '6.75', state: 'EVALUATED', not_evaluated_reason: null })
     Object.assign(holding.dv01, { value: '3.45', state: 'EVALUATED', not_evaluated_reason: null })
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': holdings,
-      '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+      '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
     const table = w.get('.quotes-table')
     expect(table.text()).toContain('2.35')
@@ -71,7 +73,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
   it('shows unknown cost return for historical payloads without falling back to market YTM', async () => {
     const holdings = clone(wire.assets.bonds)
     Object.assign(holdings.data.holdings[0]!.ytm, { value: '0.042', state: 'EVALUATED', not_evaluated_reason: null })
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': holdings }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': holdings }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
     await w.get('.holding-row button[aria-expanded]').trigger('click')
     expect(w.get('.holding-row').text()).toContain('成本年化回报 XIRR')
@@ -81,11 +83,11 @@ describe('WU033 bond sections and independent customer quote directions', () => 
   })
   it('rejects quote sides mislabeled by the payload and retains the holdings', async () => {
     const quote = quotedBonds(); quote.data[0]!.client_buy_price.side = 'CLIENT_SELL'
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises(); expect(w.text()).toContain('999000'); expect(w.find('[role="alert"]').exists()).toBe(true); w.unmount()
   })
   it('shows API-known unavailable cashflows and source errors without inventing prices', async () => {
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': new ApiError(503, 'UNAVAILABLE') }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': new ApiError(503, 'UNAVAILABLE') }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises(); expect(w.get('[aria-labelledby=future-bond-cashflows]').text()).toContain('部分持仓合同资料不足'); expect(w.text()).toContain('UNAVAILABLE'); w.unmount()
   })
   it('keeps same-code cashflows distinct across banks and rejects ambiguous legacy matches', async () => {
@@ -99,7 +101,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
       data:{...wire.assets.cashflows.data,cashflows:[{...entry,holding_id:h.holding_id,bank_code:'ABC'},
         {...entry,holding_id:'second',bank_code:'BOC'},entry]}}
     const w = mount(BondsView,{props:{transport:fixtureTransport({'/api/v1/bonds/':bonds,
-      '/api/v1/bonds/cashflows/?limit=50&offset=0':response})},global:{stubs:{ManualConfirmationDrawer:true}}})
+      '/api/v1/bonds/cashflows/?limit=50&offset=0':response})},global:{stubs:{ManualConfirmationDrawer:true,RouterLink:true}}})
     await flushPromises()
     const rows = w.findAll('.flow-payment-table tbody tr').map(r=>r.text())
     expect(rows[0]).toContain('农业银行')
@@ -121,7 +123,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     const response = { ...cashflows, pagination: {offset:0,limit:50,count:3}, data: { ...cashflows.data, cashflows: [
       entry('2028-05-15', '250420'), entry('2027-05-15', '250420'), entry('2027-05-15', '250421'),
     ] } }
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/cashflows/?limit=50&offset=0': response }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/cashflows/?limit=50&offset=0': response }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
     const holdings = w.get('#bonds-panel-holdings[role=tabpanel]')
     const cashflowsSection = holdings.get('[aria-labelledby=future-bond-cashflows]')
@@ -159,7 +161,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
       '/api/v1/bonds/quotes/?limit=50&offset=0': quote,
       '/api/v1/bonds/trial/context/': { data: { context_hash: 'test', run_id: null, as_of: null, benchmark: null,
         missing_holdings: [], holdings: [], instruments: [], basis: 'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } },
-    }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
     const summary = w.get('.flow-summary')
     expect(summary.findAll('dt').map(node => node.text())).toEqual(['近 12 个月预计回款', '最近一笔本金到期', '全周期累计预计回款'])
@@ -190,4 +192,31 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     await flushPromises()
     w.unmount()
   })
+})
+
+it('买卖份额、总价和额外投入在失焦后脱敏，重新聚焦恢复草稿', async () => {
+  const previous = privacyMode.value
+  const transport = fixtureTransport({
+    '/api/v1/bonds/trial/context/': { data: { context_hash: 'test', run_id: null, as_of: null, benchmark: null,
+      missing_holdings: [], holdings: [], instruments: [], basis: 'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } },
+  })
+  const trial = mount(BondPortfolioTrial, { props: { transport, active: true } })
+  try {
+    privacyMode.value = true
+    await flushPromises()
+    await trial.get('[data-test=trial-mode]').setValue('RIDE')
+    await trial.findAll('button').find(button => button.text() === '添加拟卖出旧券')!.trigger('click')
+    const fields = trial.findAll<HTMLInputElement>('fieldset input[inputmode=decimal][autocomplete=off]')
+    expect(fields).toHaveLength(4)
+    for (const field of fields) {
+      expect(field.element.type).toBe('text')
+      await field.trigger('focus')
+      await field.setValue('123')
+      await field.trigger('blur')
+      expect(field.element.value).toBe('****')
+      await field.trigger('focus')
+      expect(field.element.value).toBe('123')
+      await field.trigger('blur')
+    }
+  } finally { trial.unmount(); privacyMode.value = previous }
 })

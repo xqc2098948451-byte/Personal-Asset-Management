@@ -29,16 +29,6 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
   const chart = view.getComponent({ name: 'ChartPanel' }).props('chart')
   expect(view.getComponent({ name: 'ChartPanel' }).props('collapsedTable')).toBe(true)
   expect(view.text()).toContain('测试指数（USD）从 2025-12-30 起算，至 2026-01-01')
-  const panel = mount(ChartPanel, { props: {
-    chart, compact: true, collapsedTable: true,
-    createChart: () => ({ setOption() {}, resize() {}, dispose() {} }),
-  } })
-  expect(panel.get('details').attributes('open')).toBeUndefined()
-  await panel.get('summary').trigger('click')
-  expect(panel.get('details').attributes('open')).toBeDefined()
-  expect(panel.get('table caption').text()).toContain('累计收益率')
-  expect(panel.findAll('tbody tr')).toHaveLength(3)
-  panel.unmount()
   expect(view.text()).toContain('人民币 CNY')
   expect(view.text()).toContain('ACT/365')
   expect(view.text()).toContain('币种不同，仅作走势参考')
@@ -65,6 +55,18 @@ it('shows recovery, missing MWR and switches performance windows', async () => {
   expect(view.get('.basis').text()).not.toContain('含缺日估值近似')
   expect(paths).toEqual(['/api/v1/performance/?window=ALL', '/api/v1/performance/?window=1M'])
   view.unmount()
+
+  // Mount the real panel only after the parent has finished switching windows with its stub.
+  const panel = mount(ChartPanel, { props: {
+    chart, compact: true, collapsedTable: true,
+    createChart: () => ({ setOption() {}, resize() {}, dispose() {} }),
+  } })
+  expect(panel.get('details').attributes('open')).toBeUndefined()
+  await panel.get('summary').trigger('click')
+  expect(panel.get('details').attributes('open')).toBeDefined()
+  expect(panel.get('table caption').text()).toContain('累计收益率')
+  expect(panel.findAll('tbody tr')).toHaveLength(3)
+  panel.unmount()
 })
 
 it.each(['-0.00000001','0.00000001','-0.000'])('guards signed cash changes and mismatched dates (%s)',async amount=>{

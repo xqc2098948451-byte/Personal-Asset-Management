@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PrivateAmountInput from '../overview/PrivateAmountInput.vue'
+import { maskMoney } from '../theme/privacy'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, useId, watch } from 'vue'
 import CommandDrawer from '../commands/CommandDrawer.vue'
 import { api, draftMemory, unresolvedMutations } from '../../api/client'
@@ -420,7 +422,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
       <p v-if="!initialAction && !archiveHoldingId">上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
       <details v-if="!initialAction && !archiveHoldingId"><summary>上月（{{ state.context?.previous_period ?? '尚无记录' }}）已确认值</summary>
         <p v-if="!state.context?.previous_period_facts.length">尚无上月确认记录。</p>
-        <ul><li v-for="row in state.context?.previous_period_facts" :key="rowId(row)">{{ rowTitle(row) }} · {{ amount(balance(row)) }} · 截至 {{ row.as_of_date }}</li></ul>
+        <ul><li v-for="row in state.context?.previous_period_facts" :key="rowId(row)">{{ rowTitle(row) }} · {{ maskMoney(amount(balance(row))) }} · 截至 {{ row.as_of_date }}</li></ul>
       </details>
       <p v-if="state.message" :role="state.phase === 'saved' ? 'status' : 'alert'" :class="state.phase === 'saved' ? 'manual-success' : 'manual-message'">{{ state.message }}</p>
       <button v-if="blockedAction && session.otherPendingOperation" type="button" :disabled="state.busy"
@@ -465,7 +467,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
             <template v-if="!initialAction">
             <section v-for="row in current" :key="rowId(row)" class="manual-fact-card" :aria-label="rowTitle(row)">
               <h3>{{ rowTitle(row) }} <span v-if="row.archived" class="manual-note">已归档 · 只读</span></h3>
-              <p>已确认值：{{ amount(balance(row)) }}<span v-if="row.total_cost">；总成本 {{ amount(row.total_cost) }}</span> · 截至 {{ row.as_of_date }}</p>
+              <p>已确认值：{{ maskMoney(amount(balance(row))) }}<span v-if="row.total_cost">；总成本 {{ maskMoney(amount(row.total_cost)) }}</span> · 截至 {{ row.as_of_date }}</p>
               <div v-if="!row.archived" class="manual-actions">
                 <button type="button" @click="session.selectCurrent(rowId(row))">编辑事实</button>
                 <button v-if="state.context?.carry_forward_candidates.some(item => (item.holding_id ?? item.position_id) === rowId(row))" type="button" @click="session.carry(rowId(row))">沿用为草稿</button>
@@ -507,7 +509,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
               <p v-if="module === 'equity' && plan.plan_id && plan.operation === 'CREATE' && holdingFundName(plan.fund_code) !== '名称未提供'" class="manual-note">{{ holdingFundName(plan.fund_code) }}</p>
               <label><span>计划生效日期<small v-if="initialAction?.kind === 'dca-edit'"> · {{ labels[dcaIdentity(plan)] }}</small></span>
                 <input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed(true)"></label>
-              <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" placeholder="如 500.00" inputmode="decimal" required @input="session.changed(true)"></label>
+              <label>当前定投金额（元）<PrivateAmountInput v-model="plan.amount.value" aria-label="当前定投金额（元）" placeholder="如 500.00" required @input="session.changed(true)" /></label>
               <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed(true)"><option value="DAILY">每日（自然日）</option><option value="WORKDAY">每个申购开放日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <p v-if="module === 'gold'" class="manual-note">{{ goldIdentity(dcaCode(plan))?.name ?? '名称未提供' }} · {{ goldIdentity(dcaCode(plan))?.category ?? '分类待核验' }}</p>
               <GoldNameSource v-if="module === 'gold'" :code="dcaCode(plan)" />

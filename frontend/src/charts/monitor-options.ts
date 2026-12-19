@@ -12,7 +12,7 @@ const colors = {
   dark: { success: '#34D399', ink: '#F8FAFC', muted: '#90A0BA', accent: '#818CF8', warning: '#FBBF24', danger: '#FB7185', surface: '#171E2E' },
 }
 
-export function monitorOptions(graph: Topology, path: Set<string>, selected: string | null, theme: Theme, width: number) {
+export function monitorOptions(graph: Topology, path: Set<string>, selected: string | null, theme: Theme, width: number, height = graphHeight(graph)) {
   const palette = colors[theme]
   const names = new Map(graph.nodes.map(node => [node.id, operationalLabel(node.label)]))
   const index = indexEdges(graph.edges)
@@ -63,25 +63,33 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
   const first = Math.max(0, groups.findIndex(group => group.length))
   const last = Math.max(first, ...groups.map((group, i) => group.length ? i : 0))
   const inset = first === last ? 0 : 0.5
+  const top = 22, bottom = 50
+  const available = Math.max(1, height - top - bottom)
+  // In the fitted view, put labels beside closely spaced nodes. At 100% every row has 54px.
+  const compact = available / (span / 54) < 44
+  const offset = compact ? Math.max(0, cell / 2 - 16) : 0
   const series: GraphSeriesOption = {
     type: 'graph', layout: 'none', roam: true, scaleLimit: { min: 0.5, max: 2.2 },
-    left: (first + inset) * cell,
-    right: (4 - last + inset) * cell, top: 18, bottom: 38,
+    left: (first + inset) * cell - offset,
+    right: (4 - last + inset) * cell + offset, top, bottom,
     edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 7, emphasis: { scale: false },
     data: ordered.map(node => {
       const fault = faults.has(node.id)
       const col = columns[node.type]
       const active = path.has(node.id)
+      const gap = available / Math.max(1, groups[col].length - 1)
+      const showLabel = gap >= 16 || selected === node.id
       const opacity = !path.size || active ? 1 : 0.24
       return {
         id: node.id, name: node.id, x: col * cell,
         y: y.get(node.id)!,
         symbol: fault ? 'diamond' : 'circle',
-        symbolSize: selected === node.id ? 22 : fault ? 18 : 13,
+        symbolSize: selected === node.id ? 22 : Math.min(fault ? 18 : 13, Math.max(5, gap - 5)),
         itemStyle: { opacity, color: fault ? palette.danger : active ? palette.accent : palette.muted,
           borderWidth: selected === node.id ? 4 : fault ? 3 : 1,
           borderColor: selected === node.id ? palette.accent : fault ? palette.danger : palette.surface },
-        label: { show: true, position: 'bottom', color: palette.ink, width: cell - 10, overflow: 'truncate',
+        label: { show: showLabel, position: compact ? 'right' : 'bottom', color: palette.ink,
+          width: Math.max(1, cell - (compact ? 36 : 10)), overflow: 'truncate',
           opacity, fontWeight: fault ? 'bold' : 'normal', formatter: () => operationalLabel(node.label) },
         tooltip: { formatter: () => [names.get(node.id), operationalLabel(node.status), operationalLabel(node.evidence)].join('\n') },
       }
@@ -101,7 +109,7 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
 export function graphHeight(graph: Topology) {
   const counts = [0, 0, 0, 0, 0]
   for (const node of graph.nodes) counts[columns[node.type]]++
-  return Math.max(4, ...counts) * 54 + 2
+  return Math.max(4, ...counts) * 54 + 18
 }
 
 export function timelineOptions(data: Timeline, theme: Theme, cursor: string | null, tab?: Lane, metric: 'jobs' | 'requests' = 'jobs') {

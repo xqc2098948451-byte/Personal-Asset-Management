@@ -1,15 +1,18 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import { privacyMode } from '../theme/privacy'
 import { ApiClient } from '../../api/client'
 import { fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { comparisonFixture, planFixture } from '../../../tests/fixtures/trial-plan'
 import { coverageComparison, decodePlan, planPath, positiveMinor } from './trialPlan'
 import { assets, distances } from './allocation'
 import PortfolioTrial from './PortfolioTrial.vue'
+import StrategyView from '../../views/StrategyView.vue'
 import RiskTimeline from '../risk/RiskTimeline.vue'
 import AllocationWorkbench from './AllocationWorkbench.vue'
 import { parseVersion } from './model'
 import contract from '../../../tests/fixtures/strategy-contract.json'
+import template from '../../../tests/fixtures/strategy-v4.json'
 
 it('keeps signed gaps at both boundaries and rounds only for display',()=>{
   expect(distances('1000','0.45','0.5','0.6')).toEqual({amount:'450.00',gap:'50.00',mid:'100.00',pp:'-5.00'})
@@ -34,7 +37,18 @@ it('submits signed decimal text only on demand and invalidates edited results',a
   const client = fixtureTransport({[path]:{...wire.assets.overview,data:{before,after:{...before,over_cap:true},floor_delta:'0'}}})
   const view = mount(PortfolioTrial,{props:{client:client as unknown as ApiClient,version:wire.assets.overview.strategy_version_id,
     runId:wire.assets.overview.run_id,dataGeneration:wire.assets.overview.data_generation}})
-  await view.get('input').setValue('-1.05')
+  const amount = view.get<HTMLInputElement>('.trial-inputs input')
+  const previous = privacyMode.value
+  try {
+    privacyMode.value = true
+    await amount.trigger('focus')
+    await amount.setValue('-1.05')
+    await amount.trigger('blur')
+    expect(amount.element.type).toBe('text')
+    expect(amount.element.value).toBe('****')
+    await amount.trigger('focus')
+    expect(amount.element.value).toBe('-1.05')
+  } finally { privacyMode.value = previous }
   expect(client.calls).toHaveLength(0)
   await view.get('form').trigger('submit')
   await flushPromises()
@@ -42,6 +56,50 @@ it('submits signed decimal text only on demand and invalidates edited results',a
   expect(view.text()).toContain('超过 75%')
   await view.get('input').setValue('1')
   expect(view.find('.comparison').exists()).toBe(false)
+  view.unmount()
+})
+
+it('离开执行页后清除假设流入临时试算草稿', async () => {
+  const overview = { ...wire.assets.overview, strategy_version_id: contract.current.data.id }
+  const plan = { ...planFixture(), strategy_version_id: contract.current.data.id, run_id: overview.run_id, data_generation: overview.data_generation }
+  const current = { ...contract.current, data: { ...contract.current.data, schema_version: 4, configuration: template } }
+  const routes: Record<string, unknown> = {
+    '/api/v1/strategies/current/': current,
+    '/api/v1/overview/': overview,
+    [planPath]: { ...overview, data: plan },
+  }
+  const client = new ApiClient(async path => {
+    const url = String(path)
+    const body = url in routes ? routes[url] : url.includes('?') ? contract.history : {}
+    return new Response(JSON.stringify(body), { status: url in routes || url.includes('?') ? 200 : 404 })
+  })
+  const view = mount(StrategyView, { props: { client } })
+  await flushPromises()
+  const execution = view.get('[data-strategy-tab="execution"]')
+  await execution.trigger('click')
+  await flushPromises()
+  await view.get('.plan-controls select').setValue('HYPOTHETICAL_INFLOW')
+  await view.get('.plan-controls input').setValue('1000')
+  await view.get('[data-strategy-tab="allocation"]').trigger('click')
+  await execution.trigger('click')
+  await flushPromises()
+  expect((view.get('.plan-controls select').element as HTMLSelectElement).value).toBe('EXISTING_CASH')
+  expect(view.text()).not.toContain('假设流入 H')
+  expect(view.get<HTMLInputElement>('.plan-controls input').element.value).toBe('3.00')
+  await view.get('.plan-controls select').setValue('HYPOTHETICAL_INFLOW')
+  expect(view.get<HTMLInputElement>('.plan-controls input').element.value).toBe('')
+  view.unmount()
+})
+
+it('折叠标题区分配置范围和单笔持仓', async () => {
+  const client = fixtureTransport({ '/api/v1/risk/?current_or_resolved=current': wire.assets.risk })
+  const view = mount(RiskTimeline, { props: { client, open: true } })
+  await flushPromises()
+  const titles = view.findAll('details summary').map(row => row.text())
+  for (const asset of ['债券', '股票', '黄金', 'S&P 500', 'Nasdaq 100']) {
+    expect(titles.some(title => title.startsWith(asset))).toBe(true)
+  }
+  expect(titles.filter(title => /^持仓 · [a-f0-9]{6}/.test(title))).toHaveLength(2)
   view.unmount()
 })
 
@@ -150,6 +208,26 @@ it('uses the returned partial legs and retains the hypothetical cash remainder f
     expect(workbench.get('.budget button').attributes('disabled')).toBeDefined()
   }
   await workbench.get('select').setValue('HYPOTHETICAL_INFLOW')
+  const previous = privacyMode.value
+  try {
+    privacyMode.value = true
+    const input = workbench.get<HTMLInputElement>('.plan-controls input')
+    await input.trigger('focus')
+    await input.setValue('25')
+    expect(input.element.type).toBe('text')
+    await input.trigger('blur')
+    expect(input.element.value).toBe('****')
+    await input.trigger('focus')
+    expect(input.element.value).toBe('25')
+    await workbench.get('select').setValue('EXISTING_CASH')
+    const handoff = workbench.get<HTMLInputElement>('.budget input')
+    expect(handoff.element.type).toBe('text')
+    expect(handoff.element.value).toBe('****')
+    await handoff.trigger('focus')
+    expect(handoff.element.value).toBe('3.00')
+    await workbench.get('select').setValue('HYPOTHETICAL_INFLOW')
+    expect(workbench.get<HTMLInputElement>('.plan-controls input').element.value).toBe('')
+  } finally { privacyMode.value = previous }
   await workbench.get('.plan-controls input').setValue('10')
   plan.data=planFixture(1000)
   await workbench.get('.plan-controls button').trigger('click')

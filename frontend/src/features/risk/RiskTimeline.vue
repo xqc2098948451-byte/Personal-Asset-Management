@@ -33,13 +33,16 @@ const history = useResource(async()=>{
 watch(() => props.open, open => { if (!open) resolved.value = false })
 watch(resolved, selected => { if (selected && props.open !== false) void history.ensure() })
 const resource = computed(() => resolved.value ? history : current)
+function scopeTitle(scope: string) {
+  return scope.startsWith('holding_') ? label(scope) + ' · ' + scope.slice(-6) : label(scope)
+}
 const groups = computed(() => {
   const events = resolved.value ? history.value.value?.events : current.value.value
   const grouped = new Map<string, NonNullable<typeof events>[number][]>()
   for (const event of [...(events ?? [])].sort((a,b) => Date.parse(b.at) - Date.parse(a.at))) {
     const { definition, reason } = event.finding
-    const id = JSON.stringify(event.resolved ? [event.at.slice(0,10), event.resolved]
-      : [definition.module, definition.rule_id, reason])
+    const id = JSON.stringify(event.resolved ? [event.at.slice(0,10), event.resolved, definition.scope]
+      : [definition.module, definition.rule_id, definition.scope, reason])
     const rows = grouped.get(id) ?? []
     rows.push(event)
     grouped.set(id, rows)
@@ -49,7 +52,7 @@ const groups = computed(() => {
     const title = resolved ? at.slice(0,10) + ' · ' + label(resolved)
       : finding.reason?.includes('PURCHASE_CONSTRAINT_MISSING') ? '申购约束待核验'
       : label(finding.definition.module) + ' · ' + (finding.reason ? reason(finding.reason) : finding.definition.rule_id)
-    return { id, title, rows }
+    return { id, title: scopeTitle(finding.definition.scope) + ' · ' + title, rows }
   })
 })
 watch(ownerKey, () => { if (props.open) emit('close') }, { flush: 'sync' })
@@ -84,7 +87,7 @@ watch([() => props.open === undefined ? resolved.value : props.open && !resolved
         <li v-for="event in group.rows" :key="event.id">
           <time :datetime="event.at">{{ new Date(event.at).toLocaleString('zh-CN') }}</time>
           <b>{{ label(event.finding.status) }}</b>
-          {{ label(event.finding.definition.module) }} · {{ label(event.finding.definition.scope) }}<template v-if="event.finding.definition.scope.startsWith('holding_')"> · {{ event.finding.definition.scope.slice(-6) }}</template>
+          {{ label(event.finding.definition.module) }} · {{ scopeTitle(event.finding.definition.scope) }}
           <small>{{ event.finding.reason ? reason(event.finding.reason) : event.finding.definition.rule_id }}</small>
         </li>
       </ol>

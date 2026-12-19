@@ -142,6 +142,10 @@ function dismissIssueBackdrop(event: MouseEvent) {
           <dt>影响</dt><dd>{{ row.impact }}</dd>
           <dt>建议</dt><dd>{{ priorityAction(row) }}</dd>
         </dl>
+        <div v-if="topology || traceLanes?.has(row.id)" class="priority-actions">
+          <button v-if="topology" type="button" @click="emit('selectEntity', row)">定位血缘</button>
+          <button v-if="traceLanes?.has(row.id)" type="button" aria-haspopup="dialog" @click="emit('trace', row)">执行追踪</button>
+        </div>
       </article>
     </div>
     <p v-if="initialLoading" role="status" class="read-notice">正在读取资料…</p>
@@ -218,6 +222,8 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .priorities dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13px; line-height: 1.55; margin: 0; }
 .priorities dt { color: var(--pam-muted); }
 .priorities dd { margin: 0; }
+.priority-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.priority-actions button { min-height: 44px; padding: 6px 12px; color: var(--pam-link); background: var(--pam-accent-soft); border: 1px solid var(--pam-accent-border); }
 @media(max-width: 480px) {
   .monitor-summary .issue-summary { display: grid; gap: 4px; grid-template-columns: 1fr auto; }
   .issue-summary .view-all { grid-area: 1 / 2 / 3; min-height: 42px; }
