@@ -9,14 +9,20 @@ from .patterns import _DAY, _PUBLICATION_FOOTER, _PUBLICATION_LABEL
 def _bosera_holiday_only(text, body, title, shares, published, calendar):
     """A calendar closure expires on the next open day. It cannot lift an existing cap."""
     heading = _matching_heading(body, title)
-    cny = {'050025': 'A', '006075': 'C', '018738': 'E'}
-    usd = {'013425': 'A', '013499': 'C'}
+    nasdaq = title.startswith('博时纳斯达克100')
+    if nasdaq:
+        cny = {'016055': 'A', '016057': 'C', '024237': 'I'}
+        usd = {'016056': 'A', '016058': 'C'}
+    else:
+        cny = {'050025': 'A', '006075': 'C', '018738': 'E'}
+        usd = {'013425': 'A', '013499': 'C'}
     if (not heading or {code: kind for code, kind in shares.items() if code not in usd} != cny
             or any(code in shares and shares[code] != kind for code, kind in usd.items())
             or len(re.findall(_PUBLICATION_LABEL, body)) != 1 or '基金主代码' in body):
         return False
     stamp = re.match(rf'公告送出日期:?({_DAY})', body[len(heading):])
-    footer = _PUBLICATION_FOOTER.search(unicodedata.normalize('NFKC', text))
+    footer = (_PUBLICATION_FOOTER.search(unicodedata.normalize('NFKC', text))
+              or re.search(rf'博时基金管理有限公司({_DAY})[。.]?$', body))
     if (not stamp or _day(stamp[1]) != published or published[:4] != str(calendar.year)
             or footer and _day(footer[1]) != published):
         return False
@@ -33,10 +39,14 @@ def _bosera_holiday_only(text, body, title, shares, published, calendar):
     opening = before.split('。', 1)[0]
     expected_fields = {(kind, '人民币', code) for code, kind in cny.items()}
     expected_fields.update((kind, '美元现汇', code) for code, kind in usd.items())
-    expected_fields.add(('T', '人民币', '031837'))
+    expected_fields.add(('T', '人民币', '030171' if nasdaq else '031837'))
+    if nasdaq:
+        opening = opening.replace('I类份额:024237', 'I类份额(人民币):024237')
     fields = re.findall(r'([A-Z])类份额\(([^()]{1,12})\):([0-9]{6})(?![0-9])', opening)
     if (set(fields) != expected_fields or opening.count('类份额(') != len(expected_fields)
-            or any(content.count(code) != 1 for _, _, code in expected_fields)):
+            or opening.count('类份额') != len(expected_fields)
+            or sorted(re.findall(r'[0-9]{6,}', content.replace('博时一线通:95105568', '')))
+            != sorted(code for _, _, code in expected_fields)):
         return False
     # Exclude the contract's conditional closure language, not a second operative rule.
     before = before.replace('因节假日而暂停交易,基金管理人可以暂停本基金的申购赎回等业务', '')

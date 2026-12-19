@@ -42,7 +42,8 @@ def related_title(title):
 
 
 def t_share_title(title):
-    return bool(re.search(r'T类(?:基金)?份额+(?:暂停|恢复|调整)', compact(title)))
+    return bool(re.search(r'T类(?:基金)?份额+(?:暂停|恢复|调整|开放日常申购|2026年境外主要投资场所节假日暂停申购)',
+                          compact(title)))
 
 
 def extract_pdf(body):
@@ -89,6 +90,238 @@ def _dual_channel_caps(text, share_classes):
     return dates.pop(), limits
 
 
+_T_TABLES = {
+    '016055': ('030171',),
+    '050025': ('031837',),
+    '270042': ('270042', '006479', '021778', '030959', '000055', '006480'),
+    '539001': ('012751', '539001', '012753', '012752', '023422', '031065'),
+}
+_CLASS = r'[ACDEFIY](?:类|人民币|美元|、)|(?:人民币|美元)[ACDEFIY]'
+_HUATAI_T = (r'华泰柏瑞纳斯达克100(?:ETF|交易型开放式指数证券投资基金)'
+             r'(?:发起式)?联接(?:基金)?(?:\(QDII\))?T类份额')
+
+
+def _v6_dates(text, source_date):
+    published = re.findall(r'公告送出日期:?' + DATE, text)
+    if len(published) != text.count('公告送出日期') or any(
+            f'{y}-{m.zfill(2)}-{d.zfill(2)}' != source_date for y, m, d in published):
+        raise ValueError('Conflicting publication date.')
+    table = (r'(?:(?:调整|暂停)(?:大额)?申购(?:\(含定期定额投资\))?起始日'
+             r'|恢复(?:申购|定期定额投资|转换转入|定期定额和不定额投资)(?:日|(?:业务\(限制大额\))?起始日)):?')
+    return ({_day(m) for m in re.finditer(table + DATE, text)}
+            | {_day(m) for m in re.finditer(DATE + '起(?!暂停了本基金)', text)})
+
+
+def _table_rows(text):
+    """Move interleaved cells only when the remaining label is recognized."""
+    codes = '下属分级基金的交易代码'
+    for split in range(1, len(codes)):
+        text = re.sub(codes[:split] + r'([0-9]{36})' + codes[split:], codes + r'\1', text)
+    text = re.sub(r'下属分级基金的限制([-–—]{3}10,000\.00[-–—]{2})申购金额\(单位:元\)',
+                  r'下属分级基金的限制申购金额(单位:元)\1', text)
+    label = (r'(?:暂停|恢复)(?:(?:大额)?申购(?:、定期定额投资)?'
+             r'|(?:(?:大额)?申购)?\(转换转入、定期定额和不定额投资\))')
+
+    def reorder(match):
+        heading = match[1] + match[3]
+        if not re.fullmatch(label, heading):
+            return match[0]
+        return '该分级基金是否' + heading + match[2]
+
+    return re.sub(r'该分级基金是否([^。;是否–—-]{1,32})([-–—是否]{6})([额申购、定期投资和不转换入()]{0,32})',
+                  reorder, text)
+
+
+def _v6_t_only(parent, title, text):
+    body = text.removeprefix(title)
+    main = re.findall(r'基金主代码:?([0-9]{6})(?![0-9])', body)
+    if re.search(_CLASS, title) or (main and set(main) != {parent}):
+        return False
+    if parent == '019524':
+        if not re.match(_HUATAI_T, title):
+            return False
+        codes = set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', body))
+        if (re.search(_CLASS, body) or not codes <= {parent, '032048'}
+                or re.search(r'全部份额|各类份额|所有份额|(?:暂停|恢复|调整)本基金的?人民币份额', body)):
+            return False
+        return ('T类份额2026年境外主要投资场所节假日暂停申购' in title
+                and bool(re.search(r'T类份额\(基金代码:032048\)', body)))
+    if parent not in _T_TABLES or main != [parent] or '暂停' not in title:
+        return False
+    expected = _T_TABLES[parent]
+    # Layout extraction sometimes interleaves a wrapped row label and its cells.
+    body = re.sub(r'下属分级基金的([^。;]{1,90}T(?:人民币|\(人民币\)))基金简称下属分级基金的([0-9]{6})交易代码'
+                  r'该分级基金是否是暂停申购',
+                  r'下属分级基金的基金简称\1下属分级基金的交易代码\2该分级基金是否暂停申购是', body)
+    body = _table_rows(body)
+    body = re.sub(r'是否暂停(?:申购)?\(转换转入、定期定额和不定额投资\)', '是否暂停申购', body)
+    table = re.search(
+        r'下属分级基(?P<names>[^。;]{1,650}?)下属分级基金的交易代码:?'
+        r'(?P<codes>[0-9]+)(?P<cap>下属分级基金的限制申购金额\(单位:元\)[-–—]{3}10,000\.00[-–—]{2})?'
+        r'该分级基金是否暂停(?P<large>大额)?申购'
+        r'(?:\(转换转入、定期定额和不定额投资\)|、定期定额投资)?(?P<flags>[-–—否是]+)'
+        r'(?P<cap_after>下属分级基金的限制申购金额\(单位:元\)[-–—]{3}10,000\.00[-–—]{2})?', body)
+    if not table or re.search('申购|暂停|恢复|调整|开放日常|[ACDEFIY]类', table['names']):
+        return False
+    if table['codes'] != ''.join(expected):
+        return False
+    if (table['cap'] or table['cap_after']) and parent != '270042':
+        return False
+    flags = re.sub('[–—否]', '-', table['flags'])
+    if flags != {'270042': '---是--', '539001': '-----是'}.get(parent, '是'):
+        return False
+    if parent == '270042':
+        names = (table['names'][:-len('美元人民币A人民币C人民币F人民币T美元AC')] + '人民币A人民币C人民币F人民币T美元A美元C'
+                 if table['names'].endswith('美元人民币A人民币C人民币F人民币T美元AC') else table['names'])
+        if re.findall(r'(?:人民币|美元)[ACFT]', names) != [
+                '人民币A', '人民币C', '人民币F', '人民币T', '美元A', '美元C']:
+            return False
+        if table['large'] or '暂停大额申购' in title or '下属分级基金的限制' in body:
+            if (not (table['cap'] or table['cap_after']) or not table['large'] or '暂停大额申购' not in title
+                    or body.count('下属分级基金的限制申购金额') != 1
+                    or body.count('下属分级基金的限制') not in (1, 2)
+                    or (body.count('下属分级基金的限制') == 2
+                        and '下属分级基金的限制转换转入金额(单位:---10,000.00--元)' not in body)
+                    or not re.search(r'T类基金份额+暂停[^。;]{0,160}10,000\.00元', body[table.end():])
+                    or '不同份额的申请将单独计算限额' not in body
+                    or set(re.findall(r'[0-9][0-9,.]*元', body)) != {'10,000.00元'}):
+                return False
+    elif parent == '539001':
+        if re.findall(r'([ACDT])[美人]', table['names']) != list('AACCDT'):
+            return False
+    elif not table['names'].endswith(('T人民币', 'T(人民币)')) or re.search(_CLASS, table['names']):
+        return False
+    outside = body[:table.start()] + body[table.end():]
+    # A historical state and a promise to announce a future date are not changes.
+    outside = outside.replace('本基金A类、C类基金份额均已暂停申购(含转换转入、定期定额和不定额投资)业务,', '')
+    outside = re.sub(r'恢复办理申购(?:\(含转换转入、定期定额和不定额投资\))?业务的(?:具体)?时间将另行公告', '', outside)
+    t_code = expected[3] if parent == '270042' else expected[-1]
+    if (re.search(_CLASS, outside) or '是否暂停' in outside
+            or not set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', outside)) <= {parent, t_code}):
+        return False
+    outside = re.sub(
+        r'暂停(?:大额)?申购(?:\((?:[^)]{1,32}|[^。;]{1,60}保护基金份额持有人利益[^。;]{0,20})\)|、定期定额投资)?(?:起始日|的原因说明)',
+        '', outside)
+    if parent == '270042':
+        t_clause = re.compile(
+            r'(?:决定)?自20[0-9]{2}年[0-9]{1,2}月[0-9]{1,2}日起暂停([^。;]{0,90}?)T类(?:基金)?份额+的?申购'
+            r'|T类(?:基金)?份额+暂停([^。;]{0,120}?)申购')
+        for match in t_clause.finditer(outside):
+            # The fund name contains (QDII), whose letters are not share classes.
+            detail = (match[1] if match[1] is not None else match[2]).replace('(QDII)', '')
+            if re.search(r'[ACDEFIY]|暂停|恢复|开放(?!式)|调整|停止|申购', detail):
+                return False
+        outside = t_clause.sub('', outside)
+    outside = re.sub(r'T类(?:基金)?(?:人民币)?份额+的?暂停(?:大额)?申购', '', outside)
+    if re.search(r'(?:恢复|开放|停止|暂停|调整)(?:办理|接受)?(?:本基金的?)?'
+                 r'(?:全部|所有|各类|人民币)?(?:份额)?(?:大额)?申购', outside):
+        return False
+    return True
+
+
+_AMOUNT = r'[0-9]{1,15}(?:\.[0-9]{1,8})?'
+
+
+def _huatai_combined_cap(title, text):
+    text = re.sub(r'该分级基金是否限制大额申([-–—否是]+)(购(?:\(定期定额投资\))?)',
+                  r'该分级基金是否限制大额申\2\1', text)
+    text = re.sub(r'下属分级基金的限制申购金([-–—]+[0-9.]+)额', r'下属分级基金的限制申购金额\1', text)
+    scope = text.replace('中国证监会的要求或基金合同的规定公告暂停申购、赎回时除外', '')
+    if (not re.match(_HUATAI_T + '开放日常申购', title) or '限制大额申购' not in title
+            or not re.search(r'基金主代码:?019524(?![0-9])', text)
+            or re.search(r'美元|不合并计算|单独计算|分别计算|仅限|仅对|仅适用|部分渠道|特定渠道'
+                         r'|取消限额|不再限制|(?:暂停|停止)(?:办理|接受)?(?:本基金的?)?申购', title + scope)):
+        raise ValueError('Unverified combined opening scope.')
+    rule = re.search(r'自' + DATE + r'起,?本基金限制单日单个基金账户单笔或累计'
+                     rf'超过({_AMOUNT})元\(不含\4元\)的申购\(含转换转入、定期定额投资\)申请'
+                     r'\(A、C、I、T类份额合并计算\)', text)
+    table = re.search(r'下属分级基金的限制申购金额(?:\(单位:(?:人民币)?元\))?[-–—]'
+                      rf'({_AMOUNT})(?![0-9.,–—-])', text)
+    if (not rule or not table or table.end() > rule.start()
+            or text.count('合并计算') != 1 or text.count('下属分级基金的限制申购金额') != 1
+            or text.count('该分级基金是否限制大额申购') != 1
+            or not re.search(r'该分级基金是否限制大额申购\(定期定额投资\)[-–—]是(?![-–—是否])', text)
+            or Decimal(table[1]) != Decimal(rule[4])):
+        raise ValueError('Conflicting combined cap.')
+    return dict.fromkeys('ACI', rule[4])
+
+
+def _v6_caps(parent, title, text, classes):
+    if set(re.findall(r'基金主?代码:?([0-9]{6})(?![0-9])', text)) != {parent}:
+        raise ValueError('Unverified parent.')
+    scope = text.replace('全渠道(本公司直销和代销渠道)', '') if parent == '019441' else text
+    if parent == '019524':
+        caps = _huatai_combined_cap(title, text)
+        text = re.sub(r'最低(?:追加)?申购金额为人民币[0-9]+元', '', text)
+    elif re.search(r'直销|代销|仅限|仅对|仅适用|部分(?:销售|渠道)|特定渠道|机构投资者|个人投资者|不再限制|取消限额'
+                 r'|(?<!不)合并计算|(?:暂停|停止)(?:办理|接受)?(?:本基金的?)?申购|不含以上|不含本数',
+                 title + scope):
+        raise ValueError('Restricted channel or investor scope.')
+    elif parent == '019441':
+        match = re.search(r'A类份额和C类份额全渠道\(本公司直销和代销渠道\)单日单个基金账户单笔或多笔申购'
+                          rf'\(含定期定额投资\)累计金额限制调整为({_AMOUNT})元\(不含\1元\)'
+                          r'\(A类、C类份额不合并计算\)', text)
+        if (not match or '调整大额申购' not in title or text.count('累计金额限制调整为') != 1
+                or '美元' in text or re.search('[DEFIY]类', text)):
+            raise ValueError('Unverified all-channel cap.')
+        if '下属分级基金的交易代码' in text:
+            table = text.split('下属分级基金的交易代码', 1)[1].split('注:', 1)[0]
+            if (not table.startswith('019441019442031256')
+                    or re.findall('[是否]', table.replace('该分级基金是否', '')) != ['是', '是', '否']
+                    or 'T类份额暂未开放' not in text):
+                raise ValueError('Conflicting class table.')
+            cells = re.findall(r'[0-9.]+[-—–]', table)
+            if ('人民币元)' in table or cells) and [cell[:-1] for cell in cells] != [match[1] * 2]:
+                raise ValueError('Conflicting table cap.')
+        caps = dict.fromkeys(('A', 'C'), match[1])
+    elif parent == '160213':
+        match = re.search(r'自' + DATE + r'起,?恢复接受单个基金账户对本基金单日累计金额'
+                          rf'({_AMOUNT})元以下\(含\4元\)的申购及定期定额投资业务申请', text)
+        if (not match or not re.search(r'恢复(?:日常)?申购及定期定额投资业务\(限制大额\)', title)
+                or re.search(r'[ACDEFIYT]类|美元', text)):
+            raise ValueError('Unverified resumption cap.')
+        caps = dict.fromkeys(classes, match[4])
+    else:
+        if ('A类、C类及F类人民币份额恢复申购' not in title or text.count('业务限额为') != 2
+                or re.search(r'[DEIYT]类|美元份额(?!暂不支持转换业务)', text)):
+            raise ValueError('Missing class scope.')
+        text = _table_rows(text)
+        if '该分级基金是否恢复' in text and not re.search(
+                '下属分级基金的交易代码:?' + ''.join(_T_TABLES[parent])
+                + r'该分级基金是否恢复申购(?:\(转换转入、定期定额和不定额投资\))?是是是[-–—]{3}(?![-–—是否])', text):
+            raise ValueError('Conflicting resumption table.')
+        caps = {}
+        clauses = []
+        for label, kinds in [('A类人民币份额、C类人民币份额', 'AC'), ('F类人民币份额', 'F')]:
+            match = re.search(label + r'调整投资者单日单个基金账户申购(?:\([^)]{1,30}\))?'
+                              rf'(?:及转换转入)?本基金该类份额的业务限额为({_AMOUNT})元', text)
+            if not match:
+                raise ValueError('Unverified class cap.')
+            clauses.append(match)
+            caps.update(dict.fromkeys(kinds, match[1]))
+        if clauses[0].end() > clauses[1].start():
+            raise ValueError('Unverified threshold order.')
+        for match, stop in zip(clauses, (clauses[1].start(), len(text))):
+            if any(Decimal(value) != Decimal(match[1]) for value in
+                   re.findall(rf'({_AMOUNT})元', text[match.start():stop])):
+                raise ValueError('Conflicting class threshold.')
+        ac_rule = text[clauses[0].end():clauses[1].start()]
+        f_rule = text[clauses[1].end():]
+        if ('多笔累计申购' not in text or '不同份额的申请将单独计算限额' not in text
+                or f"超过{caps['A']}元(不含)金额的部分将有权确认失败" not in ac_rule
+                or not (f_rule.startswith(',申请确认规则同上')
+                        or f"超过{caps['F']}元(不含)金额的部分将有权确认失败" in f_rule)):
+            raise ValueError('Unverified aggregate threshold.')
+    if set(caps) != classes or any(not 0 < Decimal(v) < Decimal('1e15') for v in caps.values()):
+        raise ValueError('Incomplete or invalid caps.')
+    amounts = re.findall(rf'(?<![0-9.])({_AMOUNT})元', text)
+    amounts.extend(re.findall(rf'限制(?:申购|定期定额投资)金额\(单位:(?:人民币)?元\):?({_AMOUNT})',
+                              text.split('下属分级基金的交易代码', 1)[0]))
+    if not set(map(Decimal, amounts)) <= set(map(Decimal, caps.values())):
+        raise ValueError('Conflicting cap.')
+    return caps
+
+
 def parse_announcement(parent, *, title, text, source_date, instance_id, body_sha256, observed_on,
                        parser_version=PARSER_VERSION):
     from .confirmed_funds import catalog
@@ -98,6 +331,7 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
             or re.fullmatch(r'[a-f0-9]{64}', body_sha256) is None or type(observed_on) is not date
             or date.fromisoformat(source_date) > observed_on):
         raise ValueError('Exact official announcement identity/date required.')
+    raw_text = text
     text, title = compact(text), compact(title)
     scope_parser = parser_version in SCOPE_PARSER_VERSIONS
     original_text = text
@@ -111,17 +345,41 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         body_sha256=body_sha256, parse_status='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
     if not related_title(title):
         return dict(result, parse_status='IRRELEVANT', reason='NO_PURCHASE_RULE_CHANGE')
+    current = parser_version == CURRENT_PARSER_VERSION
+    combined_opening = current and parent == '019524' and 'T类份额开放日常申购' in title
+    t_table = current and not combined_opening and t_share_title(title) and (
+        parent == '019524' or parent in _T_TABLES and '暂停' in title
+        and ('下属分级基金' in text or '是否暂停' in text))
+    reviewed_cap = current and (
+        combined_opening or parent == '019441' and '全渠道' in text
+        or parent == '160213' and '恢复' in title and '大额' in title
+        or parent == '270042' and '恢复申购' in title and '人民币份额' in title)
+    calendar = None
+    if current:
+        from .purchase_notices.calendars import CALENDARS
+        from .purchase_notices.common import _normalized_heading, _without_repeated_page_headings
+        from .purchase_notices.holidays import _bosera_holiday_only
+
+        calendar = CALENDARS.get((parent, _normalized_heading(title)))
+        if calendar:
+            shares = {c: data['shares'][c]['share_class'] for c in codes}
+            try:
+                if _bosera_holiday_only(raw_text, _without_repeated_page_headings(raw_text, title),
+                                        title, shares, source_date, calendar):
+                    return dict(result, parse_status='IRRELEVANT', reason='FOREIGN_HOLIDAY_CALENDAR_ONLY')
+            except ValueError:
+                pass
     # Currency/class in an operative clause defines the scope. Codes in the
     # basic-information table merely identify the fund and all its classes.
-    if ('美元' in title and '人民币' not in title) or re.search(
-            r'(?:本基金|下属)(?:的)?美元份额[^。；;]{0,100}(?:起暂停|起恢复|暂停申购)', text):
+    if not (t_table or reviewed_cap or calendar) and (('美元' in title and '人民币' not in title) or re.search(
+            r'(?:本基金|下属)(?:的)?美元份额[^。；;]{0,100}(?:起暂停|起恢复|暂停申购)', text)):
         return dict(result, parse_status='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE')
     operative = re.search(r'(?:起[,，]?|决定继续)([^。；;]{0,600}(?:申购)[^。；;]{0,300})', text)
     scope_text = title + (operative[1] if operative else '')
     classes = set(re.findall(r'([ACDEFIY])类', scope_text))
     t_share = 'T类(?:基金)?份额+' if parser_version == CURRENT_PARSER_VERSION else 'T类(?:基金)?份额'
     t_scope = rf'{t_share}(?:暂停|恢复|调整)'
-    if scope_parser and re.search(t_scope, title):
+    if scope_parser and not t_table and re.search(t_scope, title):
         explicit_t_scope = re.search(t_scope, text)
         parent_identified = parent in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text)
         if parser_version == CURRENT_PARSER_VERSION:
@@ -140,14 +398,23 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
                 and not re.search(action, re.sub(body_scope, '', clause)) for clause in changes)
         if explicit_t_scope and parent_identified and not classes:
             classes = {'T'}
-    if classes:
+    if classes and not (t_table or reviewed_cap or calendar):
         codes = [c for c in codes if data['shares'][c]['share_class'] in classes]
         if not codes:
             return dict(result, parse_status='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE')
     status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
     effective, end, basis = source_date, None, 'UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION'
     limits_by_channel = None
+    limits_by_class = {}
     try:
+        if calendar:
+            raise ValueError('Unverified calendar.')
+        if t_table:
+            if len(_v6_dates(text, source_date)) > 1:
+                raise ValueError('Conflicting T dates.')
+            if _v6_t_only(parent, title, text):
+                return dict(result, parse_status='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE')
+            raise ValueError('Unverified T share scope.')
         if parent not in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text):
             raise ValueError('Body does not identify the exact parent.')
         published = re.search(r'公告送出日期[:：]?' + DATE, text)
@@ -157,6 +424,8 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         if is_limit and parser_version != PARSER_VERSION:
             dual = _dual_channel_caps(text, {data['shares'][c]['share_class'] for c in codes})
         starts = {_day(m) for m in re.finditer(r'(?:自|决定自)' + DATE + r'起', text)}
+        if reviewed_cap:
+            starts.update(_v6_dates(text, source_date))
         if dual:
             starts.add(dual[0])
             table = re.search(r'调整大额申购起始日[:：]?' + DATE, text)
@@ -171,7 +440,14 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         if len(ends) > 1: raise ValueError('Ambiguous temporary end.')
         end = next(iter(ends), None)
         if end and end < effective: raise ValueError('Invalid temporary date range.')
-        if dual:
+        if reviewed_cap:
+            if dual or end or not re.search(r'自' + DATE + '起', text):
+                raise ValueError('Unverified duration or channel.')
+            limits_by_class = _v6_caps(parent, title, text, {data['shares'][c]['share_class'] for c in codes})
+            status, scope = 'LIMITED', 'DAILY_SINGLE_ACCOUNT_AGGREGATE'
+            aggregation = 'COMBINED' if combined_opening else 'SEPARATE'
+            inclusive = parent not in ('019441', '019524')
+        elif dual:
             _, limits_by_channel = dual
             status, scope, inclusive, aggregation = 'LIMITED', 'DAILY_SINGLE_ACCOUNT_AGGREGATE', True, 'SEPARATE'
         elif is_limit:
@@ -212,7 +488,7 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         # publication; they do not re-date a historical accepted permission.
         effective, end, basis = source_date, None, 'UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION'
     supersedes = {}
-    if limits_by_channel:
+    if limits_by_channel or limits_by_class:
         # Rebuild only the old pending events for this exact original. Each
         # channel replaces its share's blocker once the parsed rule is effective.
         versions = SUPPORTED_PARSER_VERSIONS[:SUPPORTED_PARSER_VERSIONS.index(parser_version)]
@@ -223,6 +499,8 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
                 for event in legacy['events']:
                     supersedes.setdefault(event['share_code'], []).append(event['revision'])
     for code in codes:
+        if limits_by_class:
+            limit = limits_by_class[data['shares'][code]['share_class']]
         for event_channel, event_limit in (limits_by_channel or {channel: limit}).items():
             event = dict(share_code=code, share_class=data['shares'][code]['share_class'], currency='CNY',
                 status=status, limit=event_limit, limit_unit='CURRENCY_AMOUNT' if event_limit else None,

@@ -591,3 +591,258 @@ def test_bosera_calendar_registration_is_year_and_title_bound(monkeypatch):
     assert parse_notice(body.replace('1月8日', '1月9日'), **kwargs)['disposition'] == 'PENDING'
     kwargs['published_on'] = '2026-12-09'
     assert parse_notice(body.replace('2027年12月', '2026年12月'), **kwargs)['reason'] == 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED'
+
+
+def december(parent, instance, title, body, day=9):
+    from pam.market.fund_announcements import CURRENT_PARSER_VERSION
+
+    return parse(parent, title, body, day=f'2026-12-{day:02}', instance_id=instance,
+                 observed_on=date(2026, 12, 19), parser_version=CURRENT_PARSER_VERSION)
+
+
+NASDAQ_TITLE = BOSERA_TITLE.replace('标普500', '纳斯达克100').replace('联接基金', '发起式联接基金(QDII)')
+NASDAQ_BODY = (BOSERA_BODY.replace(BOSERA_TITLE, NASDAQ_TITLE).replace('013425', '016056')
+               .replace('050025', '016055').replace('006075', '016057').replace('013499', '016058')
+               .replace('E类份额（人民币）：018738', 'I类份额：024237').replace('031837', '030171'))
+
+
+@pytest.mark.parametrize('parent,instance,title,body,code', [
+    ('050025', '1643804', BOSERA_TITLE, BOSERA_BODY, '031837'),
+    ('016055', '1643800', NASDAQ_TITLE, NASDAQ_BODY, '030171'),
+])
+def test_current_bosera_calendar(parent, instance, title, body, code):
+    result = december(parent, instance, title, body)
+    assert (result['parse_status'], result['reason'], result['events']) == (
+        'IRRELEVANT', 'FOREIGN_HOLIDAY_CALENDAR_ONLY', [])
+    for invalid in (body.replace(code, '999999'), body.replace('12 25', '12 24'), body + '限额5元',
+                    body.replace('下一开放日', '第二天'), body.replace('12月9日', '12月8日'),
+                    body.replace('其他原因', '未知原因'), body + '999999'):
+        assert december(parent, instance, title, invalid)['parse_status'] == 'PENDING'
+
+
+@pytest.mark.parametrize('parent,instance,title,classes,codes,flags,extra', [
+    ('016055', '1646459', '博时纳斯达克100T类份额暂停申购业务公告', '示例T人民币', '030171', '是',
+     '本基金T类份额恢复办理申购业务的时间将另行公告。2026年12月15日15点之后申购上述基金。'),
+    ('050025', '1646458', '博时标普500T类份额暂停申购业务公告', '示例T(人民币)', '031837', '是',
+     '本基金T类份额暂停申购业务期间,其它业务不变。'),
+    ('270042', '1640426', '广发纳指T类基金份额额暂停申购业务公告',
+     '人民币A人民币C人民币F人民币T美元A美元C', '270042 006479 021778 030959 000055 006480',
+     '(转换转入、定期定额和不定额投资)---是--', '自2026年12月2日起暂停示例基金T类基金份额的申购。'),
+    ('539001', '1645079', '建信纳斯达克100T类基金份额暂停大额申购、定期定额投资公告',
+     'A美元A人民币C美元C人民币D人民币T人民币', '012751 539001 012753 012752 023422 031065',
+     '、定期定额投资-----是', '代销渠道对T类人民币份额(基金代码:031065)限制大额申购。'),
+])
+def test_current_t_only_tables(parent, instance, title, classes, codes, flags, extra):
+    action = '暂停大额申购' if parent == '539001' else '暂停申购'
+    body = (f'{title}基金主代码{parent}暂停申购起始日2026年12月2日下属分级基金的基金简称{classes}'
+            f'下属分级基金的交易代码{codes}该分级基金是否{action}{flags}。{extra}')
+    result = december(parent, instance, title, body)
+    assert (result['parse_status'], result['reason'], result['events']) == (
+        'IRRELEVANT', 'OUTSIDE_CNY_QUERY_SCOPE', [])
+    for invalid in (body.replace(codes, '999999'), body.replace(flags, flags.replace('是', '否')),
+                    body.replace('基金主代码' + parent, '基金主代码019524'), body + '本基金A类恢复申购。',
+                    body + '本基金暂停办理人民币份额申购。', body + '公告送出日期2026年12月1日',
+                    body.replace(flags, flags.replace('-', '是', 1)) if '-' in flags else body + 'C类暂停申购。'):
+        assert december(parent, instance, title, invalid)['parse_status'] == 'PENDING'
+
+
+@pytest.mark.parametrize('instance,suffix,body', [
+    ('1643301', '2026年境外主要投资场所节假日暂停申购公告', '本基金T类份额（基金代码：032048）'),
+])
+def test_huatai_standalone_t(instance, suffix, body):
+    from pam.market.fund_announcements import t_share_title
+
+    title = '华泰柏瑞纳斯达克100ETF发起式联接(QDII)T类份额' + suffix
+    assert t_share_title(title)
+    result = december('019524', instance, title, body)
+    assert (result['parse_status'], result['reason']) == ('IRRELEVANT', 'OUTSIDE_CNY_QUERY_SCOPE')
+    for invalid in (body + '019525', body + 'A、C、I、T类份额合并计算', body + 'C类恢复申购。'):
+        assert december('019524', instance, title, invalid)['parse_status'] == 'PENDING'
+    assert december('019524', instance, title.replace('华泰柏瑞', '其他'), body)['parse_status'] == 'PENDING'
+
+
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_huatai_t_opening_combined_cap(wrapped):
+    title = '华泰柏瑞纳斯达克100ETF发起式联接(QDII)T类份额开放日常申购(赎回、定期定额投资)及限制大额申购公告'
+    body = (title + '基金主代码019524。该分级基金是否限制大额申购(定期定额投资)-是'
+            '下属分级基金的限制申购金额-5.00注:自2026年12月7日起本基金限制单日单个基金账户单笔或累计'
+            f'超过5元(不含5元)的申购(含转换转入、定期定额投资)申请第1页共6页{title}(A、C、I、T类份额合并计算)。'
+            + ''.join(f'第{i}页共6页{title}' for i in range(2, 6))
+            + '3.1最低申购金额为人民币1元、单笔最低追加申购金额为人民币1元。')
+    if wrapped:
+        body = (body.replace('申购(定期定额投资)-是', '申-是购(定期定额投资)')
+                .replace('金额-5.00', '金-5.00额')
+                + '中国证监会的要求或基金合同的规定公告暂停申购、赎回时除外。')
+    result = december('019524', '1642403', title, body, 4)
+    assert (result['parse_status'], result['reason']) == ('PARSED', 'EXPLICIT_CODE_CHANNEL_DATE_RULE')
+    codes = {'019524', '019525', '022664'}
+    assert {e['share_code'] for e in result['events']} == codes
+    for event in result['events']:
+        assert set(event['aggregation_codes']) == codes
+        assert (event['status'], event['limit'], event['channel'], event['scope'],
+                event['threshold_inclusive'], event['effective_date']) == (
+            'LIMITED', '5', 'ALL_CHANNELS', 'DAILY_SINGLE_ACCOUNT_AGGREGATE', False, '2026-12-07')
+    for invalid in (body.replace('-5.00', '-6.00'), body.replace('-是', '是是'),
+                    body.replace('-是', '-否'), body + '公告暂停申购、赎回。', body + '停止接受本基金的申购。',
+                    body.replace('A、C、I、T类份额合并计算', ''), body.replace('不含5元', '含5元'),
+                    body + '另限额为8元。', body + '仅限直销渠道。', body.replace('019524', '019525'),
+                    body + '自2026年12月8日起取消限额。', '基金主代码019524。本基金T类份额开放申购。'):
+        assert december('019524', '1642403', title, invalid, 4)['parse_status'] == 'PENDING'
+
+
+GF_DAILY = '调整投资者单日单个基金账户申购(含定期定额和不定额投资)及转换转入本基金该类份额的业务限额为'
+GF_TITLE = '广发纳指A类、C类及F类人民币份额恢复申购(含转换转入、定期定额和不定额投资)业务公告'
+GF_RULE = (f'本基金A类人民币份额、C类人民币份额{GF_DAILY}5.00元。超过5.00元(不含)金额的部分将有权确认失败。'
+           f'单日多笔累计申购。本基金F类人民币份额{GF_DAILY}200.00元,申请确认规则同上。'
+           '投资者通过多家销售渠道的申请将累计计算,不同份额的申请将单独计算限额。美元份额暂不支持转换业务。')
+
+
+@pytest.mark.parametrize('parent,instance,title,day,rule,limits,inclusive', [
+    ('019441', '1644772', '万家调整大额申购业务金额限制公告', 11,
+     'A类份额和C类份额全渠道(本公司直销和代销渠道)单日单个基金账户单笔或多笔申购(含定期定额投资)'
+     '累计金额限制调整为5元(不含5元)(A类、C类份额不合并计算)。', {'019441': '5', '019442': '5'}, False),
+    ('160213', '1645254', '国泰恢复日常申购及定期定额投资业务(限制大额)公告', 14,
+     '恢复接受单个基金账户对本基金单日累计金额10.00元以下(含10.00元)的申购及定期定额投资业务申请。',
+     {'160213': '10.00'}, True),
+    ('270042', '1642251', GF_TITLE, 4, GF_RULE, {'270042': '5.00', '006479': '5.00', '021778': '200.00'}, True),
+])
+def test_current_all_channel_caps(parent, instance, title, day, rule, limits, inclusive):
+    body = f'基金主代码{parent}。自2026年12月{day}日起,{rule}'
+    result = december(parent, instance, title, body, day)
+    assert result['parse_status'] == 'PARSED'
+    assert {e['share_code']: e['limit'] for e in result['events']} == limits
+    for e in result['events']:
+        assert (e['status'], e['channel'], e['scope'], e['threshold_inclusive']) == (
+            'LIMITED', 'ALL_CHANNELS', 'DAILY_SINGLE_ACCOUNT_AGGREGATE', inclusive)
+        assert e['aggregation_codes'] == [e['share_code']]
+        assert e['effective_date'] == f'2026-12-{day:02}'
+    for change in ('恢复申购日2026年12月17日', '基金主代码999999', '另限额为8元', '仅限直销渠道', '暂停申购业务。',
+                   '公告送出日期2026年12月18日', '自2026年12月19日起暂停申购。'):
+        assert december(parent, instance, title, body + change, day)['parse_status'] == 'PENDING'
+    if parent == '270042':
+        for invalid in (body.replace('F类', 'C类'), body.replace('规则同上', '规则另定'),
+                        body + 'F类人民币份额业务限额为5.00元。'):
+            assert december(parent, instance, title, invalid, day)['parse_status'] == 'PENDING'
+
+
+@pytest.mark.parametrize('parent,instance,title,body', [
+    ('016055', '1646459', '博时纳斯达克100T类份额暂停申购业务公告',
+     '下属分级基金的示例T人民币基金简称下属分级基金的030171交易代码该分级基金是否是暂停申购。'),
+    ('270042', '1640426', '广发纳指T类基金份额额暂停申购业务公告',
+     '下属分级基金的基金简称人民币A人民币C人民币F人民币T美元A美元C下属分级基金的交'
+     '270042006479021778030959000055006480易代码该分级基金是否暂停申购(转换转入、定期定额和不---是--定额投资)'
+     '本基金A类、C类基金份额均已暂停申购(含转换转入、定期定额和不定额投资)业务,'
+     '本基金恢复办理申购(含转换转入、定期定额和不定额投资)业务的具体时间将另行公告。'),
+    ('539001', '1645079', '建信纳指T类基金份额暂停大额申购、定期定额投资公告',
+     '下属分级基金的基金简称A美A人C美C人D人T人元民币元民币民币民币下属分级基金的交易代'
+     '012751539001012753012752023422031065码该分级基金是否暂停大-----是额申购、定期定额投资'
+     '下属分级基金的限制申-----10元购金额。'),
+])
+def test_interleaved_t_table_rows(parent, instance, title, body):
+    text = f'基金主代码{parent}。{body}'
+    assert december(parent, instance, title, text)['reason'] == 'OUTSIDE_CNY_QUERY_SCOPE'
+    assert december(parent, instance, title, text + 'F类份额暂停申购。')['parse_status'] == 'PENDING'
+
+
+def test_guangfa_dated_t_suspension():
+    title = '广发纳指T类基金份额额暂停申购业务公告'
+    body = ('基金主代码270042。下属分级基金的基金简称人民币A人民币C人民币F人民币T美元A美元C'
+            '下属分级基金的交易代码270042006479021778030959000055006480该分级基金是否暂停申购---是--。'
+            '决定自2026年12月2日起暂停广发纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)'
+            '(以下简称“本基金”)T类基金份额的申购(含转换转入、定期定额和不定额投资)业务。')
+
+    def notice(text):
+        return december('270042', '1640426', title, text, 2)
+
+    result = notice(body)
+    assert (result['parse_status'], result['reason'], result['events']) == (
+        'IRRELEVANT', 'OUTSIDE_CNY_QUERY_SCOPE', [])
+    wrapped = body.replace('人民币A人民币C人民币F人民币T美元A美元C', '美元人民币A人民币C人民币F人民币T美元AC')
+    assert notice(wrapped)['reason'] == 'OUTSIDE_CNY_QUERY_SCOPE'
+    for letter in 'ACDEFIY':
+        assert notice(body.replace('暂停广发', f'暂停{letter}广发'))['parse_status'] == 'PENDING'
+    for action in ('暂停', '恢复', '开放', '调整'):
+        assert notice(body + action + '本基金申购。')['parse_status'] == 'PENDING'
+
+
+def test_wanjia_table_matches_exclusive_clause():
+    title = '万家调整大额申购业务金额限制的公告'
+    text = ('基金主代码019441。下属分级基金的交易代码019441019442031256该分级基金是否暂停大额申购是是否'
+            '下属分级基金的限制申购金额(单位:人民币元)55-注:本基金T类份额暂未开放申购。'
+            '自2026年12月11日起,A类份额和C类份额全渠道(本公司直销和代销渠道)单日单个基金账户单笔或多笔申购'
+            '(含定期定额投资)累计金额限制调整为5元(不含5元)(A类、C类份额不合并计算)。')
+    assert december('019441', '1644772', title, text)['parse_status'] == 'PARSED'
+    wrapped = text.replace('金额(单位:人民币元)55-', '55-金额(单位:人民币元)')
+    assert december('019441', '1644772', title, wrapped)['parse_status'] == 'PARSED'
+    for old, new in [('55-', '56-'), ('是是否', '是是是'), ('031256', '999999'), ('不含5元', '含5元')]:
+        assert december('019441', '1644772', title, text.replace(old, new))['parse_status'] == 'PENDING'
+
+
+def test_guotai_prior_suspension_and_current_table():
+    title = '国泰恢复申购及定期定额投资业务(限制大额)的公告'
+    body = ('基金主代码160213。恢复申购业务(限制大额)起始日:2026年12月14日限制申购金额(单位:元):10.00。'
+            '于2026年9月28日起暂停了本基金的申购。自2026年12月14日起,恢复接受单个基金账户对本基金'
+            '单日累计金额10.00元以下(含10.00元)的申购及定期定额投资业务申请。')
+    assert december('160213', '1645254', title, body)['parse_status'] == 'PARSED'
+    for invalid in (body.replace('14日', '15日', 1), body.replace('10.00', '20.00', 1)):
+        assert december('160213', '1645254', title, invalid)['parse_status'] == 'PENDING'
+
+
+@pytest.mark.parametrize('clause', [
+    'T类基金份额暂停单日单个基金账户超过10,000.00元的大额申购',
+    'T类基金份额暂停投资者单日单个基金账户申购(含定期定额和不定额投资)及转换转入本基金该类基金份额合计超过10,000.00元的大额业务',
+])
+def test_guangfa_wrapped_t_limit(clause):
+    title = '广发纳指基金T类基金份额暂停大额申购的公告'
+    body = ('基金主代码270042。下属分级基金的基金简称人民币A人民币C人民币F人民币T美元A美元C'
+            '下属分级基金的交270042006479021778030959000055006480易代码'
+            '下属分级基金的限制---10,000.00--申购金额(单位:元)'
+            '该分级基金是否暂停大额申购(转换转入、---是--定期定额和不定额投资)。'
+            f'自2026年12月1日起广发纳指{clause},'
+            '不同份额的申请将单独计算限额。')
+
+    def notice(text):
+        from pam.market.fund_announcements import CURRENT_PARSER_VERSION
+        return parse('270042', title, text, day='2026-11-30', instance_id='1637847',
+                     observed_on=date(2026, 12, 1), parser_version=CURRENT_PARSER_VERSION)
+
+    result = notice(body)
+    assert (result['parse_status'], result['reason'], result['events']) == (
+        'IRRELEVANT', 'OUTSIDE_CNY_QUERY_SCOPE', [])
+    post_cap = (
+        '基金主代码270042。下属分级基金的基金简称人民币A人民币C人民币F人民币T美元A美元C'
+        '下属分级基金的交易代码270042006479021778030959000055006480'
+        '该分级基金是否暂停大额申购(转换转入、---是--定期定额和不定额投资)'
+        '下属分级基金的限制---10,000.00--申购金额(单位:元)'
+        '下属分级基金的限制转换转入金额(单位:---10,000.00--元)'
+        f'自2026年12月1日起广发纳指{clause},不同份额的申请将单独计算限额。')
+    assert notice(post_cap)['reason'] == 'OUTSIDE_CNY_QUERY_SCOPE'
+    for letter in 'ACDEFIY':
+        assert notice(body.replace('份额暂停', f'份额暂停{letter}'))['parse_status'] == 'PENDING'
+    for invalid in (body.replace('---是--', '是--是--'), body.replace('---10', '5.00--10'),
+                    body + '恢复本基金申购。',
+                    body.replace('10,000', '20,000', 1), body.replace('030959', '030958'),
+                    body.replace('单独计算', '合并计算'), body + 'F类限额5元。',
+                    body.replace('---10,000.00--', '--10,000.00---'),
+                    body.replace('10,000.00元', '5,000.00元'), body + '下属分级基金的限制申购金额5.00-----'):
+        assert notice(invalid)['parse_status'] == 'PENDING'
+
+
+def test_guangfa_cap_table_and_class_conflicts():
+    body = ('基金主代码270042。下属分级基金的交270042006479021778030959000055006480易代码'
+            '该分级基金是否恢复申购(转换转入、是是是---定期定额和不定额投资)。自2026年12月4日起,' + GF_RULE)
+    result = december('270042', '1642251', GF_TITLE, body)
+    assert result['parse_status'] == 'PARSED'
+    assert {e['share_code']: e['limit'] for e in result['events']} == {
+        '270042': '5.00', '006479': '5.00', '021778': '200.00'}
+    for e in result['events']:
+        assert (e['channel'], e['aggregation_codes'], e['threshold_inclusive'], e['effective_date']) == (
+            'ALL_CHANNELS', [e['share_code']], True, '2026-12-04')
+    heading = '下属分级基金的交易代码'
+    codes = '270042006479021778030959000055006480'
+    for split in range(1, len(heading) + 1):
+        wrapped = body.replace('下属分级基金的交' + codes + '易代码', heading[:split] + codes + heading[split:])
+        assert december('270042', '1642251', GF_TITLE, wrapped)['events'] == result['events']
+    for old, new in [('是是是---', '是是----'), ('超过5.00', '超过200.00'), ('021778', '999999'),
+                     ('单独计算', '合并计算')]:
+        assert december('270042', '1642251', GF_TITLE, body.replace(old, new))['parse_status'] == 'PENDING'

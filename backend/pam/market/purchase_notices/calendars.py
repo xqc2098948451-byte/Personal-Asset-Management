@@ -11,7 +11,8 @@ BOSERA = {
     2026: ((1, 19), (4, 3), (5, 25), (7, 3), (9, 7), (11, 26), (12, 25)),
 }
 CALENDARS = {
-    ('050025', f'博时标普500ETF联接{year}年境外主要市场节假日暂停申购、赎回等交易类业务公告'):
+    (parent, f'{name}{year}年境外主要市场节假日暂停申购、赎回等交易类业务公告'):
         HolidayCalendar(year, days)
     for year, days in BOSERA.items()
+    for parent, name in (('050025', '博时标普500ETF联接'), ('016055', '博时纳斯达克100ETF联接发起式(QDII)'))
 }

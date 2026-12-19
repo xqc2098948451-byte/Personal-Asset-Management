@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 191,
-   "summary": "纳入零初始确认定投持仓，活跃失败去重及重试时间；formal_runtime指纹忽略FMSA时戳减膨胀。",
+   "revision": 192,
+   "summary": "修复T类概要折行身份及博时节假日、T类隔离、全渠道/合并限额申购公告解析并增补回归用例。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -167,8 +167,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 236,
-   "summary": "自动披露GET并对齐run_id与跨期提示、支持CSV对账与定投导出/N+1消除，补试算隐私遮罩与绩效/重试提示。",
+   "revision": 237,
+   "summary": "随v4.2.1同步VERSION与发版口径；前端/API契约不变。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -268,8 +268,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 115,
-   "summary": "扩展CI合约测试白名单，同步审查优化模块修订与金融规则说明；校验工具不变。",
+   "revision": 116,
+   "summary": "将T类概要折行、申购公告与V6节假日回归纳入backend-contracts白名单并同步模块索引。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -577,11 +577,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "7bde5bc4ebb7ee723aa5ee330f0425a465694f0d8edb9164ade86be97caf8d10",
+   "backend": "fd965780511c0338df0f51187b328c5455ba9c2ea2345ff4a1527f30648b23cf",
    "frontend": "ede45dcf4574f445aefca3100634a319376a0a3f3802cbd60b4846efdb7a46cd",
-   "tooling": "d13b5e2af4c8358541bbb5307d0d3993db001b1b38e3fefdb375d1efcbb27fbe",
+   "tooling": "a4964071a29f188c0b36188f1207f832675f481dcdb35c0f24cb43a89c0fac24",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "5a358ce5ed4e8cbe1be342e577239b426300456e2d12f3a9048eb5777dc470e6"
+   "references": "dd4e8278ae2325f7207fd689f69cb4c783d31044a673d05182d577bc1f2aa547"
   }
  }
 }

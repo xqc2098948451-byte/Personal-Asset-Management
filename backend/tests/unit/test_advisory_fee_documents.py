@@ -195,3 +195,56 @@ def test_standalone_t_requires_catalog_and_pdf_family_code_and_date():
     for replacement in ('020156', '020157', '031725031726', '031725基金代码031726'):
         with pytest.raises(ValueError):
             advisory_fee_scope(text.replace('031725', replacement), row=row, shares=shares)
+
+
+@pytest.mark.parametrize('parent,code,tail,sibling', [
+    ('021375', '030499', '数发起', '021376'),
+    ('020672', '029944', '动100指数发起式', None),
+    ('020602', '030336', 'ETF联接发起式', None),
+    ('020195', '030116', '发起式联接', None),
+    ('025682', '030839', '略ETF发起式联接', None),
+    ('025388', '031383', '低波动ETF联接', '025389'),
+    ('024564', '030426', 'ETF联接', None),
+    ('025457', '031629', '利低波动指数', None),
+    ('024252', '030169', '', None),
+])
+def test_november_dividend_wrapped_headers(parent, code, tail, sibling):
+    from pam.market.eid_fee_document import advisory_fee_scope
+
+    shares = dividend_catalog()['shares']
+    stem = shares[parent]['share_name'][:-1]
+    prefix = stem.removesuffix(tail)
+    assert prefix + tail == stem
+    members = [(parent, 'A'), (sibling, 'C')] if sibling else []
+    if sibling or parent == '024564':
+        fields = ''.join(f'下属基金简称{prefix}下属基金代码{member}{tail}{kind}'
+                         for member, kind in members + [(code, 'T')])
+    else:
+        fields = f'基金简称T{prefix}基金代码T{code}{tail}T'
+    text = document(parent, fields, date_line='送出日期2026年11月30日').replace(
+        f'基金简称 示例基金 基金代码 {parent}', f'基金简称{prefix}基金代码{parent}{tail}')
+    row = dict(fundCode=parent, reportSendDate='2026-11-30')
+    assert advisory_fee_scope(text, row=row, shares=shares) == (
+        [(c, 'CNY') for c, _ in members], {code: stem + 'T'})
+    for change in (dict(reportSendDate='2026-11-29'), dict(fundCode='999999'),
+                   dict(reportName='示例基金(C类份额)基金产品资料概要')):
+        with pytest.raises(ValueError):
+            advisory_fee_scope(text, row=row | change, shares=shares)
+    assert advisory_fee_scope(text.replace('运作方式', '未知字段运作方式'), row=row, shares=shares) is None
+    if sibling:
+        with pytest.raises(ValueError):
+            advisory_fee_scope(text.replace(sibling + tail + 'C', sibling + tail + 'A'), row=row, shares=shares)
+
+
+@pytest.mark.parametrize('kind', list('ACDEFIY'))
+def test_wrapped_sibling_code_and_printed_class_must_agree(kind):
+    from pam.market.eid_fee_document import advisory_fee_scope
+
+    row = dict(fundCode='021375', reportSendDate='2026-11-30')
+    shares = {'021376': dict(parent_code='021375', share_class=kind)}
+    fields = (f'下属基金简称示例指下属基金交易代码021376数发起{kind}'
+              '下属基金简称示例指下属基金交易代码030499数发起T')
+    text = document('021375', fields, date_line='送出日期2026年11月30日')
+    assert advisory_fee_scope(text, row=row, shares=shares) == ([('021376', 'CNY')], {'030499': '示例指数发起T'})
+    with pytest.raises(ValueError):
+        advisory_fee_scope(text, row=row, shares={'021376': dict(parent_code='021375', share_class='T')})

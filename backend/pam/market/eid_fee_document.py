@@ -50,7 +50,8 @@ def publication_date(text):
 # Only move reviewed name endings, never arbitrary text from the next field.
 _NAME_TAIL = (
     r'(?P<tail>(?:数|指数)?(?:发起式?)?\(QDII(?:-LOF)?(?:-FOF)?\)'
-    r'|100ETF联接|式联接|联接|接|基金|发起式)')
+    r'|100ETF联接|式联接|联接|接|基金|发起式|数发起|动100指数发起式|ETF联接发起式'
+    r'|发起式联接|略ETF发起式联接|低波动ETF联接|ETF联接|利低波动指数)')
 _NEXT_FIELD = r'(?=基金简称[A-Z]|基金管理人|基金托管人|基金合同生效日|运作方式|交易币种|下属基金|份额简称|$)'
 _WRAPPED_PARENT = re.compile(
     r'(?<!下属)基金简称(?P<name>(?:(?!简称|代码).){1,150}?)基金代码(?P<code>[0-9]{6})'
@@ -59,7 +60,17 @@ _WRAPPED_T = re.compile(
     r'(?P<label>下属基金简称|份额简称|基金简称T)'
     r'(?P<name>(?:(?!简称|代码).){1,150}?)'
     r'(?P<field>下属基金(?:交易)?代码|份额代码|基金代码T)(?P<code>[0-9]{6})'
-    + _NAME_TAIL + 'T' + _NEXT_FIELD)
+    + '(?:' + _NAME_TAIL + r'|(?<=基金代码T[0-9]{6}))T' + _NEXT_FIELD)
+_WRAPPED_SIBLING = re.compile(
+    r'(?P<label>下属基金|份额)简称(?P<name>(?:(?!简称|代码).){1,150}?)'
+    r'(?P<field>(?P=label)(?:交易)?代码)(?P<code>[0-9]{6})'
+    + _NAME_TAIL + r'(?P<kind>[ACDEFIY])' + _NEXT_FIELD)
+
+
+def _unwrap_sibling(match, shares):
+    if shares.get(match['code'], {}).get('share_class') != match['kind']:
+        raise ValueError('EID_FEE_ADVISORY_IDENTITY')
+    return match.expand(r'\g<label>简称\g<name>\g<tail>\g<kind>\g<field>\g<code>')
 
 
 def _standalone_advisory(header, row, shares):
@@ -91,6 +102,7 @@ def advisory_fee_scope(text, *, row, shares):
     header = compact(text).split('二、', 1)[0]
     header, wrapped = _WRAPPED_T.subn(r'\g<label>\g<name>\g<tail>T\g<field>\g<code>', header)
     if wrapped:
+        header = _WRAPPED_SIBLING.sub(lambda m: _unwrap_sibling(m, shares), header)
         # The parent row can wrap independently, including a numeric index suffix.
         header = _WRAPPED_PARENT.sub(r'基金简称\g<name>\g<tail>基金代码\g<code>', header)
         for title in (header.split('基金产品资料概要', 1)[0], row.get('reportName', '')):

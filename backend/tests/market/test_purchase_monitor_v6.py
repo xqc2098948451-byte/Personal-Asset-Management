@@ -109,3 +109,18 @@ def test_latest_parser_makes_same_day_v5_pending_notices_due_for_replay():
     current = {**entry, 'parser_version': PARSER_VERSION}
     assert not _parser_upgrade(current)
     assert not _pending_due(current, day)
+
+
+def test_bosera_nasdaq_calendar_is_bound_to_class_currency_and_year():
+    from tests.collector.test_fund_announcements import NASDAQ_BODY, NASDAQ_TITLE
+
+    def read(body, version=PARSER_VERSION):
+        return parse_notice(body, title=NASDAQ_TITLE, parent='016055',
+                            shares={'016055': 'A', '016057': 'C', '024237': 'I'},
+                            published_on='2026-12-09', parser_version=version)
+
+    assert read(NASDAQ_BODY) == dict(disposition='IRRELEVANT', reason='FOREIGN_HOLIDAY_CALENDAR_ONLY', events=[])
+    assert read(NASDAQ_BODY, NOTICE_V5)['disposition'] == 'PENDING'
+    for old, new in [('030171', '031837'), ('024237', '024238'), ('美元现汇', '人民币'),
+                     ('12 25', '12 26'), ('2026年境外', '2027年境外')]:
+        assert read(NASDAQ_BODY.replace(old, new))['disposition'] == 'PENDING'

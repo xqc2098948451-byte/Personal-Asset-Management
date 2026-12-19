@@ -53,6 +53,9 @@ jobs:
           tests/calculation/test_portfolio_trial.py
           tests/api/test_bond_trial.py
           tests/unit/test_fund_return_parsers.py
+          tests/unit/test_advisory_fee_documents.py
+          tests/collector/test_fund_announcements.py
+          tests/market/test_purchase_monitor_v6.py
           tests/unit/test_performance.py
           tests/api/test_performance_and_export.py
           tests/unit/test_portfolio_trial.py
