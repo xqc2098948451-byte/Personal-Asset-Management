@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v4.2.1** · [版本规则](VERSIONING.md)
+**仓库软件版本 v4.2.2** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器现行代码基线与运行版本 `v4.2.1`（Web 提交 `d605272b`，纯后端与解析修复未变更前端，Android 沿用 `4.2.0` / `versionCode: 47`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器待切换至 `v4.2.2`（现运行 `v4.2.1`，Web 提交 `d605272b`，Android `4.2.0` / `versionCode: 47`）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+
+- **`v4.2.2`（红利与黄金公告自动解析规则升级 · `PURCHASE_MONITOR_NOTICE_V6_2`）**：零数据库迁移、零修改冻结回放版本（`V6_1` 与 `V7` 保持原样，且严格维持仅 `V7` 含跨份额合并限额，不向定投/扣款链路输出伪单份额限额），在 [contracts.py](../backend/pam/market/purchase_notices/contracts.py)、[purchase_monitor_parser.py](../backend/pam/market/purchase_monitor_parser.py)、[parser.py](../backend/pam/market/purchase_notices/parser.py) 及 [v62.py](../backend/pam/market/purchase_notices/v62.py)、[v62_caps.py](../backend/pam/market/purchase_notices/v62_caps.py)、[v62_gold.py](../backend/pam/market/purchase_notices/v62_gold.py)、[v62_tables.py](../backend/pam/market/purchase_notices/v62_tables.py) 升级默认解析版本为 `PURCHASE_MONITOR_NOTICE_V6_2`：自动覆盖机构/非个人投资者（含多份额前缀及取消限额）、未在持 `T`/`Y` 类及费率优惠活动过滤、新发日常开放、富国/汇添富/华安/华夏/景顺长城/银河/鹏扬/长城/泰康/太平/华宝/申万菱信/嘉实/易方达/诺安单份额限额/恢复/续停提示/短期闭市日历及诺安 2026 境外节假日表，同时严格保持「合并计算/合计」跨份额限额及歧义条款为 `PENDING` 交由人工核对。上线后现网 `V6_1` 遗留 `PENDING` 项将通过 `_parser_upgrade` 在下一常规窗自动复用本地原件重跑消警。
 
 - **`v4.2.1`（QDII 申购公告解析与红利基金 T 类费率概要折行解析修复）**：零数据库迁移修复 4 项现网采集失败/异常——**申购状态/限额公告解析（[fund_announcements.py](../backend/pam/market/fund_announcements.py)、[calendars.py](../backend/pam/market/purchase_notices/calendars.py)、[holidays.py](../backend/pam/market/purchase_notices/holidays.py)）**：扩展博时 `2026` 境外主要市场节假日 `016055` 纳指与 `050025` 标普只读排除路径（含 `I类` / `博时基金管理有限公司` 页脚兼容），精准识别博时/广发/华泰柏瑞/建信仅针对未纳入人民币在持范围 `T` 类投顾份额的公告（含 `T(人民币)`、折行 `交易代码` 表格与 `T类...暂停` 正文），并落地万家 `019441` 全渠道 `5` 元限额（`ALL_CHANNELS`/`SEPARATE`/不含本数）、国泰 `160213` 恢复限额 `10.00` 元（`ALL_CHANNELS`/`含10.00元`）、广发 `270042` `A/C/F` 分档限额（`5.00`/`200.00` 元）与华泰柏瑞 `019524` `A/C/I/T` 合并计算 `5` 元限额（`COMBINED`）；**红利产品概要费率（[eid_fee_document.py](../backend/pam/market/eid_fee_document.py)）**：补齐 `2026-11-30` T 类概要 PDF 新增的 9 类两行折行后缀与同门兄弟份额（`021375`/`021376`、`025388`/`025389` 及单独 `T` 折行 `024252`/`030169`）恢复识别（零放松既有身份/日期校验）。
 

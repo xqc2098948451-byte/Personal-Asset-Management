@@ -56,6 +56,7 @@ jobs:
           tests/unit/test_advisory_fee_documents.py
           tests/collector/test_fund_announcements.py
           tests/market/test_purchase_monitor_v6.py
+          tests/market/test_purchase_monitor_v6_2.py
           tests/unit/test_performance.py
           tests/api/test_performance_and_export.py
           tests/unit/test_portfolio_trial.py

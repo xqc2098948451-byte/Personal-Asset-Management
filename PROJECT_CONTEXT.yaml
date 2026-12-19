@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 192,
-   "summary": "修复T类概要折行身份及博时节假日、T类隔离、全渠道/合并限额申购公告解析并增补回归用例。",
+   "revision": 193,
+   "summary": "新增PURCHASE_MONITOR_NOTICE_V6_2自动解析机构/非个人/T-Y份额/IPO开放及红利黄金单份额限额公告，保持V6_1/V7回放及合并限额待审不变。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -45,7 +45,8 @@
     "backend/pam/jobs/management/commands/check_formal_release_idle.py",
     "backend/pam/jobs/formal_runtime.py",
     "backend/pam/market/fund_return_parsers.py",
-    "backend/pam/market/purchase_notices/"
+    "backend/pam/market/purchase_notices/",
+    "backend/tests/market/test_purchase_monitor_v6_2.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -53,7 +54,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-17",
+    "as_of": "2026-12-19",
     "refs": [
      "docs/evidence/formal-announcement-isolation-20261201.json",
      "docs/evidence/formal-single-round-20261126.json"
@@ -167,8 +168,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 237,
-   "summary": "随v4.2.1同步VERSION与发版口径；前端/API契约不变。",
+   "revision": 238,
+   "summary": "随v4.2.2同步VERSION与发版口径；前端/API契约不变。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -210,7 +211,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-19",
     "refs": [
      "backend/tests/api/test_system_contracts.py",
      "backend/tests/api/test_fund_statement_preview.py",
@@ -268,8 +269,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 117,
-   "summary": "记录v4.2.1正式Web上线、151表/696守卫日备及自然补采槽位排期。",
+   "revision": 118,
+   "summary": "将test_purchase_monitor_v6_2纳入backend-contracts并更新v4.2.2索引与版本文档。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -577,11 +578,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "fd965780511c0338df0f51187b328c5455ba9c2ea2345ff4a1527f30648b23cf",
+   "backend": "c5f2de70527ec60106aed52fad428459289ea1e7aff3ef1983f19aa851a107ee",
    "frontend": "ede45dcf4574f445aefca3100634a319376a0a3f3802cbd60b4846efdb7a46cd",
-   "tooling": "a4964071a29f188c0b36188f1207f832675f481dcdb35c0f24cb43a89c0fac24",
+   "tooling": "44af0a1c683a7a07e4ec0b7011fb1c7543df214ef7e6b8a9b330b4bca9bd645c",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "a0f7b92858f3f0a67e7bc63ceaed192bfc6fd880c7939b02daf633213de66ca5"
+   "references": "33b3ad662add0fce41bed17be5978536ea1f8f913999932c83f2bbe4e197f37c"
   }
  }
 }
