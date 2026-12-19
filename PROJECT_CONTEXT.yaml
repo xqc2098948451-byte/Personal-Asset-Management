@@ -169,7 +169,7 @@
   {
    "id": "api-ui",
    "revision": 239,
-   "summary": "升级至v4.2.3（待发布）：完成数据血缘拓扑1-3阶段改造，含evidence_run_id与unresolved.run_id追溯、lineage目录与底仓展示、channel_groups与sources分页、时间线v2及5列重心缩放画布。",
+   "summary": "随v4.2.3上线：完成数据血缘拓扑1-3阶段升级（运行级实证、lineage清单、channel_groups/sources分页、时间线v2与5列重心缩放画布）及Web+Android同步发布。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -272,8 +272,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 120,
-   "summary": "更新v4.2.3发布文档摘要并同步PROJECT_CONTEXT增量检查。",
+   "revision": 121,
+   "summary": "记录v4.2.3正式Web与Android（versionCode: 48）同步上线回执。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -585,7 +585,7 @@
    "frontend": "ce8d4b24d5e1998c2bac2ff5e2bc48d323e09397d3379759c7f786f607d0b7da",
    "tooling": "44af0a1c683a7a07e4ec0b7011fb1c7543df214ef7e6b8a9b330b4bca9bd645c",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "bedf32a6cc59ee938bce630f3beef8aabe22fab661ec075901c01f2f157739fe"
+   "references": "5608c6f1a391552d3597c9eca9f48bd1b3929ca36ca8761acb8b29153415842d"
   }
  }
 }
