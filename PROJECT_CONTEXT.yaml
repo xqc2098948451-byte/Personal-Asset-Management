@@ -26,7 +26,7 @@
   {
    "id": "collection",
    "revision": 195,
-   "summary": "本地红利 V6 核对跨页无逗号页脚，黄金合表 V2 排除诺安 T 类费率。归档歧义可重解析，历史按原版本回放。红利按份额核销已核实的月度欠账，保留新公告触发。",
+   "summary": "随v4.3.1上线：红利V6核对跨页无逗号页脚，黄金合表V2排除诺安T类费率，归档歧义零请求重解析并按份额核销同月陈旧欠账。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -52,7 +52,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -177,7 +177,7 @@
   {
    "id": "api-ui",
    "revision": 242,
-   "summary": "随v4.3.1准备发布：红利与黄金费率覆盖计入官方未披露、暂无测算，未知、歧义和最新复核失败仍不完整；采集任务操作列支持双按钮换行。",
+   "summary": "随v4.3.1双端上线：红利与黄金费率覆盖计入官方未披露/暂无测算，未知、歧义和复核失败仍不完整；采集任务操作列双按钮换行无溢出（Web v4.3.1 + Android 4.3.1/51）。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -217,7 +217,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -600,7 +600,7 @@
    "frontend": "118c02b6d2b8b9ee66834488cbb9230c08ead24a12550624958e53c522059355",
    "tooling": "4a86420d61f5a16ca76b0fbbe47abd7d838e35bdb9121725f7d9c1d60783d4c5",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "ef7c9c7e6a9369e07b275f2ef039cc8a84ef24a3d5f2fdd4487e64fa5246a5ec"
+   "references": "0879669ac8ea872efc365e5f0d7048f284a2a96e9a58baa42055c3eccf9ca1dc"
   }
  }
 }

@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换运行 `v4.3.1`（当前在线基线为 `v4.3.0` / commit `32ae514c`，Web `v4.3.0` 与 Android `4.3.0` / `versionCode: 50`，且主机 `pam-formal-intraday-reference.timer` 已停用移除）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+正式服务器现已切换运行 `v4.3.1`（commit `98acb368`，Web `v4.3.1` 与 Android `4.3.1` / `versionCode: 51` 已同步上线，APK SHA-256 `e261368c780a5bdde82ee388333adabdb0e05d7c8b38c8142166083f1c202cf3`，主机 `pam-formal-intraday-reference.timer` 保持停用移除态）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v4.3.1`（红利 `023614` / 黄金 `320013`·`027784` 综合费率解析、消警口径与监控操作列修复）**：零数据库迁移、零修改既有金融公式与历史回放行为——**红利与黄金解析修复**：[dividend_fee_parser.py](../backend/pam/market/dividend_fee_parser.py) 新增 `DIVIDEND_COMPREHENSIVE_V6` 支持跨页无逗号页脚 `第N页共M页` 剥离以修复 `023614`（`0.88%`），[gold_catalog.py](../backend/pam/market/gold_catalog.py) / [gold_collectors.py](../backend/pam/market/gold_collectors.py) / [gold_store.py](../backend/pam/market/gold_store.py) 新增 `GOLD_COMBINED_SHARE_RATE_V2` 在诺安合并 PDF 中剥离新增 `T` 类份额段提取 `320013`/`027784` 费率（保持 `V2..V5` 与 `GOLD_COMBINED_SHARE_RATE_V1` 原样历史回放）；[dividend_fee_collection.py](../backend/pam/market/dividend_fee_collection.py) 与 [gold_collectors.py](../backend/pam/market/gold_collectors.py) 支持从本地已归档原件零外部请求复解歧义记录并清理同月陈旧 `debt=True`；**健康消警与前端修复**：[dividend_data_store.py](../backend/pam/market/dividend_data_store.py) 新增 `verified_fee()` 并在 [collection_lane_health.py](../backend/pam/api/collection_lane_health.py) 中允许官方 PDF 明确标注 `EID_COMPREHENSIVE_NOT_DISCLOSED` / `EID_COMPREHENSIVE_NOT_MEASURED` 的份额计入覆盖消警（未知空值、歧义及最新复核失败仍判未完成）；[CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue) 加宽 `.action-col` 至 `96px` 并显式允许 `.task-action` 换行叠放双按钮，消除 `查看详情` / `定位血缘` 横向溢出与裁切。上线后将在正常周期窗口由下一常规费率轮次自动复用原件重跑消警。
 
