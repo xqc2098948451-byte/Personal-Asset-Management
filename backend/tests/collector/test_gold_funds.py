@@ -254,6 +254,22 @@ def test_gold_combined_summary_selects_explicit_share_rate(code, parent, instanc
     assert payload['reason'] is None
 
 
+def test_gold_combined_advisory_table_is_exact_and_unique():
+    from pam.market.gold_catalog import catalog, COMBINED_FEE_SHARES, COMBINED_FEE_V2
+    from pam.market.gold_collectors import _combined_fee
+
+    name = '诺安全球黄金（QDII-FOF）'
+    table = name + '{}：基金运作综合费率（年化）{}%'
+    pair = COMBINED_FEE_SHARES['320013']
+    kwargs = dict(shares=catalog()['shares'], pair=pair, parser_version=COMBINED_FEE_V2)
+    base = '基金运作综合费用测算' + table.format('A', '1.30') + table.format('C', '1.50')
+    advisory = table.format('T', '1.10')
+    for code, expected in zip(pair, ('1.30', '1.50'), strict=True):
+        assert _combined_fee(code, base + advisory, **kwargs)['comprehensive_rate'] == expected
+        for extra in (advisory * 2, table.format('D', '1.10'), advisory + '1.11%'):
+            assert _combined_fee(code, base + extra, **kwargs)['comprehensive_rate'] is None
+
+
 def test_gold_combined_summary_rejects_duplicate_class_heading():
     from pam.market.gold_collectors import parse_fee
     text = qianhai_combined_summary().replace('联接C：', '联接A：')

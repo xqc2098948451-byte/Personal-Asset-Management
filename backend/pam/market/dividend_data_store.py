@@ -132,7 +132,12 @@ def latest_revision(kind, key, at):
     return row
 
 
-def current_fee_payloads(at, *, reasons=None):
+def verified_fee(payload):
+    return payload.get('comprehensive_rate') is not None or payload.get('reason') in (
+        'EID_COMPREHENSIVE_NOT_DISCLOSED', 'EID_COMPREHENSIVE_NOT_MEASURED')
+
+
+def current_fee_payloads(at, *, reasons=None, verified_times=None):
     """Last good evidence remains history; a later failed summary is not current verification."""
     from .dividend_data_models import DividendDataRevision
     from .fund_return_models import FundReturnResult
@@ -180,5 +185,7 @@ def current_fee_payloads(at, *, reasons=None):
                 payload[field] = None
         if reasons is not None:
             reasons[code] = failure.reason if relevant else payload['reason']
+        if verified_times is not None and verified_fee(payload):
+            verified_times[code] = checked
         output[code] = payload
     return output

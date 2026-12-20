@@ -19,8 +19,10 @@ from pam.jobs.collection_diagnostics import source_result
 from pam.jobs import weekly_fund_policy as weekly
 from .collection_reports import assert_eid_host_available, BudgetUnavailable
 from .dividend_live_nav import DividendEIDRequest, FEE_HISTORY_START, catalog
+from .dividend_data_store import verified_fee
 from .dividend_fee_parser import (
-    AMBIGUOUS_RATE, COMPREHENSIVE_V2, WRAPPED_SHARES_VERSION, parse_fee, summary_identities, title_share_code,
+    AMBIGUOUS_RATE, COMPREHENSIVE_PARSER_VERSIONS, PAGE_BREAK_VERSION,
+    WRAPPED_SHARES_VERSION, parse_fee, summary_identities, title_share_code,
 )
 from .eid_fee_document import advisory_fee_scope, catalog_page
 from .eid_product_summaries import document_url
@@ -58,17 +60,34 @@ def publish_revision(kind, key, payload, evidence, **kwargs):
     return publish(kind, key, payload, evidence, **kwargs)
 
 
-def _recover_archived_fees(store, check, write_guard):
+def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=None, due_codes=None):
     from pam.jobs.collection_diagnostics import source_result
     from .dividend_data_models import DividendDataRevision
     from .dividend_data_store import current_fee_payloads
 
     at = utc_now()
-    current = current_fee_payloads(at)
-    recoverable = {(None, 'EID_COMPREHENSIVE_NOT_DISCLOSED'), (COMPREHENSIVE_V2, AMBIGUOUS_RATE)}
+    verified_times = {}
+    current = current_fee_payloads(at, verified_times=verified_times)
+    recoverable = {(None, 'EID_COMPREHENSIVE_NOT_DISCLOSED')}
+    recoverable.update((v, AMBIGUOUS_RATE) for v in (None, *COMPREHENSIVE_PARSER_VERSIONS)
+                       if v != PAGE_BREAK_VERSION)
+    items = progress.read()['items'] if progress else {}
+
+    def confirm(code):
+        if not progress:
+            return
+        parent = shares[code]['parent_code']
+        if signals and signals[parent]['changed']:
+            return
+        check()
+        progress.succeed(code)
+        if due_codes is not None:
+            due_codes[parent].discard(code)
+
     shares = catalog()['shares']
     pending = [code for code, fee in current.items() if code in shares
-               and (fee.get('comprehensive_parser_version'), fee['reason']) in recoverable]
+               and ((fee.get('comprehensive_parser_version'), fee['reason']) in recoverable
+                    or items.get(code, {}).get('debt') and verified_fee(fee))]
     originals = DividendDataRevision.objects.filter(kind='FEE', key__in=pending, observed_at__lte=at).select_related(
         'evidence__body').order_by('-payload__publication_date', '-observed_at', '-id')
     selected, texts = set(), {}
@@ -81,6 +100,16 @@ def _recover_archived_fees(store, check, write_guard):
             continue
         check()
         evidence = row.evidence
+        # Do not promote a previous month's document or a deferred check to a new success.
+        item = items.get(row.key, {})
+        checked = verified_times.get(row.key)
+        checked_day = checked.astimezone(SHANGHAI).date().isoformat() if checked else None
+        stale = (item.get('debt') and not item.get('deferred_day') and checked_day
+                 and checked_day[:7] == progress.month and checked_day >= item.get('attempt_day', ''))
+        if (row.payload.get('comprehensive_parser_version'), row.payload['reason']) not in recoverable:
+            if stale:
+                confirm(row.key)
+            continue
         try:
             if evidence.body_id not in texts:
                 texts[evidence.body_id] = fee_text(cache_root(store), store.read(evidence.body_id),
@@ -89,7 +118,9 @@ def _recover_archived_fees(store, check, write_guard):
         except (OSError, *ERRORS):
             source_result(row.key, 'parse', 'FAILED', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_PARSE_FAILED')
             continue
-        if payload['comprehensive_rate'] is not None and payload != row.payload:
+        if stale and payload == row.payload:
+            confirm(row.key)
+        if verified_fee(payload) and payload != row.payload:
             check()
             try:
                 latest = latest_revision('FEE', row.key, utc_now())
@@ -101,6 +132,7 @@ def _recover_archived_fees(store, check, write_guard):
                 continue
             source_result(row.key, 'publish', 'OK', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_REPARSED')
             published += 1
+            confirm(row.key)
     return published
 
 
@@ -126,7 +158,7 @@ def _agreeing_disclosure(candidates, document_shares):
                                              item[0]['catalog_row']['uploadInfoId']))
 
 
-def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals, totals):
+def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals, totals, progress, due_codes):
     """Use the failed PDF and its original catalogue to recover missing first revisions."""
     from pam.jobs.collection_diagnostics import source_result
     from .dividend_data_models import DividendDataRevision
@@ -203,6 +235,10 @@ def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals,
             missing[parent].remove(code)
             if revision is not None:
                 totals['pending' if fee['comprehensive_rate'] is None else 'published'] += 1
+                if verified_fee(fee):
+                    check()
+                    progress.succeed(code)
+                    due_codes[parent].discard(code)
                 source_result(code, 'publish', 'OK', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_REPARSED')
 
 
@@ -248,7 +284,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
             if signals[parent]['status']=='UNKNOWN':totals['monitor_unknown']+=1
             for code in codes:
                 success = accepted.filter(key=code).order_by('-payload__publication_date','-observed_at').first()
-                verified_at = success.observed_at if success and success.payload['comprehensive_rate'] is not None else None
+                verified_at = success.observed_at if success and verified_fee(success.payload) else None
                 if verified_at:
                     # Legacy unchanged parses do not publish another revision.
                     # Their exact accepted document can prove a month check;
@@ -385,9 +421,10 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
 
     check()
     if target_codes is None and not targets:
-        totals['published'] += _recover_archived_fees(store, check, business_writing)
+        totals['published'] += _recover_archived_fees(
+            store, check, business_writing, progress=progress, signals=signals, due_codes=due_codes)
     if progress and target_codes is None and not targets and not extension:
-        _recover_first_wrapped_fees(slot, store, check, business_writing, scope, signals, totals)
+        _recover_first_wrapped_fees(slot, store, check, business_writing, scope, signals, totals, progress, due_codes)
     # Persisted opportunity order, including failures and an interrupted claim.
     # Missing values win ties; successful parents cannot permanently starve
     # because opportunity time remains the primary ordering key.
@@ -590,7 +627,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
                             totals['published'] += 1
                     if fee['comprehensive_rate'] is None:
                         totals['pending'] += 1
-                    elif progress:
+                    if progress and verified_fee(fee):
                         check()
                         progress.succeed(code,document_url=evidence.request_url,
                             document_codes=document_shares[evidence.body_id])

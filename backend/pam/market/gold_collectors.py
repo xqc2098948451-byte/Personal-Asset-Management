@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from . import gold_scope
-from .gold_catalog import catalog, COMBINED_FEE_SHARES, COMBINED_FEE_VERSION
+from .gold_catalog import catalog, COMBINED_FEE_SHARES, COMBINED_FEE_VERSION, COMBINED_FEE_V2, COMBINED_FEE_VERSIONS
 from .gold_nav import GoldEIDRequest, exact_navs, resolve_contract, PARSER
 from .gold_store import profile_from_detail, publish_revision, latest_revision, fee_check_timestamp
 from .eid_fee_document import (
@@ -26,7 +26,7 @@ CAPTURE = CapturePolicy('GOLD_RESPONSE_BINDING')
 BENCHMARK_CAPTURE = CapturePolicy('GOLD_BENCHMARK_BINDING')
 
 
-def _combined_fee(code, text, *, shares, pair):
+def _combined_fee(code, text, *, shares, pair, parser_version):
     label = '基金运作综合费率(年化)'
     # The extracted PDF can put a page number on its own line after the rate.
     text = re.sub(r'(?m)^[ \t]*[0-9]{1,3}[ \t]*(?:\r?\n[ \t]*)*\f', '\f', text)
@@ -36,6 +36,12 @@ def _combined_fee(code, text, *, shares, pair):
     if label not in table:
         return None
     result = dict(comprehensive_rate=None, comprehensive_rate_reason='EID_COMPREHENSIVE_VALUE_AMBIGUOUS')
+    if parser_version == COMBINED_FEE_V2 and pair == COMBINED_FEE_SHARES['320013']:
+        # Only a single, fully labelled sibling T table can be excluded.
+        prefix = compact(shares['320013']['share_name']).removesuffix('A') + 'T:' + label
+        advisory = re.search(re.escape(prefix) + r'([0-9]+(?:\.[0-9]+)?)%(?![-~至—0-9])', table)
+        if advisory and table.count(prefix) == 1 and Decimal(advisory[1]) <= 100:
+            table = table[:advisory.start()] + '|' + table[advisory.end():]
     rates = {}
     for share in pair:
         prefix = compact(shares[share]['share_name']) + ':' + label
@@ -50,7 +56,10 @@ def _combined_fee(code, text, *, shares, pair):
     return dict(comprehensive_rate=rates[code], comprehensive_rate_reason=None)
 
 
-def parse_fee(code, text, *, row, body_sha256, legacy_combined_rate=False):
+def parse_fee(code, text, *, row, body_sha256, legacy_combined_rate=False, parser_version=None):
+    if parser_version is not None and (legacy_combined_rate or parser_version not in COMBINED_FEE_VERSIONS):
+        raise ValueError('GOLD_FEE_PARSER_VERSION')
+    parser_version = parser_version or COMBINED_FEE_V2
     shares = catalog()['shares']
     identities = summary_identities(text)
     if (code, 'CNY') not in identities:
@@ -62,12 +71,12 @@ def parse_fee(code, text, *, row, body_sha256, legacy_combined_rate=False):
     pair = COMBINED_FEE_SHARES.get(shares[code]['parent_code'], ())
     combined = None
     if not legacy_combined_rate and code in pair and set(identities) == {(share, 'CNY') for share in pair}:
-        combined = _combined_fee(code, text, shares=shares, pair=pair)
+        combined = _combined_fee(code, text, shares=shares, pair=pair, parser_version=parser_version)
     comprehensive = combined if combined is not None else comprehensive_fee(text, code=code, shares=shares)
     payload = fee_payload(text, identities=identities, row=row, source=source, body_sha256=body_sha256,
                           publication=publication, comprehensive=comprehensive)
     if combined is not None:
-        payload['comprehensive_parser_version'] = COMBINED_FEE_VERSION
+        payload['comprehensive_parser_version'] = parser_version
     return payload
 
 
@@ -76,8 +85,9 @@ def _reparse_combined_fees(run, current_fees, extract_pdf):
 
     texts = {}
     for code, fee in current_fees.items():
-        if (fee is None or 'comprehensive_parser_version' in fee.payload
-                or fee.payload['reason'] != 'EID_COMPREHENSIVE_NOT_DISCLOSED'):
+        if fee is None or (fee.payload.get('comprehensive_parser_version'), fee.payload['reason']) not in (
+                (None, 'EID_COMPREHENSIVE_NOT_DISCLOSED'),
+                (COMBINED_FEE_VERSION, 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS')):
             continue
         evidence = fee.evidence
         try:
@@ -87,9 +97,9 @@ def _reparse_combined_fees(run, current_fees, extract_pdf):
                                                   extract=extract_pdf, guard=run.check)
             payload = parse_fee(code, texts[evidence.body_id], row=fee.payload['catalog_row'],
                                 body_sha256=evidence.body_id)
-            if 'comprehensive_parser_version' not in payload:
+            if 'comprehensive_parser_version' not in payload or payload['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS':
                 continue
-            run.publish_revision('FEE', code, payload, evidence)
+            current_fees[code] = run.publish_revision('FEE', code, payload, evidence)
         except ERRORS:
             source_result(code, 'update', 'FAILED', 'FUND_RETURN_GOLD_FEE_ARCHIVE_REPARSE_FAILED')
             run.totals['failed'] += 1
@@ -457,7 +467,9 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                 slot_at__gte=day_start, slot_at__lt=day_start + timedelta(days=1)).exists():
             continue
         month_start = slot.astimezone(SHANGHAI).replace(day=1, hour=0,minute=0,second=0,microsecond=0).astimezone(slot.tzinfo)
-        completed = all(good[c] is not None and (fee_check_timestamp(good[c]) >= month_start or FundReturnResult.objects.filter(
+        from .dividend_data_store import verified_fee
+        completed = all(good[c] is not None and verified_fee(good[c].payload) and (
+            fee_check_timestamp(good[c]) >= month_start or FundReturnResult.objects.filter(
             attempt__request_key__startswith='gold-fee/document/' + parent + '/',
             completed_at__gte=month_start, status__in=('SUCCEEDED', 'UNCHANGED'), evidence=good[c].evidence,
             reason='FUND_RETURN_GOLD_FEE_PARSED').exists()) for c in codes)
@@ -529,7 +541,7 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                             payload__profile_type='SHARE_IDENTITY').values_list('payload', flat=True)}
                         saved = list(GoldFundDataRevision.objects.filter(kind='FEE', evidence=evidence,
                             payload__publication_date=entry['reportSendDate']).select_related('evidence__body'))
-                        if identities and identities <= {fee.key for fee in saved}:
+                        if identities and identities <= {fee.key for fee in saved if verified_fee(fee.payload)}:
                             for fee in saved:
                                 fee.clean()
                             pending -= identities

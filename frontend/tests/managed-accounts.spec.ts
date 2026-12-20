@@ -464,6 +464,22 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await expect(ndNotice.locator('.micro button')).toHaveCount(4)
   await expect(ndNotice.locator('.micro')).toContainText('018044')
   const pipeline = page.getByRole('region', { name: '数据血缘' })
+  const actions = ndNotice.locator('.task-action')
+  for (const width of [1440, 1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    if (width === 390) await page.getByRole('group', { name: '监控分区' }).getByRole('button', { name: '任务' }).click()
+    await expect(actions.getByRole('button', { name: '定位血缘' })).toBeVisible()
+    await expect(actions.getByRole('button')).toHaveCount(2)
+    await expect.poll(() => actions.evaluate(cell => {
+      const scroll = cell.closest('.table-scroll')!
+      const bounds = cell.getBoundingClientRect()
+      return scroll.scrollWidth <= scroll.clientWidth && [...cell.querySelectorAll('button')].every(button => {
+        const box = button.getBoundingClientRect()
+        return box.width > 0 && box.left >= bounds.left && box.right <= bounds.right &&
+          box.right <= window.innerWidth && button.scrollWidth <= button.clientWidth
+      })
+    })).toBe(true)
+  }
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
     if (width === 390) await page.getByRole('group', { name: '监控分区' }).getByRole('button', { name: '巡检' }).click()

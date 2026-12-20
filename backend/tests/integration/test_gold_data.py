@@ -227,7 +227,9 @@ def test_advisory_only_pdf_does_not_block_an_older_gold_share(env, monkeypatch):
     assert not GoldFundDataRevision.objects.filter(evidence=receipt.evidence).exists()
 
 
-def test_combined_gold_fee_reparses_archived_original_without_new_source_attempt(env, monkeypatch):
+@pytest.mark.parametrize('advisory', [False, True])
+def test_combined_gold_fee_reparses_archived_original_without_new_source_attempt(env, monkeypatch, advisory):
+    from pam.market.gold_catalog import COMBINED_FEE_VERSION, COMBINED_FEE_V2
     from pam.market.gold_collectors import parse_fee, run_fees
     from pam.market.gold_data_models import GoldFundDataRevision
     from pam.market.gold_store import fee_check_timestamp, latest_revision, pool, publish_revision, replay_revision
@@ -235,13 +237,16 @@ def test_combined_gold_fee_reparses_archived_original_without_new_source_attempt
 
     setup_collection(monkeypatch, '320013')
     text = (FIXTURES / '1498190.txt').read_text(encoding='utf-8')
+    if advisory:
+        text = text.replace('注：①本基金管理费率', '诺安全球黄金（QDII-FOF）T：基金运作综合费率（年化）1.10%\n注：①本基金管理费率')
     ev = evidence(env, body=text.encode(), instance=1498190)
     entry = dict(fundCode='320013', uploadInfoId=1498190, reportSendDate='2026-05-29',
                  reportName='诺安全球黄金基金产品资料概要更新')
     previous = []
     for code in ('320013', '027784'):
-        payload = parse_fee(code, text, row=entry, body_sha256=ev.body_id, legacy_combined_rate=True)
-        assert payload['reason'] == 'EID_COMPREHENSIVE_NOT_DISCLOSED'
+        payload = parse_fee(code, text, row=entry, body_sha256=ev.body_id, legacy_combined_rate=not advisory,
+                            parser_version=COMBINED_FEE_VERSION if advisory else None)
+        assert payload['reason'] == ('EID_COMPREHENSIVE_VALUE_AMBIGUOUS' if advisory else 'EID_COMPREHENSIVE_NOT_DISCLOSED')
         previous.append(publish_revision('FEE', code, payload, ev, observed_at=SLOT))
     FundReturnAttempt.objects.create(request_key='gold-fee/opportunity/320013', slot_at=SLOT, claimed_at=SLOT)
     later = SLOT + timedelta(hours=1)
@@ -271,6 +276,7 @@ def test_combined_gold_fee_reparses_archived_original_without_new_source_attempt
         assert rows[old.key]['fees']['comprehensive_rate'] == rate
         assert rows[old.key]['fee_reason'] is None
         assert saved.evidence_id == old.evidence_id
+        assert saved.payload['comprehensive_parser_version'] == COMBINED_FEE_V2
         assert fee_check_timestamp(saved) == SLOT
         assert replay_revision(old, env['store'].read) == old.payload
         assert replay_revision(saved, env['store'].read) == saved.payload

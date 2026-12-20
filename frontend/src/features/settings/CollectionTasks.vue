@@ -420,7 +420,9 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .task-filters input { flex: 1 1 145px; min-width: 0; max-width: 230px; margin-left: auto; padding: 6px 10px; line-height: 1.55; }
 .status-distribution { display: flex; flex: 1 1 220px; flex-wrap: wrap; justify-content: flex-end; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .collection-tasks table { min-width: 595px; width: 100%; border-collapse: collapse; table-layout: fixed; }
-.cycle-col { width: 11%; }.state-col { width: 12.3%; }.output-col { width: 25%; }.date-col { width: 12.5%; }.action-col { width: 78px; }
+.cycle-col { width: 11%; }.state-col { width: 12.3%; }.output-col { width: 25%; }.date-col { width: 12.5%; }.action-col { width: 96px; }
+.collection-tasks .task-action { white-space: normal; }
+.task-action .detail { display: block; margin-left: auto; font-size: 12px; }
 .collection-tasks th, .collection-tasks td { padding: 11px 8px; font-size: 12px; vertical-align: middle; text-align: left; }
 .collection-tasks th:first-child { padding-left: 0; }
 .collection-tasks :is(th,td):last-child { text-align: right; padding-right: 0; }

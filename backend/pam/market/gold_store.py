@@ -11,7 +11,7 @@ from pam.core.values import require_utc, utc_now
 from .fund_metadata_fields import MANAGER_PARSER_VERSION
 from .fund_return_contracts import period_bounds, decimal, number_text
 from .fund_return_store import digest, source_kind
-from .gold_catalog import catalog, GROUPS, COMBINED_FEE_SHARES, COMBINED_FEE_VERSION
+from .gold_catalog import catalog, GROUPS, COMBINED_FEE_SHARES, COMBINED_FEE_VERSIONS
 
 _archive_evidence=ContextVar('gold_archive_evidence',default=None)
 
@@ -287,7 +287,7 @@ def validate_revision(row):
         allowed.add('comprehensive_parser_version')
         if (row.key not in scope['shares'] or source != 'DOMESTIC' or not required <= set(p) <= allowed
                 or ('comprehensive_parser_version' in p and (
-                    p['comprehensive_parser_version'] != COMBINED_FEE_VERSION or
+                    p['comprehensive_parser_version'] not in COMBINED_FEE_VERSIONS or
                     row.key not in COMBINED_FEE_SHARES.get(scope['shares'][row.key]['parent_code'], ())))
                 or p['catalog_row']['fundCode'] != scope['shares'][row.key]['parent_code']
                 or p['document_sha256'] != row.evidence.body_id or p['document_url'] != row.evidence.request_url
@@ -365,7 +365,7 @@ def latest_revision(kind, key, at):
 
 def fee_check_timestamp(row):
     # Reinterpreting archived bytes can correct a fee without checking the source today.
-    if row.payload.get('comprehensive_parser_version') == COMBINED_FEE_VERSION:
+    if row.payload.get('comprehensive_parser_version') in COMBINED_FEE_VERSIONS:
         return row.evidence.captured_at
     return row.observed_at
 
@@ -403,7 +403,8 @@ def replay_revision(row, read_body, *, texts=None):
             legacy_manager='manager_parser_version' not in p)
     elif row.kind == 'FEE':
         expected = parse_fee(row.key, text(), row=p['catalog_row'], body_sha256=evidence.body_id,
-                             legacy_combined_rate='comprehensive_parser_version' not in p)
+                             legacy_combined_rate='comprehensive_parser_version' not in p,
+                             parser_version=p.get('comprehensive_parser_version'))
     elif row.kind == 'RETURN':
         # Old immutable rows used the missing-period reason for unmatched
         # tables. Replay that exact historical encoding while still checking

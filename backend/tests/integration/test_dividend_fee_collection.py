@@ -193,6 +193,7 @@ def test_monitor_recovers_first_wrapped_summary_from_failed_archive(env, setup_c
         dividend_data_store.current_fee_payloads(collector.utc_now(), reasons=display_reasons)
         for code, reason, _ in expected:
             assert display_reasons[code] == reason
+            assert collector.monthly.Progress('dividend-fees', later, None).complete(code)
     assert len(reader.calls) == call_count
     assert FundReturnResult.objects.get(pk=failed.pk).status == 'FAILED'
 
@@ -317,6 +318,47 @@ def test_reparses_stored_combined_fee_without_downloading_its_pdf(env, setup_col
         payload__comprehensive_parser_version=version)} == expected
 
 
+def test_archive_repair_clears_only_confirmed_monthly_debt(env, setup_collector, monkeypatch):
+    from pam.market import dividend_data_store as store
+    from pam.market.dividend_fee_parser import COMPREHENSIVE_V2, PAGE_BREAK_VERSION, parse_fee
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.fund_return_store import archive_evidence
+    from tests.unit.test_dividend_fee_parser import advisory_c_summary
+
+    collector, _, _ = setup_collector
+    text, row = advisory_c_summary()
+    at = SLOT.replace(month=12)
+    monkeypatch.setattr(collector, 'utc_now', lambda: at + timedelta(seconds=30))
+    monkeypatch.setattr(collector, 'catalog', catalog)
+    monkeypatch.setattr(collector, 'latest_revision', store.latest_revision)
+    monkeypatch.setattr(collector, 'publish_revision', store.publish_revision)
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: text)
+    monkeypatch.setattr(collector.monthly.calendar, 'require_live_setting', lambda: None)
+    code = '023614'
+    evidence = archive_evidence(body=b'%PDF-1634200', url=collector.document_url('1634200'),
+                                captured_at=at, store=env['store'], write_guard=lambda: None)
+    old = parse_fee(code, text, row=row, body_sha256=evidence.body_id, parser_version=COMPREHENSIVE_V2)
+    previous = store.publish_revision('FEE', code, old, evidence, observed_at=at)
+    progress = collector.monthly.Progress('dividend-fees', at, lambda: None)
+    assert progress.claim([code, '023613'])
+    due = {'023613': {code, '023613'}}
+    assert collector._recover_archived_fees(env['store'], lambda: None, lambda: None,
+        progress=progress, due_codes=due) == 1
+    saved = store.latest_revision('FEE', code, collector.utc_now())
+    assert saved.payload['comprehensive_parser_version'] == PAGE_BREAK_VERSION
+    assert saved.payload['comprehensive_rate'] == '0.88'
+    assert saved.evidence_id == evidence.pk
+    from pam.backup.dividend_data import validate_originals
+    monkeypatch.setattr('pam.market.fund_announcements.extract_pdf', lambda body: text)
+    validate_originals({'market_dividenddatarevision': {r.pk: r for r in (previous, saved)}}, env['store'].read)
+    assert progress.complete(code) and not progress.complete('023613')
+    assert due['023613'] == {'023613'}
+    assert progress.due(code, changed='new-publication')
+    assert progress.claim([code], recheck={code})
+    assert collector._recover_archived_fees(env['store'], lambda: None, lambda: None, progress=progress) == 0
+    assert progress.complete(code)
+
+
 def test_duplicate_full_scope_slot_cannot_rotate_into_a_second_parent_batch(env, setup_collector, monkeypatch):
     collector, _, _ = setup_collector
     complete = collector.catalog()
@@ -331,7 +373,8 @@ def test_duplicate_full_scope_slot_cannot_rotate_into_a_second_parent_batch(env,
     assert reader.calls == [('summary', '009051', 0)]
 
 
-def test_unmeasured_fee_is_pending_without_false_parser_or_round_failure(env, setup_collector, monkeypatch):
+@pytest.mark.parametrize('monthly', [False, True])
+def test_unmeasured_fee_is_pending_without_false_parser_or_round_failure(env, setup_collector, monkeypatch, monthly):
     from pam.market.fund_return_models import FundReturnResult
     collector, _, revisions = setup_collector
     from pam.market.dividend_live_nav import catalog
@@ -344,12 +387,20 @@ def test_unmeasured_fee_is_pending_without_false_parser_or_round_failure(env, se
     row = dict(source['row'], reportCode='FA010080', tableName='PDF')
     monkeypatch.setattr(collector, 'extract_pdf', lambda body:
                         (FIXTURES / '021707.txt').read_text(encoding='utf-8'))
+    if monthly:
+        monkeypatch.setattr(collector.monthly, 'active', lambda slot: True)
+        monkeypatch.setattr(collector.monthly, 'regular_fee_slot', lambda *args: True)
+        monkeypatch.setattr(collector.monthly.calendar, 'require_live_setting', lambda: None)
     reader = Reader({'021707': [row]})
     result = run(collector, env, reader, parents=('021707',))
     assert result['published'] == 0
     assert result['pending'] == 1
     assert result['failed'] == 0
     assert revisions['021707']['reason'] == 'EID_COMPREHENSIVE_NOT_MEASURED'
+    if monthly:
+        progress = collector.monthly.Progress('dividend-fees', SLOT, None)
+        assert progress.complete('021707')
+        assert progress.due('021707', changed='new-publication')
     pdf = FundReturnResult.objects.get(evidence__request_url__contains='instanceid=')
     assert pdf.status == 'UNCHANGED'
     assert pdf.reason == 'FUND_RETURN_DIVIDEND_FEE_NOT_AVAILABLE'
@@ -362,6 +413,11 @@ def test_unmeasured_fee_is_pending_without_false_parser_or_round_failure(env, se
     monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
     result = collector.run_collection(slot=later, parents=('021707',), store=env['store'],
         guard=lambda: None, write_guard=lambda: None, transport=reader)
+    if monthly:
+        assert result['attempted'] == 0
+        assert result['monthly_pending'] == 1
+        assert progress.complete('021707') and not progress.complete('021708')
+        return
     assert result['pending'] == 1
     assert result['published'] == 0
     assert result['failed'] == 0

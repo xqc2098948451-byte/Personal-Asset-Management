@@ -235,6 +235,34 @@ def test_unrecognised_text_between_share_and_rate_keeps_the_fee_ambiguous(footer
     assert a['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
 
 
+def advisory_c_summary():
+    from tests.unit.test_advisory_fee_documents import DIVIDEND, document
+
+    parent, rows, _ = next(item for item in DIVIDEND if item[0] == '023613')
+    header = document(parent, rows)
+    title = header.splitlines()[0]
+    name = '中欧中证红利低波动指数'
+    label = '基金运作综合费率（年化）'
+    text = (header + '\f' * 4 + '\n（三）基金运作综合费用测算\n'
+            f'{name} A\n{label}\n0.68%\n{name} C\n{label}\n第 5页共 8页\n\f{title}\n'
+            f'0.88%\n{name} T\n{label}\n0.66%\n注：{label}根据现行费率测算。\n四、风险揭示\f\f第8页')
+    row = dict(fundCode=parent, uploadInfoId=1634200, reportSendDate='2026-12-03', reportName=title)
+    return text, row
+
+
+def test_advisory_c_fee_across_unpunctuated_page_footer():
+    from pam.market.dividend_fee_parser import AMBIGUOUS_RATE, PAGE_BREAK_VERSION, parse_fee
+
+    text, row = advisory_c_summary()
+    for v in range(2, 6):
+        old = parse_fee('023614', text, row=row, body_sha256='a'*64, parser_version=f'DIVIDEND_COMPREHENSIVE_V{v}')
+        assert old['reason'] == AMBIGUOUS_RATE
+    fee = parse_fee('023614', text, row=row, body_sha256='a'*64)
+    assert fee['comprehensive_rate'] == '0.88'
+    assert fee['comprehensive_parser_version'] == PAGE_BREAK_VERSION
+    assert parse_fee('023614', text, row=row, body_sha256='a'*64, parser_version=PAGE_BREAK_VERSION) == fee
+
+
 CATEGORY_HEADER = '基金运作综合费用测算明细的类别       基金运作综合费率（年化）'
 XINGYIN = '兴银中证红利低波动指数发起'
 

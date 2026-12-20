@@ -8,6 +8,8 @@ from .fund_return_store import digest
 
 GROUPS = {'domestic_gold': '国内黄金', 'shanghai_gold': '上海金', 'gold_qdii': '黄金QDII'}
 COMBINED_FEE_VERSION = 'GOLD_COMBINED_SHARE_RATE_V1'
+COMBINED_FEE_V2 = 'GOLD_COMBINED_SHARE_RATE_V2'
+COMBINED_FEE_VERSIONS = (COMBINED_FEE_VERSION, COMBINED_FEE_V2)
 COMBINED_FEE_SHARES = {
     '009198': ('009198', '021740'),
     '320013': ('320013', '027784'),

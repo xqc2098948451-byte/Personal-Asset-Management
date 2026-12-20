@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 194,
-   "summary": "四路盘中参考行情退役，旧入口跳过且零请求，移出采集排期与健康统计，保留历史审计及备份兼容。",
+   "revision": 195,
+   "summary": "本地红利 V6 核对跨页无逗号页脚，黄金合表 V2 排除诺安 T 类费率。归档歧义可重解析，历史按原版本回放。红利按份额核销已核实的月度欠账，保留新公告触发。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -46,11 +46,13 @@
     "backend/pam/jobs/formal_runtime.py",
     "backend/pam/market/fund_return_parsers.py",
     "backend/pam/market/purchase_notices/",
-    "backend/tests/market/test_purchase_monitor_v6_2.py"
+    "backend/tests/market/test_purchase_monitor_v6_2.py",
+    "backend/pam/market/dividend_fee_parser.py",
+    "backend/pam/market/gold_collectors.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -58,7 +60,9 @@
     "refs": [
      "docs/evidence/formal-announcement-isolation-20261201.json",
      "docs/evidence/formal-single-round-20261126.json",
-     "docs/AI_HANDOFF.md"
+     "docs/AI_HANDOFF.md",
+     "backend/tests/integration/test_dividend_fee_collection.py",
+     "backend/tests/integration/test_gold_data.py"
     ]
    }
   },
@@ -172,8 +176,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 241,
-   "summary": "随v4.3.0双端上线：重构总览、股债金现、策略、历史、设置与管理监控9屏界面；股票与黄金持仓管理按钮等待控件就绪。移除盘中参考卡片与手动JSON导入，参考接口仅返回日线v2（Web v4.3.0 + Android 4.3.0/50）。",
+   "revision": 242,
+   "summary": "随v4.3.1准备发布：红利与黄金费率覆盖计入官方未披露、暂无测算，未知、歧义和最新复核失败仍不完整；采集任务操作列支持双按钮换行。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -207,11 +211,13 @@
     "frontend/src/features/history/export.ts",
     "frontend/src/features/theme/privacy.ts",
     "frontend/src/features/overview/PortfolioHoldingsOverview.vue",
-    "frontend/src/features/history/PeriodReport.vue"
+    "frontend/src/features/history/PeriodReport.vue",
+    "backend/pam/api/collection_lane_health.py",
+    "frontend/src/features/settings/CollectionTasks.vue"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -231,7 +237,9 @@
      "frontend/src/features/bonds/bonds.spec.ts",
      "frontend/src/features/settings/services.spec.ts",
      "frontend/tests/overview.spec.ts",
-     "docs/AI_HANDOFF.md"
+     "docs/AI_HANDOFF.md",
+     "backend/tests/api/test_collection_lane_health.py",
+     "frontend/tests/managed-accounts.spec.ts"
     ]
    }
   },
@@ -588,11 +596,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "a8c6a9872003ad3c201d11fa25611338bf6107a83b4b44cfb8e35929e47aa30e",
-   "frontend": "41f16acab3f1ae9a32d6c83c8a803e0e3a463aed97c1f34ac51982ef2461855c",
+   "backend": "698c4c905bf969dd2f29366c66f1b55823e6f69a503c3c29093c654f6971b540",
+   "frontend": "118c02b6d2b8b9ee66834488cbb9230c08ead24a12550624958e53c522059355",
    "tooling": "4a86420d61f5a16ca76b0fbbe47abd7d838e35bdb9121725f7d9c1d60783d4c5",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "b2ae31d29cffcf02a7a56baff55baf8c6e42b11bd111526b3a4f44ad90145734"
+   "references": "ef7c9c7e6a9369e07b275f2ef039cc8a84ef24a3d5f2fdd4487e64fa5246a5ec"
   }
  }
 }

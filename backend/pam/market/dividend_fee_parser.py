@@ -13,8 +13,9 @@ COMPREHENSIVE_V2 = 'DIVIDEND_COMPREHENSIVE_V2'
 COMPREHENSIVE_PARSER_VERSION = 'DIVIDEND_COMPREHENSIVE_V3'
 WRAPPED_SHARES_VERSION = 'DIVIDEND_COMPREHENSIVE_V4'
 LAYOUT_TABLE_VERSION = 'DIVIDEND_COMPREHENSIVE_V5'
+PAGE_BREAK_VERSION = 'DIVIDEND_COMPREHENSIVE_V6'
 COMPREHENSIVE_PARSER_VERSIONS = (COMPREHENSIVE_V2, COMPREHENSIVE_PARSER_VERSION,
-                                 WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION)
+                                 WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION, PAGE_BREAK_VERSION)
 ANNUAL_LABEL = '基金运作综合费率(年化)'
 AMBIGUOUS_RATE = 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
 CATEGORY_LABEL = '基金运作综合费用测算明细的类别'
@@ -142,7 +143,7 @@ def _exact_share_rate(code, text, shares):
     return None
 
 
-def _layout_table_lines(text, *, single_share):
+def _layout_table_lines(text, *, single_share, page_breaks=False):
     normalized = unicodedata.normalize('NFKC', text).strip()
     measure = re.search(r'(?m)^[ \t]*(?:\(\s*三\s*\)\s*)?' + _spaced('基金运作综合费用测算')
                         + r'[ \t]*\r?$', normalized)
@@ -164,16 +165,23 @@ def _layout_table_lines(text, *, single_share):
         if following and '基金产品资料概要' in title and compact(following[0]) == title:
             following.pop(0)
             page_number = first_page + offset
-            if previous and compact(previous[-1]) in (str(page_number), f'第{page_number}页,共{page_count}页'):
-                previous.pop()
+            footers = {f'第{page_number}页,共{page_count}页'}
+            if page_breaks:
+                footers.add(f'第{page_number}页共{page_count}页')
+            if previous and compact(previous[-1]) in footers | {str(page_number)}:
+                last = compact(previous.pop())
+                if page_breaks and previous:
+                    other = footers if last == str(page_number) else {str(page_number)}
+                    if compact(previous[-1]) in other:
+                        previous.pop()
 
     return [line for page in pages for line in page]
 
 
-def _layout_table_fee(code, text, identities, shares):
+def _layout_table_fee(code, text, identities, shares, *, page_breaks=False):
     """Bind annual fees and explicit non-disclosures to their printed table."""
     single_share = len(identities) == 1
-    lines = _layout_table_lines(text, single_share=single_share)
+    lines = _layout_table_lines(text, single_share=single_share, page_breaks=page_breaks)
     if lines is None:
         return None
     if lines == ['无']:
@@ -235,7 +243,7 @@ def parse_fee(code, text, *, row, body_sha256, legacy=False, parser_version=None
             raise
         wrapped = (_wrapped_share_identities(text, shares, allow_main_code=parser_version != WRAPPED_SHARES_VERSION)
                    if str(exc) == 'EID_SUMMARY_EXACT_SHARE_MISSING'
-                   and parser_version in (None, WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION)
+                   and parser_version in (None, WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION, PAGE_BREAK_VERSION)
                    else None)
         if wrapped is not None:
             identities, version = wrapped
@@ -269,12 +277,17 @@ def parse_fee(code, text, *, row, body_sha256, legacy=False, parser_version=None
                 comprehensive = dict(comprehensive_rate=rate, comprehensive_rate_reason=None)
                 if not wrapped:
                     version = COMPREHENSIVE_PARSER_VERSION
-    if not legacy and parser_version in (None, LAYOUT_TABLE_VERSION):
+    if not legacy and parser_version in (None, LAYOUT_TABLE_VERSION, PAGE_BREAK_VERSION):
         layout = _layout_table_fee(code, text, identities, shares)
         if layout is not None and (layout['comprehensive_rate'], layout['comprehensive_rate_reason']) != (
                 comprehensive['comprehensive_rate'], comprehensive['comprehensive_rate_reason']):
             comprehensive = layout
             version = LAYOUT_TABLE_VERSION
+        if parser_version in (None, PAGE_BREAK_VERSION) and comprehensive['comprehensive_rate_reason'] == AMBIGUOUS_RATE:
+            repaired = _layout_table_fee(code, text, identities, shares, page_breaks=True)
+            if repaired is not None and repaired != layout:
+                comprehensive = repaired
+                version = PAGE_BREAK_VERSION
     payload = fee_payload(text, identities=identities, row=row, source=source, body_sha256=body_sha256,
                           publication=publication, comprehensive=comprehensive)
     if version is not None:

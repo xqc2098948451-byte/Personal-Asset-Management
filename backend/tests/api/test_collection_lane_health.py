@@ -4,6 +4,36 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pam.api.collection_lane_health import read_lanes
 
+@pytest.mark.parametrize('reason,covered', [
+    ('EID_COMPREHENSIVE_NOT_DISCLOSED', True),
+    ('EID_COMPREHENSIVE_NOT_MEASURED', True),
+    ('LATEST_SUMMARY_CHECK_FAILED', False),
+    ('EID_COMPREHENSIVE_VALUE_AMBIGUOUS', False),
+    (None, False),
+])
+def test_official_fee_coverage_requires_a_value_or_explicit_reason(monkeypatch, reason, covered):
+    from datetime import datetime, timezone
+    from unittest.mock import patch
+    from pam.api.collection_lane_health import _gold_result, _dividend_fee_month_complete
+    from pam.market import gold_store, fee_monthly_policy
+    from pam.market.fund_return_models import FundReturnResult
+    from pam.market.gold_data_models import GoldFundDataRevision
+
+    at = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    payload = dict(comprehensive_rate=None, reason=reason)
+    monkeypatch.setattr(fee_monthly_policy, 'active', lambda _: False)
+    assert _dividend_fee_month_complete({'023614': payload}, at) is covered
+    monkeypatch.setattr(gold_store, 'pool', lambda *args, **kwargs: dict(rows=[
+        dict(fees=payload, fee_reason=reason, verified_fee_month='2026-12')]))
+    row = dict(lane='gold-fees', checked_at=None)
+    run = SimpleNamespace(scheduled_slot=at, started_at=at, finished_at=at, status='SUCCEEDED')
+    with patch.object(FundReturnResult.objects, 'filter', return_value=FundReturnResult.objects.none()), \
+            patch.object(GoldFundDataRevision.objects, 'filter', return_value=GoldFundDataRevision.objects.none()):
+        _gold_result(row, run)
+    assert row['status'] == ('UNCHANGED' if covered else 'PENDING')
+    assert ('verified_fee_month' in row) is covered
+
+
 def test_active_monitor_splits_fund_groups_and_reads_added_notice_lanes(strategy_disk,tmp_path,monkeypatch):
     from datetime import datetime, timezone
     from pam.jobs import collection_scope, weekly_fund_policy
@@ -440,6 +470,8 @@ def test_forward_unchanged_document_is_uncertain_share_recovery_not_continuing_f
         completed_at=slot+timedelta(seconds=1),evidence=evidence)
     current={str(i):dict(comprehensive_rate='0.50',catalog_row={'fundCode':'009051'},document_url=url,document_sha256=body.pk) for i in range(149)}
     monkeypatch.setattr(dividend_data_store,'current_fee_payloads',lambda *_:current)
+    current['1'].update(comprehensive_rate=None, reason='EID_COMPREHENSIVE_NOT_DISCLOSED')
+    current['2'].update(comprehensive_rate=None, reason='EID_COMPREHENSIVE_NOT_MEASURED')
     progress={code:{'month':'2026-11','debt':False} for code in current}
     monkeypatch.setattr(monthly.Progress,'read',lambda *_:{'schema':1,'items':progress})
     assert read_lanes(SimpleNamespace(data_root=tmp_path),reports={},at=recovered.finished_at)[0]['status']=='UNCHANGED'
