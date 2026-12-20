@@ -50,7 +50,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -157,7 +157,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -173,7 +173,7 @@
   {
    "id": "api-ui",
    "revision": 241,
-   "summary": "随v4.3.0双端升级：重构总览、股债金现、策略、历史、设置与管理监控9屏界面；股票与黄金持仓管理按钮等待控件就绪。移除盘中参考卡片与手动JSON导入，参考接口仅返回日线v2。",
+   "summary": "随v4.3.0双端上线：重构总览、股债金现、策略、历史、设置与管理监控9屏界面；股票与黄金持仓管理按钮等待控件就绪。移除盘中参考卡片与手动JSON导入，参考接口仅返回日线v2（Web v4.3.0 + Android 4.3.0/50）。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -211,7 +211,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -238,7 +238,7 @@
   {
    "id": "backup-runtime",
    "revision": 176,
-   "summary": "随v4.3.0移除盘中参考服务与计时器模板、发布校验和巡检依赖，上线后停用存量主机计时器。停用投资者账号经确认删除时，同一事务按账号清理资金状态、储蓄预留和每日资产快照。",
+   "summary": "随v4.3.0移除盘中参考服务与计时器模板、发布校验和巡检依赖，并已在tencent-pam停用清理存量计时器。停用投资者账号经确认删除时，同一事务按账号清理资金状态、储蓄预留和每日资产快照。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -266,7 +266,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -300,7 +300,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -592,7 +592,7 @@
    "frontend": "41f16acab3f1ae9a32d6c83c8a803e0e3a463aed97c1f34ac51982ef2461855c",
    "tooling": "4a86420d61f5a16ca76b0fbbe47abd7d838e35bdb9121725f7d9c1d60783d4c5",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "74fe94369047f7aa2a6fb1de0a1c9c1faa84fb12e62abf6620e5c8e6830180a7"
+   "references": "b2ae31d29cffcf02a7a56baff55baf8c6e42b11bd111526b3a4f44ad90145734"
   }
  }
 }
