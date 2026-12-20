@@ -12,6 +12,7 @@ test('signed gold deviation sorting uses mixed values before pagination at deskt
       { deviation_pp: values[index], status: values[index] === null ? 'PENDING' : 'AVAILABLE' })
   })
   await page.route('**/api/v1/gold/fund-pool/**', route => route.fulfill({ json: data }))
+  await page.setViewportSize({width:1440,height:900})
   await page.goto('/gold')
   await page.getByRole('tab', { name: '基金池' }).click()
   const pool = page.locator('.gold-fund-pool')
@@ -63,6 +64,7 @@ test('gold pool bounded desktop/mobile reading, category filtering and period sw
     }
     await route.fulfill({ json: data })
   })
+  await page.setViewportSize({width:1440,height:900})
   await page.goto('/gold')
   await page.getByRole('tab', { name: '基金池' }).click()
   const pool = page.locator('.gold-fund-pool')

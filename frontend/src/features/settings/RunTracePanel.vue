@@ -135,10 +135,13 @@ const facets = computed(() => detail.value?.facets)
           <button v-if="page?.next_cursor" type="button" @click="cursor = page.next_cursor">更早记录</button>
           <button type="button" @click="cursor = ''; refresh++">刷新最新记录</button>
         </div>
-        <p v-if="listError || detailError" role="alert">
+        <div v-if="listError || detailError" role="alert">
           <template v-if="detailError && selected === targetRun">目标运行未在当前列表中找到或详情无法核实。</template>
-          运行记录读取失败，请刷新重试。
-        </p>
+          {{ listError ? '运行列表读取失败，请刷新重试。' : '运行详情读取失败，请刷新重试。' }}
+          <details v-if="detailError && selected === targetRun && !page?.runs.some(row => row.run_id === selected)">
+            <summary>技术详情</summary>目标运行未在当前列表中找到 · {{ runId }}
+          </details>
+        </div>
         <div v-else-if="page && !selected && targetRun" role="status">
           目标运行未在当前列表中找到 · 可切换时间范围或查看更早记录。
           <details><summary>技术详情</summary>目标运行未在当前列表中找到 · {{ runId }}</details>

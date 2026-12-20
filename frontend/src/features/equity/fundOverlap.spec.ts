@@ -6,7 +6,7 @@ import { overlap } from '../../../tests/fixtures/stress'
 import FundOverlapPanel from './FundOverlapPanel.vue'
 import { decodeOverlap, disclosureBody, fundLabel, hasPositiveWeight, marketLabel, pendingLabel } from './fundOverlap'
 
-const path='/api/v1/equity/overlap/', valuationDate='2026-01-01'
+const valuationDate='2026-01-01'
 const disclosures='/api/v1/equity/portfolio-disclosures/'
 const readPath=disclosures+'?valuation_date='+valuationDate
 
@@ -52,28 +52,24 @@ it.each(['DISCLOSURES_MISSING','REJECTED_FUTURE_DISCLOSURE','MANUAL_REVIEW_REQUI
   expect(client.calls).toStrictEqual([{path:readPath,options:undefined}])
   w.unmount()
 })
-it('previews pasted JSON and clears it when the owner changes',async()=>{
+it('only reads disclosures and reloads when the owner changes',async()=>{
   const state=reactive({accountId:1,authenticated:true})
-  const client={...fixtureTransport({[readPath]:{data:overlap},[path]:{data:overlap}}),state}
+  const client={...fixtureTransport({[readPath]:{data:overlap}}),state}
   const w=mount(FundOverlapPanel,{props:{client,valuationDate}})
   await flushPromises()
   expect(w.find('.pending').exists()).toBe(false)
-  await w.get('section > details:last-child summary').trigger('click')
-  await w.get('textarea').setValue('{"funds":[]}')
-  expect(w.find('table').exists()).toBe(false)
-  await w.get('[data-test="preview-overlap"]').trigger('click')
-  await flushPromises()
-  expect(client.calls.at(-1)).toEqual({path,options:{method:'POST',body:{valuation_date:valuationDate,funds:[]}}})
-  expect(w.findAll('tbody tr')).toHaveLength(10)
+  expect(w.find('textarea,input[type=file]').exists()).toBe(false)
+  expect(w.findAll('.holdings details')).toHaveLength(5)
+  expect(w.get('.concentration').text()).toBe('20.00%')
   expect(w.text()).toContain('重合下限 12.00%')
   expect(w.text()).toContain('代理组（单列）')
-  expect(w.text()).toContain('手动预览')
+  expect(w.text()).not.toContain('手动预览')
   expect(w.get('article h3').text()).toBe('基金重仓重合提醒')
   expect(w.find('.products').exists()).toBe(false)
   expect(w.text()).not.toMatch(/AUTO|MANUAL/)
   state.accountId++
   await flushPromises()
-  expect(w.get('textarea').element.value).toBe('')
+  expect(client.calls).toHaveLength(2)
   expect(client.calls.at(-1)).toStrictEqual({path:readPath,options:undefined})
   w.unmount()
 })

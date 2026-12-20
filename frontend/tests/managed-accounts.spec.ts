@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { wire } from './fixtures/read'
-import { assertViewport, installReads } from './read-support'
+import { assertViewport, installReads, fullPageOptions } from './read-support'
 
 const accountPath = '/api/v1/admin/accounts/'
 const firstToken = 'f'.repeat(43)
@@ -121,6 +121,11 @@ test('account search and status apply before pagination and fit on a narrow disp
       counts: { total: 3, ACTIVE: 1, PENDING: 2, DISABLED: 0 } } })
   })
   await page.goto('/admin/accounts')
+  await expect(page.locator('.account-table')).toBeVisible()
+  for (const width of [1440, 390]) {
+    await assertViewport(page, width)
+    await page.screenshot({ path: test.info().outputPath(`accounts-${width}.png`), ...fullPageOptions })
+  }
   await assertViewport(page, 320, 740)
   const phone = page.getByRole('rowheader', { name: '13800138000' })
   await expect(phone.getByText('13800138000')).toHaveCSS('white-space', 'nowrap')
@@ -298,8 +303,8 @@ test('an account administrator opens global monitoring and retries an unavailabl
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await themeToggle.click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-    await expect(readings.getByText('数据库', { exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(101, 107, 138)' : 'rgb(144, 160, 186)')
-    await expect(readings.getByRole('button', { name: '复查', exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(61, 53, 152)' : 'rgb(199, 210, 254)')
+    await expect(readings.getByText('数据库', { exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(89, 103, 123)' : 'rgb(144, 160, 186)')
+    await expect(readings.getByRole('button', { name: '复查', exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(29, 78, 216)' : 'rgb(125, 211, 252)')
     await expect(readings.locator('.issue-alert strong')).toHaveCSS('color', theme === 'light' ? 'rgb(180, 106, 20)' : 'rgb(251, 191, 36)')
   }
   await themeToggle.click()
@@ -313,10 +318,10 @@ test('an account administrator opens global monitoring and retries an unavailabl
   const collection = page.getByRole('region', { name: '采集任务' })
   const job = collection.getByRole('row', { name: /基金净值刷新/ })
   await expect(job).toContainText('异常')
-  await expect(collection.getByRole('row', { name: /标普500参考行情/ })).toContainText('待接入')
+  await expect(collection.getByRole('row', { name: /标普500基金净值/ })).toContainText('待接入')
   await expect(collection.getByRole('row', { name: /账号估值与展示更新/ })).toContainText('最近成功 09:00:10')
   await expect(collection.getByRole('row', { name: /纳指100基金净值/ })).toContainText('待接入')
-  await expect(collection.getByRole('row', { name: /标普500参考行情/ })).toContainText('新浪财经')
+  await expect(collection.getByRole('row', { name: /标普500基金净值/ })).toContainText('基金管理人 · 证监会基金披露')
   const fx = collection.getByRole('row', { name: /美元\/人民币中间价/ })
   await expect(fx).toHaveCount(1)
   await expect(fx).toContainText('中国货币网（CFETS）')
@@ -349,8 +354,9 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(page.getByRole('heading', { name: '独立巡检', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: '独立巡检' })).toContainText('20 GiB / 60 GiB')
   await expect(page.getByRole('region', { name: '业务与安全汇总' })).toContainText('3 / 4 个启用账户')
-  expect(requests.sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/health/', '/api/v1/system/settings/'])
+  expect(requests.sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/health/', '/api/v1/system/monitor/timeline/', '/api/v1/system/settings/'])
   await assertViewport(page, 390)
+  await page.getByRole('group', { name: '监控分区' }).getByRole('button', { name: '任务' }).click()
   await assertViewport(page, 320)
   const taskDetail = fx.getByRole('button', { name: '查看美元/人民币中间价详情' })
   await expect(fx).toHaveCSS('display', 'grid')
@@ -428,7 +434,22 @@ test('formal monitoring displays reported collection evidence and labels the pre
     } } })
   })
 
+  await page.route('**/api/v1/system/monitor/timeline/?*', route => {
+    const start = '2026-12-01T00:00:00Z'
+    const buckets = Array.from({ length: 288 }, (_, i) => ({
+      at: new Date(Date.parse(start) + i * 300000).toISOString(), n: 1, small_sample: true,
+      failed: 0, skipped: 0, retries: 0, coalesced_slots: 0, p50_ms: 36 + i % 17, p95_ms: 36 + i % 17,
+      succeeded: 1,
+    }))
+    return route.fulfill({ json: { schema_version: 'system-monitor-v1', data: {
+      start, end: '2026-12-02T00:00:00Z', window: '24h', entity_type: 'all', entity_id: null,
+      bucket_seconds: 300, buckets, truncated: false, annotations: [], segments: [],
+      runtime: buckets.map(({ at }, i) => ({ at, status: 'HEALTHY', memory_usage_pct: String(55 + i % 9), disk_usage_pct: '41' })),
+      backup_events: [],
+    } } })
+  })
   await page.goto('/admin/system')
+  await expect(page.locator('.timeline .host svg').first()).toBeVisible()
   const tasks = page.getByRole('region', { name: '采集任务' })
   const row = tasks.getByRole('row', { name: /标普500基金净值/ })
   await expect(row).not.toContainText('待接入')
@@ -445,7 +466,22 @@ test('formal monitoring displays reported collection evidence and labels the pre
   const pipeline = page.getByRole('region', { name: '数据血缘' })
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
+    if (width === 390) await page.getByRole('group', { name: '监控分区' }).getByRole('button', { name: '巡检' }).click()
+    await page.screenshot({ path: test.info().outputPath(`system-${width}.png`), ...fullPageOptions })
+    const sections = page.getByRole('group', { name: '监控分区' })
+    if (width === 390) {
+      await sections.getByRole('button', { name: '运维' }).click()
+      await expect(page.getByRole('region', { name: '数据备份' })).toBeVisible()
+      await sections.getByRole('button', { name: '巡检' }).click()
+      await expect(page.getByRole('region', { name: '任务执行与维护时间线' })).toBeVisible()
+      await sections.getByRole('button', { name: '血缘' }).click()
+    }
+    if (width === 1440) await expect(pipeline.locator('.viewport svg').first()).toBeVisible()
     await pipeline.getByRole('button', { name: '一跳' }).click()
+    const path = test.info().outputPath(`lineage-${width}.png`)
+    if (width === 390) await page.screenshot({ path, ...fullPageOptions })
+    else await pipeline.screenshot({ path, animations: 'disabled' })
+    if (width === 390) await sections.getByRole('button', { name: '任务' }).click()
     await ndNotice.getByRole('button', { name: '定位血缘' }).click()
     await expect(pipeline.getByRole('button', { name: '完整路径' })).toHaveAttribute('aria-pressed', 'true')
     await expect(pipeline.getByLabel('定位血缘节点')).toHaveValue('job:purchase-constraint-nasdaq100-refresh')
@@ -462,7 +498,7 @@ test('formal monitoring displays reported collection evidence and labels the pre
     await page.keyboard.press('Escape')
   }
   await assertViewport(page, 1440)
-  await expect(tasks).toContainText('显示 32 / 32 项任务')
+  await expect(tasks).toContainText('显示 28 / 28 项任务')
   await expect(tasks).toContainText('原任务目录')
   await expect(tasks.getByRole('columnheader', { name: '计划轮次' })).toBeVisible()
   await expect(row).toContainText('2026-11-25')
@@ -489,7 +525,7 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await tasks.getByRole('button', { name: '查看纳指100基金净值详情' }).click()
   const overdueDetails = page.getByRole('dialog', { name: '纳指100基金净值' })
   await expect(overdueDetails).toContainText('本轮采集窗口已结束，尚无成功检查结果')
-  await overdueDetails.getByText('技术依据', { exact: true }).click()
+  await overdueDetails.getByText('技术标识', { exact: true }).click()
   await expect(overdueDetails.getByText('TODAY_WINDOW_MISSED', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 

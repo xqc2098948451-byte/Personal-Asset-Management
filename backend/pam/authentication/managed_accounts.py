@@ -319,6 +319,13 @@ def complete_password_reset(token, password):
     return {'reset': True}
 
 
+def _mutable_owner_models():
+    # Added after the frozen purge function. These rows need no trigger changes.
+    from pam.history.models import DailyAssetSnapshot
+    from pam.strategy.models import CapitalState, SavingsReservation
+    return CapitalState, SavingsReservation, DailyAssetSnapshot
+
+
 def delete_account(actor, identity, confirmation_username):
     def write():
         administrator(actor)
@@ -331,6 +338,8 @@ def delete_account(actor, identity, confirmation_username):
         if confirmation_username != username:
             raise AccountRejected('CONFIRMATION_MISMATCH')
         _require_audit_event('account_deleted')
+        for model in _mutable_owner_models():
+            model.objects.filter(owner_id=identity).delete()
         purge_account_data(identity)
         return {'deleted': True, 'id': identity, 'username': username}
 

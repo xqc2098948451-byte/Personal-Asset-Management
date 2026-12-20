@@ -1,21 +1,17 @@
-"""Binding for the four existing display-only feeds in a formal database."""
+"""Shared formal deployment checks and historical display schedule validation."""
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from django.conf import settings
 from django.db import connection
 
 from pam.core.values import require_utc
-from pam.jobs.models import SystemSetting
 
 from .intraday_reference_contracts import FORMAL_TARGETS, bucket, request_url
 from .intraday_reference_scope import encoded
 
 
-FILENAME = 'formal-reference-schedule.json'
-SETTING_KEY = 'formal-reference-schedule-v2'
-STOP_MARKER = 'FORMAL_REFERENCE_STOP'
 STORAGE_STOP_MARKER = 'STOP_REQUESTED'
 TIMER = '*-*-* *:00,30:05 UTC'
 
@@ -64,23 +60,6 @@ def storage_stop_requested(root):
     return True
 
 
-def require_schedule(at):
-    from pam.api.formal_evidence import read_formal_evidence
-
-    require_utc(at)
-    origin, database, root = deployment_binding()
-    if storage_stop_requested(root) or (root / STOP_MARKER).exists() or (root / STOP_MARKER).is_symlink():
-        raise ValueError('FORMAL_REFERENCE_STOP_REQUESTED')
-    try:
-        manifest = read_formal_evidence(root, FILENAME)
-    except OSError as exc:
-        raise ValueError('FORMAL_REFERENCE_SCHEDULE_UNAVAILABLE') from exc
-    active_from = validate_manifest(manifest, origin, database)
-    bound = SystemSetting.objects.filter(pk=SETTING_KEY, version=1).values_list('value', flat=True).first()
-    if encoded(bound) != encoded(manifest) or at < active_from:
-        raise ValueError('FORMAL_REFERENCE_SCHEDULE_NOT_ACTIVE')
-    return active_from
-
-
 def eligible_start(at):
-    return require_utc(at) - bucket(at) < timedelta(minutes=1)
+    require_utc(at)
+    return False

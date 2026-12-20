@@ -6,14 +6,12 @@ import {researchBody} from './fixtures/dividend'
 import goldPool from '../../backend/tests/fixtures/gold-fund-pool-v1.json' with {type:'json'}
 import strategy from './fixtures/strategy-contract.json' with {type:'json'}
 
-const references={schema_version:'daily-market-references-v2',data:{evaluated_at:'2026-11-09T03:00:00Z',items:[
- ['SP500','标普500','equity','POINTS','https://quote.eastmoney.com/gb/zsSPX.html'],
- ['NASDAQ100','纳斯达克100','equity','POINTS','https://quote.eastmoney.com/gb/zsNDX100.html'],
- ['SGE_AU9999','Au99.99','gold','CNY_PER_GRAM','https://www.sge.com.cn/sjzx/yshqbg'],
- ['XAU_CFD','伦敦金CFD','gold','USD_PER_TROY_OUNCE','https://finance.sina.com.cn/futures/quotes/XAU.shtml']
-].map(([key,name,group,unit,source_url])=>({key,name,group,unit,source_url,source:name,status:'AVAILABLE',issue:null,
- close:'7123.45',change:'12.34',change_percent:'0.25',business_date:'2026-11-06',captured_at:'2026-11-09T02:00:00Z',request_count:1}))}}
 async function reads(page:Parameters<typeof installReads>[0]){
+ const gold=clone(wire.assets.gold)
+ for(const [metric,value] of [[gold.data.market_value,'21240'],[gold.data.total_cost,'20100'],
+   [gold.data.unrealized_pl,'1140'],[gold.data.unrealized_return,'0.0567164']] as const) {
+   Object.assign(metric,{value,state:'EVALUATED',not_evaluated_reason:null})
+ }
  const bonds=clone(wire.assets.bonds),quotes=quotedBonds();quotes.data[0]!.type='TREASURY'
  const cash=clone(wire.assets.cash),health=clone(wire.assets.health)
  Object.assign(cash.data,{cash_budget:{month:'2026-10',basis:'CONFIRMED',total_minor:10000,balance_minor:50000,
@@ -23,7 +21,7 @@ async function reads(page:Parameters<typeof installReads>[0]){
    reason:null,scheduled_slot:null,next_slot:'2026-10-27T10:00:00Z',checked_at:'2026-10-26T10:00:00Z',
    business_date:'2026-10-26',frequency:'DAILY',groups:['SP500']}]})
  Object.assign(bonds.data,{presentation:{bands:['UP_TO_ONE','ONE_TO_THREE','THREE_TO_FIVE','FIVE_TO_SEVEN','SEVEN_TO_TEN','OVER_TEN'].map((key,i)=>({key,proportion:{...wire.assets.overview.data.top_level_weights.bond,value:i===4?'1':'0',state:'EVALUATED'}})),positions:[]}})
- await installReads(page,{'/api/v1/market-references/':references,'/api/v1/bonds/':bonds,'/api/v1/cash/':cash,
+ await installReads(page,{'/api/v1/gold/':gold,'/api/v1/bonds/':bonds,'/api/v1/cash/':cash,
  '/api/v1/system/health/':health,
  '/api/v1/system/fund-checks/':{schema_version:'system-read-v1',data:{rule_status:'USER_RULE_UNVERIFIED',rows:[],upcoming:[]}},
  '/api/v1/bonds/quotes/?limit=50&offset=0':quotes,'/api/v1/gold/fund-pool/?kind=quarter':goldPool,
@@ -32,14 +30,32 @@ async function reads(page:Parameters<typeof installReads>[0]){
 }
 
 const workspaceViewports = [
-  { width: 941, height: 871, contentLeft: 200 },
+  { width: 941, height: 871, contentLeft: 196 + 24 },
   { width: 390, height: 844, contentLeft: 12 },
-  { width: 1440, height: 1000, contentLeft: 247 },
+  { width: 1440, height: 1000, contentLeft: 196 + 55 },
 ]
 
 for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', 'settings']) {
   test(`approved first screen for ${route}`, async ({ page }, info) => {
     await reads(page)
+    if (route === 'equity') {
+      const codes = ['161130','050025']
+      const groups = ['纳斯达克100','标普500'].map((index_name,i) => ({
+        index_id:String(i), index_name, member_codes:[codes[i]], market_value_minor:'50000',
+        portfolio_weight:'0.5', disclosed_coverage:'0.35', unknown_weight:'0.65', holdings:[],
+      }))
+      await page.route('**/equity/portfolio-disclosures/**', request => request.fulfill({json:{data:{
+        status:'READY', disclosed_coverage:'0.35', unknown_weight:'0.65', index_groups:groups,
+        disclosures:codes.map(share_code => ({ share_code,disclosed_coverage:'0.35',
+          disclosure:{report_end_date:'2026-09-30',published_at:'2026-10-10'} })),
+        index_pairs:[{index_a:'0',index_b:'1',overlap_lower_bound:'0.15',portfolio_common_exposure_lower_bound:'0.075',
+          member_pair_count:1,member_pair_min:'0.15',member_pair_max:'0.15',common_securities:[]}],
+        look_through:['0.09','0.08','0.07','0.06','0.05'].map((portfolio_weight,i) => ({
+          portfolio_weight,market:'US',security_id:'S'+i,security_name:'合成证券 '+(i+1),
+          contributions:[{share_code:codes[i%2],portfolio_weight}],
+        })),
+      }}}))
+    }
     const writes: string[] = []
     page.on('request', request => {
       const path = new URL(request.url()).pathname
@@ -48,13 +64,13 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
     await page.goto('/' + route)
     const main = page.getByRole('main')
     const heading = (name: string | RegExp) => main.getByRole('heading', { name, exact: true })
-    const viewports = route === 'settings' ? [...workspaceViewports, { width: 1044, height: 871, contentLeft: 200 }] : workspaceViewports
+    const viewports = route === 'settings' ? [...workspaceViewports, { width: 1044, height: 871, contentLeft: 196 + 24 }] : workspaceViewports
     for (const { width, height, contentLeft } of viewports) {
       await page.setViewportSize({ width, height })
       const mobile = width === 390
       const anchor = route === 'equity' ? main.locator('.equity-allocation')
         : route === 'strategy' ? main.locator('.strategy-content:visible')
-        : route === 'history' ? heading('历史报告')
+        : route === 'history' ? main.locator('.archive-header')
         : route === 'settings' ? main.getByRole('region', { name: '采集任务' }) : main.getByRole('tablist')
       await expect(anchor).toBeVisible()
       await expect.poll(async () => Math.abs((await anchor.boundingBox())!.x - contentLeft),
@@ -65,16 +81,10 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
 
       if (route === 'equity' || route === 'gold') {
         const reference = main.getByRole('region', { name: '参考行情' })
-        const quotes = reference.locator('summary')
-        await expect(quotes).toHaveCount(2)
-        await expect(quotes.locator('time')).toHaveText(['2026-11-06', '2026-11-06'])
-        await expect(reference.locator('details[open]')).toHaveCount(0)
-        const firstQuote = (await quotes.first().boundingBox())!
-        const secondQuote = (await quotes.last().boundingBox())!
-        if (mobile && route === 'equity') expect(secondQuote.y).toBeGreaterThan(firstQuote.y + firstQuote.height)
-        else expect(Math.abs(firstQuote.y - secondQuote.y)).toBeLessThan(3)
+        await expect(reference).toHaveCount(0)
+        await expect(main.locator('.fund-metrics .metric-value')).toHaveCount(4)
+        if (route === 'gold') await expect(main.locator('.fund-header')).toContainText('21240.00')
         if (route === 'equity') await expect(anchor.getByRole('heading', { name: '股票分类占比与目标' })).toBeVisible()
-        expect((await reference.boundingBox())!.y).toBeLessThan(box.y)
       }
       if (route === 'bonds') {
         const composition = main.getByRole('region', { name: '期限结构与风险贡献' })
@@ -85,6 +95,12 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
         expect(risk.x).toBeCloseTo(maturity.x, 0)
       }
       if (route === 'cash') {
+        await expect(main.locator('.cash-kpis > div')).toHaveCount(4)
+        const formula = main.locator('.cash-hero details.cash-caption')
+        await expect(formula).not.toHaveAttribute('open')
+        await formula.locator('summary').click()
+        await expect(formula.locator('p')).toContainText('可用现金 450.00 元')
+        await formula.locator('summary').click()
         const cashBalance = main.getByText('可用现金余额', { exact: true })
         await expect(cashBalance).toBeVisible()
         expect((await cashBalance.boundingBox())!.y).toBeLessThan(box.y)
@@ -92,7 +108,10 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
       }
       if (route === 'strategy' || route === 'history') {
         if (route === 'strategy') await expect(heading('资产配置目标')).toBeVisible()
-        else await expect(main.getByRole('button', { name: '月度报告', exact: true })).toHaveAttribute('aria-pressed', 'true')
+        else {
+          await expect(heading('历史报告')).toBeVisible()
+          await expect(main.getByRole('button', { name: '月度报告', exact: true })).toHaveAttribute('aria-pressed', 'true')
+        }
         const table = main.getByRole('table').first()
         await expect(table).toBeVisible()
         expect((await table.boundingBox())!.y).toBeGreaterThanOrEqual(box.y)
@@ -137,6 +156,23 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       await page.screenshot({ path: info.outputPath(`${route}-${width}.png`), animations: 'disabled' })
+      if (route === 'equity') {
+        const panel = main.locator('#fund-overlap')
+        await expect(panel.locator('.concentration')).toHaveText('35.00%')
+        const row = panel.locator('.holdings summary').first()
+        await row.click()
+        await expect(panel.locator('.parts').first()).toContainText('组合贡献 9.00%')
+        await page.mouse.move(0,0)
+        await page.screenshot({path:info.outputPath(`overlap-${width}.png`),fullPage:true,animations:"disabled"})
+        await row.click()
+        await panel.getByRole('button',{name:'查看各持仓基金披露明细'}).click()
+        const modal = page.getByRole('dialog',{name:'持仓基金披露明细'})
+        await expect(modal).toContainText('2026-09-30')
+        await modal.screenshot({path:info.outputPath(`disclosure-${width}.png`)})
+        await modal.getByRole('button',{name:'关闭'}).click()
+        await expect(modal).toBeHidden()
+        await page.locator('.workspace').evaluate(el => { el.scrollTop = 0; window.scrollTo(0,0) })
+      }
     }
     expect(writes).toEqual([])
   })

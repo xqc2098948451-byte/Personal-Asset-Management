@@ -311,6 +311,9 @@ watch(() => props.active, active => {
   .trial-order .read-controls.buy-order { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
+  .trial-metrics { gap: 8px; }
+  .trial-metrics dd { font-size: 15px; overflow-wrap: anywhere; }
+  .trial-order { row-gap: 8px; }
   .trial-order, .trial-order .read-controls.buy-order { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

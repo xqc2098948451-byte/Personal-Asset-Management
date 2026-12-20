@@ -167,7 +167,7 @@ const resultNote = computed(() => {
                     <details :open="row === selected"><summary>{{ row.date }}</summary>
                       <small>固定预留 {{ minor(row.fixed_reserve_minor) }} · 定投预留 {{ minor(row.dca_reserve_minor) }}</small>
                       <small>还款 {{ minor(row.payment_minor) }}</small>
-                      <small v-for="p in row.payments" :key="p.id + p.date">{{ p.name }} · {{ p.date }} · {{ minor(p.amount_minor) }}</small>
+                      <small v-for="p in row.payments" :key="p.id + p.date"><span class="payment-name" :title="p.name">{{ p.name }}</span> {{ minor(p.amount_minor) }}</small>
                       <small>工资 {{ minor(row.salary_minor) }} · 债券净回款 {{ minor(row.net_bond_minor) }}</small>
                       <small v-for="(b, i) in row.bonds" :key="i" :class="{ matched: row === selected && b.code && b.code === route?.query.bond }">
                         {{ b.code || '未提供代码' }} · 应收 {{ minor(b.gross_minor) }} · 已结算 {{ minor(b.settled_minor) }} · 净额 {{ minor(b.net_minor) }}
@@ -211,6 +211,9 @@ const resultNote = computed(() => {
 </template>
 
 <style scoped>
+.payment-name { display:inline-block; max-width:70%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; font-weight:500; vertical-align:bottom; }
+.source-table summary { font-size:12px; font-weight:600; margin-bottom:4px; }
+
 #repayment-timeline { scroll-margin-top: 84px; margin-bottom: 18px; overflow-wrap: anywhere; }
 #repayment-timeline .chart-panel { margin-bottom: 14px; min-width: 0; }
 .sources { max-height: 420px; overflow: auto; }

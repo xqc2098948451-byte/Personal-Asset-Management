@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { wire } from './fixtures/read'
-import { installReads } from './read-support'
+import { installReads, fullPageOptions } from './read-support'
 import contract from './fixtures/strategy-contract.json' with { type: 'json' }
 import configuration from './fixtures/strategy-v4.json' with { type: 'json' }
 
@@ -13,6 +13,7 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
     '/api/v1/overview/':overview,
     '/api/v1/portfolio/trial/':{ ...overview, data:{before:state, after:state, floor_delta:'0'} },
     '/api/v1/strategies/current/': current,
+    '/api/v1/strategies/presets/': { data: { presets: { BALANCED: configuration } } },
     '/api/v1/strategies/': contract.history,
     '/api/v1/strategies/capital/': {
       ...overview,
@@ -32,6 +33,30 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
     await page.setViewportSize({width,height:800})
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.screenshot({ path: test.info().outputPath(`strategy-${width}.png`), ...fullPageOptions })
+  }
+  const preset = page.getByRole('button', { name: '应用预设' })
+  await preset.click()
+  const preview = page.getByRole('dialog', { name: '预设变更预览' })
+  await expect(preview).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath('preset-390.png') })
+  expect(await preview.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(preview).toHaveCount(0)
+  await expect(preset).toBeFocused()
+  const group = page.locator('.allocation-group').first()
+  await expect(group.locator('.midpoint strong')).toHaveText('100.0%')
+  await expect(group.locator('tbody tr').first()).toHaveCSS('display', 'grid')
+  expect(await group.locator('table').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const lower = group.locator('[data-strategy-field="allocation.equity.lower"] input')
+  await lower.fill('53')
+  await expect(group.locator('.midpoint strong')).toHaveText('99.0%')
+  await lower.fill('55')
+  await expect(group.locator('.midpoint strong')).toHaveText('100.0%')
+  await page.setViewportSize({ width: 1440, height: 800 })
   await page.locator('.capital-alert button').click()
   await expect(page.locator('.preset-bar')).toHaveCount(0)
   await page.getByRole('button',{name:'一键填入试算'}).click()
@@ -46,7 +71,7 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
     await page.setViewportSize({ width, height: 700 })
     const mobile = width < 800
     // Wait for the changing sidebar before comparing widths from consecutive layout reads.
-    if (columns === 2) await expect(page.locator('.sidebar')).toHaveCSS('width', '51px')
+    if (columns === 2) await expect(page.locator('.sidebar')).toHaveCSS('width', '58px')
     await expect(page.locator(columns === 3 ? '.workbench table' : '.asset-summaries')).toBeVisible()
     if (columns === 1) {
       const first = page.locator('.asset-summaries details').first()
@@ -59,7 +84,7 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await expect(page.locator('.trial-inputs input').first()).toHaveCSS('height',mobile?'44px':'40px')
-    expect(await core.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(columns)
+    expect(await core.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1)
     const grid = (await core.boundingBox())!, panel = (await pending.boundingBox())!
     expect(panel.width).toBeCloseTo(grid.width, 0)
     expect(panel.y).toBeGreaterThanOrEqual(grid.y + grid.height)

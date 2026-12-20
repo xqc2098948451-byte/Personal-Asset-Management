@@ -98,20 +98,20 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
     </template>
     <template #holding-filters>
       <div class="read-actions filter-choices holding-filters">
-        <div class="holding-category-options" role="group" aria-label="持仓基金类别筛选">
-          <button v-for="option in holdingBuckets" :key="option.value" type="button"
+        <div class="holding-category-options pam-chips" role="group" aria-label="持仓基金类别筛选">
+          <button class="pam-chip" v-for="option in holdingBuckets" :key="option.value" type="button"
             :aria-pressed="holdingBucket === option.value" @click="holdingBucket = option.value">{{ option.name }}</button>
         </div>
         <label v-if="holdingBucket === 'china_low_vol_dividend'">跟踪指数 <select v-model="holdingIndex" aria-label="红利持仓跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="item in indexOptions" :key="item.index_code" :value="item.index_code">{{ item.index_name }}</option><option value="UNKNOWN">指数待核验</option></select></label>
       </div>
     </template>
-    <template #holding-rows="{ purchaseGaps, manage }">
+    <template #holding-rows="{ purchaseGaps, manage, manageDisabled }">
       <p v-if="holdingBucket === 'china_low_vol_dividend' && identities.error.value" role="alert">
         红利跟踪指数读取失败 <button type="button" @click="identities.refresh()">重试</button>
       </p>
       <p v-if="data" role="status">筛选结果 {{ filteredHoldings.length }} 只 · 市值小计 {{ subtotal('market_value') }} · 浮动盈亏小计 {{ subtotal('unrealized_pl') }}</p>
       <p v-if="data?.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
-      <HoldingsTable v-else compact hide-classification :rows="visibleHoldings" :purchase-gaps="purchaseGaps" @manage="manage($event)" />
+      <HoldingsTable v-else compact hide-classification :rows="visibleHoldings" :manage-disabled="manageDisabled" :purchase-gaps="purchaseGaps" @manage="manage($event)" />
       <div v-if="filteredHoldings.length > pageSize" class="read-actions" aria-label="持仓基金分页">
         <button type="button" :disabled="holdingOffset === 0" @click="holdingOffset -= pageSize">上一页</button>
         <span>第 {{ Math.floor(holdingOffset / pageSize) + 1 }} 页 · 共 {{ filteredHoldings.length }} 只基金</span>

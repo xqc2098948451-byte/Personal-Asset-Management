@@ -159,7 +159,7 @@ useAutoRefresh(refresh, () => busy.value)
 <style scoped>
 .capital { container-type: inline-size; color: var(--pam-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 header { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
-.capital-core-grid { display:grid; grid-template-columns:1fr 1.35fr .9fr; gap:10px; }
+.capital-core-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
 .capital-core-grid > section, .capital-pending-panel { box-shadow:var(--pam-glass-rim); min-width:0; padding:10px; border:1px solid var(--pam-border-soft); background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); }
 h2,h3 { margin:6px 0; font-size:17px; }
 h3 { font-size:14px; }
@@ -175,7 +175,7 @@ small { display:block; color:var(--pam-muted); }
 .warning { color:var(--pam-warning); background:var(--pam-warning-soft); }
 .error { color:var(--pam-danger); background:var(--pam-danger-soft); }
 @container (max-width: 800px) {
-  .capital-core-grid { grid-template-columns:1fr 1.2fr; }
+
 }
 @container (max-width: 580px) {
   .capital-core-grid { grid-template-columns:minmax(0,1fr); gap:8px; }

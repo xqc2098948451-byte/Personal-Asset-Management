@@ -4,7 +4,6 @@ from zoneinfo import ZoneInfo
 
 from pam.core.values import require_utc
 from pam.market.formal_collection_window import supplemental_slots
-from pam.market.intraday_reference_contracts import session
 from pam.market.trading_calendars import evaluate_calendar
 
 SHANGHAI=ZoneInfo('Asia/Shanghai')
@@ -43,7 +42,7 @@ FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividen
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
 WEEKLY_LANES=('dividend-metadata','gold-metadata')
-LANES=('fund-portfolio',)+FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+REFERENCE_LANES+GOLD_LANES+tuple(ANNOUNCEMENT_GROUP_LANES.values())+tuple(ROLLING_ANNOUNCEMENT_LANES.values())
+LANES=('fund-portfolio',)+FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar',FX_LANE)+GOLD_LANES+tuple(ANNOUNCEMENT_GROUP_LANES.values())+tuple(ROLLING_ANNOUNCEMENT_LANES.values())
 JOB_LANES={'fund-portfolio-refresh':'fund-portfolio','fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     ANNOUNCEMENT_JOB:ANNOUNCEMENT_LANE,'fund-product-summary-refresh':'fund-fees',
     **{job: ANNOUNCEMENT_GROUP_LANES[group] for job, group in ANNOUNCEMENT_GROUP_JOBS.items()},
@@ -120,6 +119,8 @@ def weekly_calendar(lane, day, *, whole_week=False):
 
 
 def slots(lane: str, day: date) -> tuple[datetime,...]:
+    if lane in REFERENCE_LANES and type(day) is date:
+        return ()  # Recognize historical feed IDs without scheduling new work.
     if lane == 'fund-portfolio' and type(day) is date:
         from pam.market.fund_portfolio_policy import enabled
         if not enabled():
@@ -265,10 +266,8 @@ def _legacy_slots(lane, day):
         local = ([start + timedelta(hours=h, minutes=30) for h in range(9, 18)] if lane == 'abc-bond'
                  else [start + timedelta(hours=18), datetime.combine(day, YIELD_RETRY_LOCAL_TIME, SHANGHAI)])
     else:
-        interval=5 if lane=='valuation' else 30
-        if lane=='valuation':start+=timedelta(minutes=3,seconds=25,microseconds=531503)
-        local=[start+timedelta(minutes=m)for m in range(0,1440,interval)]
-        if lane!='valuation':local=[at for at in local if session(lane,at.astimezone(timezone.utc))is not None]
+        start+=timedelta(minutes=3,seconds=25,microseconds=531503)
+        local=[start+timedelta(minutes=m)for m in range(0,1440,5)]
     return tuple(at.astimezone(timezone.utc)for at in local)
 
 

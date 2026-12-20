@@ -1,6 +1,6 @@
 # 正式运行单元
 
-这些模板面向 `pamtest` 的 systemd 用户实例。正式 Web、账号调度和盘中参考共用 `/home/pamtest/pam-formal-current/backend`，巡检从同一发布根读取脚本。现有部署状态以前次现场回执为准。 [正式切换回执](../../../docs/evidence/formal-public-cutover-20261125.json)
+这些模板面向 `pamtest` 的 systemd 用户实例。正式 Web 和账号调度共用 `/home/pamtest/pam-formal-current/backend`，巡检从同一发布根读取脚本。现有部署状态以前次现场回执为准。 [正式切换回执](../../../docs/evidence/formal-public-cutover-20261125.json)
 
 | 路径 | 内容 |
 | --- | --- |
@@ -13,13 +13,13 @@
 
 `web.env` 使用 `PAM_ENVIRONMENT=formal`、`DJANGO_SETTINGS_MODULE=pam.config.formal` 及正式 Django 配置所需的数据库和密钥变量。`PAM_FORMAL_PG_PORT` 须匹配 `postgresql.conf` 中的正式环回端口，`PAM_FORMAL_WEB_PORT` 须匹配 Caddy 的环回 upstream。`PAM_FORMAL_SCHEDULER_ENABLED=1` 仅在 `pam-formal-scheduler.service` 单元内启用，避免在 `web` 与采集进程开启调度器标志。`PAM_FORMAL_CONN_MAX_AGE` 默认 `0`，设置大于 `0` 时按正式库连接预算评估。`observer.env` 仅需与 `web.env` 一致的 `PAM_FORMAL_ORIGIN`。
 
-Caddy 继续使用受审的证书、监听和静态文件配置。切换前核对 HTTPS 上游、版本化静态文件和低端口权限。盘中参考与巡检由各自计时器触发，沿用 UTC 半小时窗口和五分钟巡检间隔。盘中命令继续执行原采集器静止和正式库绑定检查。
+Caddy 继续使用受审的证书、监听和静态文件配置。切换前核对 HTTPS 上游、版本化静态文件和低端口权限。巡检间隔仍为五分钟。盘中参考行情已退役，不再安装对应服务或计时器。旧计时器调用新版命令时返回跳过，不发起请求。存量主机的计时器停用须单独受审。
 
 其余公共市场采集由正式调度租约认领，单轮以独立 systemd 单元在 `pam-formal-collection.slice` 运行。保留原来源、交易日和周末排期。接续时沿用核验过的公开证据，并在正式库按新槽追加回执。旧试运行调度和数据库应保持停止。
 
-临时暂停使用运维目录的 `FORMAL_MARKET_COLLECTION_STOP` 和 `FORMAL_REFERENCE_STOP`。如需同日只放行原排期的一个槽，在同一私有目录原子安装 `0600` 的 `formal-market-single-round.json`，格式为 `{"kind":"PAMFormalMarketSingleRoundV1","slot":"2026-11-26T10:00:00+00:00"}`。槽使用带 `+00:00` 的整点或半点 UTC，限制按该槽的北京时间日期生效。确认正式调度和盘中命令均运行支持单轮限制的版本后再移走两个暂停标记。该日其他公共槽跳过，账号刷新继续，次日新槽自动恢复原排期。
+临时暂停使用运维目录的 `FORMAL_MARKET_COLLECTION_STOP`。如需同日只放行原排期的一个槽，在同一私有目录原子安装 `0600` 的 `formal-market-single-round.json`，格式为 `{"kind":"PAMFormalMarketSingleRoundV1","slot":"2026-11-26T10:00:00+00:00"}`。槽使用带 `+00:00` 的整点或半点 UTC，限制按该槽的北京时间日期生效。确认正式调度支持单轮限制后再移走市场暂停标记。该日其他公共槽跳过，账号刷新继续，次日新槽自动恢复原排期。
 
-`pam-formal-storage-guard.timer` 每分钟检查正式数据盘与采集目录所在盘的余量。任一低于 10 GiB 时，在私有运维目录建立 `STOP_REQUESTED`，拦截正式市场采集和盘中参考采集。磁盘恢复后标记仍保留，按受控恢复流程处理。正式巡检（`pam-formal-observer.timer`）每五分钟在写回 `runtime.json` 的同时，按 UTC 日期与小时写入脱敏历史分片 `runtime-history/YYYY-MM-DD/HH.json`（严格限制 `<= 16 KiB`、`0700/0600` 权限、仅含服务状态/TLS/内存与磁盘字段并保留 8 天），供管理员监控时间轴读取；写入异常独立隔离，不影响告警与停采判断。正式发布脚本安装并验证保护单元。
+`pam-formal-storage-guard.timer` 每分钟检查正式数据盘与采集目录所在盘的余量。任一低于 10 GiB 时，在私有运维目录建立 `STOP_REQUESTED`，拦截正式市场采集。磁盘恢复后标记仍保留，按受控恢复流程处理。正式巡检（`pam-formal-observer.timer`）每五分钟在写回 `runtime.json` 的同时，按 UTC 日期与小时写入脱敏历史分片 `runtime-history/YYYY-MM-DD/HH.json`（严格限制 `<= 16 KiB`、`0700/0600` 权限、仅含服务状态/TLS/内存与磁盘字段并保留 8 天），供管理员监控时间轴读取；写入异常独立隔离，不影响告警与停采判断。正式发布脚本安装并验证保护单元。
 
 正式日备 `pam-formal-daily-backup.timer` 每天 06:05（北京时间）执行。首次启用前，用候选发布根和正式 Web 环境执行 `python -B -m ops.server.formal.backup_daily provision` 授予专用账号列级只读权限并核定正式结构。执行 `python -B -m ops.server.formal.backup_daily run` 可补跑当前槽。发布使用 `release_formal.ps1 -Version <版本> -EnableDailyBackup` 接通定时器。正式表结构变更后，按授权使用同入口 `refresh-schema` 重新核定结构和只读权限。
 
@@ -29,14 +29,14 @@ Caddy 继续使用受审的证书、监听和静态文件配置。切换前核�
 
 需要回退时，先让正式采集退出其当前窗口，停止调度，再执行同一命令的 `withdraw --database <正式库>`。撤回收单并禁用公共作业，保留已发布证据。恢复旧应用路径后重新启动账号调度。原生来源如处在未完成状态，保留该状态并在再次启动公共采集前核对。
 
-正式切换、回退与清理须按受审流程进行。切换前核对现有单元覆盖配置、运行时真实路径、数据卷、回执目录及旧发布回退点。协调三个后端角色的切换窗口，避开盘中计时器即将触发的时间。正式运行用户在切换链接或重启调度器前，用候选后端和正式环境执行 `manage.py check_formal_release_idle`。检查发现正在运行的采集、90 秒内到期的公共任务或活动采集单元时，等待当轮结束后再复查。切换后执行以下只读检查。
+正式切换、回退与清理须按受审流程进行。切换前核对现有单元覆盖配置、运行时真实路径、数据卷、回执目录及旧发布回退点。协调 Web 和调度器的切换窗口。正式运行用户在切换链接或重启调度器前，用候选后端和正式环境执行 `manage.py check_formal_release_idle`。检查发现正在运行的采集、90 秒内到期的公共任务或活动采集单元时，等待当轮结束后再复查。切换后执行以下只读检查。
 
 ```sh
 /home/pamtest/pam-formal-runtime/venv/bin/python -B \
   /home/pamtest/pam-formal-current/ops/server/formal/verify_release.py 'FULL_COMMIT_ID'
 ```
 
-检查覆盖链接目标、三个后端单元已加载的工作目录和启动入口，以及当前主进程的实际目录。盘中角色可在轮次之间没有主进程。发布包指纹、服务健康、HTTPS 和下一轮采集结果需依据各自现场回执核验后再决定清理范围。
+检查覆盖链接目标、两个后端单元已加载的工作目录和启动入口，以及当前主进程的实际目录。发布包指纹、服务健康、HTTPS 和下一轮采集结果需依据各自现场回执核验后再决定清理范围。
 
 ## 运维日志保留 30 天
 

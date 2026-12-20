@@ -65,7 +65,8 @@ describe('WU031 overview frozen business contract', () => {
     expect(cash.find('.allocation-weight').exists()).toBe(true)
     expect(cash.find('.allocation-target').exists()).toBe(true)
     expect(cash.text()).not.toContain('1234.56')
-    expect(w.text()).not.toContain('200.00 元')
+    expect(w.get('.pending').text()).toContain('200.00 元')
+    expect(cash.text()).not.toContain('200.00 元')
     w.unmount()
   })
   it('keeps the financial summary without showing risk detail on the overview', async () => {

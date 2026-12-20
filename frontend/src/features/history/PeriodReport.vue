@@ -94,21 +94,32 @@ function delta(value: string | null) {
   const presentation = { [-1]: { icon: '↓', tone: 'loss' }, 0: { icon: '→', tone: 'flat' }, 1: { icon: '↑', tone: 'gain' } }
   return { ...presentation[move], amount: signedMoney(value) }
 }
-const balanceItems = computed(() => (Object.keys(fields) as Array<keyof typeof fields>).map(key => ({
-  key, name: fields[key], amount: reportMoney(closing.value[key]), delta: delta(change.value[key]),
-})))
+const balanceItems = computed(() => [
+  { key: 'opening', name: '期初净资产', amount: reportMoney(reportDifference(closing.value.net, change.value.net)) },
+  { key: 'net', name: '期末净资产', amount: reportMoney(closing.value.net) },
+  { key: 'change', name: '净变动', amount: signedMoney(change.value.net), delta: delta(change.value.net) },
+])
+const attribution = computed(() => {
+  const { layer1, layer2 } = bridge.value
+  const investments = layer2.assets.filter(row => row.scope !== 'cash')
+  const other = reportDifference(layer1.net_change, reportSum(investments.map(row => row.change)))
+  return [
+    ...investments.map(row => ({ label: scopeNames[row.scope].replace('基金', ''), value: row.change })),
+    { label: '净收支与其它', value: other },
+    { label: '合计', value: layer1.net_change },
+  ]
+})
 const assetItems = computed(() => assets.value.map((row, index) => ({
   ...row, name: scopeNames[row.scope], color: periodChartColors[theme.value][index],
   share: grossShare(row.closing, closing.value.gross), delta: delta(row.change),
 })))
 const hasAssetDeltas = computed(() => assetItems.value.some(row => row.delta !== null))
 const chartBase = computed<PeriodChartData>(() => ({ ...trend(props.detail), appearance: 'period-report' }))
-const composition = computed<PeriodChartData | null>(() => {
+const composition = computed(() => {
   const values = assets.value.map(row => row.closing)
   if (values.some(value => value === null || Number(value) < 0) || !values.some(value => Number(value) > 0)) return null
-  return { ...chartBase.value, dates: scopes.map(scope => scopeNames[scope]), title: '四类资产构成图',
-    description: '环图按四类资产期末余额绘制。', series: [{ name: '本期末', values }],
-  }
+  const total = reportSum(values)
+  return assetItems.value.map(item => ({ color: item.color, name: item.name, share: grossShare(item.closing, total) }))
 })
 const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>(() => {
   const historicalTrend = chartBase.value
@@ -139,14 +150,20 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
     <dl class="report-balances">
       <div v-for="item in balanceItems" :key="item.key" :class="{ 'report-net': item.key === 'net' }">
         <dt>{{ item.name }}</dt>
-        <dd class="balance-value">{{ item.amount }} <small v-if="item.amount !== '—'">元</small></dd>
-        <dd v-if="item.delta" class="balance-context"><span class="visually-hidden">较期初 </span><span class="delta-badge" :class="item.delta.tone"><span aria-hidden="true">{{ item.delta.icon }}</span> {{ item.delta.amount }} 元</span></dd>
-        <dd v-else-if="item.key === 'net' && !review?.opening_date" class="balance-context"><span class="baseline-badge">首期基线</span></dd>
+        <dd v-if="item.delta" class="balance-value"><span class="delta-badge" :class="item.delta.tone"><span aria-hidden="true">{{ item.delta.icon }}</span> {{ item.delta.amount }} 元</span></dd>
+        <dd v-else class="balance-value">{{ item.amount }} <small v-if="item.amount !== '—'">元</small></dd>
+        <dd v-if="item.key === 'net' && !review?.opening_date" class="balance-context"><span class="baseline-badge">首期基线</span></dd>
       </div>
     </dl>
     <section class="report-section attribution">
       <h3>本期净资产变化归因</h3>
       <p v-if="layers.some(layer => layer.rows.some(row => row.value === null))" class="period-meta">部分依据缺失，缺项不按零计算。</p>
+      <dl class="bridge-summary"><div v-for="row in attribution" :key="row.label">
+        <dt>{{ row.label }}</dt><dd :class="delta(row.value)?.tone">{{ signedMoney(row.value) }}</dd>
+      </div></dl>
+      <details><summary>核对变动明细 · 单位元</summary>
+      <p>股票、债券、黄金按期末与期初余额之差列示，包含买卖变动。净收支与其它为净资产变动扣除上述三项后的差额，包含现金、在途和负债影响。</p>
+      <p>期末总资产 {{ reportMoney(closing.gross) }} 元 · 未偿本金 {{ reportMoney(closing.debt) }} 元</p>
       <template v-for="(layer,index) in layers" :key="layer.title">
         <h4>{{ layer.title }}</h4>
         <dl v-if="index === 0"><div v-for="(row,i) in layer.rows" :key="row.label">
@@ -158,11 +175,14 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
         <small v-if="index === 1">模拟在途变动 {{ signedMoney(bridge.layer2.simulated_pending_investment_change) }} 元，仅供核对，不计入合计。</small>
       </template>
       <small>单位为元。F 是工资等收入减支出，I 是投资买卖、票息和还本带来的现金净变动，R 是待核对的差额，不能当作投资收益。</small>
+      </details>
     </section>
     <section class="report-section report-composition" aria-label="期末资产构成">
       <h3>期末资产构成</h3>
       <div class="composition-layout">
-        <ChartPanel v-if="composition" class="report-chart composition-chart" :chart="composition" kind="donut" :show-data-table="false" :height="220" />
+        <div v-if="composition" role="img" class="composition-strip" aria-label="四类资产构成图，按四类资产期末余额占比绘制">
+          <span v-for="asset in composition" :key="asset.name" :style="{ width: asset.share ?? '0%', background: asset.color }" />
+        </div>
         <p v-else class="composition-empty">四类资产余额不足以绘制构成图。</p>
         <div class="asset-breakdown" :class="{ 'has-asset-deltas': hasAssetDeltas }">
           <div class="asset-breakdown-head" aria-hidden="true"><span>类别</span><span>占总资产</span><span>期末金额（元）</span><span v-if="hasAssetDeltas">较期初（元）</span></div>
@@ -233,7 +253,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .attribution h4 { margin:14px 0 0; font-size:13px; }
 .attribution dl { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:10px 0; }
 .attribution dl > div { display:flex; flex-direction:column; justify-content:space-between; padding:10px; border-radius:var(--pam-control-radius); }
-.attribution dl > :is(:first-child,:last-child) { background:var(--pam-accent-soft); border-color:var(--pam-accent-border); }
+.attribution dl > :is(:first-child,:last-child) { background:var(--pam-accent-soft); }
 .attribution dt,.attribution small { color:var(--pam-muted);font-size:12px; }
 .attribution dd { margin:4px 0 0;font-weight:600;overflow-wrap:anywhere;font-family:var(--pam-numeric-font);font-variant-numeric:tabular-nums; }
 .period-meta { color:var(--pam-muted);font-size:12px;margin:6px 0 12px; }
@@ -244,7 +264,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .report-meta dd,.report-balances dd { margin:0;font-variant-numeric:tabular-nums; }
 .report-balances { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px; }
 .report-balances > div { min-width:0;padding:12px clamp(9px,2vw,16px);border-radius:var(--pam-control-radius); }
-.report-balances .report-net { border-color:var(--pam-accent-border);background:var(--pam-accent-soft); border-color:var(--pam-accent-border); }
+.report-balances .report-net { border-color:var(--pam-accent-border);background:var(--pam-accent-soft); }
 .report-balances dt,.balance-value small { font-size:12px; }
 .balance-value { margin-block:3px;color:var(--pam-ink);font-size:clamp(15px,2.4vw,24px);font-weight:600;line-height:1.25;overflow-wrap:anywhere; }
 .balance-value small { display:inline;color:var(--pam-muted);font-weight:400; }
@@ -254,7 +274,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .delta-badge.gain { color:var(--pam-success);background:var(--pam-success-soft); }
 .delta-badge.loss { color:var(--pam-danger);background:var(--pam-danger-soft); }
 .period-report .report-composition { margin-top:0; }
-.composition-layout { display:grid;grid-template-columns:minmax(220px,0.9fr) minmax(0,1.6fr);align-items:center;gap:4px 18px; }
+.composition-strip { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 6px; margin: 10px 0; }
 .composition-empty { text-align:center;color:var(--pam-muted);font-size:12px; }
 .period-report .report-chart { min-width:0;margin:0;padding:0; }
 .period-report .composition-chart { border:0;background:transparent;box-shadow:none; }
@@ -284,20 +304,40 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .period-report th:not(:first-child),.period-report td { text-align:right; }
 @media (max-width:799px) {
   .attribution dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
-  .attribution dl > :last-child { grid-area:1/2; }
-  .attribution dl > div:not(:first-child,:last-child) { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:6px; align-items:center; }
-  .attribution dl > div:not(:first-child,:last-child) dd { text-align:right; margin:0; }
+  .bridge-summary > :last-child { grid-column: 1/-1; }
+  .attribution details dl > div:not(:first-child,:last-child) { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:6px; align-items:center; }
+  .attribution details dl > div:not(:first-child,:last-child) dd { text-align:right; margin:0; }
 }
 @media (max-width:650px) {
-  .composition-layout { grid-template-columns:minmax(0,1fr); }
-  .report-balances { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .report-net { grid-column: 1 / -1; }
   .asset-breakdown { padding-inline-end: 0; }
   .asset-breakdown-head { padding-top: 5px; }
   .has-asset-deltas .asset-breakdown-head { display:none; }
-  .has-asset-deltas li { grid-template-columns:auto minmax(0,1fr); gap:4px 8px; }
+  .asset-breakdown.has-asset-deltas li { grid-template-columns:auto minmax(0,1fr); gap:4px 8px; }
+  .has-asset-deltas .delta-badge {grid-area:2/2;}
   .has-asset-deltas .asset-share { grid-area:2/1; text-align:left; }
   .has-asset-deltas .asset-amount { grid-area:1/2; }
   .report-section { padding: 10px; }
+  .report-balances { grid-template-columns: minmax(0,1fr); }
+
+  .attribution details dl > div, .report-balances > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); align-items: baseline; gap: 4px; }
+  .report-balances dd, .attribution dd { text-align: end; margin: 0; }
+  .report-balances dd + dd, .attribution small { grid-column: 1/-1; }
+}
+
+.period-header { border-bottom: 1px solid var(--pam-border-soft); padding-bottom: 10px; }
+.period-report .report-section { padding: 10px 0; margin-top: 6px; background: transparent; border: 0; box-shadow: none; }
+.period-report .report-section h3 { font: 600 16px/1.5 var(--pam-heading-font); }
+.period-report summary { cursor: pointer; font-size: 12px; }
+.report-balances > div, .attribution dl > div { border-radius: 7px; background: var(--pam-glass-inset); box-shadow: none; }
+.attribution .bridge-summary > :last-child { border-color: var(--pam-accent-border); background: var(--pam-accent-soft); }
+.period-report .report-trend { background: var(--pam-glass-inset); }
+@media(max-width:650px) {
+  .report-meta > div { padding: 0; background: transparent; border: none; }
+  .report-balances > div { padding: 8px; }
+  .balance-value { font-size: 16px; }
+  .bridge-summary > div { padding: 8px; }
+  .bridge-summary dd { text-align: start; }
 }
 </style>

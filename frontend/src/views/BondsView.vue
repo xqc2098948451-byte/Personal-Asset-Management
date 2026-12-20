@@ -161,10 +161,10 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  </section>
  <template v-if="data">
  <div data-panel="holdings" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" v-show="tab==='holdings'" class="asset-panel" role="tabpanel">
-  <section class="bento-card asset-card bond-composition analysis-box" aria-labelledby="bond-composition-title">
+  <section class="bento-card asset-card bond-composition analysis-box" aria-label="期限结构与风险贡献">
     <div class="bond-maturity">
       <div class="analysis-heading">
-        <h2 id="bond-composition-title">期限结构与风险贡献</h2><small>市值分布 · DV01 占比</small>
+        <h2>期限结构分布</h2><small>市值占比</small>
       </div>
       <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
         <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
@@ -175,6 +175,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
       <p v-else class="read-empty">当前批次暂无期限结构。</p>
     </div>
     <div class="bond-risk">
+      <div class="analysis-heading"><h2>个券利率风险贡献</h2><small>DV01 占比</small></div>
       <dl v-if="riskPositions.length" class="risk-breakdown">
         <div v-for="row in riskPositions" :key="row.holding_id" :data-band="row.band?.key">
           <dt>

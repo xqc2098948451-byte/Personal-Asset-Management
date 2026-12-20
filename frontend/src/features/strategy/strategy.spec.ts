@@ -143,7 +143,7 @@ describe('UDR015 current cash configuration wording', () => {
     const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
     await flushPromises()
     const table = w.get('[aria-label="资产配置比例及容忍"]')
-    expect(table.findAll('thead th').map(node => node.text())).toEqual(['类别', '目标下限（%）', '目标上限（%）', '下限容忍（百分点）', '上限容忍（百分点）'])
+    expect(table.findAll('thead th').map(node => node.text())).toEqual(['类别', '目标下限（%）', '目标上限（%）', '下限容忍（百分点）', '上限容忍（百分点）', '中点'])
     expect(table.get<HTMLInputElement>('[data-strategy-field="allocation.equity.lower"] input').element.value).toBe('55')
     await w.get('[data-strategy-tab="goals"]').trigger('click')
     expect(w.get('[aria-label="目标计划摘要"]').text()).toContain('净资产目标进度')

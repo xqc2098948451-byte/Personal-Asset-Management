@@ -20,7 +20,7 @@ FORMAL_UNITS = ('pam-formal-db.service', 'pam-formal-https.service',
                 'pam-formal-scheduler.service', 'pam-formal-web.service')
 STORAGE_GUARD = 'pam-formal-storage-guard.timer'
 STORAGE_GUARD_SERVICE = 'pam-formal-storage-guard.service'
-STOP_MARKERS = ('STOP_REQUESTED', 'FORMAL_MARKET_COLLECTION_STOP', 'FORMAL_REFERENCE_STOP')
+STOP_MARKERS = ('STOP_REQUESTED', 'FORMAL_MARKET_COLLECTION_STOP')
 
 
 def unit_properties(name, *properties):

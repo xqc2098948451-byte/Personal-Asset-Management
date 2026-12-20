@@ -6,8 +6,8 @@
   {
    "id": "display-index-reference",
    "status": "IMPLEMENTED",
-   "summary": "正式标普500和纳指100盘中参考行情使用新浪财经独立指数，按美东交易日和来源更新时间校验，仅供展示。旧东方财富回执按原来源校验。",
-   "refs": ["backend/pam/market/intraday_reference_store.py", "docs/implementation/changes/IPCR-025-formal-reference-collection.md"]
+   "summary": "标普500、纳指100、上金所Au99.99及XAU CFD盘中参考停止采集，保留历史回执校验与备份。参考接口仅读取日线数据，不参与估值。",
+   "refs": ["backend/pam/api/daily_references.py", "backend/pam/market/intraday_reference_runtime.py", "backend/pam/market/intraday_reference_store.py", "backend/tests/integration/test_intraday_reference_backup.py"]
   },
   {
    "id": "captured-facts",

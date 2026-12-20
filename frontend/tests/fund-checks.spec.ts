@@ -33,7 +33,7 @@ test('asset pages hide standalone checks and retain their own schedules without 
     for (const fact of ['100.00 元', '2026-11-02', '2026-11-04']) {
       const cell = forecast.getByRole('cell', { name: fact, exact: true })
       await expect(cell).toHaveCSS('font-variant-numeric', 'tabular-nums')
-      expect(await cell.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Bahnschrift')
+      expect(await cell.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Inter')
     }
     await forecast.screenshot({ path: info.outputPath(`fund-checks-${theme}.png`) })
   }

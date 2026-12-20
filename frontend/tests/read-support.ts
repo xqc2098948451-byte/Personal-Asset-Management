@@ -51,3 +51,16 @@ export async function assertViewport(page: Page, width: number, height = 950) {
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
   await page.screenshot({ path: test.info().outputPath(`viewport-${width}.png`), animations: 'disabled' })
 }
+
+// Expand the desktop scroll container for a document capture. On mobile the
+// fixed navigation belongs at the end of the captured document, once.
+export const fullPageOptions = {
+  fullPage: true,
+  style: `
+    @media(min-width:651px) {
+      .app-shell, .workspace { height:auto !important; overflow:visible !important; }
+    }
+    @media(max-width:650px) {
+      .app-shell .mobile-nav { position:absolute !important; bottom:0 !important; }
+    }`,
+}

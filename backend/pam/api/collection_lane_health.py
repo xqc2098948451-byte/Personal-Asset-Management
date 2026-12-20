@@ -2,12 +2,11 @@
 from datetime import datetime
 
 from django.utils import timezone
-from pam.jobs.collection_schedule import FX_LANE, JOB_LANES, REFERENCE_LANES
+from pam.jobs.collection_schedule import FX_LANE, JOB_LANES
 
 LABELS={'fund-nav':'基金净值','fund-metadata':'基金基础资料','fund-announcements':'申购状态、限额及公告',
     'fund-fees':'基金交易费率','abc-bond':'农行报价与资料补齐','yield-curve':'收盘收益率曲线',
-    'valuation':'持仓估值','SP500':'标普500参考行情','NASDAQ100':'纳斯达克100参考行情',
-    'SGE_AU9999':'国内黄金参考行情','XAU_CFD':'国际黄金CFD参考行情'}
+    'valuation':'持仓估值'}
 LABELS['fund-portfolio']='持仓基金底层持仓披露'
 LABELS['fund-returns']='基金季度与年度收益对比'
 LABELS.update({'dividend-nav':'红利基金净值与资料', 'dividend-returns':'红利季度与年度收益对比',
@@ -314,7 +313,6 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         job_lanes = collection_scope.active_lanes()
     from pam.jobs.models import JobDefinition,JobRun
     from pam.market.collection_reports import read_collection_reports
-    from pam.market.intraday_reference_models import IntradayReferenceAttempt,IntradayReferenceResult
     from pam.market.fund_product_summary_models import FundProductSummaryResult
     from pam.market.yield_models import YieldCollectionResult
     root=profile.data_root/'source-collection'
@@ -607,26 +605,6 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
             apply_component_skip(row, scheduled)
         row.pop('verified_fee_month',None)
         rows.append(row)
-    for lane in REFERENCE_LANES if active_from is None else ():
-        attempt=IntradayReferenceAttempt.objects.filter(feed_key=lane).order_by('-claimed_at').first()
-        result=IntradayReferenceResult.objects.filter(attempt=attempt).select_related('snapshot').first()if attempt else None
-        rows.append(dict(lane=lane,name=LABELS[lane],status=(('UNCHANGED'if result.reason=='INTRADAY_UNCHANGED'else'CHANGED')if result.status=='SUCCEEDED'else'FAILED')if result else'UNKNOWN'if attempt else'PENDING',
-            scheduled_slot=attempt.slot_at if attempt else None,next_slot=None,checked_at=result.completed_at if result else None,
-            business_date=result.snapshot.payload['parsed']['source_date']if result and result.snapshot else None,
-            reason=result.reason if result and result.status=='FAILED'else None))
-    for row in rows:
-        if row['lane'] in REFERENCE_LANES:
-            from pam.market import intraday_reference_scope
-            unresolved=None
-            if intraday_reference_scope.enabled() and row['status'] not in ('CHANGED','UNCHANGED'):
-                results=IntradayReferenceResult.objects.filter(attempt__feed_key=row['lane'],completed_at__lte=at)
-                restored=results.filter(status='SUCCEEDED').order_by('-completed_at','-id').first()
-                faults=results.filter(status='FAILED')
-                if restored:faults=faults.filter(completed_at__gt=restored.completed_at)
-                terminal=faults.select_related('attempt').order_by('completed_at','id').first()
-                if terminal:
-                    unresolved=dict(checked_at=terminal.completed_at,scheduled_slot=terminal.attempt.slot_at,reason=terminal.reason)
-            row['today']=day_state(row,at=at,enabled=intraday_reference_scope.enabled(),unresolved=unresolved)
     for row in rows:
         lane = row['lane']
         if 'frequency' in row:
@@ -637,7 +615,7 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
             row['frequency'] = 'MONTHLY'
         elif lane.endswith('-returns'):
             row['frequency'] = 'REPORT'
-        elif lane in REFERENCE_LANES or lane in ('calendar','valuation','abc-bond'):
+        elif lane in ('calendar','valuation','abc-bond'):
             row['frequency'] = 'INTRADAY'
         else:
             row['frequency'] = 'DAILY'

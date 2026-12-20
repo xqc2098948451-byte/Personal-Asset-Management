@@ -123,6 +123,13 @@ function move(n:number){offset.value+=n*pageSize}
   font-weight: 650;
 }
 .read-page .quotes-table{min-width:940px;width:100%;table-layout:fixed}
+@container (min-width: 981px) {
+  .quotes-table tbody td:is(:nth-child(2), :nth-child(3), :last-child) {
+    white-space: nowrap;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
 .quote-name-col{width:14%}.quote-type-col{width:12%}.quote-time-col{width:13%}
 .quotes-table th,.quotes-table td{padding:10px 9px;overflow-wrap:anywhere;vertical-align:middle}
 .quotes-table .quote-metric-column{text-align:center;font-variant-numeric:tabular-nums}

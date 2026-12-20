@@ -68,28 +68,6 @@ def test_formal_monitor_projects_aggregate_data_without_account_details(managed,
     assert not {'account_confirmations', 'snapshot', 'backup_restore'} & data.keys()
 
 
-def test_formal_monitor_includes_market_jobs_and_independent_reference_feed_lanes(managed, settings, tmp_path, monkeypatch):
-    from pam.jobs import formal_collection_scope
-    from pam.market import formal_reference_schedule
-
-    settings.ENVIRONMENT = 'formal'
-    settings.ORIGIN = 'https://testserver'
-    settings.PAM_FORMAL_OPERATIONS_ROOT = None
-    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _root: None)
-    monkeypatch.setattr(formal_collection_scope, 'require_collection', lambda at:
-                        formal_collection_scope.FormalMarketProfile(at, tmp_path))
-    monkeypatch.setattr(formal_reference_schedule, 'require_schedule', lambda at: at)
-
-    response = managed.get('/api/v1/system/health/', secure=True)
-    assert response.status_code == 200, response.json()
-    collectors = response.json()['data']['collectors']
-    rows = {row['lane']: row for row in collectors['lanes']}
-    assert len(collectors['lanes']) == len(rows) == 27
-    assert rows['gold-announcements']['status'] == 'PENDING'
-    assert rows['SP500']['reason'] == 'FORMAL_REFERENCE_FIRST_RECEIPT_PENDING'
-    assert collectors['formal_reference_history'] == []
-
-
 def test_formal_monitor_cache_expiry_refresh_and_lane_projection(managed, settings, monkeypatch):
     from pam.api import system
 
@@ -447,6 +425,8 @@ def test_purge_physically_removes_owner_financial_data_and_preserves_guards(mana
                                      DCADeductionRecord, DCAPlan, Holding, HoldingRevision)
     from pam.authentication.account_purge import _PLAN
     from pam.backup.models import BackupLease, BackupRecord, RestoreTestRecord
+    from pam.history.models import DailyAssetSnapshot
+    from pam.strategy.models import CapitalState, SavingsReservation
     from tests.account_fixtures import candidate, money, quantity
     from tests.cash_fixtures import candidate as cash_candidate
 
@@ -468,6 +448,10 @@ def test_purge_physically_removes_owner_financial_data_and_preserves_guards(mana
     plan = fund['dca_plans'][0]['plan_id']
     position = cash['cash_positions'][0]['position_id']
     cutoff = datetime(2026, 10, 1, 9, tzinfo=utc.utc)
+    for owner_id in (identity, other['account']['id']):
+        CapitalState.objects.get_or_create(owner_id=owner_id)
+        SavingsReservation.objects.create(owner_id=owner_id, event_key='purge-test', split={})
+        DailyAssetSnapshot.objects.create(owner_id=owner_id, business_date=cutoff.date())
     with monkeypatch.context() as patch:
         patch.setattr('django.utils.timezone.now', lambda: cutoff - timedelta(minutes=1))
         assert post(investor, '/api/v1/cash/dca-bindings/',
@@ -513,6 +497,9 @@ def test_purge_physically_removes_owner_financial_data_and_preserves_guards(mana
     }
     assert not Session.objects.filter(session_key=stale.session_key).exists()
     assert inventory() == before
+    for model in (CapitalState, SavingsReservation, DailyAssetSnapshot):
+        assert not model.objects.filter(owner_id=identity).exists()
+        assert model.objects.filter(owner_id=other['account']['id']).exists()
     with connection.cursor() as cursor:
         for table, (pk, rows) in owned_rows.items():
             for row in rows:
@@ -551,7 +538,9 @@ def test_purge_plan_covers_every_fk_to_the_owner_in_child_first_order(managed):
     parents = {model._meta.db_table: {field.related_model._meta.db_table
                for field in model._meta.local_concrete_fields if field.related_model}
                for model in apps.get_models(include_auto_created=True)}
-    position = {table: index for index, (table, _) in enumerate(_PLAN)}
+    from pam.authentication.managed_accounts import _mutable_owner_models
+    tables = [model._meta.db_table for model in _mutable_owner_models()] + [table for table, _ in _PLAN]
+    position = {table: index for index, table in enumerate(tables)}
     owner_tables = {'auth_user'}
     for table in reversed(tuple(position)):
         if parents[table] & owner_tables:

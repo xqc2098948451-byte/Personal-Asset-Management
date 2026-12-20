@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../features/settings/console.css'
 import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import type { ReadTransport } from '../features/read/resource'
@@ -100,9 +101,11 @@ async function recheck() { await Promise.allSettled([refresh(), calendarStatus.v
 useAutoRefresh(health.refresh, () => health.busy.value, 30_000, () => !!health.error.value)
 useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.refresh()]) },
   () => settings.busy.value || risk.busy.value, 45_000, () => !!settings.error.value || !!risk.error.value)
+const panels = { tasks: '采集任务', ops: '数据备份' }
+const panel = ref<keyof typeof panels>('tasks')
 </script>
 <template>
-  <div class="read-page settings-page monitor-page">
+  <div class="read-page settings-page monitor-page ops-console" :data-panel="panel">
     <MonitorOverview :initial-loading="initialMonitorLoading" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
       :database-label="dbLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summaryTitle"
       :stale-message="stale ? '部分快照待更新 · 上次记录仅供参考' : undefined"
@@ -120,6 +123,9 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
         <ProblemEvidence v-if="currentHealth" :h="currentHealth" :problem="problem" />
       </template>
     </MonitorOverview>
+    <div class="monitor-switch" role="group" aria-label="监控分区">
+      <button v-for="(title, key) in panels" :key="key" type="button" :aria-pressed="panel === key" @click="panel = key">{{ title }}</button>
+    </div>
     <CollectionTasks :lanes="taskLanes" :collectors="h?.collectors" :historical="!healthCurrent && !!taskLanes.length">
       <template #calendar-details="{ active }">
         <CalendarStatus ref="calendarStatus" :visible="active" :transport="client" @status-change="calendarState = $event" />
@@ -129,7 +135,7 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
   </div>
 </template>
 <style scoped>
-.monitor-page { grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; }
+.monitor-page { grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; }
 .monitor-page :deep(.bento-card) { border-color: var(--pam-border-soft); }
 .monitor-page :deep(.status-badge) { border-radius: var(--pam-pill-radius); }
 .monitor-feedback:empty { display: none; }

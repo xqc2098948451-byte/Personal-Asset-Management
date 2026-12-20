@@ -1,36 +1,42 @@
-/* Twilight Iris · keep forms and overlays opaque. */
+/* Light · keep forms and overlays opaque. */
 :root {
-  --pam-font: Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-  --pam-numeric-font: Bahnschrift, "Segoe UI", var(--pam-font);
-  --pam-page: #ECEEF7;
-  --pam-paper: #F0F2FB;
-  --pam-surface: #FDFDFF;
-  --pam-inset: #E4E7F5;
-  --pam-glass-surface: rgba(253,253,255,0.74);
-  --pam-glass-inset: rgba(240,242,251,0.78);
+  --pam-font: Inter, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --pam-numeric-font: var(--pam-font);
+  --pam-heading-font: Georgia, "Songti SC", "Noto Serif SC", SimSun, serif;
+  --pam-hero-size: 28px;
+  --pam-kpi-size: 15.5px;
+  --pam-panel-size: 14.5px;
+  --pam-item-size: 12.5px;
+  --pam-meta-size: 11.5px;
+  --pam-page: #F5F7FA;
+  --pam-paper: #F1F4F8;
+  --pam-surface: #FFFFFF;
+  --pam-inset: #E9EEF5;
+  --pam-glass-surface: var(--pam-surface);
+  --pam-glass-inset: var(--pam-paper);
   --pam-glass: var(--pam-glass-surface);
   --pam-surface-solid: var(--pam-surface);
-  --pam-glass-blur: blur(22px) saturate(165%);
-  --pam-glass-rim: inset 0 1px 0 rgba(255,255,255,0.96), inset 1px 0 0 rgba(255,255,255,0.66);
-  --pam-ink: #17192E;
-  --pam-text: #343857;
-  --pam-muted: #656B8A;
-  --pam-navy: #2A275C;
+  --pam-glass-blur: none;
+  --pam-glass-rim: inset 0 0 0 transparent;
+  --pam-ink: #090D16;
+  --pam-text: #334155;
+  --pam-muted: #59677B;
+  --pam-navy: var(--pam-ink);
   --pam-sage: var(--pam-ink);
   --pam-border: #868CA8;
-  --pam-border-soft: #DADDED;
+  --pam-border-soft: #DFE5ED;
   --pam-card-border: rgba(34,38,84,0.09);
   --pam-glass-border: var(--pam-border);
   --pam-control-border-hover: var(--pam-muted);
   --pam-disabled: #777D99;
-  --pam-accent: #4E46B4;
-  --pam-link: #3D3598;
+  --pam-accent: #2563EB;
+  --pam-link: #1D4ED8;
   --pam-accent-hover: var(--pam-link);
-  --pam-accent-pressed: #302A80;
+  --pam-accent-pressed: #1E40AF;
   --pam-on-accent: #FFF;
   --pam-focus: var(--pam-accent);
-  --pam-accent-soft: rgba(78,70,180,0.11);
-  --pam-accent-border: #7873C6;
+  --pam-accent-soft: rgb(37 99 235 / 9%);
+  --pam-accent-border: #6893EF;
   --pam-success: #0F766E;
   --pam-warning: #B46A14;
   --pam-danger: #B83344;
@@ -62,7 +68,7 @@
   --pam-control-radius: 12px;
   --pam-pill-radius: 999px;
   --pam-shadow: none;
-  --pam-card-shadow: var(--pam-glass-rim), 0 8px 26px rgb(40 37 96 / 7%);
+  --pam-card-shadow: 0 1px 3px rgb(9 13 22 / 4%);
   --pam-dialog-shadow: 0 16px 48px rgb(25 23 65 / 22%);
   --pam-backdrop: rgb(23 25 46 / 48%);
   --el-box-shadow: var(--pam-dialog-shadow);
@@ -109,28 +115,25 @@
   --el-mask-color-extra-light: rgb(13 19 28 / 38%);
 }
 
-/* Midnight Mist Navy */
+/* Dark */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --pam-page: #0D121D;
-  --pam-paper: #1F293D;
-  --pam-surface: #171E2E;
-  --pam-inset: #26334B;
-  --pam-glass-surface: rgba(23,30,46,0.74);
-  --pam-glass-inset: rgba(31,41,61,0.78);
-  --pam-glass-rim: inset 0 1px 0 rgba(255,255,255,0.16);
-  --pam-ink: #F8FAFC;
+  --pam-page: #08090C;
+  --pam-paper: #191D25;
+  --pam-surface: #12151C;
+  --pam-inset: #222834;
+  --pam-ink: #F9FAFB;
   --pam-text: #D7E0EE;
   --pam-muted: #90A0BA;
   --pam-border: #647590;
   --pam-border-soft: #344058;
   --pam-card-border: rgba(148,163,184,0.16);
-  --pam-accent: #818CF8;
-  --pam-link: #C7D2FE;
+  --pam-accent: #38BDF8;
+  --pam-link: #7DD3FC;
   --pam-on-accent: var(--pam-page);
-  --pam-accent-soft: rgba(129,140,248,0.18);
-  --pam-accent-border: #7786D4;
-  --pam-accent-pressed: #A5B4FC;
+  --pam-accent-soft: rgb(56 189 248 / 13%);
+  --pam-accent-border: #298CB9;
+  --pam-accent-pressed: #BAE6FD;
   --pam-success: #34D399;
   --pam-warning: #FBBF24;
   --pam-danger: #FB7185;
@@ -139,14 +142,17 @@ html[data-theme="dark"] {
   --pam-gold: #FBBF24;
   --pam-cash: #C084FC;
   --pam-trend-selected-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 2px 5px rgb(0 0 0 / 22%);
-  --pam-card-shadow: var(--pam-glass-rim), 0 10px 30px rgb(1 5 13 / 25%);
+  --pam-card-shadow: 0 1px 3px rgb(0 0 0 / 18%);
   --pam-dialog-shadow: 0 16px 48px rgb(0 0 0 / 36%);
   --pam-backdrop: rgb(5 8 13 / 68%);
 }
 
-@supports not (backdrop-filter: blur(1px)) {
-  html:root {
-    --pam-glass-surface: var(--pam-surface);
-    --pam-glass-inset: var(--pam-paper);
+@media (max-width: 650px) {
+  :root {
+    --pam-hero-size: 22px;
+    --pam-kpi-size: 13px;
+    --pam-panel-size: 13px;
+    --pam-item-size: 12px;
+    --pam-meta-size: 10.5px;
   }
 }

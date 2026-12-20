@@ -46,7 +46,7 @@ for (const width of [1440,390]) for (const theme of ['light','dark']) {
     await expect(page.locator('.attribution')).toContainText('部分依据缺失')
     await expect(page.locator('.attribution')).toContainText('****')
     await expect(page.locator('.attribution')).not.toContainText('345.67')
-    await expect.poll(()=>page.getByRole('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+    await expect.poll(()=>page.locator('.report-host').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
     await fit()
     await page.keyboard.press('Control+Shift+P')
     await installReads(page,{
@@ -78,7 +78,7 @@ for (const width of [1440,390]) for (const theme of ['light','dark']) {
     await page.keyboard.press('Control+Shift+P')
     await expect(page.locator('.coverage')).toContainText('****')
     await expect(page.locator('.coverage')).not.toContainText('90071992547409.93')
-    await expect(page.locator('.budget input')).toHaveAttribute('type','password')
+    await expect(page.locator('.budget input')).toHaveValue('****')
     await fit()
   })
 }

@@ -33,8 +33,8 @@ function fee(row: Dca): string {
 }
 </script>
 <template><div class="dca-container"><div class="entry-toolbar dca-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><div v-if="rows.length" class="dca-filters">
-  <div class="read-actions filter-choices" role="group" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
-  <div class="read-actions filter-choices" role="group" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
+  <div class="read-actions filter-choices pam-chips" role="group" aria-label="定投频率筛选"><button class="pam-chip" v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
+  <div class="read-actions filter-choices pam-chips" role="group" aria-label="定投渠道筛选"><button class="pam-chip" v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
   </div><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
@@ -104,7 +104,7 @@ function fee(row: Dca): string {
     box-shadow: var(--pam-glass-rim);
   }
   .read-page .dca-table tbody tr > * { padding: 0; border: 0; white-space: normal; }
-  .dca-table tbody th { grid-column: span 2; }
+  .dca-table tbody th { grid-column: span 2; font-size: 12.5px; }
   .dca-table .dca-amount-column { grid-area: 1 / 3; align-self: start; font-weight: 650; }
   .dca-table .dca-frequency-column { font-size: 12px; color: var(--pam-muted); }
 }

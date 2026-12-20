@@ -369,7 +369,7 @@ watch(()=>api.state.sessionEpoch, ()=>{hide();form.accounts=[];form.salary=null;
  .account-check thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .account-check tbody tr{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px 10px;
-  margin-bottom:8px;padding:10px;border:1px solid var(--pam-border);border-radius:var(--pam-control-radius);
+  margin-bottom:6px;padding:8px;font-size:12.5px;border:1px solid var(--pam-border);border-radius:var(--pam-control-radius);
  }
  .account-check :is(th,td){padding:0;border:0}
  .account-check .account-actual{grid-column:1 / -1;text-align:left}

@@ -134,6 +134,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
       <button v-if="problems.length" type="button" class="view-all" aria-haspopup="dialog" aria-controls="monitor-problems"
         @click="clearFilters(); issueDrawer?.showModal()">查看全部 {{ problems.length }} 项</button>
     </div>
+    <slot name="navigation" />
     <div v-if="priority.length" class="priorities" aria-label="优先关注">
       <article v-for="row in priority" :key="row.id" :data-priority="severity[row.kind]">
         <h3><span>{{ urgency[severity[row.kind]] }}</span>{{ row.title }}</h3>
@@ -227,7 +228,10 @@ function dismissIssueBackdrop(event: MouseEvent) {
 @media(max-width: 480px) {
   .monitor-summary .issue-summary { display: grid; gap: 4px; grid-template-columns: 1fr auto; }
   .issue-summary .view-all { grid-area: 1 / 2 / 3; min-height: 42px; }
-  .priorities article { padding: 10px; }
+  .priorities { gap: 6px; margin-top: 6px; }
+  .priorities article { padding: 6px 8px; }
+  .priorities h3 { margin-bottom: 2px; }
+  .priorities dl { gap: 2px 6px; font-size: 12px; line-height: 1.4; }
   .issue-filters input { min-width: 0; }
 }
 .issue-filters, .issue-filters div { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -294,15 +298,26 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .problem-failures li { margin-top:8px; padding:8px 10px; border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); background:var(--pam-surface); }
 .problem-failures p { margin:4px 0; }
 .problem-failures button { min-height:28px; padding:2px 8px; font-size:12px; }
-#monitor-overview-title { margin:0 0 12px; font-size:16px; font-weight:650; }
+#monitor-overview-title { margin:0 0 8px; font-size:var(--pam-panel-size); font-weight:600; }
 @media(max-width: 800px) {
   .monitor-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
   .monitor-readings > div:nth-child(3) { border-left: 0; padding-left: 0; }
   .monitor-recheck { grid-column: 1 / -1; justify-self: stretch; }
 }
 @media(max-width: 650px) {
+  .monitor-summary .priorities article { padding: 5px 8px; }
+  .monitor-summary .priorities dl { font-size: 12px; line-height: 1.4; gap: 2px 6px; }
   .monitor-stats:not(.monitor-readings) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .monitor-stats strong { font-size: 14px; }
+  .monitor-stats:not(.monitor-readings) > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    padding: 4px 6px;
+  }
+  .monitor-stats:not(.monitor-readings) :is(strong, .issue-count) { margin: 0; }
+  .monitor-stats strong { font-size: var(--pam-kpi-size); }
   .monitor-summary > .monitor-stale { margin-bottom: 0; }
   .monitor-issues { --dialog-space: 16px; }
 }
@@ -319,5 +334,14 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .issue-body { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (pointer: coarse) {
   .issue-heading button, .problem-failures button, .issue-count, .monitor-recheck { min-width: 44px; min-height: 44px; }
+}
+
+@media(min-width:961px) {
+  .monitor-readings ~ .priorities { grid-template-columns: minmax(0,1fr); gap: 5px; }
+  .monitor-readings ~ .priorities article { display:grid;grid-template-columns: minmax(135px,20%) 1fr minmax(110px,18%);align-items:center;gap:12px;padding:8px 12px; }
+  .priorities h3, .priority-actions { margin:0; }
+  .priority-actions { justify-content:end; }
+  .priority-actions button { min-height:32px; padding:4px 8px; }
+  .priorities dl { font-size:12px;gap:2px 8px; }
 }
 </style>

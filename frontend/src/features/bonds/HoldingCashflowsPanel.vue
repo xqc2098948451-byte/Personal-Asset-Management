@@ -119,9 +119,9 @@ function rollover(row: Row) {
         </div>
         <div><dt>全周期累计预计回款</dt><dd><strong>{{ summary.full }}</strong></dd></div>
       </dl>
-      <div class="flow-filters" role="group" aria-label="回款筛选">
-        <button type="button" :aria-pressed="!maturityOnly" @click="maturityOnly = false">全部回款</button>
-        <button type="button" :aria-pressed="maturityOnly" @click="maturityOnly = true">仅看本金到期</button>
+      <div class="flow-filters pam-chips" role="group" aria-label="回款筛选">
+        <button class="pam-chip" type="button" :aria-pressed="!maturityOnly" @click="maturityOnly = false">全部回款</button>
+        <button class="pam-chip" type="button" :aria-pressed="maturityOnly" @click="maturityOnly = true">仅看本金到期</button>
       </div>
       <div v-if="selectedGroup" class="flow-timeline" role="group" aria-label="未来合同现金流时间轴">
         <header><strong role="status"><span class="visually-hidden">预计回款 </span>{{ selectedGroup.total }}</strong><time :datetime="selectedGroup.date">{{ selectedGroup.date }}</time></header>

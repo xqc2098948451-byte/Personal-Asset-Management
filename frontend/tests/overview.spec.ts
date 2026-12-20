@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { installReads, assertViewport } from './read-support'
+import { installReads, assertViewport, fullPageOptions } from './read-support'
 import { clone, wire } from './fixtures/read'
 
 // Measure the visible panels. The trend heading itself is visually hidden.
 const overviewLayouts = [
-  { width: 941, height: 871, columns: 2 },
-  { width: 1440, height: 1000, columns: 4 },
-  ...[320, 360, 390, 430, 650].map(width => ({ width, height: 844, columns: 2 })),
-  { width: 981, height: 900, columns: 4 },
-  { width: 651, height: 390, columns: 2 },
-  { width: 900, height: 450, columns: 2 },
+  { width: 941, height: 871 },
+  { width: 1440, height: 1000 },
+  ...[320, 360, 390, 430, 650].map(width => ({ width, height: 844 })),
+  { width: 981, height: 900 },
+  { width: 651, height: 390 },
+  { width: 900, height: 450 },
 ]
 
 for (const layout of overviewLayouts) {
@@ -17,8 +17,32 @@ for (const layout of overviewLayouts) {
     const overview = clone(wire.assets.overview)
     const amount = { ...overview.data.personal_total, state: 'EVALUATED', value: '204500.00', not_evaluated_reason: null }
     Object.assign(overview.data, { personal_total: amount, net_assets: { ...amount, metric_key: 'financial.net_assets', value: '195500.00' } })
+    const day = { total_assets: '204500', net_worth: '195500', debt_principal: '9000', equity: '110000', bond: '58000', gold: '20000', cash: '16500' }
+    Object.assign(overview.data, {
+      pending_investment: { ...amount, metric_key: 'cashflow.pending_investment', value: '1600' },
+      previous_day_delta: { ...day, business_date: '2026-10-11', total_assets: '580', net_worth: '580' },
+      daily_series: [202300,203800,203100,204200,203920,204500].map((total, i) => ({
+        ...day, business_date: '2026-10-' + String(7+i).padStart(2, '0'), total_assets: String(total), net_worth: String(total-9000),
+      })),
+    })
     await page.setViewportSize({ width: layout.width, height: layout.height })
-    await installReads(page, { '/api/v1/overview/': overview })
+    const goal = clone(wire.assets.goals)
+    goal.data.assumptions.enabled = true
+    Object.assign(goal.data.completion, { state: 'EVALUATED', value: '0.391', not_evaluated_reason: null })
+    Object.assign(goal.data.target_assets, { state: 'EVALUATED', value: '500000', not_evaluated_reason: null })
+    const ranges: Record<string, unknown> = {}
+    for (const [key, weight, lower, upper] of [
+      ['equity', 0.55, '0.50', '0.60'], ['bond', 0.29, '0.25', '0.35'],
+      ['gold', 0.10, '0.08', '0.12'], ['cash', 0.06, '0.04', '0.08'],
+    ] as const) {
+      const field = key === 'cash' ? 'cash_total' : key
+      Object.assign(overview.data[field], { state: 'EVALUATED', value: String(Math.round(weight * 200000)), not_evaluated_reason: null })
+      Object.assign(overview.data.top_level_weights[key], { state: 'EVALUATED', value: String(weight), not_evaluated_reason: null })
+      ranges[key] = { lower, upper, lower_tolerance: null, upper_tolerance: null }
+    }
+    Object.assign(overview.data, { target_ranges: ranges })
+    Object.assign(overview.data.strategic_base, { state: 'EVALUATED', value: '200000', not_evaluated_reason: null })
+    await installReads(page, { '/api/v1/overview/': overview, '/api/v1/goals/': goal })
     await page.goto('/overview')
     const heading = (name: string) => page.getByRole('heading', { name, exact: true })
     const trend = heading('资产走势')
@@ -27,59 +51,31 @@ for (const layout of overviewLayouts) {
     await expect(pageTitle).toHaveCSS('width', '1px')
     await expect(pageTitle).toHaveCSS('height', '1px')
     const trendBox = (await page.locator('.trend-panel').boundingBox())!
-    await expect(page.locator('.overview-kpi .category-badge.tone-neutral svg')).toHaveCount(4)
-    for (const key of ['equity', 'bond', 'gold', 'cash']) {
-      await expect(page.locator(`.allocation-card.tone-${key} .category-badge svg`)).toHaveCount(1)
-      await expect(page.locator(`.overview-breakdown .tone-${key} svg`)).toHaveCount(1)
-    }
+    const hero = page.locator('.overview-net')
+    await expect(hero.locator('strong')).toHaveCSS('font-size', layout.width <= 650 ? '22px' : '28px')
+    await expect(hero).toContainText('195,500.00')
+    await expect(hero).toContainText('在途资金')
+    await expect(page.locator('.overview-mobile-tools, .overview-breakdown, .issue-list a, .issue-toggle')).toHaveCount(0)
+    await expect(page.locator('.allocation-card')).toHaveCount(4)
+    await expect(page.locator('.target-track b')).toHaveCount(4)
+    await expect(page.getByRole('progressbar', { name: '长期目标完成度' })).toHaveAttribute('value', '0.391')
+    await expect(page.locator('.balance-foot > div')).toHaveCount(3)
     const allocationBox = (await page.locator('.allocation-panel').boundingBox())!
-    const balances = page.locator('.overview-balances')
-    expect(await balances.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(layout.columns)
-    const net = (await page.locator('.overview-net').boundingBox())!
-    const secondary = (await page.locator('.overview-kpi').nth(1).boundingBox())!
-    if (layout.columns < 4) {
-      expect(secondary.y).toBeGreaterThanOrEqual(net.y + net.height)
-      expect(Math.abs(net.width - (await balances.boundingBox())!.width)).toBeLessThan(34)
-      if (layout.width > 650) {
-        const compact = layout.width <= 900 || (layout.width > layout.height && layout.height <= 540)
-        await expect(page.locator('.sidebar')).toHaveCSS('width', compact ? '51px' : '176px')
-      }
-    } else {
-      expect(secondary.y).toBe(net.y)
-    }
-    if (layout.width <= 650) {
-      const actions = page.locator('.hero-actions > *')
-      await expect(actions).toHaveText(['余额校对', '支出校对', '更多'])
-      const boxes = await actions.evaluateAll(items => items.map(el => el.getBoundingClientRect()))
-      expect(boxes.every(box => box.height >= 44 && box.y === boxes[0]!.y)).toBe(true)
-      const issue = page.locator('.issue-list article').first()
-      const toggle = issue.getByRole('button')
-      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-      await toggle.click()
-      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-      await toggle.click()
-      await page.evaluate(() => window.scrollTo(0, 0))
-      expect((await page.locator('.overview-kpi').nth(2).boundingBox())!.y).toBe(secondary.y)
-    }
-    for (const amount of await page.locator('.overview-kpi .metric-main').all()) {
-      await expect(amount).toHaveCSS('align-items', 'baseline')
-      await expect(amount).toHaveCSS('white-space', 'nowrap')
-      await expect(amount).toHaveCSS('font-variant-numeric', 'tabular-nums')
-      expect(await amount.evaluate(el => el.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true)
-    }
+    const bounds = (await hero.boundingBox())!
+    expect(trendBox.y).toBeGreaterThanOrEqual(bounds.y + bounds.height - 1)
+    if (layout.width >= 981) expect(bounds.height).toBeLessThan(60)
     const chart = page.getByRole('img', { name: /资产走势/ })
     await expect(chart).toBeVisible()
     const chartBox = (await chart.boundingBox())!
-    expect(Math.abs(chartBox.height - 204)).toBeLessThan(3)
-    expect(trendBox.y).toBeGreaterThan(allocationBox.y + allocationBox.height)
-    expect(trendBox.x).toBe(allocationBox.x)
-    expect(trendBox.width).toBe(allocationBox.width)
-    const breakdown = (await page.locator('.overview-breakdown').boundingBox())!
+    expect(Math.abs(chartBox.height - (layout.width <= 650 ? 125 : 184))).toBeLessThan(3)
+    expect(allocationBox.y).toBeGreaterThan(trendBox.y + trendBox.height)
     const attention = (await page.getByRole('region', { name: '资产与偿债提示' }).boundingBox())!
-    const goal = (await page.getByRole('region', { name: '长期目标', exact: true }).boundingBox())!
+    const goalBox = (await page.getByRole('region', { name: '长期目标', exact: true }).boundingBox())!
+    await expect(page.locator('.issue-list article')).toHaveCount(4)
+    await expect(page.locator('.issue-list').getByText('查看依据')).toHaveCount(0)
     await expect(heading('长期目标进度')).toBeVisible()
-    let previous = trendBox
-    for (const panel of [breakdown, attention, goal]) {
+    let previous = allocationBox
+    for (const panel of [attention, goalBox]) {
       expect(panel.y).toBeGreaterThan(previous.y + previous.height)
       expect(panel.x).toBe(allocationBox.x)
       expect(panel.width).toBe(allocationBox.width)
@@ -87,13 +83,13 @@ for (const layout of overviewLayouts) {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(layout.width)
     await expect(page.getByRole('button', { name: /近\s*6\s*月/ })).toHaveAttribute('aria-pressed', 'true')
-    await page.screenshot({ path: info.outputPath(`overview-${layout.width}.png`), animations: 'disabled' })
+    await page.screenshot({ path: info.outputPath(`overview-${layout.width}.png`), ...fullPageOptions, animations: 'disabled' })
   })
 }
 
 test('overview shows a concise attention card and omits source dates', async ({ page }, info) => {
   await installReads(page); await page.goto('/overview')
-  await expect(page.getByRole('heading', { name: '战略配置', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '资产配置', level: 2, exact: true })).toBeVisible()
   await expect(page.locator('summary').filter({ hasText: /估值与策略口径|^数据依据$|^目标假设与口径$|^技术依据$/ })).toHaveCount(0)
   await expect(page.getByText('字段状态未提供', { exact: false })).toHaveCount(0)
   await expect(page.getByText('缺少同批偿债预测', { exact: false })).toBeVisible()
@@ -111,12 +107,20 @@ test('overview shows a concise attention card and omits source dates', async ({ 
 test('WU031 real rendering, missing data, chart gaps, focus and responsive viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page); await page.goto('/overview')
-  await expect(page.getByRole('heading', { name: '战略配置', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '资产配置', level: 2, exact: true })).toBeVisible()
   await expect(page.getByText('目标已关闭', { exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: /资产走势/ })).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width)
-    await page.screenshot({ path: info.outputPath(`overview-${width}.png`), fullPage: true })
+    if (width === 390) {
+      const nav = page.locator('.mobile-nav')
+      await expect(nav).toHaveCSS('position', 'fixed')
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      await expect(nav).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => document.querySelector('.overview-page')!.getBoundingClientRect().bottom <= document.querySelector('.mobile-nav')!.getBoundingClientRect().top)).toBe(true)
+      await page.evaluate(() => window.scrollTo(0, 0))
+    }
+    await page.screenshot({ path: info.outputPath(`overview-${width}.png`), ...fullPageOptions })
   }
   await page.getByRole('button', { name: '使用以来' }).focus()
   expect(await page.getByRole('button', { name: '使用以来' }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
@@ -126,7 +130,7 @@ test('overview keeps stale asset data without showing risk assessment details', 
   const root = clone(wire.assets.overview); Object.assign(root.data, wire.risk_cases[0]!.data); root.data.data_status = 'STALE'
   root.data.personal_total.data_status = 'STALE'
   await installReads(page, { '/api/v1/overview/': root }); await page.goto('/overview')
-  await expect(page.getByRole('heading', { name: '战略配置', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '资产配置', level: 2, exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '投资风险与数据状态', exact: true })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: '当前待关注事项', exact: true })).toHaveCount(0)
   await expect(page.locator('.findings-table')).toHaveCount(0)
@@ -180,30 +184,30 @@ test('overview dialogs defer history and holdings, restore focus and adapt to wi
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/overview')
   const dialog = page.getByRole('dialog')
-  const more = page.locator('.hero-actions button')
-  await more.click()
-  await expect(dialog.getByRole('link')).toHaveText(['工资状态', '现金', '计算参数', '偿债覆盖'])
-  await page.keyboard.press('Escape')
-  await expect(more).toBeFocused()
   const trigger = page.getByRole('button', { name: /风险记录 ›/ })
   await trigger.click()
-  await expect(dialog.getByText('申购约束待核验 · 7 项')).toBeVisible()
-  await dialog.locator('summary').click()
+  const groups = dialog.locator('summary').filter({ hasText: /subject-\d · 申购约束待核验 · 1 项/ })
+  await expect(groups).toHaveCount(7)
+  await expect(dialog.getByRole('button', { name: '关闭' })).toHaveCount(1)
+  await page.screenshot({ path: test.info().outputPath('risk-390.png') })
+  for (const summary of await groups.all()) await summary.click()
   await expect(dialog.locator('li')).toHaveCount(7)
   expect(paths.some(url => url.includes('current_or_resolved=resolved'))).toBe(false)
   await dialog.getByText('已解除').click()
   await expect.poll(() => paths.some(url => url.includes('current_or_resolved=resolved'))).toBe(true)
-  await expect(dialog.locator('summary')).toHaveText('2026-10-12 · 策略版本替代 · 2 项')
+  await expect(dialog.locator('summary span')).toHaveText('2026-10-12 · 策略版本替代 · 2 项')
   await expect(dialog.locator('details')).not.toHaveAttribute('open')
   await page.mouse.click(1, 1)
   await expect(trigger).toBeFocused()
-  const holdings = page.getByRole('button', { name: '投资持仓 ›' })
+  const holdings = page.getByRole('button', { name: '全资产持仓 ›' })
   const count = () => paths.filter(url => url.endsWith('/equity/')).length
   await expect.poll(count).toBe(1)
   await holdings.click()
   await expect(dialog.locator('.asset-card-list')).toBeVisible()
   expect(count()).toBe(2)
-  await dialog.locator('summary').first().click()
+  await expect(dialog.getByRole('button', { name: '关闭' })).toHaveCount(1)
+  await page.screenshot({ path: test.info().outputPath('holdings-390.png') })
+  await dialog.locator('.asset-card-list summary').first().click()
   await expect(dialog.locator('details[open]')).toContainText('综合费率')
   await page.setViewportSize({ width: 799, height: 800 })
   await expect(dialog.locator('.asset-card-list')).toBeVisible()

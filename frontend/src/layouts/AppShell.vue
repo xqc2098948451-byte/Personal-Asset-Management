@@ -24,7 +24,7 @@ function saveCollapsed(collapsed: boolean) {
 const desktopCollapsed = ref(readCollapsed())
 function onPrivacyShortcut(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey ||
-      event.ctrlKey === event.metaKey || !event.shiftKey || event.key.toLowerCase() !== 'p') return
+      (event.ctrlKey && event.metaKey) || !event.shiftKey || event.key.toLowerCase() !== 'p') return
   if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return
   event.preventDefault()
   togglePrivacy()
@@ -290,7 +290,7 @@ async function logout() {
       </nav>
       <footer class="sidebar-footer">
         <div class="sidebar-appearance">
-          <button type="button" class="appearance-button nav-item" :aria-pressed="privacyMode" @click="togglePrivacy"
+          <button type="button" class="appearance-button nav-item" aria-keyshortcuts="Shift+P Control+Shift+P Meta+Shift+P" :aria-pressed="privacyMode" @click="togglePrivacy"
             :aria-label="privacyMode ? '显示金额' : '隐藏金额'" :title="privacyMode ? '显示金额' : '隐藏金额'">
             <svg class="appearance-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
               <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path v-if="privacyMode" d="M3 3L21 21"/>
@@ -338,8 +338,10 @@ async function logout() {
     </nav>
     <CommandDrawer v-if="moreOpen" mode="sheet" title="更多" backdrop-class="mobile-more-backdrop"
       class="bottom-sheet mobile-more-sheet" :busy="signingOut" @close="closeMore">
-      <div class="mobile-more-handle" aria-hidden="true"></div>
-      <button type="button" class="mobile-more-close" :disabled="signingOut" @click="closeMore">关闭</button>
+      <div class="sheet-controls">
+        <div class="mobile-more-handle" aria-hidden="true"></div>
+        <button type="button" class="mobile-more-close" :disabled="signingOut" @click="closeMore">关闭</button>
+      </div>
       <div class="mobile-more-links">
         <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" :to="item.path" @click="closeMore">
           <LineIcon class="nav-icon" :name="navIcons[item.path]" />

@@ -57,8 +57,8 @@
 .asset-list-line > * { min-width: 0; }
 .asset-list-line + .asset-list-line { margin-block-start: 4px; }
 .asset-list-line > :last-child:not(:only-child) { text-align: end; }
-.asset-list-line strong { color: var(--pam-ink); }
-.asset-list-line small, .asset-list-detail small { color: var(--pam-muted); font-size: 11px; }
+.asset-list-line strong { font-size: var(--pam-item-size); color: var(--pam-ink); }
+.asset-list-line small, .asset-list-detail small { color: var(--pam-muted); font-size: var(--pam-meta-size); }
 .asset-list-figure { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .asset-list-summary, .asset-list-card-with-badge { position: relative; }
 .asset-list-summary { display: block; padding-inline-start: 43px; cursor: pointer; list-style: none; }
@@ -127,4 +127,36 @@ details[open] > .asset-list-summary .asset-list-line:last-child > :last-child::a
 }
 
 .fund-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.fund-empty h2 { width: 100%; margin: 0; font-size: 15px; color: var(--pam-ink); }
+.fund-empty h2 { width: 100%; margin: 0; font-size: var(--pam-panel-size); color: var(--pam-ink); }
+
+.asset-bento-page .asset-card h2, .investment-page .fund-header .metric-value .metric-label {
+  font: 600 16px/1.4 var(--pam-heading-font);
+  color: var(--pam-ink);
+}
+.fund-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--pam-border-soft);
+  padding-bottom: 9px;
+  margin-bottom: 9px;
+}
+.investment-page .fund-header .investment-date { min-height: 0; margin: 0; padding: 0; border: 0; }
+#main-content .fund-header .metric-value strong { font-size: var(--pam-hero-size); }
+.asset-bento-page .fund-metrics .metric-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px;
+}
+@container asset (max-width: 650px) {
+  .fund-header .metric-value { flex: 1; min-width: 0; }
+  .fund-header .metric-main { overflow-wrap: anywhere; }
+  .asset-bento-page :is(.asset-list-line strong,.holding-identity strong,.risk-name strong,.asset-list-card strong) {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .asset-bento-page .asset-list-card { padding-block: 8px; font-size: 12px; }
+  .asset-bento-page .asset-card-list { gap: 6px; }
+  .asset-bento-page .holding-row { padding-block: 8px; row-gap: 5px; }
+}

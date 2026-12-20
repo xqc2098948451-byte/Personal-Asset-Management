@@ -59,6 +59,7 @@ test('gold purchase status combines with group selection and keeps missing evide
     '/api/v1/gold/fund-pool/': gold,
     '/api/v1/fund-purchase-monitor/?pool=gold': monitor([row('007976', 'SUSPENDED'), row('000307')]),
   })
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/gold')
   await page.getByRole('tab', { name: '基金池', exact: true }).click()
   const pool = page.locator('.gold-fund-pool')

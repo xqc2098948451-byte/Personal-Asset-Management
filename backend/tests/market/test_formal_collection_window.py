@@ -109,18 +109,6 @@ def test_formal_start_persists_an_earlier_unspent_supplement(tmp_path, monkeypat
     assert not JobRun.objects.filter(definition=job).exists()
 
 
-def test_formal_reference_pause_happens_before_any_claim(tmp_path, monkeypatch, settings):
-    from pam.market import formal_reference_schedule, intraday_reference_runtime
-
-    settings.PAM_FORMAL_OPERATIONS_ROOT = str(tmp_path)
-    write_plan(tmp_path, ROUND.isoformat())
-    monkeypatch.setattr(formal_reference_schedule, 'require_schedule', lambda at: ROUND)
-    denied = ROUND + timedelta(minutes=30, seconds=5)
-    outcome = intraday_reference_runtime.run_intraday_references(
-        at=denied, guard=lambda: pytest.fail('Paused reference reached the request guard.'), formal=True)
-    assert outcome == {'status': 'SKIPPED', 'requests': 0, 'items': [], 'reason': 'FORMAL_SINGLE_ROUND_PAUSED'}
-
-
 @pytest.mark.django_db
 def test_paused_market_slot_advances_without_starting_a_worker(tmp_path, monkeypatch):
     from pam.jobs import collection_worker

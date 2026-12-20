@@ -30,6 +30,8 @@ for (const width of [1440, 390]) {
     await expect(panel.getByRole('button', { name: '上一页' })).toBeDisabled()
     await assertViewport(page, width)
     await page.goto('/overview')
+    await page.getByRole('button', { name: /全资产持仓/ }).click()
+    await page.getByText('相关页面与资金操作').click()
     const jump = page.getByRole('link', { name: '偿债覆盖', exact: true }).first()
     await expect(jump).toHaveAttribute('href', '/cash?tab=liabilities&date=' + date + '#repayment-timeline')
     await assertViewport(page, width)

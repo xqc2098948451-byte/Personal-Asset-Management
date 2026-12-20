@@ -40,19 +40,17 @@ def test_no_previous_slot_catch_up_and_no_jitter_hour_cooldown():
     assert next_slot('abc-bond',utc('2026-11-06T17:30:01+08:00'))==utc('2026-11-09T09:30:00+08:00')
 
 
-def test_yield_does_not_extend_request_window():
-    assert slots('yield-curve',date(2026,11,6))==(utc('2026-11-06T18:00:00+08:00'),)
-    assert slots('yield-curve',date(2026,11,7))==()
+def test_yield_preserves_close_and_conditional_retry_slots():
+    assert slots('yield-curve', date(2026, 11, 6)) == (
+        utc('2026-11-06T18:00:00+08:00'), utc('2026-11-06T18:30:00+08:00'))
+    assert slots('yield-curve', date(2026, 11, 7)) == ()
 
 
-def test_intraday_each_feed_original_sessions_and_short_deadline():
-    E=utc('2026-11-29T16:08:51Z')
-    assert utc('2026-11-06T22:30:00+08:00') in slots('SP500',date(2026,11,6))
-    assert utc('2026-11-06T12:00:00+08:00') not in slots('SP500',date(2026,11,6))
-    at=utc('2026-11-06T12:00:00+08:00')
-    assert eligible('SGE_AU9999',at,at+timedelta(seconds=5))
-    assert deadline('SGE_AU9999',at,E)==at+timedelta(seconds=180)
-    assert not eligible('SGE_AU9999',at,at+timedelta(seconds=180))
+@pytest.mark.parametrize('lane', ['SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'])
+def test_retired_feeds_have_no_slots(lane):
+    at = utc('2026-11-06T22:30:00+08:00')
+    assert slots(lane, date(2026, 11, 6)) == ()
+    assert not eligible(lane, at, at + timedelta(seconds=5))
 
 
 def test_bad_lane_and_naive_times_rejected():

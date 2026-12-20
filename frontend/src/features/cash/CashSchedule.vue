@@ -125,7 +125,7 @@ function download() {
       </dl>
       <small>预算按月初提醒，当月未付部分列在今天，外币沿用预算折算。工作日定投按周一至周五估算，未调整休市。日历仅保留日期和类型，同日同类合并。</small>
       <div class="days"><div v-for="[date, rows] in schedule.groups" :key="date">
-        <time>{{ date }}</time><div v-for="(row,i) in rows" :key="i" class="event"><span>{{ row.kind }}</span>{{ money(row.minor) }} 元</div>
+        <time>{{ date }}</time><div v-for="(row,i) in rows" :key="i" class="event"><span :title="row.kind">{{ row.kind }}</span><span>{{ money(row.minor) }} 元</span></div>
       </div></div>
       <p v-if="!schedule.events.length">所选区间暂无已知日程。</p>
     </template>
@@ -143,7 +143,12 @@ header { margin:12px 0; justify-content:space-between; align-items:center; }
 .schedule-metrics div:last-child { background:var(--pam-accent-soft); color:var(--pam-link); }
 dd,.event,time { font-family:var(--pam-numeric-font); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 dd { margin:4px 0 0; font-size:clamp(14px,1.5vw,18px); font-weight:650; }
-.days { margin-top:12px; }
+.days { margin-top:12px; display:grid; gap:7px; }
+.days > div { min-width:0; border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); padding:8px 10px; }
+.days time { background:none; padding:0 0 4px; font-size:12px; border-bottom:1px solid var(--pam-border-soft); }
+.days .event { flex-wrap:nowrap; padding:5px 0 0; font-size:12.5px; }
+.event span:first-child { font-family:var(--pam-font); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.event span:last-child { flex:none; }
 time { display:block; font-weight:600; color:var(--pam-muted); }
 .event { padding:8px; justify-content:space-between; }
 small,dt { color:var(--pam-muted); font-size:12px; }

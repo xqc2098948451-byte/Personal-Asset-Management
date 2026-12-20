@@ -84,8 +84,9 @@ button:disabled { opacity: .5; }
 @media (max-width: 650px) {
   .reconciliation table, tbody { display: block; min-width: 0; }
   thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
-  tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 10px; background: var(--pam-paper); border-radius: var(--pam-radius); }
-  tbody :is(th, td) { white-space: normal; text-align: left; }
+  tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 7px; padding: 7px; border: 1px solid var(--pam-border-soft); background: var(--pam-paper); border-radius: var(--pam-radius); }
+  tbody th { font-weight: 600; }
+  tbody :is(th, td) { padding: 4px; font-size: 12.5px; white-space: normal; text-align: left; }
   td[data-label]::before { content: attr(data-label); display: block; color: var(--pam-muted); font-size: 12px; }
 }
 </style>

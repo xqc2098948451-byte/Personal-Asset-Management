@@ -18,10 +18,6 @@ export { formalJobName } from './format'
 // come from the current environment and are matched by exact task identity.
 const referenceTasks: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>[] = [
   { lane: 'fund-portfolio', name: '基金持仓底仓披露', frequency: 'REPORT', groups: [] },
-  { lane: 'SP500', name: '标普500参考行情', frequency: 'INTRADAY', groups: [] },
-  { lane: 'NASDAQ100', name: '纳斯达克100参考行情', frequency: 'INTRADAY', groups: [] },
-  { lane: 'SGE_AU9999', name: '国内黄金参考行情', frequency: 'INTRADAY', groups: [] },
-  { lane: 'XAU_CFD', name: '国际黄金CFD参考行情', frequency: 'INTRADAY', groups: [] },
   { lane: 'abc-bond', name: bondCollectionName, frequency: 'INTRADAY', groups: [] },
   { lane: 'yield-curve', name: '收盘收益率曲线', frequency: 'DAILY', groups: [] },
   { lane: 'fx-rate', name: formalJobName(fxJob), frequency: 'DAILY', groups: [] },

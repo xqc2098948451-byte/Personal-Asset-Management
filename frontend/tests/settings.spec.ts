@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { installReads, assertViewport } from './read-support'
+import { installReads, assertViewport, fullPageOptions } from './read-support'
 import { clone, wire } from './fixtures/read'
 
 test('monitor has three ordered sections and a read-only backup summary', async ({ page }, info) => {
@@ -22,8 +22,13 @@ test('monitor has three ordered sections and a read-only backup summary', async 
   await expect(backup.getByRole('button')).toHaveCount(0)
   for (const width of [1440, 1280, 768, 620, 320, 390]) {
     await assertViewport(page, width)
-    await page.screenshot({ path: info.outputPath(`settings-${width}.png`), fullPage: true })
+    await page.screenshot({ path: info.outputPath(`settings-${width}.png`), ...fullPageOptions })
   }
+  const sections = monitor.getByRole('group', { name: '监控分区' })
+  await sections.getByRole('button', { name: '数据备份' }).click()
+  await expect(backup).toBeVisible()
+  await sections.getByRole('button', { name: '采集任务' }).click()
+  await expect(backup).toBeHidden()
   const shortcut = monitor.locator('[data-open-problems]')
   await page.keyboard.press('Tab')
   await shortcut.focus()
@@ -31,7 +36,7 @@ test('monitor has three ordered sections and a read-only backup summary', async 
   await shortcut.press('Enter')
   const drawer = page.getByRole('dialog', { name: '当前运行问题' })
   await expect(drawer).toBeVisible()
-  await expect(drawer).toHaveCSS('background-color', 'rgb(253, 253, 255)')
+  await expect(drawer).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   for (const width of [1440, 768, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     expect(await drawer.locator('.issue-body').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -100,7 +105,7 @@ test('failed health read retains independent risk findings without rendering unl
   await expect(page.locator('[data-problem-root="read:settings"]')).toHaveCount(0)
   await expect(page.getByText('申购状态的风险提示规则待补全', { exact: true })).toBeVisible()
   await expect(page.locator('body')).not.toContainText(/SECRET_SENTINEL|C:\/private\/data\.sqlite/)
-  await page.screenshot({ path: info.outputPath('settings-health-error.png'), fullPage: true })
+  await page.screenshot({ path: info.outputPath('settings-health-error.png'), ...fullPageOptions })
 })
 
 test('loading health retains independent findings and updates the database summary when the read finishes', async ({ page }) => {

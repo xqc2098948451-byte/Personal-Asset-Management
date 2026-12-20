@@ -52,7 +52,7 @@ const groups = computed(() => {
     const title = resolved ? at.slice(0,10) + ' · ' + label(resolved)
       : finding.reason?.includes('PURCHASE_CONSTRAINT_MISSING') ? '申购约束待核验'
       : label(finding.definition.module) + ' · ' + (finding.reason ? reason(finding.reason) : finding.definition.rule_id)
-    return { id, title: scopeTitle(finding.definition.scope) + ' · ' + title, rows }
+    return { id, scope: scopeTitle(finding.definition.scope), title, rows }
   })
 })
 watch(ownerKey, () => { if (props.open) emit('close') }, { flush: 'sync' })
@@ -82,7 +82,7 @@ watch([() => props.open === undefined ? resolved.value : props.open && !resolved
     <p v-else-if="resource.busy.value" role="status">正在读取…</p>
     <p v-else-if="!groups.length">暂无风险提醒。</p>
     <details v-for="group in groups" v-else :key="group.id">
-      <summary>{{ group.title }} · {{ group.rows.length }} 项</summary>
+      <summary>{{ group.scope }} · <span>{{ group.title }} · {{ group.rows.length }} 项</span></summary>
       <ol>
         <li v-for="event in group.rows" :key="event.id">
           <time :datetime="event.at">{{ new Date(event.at).toLocaleString('zh-CN') }}</time>
@@ -100,6 +100,7 @@ watch([() => props.open === undefined ? resolved.value : props.open && !resolved
 .timeline { font-size: 13px; overflow-wrap: anywhere; }
 details { border-bottom: 1px solid var(--pam-border-soft); }
 summary { padding-block: 14px; cursor: pointer; font-weight: 600; }
+summary span { color: var(--pam-muted); font-weight: 500; }
 ol { padding-left: 24px; }
 li { padding-block: 6px; }
 time, small { color: var(--pam-muted); margin-right: 8px; }

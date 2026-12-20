@@ -331,7 +331,8 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
     border-radius: var(--pam-control-radius);
     background: var(--pam-paper);
   }
-  :is(.deduction-bindings, .deduction-records) tbody :is(th, td) { border: 0; padding: 0; }
+  :is(.deduction-bindings, .deduction-records) tbody :is(th, td) { border: 0; padding: 0; font-size: 12px; }
+  :is(.deduction-bindings, .deduction-records) tbody th { font-weight: 600; font-size: 12.5px; }
   .deduction-bindings tbody :is(th, .binding-account) { grid-column: 1 / -1; text-align: left; }
   .deduction-bindings .binding-account { max-width: none; }
   .deduction-bindings .numeric { text-align: right; white-space: normal; }

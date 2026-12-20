@@ -21,7 +21,7 @@ for (const width of [1440, 390]) {
     await expect(drawer).toContainText('仅作只读核对')
     await drawer.getByLabel('微信下载 PDF').check()
     const request = page.waitForRequest('**/api/v1/fund-statements/preview/')
-    const picker = drawer.getByLabel('选择 PDF 并核对')
+    const picker = drawer.getByLabel('选择 PDF / CSV 并核对')
     await picker.setInputFiles({ name: 'synthetic.pdf', mimeType: 'application/pdf', buffer: pdf })
     const upload = await request
     expect(upload.method()).toBe('POST')
@@ -76,7 +76,7 @@ test('gold opens the same read-only drawer and shows Chinese PDF errors', async 
   await page.goto('/gold')
   await page.getByRole('button', { name: '官方对账单' }).click()
   const drawer = page.getByRole('dialog', { name: '官方对账单' })
-  await drawer.getByLabel('选择 PDF 并核对').setInputFiles({
+  await drawer.getByLabel('选择 PDF / CSV 并核对').setInputFiles({
     name: 'encrypted.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7'),
   })
   await expect(drawer.getByRole('alert')).toContainText('PDF 已加密')

@@ -12,7 +12,6 @@ PYTHON = '/home/pamtest/pam-formal-runtime/venv/bin/python'
 ROLE_COMMANDS = {
     'web': ['-m', 'waitress'],
     'scheduler': ['manage.py', 'run_scheduler', '--managed-accounts'],
-    'intraday-reference': ['manage.py', 'run_formal_references'],
 }
 
 
@@ -38,9 +37,7 @@ def verify_release(revision):
 
         pid = int(fields['MainPID'])
         if pid <= 0:
-            if role != 'intraday-reference':
-                raise ValueError(f'{unit} has no running main process')
-            continue  # This oneshot runs only at its scheduled collection window.
+            raise ValueError(f'{unit} has no running main process')
         if Path(f'/proc/{pid}/cwd').resolve(strict=True) != expected / 'backend':
             raise ValueError(f'{unit} is running from a different release directory')
 

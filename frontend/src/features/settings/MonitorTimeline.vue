@@ -20,7 +20,7 @@ function locationUrl() {
 }
 const initial = props.persist ? locationUrl()?.searchParams : undefined
 const savedRange = initial?.get('window')
-const range = ref<Range>(savedRange === '24h' || savedRange === '7d' ? savedRange : 'current')
+const range = ref<Range>(savedRange === '24h' || savedRange === '7d' ? savedRange : props.persist ? '24h' : 'current')
 const pendingAt = ref(range.value === 'current' ? null : initial?.get('cursor') ?? null)
 const data = shallowRef<Timeline>()
 const failed = ref(false)
@@ -29,7 +29,7 @@ const root = ref<HTMLElement>()
 const events = ref<HTMLElement>()
 let jumpPending = false
 const canvas = ref<HTMLElement>()
-const narrow = ref(false)
+const singleLane = ref(false)
 const tab = ref<Lane>('状态')
 const refresh = ref(0)
 const bucket = computed(() => cursor.value === undefined ? undefined : data.value?.buckets[cursor.value])
@@ -42,6 +42,7 @@ function persistReplay() {
   if (!url) return
   const previous = url.search
   const params = url.searchParams
+  if (!params.has('window') && range.value === '24h' && metric.value === 'jobs' && !bucket.value) return
   if (range.value === 'current') {
     for (const key of ['window', 'metric', 'cursor']) params.delete(key)
   } else {
@@ -148,7 +149,7 @@ function dispose() {
 function draw() {
   const el = canvas.value
   if (!el?.clientWidth || !data.value) return
-  narrow.value = el.clientWidth < 560
+  singleLane.value = !!props.persist || el.clientWidth < 560
   if (!chart) {
     chart = init(el, undefined, { renderer: 'svg' })
     chart.getZr().on('click', e => {
@@ -158,8 +159,8 @@ function draw() {
       if (typeof index === 'number' && data.value?.buckets[index]) inspect(index)
     })
   }
-  chart.resize({ height: narrow.value ? 182 : 474 })
-  chart.setOption(timelineOptions(data.value, theme.value, bucket.value?.at ?? null, narrow.value ? tab.value : undefined, metric.value),
+  chart.resize({ height: singleLane.value ? 182 : 474 })
+  chart.setOption(timelineOptions(data.value, theme.value, bucket.value?.at ?? null, singleLane.value ? tab.value : undefined, metric.value),
     { replaceMerge: ['series', 'grid', 'xAxis', 'yAxis', 'title'] })
 }
 watch(canvas, el => {
@@ -187,27 +188,15 @@ onBeforeUnmount(dispose)
       <p v-else-if="!data" role="status">正在读取时间线…</p>
       <template v-else>
         <small>北京时间 · {{ bucketLabel(data.start) }} 至 {{ bucketLabel(data.end) }} · 每 {{ data.bucket_seconds / 60 }} 分钟汇总任务和来源回执</small>
-        <div v-if="data.requests" class="row" role="group" aria-label="统计口径">
-          <button type="button" :aria-pressed="metric === 'jobs'" @click="metric = 'jobs'">任务执行</button>
-          <button type="button" :aria-pressed="metric === 'requests'" @click="metric = 'requests'">来源请求</button>
-        </div>
-        <small v-for="note in data.coverage_notes" :key="note">{{ note }}</small>
-        <p v-if="data.truncated" role="status">已达读取上限，仅显示部分记录。</p>
-        <div v-if="narrow" class="row" role="group" aria-label="指标">
-          <button v-for="lane in lanes" :key="lane" type="button" :aria-pressed="tab === lane" @click="tab = lane">{{ lane }}</button>
-        </div>
-        <div ref="canvas" :style="{ height: narrow ? '182px' : '474px' }" aria-hidden="true" />
-        <small>中位耗时表示一半尝试在此时间内完成，95分位慢耗时表示约 95% 的尝试在此时间内完成。</small>
-        <small>绿 · 成功 / 红 · 失败 / 灰 · 跳过 / 淡色 · 无记录。紫色虚线标记维护事件，点击图表查看对应时段。</small>
         <section v-if="data.runtime.length && hostPaths" class="host" aria-label="主机资源">
-          <strong>主机巡检 · 全时段</strong>
+          <strong>主机巡检 · {{ ranges[range] }}</strong>
           <small>主机巡检定期检查服务和资源占用。绿 · 正常 / 红 · 异常 / 灰 · 未知。采样间隔达到 10 分钟时折线断开。</small>
           <div class="band">
             <span v-for="part in data.runtime_band" :key="part.start" :data-state="part.status"
               :title="bucketLabel(part.start) + ' · ' + stateNames[part.status]"
               :style="{ width: (position(data, part.end) - position(data, part.start)) + '%' }" />
           </div>
-          <div v-for="(label, key) in hostMetrics" :key="key">
+          <div class="resource-line" v-for="(label, key) in hostMetrics" :key="key">
             <small>{{ label }} · 0–100%</small>
             <svg v-if="hostPaths[key]" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="label">
               <path :d="hostPaths[key]" stroke="currentColor" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke" />
@@ -219,6 +208,18 @@ onBeforeUnmount(dispose)
           <div class="extent"><span>{{ bucketLabel(data.start) }}</span><span>{{ bucketLabel(data.end) }}</span></div>
         </section>
         <small v-else>本时段无主机巡检记录</small>
+        <div v-if="data.requests" class="row" role="group" aria-label="统计口径">
+          <button type="button" :aria-pressed="metric === 'jobs'" @click="metric = 'jobs'">任务执行</button>
+          <button type="button" :aria-pressed="metric === 'requests'" @click="metric = 'requests'">来源请求</button>
+        </div>
+        <small v-for="note in data.coverage_notes" :key="note">{{ note }}</small>
+        <p v-if="data.truncated" role="status">已达读取上限，仅显示部分记录。</p>
+        <div v-if="singleLane" class="row" role="group" aria-label="指标">
+          <button v-for="lane in lanes" :key="lane" type="button" :aria-pressed="tab === lane" @click="tab = lane">{{ lane }}</button>
+        </div>
+        <div ref="canvas" :style="{ height: singleLane ? '182px' : '474px' }" aria-hidden="true" />
+        <small>中位耗时表示一半尝试在此时间内完成，95分位慢耗时表示约 95% 的尝试在此时间内完成。</small>
+        <small>绿 · 成功 / 红 · 失败 / 灰 · 跳过 / 淡色 · 无记录。紫色虚线标记维护事件，点击图表查看对应时段。</small>
         <div class="row">
           <select aria-label="选择历史时段" :value="cursor ?? ''" @change="inspect(Number(($event.target as HTMLSelectElement).value))">
             <option disabled value="">选择时段</option>
@@ -281,4 +282,11 @@ button[aria-pressed=true], .banner { color: var(--pam-accent); border-color: cur
 .band span { height: 10px; background: var(--pam-muted); }
 .band [data-state="HEALTHY"] { background: var(--pam-success); }
 .band [data-state="DEGRADED"] { background: var(--pam-danger); }
+
+.host { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px; margin:8px 0 12px; }
+.host > :not(.resource-line) {grid-column:1/-1;}
+.host .resource-line svg {height:52px;border-radius:4px;}
+.host .resource-line + .resource-line svg {color:var(--pam-success);}
+.timeline .row button[aria-pressed=true],.timeline header button[aria-pressed=true] { background:var(--pam-accent-soft);box-shadow:inset 0 -2px var(--pam-accent); }
+
 </style>

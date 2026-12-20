@@ -133,6 +133,8 @@ test('backup and restore evidence remains directly accessible after the collecti
   await expect(backup).toContainText('尚无交付凭证')
   for (const width of [971, 390, 320]) {
     await assertViewport(page, width)
+    const switcher = monitor.getByRole('group', { name: '监控分区' })
+    if (await switcher.isVisible()) await switcher.getByRole('button', { name: '数据备份' }).click()
     await backup.scrollIntoViewIfNeeded()
     await expect(backup).toBeInViewport()
     await backup.screenshot({ path: info.outputPath(`monitor-backup-${width}.png`) })

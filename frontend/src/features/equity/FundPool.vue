@@ -28,7 +28,7 @@ function select(next: Bucket) {
 </script>
 <template>
   <section class="common-card bento-card asset-card unified-fund-pool">
-    <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><button type="button" :aria-pressed="bucket === 'sp500'" @click="select('sp500')">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="select('nasdaq100')">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="select('dividend')">A股红利</button></div>
+    <div class="read-actions index-choices pam-chips" role="group" aria-label="基金池指数范围"><button class="pam-chip" type="button" :aria-pressed="bucket === 'sp500'" @click="select('sp500')">标普500</button><button class="pam-chip" type="button" :aria-pressed="bucket === 'nasdaq100'" @click="select('nasdaq100')">纳斯达克100</button><button class="pam-chip" type="button" :aria-pressed="bucket === 'dividend'" @click="select('dividend')">A股红利</button></div>
     <small>比较口径为基金收益减去下方基准收益，正值表示跑赢基准，负值表示跑输。</small>
     <template v-for="index in usBuckets" :key="index">
       <UsFundPool :key="resets[index]" v-if="visited.has(index)" v-show="bucket === index" :data-fund-pool="index"

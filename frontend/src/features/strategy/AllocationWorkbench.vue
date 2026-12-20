@@ -269,4 +269,8 @@ summary { cursor:pointer; }
   .budget-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .action-primary { justify-self:stretch; min-height:44px; }
 }
+
+.workbench .asset-summaries details { border-radius:8px; background:var(--pam-glass-inset);padding:10px 12px; }
+.workbench .asset-summaries summary { min-height:44px; align-items:center; }
+.workbench .budget-tiles > div { box-shadow:none; border-radius:8px; }
 </style>

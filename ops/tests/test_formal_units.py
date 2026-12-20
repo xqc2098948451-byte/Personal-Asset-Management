@@ -14,7 +14,7 @@ SERVER = Path(__file__).resolve().parents[1] / 'server'
 FORMAL = SERVER / 'formal'
 RELEASE = '/home/pamtest/pam-formal-current'
 RUNTIME = PurePosixPath('/home/pamtest/pam-formal-runtime')
-ROLES = ('web', 'scheduler', 'intraday-reference', 'observer', 'db', 'https', 'storage-guard', 'daily-backup')
+ROLES = ('web', 'scheduler', 'observer', 'db', 'https', 'storage-guard', 'daily-backup')
 
 
 def read_unit(path):
@@ -46,7 +46,6 @@ class FormalUnitsTest(unittest.TestCase):
         commands = {
             'web': ('-m', 'waitress'),
             'scheduler': ('manage.py', 'run_scheduler', '--managed-accounts'),
-            'intraday-reference': ('manage.py', 'run_formal_references'),
         }
         for role, command in commands.items():
             with self.subTest(role=role):
@@ -66,17 +65,12 @@ class FormalUnitsTest(unittest.TestCase):
                 else:
                     self.assertNotIn('PAM_FORMAL_SCHEDULER_ENABLED=1', service['Environment'].split())
 
-    def test_capture_and_observer_timers_keep_existing_cadences(self):
-        previous_units = {
-            'intraday-reference': 'pam-formal-intraday-reference.timer',
-            'observer': 'pam-formal-observer.timer.in',
-        }
-        for role, previous in previous_units.items():
-            with self.subTest(role=role):
-                timer = formal_unit(role, 'timer')
-                self.assertEqual(dict(timer['Timer']), dict(read_unit(SERVER / previous)['Timer']))
-                self.assertEqual(timer['Install']['WantedBy'], 'timers.target')
-                self.assertEqual(formal_unit(role)['Service']['Type'], 'oneshot')
+    def test_observer_timer_keeps_existing_cadence(self):
+        timer = formal_unit('observer', 'timer')
+        previous = read_unit(SERVER / 'pam-formal-observer.timer.in')
+        self.assertEqual(dict(timer['Timer']), dict(previous['Timer']))
+        self.assertEqual(timer['Install']['WantedBy'], 'timers.target')
+        self.assertEqual(formal_unit('observer')['Service']['Type'], 'oneshot')
 
     def test_daily_backup_timer_starts_at_0605_beijing(self):
         trial = read_unit(SERVER / 'pam-trial-backup-check.timer.in')['Timer']
@@ -123,11 +117,13 @@ class FormalUnitsTest(unittest.TestCase):
             properties.return_value = {'Result': 'success', 'ExecMainExitTimestampMonotonic': '1'}
             self.assertEqual(observer.storage_guard_state(), 'active')
 
-    def test_observer_reads_both_operator_stops_and_storage_stop(self):
+    def test_observer_ignores_retired_stop_and_respects_market_and_storage_stops(self):
         with TemporaryDirectory() as root:
             operations = Path(root)
             self.assertFalse(observer.stop_state(operations))
-            for marker in ('STOP_REQUESTED', 'FORMAL_MARKET_COLLECTION_STOP', 'FORMAL_REFERENCE_STOP'):
+            (operations / 'FORMAL_REFERENCE_STOP').touch()
+            self.assertFalse(observer.stop_state(operations))
+            for marker in ('STOP_REQUESTED', 'FORMAL_MARKET_COLLECTION_STOP'):
                 with self.subTest(marker=marker):
                     stop = operations / marker
                     stop.touch()
@@ -142,22 +138,20 @@ class FormalUnitsTest(unittest.TestCase):
 
 
 class FormalReleaseCheckTest(unittest.TestCase):
-    def check_release(self, *, scheduler_revision, reference_pid, scheduler_entry='manage.py'):
+    def check_release(self, *, scheduler_revision, scheduler_entry='manage.py'):
         revision = 'a' * 40
         release_root = verify_release.RELEASES
         current = verify_release.CURRENT
         backend = current / 'backend'
-        pids = {'web': 101, 'scheduler': 102, 'intraday-reference': reference_pid}
+        pids = {'web': 101, 'scheduler': 102}
         process_releases = {
             '/proc/101/cwd': revision,
             '/proc/102/cwd': scheduler_revision,
-            '/proc/103/cwd': revision,
         }
         interpreter = '/home/pamtest/pam-formal-runtime/venv/bin/python'
         commands = {
             'web': '-m waitress --listen=127.0.0.1:${PAM_FORMAL_WEB_PORT}',
             'scheduler': f'{scheduler_entry} run_scheduler --managed-accounts',
-            'intraday-reference': 'manage.py run_formal_references',
         }
 
         def show_unit(command, **kwargs):
@@ -174,16 +168,16 @@ class FormalReleaseCheckTest(unittest.TestCase):
               patch.object(verify_release.subprocess, 'run', side_effect=show_unit)):
             verify_release.verify_release(revision)
 
-    def test_allows_reference_oneshot_between_runs(self):
-        self.check_release(scheduler_revision='a' * 40, reference_pid=0)
+    def test_requires_only_active_backend_roles(self):
+        self.check_release(scheduler_revision='a' * 40)
 
     def test_rejects_scheduler_process_from_previous_release(self):
         with self.assertRaisesRegex(ValueError, 'pam-formal-scheduler.service is running from a different release'):
-            self.check_release(scheduler_revision='b' * 40, reference_pid=103)
+            self.check_release(scheduler_revision='b' * 40)
 
     def test_rejects_scheduler_unit_with_an_absolute_previous_release_entry(self):
         with self.assertRaisesRegex(ValueError, 'pam-formal-scheduler.service has an unexpected ExecStart'):
-            self.check_release(scheduler_revision='a' * 40, reference_pid=0,
+            self.check_release(scheduler_revision='a' * 40,
                                scheduler_entry='/previous/backend/manage.py')
 
 

@@ -12,7 +12,7 @@ import { useCompactAssetLayout } from './compact-asset-layout'
 import './holdings.css'
 
 const goldIdentity = useGoldIdentity()
-const props = defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; purchaseGaps?: ReadonlySet<string> }>()
+const props = defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; manageDisabled?: boolean; purchaseGaps?: ReadonlySet<string> }>()
 defineEmits<{ manage: [row: Holding] }>()
 const navDates = computed(() => [...new Set(props.rows.map(row => row.nav?.as_of_date).filter(Boolean))].sort())
 const compactLayout = useCompactAssetLayout()
@@ -69,7 +69,7 @@ function toggle(id: string) {
       </div>
       <div class="holding-actions">
         <span v-if="row.archived">已归档</span>
-        <button v-else type="button" :aria-label="'管理持仓，' + (row.asset_code ?? '代码未提供')"
+        <button v-else type="button" :disabled="manageDisabled" :aria-label="'管理持仓，' + (row.asset_code ?? '代码未提供')"
           @click="$emit('manage', row)">管理持仓</button>
       </div>
     </li>

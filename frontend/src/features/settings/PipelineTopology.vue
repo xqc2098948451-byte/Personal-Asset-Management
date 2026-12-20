@@ -244,19 +244,19 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
               <button v-for="id in diagnosis.failingSources" :key="id" type="button"
                 @click="select(id, diagnosis.lane)">{{ byId.get(id)?.label }}</button>
             </div>
-            <p v-if="diagnosis.codes.length">涉及 {{ diagnosis.codes.length }} 项，展开技术依据查看代码。</p>
+            <p v-if="diagnosis.codes.length">涉及 {{ diagnosis.codes.length }} 项，展开技术标识查看代码。</p>
             <p v-if="diagnosis.summary">{{ diagnosis.summary }}</p>
             <p v-if="diagnosis.impact">{{ diagnosis.impact }}</p>
             <button v-if="diagnosis.lane && diagnosis.jobKey && monitorJobs.includes(diagnosis.jobKey)" type="button"
               aria-haspopup="dialog" @click="emit('task', diagnosis.lane, true, diagnosis.jobKey, diagnosis.runId)">执行追踪</button>
             <details :key="current.id">
-              <summary>技术依据</summary>
+              <summary>技术标识</summary>
               <p>{{ current.id }}</p>
               <p v-if="diagnosis.runId">{{ diagnosis.runId }}</p>
               <p v-if="diagnosis.codes.length">失败代码 · {{ diagnosis.codes.join('、') }}</p>
             </details>
           </section>
-          <details v-else :key="current.id"><summary>技术依据</summary>{{ current.id }}</details>
+          <details v-else :key="current.id"><summary>技术标识</summary>{{ current.id }}</details>
           <small>{{ types[current.type] }}</small>
           <h3>{{ current.label }}</h3>
           <p v-if="current.hadFailure">{{ current.recoveredInBucket ? '时段内曾失败，随后成功' : '时段内有失败记录' }}</p>
@@ -340,7 +340,14 @@ dd { margin: 0; text-align: right; }
 @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .pipeline { padding: 12px; }
+  .controls { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
+  .controls :is(input,select) {grid-column:1/-1;min-width:0;width:100%;}
   .controls input, select, button, summary { min-height: 44px; }
   aside { max-height: none; }
 }
+
+.columns { background: var(--pam-glass-inset); border:1px solid var(--pam-border-soft); border-radius:6px; padding-block:7px; margin-bottom:0; font-weight:600; }
+.columns span + span { border-left:1px solid var(--pam-border); }
+.viewport { border:1px solid var(--pam-border-soft); border-top:0; border-radius:0 0 6px 6px; }
+aside details { overflow-wrap:anywhere; font-size:12px; color:var(--pam-muted); }
 </style>

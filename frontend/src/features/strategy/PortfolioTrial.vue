@@ -184,7 +184,7 @@ async function calculate() {
 </template>
 <style scoped>
 .trial { overflow-wrap:anywhere; }
-.coverage-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; margin-bottom:16px; }
+.coverage-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-bottom:16px; }
 .coverage article { padding:12px; background:var(--pam-glass-inset); border:1px solid var(--pam-border-soft); border-radius:var(--pam-control-radius); }
 .coverage p { margin:5px 0; font-size:13px; }
 .coverage small { display:block; color:var(--pam-warning); }

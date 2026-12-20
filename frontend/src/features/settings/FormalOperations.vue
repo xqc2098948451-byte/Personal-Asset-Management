@@ -197,7 +197,7 @@ const resources = computed(() => [
         </dd></div>
         <div><dt>调度与接口</dt><dd>
           <template v-if="health">
-            租约代次 {{ metric(health.scheduler.generation) }}
+            <details class="diagnostic-ids"><summary>调度技术信息</summary>租约代次 {{ metric(health.scheduler.generation) }}</details>
             <small>最近心跳 {{ schedulerTimes.heartbeat }} · 租约到期 {{ schedulerTimes.lease }}<span v-if="health.scheduler.heartbeat_at || health.scheduler.lease_expires_at" class="time-zone">（北京时间）</span></small>
             <small>健康接口读取耗时 {{ metric(health.api_health?.elapsed_ms, ' ms') }}<span v-if="health.api_health?.cache_hit != null"> · {{ health.api_health.cache_hit ? '命中缓存' : '实时采样' }}</span></small>
           </template>
@@ -206,7 +206,9 @@ const resources = computed(() => [
         <div>
           <dt>{{ health ? '行情、原件与留存' : '留存策略' }}</dt><dd>
             <template v-if="health">
-              系统 {{ metric(settings?.data_versions.system_data_generation) }} · 行情 {{ metric(settings?.data_versions.market_data_generation) }}
+              <details class="diagnostic-ids"><summary>数据版本</summary>
+                系统 {{ metric(settings?.data_versions.system_data_generation) }} · 行情 {{ metric(settings?.data_versions.market_data_generation) }}
+              </details>
               <small>刷新状态 {{ operationalLabel(health.market_refresh?.status) }} · 最近接纳业务日期 {{ health.market_refresh?.last_success_data_date ?? '未提供' }}</small>
               <small v-if="health.market_refresh?.reason" :title="health.market_refresh.reason">{{ operationalReason(health.market_refresh.reason) }}</small>
               <small>已登记原件 {{ storage ? storage.managed_body_count + ' 份 · ' + size(storage.managed_body_bytes) : '待核实' }}</small>

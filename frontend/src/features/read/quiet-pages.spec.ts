@@ -10,7 +10,7 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import type { ReadTransport } from './resource'
 
 const mounted: Array<{ unmount(): void }> = []
-const stubs = { RouterLink: true, ChartPanel: true, ManualControls: true, MarketReferenceCards: true, FundPool: true,
+const stubs = { RouterLink: true, ChartPanel: true, ManualControls: true, FundPool: true,
   BondQuotesPanel: true, BondPortfolioTrial: true, GoldFundPool: true, CashflowForm: true, InvestmentHistory: true,
   FinancialState: true, RepaymentCoverage: true }
 beforeEach(() => { api.state.sessionEpoch++; api.state.authenticated = true })
@@ -22,7 +22,7 @@ describe('quiet display reads across asset pages', () => {
       const transport = fixtureTransport()
       const first = mount(component, { props: { transport }, global: { stubs } }); mounted.push(first)
       await flushPromises()
-      const display = name === 'cash' ? '[aria-label="现金分类与存放明细"]' : '.common-card'
+      const display = name === 'cash' ? '[aria-label="现金分类与存放明细"]' : name === 'overview' ? '.overview-net' : '.common-card'
       const text = first.get(display).text(); expect(text).not.toContain('正在读取资料')
       first.unmount()
       const second = mount(component, { props: { transport }, global: { stubs } }); mounted.push(second)

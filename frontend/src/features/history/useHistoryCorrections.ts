@@ -128,14 +128,15 @@ export function useHistoryCorrections({
   }
   function discardEditDraft() { if (locked.value) return; forgetEditDraft(); clearForm(); message.value = '已明确放弃未提交更正草稿。' }
 
-  function bindTarget(item: HistoryItem) {
+  function bindTarget(item: HistoryItem, explicit = true) {
     technicalOpen.value = false
     selected.value = item
     mode.value = item.has_corrections ? 'CURRENT_CORRECTED_VIEW' : 'ORIGINAL'
     chainOffset.value = 0
     clearForm()
     const edits = savedEdits()
-    const draft = edits?.byTarget.get(draftKey(item))
+    // Opening the default report must not revive a draft from an abandoned target.
+    const draft = explicit || edits?.last === draftKey(item) ? edits?.byTarget.get(draftKey(item)) : undefined
     if (edits) edits.last = draft ? draftKey(item) : null
     if (draft) {
       selected.value = draft.selected // Revalidate against the original draft binding.

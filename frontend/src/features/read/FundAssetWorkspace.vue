@@ -4,7 +4,7 @@ import type { ApiClient } from '../../api/client'
 import type { MetricDTO } from '../../api/types'
 import AssetTabs from '../../components/AssetTabs.vue'
 import InvestmentDate from '../../components/InvestmentDate.vue'
-import MarketReferenceCards from '../../components/MarketReferenceCards.vue'
+import MetricValue from '../../components/MetricValue.vue'
 import MetricGrid from '../../components/MetricGrid.vue'
 import FundChecks from '../settings/FundChecks.vue'
 import DcaTable from './DcaTable.vue'
@@ -39,8 +39,6 @@ const metrics = computed(() => {
   const current = data.value
   if (!current) return []
   return [
-    { label: props.name + '\u5e02\u503c', metric: current.market_value, delta: current.previous_day_delta?.[props.module],
-      deltaDate: current.previous_day_delta?.business_date },
     { label: '\u603b\u6210\u672c', metric: current.total_cost },
     { label: '\u6d6e\u52a8\u76c8\u4e8f', metric: current.unrealized_pl, signed: true },
     { label: '\u6d6e\u52a8\u6536\u76ca\u7387', metric: current.unrealized_return, signed: true, decimals: 2 },
@@ -50,11 +48,15 @@ const metrics = computed(() => {
 
 <template>
   <div class="read-page asset-page investment-page asset-bento-page">
-    <InvestmentDate :date="value?.valuation_date" />
-    <section class="fund-metrics" v-if="data && !hideSummary" :aria-label="name + '持仓摘要'">
+    <section v-if="data && !hideSummary" class="fund-metrics bento-card asset-card" :aria-label="name + '持仓摘要'">
+      <header class="fund-header">
+        <MetricValue compact :label="name + '市值'" :metric="data.market_value" :delta="data.previous_day_delta?.[module]"
+          :delta-date="data.previous_day_delta?.business_date" />
+        <InvestmentDate :date="value?.valuation_date" />
+      </header>
       <MetricGrid :items="metrics" />
     </section>
-    <MarketReferenceCards class="bento-card asset-card" :group="module" :transport="client" />
+    <InvestmentDate v-else :date="value?.valuation_date" />
     <slot name="overview" />
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <AssetTabs :id-prefix="module" v-model="tab" :items="fundTabs" />
@@ -73,8 +75,8 @@ const metrics = computed(() => {
           <span role="status">{{ data ? '暂无当前持仓。' : '持仓列表和指标在取得可用估值后展示。可先录入持仓事实。' }}</span>
           <button type="button" class="add-entry" aria-label="添加持仓" :disabled="!manual" @click="manual?.addHolding()">＋ 添加持仓</button>
         </div>
-        <slot v-else name="holding-rows" :purchase-gaps="purchaseGaps" :manage="(row: Holding) => manual?.manageHolding(row)">
-          <HoldingsTable compact hide-classification :rows="holdings" :purchase-gaps="purchaseGaps" @manage="manual?.manageHolding($event)" />
+        <slot v-else name="holding-rows" :purchase-gaps="purchaseGaps" :manage-disabled="!manual" :manage="(row: Holding) => manual?.manageHolding(row)">
+          <HoldingsTable compact hide-classification :rows="holdings" :manage-disabled="!manual" :purchase-gaps="purchaseGaps" @manage="manual?.manageHolding($event)" />
         </slot>
       </section>
       <div v-if="riskError && holdings.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>

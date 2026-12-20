@@ -79,7 +79,9 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
   - `pam-formal-scheduler.service`（采集与正式账户刷新调度）
   - `pam-formal-https.service`（Caddy HTTPS 入口）
 - **独立定时任务**见[现行排期](CURRENT_VERSION.md#现行采集与运维排期)
-  - `pam-formal-intraday-reference.timer` 每半小时触发一次，采集按对应市场的交易时段执行。
+  - **v4.3.0 正式变更（2026-12-20，全站 UI 重构与盘中参考退役）**：标普 500、纳指 100、上金所 Au99.99 和国际金价 XAU CFD 四路盘中参考已从代码排期、监控和页面移除。`pam-formal-intraday-reference.timer` 与配套 service 不再随模板安装（并将在 `v4.3.0` 正式上线窗口同步在 `tencent-pam` 停用）。旧计时器若触发新版命令返回 `SKIPPED / INTRADAY_REFERENCE_RETIRED`，请求数为零。历史记录仍可审计和备份，`/api/v1/market-references/` 仅读取日线参考，不参与估值。
+  - 同批 UI 改版重构总览、股票、黄金、债券、现金、策略、历史、设置及账号与系统管理 9 屏界面，统一排版字阶、无边框筛选标签与窄屏导航，移除盘中行情卡片及股票手动导入披露 JSON 入口。仓库版本已升级为 `v4.3.0`，发布状态见[当前版本](CURRENT_VERSION.md)。
+  - 本地验收修复了股票和黄金持仓管理控件加载期间点击无响应的问题。[账号删除流程](../backend/pam/authentication/managed_accounts.py)在原有管理员、停用状态及用户名确认检查后，同一事务内清理目标账号的资金状态、储蓄预留和每日资产快照，保留其他账号数据。见[合成账号回归测试](../backend/tests/api/test_managed_accounts.py)。未改历史迁移，未操作现场账号。
   - `pam-formal-capital-services.timer` 每 15 分钟触发一次，投递到期邮件告警并可选同步 FMSA。
   - `pam-formal-observer.timer` 约每五分钟写入 `/home/pamtest/pam-formal/operations/runtime.json`，并同步记录脱敏按日按小时分片 `/home/pamtest/pam-formal/operations/runtime-history/YYYY-MM-DD/HH.json`（单分片 `<= 16 KiB`、`0700/0600` 权限、保留 8 UTC 天）。
   - `pam-formal-storage-guard.timer` 每分钟检查磁盘余量。低于 10 GiB 时登记停采标记。

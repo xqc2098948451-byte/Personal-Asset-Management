@@ -196,7 +196,8 @@ def test_pending_lanes_are_read_only_and_do_not_claim_source_success(strategy_di
     monkeypatch.setattr(collection_scope,'enabled',lambda *_:True)
     with CaptureQueriesContext(connection)as queries:
         rows=read_lanes(SimpleNamespace(data_root=tmp_path))
-    assert len(rows)==11
+    assert len(rows) == 7
+    assert {'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'}.isdisjoint(row['lane'] for row in rows)
     assert all(row['status']=='PENDING'and row['checked_at']is None for row in rows)
     assert not any(q['sql'].lstrip().upper().startswith(('INSERT','UPDATE','DELETE'))for q in queries)
 
@@ -268,18 +269,7 @@ def test_source_receipt_iso_times_are_read_without_conversion_errors(strategy_di
     assert row['checked_at']==current.finished_at.isoformat()
 
 
-def test_reference_scope_not_enabled_cannot_become_overdue(strategy_disk,tmp_path,monkeypatch):
-    from datetime import datetime, timezone
-    from pam.jobs import collection_scope
-    from pam.market import intraday_reference_scope
-    monkeypatch.setattr(collection_scope,'enabled',lambda *_:True)
-    monkeypatch.setattr(collection_scope,'active_lanes',lambda: {})
-    monkeypatch.setattr(intraday_reference_scope,'enabled',lambda:False)
-    rows=read_lanes(SimpleNamespace(data_root=tmp_path),reports={},at=datetime(2026,11,10,4,tzinfo=timezone.utc))
-    assert all(row['today']['status']=='DISABLED' for row in rows)
-
-
-def test_reference_consecutive_failures_keep_cross_day_continuity(strategy_disk,tmp_path,monkeypatch):
+def test_retired_reference_failures_are_excluded(strategy_disk,tmp_path,monkeypatch):
     from datetime import datetime,timedelta,timezone
     from uuid import uuid4
     from pam.jobs import collection_scope
@@ -297,9 +287,8 @@ def test_reference_consecutive_failures_keep_cross_day_continuity(strategy_disk,
         attempt=IntradayReferenceAttempt.objects.create(feed_key='SP500',slot_at=when,claimed_at=when,
             token=uuid4(),host=source_spec('SP500').host,request_url=request_url('SP500'))
         IntradayReferenceResult.objects.create(attempt=attempt,status='FAILED',reason='INTRADAY_NETWORK_FAILED',completed_at=when+timedelta(seconds=1))
-    row=next(r for r in read_lanes(SimpleNamespace(data_root=tmp_path),reports={},at=slot+timedelta(seconds=2)) if r['lane']=='SP500')
-    assert row['today']['continuing'] is True
-    assert row['today']['unresolved']['checked_at']==slot-timedelta(days=1)+timedelta(seconds=1)
+    rows = read_lanes(SimpleNamespace(data_root=tmp_path), reports={}, at=slot+timedelta(seconds=2))
+    assert rows == []
 
 
 def test_successful_fee_noop_uses_committed_job_proof_without_claiming_new_source_data(strategy_disk,tmp_path,monkeypatch):

@@ -121,10 +121,9 @@ def test_beijing_day_and_no_premature_slot_before_definition_start():
     assert value['next_start'] == utc('2026-11-10T20:00:00+08:00')
 
 
-def test_reference_schedule_uses_market_session_across_local_midnight():
+def test_retired_reference_has_no_midnight_window():
     value = day_state({**row(), 'lane': 'SP500'}, at=utc('2026-11-10T00:00:00+08:00'))
-    assert value['phase'] == 'WITHIN'
-    assert value['window_start'] == utc('2026-11-10T00:00:00+08:00')
+    assert value['phase'] == 'NOT_DUE'
 
 
 def test_previous_day_window_still_open_after_midnight():

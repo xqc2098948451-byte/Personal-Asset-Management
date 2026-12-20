@@ -7,6 +7,7 @@ test('strategy panels, fields and summaries use their theme surfaces', async ({ 
     '/api/v1/strategies/current/': contract.current,
     '/api/v1/finance/state/': { data: null, business_date: '2026-10-26', data_generation: 0, expense_evidence: [] },
   })
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/strategy')
   const panels = page.locator('.strategy-content')
   await expect(panels).toHaveCount(4)
@@ -16,14 +17,14 @@ test('strategy panels, fields and summaries use their theme surfaces', async ({ 
     for (const tab of ['allocation', 'bond', 'goals', 'income'] as const) {
       await page.locator(`[data-strategy-tab="${tab}"]`).click()
       const panel = page.locator('.strategy-content:visible')
-      const surface = theme === 'light' ? 'rgb(253, 253, 255)' : 'rgb(23, 30, 46)'
-      const panelGlass = theme === 'light' ? 'rgba(253, 253, 255, 0.74)' : 'rgba(23, 30, 46, 0.74)'
-      const glass = theme === 'light' ? 'rgba(240, 242, 251, 0.78)' : 'rgba(31, 41, 61, 0.78)'
+      const surface = theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(18, 21, 28)'
+      const glass = theme === 'light' ? 'rgb(241, 244, 248)' : 'rgb(25, 29, 37)'
       const insetColor = tab === 'income' || tab === 'goals' ? glass : surface
-      await expect(panel).toHaveCSS('background-color', panelGlass)
-      await expect(panel).toHaveCSS('border-top-width', '1px')
-      await expect(panel).toHaveCSS('border-left-width', '1px')
-      await expect(panel).toHaveCSS('padding', '22px')
+      const card = tab === 'allocation' ? panel.locator(':scope > section').first() : panel
+      await expect(card).toHaveCSS('background-color', surface)
+      await expect(card).toHaveCSS('border-top-width', '1px')
+      await expect(card).toHaveCSS('border-left-width', '1px')
+      await expect(card).toHaveCSS('padding', tab === 'allocation' ? '16px 20px' : '22px')
       const inset = { allocation: '.strategy-field input', bond: '.strategy-field select', goals: '.goal-summary', income: '.income-summary' }[tab]
       await expect(panel.locator(inset).first()).toHaveCSS('background-color', insetColor)
       await expect(panel.locator(inset).first()).toHaveCSS('border-top-width', '1px')

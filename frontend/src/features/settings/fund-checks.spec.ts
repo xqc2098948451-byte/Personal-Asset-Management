@@ -6,7 +6,7 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { ApiError } from '../../api/client'
 
 const checkPath = '/api/v1/system/fund-checks/'
-const stubs = { ManualControls: true, FundPool: true, GoldFundPool: true, MarketReferenceCards: true }
+const stubs = { ManualControls: true, FundPool: true, GoldFundPool: true }
 const views: Array<{ unmount(): void }> = []
 afterEach(() => { for (const view of views.splice(0)) view.unmount() })
 const checkMetric = { expected: '100', reported: '103', difference: '3', status: 'DIFFERENCE' }

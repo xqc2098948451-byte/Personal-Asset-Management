@@ -76,7 +76,7 @@ test('WU033 bond sections, buy quotes and responsive wide-table display', async 
     missing_holdings:[], holdings:[{code:'999000',units:'10'}], instruments:[{code:'999000',name:'合成债券',buy:'100.50',sell:'99.50'}],
     basis:'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } }
   await installReads(page, { '/api/v1/bonds/': bonds, '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds(), '/api/v1/bonds/trial/context/': context }); await page.goto('/bonds')
-  await expect(page.getByRole('heading', { name: '期限结构与风险贡献', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '期限结构分布', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '再平衡检查', exact: true })).toHaveCount(0)
   const holding = page.getByRole('list', { name: '债券持仓明细' }).getByRole('listitem').first()
   const bondName = quotedBonds().data.find(row => row.instrument_code === '999000')!.name

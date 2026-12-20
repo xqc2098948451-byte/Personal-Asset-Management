@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../features/settings/console.css'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import { ApiError } from '../api/client'
@@ -267,10 +268,10 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
 </script>
 
 <template>
-  <div class="account-admin">
+  <div class="account-admin ops-console">
     <h1 class="sr-only">账号管理</h1>
     <section v-if="accountCounts" class="account-summary" aria-label="账号总数与状态快捷筛选">
-      <div class="stat-tiles">
+      <div class="stat-tiles" role="group" aria-label="快速筛选">
         <button v-for="{ status, label } in quickFilters" :key="status" type="button"
           :disabled="busy" :aria-pressed="draftFilters.status === status" @click="quickFilter(status)">
           <span class="stat-label">{{ label }}</span>
@@ -443,21 +444,16 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
 </template>
 
 <style scoped>
-.account-admin { display: grid; gap: 20px; width: 100%; min-width: 0; }
+.account-admin { display: grid; gap: 10px; width: 100%; min-width: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 h1, h2, p { margin: 0; }
 h2 { font-size: 18px; overflow-wrap: anywhere; }
-.stat-tiles { gap: 8px; border: 0; }
-.stat-tiles > button {
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-radius);
-  box-shadow: var(--pam-card-shadow);
-  text-align: left;
-}
+
+.account-summary .stat-tiles { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--pam-surface);border:1px solid var(--pam-border-soft);border-radius:8px;overflow:hidden; }
+.stat-tiles > button { border:0;border-radius:0;display:flex;gap:14px;align-items:center;justify-content:center;background:transparent;padding:12px 4px;min-width:0; }
+.stat-tiles > button + button { border-left:1px solid var(--pam-border-soft); }
 .stat-tiles > button:hover:not(:disabled) { background: var(--pam-paper); }
-.stat-tiles > button[aria-pressed="true"] { border-color: var(--pam-accent-border); background: var(--pam-accent-soft); }
+.stat-tiles > button[aria-pressed="true"] { color:var(--pam-link);background:var(--pam-accent-soft);box-shadow:inset 0 -3px var(--pam-accent); }
 .account-admin button:not(.stat-tiles > button) { border-radius: var(--pam-pill-radius); }
 .stat-tiles > button:focus-visible { outline-offset: -2px; }
 .account-summary .stat-value { font: 650 25px/1.2 var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
@@ -517,8 +513,13 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
   border: 1px solid var(--pam-danger-border); border-radius: var(--pam-control-radius); }
 .danger-zone label { width: 100%; }
 @media (max-width: 650px) {
-  .account-admin { gap: 14px; }
-  .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-admin { gap: 10px; }
+
+  .stat-tiles > button { display: grid; justify-items: center; gap: 2px; padding: 6px 0; text-align: center; background: transparent; border-color: transparent; box-shadow: none; }
+  .stat-tiles > button[aria-pressed=true] { background: var(--pam-accent-soft); }
+  .account-summary .stat-label { font-size: 12px; }
+  #main-content .account-summary .stat-value { font-size: 18px; }
+  .account-admin .list-tools :is(input,select,button), .account-admin .account-action button { min-height: 44px; }
   .list-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; flex-basis: 100%; }
   .list-filters input, .list-filters select { width: 100%; max-width: none; min-width: 0; }
   .account-table { overflow: visible; border: 0; background: none; }
@@ -535,8 +536,16 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
   tbody :is(th, td) { min-width: 0; padding: 0; border: 0; }
   .row-status { display: flex; flex-wrap: wrap; align-items: center; }
   .lifecycle { padding-top: 8px; border-top: 1px solid var(--pam-border-soft); }
-  .account-action { justify-self: end; }
+  tbody tr { grid-template-columns:minmax(0,1fr) auto; }
+  tbody td:has(.lifecycle) { grid-column:1/-1; }
+  .account-action { grid-area:1/2/3/3;align-self:center; }
   .account-action button { min-height: 36px; }
 }
 .stale-list { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--pam-pill-radius); font-size: 12px; }
+
+@media(min-width:651px){
+  .account-list {padding:12px 14px;gap:8px;}
+  .list-tools :is(input,select,button), .account-action button { min-height:34px; padding-block:4px; }
+  .account-table :is(th,td) {font-size:13px;}
+}
 </style>

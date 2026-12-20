@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import '../features/settings/console.css'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import MonitorTimeline from '../features/settings/MonitorTimeline.vue'
 import type { Timeline } from '../features/settings/contracts'
 import PipelineTopology from '../features/settings/PipelineTopology.vue'
@@ -133,7 +134,7 @@ const problems = computed(() => {
     })
   if (schedulerState.value !== 'HEALTHY')
     add('scheduler', schedulerState.value === 'DEGRADED' ? '运行异常' : '无法判断', '调度与租约需核对',
-      '当前调度心跳或租约尚未通过核验。', { reason: scheduler.reason, checkedAt: scheduler.observed_at })
+      '暂时无法确认定时任务能否按时启动，请核对最近心跳和租约到期时间。', { reason: scheduler.reason, checkedAt: scheduler.observed_at })
   const collectionChecks = monitorEvidence(collectors)
   for (const { root, evidence } of collectionChecks) {
     if (evidence.status !== 'FAILED' && evidence.status !== 'PARTIAL') continue
@@ -203,11 +204,19 @@ function choose(node?: Entity, lane?: string) {
   selectEntity(node, lane)
   laneFilter.value = null
 }
+function revealGraph() {
+  panel.value = 'graph'
+  nextTick(() => pipeline.value?.reveal())
+}
+function showHistory() {
+  panel.value = 'inspection'
+  nextTick(() => timelinePanel.value?.showEvents())
+}
 function locateProblem(problem: MonitorProblem) {
   timelinePanel.value?.clearCursor()
   const id = topology.value.problemIds.get(problem.id)
   choose(topology.value.nodes.find(node => node.id === id))
-  pipeline.value?.reveal()
+  revealGraph()
 }
 function locateLane(lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string }) {
   selection.cursorAt = null
@@ -216,9 +225,10 @@ function locateLane(lane: string, reveal: boolean, options?: { fullChain?: boole
   const nodes = topology.value.nodes.filter(node => node.lanes.includes(lane))
   const target = nodes.find(node => node.id === options?.nodeId) ?? nodes.find(node => node.id === 'dataset:' + lane)
   selectEntity(target ?? nodes.find(node => node.type === 'dataset') ?? nodes[0], lane)
-  if (reveal) pipeline.value?.reveal()
+  if (reveal) revealGraph()
 }
 function inspectTask(lane: string, open: boolean, jobKey?: string, runId?: string) {
+  panel.value = 'tasks'
   if (open) openTask.value = { lane, trace: !!jobKey, jobKey, runId }
   else laneFilter.value = lane
 }
@@ -238,16 +248,23 @@ async function refresh() {
 }
 useAutoRefresh(health.refresh, () => health.busy.value, 30_000, () => !!health.error.value)
 useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!settings.error.value)
+const panels = { inspection: '巡检', tasks: '任务', graph: '血缘', ops: '运维' }
+const panel = ref<keyof typeof panels>('inspection')
 </script>
 
 <template>
-  <div class="read-page admin-monitor">
+  <div class="read-page admin-monitor ops-console" :data-panel="panel">
     <MonitorOverview :initial-loading="busy && !health.receivedAt.value && !settings.receivedAt.value" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
       :scheduler-generation="currentHealth?.scheduler.generation"
       :database-label="databaseLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summary"
       :stale-message="historical ? '部分状态待更新 · 上次记录仅供参考' : undefined"
       :problem-note="currentHealth ? '正式环境 · 最近读取 ' + when(health.receivedAt.value) : '当前运行状态待重新读取'"
       ref="overview" topology formal :trace-lanes="traceLanes" @trace="traceProblem" @select-entity="locateProblem" @recheck="refresh">
+      <template #navigation>
+    <div class="monitor-switch" role="group" aria-label="监控分区">
+      <button v-for="(title, key) in panels" :key="key" type="button" :aria-pressed="panel === key" @click="panel = key">{{ title }}</button>
+    </div>
+      </template>
       <ResourceFeedback hide-loading source="健康检查"
         :stale-at="!display.current(healthPath) ? display.metadata.get(healthPath)?.generated_at : undefined" :busy="health.busy.value" :error="health.error.value" :has-value="!!healthData"
         :received-at="health.receivedAt.value" @retry="health.refresh" />
@@ -255,6 +272,7 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
         :stale-at="!display.current(settingsPath) ? display.metadata.get(settingsPath)?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
+    <MonitorTimeline persist ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
     <CollectionTasks formal topology :graph="topology" :lane-filter="laneFilter" :open-task="openTask" @clear-lane="laneFilter = null"
       @select-lane="locateLane" :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
@@ -264,12 +282,11 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
         <CalendarStatus v-if="active" :path="settingsPath + '?calendar=1'" />
       </template>
     </CollectionTasks>
-    <MonitorTimeline persist ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
     <PipelineTopology @clear-cursor="timelinePanel?.returnLive()" :timeline="timeline" ref="pipeline" :graph="playbackCatalog ?? topology" :selection="selection" :historical="!!healthData && !currentHealth"
-      :problem-ids="topology.problemIds" @problems="overview?.showRelated($event)"
+      :problem-ids="topology.problemIds" @problems="panel = 'inspection'; nextTick(() => overview?.showRelated($event))"
       @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
     <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
-    <BackupStatus formal @history="timelinePanel?.showEvents()" :formal-evidence="currentHealth?.formal_backup" />
+    <BackupStatus formal @history="showHistory" :formal-evidence="currentHealth?.formal_backup" />
     <section v-if="calendarTask" class="calendar-link bento-card" aria-labelledby="calendar-heading">
       <div>
         <h2 id="calendar-heading">交易日历</h2>
@@ -285,7 +302,7 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!sett
 .admin-monitor {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 10px;
   width: 100%;
   min-width: 0;
 }

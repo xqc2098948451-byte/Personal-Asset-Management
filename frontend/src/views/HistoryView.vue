@@ -15,7 +15,13 @@ import { readDetail, readIndex } from '../features/history/contracts'
 import type { HistoryItem, Mode } from '../features/history/contracts'
 import { itemTitle, months, reportOf, reportPeriodTitle } from '../features/history/presentation'
 
+const exportDialog = ref<HTMLDialogElement>()
 const exportOpen = ref(false)
+async function openExport() {
+  exportOpen.value = true
+  await nextTick()
+  exportDialog.value?.showModal()
+}
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const category = ref('MONTHLY'), offset = ref(0), chainOffset = ref(0), selected = shallowRef<HistoryItem | null>(null), mode = ref<Mode>('ORIGINAL')
 const categoryParam = computed(() => category.value === 'MONTHLY' ? 'SNAPSHOT' :
@@ -32,14 +38,14 @@ const detail = useResource(async () => {
 const data = computed(() => { const value = detail.value.value; return value && selected.value?.artifact_id === value.artifact_id && selected.value.artifact_kind === value.artifact_kind && value.mode === mode.value && value.amendment_pagination.offset === chainOffset.value ? value : null })
 const items = computed(() => (catalog.value.value?.data.filter(item => category.value === 'MONTHLY' ? item.artifact_kind === 'SNAPSHOT' : item.report_kind === category.value) ?? [])
   .sort((a,b) => (b.period ?? b.report_end_period ?? '').localeCompare(a.period ?? a.report_end_period ?? '')))
-const sheet = ref<HTMLDialogElement>(), sheetNotices = ref<HTMLElement>(), sheetOpen = ref(false), technicalOpen = ref(false)
-let startedOnBackdrop: boolean | null = null
+const reportHost = ref<HTMLElement>()
+const technicalOpen = ref(false)
 function rememberDisclosure(event: Event) {
   technicalOpen.value = (event.currentTarget as HTMLDetailsElement).open
 }
 async function refocus(selector: string) {
   await nextTick()
-  sheet.value?.querySelector<HTMLButtonElement>(selector)?.focus()
+  reportHost.value?.querySelector<HTMLButtonElement>(selector)?.focus()
 }
 function periodTitle(item: HistoryItem) {
   if (!item.report_end_period || !item.report_start_period) return itemTitle(item)
@@ -49,28 +55,9 @@ function reportTitle(item: HistoryItem) {
   if (item.artifact_kind === 'SNAPSHOT') return `${item.period} · 月度报告`
   return `${item.report_start_period} 至 ${item.report_end_period} · ${item.report_kind === 'ANNUAL' ? '年度报告' : '半年度报告'}`
 }
-function openSheet() {
-  const dialog = sheet.value
-  if (dialog?.tagName !== 'DIALOG' || dialog.open) return
-  if (typeof dialog.showModal === 'function') dialog.showModal()
-  else dialog.open = true
-  sheetOpen.value = true
+function focusReport() {
+  reportHost.value?.focus()
 }
-function closeSheet() {
-  if (mutationBusy.value) return
-  flushEditDraft()
-  sheetOpen.value = false
-  if (sheet.value?.close) sheet.value.close()
-  else if (sheet.value) sheet.value.open = false
-}
-function closeOnBackdrop(event: MouseEvent) {
-  const startedHere = startedOnBackdrop ?? event.detail === 0
-  startedOnBackdrop = null
-  const bounds = sheet.value?.getBoundingClientRect()
-  if (startedHere && bounds && (event.clientX < bounds.left || event.clientX >= bounds.right ||
-    event.clientY < bounds.top || event.clientY >= bounds.bottom)) closeSheet()
-}
-watch(sheet, () => { sheetOpen.value = false; openSheet() }, { flush:'post' })
 function choosePeriod(event: Event) {
   const item = items.value.find(row => row.artifact_id === (event.target as HTMLSelectElement).value)
   if (item) void select(item)
@@ -88,18 +75,29 @@ const {
   requestValid, hasEditDraft, restoredTarget, discardEditDraft, draftKey, makePreview, submit,
   editPreview, deselect, bindTarget, switchMode, flushEditDraft,
 } = useHistoryCorrections({ client, selected, mode, category, offset, chainOffset, technicalOpen, data, detail, route })
+let browsingCatalog = false
 function selectCategory(next: string) {
   if (locked.value || category.value === next) return
+  browsingCatalog = true
   category.value = next; deselect()
   offset.value = 0
   void catalog.ensure()
 }
-async function select(item: HistoryItem) {
+watch(items, rows => {
+  const first = rows[0]
+  if (first && !selected.value && !locked.value) void select(first, false)
+}, { immediate: true })
+async function select(item: HistoryItem, focus = true) {
   if (locked.value) return
   flushEditDraft()
-  if (selected.value && draftKey(selected.value) === draftKey(item)) { await nextTick(); openSheet(); return }
-  bindTarget(item)
-  await detail.ensure()
+  if (!selected.value || draftKey(selected.value) !== draftKey(item)) {
+    bindTarget(item, focus || browsingCatalog)
+    await detail.ensure()
+  }
+  if (focus && selected.value?.artifact_id === item.artifact_id) {
+    await nextTick()
+    focusReport()
+  }
 }
 async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; switchMode(next); await detail.ensure(); await refocus('[data-view-mode="' + next + '"]') }
 async function page(next: number) {
@@ -122,51 +120,51 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
 </script>
 <template>
   <div class="read-page history-page">
-    <header class="archive-header">
+    <header class="archive-header bento-card">
       <h1 class="archive-heading">历史报告</h1>
-      <button :aria-expanded="exportOpen" aria-controls="ledger-controls" @click="exportOpen=!exportOpen">导出账本</button>
-      <LedgerExport v-show="exportOpen" id="ledger-controls" :client="client" />
+      <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度报告' }, { key: 'SEMIANNUAL', title: '半年度报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
+      <button type="button" aria-haspopup="dialog" @click="openExport">导出账本</button>
+      <dialog v-if="exportOpen" ref="exportDialog" @close="exportOpen = false" class="export-drawer" aria-labelledby="export-title">
+        <h2 id="export-title">导出账本</h2>
+        <LedgerExport :client="client" />
+        <button type="button" @click="exportDialog?.close()">关闭</button>
+      </dialog>
     </header>
-    <Teleport :to="sheetNotices ?? 'body'" :disabled="!sheetOpen || !sheetNotices">
     <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
     <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">{{ mutationBusy ? '正在提交…' : '使用原请求重试' }}</button></div>
     <p v-if="message" role="status" class="read-notice">{{ message }}</p><p v-if="mutationError" role="alert" class="error-message">{{ mutationError }}</p>
-    </Teleport>
-    <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度报告' }, { key: 'SEMIANNUAL', title: '半年度报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
     <ResourceFeedback :busy="catalog.busy.value" :error="catalog.error.value" :has-value="!!catalog.value.value" :received-at="catalog.receivedAt.value" @retry="refresh" />
     <section v-if="catalog.value.value" class="archive-index bento-card">
       <div v-if="category !== 'MONTHLY' && items.length" class="archive-period-picker">
         <select aria-label="报告期" :value="selected?.artifact_id ?? items[0]?.artifact_id" :disabled="locked" @change="choosePeriod">
           <option v-for="item in items" :key="item.artifact_id" :value="item.artifact_id">{{ periodTitle(item) }}</option>
         </select>
-        <button type="button" :data-artifact="selected?.artifact_id ?? items[0]?.artifact_id" :disabled="locked && !selected" @click="selected ? openSheet() : select(items[0]!)">查看报告</button>
+        <button type="button" :data-artifact="selected?.artifact_id" :disabled="!selected" @click="focusReport()">跳至报告</button>
       </div>
-      <MonthlyIndex v-if="category === 'MONTHLY' && items.length" :items="items" :transport="client" :disabled="locked || detail.busy.value" @select="select"/>
+      <MonthlyIndex :active="selected?.artifact_id" v-if="category === 'MONTHLY' && items.length" :items="items" :transport="client" :disabled="locked || detail.busy.value" @select="select"/>
       <p v-if="!items.length" class="read-empty">{{ catalog.value.value.pagination.count ? '当前索引页暂无此类记录，可翻页查看。' : '暂无历史记录。' }}</p>
       <div v-if="offset || catalog.value.value.pagination.count > 50" class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 第 {{ offset / 50 + 1 }} / {{ Math.ceil(catalog.value.value.pagination.count / 50) }} 页</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
     </section>
-    <dialog v-if="selected" :key="draftKey(selected)" ref="sheet" class="report-host" aria-labelledby="history-report-title" @cancel.prevent="closeSheet" @close="sheetOpen = !!sheet?.open"
-      @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
-      <div class="report-content" tabindex="-1" autofocus>
-      <h2 v-if="!sheetOpen || data?.integrity_status !== 'VALID'" id="history-report-title" class="report-title">{{ reportTitle(selected) }}</h2>
-      <div ref="sheetNotices"></div>
+    <section v-if="selected" :key="draftKey(selected)" ref="reportHost" class="report-host bento-card" tabindex="-1" aria-labelledby="history-report-title">
+      <div class="report-content">
+      <h2 v-if="data?.integrity_status !== 'VALID'" id="history-report-title" class="report-title">{{ reportTitle(selected) }}</h2>
       <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
       <template v-if="data">
         <template v-if="data.integrity_status === 'VALID'">
-          <p v-if="sheetOpen">历史报告按当期冻结依据展示，不回填当前压力情景或期后披露。</p>
-          <PeriodReport v-if="sheetOpen" :key="data.effective_hash ?? data.artifact_id" :detail="data">
+          <PeriodReport :key="data.effective_hash ?? data.artifact_id" :detail="data">
             <template #title><h2 id="history-report-title" class="report-title">{{ reportTitle(selected) }}</h2></template>
           </PeriodReport>
         </template>
         <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
-        <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件与更正</summary>
+        <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件核验与更正</summary>
+        <p>历史报告按当期冻结依据展示，不回填当前压力情景或期后披露。</p>
         <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
         <p v-if="mode === 'CURRENT_CORRECTED_VIEW'" class="read-note">{{ data.calculation_reproduced ? '已用冻结输入与更正事实重算估值。' : '原估值结果未重算。' }}</p>
         <section v-if="data.review && data.integrity_status === 'VALID'" class="bento-card report-detail-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
         <p>期初 {{ data.review.opening_date ?? data.review.opening_period + ' 原件缺失或无同月估值' }} · 期末 {{ data.review.closing_date ?? data.review.closing_period + ' 估值待核对' }}</p>
         <dl class="report-totals"><div v-for="(value,key) in data.review.totals" :key="key"><dt>{{ key === 'net' ? '期末净资产' : '期末总资产' }}</dt><dd>{{ amount(value.closing, 'CNY', 2) }}<small>较期初 <span class="asset-change" :class="changeTone(value.change)">{{ amount(value.change, 'CNY', 2) }}</span></small></dd></div></dl>
         <div class="table-scroll"><table class="asset-changes"><thead><tr><th>资产</th><th class="numeric">期初（元）</th><th class="numeric">期末（元）</th><th class="numeric">变动（元）</th><th>战略配置 / 目标</th><th>期末评价</th></tr></thead>
-        <tbody><tr v-for="asset in data.review.assets" :key="asset.scope"><th>{{ assetNames[asset.scope] }}</th><td class="numeric">{{ amount(asset.opening, 'CNY', 2) }}</td><td class="numeric">{{ amount(asset.closing, 'CNY', 2) }}</td><td class="numeric asset-change" :class="changeTone(asset.change)">{{ amount(asset.change, 'CNY', 2) }}</td><td>{{ amount(asset.strategy_weight, 'fraction', 2) }} / {{ asset.target ? explain(asset.target, 'fraction', 2) : '未提供' }}</td><td>{{ asset.status === 'GREEN' && mode === 'CURRENT_CORRECTED_VIEW' && !data.calculation_reproduced ? '未重算' : label(asset.status) }}</td></tr></tbody></table></div>
+        <tbody><tr v-for="asset in data.review.assets" :key="asset.scope"><th>{{ assetNames[asset.scope] }}</th><td class="numeric"><span class="change-label" aria-hidden="true">期初（元）</span>{{ amount(asset.opening, 'CNY', 2) }}</td><td class="numeric"><span class="change-label" aria-hidden="true">期末（元）</span>{{ amount(asset.closing, 'CNY', 2) }}</td><td class="numeric asset-change" :class="changeTone(asset.change)"><span class="change-label" aria-hidden="true">变动（元）</span>{{ amount(asset.change, 'CNY', 2) }}</td><td><span class="change-label" aria-hidden="true">战略配置 / 目标</span>{{ amount(asset.strategy_weight, 'fraction', 2) }} / {{ asset.target ? explain(asset.target, 'fraction', 2) : '未提供' }}</td><td><span class="change-label" aria-hidden="true">期末评价</span>{{ asset.status === 'GREEN' && mode === 'CURRENT_CORRECTED_VIEW' && !data.calculation_reproduced ? '未重算' : label(asset.status) }}</td></tr></tbody></table></div>
         <details><summary>期末负债明细</summary><div v-if="data.review.liabilities?.length" class="table-scroll"><table><thead><tr><th>负债</th><th>未偿本金</th><th>首期还款日</th><th>已还 / 总期数</th></tr></thead><tbody><tr v-for="(debt,index) in data.review.liabilities" :key="index"><th>{{ debt.name }}</th><td>{{ amount(debt.principal,'CNY',2) }}</td><td>{{ debt.first_due }}</td><td>{{ debt.paid }} / {{ debt.periods }}</td></tr></tbody></table></div><p v-else>{{ data.review.liabilities ? '已确认无负债。' : '本期原件未确认负债。' }}</p></details>
         <h3>资金变动</h3><p class="read-note">从 {{ data.review.movement_after }} 日终至 {{ data.review.closing_date ?? '期末' }}，按已确认的现金流水汇总。</p>
         <ul v-if="data.review.cash_movements && Object.keys(data.review.cash_movements).length"><li v-for="(value,key) in data.review.cash_movements" :key="key">{{ movementNames[key] ?? key }} · {{ amount(value, 'CNY', 2) }}</li></ul><p v-else>{{ data.review.cash_movements ? '期间无已记录的实际收付。' : '当期缺少冻结流水。' }}</p><p>余额变动待核对差额 {{ amount(data.review.unexplained_cash_change, 'CNY', 2) }}</p>
@@ -196,8 +194,7 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
         </div>
       </section></details></template>
       </div>
-      <button type="button" :disabled="mutationBusy" @click="closeSheet">返回报告列表</button>
-    </dialog>
+    </section>
   </div>
 </template>
 <style scoped>
@@ -215,22 +212,9 @@ button { border-radius: var(--pam-pill-radius); }
   .history-page .history-controls[role="group"] > button { padding-inline: 6px; }
 }
 .archive-period-picker select { width: auto; min-width: 0; min-height: 40px; }
-.report-host {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(960px, calc(100% - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 48px);
-  padding: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-radius);
-  box-shadow: var(--pam-dialog-shadow);
-}
-.report-content { padding: clamp(14px, 3vw, 26px); outline: none; overflow-wrap: anywhere; }
-.report-content .report-title { margin: 0; font-size: clamp(19px, 3vw, 25px); font-weight: 750; }
+.report-host { width: 100%; min-width: 0; padding: 0; background: var(--pam-surface); }
+.report-content { padding: 16px 20px; overflow-wrap: anywhere; }
+.report-content .report-title { margin: 0; font-size: 18px; }
 .technical-details { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--pam-border-soft); }
 .technical-details > summary { color: var(--pam-link); font-size: 14px; font-weight: 650; }
 .report-detail-card { margin-top: 12px; padding: clamp(12px, 2vw, 18px); box-shadow: none; }
@@ -253,7 +237,7 @@ input[type="checkbox"] { margin-right: 6px; }
 .correction-row button { margin-bottom: 8px; }
 .correction-preview { margin-top: 14px; padding: 12px; border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); }
 @media (max-width: 650px) {
-  .report-host { width: calc(100% - 16px); max-height: calc(100dvh - 24px); }
+  .report-content { padding: 10px; }
   .report-content .fact-list { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .report-content .fact-list dd { margin-bottom: 8px; }
   .correction-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -261,5 +245,36 @@ input[type="checkbox"] { margin-right: 6px; }
   .history-controls button, .archive-period-picker :is(button, select) { min-height: 44px; }
   .archive-period-picker select { flex: 1 1 100%; }
   .report-totals { grid-template-columns: minmax(0, 1fr); }
+}
+
+.archive-heading, .history-page :deep(h3) { font-family: var(--pam-heading-font); }
+.export-drawer { margin: auto 0 auto auto; width: min(100%, 450px); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 22px; border: 0; color: var(--pam-ink); background: var(--pam-surface-solid, var(--pam-surface)); box-shadow: var(--pam-dialog-shadow); }
+.export-drawer::backdrop { background: rgb(9 19 44 / 40%); }
+.export-drawer > button { margin-top: 18px; min-height: 44px; width: 100%; }
+.change-label { display: none; }
+@media(max-width:650px) {
+  .asset-changes { display: block; min-width: 0; }
+  .asset-changes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .asset-changes tbody { display: grid; gap: 10px; }
+  .asset-changes tbody tr { display: grid; grid-template-columns: minmax(0,1fr); padding: 10px; background: var(--pam-glass-inset); border-radius: var(--pam-control-radius); }
+  .asset-changes tbody :is(th,td) { padding: 4px 0; border: 0; white-space: normal; }
+  .asset-changes tbody td { display: flex; justify-content: space-between; gap: 10px; text-align: right; }
+  .change-label { display: block; color: var(--pam-muted); flex: none; }
+}
+
+.history-page { gap: 12px; font-size: 12.5px; }
+.history-page .bento-card { border-radius: 12px; }
+.archive-header { padding: 12px 18px; justify-content: start; }
+.archive-header > button { margin-left: auto; }
+.archive-index { padding: 8px 18px; }
+.history-page .history-controls[role=group] { padding: 3px; border-radius: 24px; background: var(--pam-glass-inset); border: 1px solid var(--pam-border-soft); }
+.history-controls[role=group] > button { font-size: 12px; padding: 5px 10px; background: transparent; color: var(--pam-muted); border: 0; }
+#main-content .history-controls[role=group] > button[aria-pressed=true] { background: var(--pam-surface); color: var(--pam-ink); box-shadow: 0 1px 3px rgb(15 23 42 / 12%); }
+.technical-details > summary { cursor: pointer; color: var(--pam-ink); }
+@media(max-width:650px) {
+  .archive-header, .archive-index { padding: 8px 10px; gap: 6px; }
+  .archive-heading { font-size: 17px; }
+  .archive-header .history-controls { order: 1; width: 100%; }
+  .archive-header .history-controls button { flex: 1; padding: 5px 2px; }
 }
 </style>

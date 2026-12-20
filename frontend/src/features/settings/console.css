@@ -1,0 +1,42 @@
+.ops-console {
+  --pam-radius: 8px;
+  --pam-pill-radius: 5px;
+  --pam-control-radius: 5px;
+  --pam-card-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+  font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-size: 13px;
+  gap: 10px;
+}
+#main-content .ops-console h2 { font: 600 16px/1.45 "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+.ops-console > .bento-card { padding: 14px 16px; border-radius: 8px; border: 1px solid var(--pam-border-soft); box-shadow: var(--pam-card-shadow); }
+.ops-console .priorities article { padding: 9px 12px; }
+.ops-console .monitor-summary > h2, .ops-console .task-heading h2 { margin-block: 0 6px; }
+.ops-console .monitor-stats { font-variant-numeric: tabular-nums; }
+.ops-console .diagnostic-ids { margin-top: 8px; font-size: 12px; color: var(--pam-muted); }
+.ops-console .diagnostic-ids summary { cursor: pointer; }
+.ops-console .monitor-switch { display: none; }
+@media (min-width: 651px) {
+  .ops-console .account-table :is(th, td), .ops-console .collection-tasks tbody :is(th, td) { padding-block: 7px; }
+  .ops-console .account-table .row-status { display: flex; flex-wrap: wrap; }
+  .ops-console .lifecycle { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+}
+@media (max-width: 650px) {
+  .ops-console > .bento-card { padding: 12px; }
+  .ops-console .collection-tasks .task-count { padding: 5px 0; }
+  .ops-console .monitor-switch {
+    display: grid;
+    margin-top:10px;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0,1fr);
+    padding: 3px;
+    border-radius: 7px;
+    background: var(--pam-segment-track);
+  }
+  .monitor-switch button { padding: 0 2px; font-size: 13px; min-height: 44px; background: transparent; border: 0; border-radius: 5px; }
+  .monitor-switch button[aria-pressed=true] { color: var(--pam-segment-active-text); background: var(--pam-segment-active); box-shadow: inset 0 -2px var(--pam-accent); }
+  .ops-console:not([data-panel=tasks]) > .collection-tasks,
+  .ops-console:not([data-panel=inspection]) .priorities,
+  .ops-console:not([data-panel=inspection]) > .timeline,
+  .ops-console:not([data-panel=graph]) > .pipeline,
+  .ops-console:not([data-panel=ops]) > :is(.formal-operations,.backup-section,.calendar-link) { display: none; }
+}

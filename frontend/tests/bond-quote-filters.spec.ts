@@ -43,6 +43,13 @@ test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
     await page.getByRole('group', { name: '债券报价筛选' }).scrollIntoViewIfNeeded()
+    if (width === 1440) {
+      for (const column of [2,3,10]) {
+        const cell = rows.first().locator('td:nth-child(' + column + ')')
+        await expect(cell).toHaveCSS('white-space','nowrap')
+        expect(await cell.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      }
+    }
     const typeRow = (await types.boundingBox())!, termRow = (await terms.boundingBox())!
     expect(termRow.y).toBeGreaterThanOrEqual(typeRow.y + typeRow.height)
     expect(Math.abs(typeRow.x - termRow.x)).toBeLessThan(1)

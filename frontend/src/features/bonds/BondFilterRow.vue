@@ -4,8 +4,8 @@ const selected = defineModel<string>({ required: true })
 </script>
 
 <template>
-  <div class="read-actions filter-choices bond-filter-row" role="group" :aria-label="label">
-    <button v-for="option in options" :key="option.value" type="button"
+  <div class="read-actions filter-choices bond-filter-row pam-chips" role="group" :aria-label="label">
+    <button class="pam-chip" v-for="option in options" :key="option.value" type="button"
       :aria-pressed="selected === option.value" @click="selected = option.value">{{ option.name }}</button>
   </div>
 </template>

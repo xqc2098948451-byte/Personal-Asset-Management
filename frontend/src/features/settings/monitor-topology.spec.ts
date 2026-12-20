@@ -174,7 +174,7 @@ it('routes issues and task drawers through the same selection without modal over
     expect(picker.element.value).toBe('dataset:yield-curve')
     await task.findAll('button').find(b => b.text() === '在拓扑中查看')!.trigger('click')
     expect(task.element.open).toBe(false)
-    expect(transport.calls.map(call => call.path).sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/settings/'])
+    expect(transport.calls.map(call => call.path).sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/monitor/timeline/?v=2&window=24h', '/api/v1/system/settings/'])
   } finally { wrapper.unmount() }
 })
 

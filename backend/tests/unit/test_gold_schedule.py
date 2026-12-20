@@ -17,7 +17,8 @@ def test_gold_disabled_has_no_phantom_lanes_and_preserves_old_manifest(monkeypat
     monkeypatch.setattr(collection_scope,'_value',collection_scope.expected_manifest(baseline()))
     assert len(collection_scope.expected_rows())==13
     assert sum(row['enabled']for row in collection_scope.expected_rows())==12
-    assert len(collection_scope.active_lanes())+len(schedule.REFERENCE_LANES)==16
+    assert len(collection_scope.active_lanes()) == 12
+    assert set(schedule.REFERENCE_LANES).isdisjoint(schedule.LANES)
 
 def test_gold_jobs_attach_to_original_scheduler_and_exact_future_boundary(monkeypatch):
     monkeypatch.setattr(gold_scope,'_value',None)

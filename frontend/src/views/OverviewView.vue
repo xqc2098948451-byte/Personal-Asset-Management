@@ -5,8 +5,6 @@ import GoalMilestones from '../components/GoalMilestones.vue'
 import { maskMoney } from '../features/theme/privacy'
 import RiskTimeline from '../features/risk/RiskTimeline.vue'
 import RealPerformance from '../features/overview/RealPerformance.vue'
-import MetricBadge from '../components/MetricBadge.vue'
-import LineIcon from '../components/LineIcon.vue'
 import { RouterLink } from 'vue-router'
 import { computed, ref, nextTick, onDeactivated } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
@@ -31,10 +29,6 @@ import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
-const expanded = ref<string[]>([])
-function toggleIssue(name: string) {
-  expanded.value = expanded.value.includes(name) ? expanded.value.filter(item => item !== name) : [...expanded.value, name]
-}
 const performanceVisible = ref(false)
 const performanceLoaded = ref(false)
 const performancePeriod = ref<PerformancePeriod>('ALL')
@@ -43,7 +37,7 @@ function showPerformance() {
   performanceVisible.value = true
 }
 const timeline = ref<InstanceType<typeof RiskTimeline>>()
-const panel = ref<'更多' | '风险记录' | '投资持仓'>()
+const panel = ref<'风险记录' | '全资产持仓'>()
 const sheet = ref<HTMLDialogElement>()
 let opener: HTMLElement | null = null
 let backdrop: boolean | null = null
@@ -173,6 +167,17 @@ function targetRange(range?: { lower: string | null; upper: string | null }) {
   if (range?.upper != null) return '≤ ' + shortPercent(range.upper) + '%'
   return '未设置'
 }
+function bandStyle(range?: { lower: string | null; upper: string | null }) {
+  if (range?.lower == null && range?.upper == null) return { display: 'none' }
+  return { left: Number(range?.lower ?? 0) * 100 + '%', right: (1 - Number(range?.upper ?? 1)) * 100 + '%' }
+}
+function bandStatus(item: (typeof allocations.value)[number]) {
+  const range = data.value?.target_ranges[item.key]
+  if (!range || !hasChartWeight(item.weight) || uncertain.value) return '待核验'
+  if (range.lower != null && Number(item.weight.value) < Number(range.lower)) return '低于目标'
+  if (range.upper != null && Number(item.weight.value) > Number(range.upper)) return '高于目标'
+  return range.lower == null && range.upper == null ? '未设置' : '区间内'
+}
 function groupAmount(value: string) {
   const [whole, fraction] = value.split('.')
   return maskMoney(whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction === undefined ? '' : '.' + fraction))
@@ -259,94 +264,28 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <template v-if="state && data">
       <h1 class="visually-hidden">资产总览</h1>
-      <section class="overview-balances" aria-label="资产总量">
-        <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time>
+      <section class="bento-card overview-balances" aria-label="资产总量">
+        <header class="overview-net">
+          <h2>净资产</h2>
+          <strong data-metric-value>{{ money(data.net_assets?.value) }} 元</strong>
+          <MetricDelta :value="data.previous_day_delta?.net_worth" :date="data.previous_day_delta?.business_date"
+            :label="data.previous_day_delta?.business_date ? '较 ' + data.previous_day_delta.business_date.slice(5) : undefined" />
+          <span class="pending">在途资金 {{ money(data.pending_investment?.value) }} 元</span>
+          <time :datetime="state.overview.valuation_date">估值日 {{ state.overview.valuation_date }}</time>
           <details v-if="outdated.length" data-snapshot-badge>
             <summary>{{ outdated.some(item => item.snapshot.state === 'ERROR') ? '快照更新失败' : '快照已过期' }}</summary>
             <div v-for="{ label, snapshot } in outdated" :key="label">
               来源 {{ label }} · 生成时间（北京）<time :datetime="snapshot.generated_at">{{ new Date(snapshot.generated_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) }}</time> · 原因 {{ snapshot.reason || (snapshot.state === 'ERROR' ? '更新失败' : '超过有效期') }}
             </div>
           </details>
-        </div>
-        <div class="common-card bento-card overview-kpi overview-net">
-          <svg class="overview-hero-art" viewBox="0 0 320 208" aria-hidden="true" focusable="false">
-            <path d="M100 220C112 110 244 152 320 12M126 220C138 114 258 164 331 39M152 220C166 132 274 176 347 64M180 220C199 156 289 192 362 89M208 220C234 175 309 205 383 112" />
-          </svg>
-          <h2 class="kpi-label"><MetricBadge name="scale" />净资产</h2>
-          <p class="net-amount metric-line">
-            <span class="metric-main"><strong data-metric-value>{{ money(data.net_assets?.value) }}</strong> <small class="metric-secondary">元</small></span>
-          </p>
-          <MetricDelta :value="data.previous_day_delta?.net_worth" :date="data.previous_day_delta?.business_date" />
-          <p v-if="data.net_assets?.value === null" class="metric-note">无法可靠评估：{{ reason(data.net_assets.not_evaluated_reason) }}</p>
-        </div>
-        <div class="bento-card overview-kpi" role="group" aria-label="总资产">
-          <div class="kpi-label">
-            <MetricBadge name="vault" />
-            总资产
-          </div>
-          <p class="metric-line">
-            <span class="metric-main"><strong data-metric-value>{{ money(data.personal_total.value) }}</strong> <small class="metric-secondary">元</small></span>
-          </p>
-          <MetricDelta :value="data.previous_day_delta?.total_assets" :date="data.previous_day_delta?.business_date" />
-          <p v-if="data.personal_total.value === null" class="metric-note">无法可靠评估：{{ reason(data.personal_total.not_evaluated_reason) }}</p>
-        </div>
-        <div class="bento-card overview-kpi">
-          <div class="kpi-label">
-            <MetricBadge name="liability" />
-            未偿本金
-          </div>
-          <p class="metric-line">
-            <span class="metric-main"><strong data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</strong> <small class="metric-secondary">元</small></span>
-          </p>
-          <MetricDelta :value="data.previous_day_delta?.debt_principal" :date="data.previous_day_delta?.business_date" />
-        </div>
-        <div class="bento-card overview-kpi">
-          <div class="kpi-label">
-            <MetricBadge name="shield" />
-            战略配置基数
-          </div>
-          <p class="metric-line"><span class="metric-main"><strong data-metric-value>{{ money(data.strategic_base.value) }}</strong> <small class="metric-secondary">元</small></span></p>
-          <p v-if="data.strategic_base.value === null" class="metric-note">无法可靠评估：{{ reason(data.strategic_base.not_evaluated_reason) }}</p>
-        </div>
-      </section>
-      <div class="overview-mobile-tools">
-        <nav class="hero-actions" aria-label="快捷操作">
-          <RouterLink to="/cash?action=calibrate">余额校对</RouterLink>
-          <RouterLink to="/cash?action=event">支出校对</RouterLink>
-          <button type="button" aria-haspopup="dialog" @click="showPanel('更多', $event)">更多</button>
-        </nav>
-      </div>
-      <div class="dashboard-grid">
-        <section class="bento-card allocation-panel" aria-labelledby="strategic-heading">
-          <h2 id="strategic-heading">战略配置</h2>
-          <div class="allocation-bar" aria-label="战略配置比例">
-            <template v-if="completeWeights"><span v-for="item in allocations" :key="item.key" :style="{ width: percent(item.weight.value) + '%', backgroundColor: item.color }" /></template>
-          </div>
-          <div class="allocation-grid">
-            <RouterLink v-for="item in allocations" :key="item.key" class="allocation-card" :class="'tone-' + item.key" :to="item.path">
-              <div class="allocation-card-head">
-                <span class="allocation-ring" aria-hidden="true">
-                  <svg class="allocation-arc" viewBox="0 0 56 56" focusable="false">
-                    <circle class="allocation-track-circle" cx="28" cy="28" r="25" />
-                    <circle v-if="hasChartWeight(item.weight) && Number(item.weight.value) > 0" cx="28" cy="28" r="25" pathLength="100"
-                      :stroke-dasharray="percent(item.weight.value) + ' 100'" />
-                  </svg>
-                  <span class="category-badge"><LineIcon :name="item.key" /></span>
-                </span>
-                <span class="allocation-name">{{ item.name }}</span>
-              </div>
-              <strong class="allocation-weight">{{ item.weight.value === null ? '未提供' : shortPercent(item.weight.value) + '%' }}</strong>
-              <small class="allocation-target">目标 {{ targetRange(data.target_ranges[item.key]) }}</small>
-            </RouterLink>
-          </div>
-          <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
-        </section>
-        <section class="bento-card trend-panel" aria-labelledby="trend-heading">
-          <h2 id="trend-heading" class="visually-hidden">{{ performanceVisible ? '真实绩效' : '资产走势' }}</h2>
+          <small v-if="data.net_assets?.value === null">无法可靠评估：{{ reason(data.net_assets.not_evaluated_reason) }}</small>
+        </header>
+        <section class="trend-panel" aria-labelledby="trend-heading">
+          <h2 id="trend-heading" class="visually-hidden">{{ performanceVisible ? '真实收益' : '资产走势' }}</h2>
           <div class="trend-toolbar">
             <div class="trend-periods analysis-switch" role="group" aria-label="分析视图">
               <button type="button" :aria-pressed="!performanceVisible" @click="performanceVisible = false">资产走势</button>
-              <button type="button" :aria-pressed="performanceVisible" @click="showPerformance">真实绩效</button>
+              <button type="button" :aria-pressed="performanceVisible" @click="showPerformance">真实收益</button>
             </div>
             <div v-if="!performanceVisible" class="panel-head trend-filter-group">
               <AssetTrendControls v-model="trendCategory" />
@@ -366,64 +305,75 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
             <p v-if="monthlyFallback.length && state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
           </div>
         </section>
-      </div>
-      <div class="overview-bottom">
-        <section class="bento-card overview-breakdown" aria-labelledby="breakdown-heading">
-          <div class="panel-head">
-            <h2 id="breakdown-heading">资产构成</h2>
-            <button type="button" aria-haspopup="dialog" @click="showPanel('投资持仓', $event)">投资持仓 ›</button>
+        <div class="balance-foot">
+          <div role="group" aria-label="总资产">总资产（元）
+            <strong data-metric-value>{{ money(data.personal_total.value) }}</strong>
+            <MetricDelta :value="data.previous_day_delta?.total_assets" :date="data.previous_day_delta?.business_date" />
+            <small v-if="data.personal_total.value === null">{{ reason(data.personal_total.not_evaluated_reason) }}</small>
           </div>
-          <dl>
-            <div v-for="item in allocations" :key="item.key">
-              <dt :class="'tone-' + item.key"><LineIcon :name="item.key" />{{ item.name }}</dt>
-              <dd>{{ item.marketValue === null ? '未提供' : money(item.marketValue) + ' 元' }}</dd>
-            </div>
-          </dl>
-        </section>
-        <section class="bento-card attention-card" aria-label="资产与偿债提示">
-          <div class="panel-head">
-            <h2>关注事项</h2>
-            <button type="button" aria-haspopup="dialog" :aria-description="timeline?.unread ? '未读' : undefined" aria-label="风险记录 ›" @click="showPanel('风险记录', $event)">
-              <small v-if="timeline?.unread">未读</small> 风险记录 ›
-            </button>
+          <div>未偿本金（元）
+            <strong data-metric-value>{{ state.coverage?.forecast.outstanding_principal_minor == null ? '—' : groupAmount(showMinor(state.coverage.forecast.outstanding_principal_minor)) }}</strong>
+            <MetricDelta :value="data.previous_day_delta?.debt_principal" :date="data.previous_day_delta?.business_date" />
           </div>
-          <p v-if="uncertain" class="basis">估值依据过期或不完整，以下结果待核验。</p>
-          <div class="issue-list">
-            <article :class="{ expanded: expanded.includes('allocation') }" :data-issue-state="issueState(allocation)">
-              <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="issueState(allocation)">{{ issueStatus(allocation) }}</span></div>
-              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('allocation')"
-                :aria-label="(expanded.includes('allocation') ? '收起' : '展开') + '资产配置'" @click="toggleIssue('allocation')">{{ expanded.includes('allocation') ? '收起' : '展开' }}</button>
-              <p>{{ issueDescription(allocation, '资产配置') }}</p>
-              <p class="basis">{{ state.overview.valuation_date }} · 战略基数 {{ money(data.strategic_base.value) }} 元，按策略区间判断偏离。<RouterLink to="/strategy?tab=execution">查看依据</RouterLink> · 基金重合下限 <RouterLink to="/equity#fund-overlap">查看依据</RouterLink></p>
-            </article>
-            <article :class="{ expanded: expanded.includes('duration') }" :data-issue-state="issueState(duration)">
-              <div class="issue-title"><h3>债券久期</h3><span class="issue-status" :data-state="issueState(duration)">{{ issueStatus(duration) }}</span></div>
-              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('duration')"
-                :aria-label="(expanded.includes('duration') ? '收起' : '展开') + '债券久期'" @click="toggleIssue('duration')">{{ expanded.includes('duration') ? '收起' : '展开' }}</button>
-              <p>{{ issueDescription(duration, '债券久期') }}</p>
-              <p class="basis">{{ state.overview.valuation_date }} · 债券 {{ money(data.bond.value) }} 元，修正久期反映利率敏感度。<RouterLink to="/bonds">查看依据</RouterLink> · 利率冲击 <RouterLink to="/strategy?tab=execution#scenario-comparison">查看依据</RouterLink></p>
-            </article>
-            <article :class="{ expanded: expanded.includes('returns') }" class="overview-returns" aria-labelledby="returns-heading">
-              <h3 id="returns-heading">收益</h3>
-              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('returns')"
-                :aria-label="(expanded.includes('returns') ? '收起' : '展开') + '收益'" @click="toggleIssue('returns')">{{ expanded.includes('returns') ? '收起' : '展开' }}</button>
-              <p v-if="!returnSummary" role="status">正在读取收益。</p>
-              <p v-else>
-                <template v-for="row in returnSummary" :key="row.name">{{ row.name }} <span v-if="row.value !== null" :class="outdated.length ? undefined : row.tone">{{ row.value }}</span>{{ row.suffix }}</template>
-                <button v-if="returns.value.value?.some(item => item.failed)" type="button" :disabled="returns.busy.value" @click="returns.refresh">重试读取</button>
-              </p>
-              <p class="basis">{{ state.overview.valuation_date }} · 成本年化与浮动收益率口径不同，历史以冻结报告为准。<RouterLink to="/history">查看依据</RouterLink></p>
-            </article>
-            <article :class="{ expanded: expanded.includes('repayment') }" :data-issue-state="repayment.state">
-              <div class="issue-title"><h3><RouterLink :to="repaymentLink(repayment.date)">偿债覆盖</RouterLink></h3><span class="issue-status" :data-state="repayment.state">{{ repayment.status }}</span></div>
-              <button type="button" class="issue-toggle" :aria-expanded="expanded.includes('repayment')"
-                :aria-label="(expanded.includes('repayment') ? '收起' : '展开') + '偿债覆盖'" @click="toggleIssue('repayment')">{{ expanded.includes('repayment') ? '收起' : '展开' }}</button>
-              <p>{{ repayment.text }}</p>
-              <p class="basis">{{ state.overview.valuation_date }} · 按到期日核对付款前可用资金。{{ state.coverage?.forecast.reason ? reason(state.coverage.forecast.reason) : '' }} <RouterLink to="/cash?tab=liabilities#repayment-timeline">查看依据</RouterLink></p>
-            </article>
+          <div>战略配置基数（元）
+            <strong data-metric-value>{{ money(data.strategic_base.value) }}</strong>
+            <small v-if="data.strategic_base.value === null">{{ reason(data.strategic_base.not_evaluated_reason) }}</small>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+      <section class="bento-card allocation-panel" aria-labelledby="strategic-heading">
+        <div class="panel-head">
+          <h2 id="strategic-heading">资产配置</h2>
+          <button type="button" aria-haspopup="dialog" @click="showPanel('全资产持仓', $event)">全资产持仓 ›</button>
+        </div>
+        <div class="allocation-bar" aria-label="战略配置比例">
+          <template v-if="completeWeights"><span v-for="item in allocations" :key="item.key" :style="{ width: percent(item.weight.value) + '%', backgroundColor: item.color }" /></template>
+        </div>
+        <div class="allocation-grid">
+          <RouterLink v-for="item in allocations" :key="item.key" class="allocation-card" :style="{ '--asset': item.color }" :to="item.path">
+            <div><span class="allocation-name">{{ item.name }}</span><small>{{ bandStatus(item) }}</small></div>
+            <div><strong class="allocation-weight">{{ hasChartWeight(item.weight) ? shortPercent(item.weight.value!) + '%' : '—' }}</strong>
+              <small>{{ money(item.marketValue) }} 元</small></div>
+            <span class="target-track" aria-hidden="true">
+              <i :style="bandStyle(data.target_ranges[item.key])" />
+              <b v-if="hasChartWeight(item.weight)" :style="{ left: percent(item.weight.value) + '%' }" />
+            </span>
+            <small class="allocation-target">目标 {{ targetRange(data.target_ranges[item.key]) }}</small>
+          </RouterLink>
+        </div>
+        <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
+      </section>
+      <section class="bento-card attention-card" aria-label="资产与偿债提示">
+        <div class="panel-head">
+          <h2>关注事项</h2>
+          <button type="button" aria-haspopup="dialog" :aria-description="timeline?.unread ? '未读' : undefined" aria-label="风险记录 ›" @click="showPanel('风险记录', $event)">
+            <small v-if="timeline?.unread">未读</small> 风险记录 ›
+          </button>
+        </div>
+        <p v-if="uncertain" class="basis">估值依据过期或不完整，以下结果待核验。</p>
+        <div class="issue-list">
+          <article :data-issue-state="issueState(allocation)">
+            <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="issueState(allocation)">{{ issueStatus(allocation) }}</span></div>
+            <p>{{ issueDescription(allocation, '资产配置') }}</p>
+          </article>
+          <article :data-issue-state="issueState(duration)">
+            <div class="issue-title"><h3>债券久期</h3><span class="issue-status" :data-state="issueState(duration)">{{ issueStatus(duration) }}</span></div>
+            <p>{{ issueDescription(duration, '债券久期') }}</p>
+          </article>
+          <article class="overview-returns" aria-labelledby="returns-heading">
+            <div class="issue-title"><h3 id="returns-heading">收益</h3><span class="issue-status">双口径</span></div>
+            <p v-if="!returnSummary" role="status">正在读取收益。</p>
+            <p v-else>
+              <template v-for="row in returnSummary" :key="row.name">{{ row.name }} <span v-if="row.value !== null" :class="outdated.length ? undefined : row.tone">{{ row.value }}</span>{{ row.suffix }}</template>
+              <button v-if="returns.value.value?.some(item => item.failed)" type="button" :disabled="returns.busy.value" @click="returns.refresh">重试读取</button>
+            </p>
+          </article>
+          <article :data-issue-state="repayment.state">
+            <div class="issue-title"><h3>偿债覆盖</h3><span class="issue-status" :data-state="repayment.state">{{ repayment.status }}</span></div>
+            <p>{{ repayment.text }}</p>
+          </article>
+        </div>
+      </section>
       <section class="bento-card goal-panel" aria-label="长期目标">
         <div><h2>长期目标进度</h2>
           <p v-if="state.goalProblem" role="alert">{{ state.goalProblem }}</p>
@@ -450,33 +400,36 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           </template>
         </details>
       </section>
-      <dialog ref="sheet" class="overview-sheet" :class="{ wide: panel === '投资持仓' }" aria-labelledby="sheet-heading"
+      <dialog ref="sheet" class="overview-sheet" :class="{ wide: panel === '全资产持仓' }" aria-labelledby="sheet-heading"
         @cancel.prevent="closePanel" @mousedown="backdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
-        <div class="sheet-body">
-          <div class="panel-head">
-            <h2 v-if="panel" id="sheet-heading">{{ panel }}</h2>
-            <button type="button" autofocus @click="closePanel">关闭</button>
-          </div>
-          <nav v-if="panel === '更多'" aria-label="更多操作" @click="closePanel">
-            <RouterLink to="/cash?action=salary">工资状态</RouterLink>
-            <RouterLink to="/cash">现金</RouterLink>
-            <RouterLink to="/strategy">计算参数</RouterLink>
-            <RouterLink :to="repaymentLink(repayment.date)">偿债覆盖</RouterLink>
-          </nav>
+        <div class="sheet-body" tabindex="-1" autofocus>
+          <h2 v-if="panel" id="sheet-heading" class="visually-hidden">{{ panel }}</h2>
           <RiskTimeline ref="timeline" :key="state.overview.run_id" @close="closePanel" :open="panel === '风险记录'" :client="client" />
-          <PortfolioHoldingsOverview v-if="panel === '投资持仓'" :client="client" :snapshot="state.overview" />
+          <PortfolioHoldingsOverview v-if="panel === '全资产持仓'" :client="client" :snapshot="state.overview" />
+          <details v-if="panel === '全资产持仓'" class="related">
+            <summary>相关页面与资金操作</summary>
+            <nav aria-label="资金操作" @click="closePanel">
+              <RouterLink to="/cash?action=calibrate">余额校对</RouterLink>
+              <RouterLink to="/cash?action=event">支出校对</RouterLink>
+              <RouterLink to="/cash?action=salary">工资状态</RouterLink>
+              <RouterLink to="/cash">现金</RouterLink>
+              <RouterLink to="/strategy">计算参数</RouterLink>
+              <RouterLink :to="repaymentLink(repayment.date)">偿债覆盖</RouterLink>
+            </nav>
+              <nav aria-label="相关页面" @click="closePanel">
+                <RouterLink to="/strategy?tab=execution">配置偏差</RouterLink>
+                <RouterLink to="/equity#fund-overlap">基金重合下限</RouterLink>
+                <RouterLink to="/bonds">债券明细</RouterLink>
+                <RouterLink to="/strategy?tab=execution#scenario-comparison">利率冲击</RouterLink>
+                <RouterLink to="/history">历史报告</RouterLink>
+                <RouterLink to="/cash?tab=liabilities#repayment-timeline">还款时间线</RouterLink>
+              </nav>
+          </details>
         </div>
+        <footer><button type="button" @click="closePanel">关闭</button></footer>
       </dialog>
     </template>
   </div>
 </template>
 
-<style scoped>
-.overview-topline { flex-wrap: wrap; }
-.basis { font-size:12px; overflow-wrap:anywhere }
-.basis a { color:var(--pam-link); white-space:nowrap }
-@media(max-width:650px){ .issue-list article:not(.expanded) p.basis { display:none } }
-[data-snapshot-badge] { display:inline-block; font-size:12px; max-width:100%; overflow-wrap:anywhere; }
-[data-snapshot-badge] summary { cursor:pointer; border:1px solid currentColor; border-radius:1em; padding:2px 8px; width:fit-content; }
-</style>
 <style scoped src="../features/overview/overview.css"></style>

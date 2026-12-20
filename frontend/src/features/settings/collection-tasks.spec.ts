@@ -19,9 +19,13 @@ it('separates failed retries from the next scheduled slot', async () => {
 
 it('groups the formal task catalogue in schedule order and keeps schedule labels on the task rows', async () => {
   const { rows, unconnected } = formalTaskRows([], [])
+  for (const id of ['SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD']) {
+    expect(rows.some(row => row.lane === id)).toBe(false)
+    expect(unconnected.has(id)).toBe(false)
+  }
   const w = mount(CollectionTasks, { props: { lanes: rows.reverse(), unconnected, formal: true } })
   expect(w.findAll('tbody .frequency th').map(heading => heading.text())).toEqual([
-    '盘中与持续任务6 项', '工作日定时采集12 项', '周末例行维护8 项', '收益报告与集中披露4 项',
+    '盘中与持续任务2 项', '工作日定时采集12 项', '周末例行维护8 项', '收益报告与集中披露4 项',
   ])
   expect(w.findAll('tbody tr.task-row')).toHaveLength(rows.length)
   const weekdays = w.findAll('tbody')[1]!

@@ -278,7 +278,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
     <p v-if="formal" class="task-count">按原任务目录展示，轮次及产出取自正式环境。</p>
     <div class="task-filters">
       <div class="filter-row">
-        <div class="task-status" role="group" aria-label="按状态筛选任务"><button v-for="choice in ['', ...statuses]" :key="choice" type="button" :aria-pressed="choice === status" @click="status=choice">{{ choice || '全部' }}</button></div>
+        <div class="task-status pam-chips" role="group" aria-label="按状态筛选任务"><button class="pam-chip" v-for="choice in ['', ...statuses]" :key="choice" type="button" :aria-pressed="choice === status" @click="status=choice">{{ choice || '全部' }}</button></div>
         <input v-model="term" type="search" aria-label="搜索任务或来源" placeholder="搜索任务或来源" />
       </div>
       <div class="filter-row">
@@ -322,7 +322,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
     <dialog ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
       <header v-if="selected" class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
-          <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
+          <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">关闭</button></header>
       <div class="task-body">
         <RunTracePanel v-if="selected || !formal" :key="formal ? selected?.lane : 'local'" :jobs="traceJobs"
           :enabled="!!formal" :trace="initialTrace" :run-id="targetRun">
@@ -388,7 +388,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
             <PurchaseNoticeReview v-if="reviewPool(check)" :pool="reviewPool(check)!"
               @committed="emit('purchaseReviewCommitted')" />
             <details v-if="drawerReasons.get(check.lane)?.length" class="task-evidence">
-              <summary>技术依据</summary>
+              <summary>{{ formal ? '技术标识' : '技术依据' }}</summary>
               <ul><li v-for="code in drawerReasons.get(check.lane)" :key="code"><code>{{ code }}</code></li></ul>
             </details>
           </section>
@@ -410,7 +410,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .task-heading { justify-content: space-between; }
 .task-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
 .task-heading small, .task-count { color: var(--pam-muted); font-size: 12px; }
-.task-filters { display: grid; gap: 8px; margin: 12px 0; }
+.task-filters { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; margin: 12px 0; }
 .filter-row { gap: 8px 12px; flex-wrap: wrap; }
 .task-selects { flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .task-filters select, .task-filters input { min-height: 34px; border-radius: var(--pam-control-radius); }
@@ -450,7 +450,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(16px, 4vw, 26px); border: 0; border-left: 1px solid var(--pam-border); border-start-start-radius: var(--pam-radius); border-end-start-radius: var(--pam-radius); background: var(--pam-surface-solid, var(--pam-surface)); color: var(--pam-ink); box-shadow: var(--pam-dialog-shadow); overscroll-behavior: contain; }
 .drawer-heading { display: flex; justify-content: space-between; align-items: start; gap: 15px; }
 .drawer-heading h2 { font-size: 22px; margin: 5px 0 0; }.drawer-heading p { margin: 0; color: var(--pam-muted); }
-.close { flex-shrink: 0; width: 34px; height: 34px; padding: 0; font: 24px/1 "Segoe UI", sans-serif; }
+.close { flex-shrink: 0; min-width: 52px; min-height: 36px; padding: 4px 8px; font-size: 13px; }
 .schedule, .snapshot-note { margin: 11px 0 0; color: var(--pam-muted); font-size: 12px; }
 .result-hint { margin: 15px 0 0; padding: 12px 13px; border-radius: var(--pam-control-radius); background: var(--pam-accent-soft); color: var(--pam-link); font-size: 13px; }
 .result-hint[data-failed=true] { color: var(--pam-danger); background: var(--pam-danger-soft); }
@@ -468,8 +468,10 @@ dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width:
 .task-evidence ul { margin: 6px 0 0; padding-inline-start: 20px; overflow-wrap: anywhere; }
 @media(max-width:650px) {
   .collection-tasks { padding-top: 14px; }
+  .task-filters { margin: 6px 0; gap: 5px; }
+  .filter-row { min-width: 0; gap: 5px; }
   .task-filters input { flex-basis: 100%; max-width: none; margin-left: 0; }
-  .task-status { gap: 4px; padding: 4px; }
+  .task-status { gap: 4px; }
   .task-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .task-selects select, .task-selects select + select { width: 100%; }
   .task-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
@@ -479,7 +481,7 @@ dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width:
   .collection-tasks table { display: block; min-width: 0; margin: 0; }
   .collection-tasks colgroup { display: none; }
   .collection-tasks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .collection-tasks tbody { display: grid; gap: 8px; }
+  .collection-tasks tbody { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
   .collection-tasks tbody + tbody { margin-top: 16px; }
   .frequency, .collection-tasks .frequency th { display: block; min-width: 0; }
   .collection-tasks .frequency th { border: 0; border-radius: var(--pam-control-radius); white-space: normal; overflow-wrap: anywhere; }
@@ -516,5 +518,12 @@ dialog[open] {
 .task-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (pointer: coarse) {
   .drawer-heading button, .task-action .detail { min-width: 44px; min-height: 44px; }
+}
+
+.collection-card .task-filters { background:var(--pam-glass-inset);border:1px solid var(--pam-border-soft);padding:8px 10px;border-radius:6px; }
+@media(min-width:961px) {
+  .collection-card .task-filters { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; }
+  .collection-card .filter-row { flex:1 1 auto; margin:0; }
+  .collection-card .task-filters :is(button,input,select) {min-height:32px; padding-block:4px;}
 }
 </style>

@@ -33,16 +33,16 @@ def test_anonymous_is_rejected_without_db():
     assert daily_references(request(AnonymousUser())).status_code == 403
 
 
-def test_formal_reference_reader_serves_intraday_without_the_trial_scope(strategy_disk, settings, monkeypatch):
+def test_formal_reference_reader_bypasses_legacy_intraday_snapshots(strategy_disk, settings, monkeypatch):
     from pam.api import display_snapshot_response
 
     settings.ENVIRONMENT = 'formal'
     settings.PAM_MANAGED_ACCOUNTS = True
     settings.PAM_DISPLAY_SNAPSHOTS_ENABLED = True
     def cached(*args):
-        raise AssertionError('Formal references must read the current receipts')
+        raise AssertionError('Do not serve stale intraday snapshots')
     monkeypatch.setattr(display_snapshot_response, 'read_snapshot', cached)
     assert display_snapshot_response.cached_response(request(AnonymousUser()), {}) is None
     payload = daily_references._display_reader(None, {})
-    assert payload['schema_version'] == 'intraday-market-references-v1'
+    assert payload['schema_version'] == 'daily-market-references-v2'
     assert [row['key'] for row in payload['data']['items']][:2] == ['SP500', 'NASDAQ100']

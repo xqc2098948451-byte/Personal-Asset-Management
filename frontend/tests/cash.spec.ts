@@ -291,13 +291,13 @@ test('expanded DCA manager batch saves bindings and refreshes cash after a rever
       const body = route.request().postDataJSON()
       const target = plans.find(row => row.plan_id === body.plan_id)!
       expect(target).toBeDefined()
-      expect(body).toEqual({ plan_id: target.plan_id, cash_position_id: account.position_id })
+      expect(body).toEqual({ plan_id: target.plan_id, cash_position_id: account.position_id, expected_cash_position_id: target.cash_position_id })
       target.cash_position_id = body.cash_position_id
       writes.push(target.fund_code)
       await route.fulfill({ json: { ...envelope, data: body } })
     } else if (path === '/api/v1/cash/dca-deductions/' + record.id + '/reverse/') {
       expect(route.request().method()).toBe('POST')
-      expect(route.request().postDataJSON()).toEqual({})
+      expect(route.request().postDataJSON()).toEqual({ expected_status: record.status })
       Object.assign(record, { status: 'REVERSED', reversible: false, reversed_at: '2026-11-27T09:00:00Z' })
       account.amount = '75.00'
       writes.push('reversal')
@@ -341,6 +341,8 @@ test('expanded DCA manager batch saves bindings and refreshes cash after a rever
   const records = manager.getByRole('table', { name: '近期定投扣款流水（近 30 天）' })
   await expect(records.getByText('待净值确认', { exact: true })).toBeVisible()
   await records.getByRole('button', { name: '撤销', exact: true }).click()
+  expect(writes).toEqual(['TEST001', 'TEST002'])
+  await records.getByRole('button', { name: '确认撤销', exact: true }).click()
   await expect(records.getByText('已撤销', { exact: true })).toBeVisible()
   await expect(records.getByRole('button', { name: '撤销', exact: true })).toHaveCount(0)
   await expect(accounts.getByText('75.00', { exact: true })).toBeVisible()

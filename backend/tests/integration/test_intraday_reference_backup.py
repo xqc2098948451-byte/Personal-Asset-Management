@@ -29,8 +29,9 @@ def test_current_display_quote_backup_and_all_trusted_prior_prefixes(strategy_di
     assert 'market_intradayreferenceattempt' not in contract.TABLES
     contract.validate_semantics(tables,(now+timedelta(hours=1)).isoformat(),personal)
     current=set(MigrationLoader(None).disk_migrations)
-    removed={('market',name)for name in('0031_collection_slots','0032_fund_return_comparisons',
-        '0033_dividend_return_observations','0034_dividend_data_revisions','0035_trading_calendars')}
+    # Build a complete market migration prefix, including migrations added after 0035.
+    assert ('market', '0029_intraday_references') in current
+    removed = {key for key in current if key[0] == 'market' and key[1] > '0030_fund_product_summaries'}
     assert trusted_migrations([list(x)for x in sorted(current-removed)])
     removed.add(('market','0030_fund_product_summaries'))
     assert trusted_migrations([list(x)for x in sorted(current-removed)])

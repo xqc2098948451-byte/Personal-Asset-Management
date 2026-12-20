@@ -12,7 +12,7 @@ import { fixturePreview } from '../manual/manual-fixtures'
 import type { ManualContext, ManualTransport, PreviewRequest } from '../manual/types'
 import { chinaToday } from './format'
 
-const stubs = { ManualConfirmationDrawer: true, ChartPanel: true, MarketReferenceCards: true,
+const stubs = { ManualConfirmationDrawer: true, ChartPanel: true,
   FundPool: true, GoldFundPool: true, BondQuotesPanel: true, BondPortfolioTrial: true }
 const receipt = { id: '11111111-1111-4111-8111-111111111111', module: 'equity', period: '2026-11',
   as_of_date: '2026-11-09', published_generation: 12, description: '添加持仓 · TESTENTRY' } as const
