@@ -26,7 +26,7 @@
   {
    "id": "collection",
    "revision": 197,
-   "summary": "本地V8核对跨页表格、红利合并与分份额限额、机构范围、黄金场内最低额和华安T类假日。保留工作区12月22日扩窗和末轮复查修改，未部署。",
+   "summary": "随v4.3.2上线：启用V8核对跨页表格、红利合并与分份额限额、机构范围、黄金场内最低额及华安T类假日，含12月22日扩窗和末轮复查。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -53,7 +53,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -70,7 +70,7 @@
   {
    "id": "holdings",
    "revision": 67,
-   "summary": "本地定投按公告列明的人民币份额集合累计当日已用金额，保留工作区12月22日扣款截止时间和公告回执门禁变更，未部署。",
+   "summary": "随v4.3.2上线：定投按公告列明人民币份额集合累计当日已用金额，含12月22日23:25扣款截止与公告回执门禁。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -86,7 +86,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -179,7 +179,7 @@
   {
    "id": "api-ui",
    "revision": 243,
-   "summary": "随v4.3.2升级：版本升至v4.3.2，纯后端及排期更新（Android维持4.3.1/51）；红利/黄金费率口径及采集操作列沿用v4.3.1。",
+   "summary": "随v4.3.2上线Web端：版本升至v4.3.2，纯后端及排期更新（Android维持4.3.1/51）；红利/黄金费率口径及采集操作列沿用v4.3.1。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -219,7 +219,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -310,7 +310,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -464,8 +464,8 @@
  "open_work": [
   {
    "id": "purchase-monitor-v8",
-   "status": "PENDING",
-   "summary": "本地离线监控样本342份已判定；012643份额范围不明6份、040046直销与一般限额不同1份待核验。华安T类节假日已通过两入口离线核对。存储拒绝合并解除事件，账户层跨集合解除隔离尚未应用。未部署或现场验收。",
+   "status": "DEPLOYED",
+   "summary": "已随v4.3.2（22db569b）部署上线Web端，待自然窗口复核消警；离线样本342份已判定，012643份额范围不明6份、040046直销差异1份留审。账户层跨集合解除隔离待补充。",
    "refs": [
     "backend/tests/market/test_purchase_monitor_v8.py",
     "backend/tests/collector/test_fund_announcements.py",
@@ -616,7 +616,7 @@
    "frontend": "118c02b6d2b8b9ee66834488cbb9230c08ead24a12550624958e53c522059355",
    "tooling": "87b334e4cb5cb0f3c9569ffb7be4830cf4975dcc7907a4282b49b1cfd4a49e4a",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "0151bdc01a7638cbe328b2f2290cbb9c4f546574ae2cec234fbe6b324127e74f"
+   "references": "58c4346ef7a7888d6e41000369b91b6884322e4de84b42c2bc76e09d0dbfadd8"
   }
  }
 }
