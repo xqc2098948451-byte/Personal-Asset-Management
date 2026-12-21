@@ -846,3 +846,77 @@ def test_guangfa_cap_table_and_class_conflicts():
     for old, new in [('是是是---', '是是----'), ('超过5.00', '超过200.00'), ('021778', '999999'),
                      ('单独计算', '合并计算')]:
         assert december('270042', '1642251', GF_TITLE, body.replace(old, new))['parse_status'] == 'PENDING'
+
+
+def test_huaan_holiday_keeps_both_existing_cny_suspensions():
+    from pam.market.fund_announcements import t_share_title
+    from pam.market.purchase_monitor_parser import NOTICE_V6_2, parse_notice
+
+    title = ('关于华安纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)'
+             'T类份额2026年境外主要市场节假日暂停申购、赎回及定期定额投资的公告')
+    body = (title + '公告送出日期2026年12月18日1.公告基本信息基金主代码040046暂停申购起始日2026年12月25日'
+            '下属分级基金的交易代码040046040047014978040048030911该分级基金是否暂停申购是是是是是。'
+            '注:自2025年3月5日起暂停了本基金A类美元现钞份额(基金代码:040047)、A类美元现汇份额(基金代码:040048)的申购。'
+            '自2026年10月20日起暂停了本基金A类人民币份额(基金代码:040046)、C类人民币份额(基金代码:014978)的申购及定期定额投资。'
+            '本公司将暂停本基金T类份额(基金代码:030911)的申购、赎回及定期定额投资业务。日期2026/12/25美国')
+    assert t_share_title(title)
+    def monitor(text, **kwargs):
+        return parse_notice(text, title=title, parent='040046', shares={'040046': 'A', '014978': 'C'},
+                            published_on='2026-12-18', **kwargs)
+    def current(text):
+        return december('040046', '1648913', title, text, day=18)
+    result = current(body)
+    assert (result['parse_status'], result['reason'], result['events']) == ('IRRELEVANT', 'OUTSIDE_CNY_QUERY_SCOPE', [])
+    assert monitor(body) == dict(disposition='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE', events=[])
+    assert monitor(body, parser_version=NOTICE_V6_2)['disposition'] == 'PENDING'
+    for bad in (body.replace('是是是是是', '是是是否是'), body.replace('040047', '040048', 1),
+                body.replace('030911)', '030912)'), body.replace('014978)', '040046)'),
+                body.replace('10月20日', '10月21日'), body.replace('12月18日', '12月17日'),
+                body.replace('12/25', '12/24'), body + '本基金恢复申购。', body + '个人投资者暂停定投。',
+                body + 'C类份额调整申购限额。', body + '自2026年12月26日起恢复办理人民币份额申购。'):
+        assert current(bad)['parse_status'] == 'PENDING'
+        assert monitor(bad)['disposition'] == 'PENDING'
+
+def test_huaan_five_columns_with_dated_history_in_notes():
+    from pam.market.fund_announcements import CURRENT_PARSER_VERSION
+    from pam.market.purchase_monitor_parser import NOTICE_V8, parse_notice
+
+    fund = '华安纳斯达克100交易型开放式指数证券投资基金联接基金(QDII)'
+    ops = '申购、赎回及定期定额投资'
+    title = f'关于{fund}T类份额2026年境外主要市场节假日暂停{ops}的公告'
+    def pair(first, second):
+        return ','.join(f'{kind}基金份额(基金代码:{code})' for kind, code in (first, second))
+
+    usd = pair(('A类美元现钞', '040047'), ('A类美元现汇', '040048'))
+    cny = pair(('A类', '040046'), ('C类', '014978'))
+    history = '业务的办理,详情请查阅本公司于{}发布的相关公告'
+    stamp = '2026年12月21日'
+    body = (f'{title}公告送出日期:{stamp}1.公告基本信息基金主代码040046。'
+            '为了保障基金平稳运作,方便投资者办理基金申购、赎回等业务,华安基金管理有限公司决定对处于'
+            f'上海证券交易所和深圳证券交易所交易日且同时处于2026年境外主要市场节假日情形暂停{ops}的原因说明的'
+            f'{fund}T类份额(基金代码:030911)暂停{ops}业务,并自下一开放日恢复本基金上述业务,届时不再另行公告。'
+            '下属分级基金的交易代码040046040047014978040048030911该分级基金是否暂停申购、赎回、定期定额投资是是是是是'
+            f'注:{usd}第1页共2页已暂停申购等' + history.format('2025年3月5日') +
+            f',{cny}已暂停申购及定期定额投资' + history.format('2026年10月20日') +
+            '。2.本基金2026年境外节假日提示如下日期市场2026/12/25美国'
+            f'若境外主要市场节假日安排或者其他状况发生变化,或根据法律法规和基金合同的约定,本基金需要调整{ops}业务安排的,'
+            f'本公司将另行公告。华安基金管理有限公司{stamp}第2页共2页')
+
+    def both(text, expected):
+        announcement = parse('040046', title, text, day='2026-12-21', observed_on=date(2026, 12, 21),
+                             parser_version=CURRENT_PARSER_VERSION)
+        monitor = parse_notice(text, title=title, parent='040046', shares={'040046': 'A', '014978': 'C'},
+                               published_on='2026-12-21', parser_version=NOTICE_V8)
+        assert announcement['parse_status'] == monitor['disposition'] == expected
+        if expected == 'IRRELEVANT':
+            assert monitor['reason'] == announcement['reason'] == 'OUTSIDE_CNY_QUERY_SCOPE'
+            assert not monitor['events'] and not announcement['events']
+
+    both(body, 'IRRELEVANT')
+    for old, new in [('主代码040046', '主代码014978'), ('主代码', '主代码040046基金主代码'),
+                     ('040047)', '040048)'), ('030911)', '040046)'), ('014978)', '030911)'),
+                     ('是是是是是', '是是否是是'), ('现汇', '现钞'), ('下一开放日', '下月'),
+                     ('2025年3月5日', '2025年3月6日'), ('10月20日', '10月21日'), ('12/25', '12/26'),
+                     ('有限公司' + stamp, '有限公司2026年12月22日'), ('注:', '恢复A类申购。注:')]:
+        assert old in body
+        both(body.replace(old, new, 1), 'PENDING')

@@ -121,6 +121,7 @@ class ManagedAccountRefresh:
         if type(account_limit) is not int or not 1 <= account_limit <= MAX_ACCOUNTS:
             raise ValueError('FORMAL_ACCOUNT_BATCH_BOUND')
         self.account_limit = account_limit
+        self.require_announcement_ready = False
         self.owners = OwnerRegistry()
         self.storage = StorageHealth()
 
@@ -150,7 +151,8 @@ class ManagedAccountRefresh:
             _require_investor(owner_id)
 
         at = timezone.now()
-        refresh_deductions(owner_id, at=at, guard=guard)
+        refresh_deductions(owner_id, at=at, guard=guard,
+                           require_announcement_ready=self.require_announcement_ready)
         with read_transaction():
             config, facts = managed_input_config(owner_id, at=at, with_business_inputs=True)
             previous = SystemSetting.objects.filter(pk=key).values_list('value', flat=True).first()
@@ -310,6 +312,8 @@ class FormalSchedulerRuntime(SchedulerRuntime):
                 self.market_stopped = True
                 log_event(self.logger, 'formal_collection_deferred', status='UNAVAILABLE',
                           error_category=self.storage.classify(exc))
+        # Market policy ContextVars do not cross into the account executor.
+        self.handlers[JOB_KEY].require_announcement_ready = self.market is not None or self.market_stopped
         super().prepare()
         if self.market is not None:
             from apscheduler.executors.pool import ThreadPoolExecutor

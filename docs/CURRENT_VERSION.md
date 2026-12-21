@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v4.3.1** · [版本规则](VERSIONING.md)
+**仓库软件版本 v4.3.2** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器现已切换运行 `v4.3.1`（commit `98acb368`，Web `v4.3.1` 与 Android `4.3.1` / `versionCode: 51` 已同步上线，APK SHA-256 `e261368c780a5bdde82ee388333adabdb0e05d7c8b38c8142166083f1c202cf3`，主机 `pam-formal-intraday-reference.timer` 保持停用移除态）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器待切换运行 `v4.3.2`（当前在线基线为 `v4.3.1` / commit `98acb368`，Web `v4.3.1` 与 Android `4.3.1` / `versionCode: 51`，主机 `pam-formal-intraday-reference.timer` 保持停用移除态）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+
+- **`v4.3.2`（申购公告 `PURCHASE_MONITOR_NOTICE_V8` + 华安 `040046` T 类假日规则 + `2026-12-22` 扩窗与定投公告门禁）**：零数据库迁移、零修改既有历史公式与 `V6_1`/`V6_2`/`V7` 冻结回放语义——**公告解析规则扩充**：在 [contracts.py](../backend/pam/market/purchase_notices/contracts.py)、[parser.py](../backend/pam/market/purchase_notices/parser.py)、[v8.py](../backend/pam/market/purchase_notices/v8.py)、[v8_caps.py](../backend/pam/market/purchase_notices/v8_caps.py)、[v62.py](../backend/pam/market/purchase_notices/v62.py)、[huaan.py](../backend/pam/market/purchase_notices/huaan.py)、[purchase_monitor_store.py](../backend/pam/market/purchase_monitor_store.py) 与 [purchase_rules.py](../backend/pam/market/purchase_rules.py) 启用 `PURCHASE_MONITOR_NOTICE_V8` 覆盖红利跨份额合并限额（含 `inclusive`、显式恢复截止日、`客户服务电话` 防误杀与 `020115`/`161907` 口径对齐）、单份额限额/恢复/解除（含 `022097` 缺起始日签署版保守起算与 `023182`）、华宝/广发/招商渠道与机构排除及汇添富黄金 `164701` 场内最低额（保留 `012643` 歧义公告 `PENDING / UNRESOLVED_SHARE_SCOPE`），并在 [fund_announcements.py](../backend/pam/market/fund_announcements.py) 补齐华安 `040046` 境外主要市场节假日仅限 T 类识别；**扩窗与定投截止/门禁调整**：[collection_schedule.py](../backend/pam/jobs/collection_schedule.py)、[announcement_checks.py](../backend/pam/market/announcement_checks.py)、[collection_reports.py](../backend/pam/market/collection_reports.py)、[purchase_monitor_collection.py](../backend/pam/market/purchase_monitor_collection.py)、[formal_runtime.py](../backend/pam/jobs/formal_runtime.py) 与 [dca_deduction.py](../backend/pam/accounts/dca_deduction.py) 自 `2026-12-22` 起扩展纳指/标普（`10:20`/`11:20` 起 4 轮）与黄金（增加 `14:38`）工作日公告窗口、启用末轮目录重查，并将定投扣款截止延后至 `23:25` 及接入正式公告回执门禁。
 
 - **`v4.3.1`（红利 `023614` / 黄金 `320013`·`027784` 综合费率解析、消警口径与监控操作列修复）**：零数据库迁移、零修改既有金融公式与历史回放行为——**红利与黄金解析修复**：[dividend_fee_parser.py](../backend/pam/market/dividend_fee_parser.py) 新增 `DIVIDEND_COMPREHENSIVE_V6` 支持跨页无逗号页脚 `第N页共M页` 剥离以修复 `023614`（`0.88%`），[gold_catalog.py](../backend/pam/market/gold_catalog.py) / [gold_collectors.py](../backend/pam/market/gold_collectors.py) / [gold_store.py](../backend/pam/market/gold_store.py) 新增 `GOLD_COMBINED_SHARE_RATE_V2` 在诺安合并 PDF 中剥离新增 `T` 类份额段提取 `320013`/`027784` 费率（保持 `V2..V5` 与 `GOLD_COMBINED_SHARE_RATE_V1` 原样历史回放）；[dividend_fee_collection.py](../backend/pam/market/dividend_fee_collection.py) 与 [gold_collectors.py](../backend/pam/market/gold_collectors.py) 支持从本地已归档原件零外部请求复解歧义记录并清理同月陈旧 `debt=True`；**健康消警与前端修复**：[dividend_data_store.py](../backend/pam/market/dividend_data_store.py) 新增 `verified_fee()` 并在 [collection_lane_health.py](../backend/pam/api/collection_lane_health.py) 中允许官方 PDF 明确标注 `EID_COMPREHENSIVE_NOT_DISCLOSED` / `EID_COMPREHENSIVE_NOT_MEASURED` 的份额计入覆盖消警（未知空值、歧义及最新复核失败仍判未完成）；[CollectionTasks.vue](../frontend/src/features/settings/CollectionTasks.vue) 加宽 `.action-col` 至 `96px` 并显式允许 `.task-action` 换行叠放双按钮，消除 `查看详情` / `定位血缘` 横向溢出与裁切。上线后将在正常周期窗口由下一常规费率轮次自动复用原件重跑消警。
 
@@ -65,9 +67,9 @@
 | 每天 | 08:15、13:15、20:15 | 检查到期的官方交易与开放日历 |
 | 周一至周五 | 黄金 18:00、22:00<br>红利 19:00、20:00、21:00<br>美股基金 19:15、20:15、21:15、22:15 | 基金净值 |
 | 周一至周五 | 09:05、23:30 | 三路净值补缺，已有合格净值的份额正常跳过 |
-| 周一至周五 | 纳指 18:20、20:20<br>标普 19:20、21:20<br>共用复核 22:20 | 美股基金申购状态、限额和公告。标普与纳指分别执行，22:20 滚动复核仅处理美股基金 |
+| 周一至周五 | 纳指 18:20、20:20（12-22 起增至 10:20、14:20、18:20、20:20）<br>标普 19:20、21:20（12-22 起增至 11:20、15:20、19:20、21:20）<br>共用复核 22:20 | 美股基金申购状态、限额和公告。标普与纳指分别执行，22:20 滚动复核仅处理美股基金 |
 | 周一至周五 | 08:38、12:08、15:08、17:08、19:40、21:40<br>22:40 按需补查 | A 股红利基金申购状态、限额和公告 |
-| 周一至周五 | 11:08、20:40<br>23:08 按需补查 | 黄金基金申购状态、限额和公告 |
+| 周一至周五 | 11:08、20:40（12-22 起增加 14:38）<br>23:08 按需补查 | 黄金基金申购状态、限额和公告 |
 | 集中披露期工作日 | 美股基金 10:10，黄金 14:10，红利 16:10 | 按披露窗口检查季度与年度收益报告 |
 | 周六 | 美股基金 09:00，红利 11:00，黄金 15:00 | 基础资料 |
 | 周六 | 红利 14:00，黄金 16:00 | 月度费率复核 |

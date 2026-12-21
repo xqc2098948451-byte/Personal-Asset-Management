@@ -10,7 +10,8 @@ from django.conf import settings
 from pam.core.transactions import run_short_write
 from pam.jobs import collection_context
 from pam.jobs.health import JobFailure
-from pam.jobs.collection_schedule import ANNOUNCEMENT_LANE, ROLLING_ANNOUNCEMENT_LANES, ROLLING_ANNOUNCEMENT_TIMES
+from pam.jobs.collection_schedule import (ANNOUNCEMENT_EXPANSION_DATE, ANNOUNCEMENT_LANE,
+                                          ROLLING_ANNOUNCEMENT_LANES, announcement_times)
 from pam.jobs.models import SystemSetting
 from pam.jobs.scheduler import BatchResult, _check_context, commit_batch
 from . import pipeline
@@ -353,8 +354,16 @@ def run_monitor(collector, context, *, group=None, begin=None):
                 if pending or check.get('pending_from'):
                     previous_checks[parent] = _catalogue_outcome(check, pending)
     targets = due_parents(parents, previous_checks, preferred, day)
-    if dedicated and worker[1].astimezone(SHANGHAI).time() == ROLLING_ANNOUNCEMENT_TIMES[worker[0]][-1]:
+    recheck = set()
+    if dedicated and worker[1].astimezone(SHANGHAI).time() == announcement_times(worker[0], day)[-1]:
         targets.sort(key=lambda parent: previous_checks.get(parent, {}).get('reviewed_on') != day.isoformat())
+        if day >= ANNOUNCEMENT_EXPANSION_DATE:
+            # Reopen the catalogue for active shares within the existing final batch.
+            recheck = {parent for parent, entry in parents.items()
+                       if preferred.intersection(entry['shares'])
+                       and previous_checks.get(parent, {}).get('reviewed_on') == day.isoformat()}
+            targets.extend(sorted(recheck.difference(targets)))
+            targets.sort(key=lambda parent: not preferred.intersection(parents[parent]['shares']))
     requests = 0
     if dedicated and not targets:
         complete = all(previous_checks.get(parent, {}).get('status') == 'CHECKED' for parent in parents)
@@ -400,7 +409,7 @@ def run_monitor(collector, context, *, group=None, begin=None):
 
     def collect_parent(parent):
         previous = previous_checks.get(parent, {})
-        if previous.get('reviewed_on') == day.isoformat():
+        if parent not in recheck and previous.get('reviewed_on') == day.isoformat():
             pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity,
                                        overrides.get(parent, {}))
             return _catalogue_outcome(previous, pending)

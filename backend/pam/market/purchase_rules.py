@@ -20,7 +20,7 @@ def resolve_purchase(code, channel, day, events, notices, spent, *, amount_minor
     fact = select_constraint_events(events, code=code, currency='CNY', on_date=day, channel=channel)
     suspended = fact['status'] == 'SUSPENDED' or any(n['effect'] == 'SUSPENDED' for n in notices)
     conflict = fact.get('reason') == 'CONFLICTING_DISCLOSURES' or any(n['effect'] == 'CONFLICT' for n in notices)
-    limits = [(n['limit'], n.get('inclusive'), [code], n['channel'])
+    limits = [(n['limit'], n.get('inclusive'), n.get('aggregation_codes') or [code], n['channel'])
               for n in notices if n['effect'] == 'LIMITED']
     codes = sorted(set(fact.get('aggregation_codes') or [code]) | {code})
     if fact['status'] == 'LIMITED':
@@ -49,4 +49,5 @@ def resolve_purchase(code, channel, day, events, notices, spent, *, amount_minor
         reason = 'DCA_PURCHASE_LIMIT_EXCEEDED'
     elif conflict:
         reason = 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'
-    return dict(fact=fact, channel=channel, boundaries=boundaries, reason=reason, codes=codes)
+    return dict(fact=fact, channel=channel, boundaries=boundaries, reason=reason,
+                codes=sorted(set(codes).union(*(b['codes'] for b in boundaries))))

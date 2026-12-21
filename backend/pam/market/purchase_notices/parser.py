@@ -10,7 +10,7 @@ from .common import (
     _compact, _day, _matching_heading, _normalized_heading, _one, _operations, _validate_dated_changes,
     _verified_fund_codes, _verify_alternate_identity, _without_repeated_page_headings, relevant_title,
 )
-from .contracts import NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, PARSER_VERSION, REPLAY_PARSER_VERSIONS, VERSION_LEVEL
+from .contracts import NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, NOTICE_V8, PARSER_VERSION, REPLAY_PARSER_VERSIONS, VERSION_LEVEL
 from .holidays import _bosera_holiday_only
 from .operations import _simple_rule, _v6_rmb_resumption
 from .patterns import (
@@ -24,6 +24,7 @@ from .scope import (
 )
 from .suspensions import _continuing_suspension, _dividend_suspension, _updated_continuing_suspension
 from .v62 import parse_extension
+from .v8 import parse_v8
 
 _FEE_ONLY_HEADING = re.compile(rf'{_OP}(?:费率|费用)(?:优惠|折扣)(?:活动)?(?:的)?公告$')
 _INSTITUTIONAL_HEADING = re.compile(rf'(暂停|恢复)(?:接受|办理)?机构(?:投资者|客户)的?(?:大额)?({_OPS})业务的公告$')
@@ -65,7 +66,7 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
     level = VERSION_LEVEL[parser_version]
     expanded = level >= 2
     v6 = level >= 6
-    v6_2 = parser_version == NOTICE_V6_2
+    v8 = parser_version == NOTICE_V8
     original_body, original_title = body, title
     if v6 and '\f' in text:
         body = _without_repeated_page_headings(text, title)
@@ -88,13 +89,17 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
 
     try:
         calendar = (CALENDARS.get((parent, _normalized_heading(title)))
-                    if parser_version in (NOTICE_V6_1, NOTICE_V6_2) else None)
+                    if parser_version in (NOTICE_V6_1, NOTICE_V6_2, NOTICE_V8) else None)
         if calendar:
             if _bosera_holiday_only(text, body, title, shares, published_on, calendar):
                 return result('IRRELEVANT', 'FOREIGN_HOLIDAY_CALENDAR_ONLY')
             return result('PENDING', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED')
-        if v6_2:
-            extension = parse_extension(text, original_body, original_title, parent, shares, published_on)
+        if v8:
+            extension = parse_v8(text, original_body, original_title, parent, shares, published_on)
+            if extension is not None:
+                return result(*extension)
+        if parser_version in (NOTICE_V6_2, NOTICE_V8):
+            extension = parse_extension(text, original_body, original_title, parent, shares, published_on, v8=v8)
             if extension is not None:
                 return result(*extension)
         main_code = re.findall(rf'基金主代码:?(?P<code>{_CODE})(?![0-9])', body)

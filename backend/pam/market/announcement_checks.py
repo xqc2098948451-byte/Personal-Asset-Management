@@ -13,10 +13,20 @@ def group_parents(group):
 
 
 def due_parents(group, at):
+    from pam.jobs.collection_schedule import ANNOUNCEMENT_EXPANSION_DATE, ANNOUNCEMENT_GROUP_LANES, announcement_times
+
     shares = share_scope(group)
     receipts = latest(at, group=group)
+    local = at.astimezone(SHANGHAI)
+    # A successful morning check must not suppress the final dedicated review.
+    since = local.replace(hour=0, minute=0, second=0, microsecond=0)
+    if local.date() >= ANNOUNCEMENT_EXPANSION_DATE:
+        last = announcement_times(ANNOUNCEMENT_GROUP_LANES[group], local.date())[-1]
+        if local.time() >= last:
+            since = datetime.combine(local.date(), last, SHANGHAI)
     return {item['parent_code'] for code, item in shares.items()
-            if code not in receipts or not fresh(receipts[code], at) or receipts[code]['result'] == 'FAILED'}
+            if code not in receipts or not since <= receipts[code]['checked_at'] <= at
+            or receipts[code]['result'] == 'FAILED'}
 
 
 def record_parent(context, parent, items, baseline, disclosures, day, checked_at):

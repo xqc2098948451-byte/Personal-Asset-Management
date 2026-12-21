@@ -77,8 +77,9 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
         raise ValueError('SOURCE_BUDGET')
     local = now.astimezone(ZoneInfo('Asia/Shanghai'))
     from pam.jobs.collection_context import current
-    from pam.jobs.collection_schedule import (ANNOUNCEMENT_LANES, ROLLING_ANNOUNCEMENT_TIMES,
-                                               WEEKDAY_NAV_CATCHUP, WEEKDAY_NAV_TIMES, eligible)
+    from pam.jobs.collection_schedule import (ANNOUNCEMENT_EXPANSION_DATE, ANNOUNCEMENT_GROUP_LANES,
+                                               ANNOUNCEMENT_LANES, ROLLING_ANNOUNCEMENT_TIMES,
+                                               WEEKDAY_NAV_CATCHUP, WEEKDAY_NAV_TIMES, eligible, slots)
     from pam.jobs.weekly_fund_policy import staggered_active_at
     worker=current()
     scheduled=worker is not None
@@ -92,14 +93,16 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
     # owns opportunities; receipt files never authorize a subsequent wire call.
     from pam.jobs.models import SystemSetting
     key = 'source-collection-budget:' + source_id
-    rolling_times = ROLLING_ANNOUNCEMENT_TIMES.get(worker[0]) if scheduled and source_id == 'SOURCE04' else None
-    if rolling_times:
-        key += ':' + worker[0]
     scheduled_max = (len(WEEKDAY_NAV_TIMES['fund-nav']) + len(WEEKDAY_NAV_CATCHUP)
                      if scheduled and source_id == 'SOURCE01' and staggered_active_at(worker[1]) else 5)
     maximum = min(max_per_day, scheduled_max if scheduled else 1 if source_id == 'SOURCE06' else 12)
-    if rolling_times:
-        maximum = min(max_per_day, len(rolling_times))
+    if scheduled and source_id == 'SOURCE04':
+        lane = worker[0]
+        expanded = local.date() >= ANNOUNCEMENT_EXPANSION_DATE
+        if lane in ROLLING_ANNOUNCEMENT_TIMES or expanded and lane in ANNOUNCEMENT_GROUP_LANES.values():
+            key += ':' + lane
+            windows = slots(lane, local.date()) if expanded else ROLLING_ANNOUNCEMENT_TIMES[lane]
+            maximum = min(max_per_day, len(windows))
     def claim():
         row = SystemSetting.objects.filter(pk=key).first()
         value = _budget_value(row.value if row else None)

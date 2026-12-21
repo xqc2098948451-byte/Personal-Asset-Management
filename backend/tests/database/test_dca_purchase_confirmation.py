@@ -1,5 +1,18 @@
 import pytest
-from tests.account_fixtures import candidate, accept
+from tests.account_fixtures import candidate as holding_candidate, accept
+
+
+@pytest.fixture(autouse=True)
+def historical_cash_anchor(strategy_owner):
+    from pam.accounts.cashflow import record_cashflow
+    from tests.database.test_cashflow_book import command
+
+    record_cashflow(owner=strategy_owner, value=command(as_of_date='2026-11-03'))
+
+
+def candidate(*args, **kwargs):
+    # These fixtures import historical holdings. No simulated cash debit.
+    return dict(holding_candidate(*args, **kwargs), funding_source={'kind': 'HISTORICAL'})
 
 
 @pytest.mark.parametrize('module,code',[('equity','017641'),('gold','000307')])

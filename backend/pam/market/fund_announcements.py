@@ -42,7 +42,7 @@ def related_title(title):
 
 
 def t_share_title(title):
-    return bool(re.search(r'T类(?:基金)?份额+(?:暂停|恢复|调整|开放日常申购|2026年境外主要投资场所节假日暂停申购)',
+    return bool(re.search(r'T类(?:基金)?份额+(?:暂停|恢复|调整|开放日常申购|2026年境外主要(?:投资场所|市场)节假日暂停申购)',
                           compact(title)))
 
 
@@ -132,11 +132,14 @@ def _table_rows(text):
                   reorder, text)
 
 
-def _v6_t_only(parent, title, text):
+def _v6_t_only(parent, title, text, source_date):
     body = text.removeprefix(title)
     main = re.findall(r'基金主代码:?([0-9]{6})(?![0-9])', body)
     if re.search(_CLASS, title) or (main and set(main) != {parent}):
         return False
+    if parent == '040046':
+        from .purchase_notices.huaan import holiday_only
+        return text.startswith(title) and holiday_only(title, body, source_date)
     if parent == '019524':
         if not re.match(_HUATAI_T, title):
             return False
@@ -348,7 +351,7 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
     current = parser_version == CURRENT_PARSER_VERSION
     combined_opening = current and parent == '019524' and 'T类份额开放日常申购' in title
     t_table = current and not combined_opening and t_share_title(title) and (
-        parent == '019524' or parent in _T_TABLES and '暂停' in title
+        parent in ('019524', '040046') or parent in _T_TABLES and '暂停' in title
         and ('下属分级基金' in text or '是否暂停' in text))
     reviewed_cap = current and (
         combined_opening or parent == '019441' and '全渠道' in text
@@ -410,9 +413,9 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         if calendar:
             raise ValueError('Unverified calendar.')
         if t_table:
-            if len(_v6_dates(text, source_date)) > 1:
+            if parent != '040046' and len(_v6_dates(text, source_date)) > 1:
                 raise ValueError('Conflicting T dates.')
-            if _v6_t_only(parent, title, text):
+            if _v6_t_only(parent, title, text, source_date):
                 return dict(result, parse_status='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE')
             raise ValueError('Unverified T share scope.')
         if parent not in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text):

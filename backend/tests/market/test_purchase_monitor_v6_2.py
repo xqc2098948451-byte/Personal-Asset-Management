@@ -2,7 +2,7 @@
 import pytest
 
 from pam.market.purchase_monitor_parser import (
-    NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, PARSER_VERSION, REPLAY_PARSER_VERSIONS,
+    NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, NOTICE_V8, PARSER_VERSION, REPLAY_PARSER_VERSIONS,
     SUPPORTED_PARSER_VERSIONS, parse_notice,
 )
 from pam.market.purchase_monitor_store import _validate_event
@@ -81,12 +81,14 @@ def test_mixed_audience_preserves_v6_scope_resolution(heading, operative, expect
 
 
 def test_version_and_scoped_replay():
-    assert PARSER_VERSION == NOTICE_V6_2
+    assert PARSER_VERSION == NOTICE_V8
+    assert NOTICE_V8 in SUPPORTED_PARSER_VERSIONS and NOTICE_V8 in REPLAY_PARSER_VERSIONS
     assert NOTICE_V6_2 in SUPPORTED_PARSER_VERSIONS and NOTICE_V6_2 in REPLAY_PARSER_VERSIONS
     assert NOTICE_V7 in REPLAY_PARSER_VERSIONS and NOTICE_V7 not in SUPPORTED_PARSER_VERSIONS
     title = '示例基金A类基金份额、C类基金份额暂停机构投资者大额申购业务的公告'
     body = f'暂停大额申购起始日{DAY}2其他需要提示的事项决定自{DAY}起暂停本基金A类或C类机构投资者大额申购。'
     assert read(title, body)['reason'] == 'OUTSIDE_PERSONAL_INVESTOR_SCOPE'
+    assert read(title, body, version=NOTICE_V6_2) == read(title, body)
     for version in (NOTICE_V6_1, NOTICE_V7):
         pending(read(title, body, version=version))
     note = '本次限额相关业务安排仅涉及A类、C类和I类份额,T类份额暂不涉及。'
@@ -373,13 +375,14 @@ def test_lion_reviewed_calendar():
     pending(calendar(body.replace('若境外', '申购限额10元。若境外')))
 
 
-def test_archived_combined_cap_stays_pending_in_live_version():
+def test_archived_combined_cap_stays_pending_in_v62():
     from pam.market.fund_announcements import extract_pdf
     from tests.market.test_purchase_monitor_v7 import ARCHIVE, read_notice
 
     text = extract_pdf(ARCHIVE.read_bytes())
     pending(read_notice(text, parser_version=NOTICE_V6_2))
     pending(read_notice(text.replace('合并计算', '合计'), parser_version=NOTICE_V6_2))
+    assert read_notice(text, parser_version=NOTICE_V8) == read_notice(text, parser_version=NOTICE_V7)
     assert read_notice(text, parser_version=NOTICE_V7)['reason'] == 'EXPLICIT_DAILY_ACCOUNT_COMBINED_CAP'
 
 

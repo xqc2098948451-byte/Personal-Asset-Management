@@ -104,6 +104,106 @@ def bind(book):
     assert response.status_code == 200, response.content
 
 
+def test_forward_only_cutoff():
+    from pam.accounts.dca_deduction import cutoff
+
+    assert cutoff(date(2026, 12, 21)) == datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
+    assert cutoff(date(2026, 12, 22)) == datetime(2026, 12, 22, 15, 25, tzinfo=timezone.utc)
+
+
+def test_formal_waits_for_review_then_replays_late_disclosure(book, monkeypatch):
+    from pam.accounts.dca_deduction import change_binding, cutoff, refresh_deductions
+    from pam.accounts.models import DCADeductionRecord
+    from pam.accounts.purchase_notices import _monitor_parents
+    from pam.jobs.models import SystemSetting
+    from pam.market.purchase_monitor_collection import CHECK_PREFIX
+
+    _, owner, plan, position = book
+    day = date(2026, 12, 22)
+    at = cutoff(day)
+    change_binding(owner.pk, plan, position, at=at - timedelta(hours=5))
+    monkeypatch.setattr('pam.jobs.formal_collection_scope.formal_policy_active', lambda: True)
+    key = CHECK_PREFIX + _monitor_parents()['021707']
+    states = [
+        {'status': 'CHECKED', 'reviewed_on': '2026-12-21'},
+        {'status': 'CHECK_FAILED', 'reviewed_on': str(day)},
+        {'status': 'IN_PROGRESS', 'reviewed_on': str(day)},
+        {'status': 'CHECKED_WITH_PENDING_DOCUMENTS', 'reviewed_on': str(day)},
+    ]
+    for version, state in enumerate(states, 1):
+        SystemSetting.objects.update_or_create(pk=key, defaults={'value': state, 'version': version})
+        assert not refresh_deductions(owner.pk, at=at)
+        assert not DCADeductionRecord.objects.exists()
+
+    late = at + timedelta(hours=1)
+    event = dict(share_code='021707', currency='CNY', channel='ALL_CHANNELS', source_date=str(day),
+                 effective_date=str(day), revision='synthetic', status='SUSPENDED', limit=None)
+    monkeypatch.setattr('pam.market.fund_disclosure_store.current_events',
+                        lambda at: [SimpleNamespace(pk=1, observed_at=late, payload={'events': [
+                            event, dict(event, status='OPEN', source_date='2026-12-23')]})] if at >= late else [])
+    SystemSetting.objects.filter(pk=key).update(version=len(states) + 1, value=dict(
+        status='CHECKED', reviewed_on=str(day), checked_at=late.isoformat()))
+    assert not refresh_deductions(owner.pk, at=at)
+    assert refresh_deductions(owner.pk, at=late)
+    assert not refresh_deductions(owner.pk, at=late)
+    row = DCADeductionRecord.objects.get()
+    assert (row.deduction_date, row.status, row.skip_reason) == (day, 'SKIPPED', 'DCA_PURCHASE_SUSPENDED')
+
+
+def test_explicit_gate_and_cutoff(book, monkeypatch):
+    from pam.accounts.dca_deduction import change_binding, cutoff, refresh_deductions
+    from pam.accounts.models import DCADeductionRecord
+    from pam.accounts.purchase_notices import _monitor_parents
+    from pam.market import purchase_monitor_collection as monitor
+
+    _, owner, plan, position = book
+    at = cutoff(date(2026, 12, 22))
+    change_binding(owner.pk, plan, position, at=at - timedelta(hours=5))
+    states = {}
+    monkeypatch.setattr(monitor, 'checks_state', lambda **kwargs: states)
+    assert not refresh_deductions(owner.pk, at=at, require_announcement_ready=True)
+    states[_monitor_parents()['021707']] = dict(status='CHECKED', reviewed_on='2026-12-22')
+    assert not refresh_deductions(owner.pk, at=at - timedelta(seconds=1), require_announcement_ready=True)
+    assert refresh_deductions(owner.pk, at=at, require_announcement_ready=True)
+    assert DCADeductionRecord.objects.get().status == 'PENDING_NAV'
+
+
+def test_share_receipt_and_overlapping_monitor(book, monkeypatch):
+    from pam.accounts.dca_deduction import _announcement_gate, cutoff
+    from pam.accounts.purchase_notices import _monitor_parents
+    from pam.jobs.models import JobDefinition
+    from pam.market import announcement_checks, purchase_monitor_collection as monitor
+    from pam.market.fund_return_contracts import share_scope
+
+    day = date(2026, 12, 22)
+    at = cutoff(day)
+    states, receipts = {}, {}
+    monkeypatch.setattr(monitor, 'checks_state', lambda **kwargs: states)
+    monkeypatch.setattr(announcement_checks, 'latest', lambda at, **kwargs: receipts)
+    for group in ('SP500', 'NASDAQ100'):
+        code = next(iter(share_scope(group)))
+        parent = _monitor_parents()[code]
+        assert not _announcement_gate(at)(code, day)
+        for result, stamp, ready in [('FAILED', at, False), ('PUBLISHED', at - timedelta(days=1), False),
+                                     ('PUBLISHED', at + timedelta(seconds=1), False),
+                                     ('UNCHANGED_RECONFIRMED', at, True), ('PUBLISHED', at, True)]:
+            receipts[code] = dict(result=result, checked_at=stamp)
+            assert _announcement_gate(at)(code, day) is ready
+        states[parent] = dict(status='CHECK_FAILED')
+        assert not _announcement_gate(at)(code, day)
+    states[_monitor_parents()['000307']] = dict(status='CHECKED', reviewed_on=str(day))
+    assert not _announcement_gate(at - timedelta(minutes=3))('000307', day)
+    assert _announcement_gate(at)('000307', day)
+    job = 'purchase-constraint-gold-refresh'
+    JobDefinition.objects.create(job_key=job, handler_key=job, start_at=at - timedelta(days=1),
+                                 interval_seconds=3600)
+    gold = states[_monitor_parents()['000307']]
+    gold['checked_at'] = (at - timedelta(hours=12)).isoformat()
+    assert not _announcement_gate(at)('000307', day)
+    gold['checked_at'] = (at - timedelta(minutes=14)).isoformat()
+    assert _announcement_gate(at)('000307', day)
+
+
 def test_bound_deduction_does_not_reconsume_legacy_natural_day(book):
     from pam.accounts.dca_deduction import refresh_deductions
     from pam.accounts.dca_schedule import source_label

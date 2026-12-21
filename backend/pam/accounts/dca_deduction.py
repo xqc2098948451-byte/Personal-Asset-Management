@@ -1,6 +1,7 @@
 """Scheduled cash transfers and exact NAV settlement for bound DCA plans."""
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP, localcontext
+from functools import cache
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -22,12 +23,15 @@ from .models import (CashPosition, CashPositionRevision, DCACashBinding, DCADedu
 
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 CUTOFF = time(17)
+DEDUCTION_CUTOFF_ROLLOVER_DATE = date(2026, 12, 22)
+CUTOFF_V2 = time(23, 25)
 STATUS = DCADeductionRecord.Status
 _UNSET = object()
 
 
 def cutoff(day):
-    return datetime.combine(day, CUTOFF, SHANGHAI).astimezone(timezone.utc)
+    when = CUTOFF_V2 if day >= DEDUCTION_CUTOFF_ROLLOVER_DATE else CUTOFF
+    return datetime.combine(day, when, SHANGHAI).astimezone(timezone.utc)
 
 
 def active_plan_revision(plan):
@@ -239,7 +243,96 @@ def _settle(row, day, at):
     return True
 
 
-def _post_due(binding, last_day, at):
+def _announcement_gate(at):
+    """Keep receipt reads local to one guarded refresh, including catch-up dates."""
+    from pam.jobs import collection_schedule as schedule
+    from pam.jobs.calendar_collection_policy import window_seconds
+    from pam.jobs.models import JobDefinition, JobRun
+    from pam.market import announcement_checks, purchase_monitor_collection as monitor
+    from pam.market.purchase_monitor_scope import universe
+    from pam.market.purchase_monitor_store import latest_overrides
+    from .purchase_notices import _monitor_parents
+
+    jobs = {key: lane for key, lane in schedule.JOB_LANES.items() if lane in schedule.ANNOUNCEMENT_LANES}
+
+    @cache
+    def checks():
+        return monitor.checks_state(overrides=latest_overrides(universe(), at=at))
+
+    @cache
+    def receipt(code):
+        return announcement_checks.latest(at, code=code).get(code)
+
+    @cache
+    def running():
+        return {jobs[key] for key in JobRun.objects.filter(definition__job_key__in=jobs,
+                scheduled_slot__lte=at, status='RUNNING').values_list('definition__job_key', flat=True)}
+
+    @cache
+    def starts():
+        # The account executor does not inherit the collector's policy ContextVars.
+        return {jobs[key]: start for key, start in JobDefinition.objects.filter(
+            job_key__in=jobs, enabled=True).values_list('job_key', 'start_at')}
+
+    def ready(code, day):
+        parent = _monitor_parents().get(code)
+        if parent is None:
+            return False
+        pool = universe()[parent]['pool']
+        check = checks().get(parent)
+        stamp = None
+        if pool == 'US_EQUITY':
+            from pam.market.fund_return_contracts import share_scope
+            group = share_scope().get(code, {}).get('target_index')
+            if group not in schedule.ANNOUNCEMENT_GROUP_LANES:
+                return False
+            dedicated = schedule.ANNOUNCEMENT_GROUP_LANES[group]
+            item = receipt(code)
+            if not item or item.get('result') not in ('PUBLISHED', 'UNCHANGED_RECONFIRMED'):
+                return False
+            stamp = item.get('checked_at')
+            if (not isinstance(stamp, datetime) or stamp.tzinfo is None
+                    or stamp > at or stamp.astimezone(SHANGHAI).date() < day):
+                return False
+        else:
+            dedicated = schedule.ROLLING_ANNOUNCEMENT_LANES[pool]
+            if not check:
+                return False
+        if check is not None:
+            if (check.get('status') != 'CHECKED' or check.get('cursor')
+                    or check.get('pending_documents') or check.get('pending_from')):
+                return False
+            try:
+                if pool != 'US_EQUITY':
+                    reviewed = date.fromisoformat(check.get('reviewed_on'))
+                    if not day <= reviewed <= at.astimezone(SHANGHAI).date():
+                        return False
+                    if check.get('checked_at'):
+                        stamp = datetime.fromisoformat(check['checked_at'])
+                        if stamp.tzinfo is None or stamp.astimezone(SHANGHAI).date() < reviewed:
+                            return False
+                for field in ('checked_at', 'attempt_at'):
+                    if check.get(field) and datetime.fromisoformat(check[field]) > at:
+                        return False
+            except (TypeError, ValueError):
+                return False
+        lanes = (dedicated, schedule.ANNOUNCEMENT_LANE)
+        if day.weekday() < 5:
+            for lane in lanes:
+                last = datetime.combine(day, schedule.announcement_times(lane, day)[-1], SHANGHAI)
+                last = last.astimezone(timezone.utc)
+                if last + timedelta(seconds=window_seconds(lane, last)) > at:
+                    return False
+                # A missed final pass must not silently reuse the morning receipt.
+                if (lane == dedicated and lane in starts() and starts()[lane] <= last
+                        and (stamp is None or stamp < last)):
+                    return False
+        return running().isdisjoint(lanes)
+
+    return ready
+
+
+def _post_due(binding, last_day, at, *, announcement_ready=None):
     plan = binding.plan
     if not active_plan_revision(plan) or not active_cash_revision(binding.cash_position):
         return False
@@ -261,8 +354,12 @@ def _post_due(binding, last_day, at):
         if (day not in posted and day.isoformat() not in consumed and revision
                 and revision.active and not revision.removed and revision.amount_minor):
             calendar = _subscription(plan, bucket, day) if revision.frequency_kind == 'WORKDAY' else None
-            if due_on(revision.frequency_kind, revision.effective_date, day, subscription_status=calendar):
-                evidence_at = min(at, datetime.combine(day, time.max, SHANGHAI).astimezone(timezone.utc))
+            gated = announcement_ready is not None and day >= DEDUCTION_CUTOFF_ROLLOVER_DATE
+            if (due_on(revision.frequency_kind, revision.effective_date, day, subscription_status=calendar)
+                    and (not gated or announcement_ready(plan.fund.fund_code, day))):
+                # Late evidence can describe an earlier day. Both notice selectors
+                # still enforce publication and effective dates against that day.
+                evidence_at = at if gated else min(at, datetime.combine(day, time.max, SHANGHAI).astimezone(timezone.utc))
                 reason = _purchase_restriction(revision, day, evidence_at)
                 DCADeductionRecord.objects.create(plan=plan, plan_revision=revision, cash_position=binding.cash_position,
                     deduction_date=day, amount_minor=revision.amount_minor, created_at=at,
@@ -272,20 +369,24 @@ def _post_due(binding, last_day, at):
     return changed
 
 
-def refresh_deductions(owner_id, *, at, guard=None):
+def refresh_deductions(owner_id, *, at, guard=None, require_announcement_ready=False):
     """Catch up dates since binding and settle extant pending rows after each refresh."""
     require_utc(at)
     today = at.astimezone(SHANGHAI).date()
     last_day = today if at >= cutoff(today) else today - timedelta(days=1)
 
     def write():
+        from pam.jobs.formal_collection_scope import formal_policy_active
+
         if guard is not None:
             guard()
         changed = False
+        gated = last_day >= DEDUCTION_CUTOFF_ROLLOVER_DATE and (require_announcement_ready or formal_policy_active())
+        ready = _announcement_gate(at) if gated else None
         with snapshot_context(at):
             for binding in DCACashBinding.objects.filter(plan__owner_id=owner_id, cash_position__owner_id=owner_id,
                     bound_at__lte=at).select_related('plan__fund', 'plan__holding', 'cash_position').order_by('pk'):
-                changed = _post_due(binding, last_day, at) or changed
+                changed = _post_due(binding, last_day, at, announcement_ready=ready) or changed
             for row in DCADeductionRecord.objects.filter(plan__owner_id=owner_id, status=STATUS.PENDING_NAV,
                     created_at__lte=at).select_related('plan__fund', 'plan__holding', 'plan_revision').order_by('pk'):
                 changed = _settle(row, today, at) or changed

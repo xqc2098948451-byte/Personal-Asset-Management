@@ -31,7 +31,7 @@ def _stamp(value):
     return date(int(''.join(str(_CN.index(c)) for c in year)), number(month), number(day)).isoformat()
 
 
-def _identity(text, body, title, parent, shares, published):
+def _identity(text, body, title, parent, shares, published, *, v8=False):
     labels = re.findall(rf'{_PUBLICATION_LABEL}:?({_PUBLICATION_DAY})', body)
     check(len(labels) == len(re.findall(_PUBLICATION_LABEL, body)) <= 1)
     days = [_stamp(value) for value in labels]
@@ -60,6 +60,17 @@ def _identity(text, body, title, parent, shares, published):
         check(effective == _day(_one(rf'暂停(?:大额)?申购起始日({_DAY})', body)[1])
               and (effective == days[0] or stamp.weekday() == 5 and effective == monday.isoformat()))
     # Currency-specific subsidiary codes must not be mistaken for a second parent.
+    if v8 and parent == '040046' and '华安纳斯达克100' in title:
+        from .huaan import CNY, subsidiary_codes
+        check(shares == CNY)
+        body = subsidiary_codes(body)
+    if v8 and parent == '022342':
+        pair = '(A类基金代码:022342,C类基金代码:022343)'
+        check(shares == {'022342': 'A', '022343': 'C'} and body.count(pair) <= 1)
+        body = body.replace(pair, '')
+    if v8 and parent == '164701' and '场内最低' in title and '基金份额代码' in body:
+        check(body.count('基金份额代码') == 1 and not re.search('基金主?代码', body))
+        body = body.replace('基金份额代码:164701,', '基金代码:164701,')
     if parent == '161116' and title.startswith('易方达黄金主题'):
         check(not re.search('C类|美元', title))
         check(shares == {'161116': 'A', '007976': 'C'})
@@ -137,7 +148,7 @@ def _institution(body, title):
     return True
 
 
-def parse_extension(text, body, title, parent, shares, published):
+def parse_extension(text, body, title, parent, shares, published, *, v8=False):
     """Return a disposition tuple, or None to continue with the V6 grammar."""
     title = title.replace('T类份额类份额开放', 'T类份额开放')
     body = body.replace('T类份额类份额开放', 'T类份额开放')
@@ -162,7 +173,7 @@ def parse_extension(text, body, title, parent, shares, published):
     body = body.removeprefix(title).removeprefix(title)
     body = re.sub(r'第[0-9]+页,?共[0-9]+页(?:' + re.escape(title) + ')?', '', body)
     try:
-        _identity(text, body, title, parent, shares, published)
+        _identity(text, body, title, parent, shares, published, v8=v8)
     except ValueError:
         return 'PENDING', 'NOTICE_IDENTITY_OR_DATE_UNVERIFIED'
     # V6 reconciles the heading and operative audience. IPO eligibility lists

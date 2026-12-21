@@ -38,6 +38,22 @@ _ANNOUNCEMENT_TIMES = {
     ANNOUNCEMENT_GROUP_LANES['SP500']: (time(19, 20), time(21, 20)),
     ANNOUNCEMENT_LANE: (time(22, 20),),
 }
+ANNOUNCEMENT_EXPANSION_DATE = date(2026, 12, 22)
+_EXPANDED_ANNOUNCEMENT_TIMES = {
+    **_ANNOUNCEMENT_TIMES,
+    **ROLLING_ANNOUNCEMENT_TIMES,
+    ANNOUNCEMENT_GROUP_LANES['NASDAQ100']: (time(10, 20), time(14, 20), time(18, 20), time(20, 20)),
+    ANNOUNCEMENT_GROUP_LANES['SP500']: (time(11, 20), time(15, 20), time(19, 20), time(21, 20)),
+    ROLLING_ANNOUNCEMENT_LANES['GOLD']: (time(11, 8), time(14, 38), time(20, 40), time(23, 8)),
+}
+
+
+def announcement_times(lane, day):
+    if day >= ANNOUNCEMENT_EXPANSION_DATE:
+        return _EXPANDED_ANNOUNCEMENT_TIMES[lane]
+    return (ROLLING_ANNOUNCEMENT_TIMES if lane in ROLLING_ANNOUNCEMENT_TIMES else _ANNOUNCEMENT_TIMES)[lane]
+
+
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
@@ -142,7 +158,7 @@ def _announcement_slots(lane, day):
         if cutoff is None or day.weekday() >= 5:
             return ()
         slots = (datetime.combine(day, when, SHANGHAI).astimezone(timezone.utc)
-                 for when in ROLLING_ANNOUNCEMENT_TIMES[lane])
+                 for when in announcement_times(lane, day))
         return tuple(slot for slot in slots if slot >= cutoff)
 
     cutoff = announcement_split_activation()
@@ -152,7 +168,7 @@ def _announcement_slots(lane, day):
     if cutoff is None:
         return ordinary
     candidates = (datetime.combine(day, when, SHANGHAI).astimezone(timezone.utc)
-                  for when in _ANNOUNCEMENT_TIMES[lane]) if day.weekday() < 5 else ()
+                  for when in announcement_times(lane, day)) if day.weekday() < 5 else ()
     return (*[slot for slot in ordinary if slot < cutoff], *[slot for slot in candidates if slot >= cutoff])
 
 

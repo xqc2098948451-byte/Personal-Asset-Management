@@ -88,7 +88,7 @@ def test_archived_joint_cap_keeps_exact_share_codes_in_immutable_replay(env):
                                                             published='2026-09-22')
     collected = monitor.publish_notice(parent, body, catalogue, evidence=evidence, catalog_evidence=cat,
                                        owners=env['owners'])
-    assert collected.payload['disposition'] == 'PENDING'
+    assert collected.payload['disposition'] == 'PARSED'
     monitor.validate_original(collected, body, raw_catalogue)
     later = NOW + timedelta(minutes=1)
     _, _, _, later_evidence, later_cat = originals(env, parent=parent, title=COMBINED_TITLE, content=body,
@@ -96,6 +96,7 @@ def test_archived_joint_cap_keeps_exact_share_codes_in_immutable_replay(env):
     replayed = monitor._build_payload(parent, body, catalogue, evidence=later_evidence, catalog_evidence=later_cat,
                                       parser_version=NOTICE_V7)
     assert replayed['disposition'] == 'PARSED'
+    assert replayed['events'] == collected.payload['events']
     restored = monitor._publish(monitor.KIND, parent, replayed, evidence=later_evidence, catalog_evidence=later_cat,
                                 owners=env['owners'])
     monitor.validate_original(restored, body, raw_catalogue)
@@ -105,7 +106,9 @@ def test_archived_joint_cap_keeps_exact_share_codes_in_immutable_replay(env):
         monitor._validate_event(invalid, {'019524': 'A', '019525': 'C', '022664': 'I'}, NOTICE_V7)
     assert [item[2]['parser_version'] for item in monitor.latest_notices([parent], at=later)] == [monitor.PARSER_VERSION]
     for code in ('019524', '019525', '022664'):
-        assert dca_notices(code, 'OTHER', later.date(), later) == []
+        [event] = dca_notices(code, 'OTHER', later.date(), later)
+        assert event['aggregation_codes'] == ['019524', '019525', '022664']
+        assert event['share_code'] == code and event['limit'] == '5'
     assert current_events(at=later) == []
 
 

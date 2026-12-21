@@ -341,3 +341,71 @@ def test_rolling_source_claims_do_not_spend_us_announcement_slots(env, policy, m
     assert len(SystemSetting.objects.get(pk=budget).value['hours']) == 5
     assert len(SystemSetting.objects.get(pk=budget + ':dividend-announcements').value['hours']) == 7
     assert len(SystemSetting.objects.get(pk=budget + ':gold-announcements').value['hours']) == 3
+
+
+def test_expanded_announcement_grid_and_source04_buckets(env, policy, monkeypatch, tmp_path):
+    from pam.jobs.collection_context import worker_context
+    from pam.jobs.models import SystemSetting
+    from pam.market.collection_reports import BudgetUnavailable, claim_collection_batch
+
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
+    start = instant('2026-12-02T00:00')
+    profile = formal_collection_scope.FormalMarketProfile(
+        instant('2026-11-26T20:00'), tmp_path, announcement_split_from=start, rolling_announcement_from=start)
+    grid = {
+        'fund-announcements-nasdaq100': ['10:20', '14:20', '18:20', '20:20'],
+        'fund-announcements-sp500': ['11:20', '15:20', '19:20', '21:20'],
+        'fund-announcements': ['22:20'],
+        'gold-announcements': ['11:08', '14:38', '20:40', '23:08'],
+        'dividend-announcements': ['08:38', '12:08', '15:08', '17:08', '19:40', '21:40', '22:40'],
+    }
+    with profile.policy_context():
+        assert times('fund-announcements-nasdaq100', '2026-12-21') == ['18:20', '20:20']
+        assert times('fund-announcements-sp500', '2026-12-21') == ['19:20', '21:20']
+        assert times('gold-announcements', '2026-12-21') == ['11:08', '20:40', '23:08']
+        for lane, expected in grid.items():
+            assert times(lane, '2026-12-22') == expected
+            assert not times(lane, '2026-12-26')
+            for i, slot in enumerate(slots(lane, date(2026, 12, 22))):
+                with worker_context(lane, slot, slot + timedelta(minutes=15), lambda: None):
+                    claim_collection_batch(None, 'SOURCE04', f'{lane}-{i}', slot)
+                    with pytest.raises(BudgetUnavailable):
+                        claim_collection_batch(None, 'SOURCE04', f'retry-{i}', slot + timedelta(seconds=1))
+            key = 'source-collection-budget:SOURCE04' + ('' if lane == 'fund-announcements' else ':' + lane)
+            assert SystemSetting.objects.get(pk=key).value['hours'] == [int(t[:2]) for t in expected]
+
+
+def test_final_group_reopens_morning_receipts(monkeypatch):
+    from pam.market import announcement_checks as checks
+
+    morning = instant('2026-12-22T10:21')
+    items = {'sample': dict(checked_at=morning, result='PUBLISHED')}
+    monkeypatch.setattr(checks, 'share_scope', lambda group: {'sample': {'parent_code': 'parent'}})
+    monkeypatch.setattr(checks, 'latest', lambda at, group: items)
+    assert not checks.due_parents('NASDAQ100', instant('2026-12-22T14:20'))
+    assert checks.due_parents('NASDAQ100', instant('2026-12-22T20:20')) == {'parent'}
+    items['sample']['checked_at'] = instant('2026-12-22T20:21')
+    assert not checks.due_parents('NASDAQ100', instant('2026-12-22T20:22'))
+
+
+def test_final_gold_pass_reopens_active_catalogue(monkeypatch, settings):
+    from pam.jobs.collection_context import worker_context
+    from pam.market import purchase_monitor_collection as monitor
+
+    at = instant('2026-12-22T23:08')
+    settings.ENVIRONMENT = 'formal'
+    monkeypatch.setattr('pam.jobs.collection_context.utc_now', lambda: at)
+    monkeypatch.setattr('pam.authentication.owner.get_owner', lambda: SimpleNamespace(pk=1))
+    monkeypatch.setattr('pam.market.nav_collection_scope.collection_nav_codes', lambda **kwargs: {'000307'})
+    monkeypatch.setattr(monitor, 'universe', lambda: {'parent': dict(pool='GOLD', shares={'000307': 'A'})})
+    monkeypatch.setattr(monitor, 'checks_state', lambda: {
+        'parent': dict(status='CHECKED', reviewed_on='2026-12-22', pending_documents={})})
+    monkeypatch.setattr(monitor, 'latest_overrides', lambda parents: {})
+    monkeypatch.setattr(monitor, 'commit_batch', lambda *args: None)
+    monkeypatch.setattr(monitor, '_collect_page', lambda *args: dict(status='CHECKED', checked_at=at.isoformat()))
+    saved = []
+    monkeypatch.setattr(monitor, '_save_check', lambda context, parent, previous, current: saved.append(current))
+    collector = SimpleNamespace(clock=lambda: at, client=SimpleNamespace(blocked=False), scope_checker=lambda *args: None)
+    with worker_context('gold-announcements', at, at + timedelta(minutes=15), lambda: None):
+        monitor.run_monitor(collector, None, group='GOLD', begin=lambda: at)
+    assert [item['checked_at'] for item in saved] == [at.isoformat()]
