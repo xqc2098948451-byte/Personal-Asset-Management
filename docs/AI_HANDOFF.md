@@ -21,7 +21,7 @@
 | `backend/pam/core/security_audit.py` | 结构化安全审计事件白名单（新增写操作事件必须先登记到 `EVENTS`） |
 | `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `history` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
 | `frontend/src/views/`, `features/` & `charts/` | Vue 3 + TypeScript + Vite 前端（v9「暮山紫霭 / 午夜雾蓝」液态玻璃双主题、ECharts SVG 图表与系统监控血缘/时间轴交互） |
-| `ops/local/release_formal.ps1` / `release_android.ps1` | 正式发布脚本。核对 CI 和采集空闲，按标签构建、切换并验证；检测到 `frontend/` 变更时自动联动 `release_android.ps1` 同步编译签名 APK 与 `version.json`（可用 `-SkipAndroid` 跳过） |
+| `ops/local/release_formal.ps1` / `release_android.ps1` | 正式发布脚本。单次 SSH 探测现网基线并执行累计 CI 覆盖门禁；纯后端改动默认复用已上线前端静态产物（可传 `-ForceFrontendBuild` 强制重编）；联动前端改动时复用单次 `npm ci` / `vue-tsc` 与隔离 `dist-android` 输出，启用 Gradle 缓存（可用 `-SkipAndroid` / `-SyncAndroid`）并执行远端 `.release.lock` 锁外解包与阶段 `[TIMING]` 计时 |
 | `ops/server/formal/backup_daily.py` | 正式日备、服务器原生恢复及同轮独立副本回执 |
 | `ops/local/pull_formal_backup.py` | 取回正式日备密文至本机 D 盘并登记核验结果 |
 
@@ -62,8 +62,8 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 发布前核对标签提交上与本次改动对应的工作流。后端、前端契约检查按改动路径触发。
 
 1. **`Project context consistency`**：校验 `PROJECT_CONTEXT.yaml` ≤ 24 KiB、生成摘要一致、所有变更模块均已递增 `revision`。
-2. **`Frontend product contracts`**：执行 `eslint --max-warnings 0`、类型检查、生产构建与 Playwright 合约测试。
-3. **`Backend product contracts`** 核对核心计算、写入命令、备份兼容性、PostgreSQL 守卫以及正式日备和取回工具。
+2. **`Frontend product contracts`**：启用 `npm` 与 Playwright Chromium 缓存及仅 PR 并发取消，执行 `eslint --max-warnings 0`、类型检查、生产构建、Vitest 与 Playwright 登录冒烟测试。
+3. **`Backend product contracts`**：通过 8 个并行分片、`uv` 哈希锁定缓存及 `df -BG` 按需空间检查（启用 `--durations=25` 与仅 PR 并发取消），核对核心计算、定投扣款、公告规则、写入命令、备份兼容性、PostgreSQL 守卫、`test_ci_workflow_contracts.py` 与跨平台 `test_release_android.py`，最后由 `contracts` 门禁汇总。
 4. **`Android APK`**（[.github/workflows/android-apk.yml](../.github/workflows/android-apk.yml)，已在 GitHub Actions 禁用自动触发）：正式签名 Release APK 改为本机使用永久签名证书编译（`frontend/android`），同步递增 `versionCode` 后发布至正式服 `/downloads/`（`pam-android-latest.apk` 与 `version.json`，指向 `https://110.42.240.113`）。
 
 ---
@@ -105,5 +105,5 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 2. 更新 `PROJECT_CONTEXT.yaml`，以任务开始提交执行 `check --base`，并核对 24 KiB 上限。
 3. 按授权范围提交变更、创建同名版本标签，将对应版本合并到 `main`。
 4. 等待该版本提交的相关 GitHub Actions 通过。
-5. 执行 `ops/local/release_formal.ps1 -Version vX.Y.Z`。迁移通过 `-MigrateApps` 指定，首次启用已预置的日备定时器使用 `-EnableDailyBackup`。首次启用红利和黄金独立公告采集使用 `-EnableRollingAnnouncementSplit`。若目标提交含 `frontend/` 改动，脚本会自动串联 `ops/local/release_android.ps1` 同步发布签名 APK 并递增 `versionCode`（可显式传 `-SyncAndroid` / `-SkipAndroid`）。
+5. 执行 `ops/local/release_formal.ps1 -Version vX.Y.Z`（支持 `$env:PAM_RELEASE_WORK_ROOT` 覆盖默认工作目录）。迁移通过 `-MigrateApps` 指定，首次启用已预置的日备定时器使用 `-EnableDailyBackup`。脚本按现网基线到目标提交的累计 diff 检查前后端 CI 完整性；纯后端改动自动复用现网已验证 `frontend/` 并免除本地前端构建（可用 `-ForceFrontendBuild` 覆盖）；若目标提交含 `frontend/` 改动，将共享同次 `npm ci` / `vue-tsc` 并以隔离 `dist-android` + `--build-cache` 联动 `ops/local/release_android.ps1` 同步发布签名 APK（可显式传 `-SyncAndroid` / `-SkipAndroid`）。远端先在锁外完成临时目录解包与校验，再进 `.release.lock` 复核基线并切换。
 6. 核验 `/alive/`、正式发布提交、前端资源、四项核心服务、`version.json`（或通过 `codex-orchestrator` 的 `ops_verify_release` 核对 `androidSyncStatus == "synced"`）和受影响的定时器。将现场结果补入 [开发状态](DEVELOPMENT_STATUS.md)。
