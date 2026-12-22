@@ -181,8 +181,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 251,
-   "summary": "v4.6.0(P0+P1)+监控兼容SAFE/Vanguard；仓库新增(未部署)AdminSystemView/BackupStatus/problem-first去独立副本告警与卡片，保留contracts.ts兼容Android 4.6.0。",
+   "revision": 252,
+   "summary": "v4.7.1(双端已上线): AdminSystemView/BackupStatus/problem-first去独立副本告警与卡片，保留contracts.ts与安全脱敏兼容；延续v4.6.0性能与监控路由。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -254,8 +254,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 180,
-   "summary": "发布脚本支持缓存复用与锁外解包；仓库新增(未部署)backup_daily.py日备核验后自动滚动保留最近7份.age（保护基线与当前轮次）及prune子命令，不再要求D盘独立副本回执。",
+   "revision": 181,
+   "summary": "v4.7.1(已上线并实测prune): backup_daily.py日备核验后自动滚动保留最近7份.age（保护基线与当前轮次）及prune子命令，不再要求D盘独立副本回执。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -627,7 +627,7 @@
    "frontend": "26d4ccec491fe1edd81951130c5a94f50576df3834c322fa2699553287079010",
    "tooling": "b4b5f88c3b1b0bc5070239b63a5362002338cfca44750491f17a1b5ee48fa509",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "a9ed2ff21868b8ab904524e8e08c5fa99f2fc9d72937e682ffdf1a278ea49174"
+   "references": "e31b64d49ac144de26ea869e42d782b5a457d7716eea1de9368962db6502bf4a"
   }
  }
 }

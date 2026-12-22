@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器（`tencent-pam` · `110.42.240.113`）准备双端同步切换运行 **`v4.7.1`**（Web + Android APK 同步发布，零数据库迁移；此前 **`v4.7.0`** / commit `d250245a` 已上线 Web 并完成离线归档回放，Android 为 `4.6.0` / `versionCode: 54`）。本次 **`v4.7.1`** 累计包含：
+正式服务器（`tencent-pam` · `110.42.240.113`）已于 `2026-12-23` 双端同步切换运行 **`v4.7.1`**（commit `11ba4216`，Web `v4.7.1` 与 Android `4.7.1` `versionCode: 55` 已同步上线；零数据库迁移）。本次 **`v4.7.1`** 累计包含：
 
 - **`v4.7.1`（每日备份 7 份自动滚动留存与去除 D 盘独立副本回执依赖）**：零数据库迁移、零修改冻结金融公式与 `formal_backup.independent` API 契约（保持既有客户端解码兼容）——[backup_daily.py](../ops/server/formal/backup_daily.py) 在每日备份与本机原生恢复均为 `VERIFIED` 且主回执发布后，无需确认任何 D 盘独立副本回执，自动滚动保留最新 **7** 份合格 `.age` 密文（另保护上线基线与本轮日备摘要，仅操作 `64` 位十六进制 `.age` 普通文件并跳过符号链接与 `receipts/`），新增带 `locked_journal()` 的 `prune [--keep N]` 命令；[AdminSystemView.vue](../frontend/src/views/AdminSystemView.vue)、[BackupStatus.vue](../frontend/src/features/settings/BackupStatus.vue) 与 [problem-first.ts](../frontend/src/features/settings/problem-first.ts) 移除「独立副本」例行监控告警与卡片展示（正式面板仅呈现「本机备份」与「本机恢复验证」），同步更新 [test_formal_daily_backup.py](../ops/tests/test_formal_daily_backup.py)、[formal-system-monitor.spec.ts](../frontend/src/features/settings/formal-system-monitor.spec.ts)、[运维说明](../ops/server/formal/README.md) 与 [交接手册](AI_HANDOFF.md)。
 
