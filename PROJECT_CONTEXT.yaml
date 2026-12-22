@@ -26,7 +26,7 @@
   {
    "id": "collection",
    "revision": 198,
-   "summary": "Wave 1（v4.3.3，未部署）：is_scope_correction补充FOREIGN_HOLIDAY_CALENDAR_ONLY修复博时UNKNOWN，扩展ANNOUNCEMENT_LANES支持next_slot安全回拨。",
+   "summary": "随v4.3.3上线Web端（4f48d38c）：is_scope_correction补充FOREIGN_HOLIDAY_CALENDAR_ONLY修复博时UNKNOWN，扩展ANNOUNCEMENT_LANES支持next_slot安全回拨。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -53,7 +53,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -179,7 +179,7 @@
   {
    "id": "api-ui",
    "revision": 244,
-   "summary": "随v4.3.3升级（未部署）：版本升至v4.3.3，纯后端与排期修复（Android维持4.3.1/51）。",
+   "summary": "随v4.3.3上线Web端（4f48d38c）：版本升至v4.3.3，纯后端与排期修复（Android维持4.3.1/51）。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -219,7 +219,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -616,7 +616,7 @@
    "frontend": "118c02b6d2b8b9ee66834488cbb9230c08ead24a12550624958e53c522059355",
    "tooling": "87b334e4cb5cb0f3c9569ffb7be4830cf4975dcc7907a4282b49b1cfd4a49e4a",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "e3f2ed64e8de73123172e5bc3fb922a498aa49589e599919b33f1d4cda6a0367"
+   "references": "475ea15d7a768bc0a1b1c9929c18f2c3a5856801e1afd95d0af2182179dae4c3"
   }
  }
 }

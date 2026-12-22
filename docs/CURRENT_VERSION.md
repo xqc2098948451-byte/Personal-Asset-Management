@@ -4,7 +4,7 @@
 
 ## 现行正式环境
 
-正式服务器待切换运行 `v4.3.3`（当前在线基线为 `v4.3.2` / commit `22db569b`，Web `v4.3.2` 已上线，Android 沿用 `4.3.1` / `versionCode: 51`，主机 `pam-formal-intraday-reference.timer` 保持停用移除态）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+正式服务器现已切换运行 `v4.3.3`（commit `4f48d38c`，Web `v4.3.3` 已上线，纯后端与排期修复，Android 沿用 `4.3.1` / `versionCode: 51`，主机 `pam-formal-intraday-reference.timer` 保持停用移除态）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
 
 - **`v4.3.3`（Wave 1：博时美股节假日 `UNKNOWN` 修复与扩展公告采集档位回拨）**：零数据库迁移、零修改既有历史公式与冻结基线——[fund_disclosure_store.py](../backend/pam/market/fund_disclosure_store.py) `is_scope_correction()` 新增识别 `'FOREIGN_HOLIDAY_CALENDAR_ONLY'` 范围更正载荷（与 `'OUTSIDE_CNY_QUERY_SCOPE'` 同等覆盖陈旧 `UNKNOWN`），修复博时标普/纳指（`050025`/`006075`/`018738`/`016055`）因 2025 圣诞公告卡死 `UNKNOWN` 的问题；[collection_worker.py](../backend/pam/jobs/collection_worker.py) 新增 `_uses_announcement_grid()` 并在 `_dispatch_floor()` / `_prime_due()` 中将扩展后的 `ANNOUNCEMENT_LANES` 档位（如 `10:20`/`11:20`/`14:20`/`15:20`）通过 CAS `advance_collection_slot()` 安全回拨既定 `JobDefinition.next_slot`，消除新档位被旧 `18:20`/`19:20` 游标跳过问题，补充 [test_fund_announcements.py](../backend/tests/collector/test_fund_announcements.py) 与 [test_staggered_schedule.py](../backend/tests/jobs/test_staggered_schedule.py) 回归用例。
 
