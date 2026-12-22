@@ -42,7 +42,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$WorkRoot = 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6'
+$WorkRoot = if ($env:PAM_RELEASE_WORK_ROOT) { $env:PAM_RELEASE_WORK_ROOT } else { 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6' }
 
 if (-not $AllowDirty) {
     $Changes = git -C $RepoRoot status --porcelain --untracked-files=normal

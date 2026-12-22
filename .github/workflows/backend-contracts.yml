@@ -66,24 +66,30 @@ jobs:
               tests/market/test_purchase_monitor_v8.py
               tests/market/test_purchase_monitor_v10.py
               tests/market/test_purchase_monitor_wave_b.py
-              tests/integration/test_calculation_closure.py::test_coverage_reads_last_bond_confirmation_available_on_valuation_date_and_replays_v1
-              tests/integration/test_calculation_closure.py::test_long_cash_ledger_captures_and_publishes_bounded_references
-          - name: integration_and_backup
-            needs_disk_headroom: true
-            targets: >-
               tests/market/test_fund_portfolio_scope.py
               tests/market/test_fund_portfolio_parsers.py
               tests/market/test_fund_portfolio_collection_job.py
+              tests/integration/test_calculation_closure.py::test_coverage_reads_last_bond_confirmation_available_on_valuation_date_and_replays_v1
+              tests/integration/test_calculation_closure.py::test_long_cash_ledger_captures_and_publishes_bounded_references
+          - name: portfolio_and_cash_api
+            needs_disk_headroom: false
+            targets: >-
               tests/api/test_fund_portfolio_overlap.py
               tests/api/test_fund_statement_preview.py
               tests/api/test_cash_and_coverage_reconciliation.py
+          - name: dca_deduction
+            needs_disk_headroom: false
+            targets: >-
+              tests/accounts/test_dca_deduction.py
+          - name: integration_and_backup
+            needs_disk_headroom: true
+            targets: >-
               tests/jobs/test_formal_runtime.py
               tests/integration/test_archived_bond_capture.py
               tests/database/test_financial_date_guard.py
               tests/api/test_financial_state.py::test_future_financial_date_is_rejected_but_future_repayments_are_allowed
               tests/api/test_cashflow_commands.py::test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry
               tests/unit/test_liabilities.py::test_future_unknown_budget_preserves_proven_earlier_payments
-              tests/accounts/test_dca_deduction.py
               tests/integration/test_split_restore.py::test_legacy_personal_sessions_verify_then_clear_in_isolated_restore
     runs-on: ubuntu-24.04
     timeout-minutes: 25

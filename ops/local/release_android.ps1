@@ -89,7 +89,7 @@ if ($AndroidVersionCode -eq 0) {
     $AndroidVersionCode = [int]($LiveCode + 1)
 }
 
-$WorkRoot = 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6'
+$WorkRoot = if ($env:PAM_RELEASE_WORK_ROOT) { $env:PAM_RELEASE_WORK_ROOT } else { 'D:\AI-Collaboration\work\Personal-Asset-Management-19499e27fbb6' }
 $Attempt = [guid]::NewGuid().ToString('N')
 $Stage = Join-Path $WorkRoot "android-release-$Version-$Attempt"
 New-Item -ItemType Directory -Path $Stage | Out-Null

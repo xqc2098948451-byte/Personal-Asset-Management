@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -27,11 +28,13 @@ class AndroidReleaseTest(unittest.TestCase):
             arguments += ' -ExpectedFormalSha ' + 'b' * 40
         command = prelude + f'\n& {ps_literal(script)} {arguments}'
         encoded = base64.b64encode(command.encode('utf-16-le')).decode('ascii')
-        result = subprocess.run(
-            [POWERSHELL, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
-             '-EncodedCommand', encoded],
-            capture_output=True, text=True, errors='replace', timeout=30,
-        )
+        with TemporaryDirectory() as work_root:
+            env = {**os.environ, 'PAM_RELEASE_WORK_ROOT': work_root}
+            result = subprocess.run(
+                [POWERSHELL, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
+                 '-EncodedCommand', encoded],
+                capture_output=True, text=True, errors='replace', timeout=30, env=env,
+            )
         return result.returncode, result.stdout + result.stderr
 
     def test_source_must_match_verified_commit(self):

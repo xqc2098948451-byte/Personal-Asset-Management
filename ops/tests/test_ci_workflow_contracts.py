@@ -88,21 +88,27 @@ class WorkflowContracts(unittest.TestCase):
         )
         self.assertCountEqual(
             [name for name, _, _ in rows],
-            ["core_and_ops", "valuation_and_trials", "market_and_collectors", "integration_and_backup"],
+            [
+                "core_and_ops", "valuation_and_trials", "market_and_collectors",
+                "portfolio_and_cash_api", "dca_deduction", "integration_and_backup",
+            ],
         )
         self.assertCountEqual(
             [target for _, _, block in rows for target in block.split()], EXPECTED_TARGETS
         )
+        heavy_shards = 0
         for name, disk, block in rows:
             with self.subTest(shard=name):
                 heavy = set(re.findall(
                     r"/test_(trial_v2|split_restore|calculation_closure|display_snapshots)\.py::", block
                 ))
-                self.assertEqual(len(heavy), 1)
+                self.assertLessEqual(len(heavy), 1)
+                heavy_shards += len(heavy)
                 if re.search(r"/test_(split_backup|split_restore|trial_v2)\.py::", block):
                     self.assertEqual(disk, "true")
                 if name == "core_and_ops":
                     self.assertTrue(set(EXPECTED_TARGETS[:6]).issubset(block.split()))
+        self.assertEqual(heavy_shards, 4)
         self.assertIn("TARGETS: ${{ matrix.targets }}", BACKEND)
         self.assertIn('read -r -a targets <<< "$TARGETS"', BACKEND)
         self.assertIn('python -m pytest -q --durations=25 --durations-min=0.5 "${targets[@]}"', BACKEND)
