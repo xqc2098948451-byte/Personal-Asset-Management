@@ -23,7 +23,11 @@ Caddy 继续使用受审的证书、监听和静态文件配置。切换前核�
 
 正式日备 `pam-formal-daily-backup.timer` 每天 06:05（北京时间）执行。首次启用前，用候选发布根和正式 Web 环境执行 `python -B -m ops.server.formal.backup_daily provision` 授予专用账号列级只读权限并核定正式结构。执行 `python -B -m ops.server.formal.backup_daily run` 可补跑当前槽。发布使用 `release_formal.ps1 -Version <版本> -EnableDailyBackup` 接通定时器。正式表结构变更后，按授权使用同入口 `refresh-schema` 重新核定结构和只读权限。
 
-日备使用单次只读 PostgreSQL 快照，清除密码、会话、激活与重置凭证及正式能力密钥。在独立的服务器原生 PostgreSQL 校验恢复表内容和数据库守卫。密文、历史回执和工作目录保存在正式 staging 私有目录，监控回执 `formal-backup-evidence.json` 及脱敏 8 天事件历史 `formal-backup-history.json`（`<= 16 KiB`，不含摘要路径）写入正式运维目录。服务器保留 10 GiB 磁盘最低余量。Windows 执行 `ops/local/pull_formal_backup.py` 取回同轮密文至已批准的 D 盘路径，核对大小、SHA-256 后登记独立副本回执。
+日备使用单次只读 PostgreSQL 快照，清除密码、会话、激活与重置凭证及正式能力密钥。在独立的服务器原生 PostgreSQL 校验恢复表内容和数据库守卫。密文、历史回执和工作目录保存在正式 staging 私有目录，监控回执 `formal-backup-evidence.json` 及脱敏 8 天事件历史 `formal-backup-history.json`（`<= 16 KiB`，不含摘要路径）写入正式运维目录。服务器保留 10 GiB 磁盘最低余量。
+
+日备与本机原生恢复均为 `VERIFIED` 且主回执发布成功后，自动滚动保留最近 7 份密文（每天一份时约 7 天）。按修改时间、文件名降序取前 7 份，另保护上线基线和本轮日备摘要对应的密文。仅清理备份目录直属、文件名为 64 位小写十六进制摘要加 `.age` 的普通文件，跳过符号链接、`receipts/` 和其他子目录。自动清理失败记录 `FORMAL_BACKUP_PRUNE_FAILED`，已发布的核验结果保持有效。手动执行 `python -B -m ops.server.formal.backup_daily prune [--keep N]` 使用同一把锁和摘要保护，N 为正整数，默认 7，失败返回非零。
+
+正式监控仅对本机备份和本机恢复验证告警。日备和清理均无需 D 盘独立副本确认。需要额外副本时，仍可在 Windows 执行 `ops/local/pull_formal_backup.py` 取回同轮密文至已批准的 D 盘路径，核对大小、SHA-256 后登记回执。
 
 在运维目录准备原来源策略、私有的 `collection-data/raw-bodies` 与 `collection-data/tmp` 目录。用服务器原生证据库导出的公共日历基线核对 SHA-256，停止正式调度后，用候选代码执行 `manage.py configure_formal_collection activate --database <正式库> --calendar-seed <私有归档> --calendar-sha256 <摘要>`。同一声明重试使用同一份归档。检查正式库、Web 和两个计时器后启动正式调度，待旧租约过期并核对新代次。按原自然窗口检查正式 JobRun、源原件及数据表。
 

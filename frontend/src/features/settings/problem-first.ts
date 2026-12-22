@@ -389,7 +389,7 @@ export function problemGuidance(row: MonitorProblem) {
       recovery: '核对最新服务心跳和实际同步或投递结果。' }
   }
   if (row.root.startsWith('backup:')) return { owner: '请系统维护者核对。', next: backupAdvice,
-    recovery: '确认本轮备份、恢复验证和独立副本均有成功记录。' }
+    recovery: '确认本轮备份和恢复验证均有成功记录。' }
   if (row.root.startsWith('runtime:') || row.reason?.startsWith('WORKER_') || ['STOP_REQUESTED', 'STOP_REQUIRED'].includes(row.reason ?? ''))
     return { owner: '请系统维护者核对。', next: troubleshooting(row.reason), recovery: '复查最新巡检或任务回执，确认异常已消除。' }
   if (row.root.startsWith('risk:')) return {

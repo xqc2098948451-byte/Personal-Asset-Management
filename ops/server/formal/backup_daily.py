@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 from tempfile import NamedTemporaryFile
 from zoneinfo import ZoneInfo
 
@@ -20,6 +21,42 @@ RELEASE = Path(__file__).resolve().parents[3]
 JOURNAL = 'formal-backup-evidence.json'
 ORIGIN = 'https://110.42.240.113'
 BEIJING = ZoneInfo('Asia/Shanghai')
+DEFAULT_RETAIN_COUNT = 7
+
+
+def prune_backups(backups_dir=None, *, keep=DEFAULT_RETAIN_COUNT, preserve=()):
+    """Keep the newest archives plus protected digests, without traversing receipts."""
+    if type(keep) is not int or keep < 1:
+        raise ValueError('FORMAL_BACKUP_INVALID_KEEP')
+    root = backup_postgres.BACKUPS if backups_dir is None else Path(backups_dir)
+    protected = set(preserve)
+    archives = []
+    for path in root.iterdir():
+        if not re.fullmatch(r'[0-9a-f]{64}\.age', path.name):
+            continue
+        info = path.lstat()
+        if stat.S_ISREG(info.st_mode):
+            archives.append((info.st_mtime_ns, path.name))
+    archives.sort(reverse=True)
+    removed = []
+    for _, name in archives[keep:]:
+        path = root / name
+        if path.stem not in protected:
+            path.unlink()
+            removed.append(name)
+    return sorted(removed)
+
+
+def _prune_round(row, keep=DEFAULT_RETAIN_COUNT):
+    protected = [row['initial'].get('ciphertext_sha256')]
+    if 'daily' in row:
+        daily = row['daily']
+        digest = daily.get('ciphertext_sha256')
+        if digest is not None or daily.get('status') != 'FAILED':
+            protected.append(digest)
+    if any(not isinstance(value, str) or not re.fullmatch('[0-9a-f]{64}', value) for value in protected):
+        raise ValueError('FORMAL_BACKUP_JOURNAL_UNVERIFIED')
+    return prune_backups(keep=keep, preserve=protected)
 
 
 def scheduled_slot(at):
@@ -176,10 +213,20 @@ def run():
         finally:
             daily.setdefault('finished_at', datetime.now(timezone.utc).isoformat())
             try:
-                publish({**output, 'daily': daily})
+                output['daily'] = daily
+                publish(output)
             except Exception:
                 record_failure('publish', started)
                 raise
+        if daily['status'] == output['restore']['status'] == 'VERIFIED':
+            try:
+                _prune_round(output)
+            except Exception:
+                # Retention failures must not invalidate the published recovery proof.
+                try:
+                    print('FORMAL_BACKUP_PRUNE_FAILED', flush=True)
+                except OSError:
+                    pass
         print(f'Formal daily backup and native restore verified: {tables} tables, {guards} guards.')
 
 
@@ -221,6 +268,8 @@ def main():
     operations.add_parser('check-schema')
     operations.add_parser('refresh-schema')
     operations.add_parser('run')
+    prune = operations.add_parser('prune')
+    prune.add_argument('--keep', type=int, default=DEFAULT_RETAIN_COUNT)
     ack = operations.add_parser('acknowledge')
     ack.add_argument('digest')
     ack.add_argument('size', type=int)
@@ -235,13 +284,19 @@ def main():
                 backup_postgres.provision(refresh=True)
         elif args.operation == 'run':
             run()
+        elif args.operation == 'prune':
+            with locked_journal() as row:
+                _private_directory(backup_postgres.BACKUPS)
+                removed = _prune_round(row, args.keep)
+                print(f'Formal backup archives removed: {len(removed)}.')
         else:
             acknowledge(args.digest, args.size)
     except Exception as exc:
         # Keep account data, subprocess arguments and credentials out of the journal.
         known = ('FORMAL_BACKUP_SOURCE_SCHEMA_CHANGED', 'FORMAL_BACKUP_SCHEMA_UNVERIFIED',
                  'FORMAL_BACKUP_SOURCE_COPY_UNVERIFIED', 'FORMAL_BACKUP_JOURNAL_UNVERIFIED',
-                 'FORMAL_BACKUP_COPY_MISMATCH', 'FORMAL_BACKUP_SLOT_PRECEDES_CUTOVER')
+                 'FORMAL_BACKUP_COPY_MISMATCH', 'FORMAL_BACKUP_SLOT_PRECEDES_CUTOVER',
+                 'FORMAL_BACKUP_INVALID_KEEP')
         reason = str(exc) if isinstance(exc, ValueError) and str(exc) in known else 'FORMAL_BACKUP_FAILED'
         if args.operation == 'check-schema':
             print(json.dumps({'status': 'PRECHECK_REFUSED', 'reason': reason}), flush=True)

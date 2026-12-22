@@ -36,8 +36,8 @@ const restoreLabel = computed(() => {
 <template>
   <section class="backup-section bento-card" :class="{ 'common-card backup-card': formal }" aria-labelledby="backup-title" data-backup>
     <h2 id="backup-title">数据备份</h2>
-    <dl v-if="formal" class="backup-facts">
-      <div v-for="(title, key) in { daily: '本机备份', restore: '本机恢复验证', independent: '独立副本' }" :key="key">
+    <dl v-if="formal" class="backup-facts formal-facts">
+      <div v-for="(title, key) in { daily: '本机备份', restore: '本机恢复验证' }" :key="key">
         <dt>{{ title }}</dt>
         <dd class="routine-reading">
           <span class="status-badge" :data-state="formalEvidence?.[key].status ?? 'PENDING'">{{ routineLabels[formalEvidence?.[key].status ?? 'PENDING'] }}</span>
@@ -49,7 +49,7 @@ const restoreLabel = computed(() => {
         <dd v-if="formalEvidence?.[key].failure_stage" class="stage">{{ failureStage(formalEvidence[key].failure_stage) }}时失败</dd>
       </div>
     </dl>
-    <p v-if="formal && [formalEvidence?.daily, formalEvidence?.restore, formalEvidence?.independent].some(row => row?.status !== 'VERIFIED')" class="note">{{ backupAdvice }}</p>
+    <p v-if="formal && [formalEvidence?.daily, formalEvidence?.restore].some(row => row?.status !== 'VERIFIED')" class="note">{{ backupAdvice }}</p>
     <p v-if="formal && formalEvidence?.initial.status === 'VERIFIED'" class="note initial-evidence">
       <strong>上线前基线核验</strong>
       独立密文取回及 PostgreSQL 原生恢复已核验 {{ when(formalEvidence.initial.restored_at) }}，
@@ -80,6 +80,7 @@ button { margin-top: 10px; background: transparent; color: var(--pam-accent); bo
 h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
 .backup-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
 .backup-facts { gap: 8px; }
+.formal-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .backup-facts > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); overflow-wrap: anywhere; }
 dt, .note { font-size:12px; color:var(--pam-muted); }
 dd { margin:4px 0 0; font-weight:600; }.note { font-weight:400; }

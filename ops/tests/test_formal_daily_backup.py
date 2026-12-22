@@ -1,5 +1,101 @@
 from datetime import datetime, timezone
+from contextlib import nullcontext, redirect_stdout
+from io import StringIO
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import Mock, patch
+
+from ops.server.formal import backup_daily as backup
+
+
+class RetentionTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.files = [self.root / f'{i:064x}.age' for i in range(12)]
+        for i, path in enumerate(self.files):
+            path.touch()
+            os.utime(path, (100 + i, 100 + i))
+        self.row = dict(initial=dict(cutover_at='2025-01-01T00:00:00+00:00',
+                                     ciphertext_sha256=self.files[0].stem),
+                        binding={}, kind='test', schema_version=1)
+        self.enterContext(patch.object(backup.backup_postgres, 'BACKUPS', self.root))
+        self.enterContext(patch.object(backup, '_private_directory'))
+        self.lock = self.enterContext(patch.object(backup, 'locked_journal', return_value=nullcontext(self.row)))
+        self.stdout = self.enterContext(redirect_stdout(StringIO()))
+
+    def test_rolling_order_and_unrelated_entries(self):
+        receipts = self.root / 'receipts'
+        receipts.mkdir()
+        (self.root / ('f' * 64 + '.age')).mkdir()
+        ignored = [receipts / self.files[0].name, self.root / 'bad.age', self.root / ('G' * 64 + '.age'),
+                   self.root / ('A' * 64 + '.age'), self.root / ('a' * 64 + '.json')]
+        for path in ignored:
+            path.touch()
+        os.utime(self.files[4], (105, 105))
+        self.assertEqual(backup.prune_backups(self.root), [p.name for p in self.files[:5]])
+        self.assertTrue(all(p.exists() for p in ignored + self.files[5:]))
+
+    def test_symlink_is_not_counted_or_removed(self):
+        link = self.root / ('a' * 64 + '.age')
+        try:
+            link.symlink_to(self.files[-1])
+        except OSError:
+            # Windows can deny symlink creation. Exercise the same lstat branch.
+            import stat
+            link.touch()
+            original = Path.lstat
+            self.enterContext(patch.object(Path, 'lstat', lambda p: os.stat_result((stat.S_IFLNK,) + (0,) * 9)
+                                           if p == link else original(p)))
+        self.assertEqual(backup.prune_backups(), [p.name for p in self.files[:5]])
+        self.assertTrue(link.exists())
+
+    def run_backup(self, publish):
+        def success(release, sealed, *, on_stage):
+            sealed(self.files[1].stem, 123)
+            return 10, 2
+
+        with (patch.object(backup.backup_postgres, 'backup_and_restore', success),
+              patch.object(backup, 'publish', publish)):
+            backup.run()
+
+    def test_verified_round_without_independent_receipt(self):
+        def published(row):
+            self.assertNotIn('independent', row)
+            self.assertEqual([row[k]['status'] for k in ('daily', 'restore')], ['VERIFIED'] * 2)
+            self.assertTrue(all(p.exists() for p in self.files))
+
+        self.run_backup(published)
+        self.assertEqual(sorted(self.root.iterdir()), self.files[:2] + self.files[5:])
+
+    def test_failed_publication_never_prunes(self):
+        with (patch.object(backup, 'record_failure'), self.assertRaises(OSError)):
+            self.run_backup(Mock(side_effect=OSError()))
+        self.assertEqual(sorted(self.root.iterdir()), self.files)
+
+    def test_cleanup_error_is_redacted_and_nonfatal(self):
+        with patch.object(backup, 'prune_backups', side_effect=OSError('private path')):
+            self.run_backup(lambda row: None)
+        self.assertIn('FORMAL_BACKUP_PRUNE_FAILED', self.stdout.getvalue())
+        self.assertNotIn('private path', self.stdout.getvalue())
+
+    def test_locked_prune_command(self):
+        self.row['daily'] = dict(status='VERIFIED', ciphertext_sha256=self.files[1].stem)
+        with patch('sys.argv', ['backup_daily', 'prune', '--keep', '2']):
+            self.assertEqual(backup.main(), 0)
+        self.lock.assert_called_once_with()
+        self.assertEqual(sorted(self.root.iterdir()), self.files[:2] + self.files[-2:])
+        with patch('sys.argv', ['backup_daily', 'prune', '--keep', '0']):
+            self.assertEqual(backup.main(), 1)
+        self.assertIn('FORMAL_BACKUP_INVALID_KEEP', self.stdout.getvalue())
+
+    def test_missing_cutover_digest_blocks_prune(self):
+        del self.row['initial']['ciphertext_sha256']
+        with patch('sys.argv', ['backup_daily', 'prune']):
+            self.assertEqual(backup.main(), 1)
+        self.assertIn('FORMAL_BACKUP_JOURNAL_UNVERIFIED', self.stdout.getvalue())
+        self.assertEqual(sorted(self.root.iterdir()), self.files)
 
 
 class DailyBackupTest(unittest.TestCase):
@@ -71,6 +167,8 @@ def test_backup_failure_receipt_is_redacted_and_bound(tmp_path, monkeypatch, cap
     monkeypatch.setattr(daily, '_private_directory', lambda path: None)
     publish = Mock()
     monkeypatch.setattr(daily, 'publish', publish)
+    prune = Mock()
+    monkeypatch.setattr(daily, '_prune_round', prune)
     for stage in ('export', 'encrypt', 'publish', 'restore', 'verify'):
         def fail(release, sealed, *, on_stage):
             if stage in ('restore', 'verify'):
@@ -81,6 +179,7 @@ def test_backup_failure_receipt_is_redacted_and_bound(tmp_path, monkeypatch, cap
         monkeypatch.setattr(daily.backup_postgres, 'backup_and_restore', fail)
         with pytest.raises(RuntimeError):
             daily.run()
+        prune.assert_not_called()
         journal = publish.call_args.args[0]
         lane = 'restore' if stage in ('restore', 'verify') else 'daily'
         assert journal[lane]['status'] == 'FAILED' and 'stage' not in journal[lane]

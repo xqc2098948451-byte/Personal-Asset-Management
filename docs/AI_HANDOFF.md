@@ -22,8 +22,8 @@
 | `backend/pam/backup/schema_compat.py` | 历史备份模式兼容链（**每次新增 `accounts` / `history` / `managed_accounts` / `market` / `strategy` 迁移后必须登记到此文件，否则 CI 备份回放会拦截**） |
 | `frontend/src/views/`, `features/` & `charts/` | Vue 3 + TypeScript + Vite 前端（v9「暮山紫霭 / 午夜雾蓝」液态玻璃双主题、ECharts SVG 图表与系统监控血缘/时间轴交互） |
 | `ops/local/release_formal.ps1` / `release_android.ps1` | 正式发布脚本。单次 SSH 探测现网基线并执行累计 CI 覆盖门禁；纯后端改动默认复用已上线前端静态产物（可传 `-ForceFrontendBuild` 强制重编）；联动前端改动时复用单次 `npm ci` / `vue-tsc` 与隔离 `dist-android` 输出，启用 Gradle 缓存（可用 `-SkipAndroid` / `-SyncAndroid`）并执行远端 `.release.lock` 锁外解包与阶段 `[TIMING]` 计时 |
-| `ops/server/formal/backup_daily.py` | 正式日备、服务器原生恢复及同轮独立副本回执 |
-| `ops/local/pull_formal_backup.py` | 取回正式日备密文至本机 D 盘并登记核验结果 |
+| `ops/server/formal/backup_daily.py` | 正式日备、服务器原生恢复、自动滚动保留最近 7 份密文 |
+| `ops/local/pull_formal_backup.py` | 可选取回正式日备密文至本机 D 盘并登记核验结果 |
 
 ---
 
@@ -95,7 +95,9 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 - **初始基线冻结文档**：`docs/BASELINE_MANIFEST.md`、`docs/BUSINESS_BASELINE.md`、`docs/FRONTEND_BASELINE.md`、`docs/REQUIREMENTS_TRACEABILITY.md` 为项目初期冻结基线参考；日常维护仅更新 `docs/CURRENT_VERSION.md` 与 `docs/DEVELOPMENT_STATUS.md`（早期演练流水归档于 `docs/archive/`）。
 - **正式服务器目录边界（严禁删除）**：`pam-formal/`、`pam-formal-runtime/`、`pam-formal-releases/`（现役 + 上一版回滚）、`pam-formal-current`、`SERVER_INDEX.md`，以及 **`pam-formal-staging/config/`（日备引导凭据与加密密钥）与 `pam-formal-staging/backups/`（日备密文与发布暂存根目录）**。
 
-正式备份三项状态取自 `/home/pamtest/pam-formal/operations/formal-backup-evidence.json`，并同步发布 8 天脱敏事件历史 `/home/pamtest/pam-formal/operations/formal-backup-history.json`（供管理员监控时间轴回溯展示）。使用 `ops/local/pull_formal_backup.py` 取回同轮密文到 `D:/Asset Manage/pam-formal-independent-backups`，核对大小和 SHA-256 后登记独立副本。 [备份运行手册](../ops/server/formal/README.md)
+正式备份状态取自 `/home/pamtest/pam-formal/operations/formal-backup-evidence.json`，并同步发布 8 天脱敏事件历史 `/home/pamtest/pam-formal/operations/formal-backup-history.json`（供管理员监控时间轴回溯展示）。
+
+仓库实现（未部署核验）在日备和本机原生恢复均通过且主回执发布成功后，自动滚动保留最近 7 份密文（每日一份时约 7 天），另保护上线基线和本轮日备。手动 `prune [--keep N]` 共用日备锁。日备与清理无需 D 盘确认，正式 Web 监控仅展示和告警本机备份与恢复验证两项例行状态。API 保留 `formal_backup.independent` 以兼容 Android 4.6.0。仍可用 `ops/local/pull_formal_backup.py` 取回同轮密文到 `D:/Asset Manage/pam-formal-independent-backups`，核对大小和 SHA-256 后登记独立副本。 [备份运行手册](../ops/server/formal/README.md)
 
 ---
 

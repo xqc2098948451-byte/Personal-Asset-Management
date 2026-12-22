@@ -89,7 +89,6 @@ const problems = computed(() => {
   else for (const [key, name, impact] of [
     ['daily', '本机备份', '今天的数据可能还没有可用的备份。'],
     ['restore', '本机恢复验证', '尚不能确认本轮备份可以还原。'],
-    ['independent', '独立副本', '本机故障时，可能无法从其他位置取回备份。'],
   ] as const) {
     const record = backups[key]
     if (record.status === 'VERIFIED') continue

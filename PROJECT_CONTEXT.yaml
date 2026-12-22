@@ -181,8 +181,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 250,
-   "summary": "v4.6.0(P0+P1): Caddy压缓存、ECharts异步/Canvas、总览bootstrap聚合、SNAPSHOT专查、基金池批读与债券现金流完整上下文缓存、公开目录IndexedDB脱敏缓存；监控兼容Vanguard/Invesco/SAFE与旧EID解析回执查询。",
+   "revision": 251,
+   "summary": "v4.6.0(P0+P1)+监控兼容SAFE/Vanguard；仓库新增(未部署)AdminSystemView/BackupStatus/problem-first去独立副本告警与卡片，保留contracts.ts兼容Android 4.6.0。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -254,8 +254,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 179,
-   "summary": "发布脚本支持PAM_RELEASE_WORK_ROOT覆盖（跨Linux/Win测试）、累计CI覆盖门禁、纯后端复用已部署前端、单次前端构建与Gradle缓存及远端锁外解包。 复核工作区已有 Caddy 哈希静态资源缓存及压缩配置，未部署。",
+   "revision": 180,
+   "summary": "发布脚本支持缓存复用与锁外解包；仓库新增(未部署)backup_daily.py日备核验后自动滚动保留最近7份.age（保护基线与当前轮次）及prune子命令，不再要求D盘独立副本回执。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -296,8 +296,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 130,
-   "summary": "后端CI按实测均衡拆为8个并行分片（含dca_deduction三分片）并保留uv缓存与按需磁盘清理，修复Linux下pwsh跨平台路径匹配单测，前端CI启用npm与Playwright缓存。 复核已有 Caddy 模板回归用例与 P1 展示缓存边界，索引工具逻辑未变。",
+   "revision": 131,
+   "summary": "8分片并行后端CI(uv缓存)与前端Playwright缓存；新增test_formal_daily_backup.py 7份滚动留存与prune用例，CI目标清单与索引工具未变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -624,10 +624,10 @@
   },
   "fingerprints_lf_sha256": {
    "backend": "bb9e6b792011e8cdec0c88bcfe7794bc6cf0f8a6e63cc3c2beaa0257a5b72253",
-   "frontend": "198602b8f361d2b7021c5a09af974559a6b3a27620394f3b0fe65d7951bcf7d9",
-   "tooling": "74d9b5d98d03494905826bd65818341f8b7c86a415b14ff5465777f574b0a599",
+   "frontend": "26d4ccec491fe1edd81951130c5a94f50576df3834c322fa2699553287079010",
+   "tooling": "b4b5f88c3b1b0bc5070239b63a5362002338cfca44750491f17a1b5ee48fa509",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "ff9bd2912ab9db4afd9842cf3aa09ae92f009ad1de43c1d83bd665e860de1914"
+   "references": "a9ed2ff21868b8ab904524e8e08c5fa99f2fc9d72937e682ffdf1a278ea49174"
   }
  }
 }

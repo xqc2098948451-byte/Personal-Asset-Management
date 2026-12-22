@@ -7,6 +7,7 @@ import PipelineTopology from './PipelineTopology.vue'
 import { buildTopology } from './monitor-topology'
 import { useMonitorSelection } from './useMonitorSelection'
 import FormalOperations from './FormalOperations.vue'
+import { backupAdvice } from './format'
 import { adminSettingsData, readAdminHealth } from './contracts'
 import { fixtureTransport, wire } from '../../../tests/fixtures/read'
 
@@ -178,6 +179,32 @@ it.each([false, true, false])('loads calendar evidence independently when its dr
   } finally { wrapper.unmount(); request.mockRestore() }
 })
 
+
+it('shows only verified local backup and restore when the independent receipt is pending', async () => {
+  const baseline = wire.assets.health
+  const verified = { status: 'VERIFIED', checked_at: occurredAt }
+  const backup = {
+    initial: { status: 'PENDING', captured_at: null, restored_at: null, restored_tables: null, database_guards: null },
+    daily: verified, restore: verified, independent: { status: 'PENDING', checked_at: null },
+  }
+  const response = { ...baseline, data: { ...baseline.data, formal_backup: backup } }
+  expect(readAdminHealth(response).formal_backup).toMatchObject(backup)
+  const transport = fixtureTransport({ '/api/v1/system/health/': response })
+  const request = vi.spyOn(api, 'request').mockImplementation(transport.request)
+  const wrapper = mount(AdminSystemView)
+  try {
+    await flushPromises()
+    const card = wrapper.get('[data-backup]')
+    expect(card.findAll('.formal-facts dt').map(item => item.text())).toEqual(['本机备份', '本机恢复验证'])
+    expect(card.text()).not.toContain('独立副本')
+    expect(card.text()).not.toContain(backupAdvice)
+    expect(wrapper.find('[data-problem-root="backup:independent"]').exists()).toBe(false)
+    expect(wrapper.get('[data-current-problems]').text()).not.toContain('独立副本')
+  } finally {
+    wrapper.unmount()
+    request.mockRestore()
+  }
+})
 
 it('prioritizes protective stops, separates alerts and distinguishes previous recovery evidence', async () => {
   const runtime = {
