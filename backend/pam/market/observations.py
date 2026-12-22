@@ -27,6 +27,26 @@ def select_latest(source_id, semantic_key, *, through_date=None, captured_by=Non
         observations = observations.filter(created_at__lte=captured_by)
     latest_day = observations.order_by("-as_of_date").values("as_of_date")[:1]
     rows = list(observations.filter(as_of_date=Subquery(latest_day)).order_by("id"))
+    return select_current(rows)
+
+
+def latest_groups(sources, keys, **filters):
+    # Keep all ties on the latest date for correction and conflict checks.
+    from collections import defaultdict
+    from django.db.models import F, Window
+    from django.db.models.functions import DenseRank
+
+    rows = Observation.objects.filter(source__in=sources, semantic_key__in=keys, **filters
+        ).select_related('source', 'evidence').annotate(day_rank=Window(
+            DenseRank(), partition_by=[F('source_id'), F('semantic_key')],
+            order_by=F('as_of_date').desc())).filter(day_rank=1).order_by('-id')
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row.source_id, row.semantic_key].append(row)
+    return groups
+
+
+def select_current(rows):
     if not rows:
         return Selection("MISSING", ())
     superseded = correction_predecessors(rows)

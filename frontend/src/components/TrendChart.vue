@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { theme } from '../features/theme/seasonal-theme'
-import { init } from '../charts/echarts'
 import type { AssetTrendChartData } from '../charts/options'
 import ChartPanel from './ChartPanel.vue'
 
 defineProps<{ chart: AssetTrendChartData }>()
 
-const createChart: NonNullable<InstanceType<typeof ChartPanel>['$props']['createChart']> = element => {
-  const chart = init(element, undefined, { renderer: 'svg' })
+const createChart: NonNullable<InstanceType<typeof ChartPanel>['$props']['createAsyncChart']> = async (element, signal) => {
+  const { init } = await import('../charts/echarts')
+  if (signal.aborted) return
+  const chart = init(element, undefined, { renderer: 'canvas' })
   return {
     setOption(options, notMerge) {
       const dark = theme.value === 'dark'
@@ -42,5 +43,5 @@ const createChart: NonNullable<InstanceType<typeof ChartPanel>['$props']['create
 </script>
 
 <template>
-  <ChartPanel :chart="chart" :show-data-table="false" :create-chart="createChart" />
+  <ChartPanel :chart="chart" :show-data-table="false" :create-async-chart="createChart" />
 </template>

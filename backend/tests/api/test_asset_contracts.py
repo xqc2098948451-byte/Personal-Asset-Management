@@ -280,3 +280,26 @@ def test_overview_leaves_missing_daily_projection_unwritten(asset_publication, a
 def test_no_downstream_or_forbidden_resource(resource):
     with pytest.raises(Resolver404):
         resolve(url(resource))
+
+
+def test_bootstrap_matches_same_run(asset_publication, asset_browser):
+    from pam.api.display_snapshot_registry import get_spec
+    assert get_spec(url('overview/bootstrap')).scope == 'ACCOUNT'
+    body = asset_browser.get(url('overview/bootstrap')).json()
+    data = body['data']
+    returns = data.pop('asset_returns')
+    flag = data.pop('emergency_in_strategic_denominator')
+    assert data == asset_browser.get(url('overview')).json()['data']
+    assert flag == asset_browser.get(url('cash')).json()['data']['emergency_in_strategic_denominator']
+    for route in ('bonds', 'equity', 'gold'):
+        original = asset_browser.get(url(route)).json()
+        assert original['run_id'] == body['run_id']
+        assert returns[route] == original['data']['cost_xirr' if route == 'bonds' else 'unrealized_return']
+
+
+def test_cashflows_reuses_sorted_rows(asset_publication, asset_browser, monkeypatch):
+    from pam.api import bonds
+    path = url('bonds/cashflows')
+    assert asset_browser.get(path + '?limit=1').status_code == 200
+    monkeypatch.setattr(bonds, '_sorted_cashflows', lambda *_: pytest.fail('rebuilt on page change'))
+    assert asset_browser.get(path + '?limit=1&offset=1').status_code == 200

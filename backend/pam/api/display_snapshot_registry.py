@@ -25,7 +25,7 @@ class Spec:
 
 
 _SPECS = [Spec('/api/v1/' + name + '/', 'ACCOUNT') for name in
-          ('overview', 'equity', 'bonds', 'gold', 'cash', 'risk', 'goals', 'finance/coverage', 'system/fund-checks')]
+          ('overview', 'overview/bootstrap', 'equity', 'bonds', 'gold', 'cash', 'risk', 'goals', 'finance/coverage', 'system/fund-checks')]
 _SPECS += [
     Spec('/_display/account-health/', 'ACCOUNT', max_age=120),
     Spec(BOND_TRIAL_CONTEXT_PATH, 'ACCOUNT', max_age=60),

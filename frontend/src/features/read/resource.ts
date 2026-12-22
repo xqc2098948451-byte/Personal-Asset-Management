@@ -7,7 +7,7 @@ export type ReadTransport = ManualTransport
 export function problem(error: unknown): string {
   return formatError(error)
 }
-type CacheOptions = { key: string | (() => string); transport: ReadTransport; freshForMs?: number; coalesce?: boolean }
+type CacheOptions<T> = { restorePublic?: () => Promise<T | undefined>; key: string | (() => string); transport: ReadTransport; freshForMs?: number; coalesce?: boolean }
 type Snapshot<T> = { value: T; receivedAt: string }
 const transports = new WeakMap<ReadTransport, number>()
 let transportSequence = 0, requestSequence = 0, sessionVersion = 0
@@ -24,6 +24,17 @@ watch(() => [api.state.sessionEpoch, api.state.authenticated], () => {
 }, { flush: 'sync' })
 const copy = <T>(value: T): T => typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value)) as T
 
+function equalJson(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false
+  if (Array.isArray(left)) return Array.isArray(right) && left.length === right.length
+    && left.every((item, i) => equalJson(item, right[i]))
+  if (Array.isArray(right)) return false
+  const keys = Object.keys(left)
+  return keys.length === Object.keys(right).length && keys.every(key =>
+    Object.hasOwn(right, key) && equalJson((left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key]))
+}
+
 function pruneSnapshots(transport: number) {
   const entries = readQueryClient.getQueryCache().findAll({ queryKey: ['display', transport] })
     .filter(entry => entry.state.fetchStatus === 'idle')
@@ -34,7 +45,7 @@ function pruneSnapshots(transport: number) {
 }
 
 /** Opt-in caches contain decoded display DTOs only, never command/preview contexts. */
-export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
+export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions<T>,
   options?: { immediate?: boolean; retainErrorWhileRefreshing?: boolean; refreshOnKeyChange?: boolean }) {
   const value = shallowRef<T | null>(null), busy = ref(false), error = ref(''), receivedAt = ref<string | null>(null)
   let generation = 0, active = false
@@ -66,19 +77,26 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
     busy.value = true
     if (!options?.retainErrorWhileRefreshing) error.value = ''
     try {
+      // Disk never satisfies a refresh. A late read cannot overwrite a network response.
+      if (value.value === null && cache?.restorePublic) {
+        void cache.restorePublic().then(saved => {
+          if (saved !== undefined && isCurrent() && busy.value && requestedVersion === version()
+            && value.value === null) value.value = saved
+        }).catch(() => undefined)
+      }
       const shared = identity && cache?.coalesce !== false
       const result = await readQueryClient.fetchQuery({
         queryKey: shared ? identity : ['uncached', ++requestSequence],
         queryFn: async () => ({ value: await loader(), receivedAt: new Date().toISOString() }),
         gcTime: shared ? 300_000 : 0,
         staleTime: 0,
+        structuralSharing: false,
       })
       if (!isCurrent()) return
       if (requestedVersion !== version()) { invalidated = true; return }
-      const next = identity ? copy(result.value) : result.value
       // Read contracts are JSON-only. Retain object identity on an unchanged
       // snapshot so mounted tables, chart tooltips and drafts stay undisturbed.
-      if (value.value === null || JSON.stringify(value.value) !== JSON.stringify(next)) value.value = next
+      if (!equalJson(value.value, result.value)) value.value = identity ? copy(result.value) : result.value
       receivedAt.value = result.receivedAt
       error.value = ''
       if (identity && !shared) readQueryClient.setQueryData(identity, result)

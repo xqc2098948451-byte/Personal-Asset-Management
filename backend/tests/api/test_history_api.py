@@ -13,7 +13,13 @@ def test_category_before_pagination_and_effective_export(history_api, history_br
     commit_snapshot_amendment(preview, owner_id=owner, token=preview.token)
     path = '/api/v1/history/?limit=1&category='
     for category, target in [('SNAPSHOT', monthly), ('SEMI_ANNUAL', half), ('ANNUAL', annual)]:
-        body = history_browser.get(path + category).json()
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        with CaptureQueriesContext(connection) as sql:
+            body = history_browser.get(path + category).json()
+        if category == 'SNAPSHOT':
+            assert not any(name in row['sql'].lower() for row in sql
+                           for name in ('historicalreport', 'reportamendment'))
         assert body['pagination']['count'] == 1
         assert body['data'][0]['artifact_id'] == str(target.pk)
     assert history_browser.get(path + 'REPORT').status_code == 400

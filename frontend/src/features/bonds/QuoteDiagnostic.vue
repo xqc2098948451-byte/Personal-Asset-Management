@@ -4,7 +4,7 @@ import { useAutoRefresh } from '../read/auto-refresh'
 import { readDiagnostic, updateNames, outcomeNames, phaseName, diagnosticReason } from './diagnostic'
 const props = defineProps<{ transport: ReadTransport }>()
 const resource = useResource(() => readDiagnostic(props.transport))
-useAutoRefresh(resource.refresh, () => resource.busy.value)
+useAutoRefresh(resource.refresh, () => resource.busy.value, 60_000, () => !!resource.error.value)
 const when = (value: string | null) => value ? new Date(value).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（北京时间）' : '尚未记录'
 </script>
 <template>

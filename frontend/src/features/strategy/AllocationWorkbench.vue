@@ -172,7 +172,7 @@ async function requestPlan(apply:boolean) {
     if (id === requestId) message.value='计划不可用，请刷新后核对估值批次和金额。'
   } finally { if (id === requestId) pending.value=false }
 }
-useAutoRefresh(refresh,()=>busy.value || pending.value)
+useAutoRefresh(refresh,()=>busy.value || pending.value, 60_000, () => !!error.value)
 const capped = computed(()=>mode.value === 'EXISTING_CASH' ? value.value?.capped : simulation.value?.plan.us_equity_capped)
 </script>
 <template>

@@ -6,12 +6,11 @@ import { installFinancialUnload } from './api/financial-unload'
 import SeasonalBackdrop from './components/SeasonalBackdrop.vue'
 import { installAndroidAdapters } from './features/mobile/android'
 import { applyTheme } from './features/theme/seasonal-theme'
-import { nextRoute, prefetchMainRoutes } from './router/index'
+import { nextRoute } from './router/index'
 import SessionEntryView from './views/SessionEntryView.vue'
 const router = useRouter(), route = useRoute()
 let removeUnload: (() => void) | undefined
 let removeAndroidAdapters: (() => void) | undefined
-let prefetchTimer: number | undefined
 watchEffect(applyTheme, { flush: 'sync' })
 onMounted(() => {
   removeUnload = installFinancialUnload(window, () => unresolvedMutations)
@@ -20,18 +19,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   removeUnload?.()
   removeAndroidAdapters?.()
-  window.clearTimeout(prefetchTimer)
 })
 watch(() => api.state.authenticated, authenticated => {
   if (authenticated === false && route.meta.requiresSession) {
     void router.replace({ name: 'login', query: { next: nextRoute(route.path) } })
-  } else if (authenticated === true && api.state.role !== 'ACCOUNT_ADMIN') {
-    window.clearTimeout(prefetchTimer)
-    if (typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(() => prefetchMainRoutes(), { timeout: 2000 })
-    } else {
-      prefetchTimer = window.setTimeout(prefetchMainRoutes, 1500)
-    }
   }
 }, { immediate: true })
 </script>

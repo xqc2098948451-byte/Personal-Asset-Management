@@ -18,8 +18,7 @@ def assessment_summary(ctx):
         rebalance_assessment=ctx.assessment['rebalance_assessment'])
 
 
-@asset_get(daily_scope='overview')
-def overview(ctx, query):
+def overview_data(ctx):
     data = {key: metric(ctx, 'allocation.' + name) for key, name in (
         ('personal_total', 'personal_total'), ('strategic_base', 'strategic_base'),
         ('equity', 'equity'), ('bond', 'bond'), ('gold', 'gold'),
@@ -35,4 +34,22 @@ def overview(ctx, query):
         valuation_date_vector=ctx.input_dates, **assessment_summary(ctx),
         goal_summary=None, goal_summary_reason='GOAL_RESOURCE_PENDING_WU025',
         monthly_trend=None, monthly_trend_reason='HISTORY_RESOURCE_PENDING_WU026')
+    return data
+
+
+@asset_get(daily_scope='overview')
+def overview(ctx, query):
+    return overview_data(ctx), None
+
+
+@asset_get(daily_scope='overview')
+def bootstrap(ctx, query):
+    data = overview_data(ctx)
+    data['emergency_in_strategic_denominator'] = ctx.manifest['strategy_configuration']['parameters'][
+        'cash.emergency.include_in_strategic_denominator']['value']
+    data['asset_returns'] = {
+        'bonds': metric(ctx, 'bond_portfolio.cost_xirr', 'DECIMAL_RATE'),
+        'equity': metric(ctx, 'equity.unrealized_return', 'fraction'),
+        'gold': metric(ctx, 'gold.unrealized_return', 'fraction'),
+    }
     return data, None

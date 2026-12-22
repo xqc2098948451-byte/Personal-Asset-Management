@@ -6,7 +6,7 @@ import CashView from '../../views/CashView.vue'
 import EquityView from '../../views/EquityView.vue'
 import { api } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
-import type { ReadTransport } from './resource'
+import { useResource, type ReadTransport } from './resource'
 
 const mounted: Array<{ unmount(): void }> = []
 beforeEach(() => {
@@ -91,6 +91,35 @@ describe('automatic page reads', () => {
     expect(refresh).toHaveBeenCalledTimes(2)
     await vi.advanceTimersByTimeAsync(30_001)
     expect(refresh).toHaveBeenCalledTimes(4)
+  })
+  it('backs off on a resolved resource failure and resets after recovery', async () => {
+    const load = vi.fn().mockResolvedValueOnce('ok').mockRejectedValueOnce(new Error('offline')).mockResolvedValue('ok')
+    mounted.push(mount(defineComponent({ setup() {
+      const page = useResource(load)
+      useAutoRefresh(page.refresh, () => page.busy.value, 30_000, () => !!page.error.value)
+      return () => h('div')
+    } })))
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(60_000)
+    window.dispatchEvent(new Event('focus'))
+    expect(load).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(load).toHaveBeenCalledTimes(3)
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(load).toHaveBeenCalledTimes(4)
+  })
+  it('backs off after repeated cash resource errors even when refresh resolves', async () => {
+    const { reads } = setup(async () => { throw new Error('offline') })
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(reads()).toBe(3)
+    await vi.advanceTimersByTimeAsync(60_000)
+    window.dispatchEvent(new Event('focus'))
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushPromises()
+    expect(reads()).toBe(3)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(reads()).toBe(4)
   })
   it('does not overlap pending reads or read after logout/unmount', async () => {
     let resolve!: (v: unknown) => void

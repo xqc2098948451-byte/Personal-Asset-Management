@@ -61,7 +61,7 @@ def research_snapshot():
                 purpose='RESEARCH_ONLY_NOT_PURCHASE_OR_VALUATION_INPUT')
 
 
-def live_research_snapshot(*, owner_id=None):
+def live_research_snapshot(*, owner_id=None, public=False):
     """Operational projection: missing DB data stays missing, never a seed value."""
     from dataclasses import asdict
     from django.core.exceptions import ValidationError
@@ -76,7 +76,7 @@ def live_research_snapshot(*, owner_id=None):
 
     scope = identity_scope()
     from .nav_collection_scope import read_nav_codes, nav_mode
-    active = read_nav_codes(at=timezone.now(), owner_id=owner_id)
+    active = set() if public else read_nav_codes(at=timezone.now(), owner_id=owner_id)
     fee_reasons = {}
     profiles, fees = {}, current_fee_payloads(timezone.now(), reasons=fee_reasons)
     observed = None

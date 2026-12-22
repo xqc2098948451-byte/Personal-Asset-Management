@@ -24,4 +24,4 @@ def gold_pool(owner_id, query):
     kind = query.get('kind', 'quarter')
     if kind not in ('quarter', 'annual'):
         raise AssetReadError('INVALID_REQUEST', 400)
-    return pool(kind, owner_id=owner_id)
+    return pool(kind, owner_id=owner_id, public=owner_id is None)

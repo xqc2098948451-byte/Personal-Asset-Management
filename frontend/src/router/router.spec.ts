@@ -2,9 +2,29 @@ import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiClient } from '../api/client'
-import { createAppRouter, installRouteScroll, navigation, nextRoute } from './index'
+import { createAppRouter, installRouteScroll, navigation, nextRoute, prefetchRoute } from './index'
 
 describe('frozen navigation and server session boundary', () => {
+  it('prefetches only the intended route and respects reduced data usage', async () => {
+    const target = vi.spyOn(navigation[1], 'component').mockRejectedValue(new Error('offline'))
+    const other = vi.spyOn(navigation[2], 'component')
+    const connection = { saveData: true }
+    vi.stubGlobal('navigator', { connection })
+    try {
+      prefetchRoute('/equity')
+      expect(target).not.toHaveBeenCalled()
+      connection.saveData = false
+      prefetchRoute('/equity')
+      prefetchRoute('/equity')
+      expect(target).toHaveBeenCalledOnce()
+      await Promise.resolve()
+      prefetchRoute('/equity')
+      expect(target).toHaveBeenCalledTimes(2)
+      expect(other).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
   it('has the eight navigation routes and redirects the retired risk page', async () => {
     expect(navigation.map(item => [item.path, item.label])).toEqual([
       ['/overview', '总览'], ['/equity', '股票'], ['/bonds', '债券'], ['/gold', '黄金'],

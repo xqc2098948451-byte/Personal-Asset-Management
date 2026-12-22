@@ -19,7 +19,7 @@ from pam.history.daily_assets import period_daily_series
 from pam.history.models import MonthlySnapshot, HistoricalReport, SnapshotAmendment, ReportAmendment
 from pam.history.views import HistoryView
 from .common import (AssetReadError, PAGINATION_PARAMETERS, envelope_response, method_not_allowed,
-    page, pagination_query, single_query)
+    page, queryset_page, pagination_query, single_query)
 from .metrics import public_value
 from .read_cache import ReadCache
 
@@ -180,24 +180,29 @@ def history_list(request):
     q = query(request)
     with read_transaction():
         snapshots = MonthlySnapshot.objects.filter(owner=request.user)
-        reports = HistoricalReport.objects.filter(owner=request.user)
         category = q.pop('category', None)
         if category == 'SNAPSHOT':
-            reports = reports.none()
-        elif category:
-            snapshots = snapshots.none()
-            reports = reports.filter(report_kind=category.replace('_', ''))
-        rows = [('SNAPSHOT', pk, period) for pk, period in snapshots.values_list('pk', 'period')]
-        rows += [('REPORT', pk, period) for pk, period in reports.values_list('pk', 'report_end_period')]
-        rows.sort(key=lambda v: (-int(v[2].replace('-', '')), v[0], str(v[1])))
-        selected, pagination = page(rows, q)
-        artifacts = {
-            kind: queryset.in_bulk([pk for row_kind, pk, _ in selected if row_kind == kind])
-            for kind, queryset in [('SNAPSHOT', snapshots), ('REPORT', reports)]
-        }
+            monthly, pagination = queryset_page(snapshots.order_by('-period', 'pk'), q)
+            selected = [('SNAPSHOT', row.pk, row.period) for row in monthly]
+            artifacts = {'SNAPSHOT': {row.pk: row for row in monthly}}
+        else:
+            reports = HistoricalReport.objects.filter(owner=request.user)
+            if category:
+                snapshots = snapshots.none()
+                reports = reports.filter(report_kind=category.replace('_', ''))
+            rows = [('SNAPSHOT', pk, period) for pk, period in snapshots.values_list('pk', 'period')]
+            rows += [('REPORT', pk, period) for pk, period in reports.values_list('pk', 'report_end_period')]
+            rows.sort(key=lambda v: (-int(v[2].replace('-', '')), v[0], str(v[1])))
+            selected, pagination = page(rows, q)
+            artifacts = {
+                kind: queryset.in_bulk([pk for row_kind, pk, _ in selected if row_kind == kind])
+                for kind, queryset in [('SNAPSHOT', snapshots), ('REPORT', reports)]
+            }
         chains = defaultdict(list)
         for kind, model, field in [('SNAPSHOT', SnapshotAmendment, 'original_snapshot_id'),
                                   ('REPORT', ReportAmendment, 'original_report_id')]:
+            if not artifacts.get(kind):
+                continue
             for pk, *binding in model.objects.filter(**{field + '__in': artifacts[kind]}).order_by('pk').values_list(
                     field, *_CHAIN_FIELDS):
                 chains[kind, pk].append(tuple(binding))

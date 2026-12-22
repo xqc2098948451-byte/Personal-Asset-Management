@@ -1,5 +1,5 @@
 import { init, use } from 'echarts/core'
-import { BarChart, GraphChart, LineChart, PieChart } from 'echarts/charts'
+import { BarChart, LineChart, PieChart } from 'echarts/charts'
 import {
   DatasetComponent,
   DataZoomComponent,
@@ -9,11 +9,10 @@ import {
   TitleComponent,
   TooltipComponent,
 } from 'echarts/components'
-import { SVGRenderer } from 'echarts/renderers'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 
 use([
   BarChart,
-  GraphChart,
   LineChart,
   PieChart,
   DatasetComponent,
@@ -23,6 +22,7 @@ use([
   MarkLineComponent,
   TitleComponent,
   TooltipComponent,
+  CanvasRenderer,
   SVGRenderer,
 ])
 

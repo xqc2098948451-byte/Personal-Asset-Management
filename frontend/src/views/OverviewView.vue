@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { snapshotCurrent, useSnapshotClock } from '../features/read/display-snapshot'
-import PortfolioHoldingsOverview from '../features/overview/PortfolioHoldingsOverview.vue'
 import GoalMilestones from '../components/GoalMilestones.vue'
 import { maskMoney } from '../features/theme/privacy'
 import RiskTimeline from '../features/risk/RiskTimeline.vue'
 import RealPerformance from '../features/overview/RealPerformance.vue'
 import { RouterLink } from 'vue-router'
-import { computed, ref, nextTick, onDeactivated } from 'vue'
+import { computed, defineAsyncComponent, ref, nextTick, onDeactivated } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import { assetTrend, performancePeriods, preLaunchMonths, trendEnd, trendPeriods, windowStart, type PerformancePeriod, type TrendPeriod } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
 import ChartPanel from '../components/ChartPanel.vue'
@@ -27,6 +26,7 @@ import { loadMonthly } from '../features/read/monthly'
 import type { AssetCategory } from '../features/read/daily-assets'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
+const PortfolioHoldingsOverview = defineAsyncComponent(() => import('../features/overview/PortfolioHoldingsOverview.vue'))
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
 const performanceVisible = ref(false)
@@ -71,24 +71,45 @@ function reproductionFailed(raw:unknown) {
   const value=record(raw)
   return value.calculation_reproduced === false || value.baseline_parity_ok === false
 }
+async function summary() {
+  const path = '/api/v1/overview/bootstrap/'
+  try {
+    const value = await client.request(path)
+    if (value !== undefined) return { value, inline: true, cash: null }
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404)
+      && !(error instanceof Error && error.message === 'No synthetic fixture for ' + path)) throw error
+  }
+  const [main, cash] = await Promise.allSettled([client.request('/api/v1/overview/'), client.request('/api/v1/cash/')])
+  if (main.status === 'rejected') throw main.reason
+  return { value: main.value, inline: false, cash }
+}
 async function loadOverview() {
-  const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1',
+  const [main, goals, coverageResult] = await Promise.allSettled([
+    summary(), client.request('/api/v1/goals/'), client.request('/api/v1/finance/coverage/'),
+  ])
+  if (main.status === 'rejected') throw main.reason
+  const { value, inline, cash: cashResult } = main.value
+  const overview = readEnvelope(value, 'asset-read-v1',
     raw => ({...overviewData(raw), unreproduced:reproductionFailed(raw)}))
   let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = '', coverage: ReturnType<typeof repaymentCoverage> | null = null
   const snapshots = [{ label: '总览估值与风险', snapshot: overview.snapshot }]
-  const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/'), client.request('/api/v1/finance/coverage/')])
-  try { if (results[0].status === 'rejected') throw results[0].reason
-    goal = readEnvelope(results[0].value, 'risk-goal-read-v1', goalData); sameRun(overview, goal)
+  try { if (goals.status === 'rejected') throw goals.reason
+    goal = readEnvelope(goals.value, 'risk-goal-read-v1', goalData); sameRun(overview, goal)
     snapshots.push({ label: '长期目标', snapshot: goal.snapshot ?? null })
   } catch (cause) { goal = null; goalProblem = problem(cause) }
-  try { if (results[1].status === 'rejected') throw results[1].reason
-    const cash = readEnvelope(results[1].value, 'asset-read-v1', shape({ emergency_in_strategic_denominator: bool })); sameRun(overview, cash)
+  const extra = inline ? record(record(value).data) : null
+  const inlineReturns = extra ? returnSources.map(source =>
+    returnRow(record(extra.asset_returns)[source.path], source)) : null
+  if (extra) denominator = bool(extra.emergency_in_strategic_denominator)
+  else if (cashResult) try { if (cashResult.status === 'rejected') throw cashResult.reason
+    const cash = readEnvelope(cashResult.value, 'asset-read-v1', shape({ emergency_in_strategic_denominator: bool })); sameRun(overview, cash)
     snapshots.push({ label: '现金配置', snapshot: cash.snapshot })
     denominator = cash.data.emergency_in_strategic_denominator
   } catch (cause) { denominatorProblem = problem(cause) }
-  if (results[2].status === 'fulfilled') {
+  if (coverageResult.status === 'fulfilled') {
     try {
-      const response = readEnvelope(results[2].value, 'asset-read-v1', raw => {
+      const response = readEnvelope(coverageResult.value, 'asset-read-v1', raw => {
         const decoded = repaymentCoverage(raw)
         if (reproductionFailed(raw) || reproductionFailed(record(raw).forecast)) return invalid()
         return decoded
@@ -98,7 +119,7 @@ async function loadOverview() {
       coverage = response.data
     } catch { coverage = null }
   }
-  return { snapshots, overview, goal, goalProblem, denominator, denominatorProblem, coverage }
+  return { snapshots, inlineReturns, overview, goal, goalProblem, denominator, denominatorProblem, coverage }
 }
 const page = useResource(loadOverview, { key: 'overview:summary', transport: client })
 const history = useResource(() => loadMonthly(client, 'all'), { key: 'overview:full-monthly-trend', transport: client })
@@ -109,32 +130,31 @@ const returnSources = [
   { path: 'equity', field: 'unrealized_return', key: 'equity.unrealized_return', name: '股票浮动收益率' },
   { path: 'gold', field: 'unrealized_return', key: 'gold.unrealized_return', name: '黄金浮动收益率' },
 ]
+function returnRow(raw: unknown, source: typeof returnSources[number]) {
+  const value = raw === undefined ? null : metric(raw)
+  if (value && (value.metric_key !== source.key || !['fraction', 'DECIMAL_RATE'].includes(value.unit))) return invalid()
+  return { value: value?.state === 'EVALUATED' ? value.value : null,
+    missing: value ? reason(value.not_evaluated_reason) : '本批次未提供', failed: false }
+}
 const returns = useResource(async () => {
   const overview = page.value.value?.overview
-  if (!overview) return null
+  if (!overview || page.value.value?.inlineReturns) return null
   return Promise.all(returnSources.map(async source => {
     try {
-      const response = readEnvelope(await client.request(`/api/v1/${source.path}/`), 'asset-read-v1', data => {
-        const raw = record(data)[source.field]
-        if (raw === undefined) return null
-        const value = metric(raw)
-        if (value.metric_key !== source.key || !['fraction', 'DECIMAL_RATE'].includes(value.unit)) return invalid()
-        return value
-      })
+      const response = readEnvelope(await client.request(`/api/v1/${source.path}/`), 'asset-read-v1',
+        data => returnRow(record(data)[source.field], source))
       sameRun(overview, response)
-      const value = response.data
-      return { value: value?.state === 'EVALUATED' ? value.value : null,
-        missing: value ? reason(value.not_evaluated_reason) : '本批次未提供', failed: false }
+      return response.data
     } catch (cause) {
       return { value: null, missing: problem(cause), failed: true }
     }
   }))
 }, { key: () => {
   const overview = page.value.value?.overview
-  return overview ? `overview:returns:${overview.run_id}:${overview.strategy_version_id}:${overview.data_generation}` : ''
+  return overview && !page.value.value?.inlineReturns ? `overview:returns:${overview.run_id}:${overview.strategy_version_id}:${overview.data_generation}` : ''
 }, transport: client })
 const returnSummary = computed(() => {
-  const rows = returns.value.value
+  const rows = state.value?.inlineReturns ?? returns.value.value
   const combinedFunds = rows?.[1]?.value != null && rows?.[2]?.value != null
   return rows?.map((row, index) => {
     const name = index === 2 && combinedFunds ? '黄金' : returnSources[index]!.name
@@ -145,7 +165,8 @@ const returnSummary = computed(() => {
     return { name, value: sign + value + '%', suffix: index === 1 && combinedFunds ? '，' : '。', tone: 'signed-' + tone }
   })
 })
-useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value)
+useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value, 60_000,
+  () => !!(page.error.value || history.error.value))
 const allocations = computed(() => data.value ? [
   { key: 'equity' as const, name: '股票', path: '/equity', color: 'var(--pam-equity, #547edb)', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
   { key: 'bond' as const, name: '债券', path: '/bonds', color: 'var(--pam-bond, #2b9a83)', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { init } from '../../charts/echarts'
+import { init } from '../../charts/graph-echarts'
 import { graphHeight, monitorOptions } from '../../charts/monitor-options'
 import { holdingFundName } from '../equity/fund-names'
 import { theme } from '../theme/seasonal-theme'

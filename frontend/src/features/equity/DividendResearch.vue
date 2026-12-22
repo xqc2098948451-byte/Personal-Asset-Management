@@ -11,7 +11,8 @@ import { useAutoRefresh } from '../read/auto-refresh'
 import { deviationTone, fixedDecimal } from '../read/format'
 import { percent } from '../fund-returns/sort'
 import { sortPoolByFee, type FeeOrder } from './fee-sort'
-import { decodeDividendResearch, navReason } from './dividend-research'
+import { dividendCatalog } from '../read/public-catalog'
+import { navReason } from './dividend-research'
 import { decodeDividendReturns, type DividendBenchmarkMode } from './dividend-returns'
 import { feeDeviationNote, periodLabel, type ReturnKind } from './pool-presentation'
 import { matchesPurchase } from './pool'
@@ -19,7 +20,9 @@ import { matchesPurchase } from './pool'
 const props = withDefaults(defineProps<{ transport?: ReadTransport; kind?: ReturnKind; active?: boolean; selected?: boolean }>(), { active: true, selected: true })
 const emit = defineEmits<{ 'update:kind': [value: ReturnKind] }>()
 const client = props.transport ?? api
-const page = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
+const catalog = dividendCatalog(client)
+const page = useResource(catalog.load, { key: 'equity:dividend-research', transport: client,
+  freshForMs: 120_000, restorePublic: catalog.restorePublic })
 const selectedGroup = ref('ALL'), selectedIndex = ref('ALL'), offset = ref(0), pageSize = 10
 const purchaseChannel = ref('ALL')
 const purchaseStatus = ref('ALL')
@@ -83,7 +86,8 @@ watch(selectedGroup, () => { if (!indexes.value.some(method => method.index_code
 watch(benchmarkMode, () => { comparisonOrder.value = 'DEFAULT' })
 watch([selectedGroup, selectedIndex, feeOrder, comparisonOrder, returnKind, purchaseStatus, purchaseChannel], () => { offset.value = 0 })
 watch([filtered, sorted], ([, members]) => { if (offset.value >= members.length) offset.value = 0 })
-useAutoRefresh(() => Promise.all([page.refresh(), returns.refresh(), notices.refresh()]), () => !props.active || page.busy.value || returns.busy.value)
+useAutoRefresh(() => Promise.all([page.refresh(), returns.refresh(), notices.refresh()]), () => !props.active || page.busy.value || returns.busy.value || notices.state.busy.value, 60_000,
+  () => !!(page.error.value || returns.error.value || notices.state.error.value))
 function toggleSort(column: 'fee' | 'comparison') {
   const selected = column === 'fee' ? feeOrder : comparisonOrder
   const next = selected.value === 'ASC' ? 'DESC' : 'ASC'

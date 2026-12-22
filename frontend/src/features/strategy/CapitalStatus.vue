@@ -81,7 +81,7 @@ async function execute(action: 'REARM' | 'PAUSE' | 'RESERVE', event?: Saving) {
   await refresh()
 }
 onMounted(refresh)
-useAutoRefresh(refresh, () => busy.value)
+useAutoRefresh(refresh, () => busy.value, 60_000, () => !!error.value)
 </script>
 
 <template>

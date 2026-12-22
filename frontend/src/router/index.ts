@@ -5,10 +5,9 @@ import { api, ApiClient } from '../api/client'
 import { tokenFromHash } from '../features/managed-accounts/contracts'
 import AppShell from '../layouts/AppShell.vue'
 import LoginView from '../views/LoginView.vue'
-import OverviewView from '../views/OverviewView.vue'
 
 export const navigation = [
-  { path: '/overview', label: '总览', component: OverviewView },
+  { path: '/overview', label: '总览', component: () => import('../views/OverviewView.vue') },
   { path: '/equity', label: '股票', component: () => import('../views/EquityView.vue') },
   { path: '/bonds', label: '债券', component: () => import('../views/BondsView.vue') },
   { path: '/gold', label: '黄金', component: () => import('../views/GoldView.vue') },
@@ -23,15 +22,14 @@ export const adminNavigation = [
   { path: '/admin/system', name: 'admin-system', label: '系统监控', icon: '⌁', component: () => import('../views/AdminSystemView.vue') },
 ] as const
 
-let prefetchedMain = false
-export function prefetchMainRoutes() {
-  if (prefetchedMain) return
-  prefetchedMain = true
-  for (const item of navigation) {
-    if (typeof item.component === 'function') {
-      void Promise.resolve((item.component as () => Promise<unknown>)()).catch(() => {})
-    }
-  }
+const prefetched = new Set<string>()
+export function prefetchRoute(path: string) {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (connection?.saveData || prefetched.has(path)) return
+  const target = [...navigation, ...adminNavigation].find(item => item.path === path)
+  if (!target) return
+  prefetched.add(path)
+  void target.component().catch(() => prefetched.delete(path))
 }
 
 export function nextRoute(value: unknown): string {

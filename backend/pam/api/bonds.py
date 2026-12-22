@@ -176,17 +176,27 @@ def quotes(ctx, query):
 
 @asset_get(selectors=('instrument_code',), paginated=True)
 def cashflows(ctx, query):
+    from .read_cache import response_cache
+    code = query.get('instrument_code')
+    key = ('bond-cashflows', ctx.manifest['owner_id'], ctx.run_id, ctx.strategy_version_id,
+           ctx.data_generation, code)
+    data = response_cache.get_or_build(key, lambda: _sorted_cashflows(ctx, code))
+    data = data.copy()
+    data['cashflows'], pagination = page(data['cashflows'], query)
+    return data, pagination
+
+
+def _sorted_cashflows(ctx, code):
     # WU021 v1 has no persisted cashflow output or complete exact convention
     # inputs. A newer current contract is never substituted into this run.
     holdings = account_facts(ctx, 'bond')
-    code = query.get('instrument_code')
     if code is not None and code not in {h['asset_code'] for h in holdings}:
         raise AssetReadError('NOT_FOUND', 404)
     output=[];ready_holdings=set()
     for h in holdings:
         if code is not None and h['asset_code']!=code:continue
         prefix='bond.'+h['revision_id']+'.cashflow.'
-        for key in sorted(ctx.metrics):
+        for key in ctx.metrics:
             if key.startswith(prefix):
                 output.append(dict(instrument_code=h['asset_code'], date=key[len(prefix):],
                     holding_id=h['holding_id'], revision_id=h['revision_id'], bank_code=h['bank_code'],
@@ -194,13 +204,12 @@ def cashflows(ctx, query):
                 if output[-1]['amount']['state'] == 'EVALUATED':
                     ready_holdings.add((h['holding_id'], h['asset_code']))
     output.sort(key=lambda r:(r['date'],r['instrument_code'],r['holding_id']))
-    rows, pagination = page(output, query)
     contracts = [dict(instrument_code=l['data']['code'], contract_revision_id=l['identity'])
         for l in ctx.manifest['market'] if l['model'] == 'bond_instrument_revision'
         and l['data']['code'] in {h['asset_code'] for h in holdings}
         and (code is None or code == l['data']['code'])]
     eligible={(h['holding_id'], h['asset_code']) for h in holdings if code is None or h['asset_code']==code}
     full=bool(eligible)and eligible<=ready_holdings
-    return dict(cashflows=rows, coverage='FULL'if full else'PARTIAL'if output else'NOT_EVALUATED', status='EVALUATED'if full else'NOT_EVALUATED',
+    return dict(cashflows=output, coverage='FULL'if full else'PARTIAL'if output else'NOT_EVALUATED', status='EVALUATED'if full else'NOT_EVALUATED',
         reason='CONTRACTUAL_DATE_ESTIMATE'if full else'CASHFLOW_PARTIAL'if output else'CASHFLOW_INPUT_UNAVAILABLE', contract_revisions=contracts,
-        run_id=ctx.run_id, valuation_binding='IN_CURRENT_RUN', unit='CNY'), pagination
+        run_id=ctx.run_id, valuation_binding='IN_CURRENT_RUN', unit='CNY')

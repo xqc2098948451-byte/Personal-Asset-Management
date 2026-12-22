@@ -76,6 +76,10 @@ function optionalRecord(value: unknown): Record<string, unknown> | undefined {
 }
 const record = (value: unknown) => optionalRecord(value) ?? {}
 
+function monitorSchema(version: unknown) {
+  return version === 'system-monitor-v1' || version === 'system-monitor-v2'
+}
+
 export class ApiClient {
   readonly state = reactive({
     authenticated: null as boolean | null, role: null as SessionRole | null, accountId: null as number | null,
@@ -85,7 +89,7 @@ export class ApiClient {
   private lastUsername: string | null = null
   private lastAccountId: number | null = null
   private reads = new Map<string, Promise<unknown>>()
-  private conditional = new Map<string, { etag: string | null; collectors: string | null; value: unknown; size: number }>()
+  private conditional = new Map<string, { etag: string | null; collectors: string | null; json: string; size: number }>()
   private readEpoch = 0
   /** Decoded display caches must also invalidate reads taken during a write. */
   get readVersion(): string { return `${this.state.sessionEpoch}:${this.readEpoch}` }
@@ -191,9 +195,9 @@ export class ApiClient {
           cache: 'no-store', redirect: 'error', signal: controller?.signal, body: pdf?.file ?? body })
       if (response.status === 304) {
         if (!prior || timedOut || version !== this.readVersion) throw new ApiError(304, 'INVALID_RESPONSE')
-        const cached = structuredClone(prior.value)
+        const cached = JSON.parse(prior.json) as unknown
         if (monitor && (!prior.etag || response.headers.get('ETag') !== prior.etag
-            || record(cached).schema_version !== 'system-monitor-v1' || accountId !== this.state.accountId)) {
+            || !monitorSchema(record(cached).schema_version) || accountId !== this.state.accountId)) {
           this.conditional.delete(cacheKey)
           throw new ApiError(304, 'INVALID_RESPONSE')
         }
@@ -216,7 +220,13 @@ export class ApiClient {
         return cached as T
       }
       let value: unknown
-      try { value = await response.json() } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
+      let wire: string | undefined
+      try {
+        if (mayCache && response instanceof Response && response.headers.has('ETag')) {
+          wire = await response.text()
+          value = JSON.parse(wire)
+        } else value = await response.json()
+      } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
       if (timedOut) throw new ApiError(0, 'READ_TIMEOUT')
       if (pdf) assertSession()
       if (!response.ok) {
@@ -248,24 +258,26 @@ export class ApiClient {
       const collectors = health ? response.headers.get('X-PAM-Collectors') : null
       const payload = record(value)
       if (health && payload.collectors_ref !== undefined) {
-        const previous = record(record(prior?.value).data).collectors
+        const previous = record(record(prior && JSON.parse(prior.json)).data).collectors
         if (!collectors || collectors !== prior?.collectors || collectors !== payload.collectors_ref
             || !previous || version !== this.readVersion) {
           this.conditional.delete(cacheKey)
           throw new ApiError(0, 'INVALID_RESPONSE')
         }
-        record(payload.data).collectors = structuredClone(previous)
+        record(payload.data).collectors = previous
+        wire = undefined
         delete payload.collectors_ref
       }
       const etag = response.headers.get('ETag')
       if (monitor && prior === this.conditional.get(cacheKey)) this.conditional.delete(cacheKey)
       if (mayCache && (!etag || etag.length <= 128)
-          && (monitor ? etag && payload.schema_version === 'system-monitor-v1' && !('display_snapshot' in payload)
+          && (monitor ? etag && monitorSchema(payload.schema_version) && !('display_snapshot' in payload)
             : (etag && payload.display_snapshot) || (collectors && /^[a-f0-9]{64}$/.test(collectors) && record(payload.data).collectors))
           && version === this.readVersion && !timedOut) {
-        const size = JSON.stringify(value).length * 2
+        const json = wire ?? JSON.stringify(value)
+        const size = json.length * 2
         this.conditional.delete(cacheKey)
-        if (size <= 8 * 1024 * 1024) this.conditional.set(cacheKey, { etag, collectors, value: structuredClone(value), size })
+        if (size <= 8 * 1024 * 1024) this.conditional.set(cacheKey, { etag, collectors, json, size })
         while (this.conditional.size > 80 || [...this.conditional.values()].reduce((sum, entry) => sum + entry.size, 0) > 8 * 1024 * 1024) {
           this.conditional.delete(this.conditional.keys().next().value!)
         }

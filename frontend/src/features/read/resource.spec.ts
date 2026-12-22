@@ -54,7 +54,7 @@ describe('shared immutable read lifecycle and DTO boundary', () => {
     expect(result.points[11]!.strategyId).toBe('ec2e96e1-4503-5e47-b6db-b3f43e40df28')
   })
   it('builds monthly trends directly from index summaries including unavailable values', async () => {
-    const path = '/api/v1/history/?limit=100&offset=0'
+    const path = '/api/v1/history/?limit=100&offset=0&category=SNAPSHOT'
     const index = clone(wire.history.list)
     const month = index.data.find(item => item.artifact_kind === 'SNAPSHOT')!
     Object.assign(month, { valuation_date: '2026-10-31', personal_total: '123456.78',

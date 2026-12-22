@@ -116,7 +116,8 @@ async function chainPage(next: number) {
   await refocus('[aria-label="' + (forward && more || !forward && !next ? '下一页更正链' : '上一页更正链') + '"]:not(:disabled)')
 }
 async function refresh() { if (locked.value) return; flushEditDraft(); editPreview(); await catalog.refresh(); if (selected.value) await detail.refresh() }
-useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.value !== null || catalog.busy.value || detail.busy.value)
+useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.value !== null || catalog.busy.value || detail.busy.value, 60_000,
+  () => !!(catalog.error.value || (selected.value && detail.error.value)))
 </script>
 <template>
   <div class="read-page history-page">

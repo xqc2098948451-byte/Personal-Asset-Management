@@ -57,7 +57,9 @@ async function refreshBudget() {
 const refreshAfterSave = usePostSaveRefresh(refreshBudget, () => page.value.value?.cash.data_generation, client)
 const value = page.value
 const data = computed(() => value.value?.cash.data)
-useAutoRefresh(refreshBudget, () => page.busy.value || expenseList.busy.value)
+// Preserve one normal recovery interval before backing off repeated budget failures.
+useAutoRefresh(refreshBudget, () => page.busy.value || expenseList.busy.value, 60_000,
+  () => !!(page.error.value || expenseList.error.value), 2)
 const activeTab = ref('accounts'), calibrating = ref(false)
 const cashPage = ref<HTMLElement|null>(null)
 const compactLayout = useCompactAssetLayout(cashPage, 800)

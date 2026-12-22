@@ -11,7 +11,7 @@ import {
   watchAndroidUpdateReturns, androidReleaseVersion, cancelAndroidDownload, downloadSize, checkAndroidUpdate, downloadAndroidUpdate, type AndroidUpdate, type AndroidUpdateProgress,
 } from '../features/mobile/update'
 import { theme, toggleTheme } from '../features/theme/seasonal-theme'
-import { adminNavigation, navigation } from '../router/index'
+import { adminNavigation, navigation, prefetchRoute } from '../router/index'
 const signingOut = ref(false)
 const error = ref('')
 const sidebarKey = 'pam-sidebar-collapsed'
@@ -281,7 +281,7 @@ async function logout() {
       <nav id="main-nav" aria-label="主导航">
         <div v-for="group in groups" :key="group.label" class="nav-group">
           <span v-if="group.label" class="nav-title">{{ group.label }}</span>
-          <RouterLink v-for="item in group.items" :key="item.path" class="nav-item"
+          <RouterLink v-for="item in group.items" :key="item.path" class="nav-item" @pointerenter="prefetchRoute(item.path)" @focusin="prefetchRoute(item.path)"
             :to="item.path" :title="item.label" :aria-label="item.label">
             <LineIcon class="nav-icon" :name="navIcons[item.path]" />
             <span class="nav-label">{{ item.label }}</span>
@@ -326,7 +326,7 @@ async function logout() {
       </main>
     </div>
     <nav class="mobile-nav" aria-label="移动导航">
-      <RouterLink v-for="item in mobileTabs" :key="item.path" class="mobile-tab" :to="item.path">
+      <RouterLink v-for="item in mobileTabs" :key="item.path" class="mobile-tab" @touchstart.passive="prefetchRoute(item.path)" @focusin="prefetchRoute(item.path)" :to="item.path">
         <LineIcon class="nav-icon" :name="navIcons[item.path]" />
         <span>{{ item.label }}</span>
       </RouterLink>
@@ -343,7 +343,7 @@ async function logout() {
         <button type="button" class="mobile-more-close" :disabled="signingOut" @click="closeMore">关闭</button>
       </div>
       <div class="mobile-more-links">
-        <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" :to="item.path" @click="closeMore">
+        <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" @pointerenter="prefetchRoute(item.path)" @focusin="prefetchRoute(item.path)" :to="item.path" @click="closeMore">
           <LineIcon class="nav-icon" :name="navIcons[item.path]" />
           {{ item.label }}
         </RouterLink>

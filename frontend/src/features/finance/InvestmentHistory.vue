@@ -11,7 +11,7 @@ const decode = shape({ data: shape({ lookup: nullable(text), records: list(shape
   module: oneOf('equity', 'gold', 'bond'), instrument_code: text, as_of_date: day,
   kind: oneOf('BUY', 'SELL', 'COUPON', 'REDEMPTION'), amount: decimal, removed_cost: decimal, realized_pl: decimal, interest: decimal })) }) })
 const page = useResource(async () => decode(await props.transport.request('/api/v1/investments/settlements/')).data.records, { key: 'finance:settlements', transport: props.transport })
-useAutoRefresh(page.refresh, () => page.busy.value)
+useAutoRefresh(page.refresh, () => page.busy.value, 60_000, () => !!page.error.value)
 const rows = computed(() => page.value.value ?? [])
 const kinds = { BUY: '买入', SELL: '卖出', COUPON: '票息到账', REDEMPTION: '本金兑付' }
 </script>

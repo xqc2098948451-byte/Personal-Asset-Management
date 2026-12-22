@@ -80,6 +80,33 @@ def health_response(request, body):
     return json_response(request, body, headers=headers)
 
 
+def bind_nav_modes(path, body, owner_id):
+    """Only the per-request copy may reflect a book's scheduled share codes."""
+    from pam.market.nav_collection_scope import nav_mode, read_nav_codes
+
+    active = read_nav_codes(at=timezone.now(), owner_id=owner_id)
+    if path == '/api/v1/equity/fund-pool/':
+        for row in body['data']['members']:
+            code, nav = row['share_code'], row['candidate_nav']
+            nav['nav_collection_mode'] = nav_mode(code, active)
+            if nav['status'] == 'MISSING':
+                nav['reason'] = 'ACCEPTED_CANDIDATE_NAV_UNAVAILABLE' if code in active else 'ON_DEMAND_NOT_HELD'
+    elif path == '/api/v1/gold/fund-pool/':
+        for row in body['rows']:
+            code = row['code']
+            row['nav_collection_mode'] = nav_mode(code, active)
+            if row['nav_status'] == 'MISSING':
+                row['nav_reason'] = 'OFFICIAL_NAV_NOT_COLLECTED' if code in active else 'ON_DEMAND_NOT_HELD'
+    else:
+        for record in body['records']:
+            for share in record['shares']:
+                code, live = share['code'], share.get('live_nav')
+                if live:
+                    share['nav_collection_mode'] = live['nav_collection_mode'] = nav_mode(code, active)
+                    if live['status'] == 'MISSING':
+                        live['reason'] = 'OFFICIAL_NAV_NOT_COLLECTED' if code in active else 'ON_DEMAND_NOT_HELD'
+
+
 def cached_response(request, query, *, daily_scope=None, require_current=False):
     if not enabled():
         return None
@@ -112,6 +139,8 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
             parent = parent[key]
         key = spec.page_field[-1]
         parent[key], body['pagination'] = page(parent[key], query)
+    if spec.path in ('/api/v1/equity/fund-pool/', '/api/v1/gold/fund-pool/', '/api/v1/equity/dividend-research/'):
+        bind_nav_modes(spec.path, body, request.user.pk)
     if spec.path == '/api/v1/system/health/':
         from .system import operational_read
         from .system_health import live_health_overlay, account_health

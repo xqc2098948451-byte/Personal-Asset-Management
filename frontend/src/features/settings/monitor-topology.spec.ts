@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import * as charts from '../../charts/echarts'
+import * as charts from '../../charts/graph-echarts'
 import { readSourcePage, readTimeline } from './contracts'
 import { flushPromises, mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'

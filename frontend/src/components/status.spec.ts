@@ -84,12 +84,41 @@ describe('chart mapping and lifecycle', () => {
     expect(w.get('[role="img"]').attributes('aria-label')).toContain(chart.description)
     w.unmount()
   })
+  it('mounts collapsed rows only on first expansion', async () => {
+    const w = mount(ChartPanel, { props: { chart, collapsedTable: true,
+      createChart: () => ({ resize: vi.fn(), dispose: vi.fn(), setOption: vi.fn() }) } })
+    const details = w.get('details')
+    expect(w.find('tbody').exists()).toBe(false)
+    details.element.open = true
+    await details.trigger('toggle')
+    expect(w.findAll('tbody tr')).toHaveLength(chart.dates.length)
+    details.element.open = false
+    await details.trigger('toggle')
+    expect(w.findAll('tbody tr')).toHaveLength(chart.dates.length)
+    w.unmount()
+  })
   it('can show a chart without an additional visible data table', () => {
     const w = mount(ChartPanel, { props: { chart, showDataTable: false } })
     expect(w.get('[role="img"]').attributes('aria-label')).toContain(chart.description)
     expect(w.find('summary').exists()).toBe(false)
     expect(w.find('table').exists()).toBe(false)
     w.unmount()
+  })
+  it('cancels pending chart creation on unmount and disposes a late result', async () => {
+    const dispose = vi.fn(), setOption = vi.fn()
+    let release!: () => void
+    const pending = new Promise<void>(resolve => { release = resolve })
+    const createAsyncChart = vi.fn(async (_element: HTMLElement, signal: AbortSignal) => {
+      await pending
+      return { dispose, setOption, resize: vi.fn(), signal }
+    })
+    const w = mount(ChartPanel, { props: { chart, createAsyncChart } })
+    w.unmount()
+    expect(createAsyncChart.mock.calls[0]![1].aborted).toBe(true)
+    release()
+    await createAsyncChart.mock.results[0]!.value
+    expect(setOption).not.toHaveBeenCalled()
+    expect(dispose).toHaveBeenCalledOnce()
   })
   it('resizes and disposes its own ECharts instance and observer', async () => {
     const resize = vi.fn(), dispose = vi.fn(), setOption = vi.fn(), disconnect = vi.fn()

@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 201,
-   "summary": "随v4.5.0双端上线（f046358f）：V10跳过T类+730d分块回溯+红利/黄金伞形；修币种/分类/基准/黄金隔离；三池按需日更。",
+   "revision": 202,
+   "summary": "随v4.5.0双端上线（f046358f）：V10跳过T类+730d分块回溯+红利/黄金伞形；修币种/分类/基准/黄金隔离；三池按需日更。 P1 本地优化基金与黄金净值批量读取，按来源和语义键保留最新日全部修订及冲突，未改变采集范围。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -50,7 +50,9 @@
     "backend/pam/market/dividend_fee_parser.py",
     "backend/pam/market/gold_collectors.py",
     "backend/tests/market/test_purchase_monitor_v8.py",
-    "backend/tests/collector/test_us_equity_reviewed.py"
+    "backend/tests/collector/test_us_equity_reviewed.py",
+    "backend/pam/market/observations.py",
+    "backend/pam/market/gold_store.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -144,8 +146,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 65,
-   "summary": "现金页突出可用余额、负值及快照时效，可展开扣减明细；调整日程、对账、校准与偿债覆盖展示，计算口径不变。",
+   "revision": 66,
+   "summary": "复核原工作区现金流水刷新间隔与失败重试，聚合读取沿用应急金分母配置。现金页突出可用余额、负值及快照时效，可展开扣减明细；调整日程、对账、校准与偿债覆盖展示，计算口径不变。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -179,8 +181,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 247,
-   "summary": "随v4.5.0同步上线Web与Android（53）：三池接口/前端统一省流量按需净值提示；多规则/合并限额、渠道筛选与泳道标签修复。",
+   "revision": 248,
+   "summary": "随v4.5.0同步上线Web与Android（53）：三池接口/前端统一省流量按需净值提示；多规则/合并限额、渠道筛选与泳道标签修复。 P1 本地实现 ACCOUNT 总览聚合、月快照专查、基金池分页批读、债券现金流分代缓存。公开目录仅持久化解码白名单字段，未部署。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -217,7 +219,10 @@
     "frontend/src/features/history/PeriodReport.vue",
     "backend/pam/api/collection_lane_health.py",
     "backend/pam/api/equity.py",
-    "frontend/src/features/settings/CollectionTasks.vue"
+    "frontend/src/features/settings/CollectionTasks.vue",
+    "backend/pam/api/overview.py",
+    "frontend/src/features/read/public-catalog.ts",
+    "backend/tests/api/test_fund_cny_live.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -249,8 +254,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 178,
-   "summary": "发布脚本支持PAM_RELEASE_WORK_ROOT覆盖（跨Linux/Win测试）、累计CI覆盖门禁、纯后端复用已部署前端、单次前端构建与Gradle缓存及远端锁外解包。",
+   "revision": 179,
+   "summary": "发布脚本支持PAM_RELEASE_WORK_ROOT覆盖（跨Linux/Win测试）、累计CI覆盖门禁、纯后端复用已部署前端、单次前端构建与Gradle缓存及远端锁外解包。 复核工作区已有 Caddy 哈希静态资源缓存及压缩配置，未部署。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -274,7 +279,8 @@
     "backend/pam/authentication/account_purge.py",
     "ops/local/release_android.ps1",
     "ops/local/release_formal.ps1",
-    "backend/pam/backup/managed_private.py"
+    "backend/pam/backup/managed_private.py",
+    "ops/server/Caddyfile.in"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -290,8 +296,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 129,
-   "summary": "后端CI按实测均衡拆为8个并行分片（含dca_deduction三分片）并保留uv缓存与按需磁盘清理，修复Linux下pwsh跨平台路径匹配单测，前端CI启用npm与Playwright缓存。",
+   "revision": 130,
+   "summary": "后端CI按实测均衡拆为8个并行分片（含dca_deduction三分片）并保留uv缓存与按需磁盘清理，修复Linux下pwsh跨平台路径匹配单测，前端CI启用npm与Playwright缓存。 复核已有 Caddy 模板回归用例与 P1 展示缓存边界，索引工具逻辑未变。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -309,7 +315,9 @@
     "ops/tests/test_release_baselines.py",
     "ops/tests/test_release_android.py",
     "ops/tests/test_ci_workflow_contracts.py",
-    "docs/context/module-refs.md"
+    "docs/context/module-refs.md",
+    "ops/tests/test_caddy_template.py",
+    "docs/context/finance.yaml"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -615,11 +623,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "a3a7d26d86fc60ec6e9da37d00c3da0d29e31d86a89c8d9535d2eaf7906b9374",
-   "frontend": "e88399e6ff3031dc8a6958040d0c9cc8370c95b0adbcc9aebf1f2f42c0b30845",
-   "tooling": "fb1c9d749e1bbcd19d0d5ad0ab477f9290aa8e5d0dbff08d6905d60f88b4d082",
+   "backend": "a0df2d6e51d0f2f663ba203f3145b6d1210f7c5c70230898a70d04f368fc6e8c",
+   "frontend": "198602b8f361d2b7021c5a09af974559a6b3a27620394f3b0fe65d7951bcf7d9",
+   "tooling": "74d9b5d98d03494905826bd65818341f8b7c86a415b14ff5465777f574b0a599",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "476b4e63de0da8f6532e34fce6ddbe8cf3acceb7ddd05dfcb8a0a4c89111fa8a"
+   "references": "e1507f176b640e2b794fcfc20056ebf470e1dfe44b00968566fd5026f8ad515f"
   }
  }
 }

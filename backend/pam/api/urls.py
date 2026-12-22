@@ -79,6 +79,7 @@ urlpatterns = [
     endpoint_path('history/snapshots/<uuid:id>/amendments/commit/', history_mutations.snapshot_commit, name='history-snapshot-commit', methods=('post',)),
     endpoint_path('history/reports/<uuid:id>/amendments/preview/', history_mutations.report_preview, name='history-report-preview', methods=('post',)),
     endpoint_path('history/reports/<uuid:id>/amendments/commit/', history_mutations.report_commit, name='history-report-commit', methods=('post',)),
+    endpoint_path('overview/bootstrap/', overview.bootstrap, name='overview-bootstrap'),
     endpoint_path('overview/', overview.overview, name='overview'),
     endpoint_path('performance/', performance.performance, name='performance'),
     endpoint_path('export/', export.export_ledger, name='export'),

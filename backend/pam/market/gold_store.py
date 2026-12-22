@@ -449,10 +449,11 @@ def benchmark_requests(period):
         yield target, before, url, 'gold-benchmark/history/Au99.99/' + sha256(url.encode()).hexdigest()
 
 
-def pool(kind: str, *, at=None, include_fee_checks=False, owner_id=None) -> dict:
+def pool(kind: str, *, at=None, include_fee_checks=False, owner_id=None, public=False) -> dict:
     """Read-only pool with the daily NAV scope for the requesting book."""
     from .gold_data_models import GoldFundDataRevision
-    from .models import MarketSource, Observation
+    from .models import MarketSource
+    from .observations import latest_groups
     from .fund_return_models import FundReturnAttempt, FundReturnResult
     from .daily_reference_store import SHANGHAI
     from .gold_nav import resolve_contract
@@ -462,7 +463,7 @@ def pool(kind: str, *, at=None, include_fee_checks=False, owner_id=None) -> dict
         raise ValueError('GOLD_POOL_KIND')
     scope = catalog()
     from .nav_collection_scope import read_nav_codes, nav_mode
-    active = read_nav_codes(at=at, owner_id=owner_id)
+    active = set() if public else read_nav_codes(at=at, owner_id=owner_id)
     records = list(GoldFundDataRevision.objects.filter(observed_at__lte=at).select_related('evidence__body').order_by('-observed_at', '-id'))
     periods = dict(quarter=None, annual=None)
     for row in records:
@@ -487,6 +488,8 @@ def pool(kind: str, *, at=None, include_fee_checks=False, owner_id=None) -> dict
             returns.setdefault(row.payload['share_code'], []).append(row)
     contracts = {code: resolve_contract(code) for code in scope['shares']}
     sources = {(s.identifier, s.version): s for s in MarketSource.objects.filter(identifier__in=[c.spec.identifier for c in contracts.values()])}
+    nav_groups = latest_groups(list(sources.values()), [c.key for c in contracts.values()],
+                               evidence__fetched_at__lte=at)
     fee_failures, fee_checks, report_checks = {}, {}, {}
     benchmark_checks = {}
     benchmark_keys = {key for _, _, _, key in benchmark_requests(selected)} if selected else set()
@@ -573,10 +576,8 @@ def pool(kind: str, *, at=None, include_fee_checks=False, owner_id=None) -> dict
         if source:
             expected = asdict(contract.spec)
             expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
-            candidates = list(Observation.objects.filter(source=source, semantic_key=contract.key,
-                evidence__fetched_at__lte=at).select_related('evidence').order_by('-as_of_date', '-id')) if source.spec == expected else []
-            if candidates:
-                newest = [o for o in candidates if o.as_of_date == candidates[0].as_of_date]
+            newest = nav_groups.get((source.pk, contract.key)) if source.spec == expected else None
+            if newest:
                 superseded = {o.previous_identity for o in newest if o.previous_identity}
                 current = [o for o in newest if o.pk not in superseded]
                 if len({o.payload_hash for o in current}) == 1:

@@ -150,7 +150,7 @@
   {
    "id": "display-projection-authority",
    "status": "IMPLEMENTED",
-   "summary": "展示JSON可重建且非金融权威；账户沿用同批估值run/策略/代次，公共底稿只重新绑定引用注释。命令/预览依据不缓存，历史不回填。过期展示不改变来源采集结果；系统健康需合并实时保护观察，缺失保留未知。仅本地实现、开关默认关。 总览及现金随上次成功值标注过期或更新失败，原地跨过到期时间也提示。",
+   "summary": "展示JSON可重建且非金融权威；账户沿用同批估值run/策略/代次，公共底稿只重新绑定引用注释。命令/预览依据不缓存，历史不回填。过期展示不改变来源采集结果；系统健康需合并实时保护观察，缺失保留未知。仅本地实现、开关默认关。 总览及现金随上次成功值标注过期或更新失败，原地跨过到期时间也提示。P1 总览同批次，月趋势专查；仅公开目录脱敏后可落盘。",
    "refs": ["docs/implementation/DISPLAY-SNAPSHOTS-20261111.md", "backend/pam/api/display_snapshot_response.py", "backend/pam/api/display_snapshot_registry.py", "backend/tests/api/test_display_snapshots.py"]
   },
   {

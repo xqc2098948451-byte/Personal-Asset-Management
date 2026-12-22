@@ -68,7 +68,7 @@ watch(() => api.state.sessionEpoch, () => {
   status.value = ''
   writeError.value = ''
 }, { flush: 'sync' })
-useAutoRefresh(ledger.refresh, () => loading.value || pending.value)
+useAutoRefresh(ledger.refresh, () => loading.value || pending.value, 60_000, () => !!ledger.error.value)
 
 const frequencies = { DAILY: '每日（自然日）', WORKDAY: '每个申购开放日', WEEKLY: '每周', MONTHLY: '每月' }
 const states = { PENDING_NAV: '待净值确认', CONFIRMED: '已确认份额', REVERSED: '已撤销', SKIPPED: '已跳过' }

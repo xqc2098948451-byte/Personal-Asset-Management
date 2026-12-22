@@ -21,6 +21,8 @@ export default defineConfig({
             { name: 'confirmed-fund-names', test: /[\\/]confirmed-fund-names\.json$/ },
             { name: 'code-labels', test: /[\\/]code-labels\.json$/ },
             { name: 'zrender', test: /[\\/]node_modules[\\/]zrender[\\/]/ },
+            { name: 'echarts-graph', test: /[\\/]echarts[\\/]lib[\\/]chart[\\/]graph[\\/]/, priority: 10,
+              includeDependenciesRecursively: false },
             { name: 'echarts', test: /[\\/]node_modules[\\/]echarts[\\/]/, maxSize: 1_200_000 },
             { name: 'element-plus', test: /[\\/]node_modules[\\/]element-plus[\\/]/, maxSize: 1_000_000 },
           ],

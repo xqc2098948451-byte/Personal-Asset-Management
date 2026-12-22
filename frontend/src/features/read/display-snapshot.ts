@@ -63,7 +63,7 @@ export function useDisplaySnapshotReader(client: ReadTransport) {
   return {
     metadata, now, read,
     current: (path: string) => metadata.has(path) && snapshotCurrent(metadata.get(path)!, now.value, legacyUntil.get(path) ?? 0),
-    resource<T>(path: string, decode: (value: unknown) => T, cache?: Parameters<typeof useResource>[1],
+    resource<T>(path: string, decode: (value: unknown) => T, cache?: Parameters<typeof useResource<T>>[1],
       options?: Parameters<typeof useResource>[2]) {
       return useResource(() => read(path, decode), cache, options)
     },

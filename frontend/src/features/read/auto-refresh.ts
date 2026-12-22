@@ -3,7 +3,7 @@ import { api } from '../../api/client'
 
 /** Reads only. The view owns initial loading and any draft/preview exclusion. */
 export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => boolean, intervalMs = 60_000,
-  failed: () => boolean = () => false) {
+  failed: () => boolean = () => false, backoffFrom = 1) {
   const epoch = api.state.sessionEpoch
   let timer: ReturnType<typeof setTimeout> | undefined
   let disposed = false, running = false, lastAttempt = Date.now()
@@ -30,7 +30,7 @@ export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => b
     } finally {
       running = false
       lastAttempt = Date.now()
-      const delay = intervalMs * 2 ** Math.min(failures, 3)
+      const delay = intervalMs * 2 ** Math.min(Math.max(0, failures - backoffFrom + 1), 3)
       retryAt = failures ? Date.now() + delay : 0
       schedule(delay)
     }
@@ -40,7 +40,7 @@ export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => b
     if (running) return
     if (retryAt > Date.now()) { schedule(retryAt - Date.now()); return }
     if (Date.now() - lastAttempt >= 5_000) void update()
-    else if (timer === undefined) schedule()
+    else if (timer === undefined) schedule(Math.max(0, lastAttempt + intervalMs - Date.now()))
   }
   function activate() {
     if (active || disposed) return

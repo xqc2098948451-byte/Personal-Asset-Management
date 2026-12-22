@@ -203,6 +203,12 @@ class CurrentAssetReadContext:
         return [self.confirmations[c['id']] for c in self.manifest['confirmations'] if c['module'] == module]
 
 
+def queryset_page(rows, query):
+    limit, offset = query['limit'], query['offset']
+    pagination = PaginationDTO(limit=limit, offset=offset, count=rows.count())
+    return list(rows[offset:offset + limit]), pagination
+
+
 def page[T](items: list[T], query, *, prefix='') -> tuple[list[T], PaginationDTO]:
     limit, offset = (query[prefix + key] for key in ('limit', 'offset'))
     return items[offset:offset + limit], PaginationDTO(limit=limit, offset=offset, count=len(items))

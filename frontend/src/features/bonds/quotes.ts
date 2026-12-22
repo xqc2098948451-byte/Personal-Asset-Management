@@ -39,7 +39,7 @@ export function useBondQuotes(transport: ReadTransport, bank = (): BondBankCode 
   const quotes = useResource(() => readBankQuotes(transport, bank()), {
     key: () => `bonds:bank-quotes:${bank()}`, transport,
   })
-  useAutoRefresh(quotes.refresh, () => quotes.busy.value)
+  useAutoRefresh(quotes.refresh, () => quotes.busy.value, 60_000, () => !!quotes.error.value)
   return quotes
 }
 

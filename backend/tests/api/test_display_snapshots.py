@@ -275,6 +275,7 @@ def test_successful_fund_summary_replaces_stale_inline_fee(
 
 @pytest.mark.parametrize(('path', 'scope', 'query', 'params'), [
     ('overview', 'ACCOUNT', {}, {}),
+    ('overview/bootstrap', 'ACCOUNT', {}, {}),
     ('bonds/quotes', 'PUBLIC', {}, {'limit': 1}),
     ('equity/fund-pool', 'PUBLIC', {'bucket': 'nasdaq100'}, {'bucket': 'nasdaq100', 'limit': 2}),
     ('gold/fund-pool', 'PUBLIC', {'kind': 'quarter'}, {}),
@@ -332,11 +333,11 @@ def test_trial_context_with_new_market_inputs_uses_live_command_basis(snapshots,
 
 def test_authenticated_get_uses_persisted_result_without_builder(snapshots, asset_browser, monkeypatch):
     env, spec, refresh, _ = snapshots
-    from pam.api import daily_references
-    route = spec('/api/v1/market-references/')
+    from pam.api import calendars
+    route = spec('/api/v1/calendars/')
     body = {'schema_version': 'example-snapshot-v1', 'data': {'value': 'cached'}}
     refresh(route, None, {}, builder=lambda: body)
-    monkeypatch.setattr(daily_references, 'read_daily_references', lambda **kw: pytest.fail('cold builder ran'))
+    monkeypatch.setattr(calendars, 'get_calendar', lambda *_: pytest.fail('cold builder ran'))
     response = asset_browser.get(route.path)
     assert response.status_code == 200
     assert response.json()['data'] == body['data']
@@ -346,7 +347,7 @@ def test_authenticated_get_uses_persisted_result_without_builder(snapshots, asse
 
 def test_conditional_get_and_invalid_query_keep_auth_boundary(snapshots, asset_browser):
     env, spec, refresh, _ = snapshots
-    route = spec('/api/v1/market-references/')
+    route = spec('/api/v1/calendars/')
     refresh(route, None, {}, builder=lambda: {'schema_version': 'example-v1', 'data': {}})
     first = asset_browser.get(route.path)
     assert first.has_header('ETag')
@@ -373,7 +374,7 @@ def test_shared_health_rejects_private_account_fields(snapshots):
 
 def test_expired_healthy_snapshot_cannot_return_304(snapshots, asset_browser):
     _, spec, refresh, _ = snapshots
-    route = spec('/api/v1/market-references/')
+    route = spec('/api/v1/calendars/')
     refresh(route, None, {}, builder=lambda: {'data': {}})
     first = asset_browser.get(route.path)
     from pam.core.models import DisplaySnapshot
@@ -529,10 +530,10 @@ def test_health_response_deadline_includes_live_heartbeat(snapshots, asset_brows
 def test_fresh_browser_login_reuses_persisted_public_snapshot(snapshots, asset_browser, monkeypatch):
     from time import time
     env, spec, refresh, _ = snapshots
-    from pam.api import daily_references
-    route = spec('/api/v1/market-references/')
+    from pam.api import calendars
+    route = spec('/api/v1/calendars/')
     refresh(route, None, {}, builder=lambda: {'data': {'example': 'persistent'}})
-    monkeypatch.setattr(daily_references, 'read_daily_references', lambda **kw: pytest.fail('first-paint builder ran'))
+    monkeypatch.setattr(calendars, 'get_calendar', lambda *_: pytest.fail('first-paint builder ran'))
     other = Client(enforce_csrf_checks=True)
     other.force_login(env['owner'])
     session = other.session
@@ -627,3 +628,27 @@ def test_health_revalidates_safety_and_reuses_only_matching_collectors(snapshots
     expired = asset_browser.get(route.path, **headers)
     assert expired.status_code == 200
     assert expired.json()['display_snapshot']['state'] == 'STALE'
+
+
+def test_dividend_public_snapshot_rebinds_private_schedule(snapshots, asset_browser, monkeypatch):
+    from pam.market import nav_collection_scope
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/equity/dividend-research/')
+
+    def active(*, at, owner_id):
+        assert owner_id == env['owner'].pk
+        return {code}
+
+    monkeypatch.setattr(nav_collection_scope, 'read_nav_codes', active)
+    assert refresh(route, None, {}) == 'PUBLISHED'
+
+    def first(body):
+        return next(share for record in body['records'] for share in record['shares'] if share.get('live_nav'))
+
+    stored = first(read(route, None, {}).payload)
+    code = stored['code']
+    assert stored['nav_collection_mode'] == 'ON_DEMAND'
+    body = asset_browser.get(route.path).json()
+    assert body['display_snapshot']['scope'] == 'PUBLIC'
+    assert first(body)['nav_collection_mode'] == 'SCHEDULED'
+    assert first(read(route, None, {}).payload)['nav_collection_mode'] == 'ON_DEMAND'

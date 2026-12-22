@@ -4,6 +4,10 @@ import goldPool from '../../../backend/tests/fixtures/gold-fund-pool-v1.json' wi
 /** Exported from isolated integrated backend fixtures; never production fallback data. */
 export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 export const wire = contract
+export const bootstrap = { ...wire.assets.overview, data: { ...wire.assets.overview.data,
+  emergency_in_strategic_denominator: wire.assets.cash.data.emergency_in_strategic_denominator,
+  asset_returns: { bonds: { ...wire.assets.gold.data.unrealized_return, metric_key: 'bond_portfolio.cost_xirr', unit: 'DECIMAL_RATE' },
+    gold: wire.assets.gold.data.unrealized_return, equity: wire.assets.equity.data.unrealized_return } } }
 export function fixtureTransport(overrides: Record<string, unknown> = {}) {
   const assets: Record<string, unknown> = wire.assets
   const routes: Record<string, unknown> = {
@@ -22,6 +26,7 @@ export function fixtureTransport(overrides: Record<string, unknown> = {}) {
   const calls: Array<{ path: string; options: unknown }> = []
   return { calls, async request<T = unknown>(path: string, options?: unknown): Promise<T> {
     calls.push({ path, options })
+    if (path.endsWith('&category=SNAPSHOT') && !(path in routes)) path = path.replace('&category=SNAPSHOT', '')
     if (path in routes) {
       const value = routes[path]
       if (value instanceof Error) throw value

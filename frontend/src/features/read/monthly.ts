@@ -23,7 +23,7 @@ export async function monthlySources(transport: ReadTransport) {
   const items = new Map<string, ReturnType<typeof historyItem> & { summary: ReturnType<typeof readListSummary> }>()
   let offset = 0, count: number | null = null
   do {
-    const page = decode(await transport.request(`/api/v1/history/?limit=100&offset=${offset}`))
+    const page = decode(await transport.request(`/api/v1/history/?limit=100&offset=${offset}&category=SNAPSHOT`))
     if (page.pagination.offset !== offset || (count !== null && count !== page.pagination.count)
       || offset + page.data.length > page.pagination.count || (!page.data.length && offset < page.pagination.count)) {
       throw new ApiError(0, 'INVALID_RESPONSE')

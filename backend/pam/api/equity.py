@@ -21,7 +21,7 @@ from pam.market.eid_product_summaries import verified_summaries
 from pam.market.fund_product_summary_models import FundProductSummaryResult
 from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation, MarketSource, EvidenceParse
 from pam.market.universe_store import validate_persisted_snapshot
-from .common import asset_get, page
+from .common import asset_get, page, queryset_page
 from .display_snapshot_response import display_get
 from .equity_read_cache import pool_version
 from .holdings import account_facts, dca_facts
@@ -29,11 +29,32 @@ from .metrics import metric, unavailable, decimal_string
 from .overview import BUCKETS, assessment_summary
 
 
-def candidate_nav(ctx, code, share_class, currency, *, active=None):
+def nav_batch(codes):
+    from pam.market.fund_live_nav import resolve_live_nav_contract
+    from pam.market.observations import latest_groups
+
+    contracts = {}
+    for code in codes:
+        try:
+            contracts[code] = resolve_live_nav_contract(code)
+        except ValueError:
+            continue
+    sources = {(s.identifier, s.version): s for s in MarketSource.objects.filter(
+        identifier__in=[c.spec.identifier for c in contracts.values()])}
+    groups = latest_groups(list(sources.values()), [c.key for c in contracts.values()])
+    ids = [row.pk for rows in groups.values() for row in rows]
+    fetched = {}
+    for identity, source, at in EvidenceParse.objects.filter(observation_identity__in=ids
+            ).order_by('-evidence__fetched_at', '-id').values_list(
+                'observation_identity', 'evidence__source_id', 'evidence__fetched_at'):
+        fetched.setdefault((identity, source), at)
+    return contracts, sources, groups, fetched
+
+
+def candidate_nav(ctx, code, share_class, currency, *, active=None, batch=None):
     """Exact accepted source NAV, independently bound to the captured run."""
     from dataclasses import asdict
-    from pam.market.fund_live_nav import resolve_live_nav_contract
-    from pam.market.observations import select_latest
+    from pam.market.observations import select_current
     from pam.market.nav_collection_scope import read_nav_codes, nav_mode
     if active is None:
         active = read_nav_codes(at=timezone.now(), owner_id=ctx.manifest.get('owner_id'))
@@ -41,20 +62,20 @@ def candidate_nav(ctx, code, share_class, currency, *, active=None):
         reason='ACCEPTED_CANDIDATE_NAV_UNAVAILABLE' if code in active else 'ON_DEMAND_NOT_HELD', value=None,
         unit='NAV_PER_FUND_UNIT', currency=currency, as_of_date=None, fetched_at=None,
         observation_id=None, source_refs=[], used_in_current_run=False)
-    try:
-        contract = resolve_live_nav_contract(code)
-    except ValueError:
+    contracts, sources, groups, fetched = batch or nav_batch([code])
+    contract = contracts.get(code)
+    if contract is None:
         return dict(result, status='NOT_AVAILABLE', reason='OUTSIDE_CONFIRMED_CNY_NAV_SCOPE')
     if (share_class, currency) != (contract.share_class, contract.currency):
         return dict(result, status='UNVERIFIED', reason='CANDIDATE_NAV_IDENTITY_MISMATCH')
-    source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
+    source = sources.get((contract.spec.identifier, contract.spec.version))
     if source is None:
         return result
     expected = asdict(contract.spec)
     expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
     if source.spec != expected:
         return dict(result, status='UNVERIFIED', reason='CANDIDATE_NAV_SOURCE_UNVERIFIED')
-    selection = select_latest(source.pk, contract.key)
+    selection = select_current(groups.get((source.pk, contract.key), ()))
     if selection.status != 'ACCEPTED':
         return dict(result, status=selection.status, reason='CANDIDATE_NAV_CONFLICT' if selection.status == 'CONFLICT' else result['reason'])
     row = max(selection.rows, key=lambda item: (item.created_at, str(item.pk)))
@@ -62,9 +83,8 @@ def candidate_nav(ctx, code, share_class, currency, *, active=None):
         row.clean()
     except (ValidationError, ValueError, TypeError, KeyError):
         return dict(result, status='UNVERIFIED', reason='CANDIDATE_NAV_SOURCE_UNVERIFIED')
-    parsed = EvidenceParse.objects.filter(observation_identity=row.pk, evidence__source=source).select_related('evidence').order_by('-evidence__fetched_at', '-id').first()
     return dict(result, status='ACCEPTED', reason=None, value=decimal_string(row.payload['unit_nav']),
-        as_of_date=row.as_of_date, fetched_at=parsed.evidence.fetched_at if parsed else row.evidence.fetched_at,
+        as_of_date=row.as_of_date, fetched_at=fetched.get((row.pk, source.pk), row.evidence.fetched_at),
         observation_id=str(row.pk), source_refs=[str(source.pk)],
         used_in_current_run=str(row.pk) in ctx.manifest['selected_observation_ids'])
 
@@ -179,9 +199,11 @@ def fund_pool(ctx, query):
     members = snapshot.members.filter(currency='CNY').order_by('share_code')
     if 'bucket' in query:
         members = members.filter(target_index=query['bucket'].upper())
-    members, pagination = page(list(members), query)
+    members, pagination = queryset_page(members, query)
+    batch = nav_batch(member.share_code for member in members)
     from pam.market.nav_collection_scope import read_nav_codes
-    active = read_nav_codes(at=at, owner_id=ctx.manifest.get('owner_id'))
+    owner = ctx.manifest.get('owner_id')
+    active = read_nav_codes(at=at, owner_id=owner) if owner is not None else set()
     rates = pool_fee_rates({member.share_code for member in members}, at)
     rows = []
     for member in members:
@@ -213,7 +235,7 @@ def fund_pool(ctx, query):
             threshold_inclusive=fact.payload.get('threshold_inclusive') if fact else None,
             aggregation_codes=fact.payload.get('aggregation_codes') if fact else None,
             purchase_status_reason=None if fact else 'ACCEPTED_PURCHASE_CONSTRAINT_UNAVAILABLE',
-            candidate_nav=candidate_nav(ctx, member.share_code, member.share_class, member.currency, active=active),
+            candidate_nav=candidate_nav(ctx, member.share_code, member.share_class, member.currency, active=active, batch=batch),
             used_in_current_run=False,
             valuation_input_binding=dict(universe_member='NOT_CAPTURED_AS_UNIVERSE',
                 purchase_constraint_used_in_current_run=used,

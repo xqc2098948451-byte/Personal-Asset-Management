@@ -29,7 +29,7 @@ const page = useResource(async () => {
     return { ...coverage, timeline: null, issue: problem(error) }
   }
 }, { key: 'finance:coverage:timeline', transport: props.transport })
-useAutoRefresh(page.refresh, () => page.busy.value)
+useAutoRefresh(page.refresh, () => page.busy.value, 60_000, () => !!page.error.value)
 defineExpose({ refresh: page.refresh, loaded: computed(() => !!page.value.value) })
 const envelope = page.value
 const timeline = computed(() => envelope.value?.timeline)

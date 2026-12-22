@@ -111,7 +111,8 @@ const rateShiftImpact = computed(() => {
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
 const chartableBands = computed(() => bands.value.every(b => b.proportion.value !== null) ? occupiedBands.value : [])
 const visibleBands = computed(() => bands.value.filter(b => b.proportion.value === null || Number(b.proportion.value) !== 0))
-useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.refresh()},()=>page.busy.value||flow.busy.value)
+useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.refresh()},()=>page.busy.value||flow.busy.value, 60_000,
+  () => !!(page.error.value || flow.error.value))
 </script>
 <template><div class="bond-page read-page asset-page investment-page asset-bento-page">
   <InvestmentDate :date="page.value.value?.valuation_date" />

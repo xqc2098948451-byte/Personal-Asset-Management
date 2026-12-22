@@ -16,6 +16,7 @@ export function useFundWorkspace<T>(client: ReadTransport, module: 'equity' | 'g
   const { refresh: refreshEvidence, ...evidence } = useFundEvidence(client, value)
   async function refresh() { await Promise.all([page.refresh(), refreshEvidence(), refreshPool?.()]) }
   const refreshAfterSave = usePostSaveRefresh(refresh, () => value.value?.data_generation, client)
-  useAutoRefresh(refresh, () => page.busy.value)
+  useAutoRefresh(refresh, () => page.busy.value, 60_000,
+    () => !!(page.error.value || evidence.checkView.value.error || evidence.riskError.value))
   return { tab, page, value, data, refresh, refreshAfterSave, ...evidence }
 }

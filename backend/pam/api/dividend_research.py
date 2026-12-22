@@ -6,4 +6,4 @@ from .equity_read_cache import research_version
 
 @owner_get(cache_version=research_version)
 def dividend_research(owner_id, query):
-    return live_research_snapshot()
+    return live_research_snapshot(owner_id=owner_id, public=owner_id is None)

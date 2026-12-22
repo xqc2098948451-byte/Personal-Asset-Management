@@ -2,11 +2,61 @@ import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import OverviewView from '../../views/OverviewView.vue'
 import { api, ApiError } from '../../api/client'
-import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
+import { bootstrap, clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { chartOptions } from '../../charts/options'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU031 overview frozen business contract', () => {
+  it('replaces five asset reads with one bootstrap and requests only monthly history', async () => {
+    const transport = fixtureTransport({ '/api/v1/overview/bootstrap/': bootstrap })
+    const w = mount(OverviewView, { props: { transport }, global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    const paths = transport.calls.map(call => call.path)
+    expect(paths.filter(path => !path.startsWith('/api/v1/history/'))).toEqual([
+      '/api/v1/overview/bootstrap/', '/api/v1/goals/', '/api/v1/finance/coverage/',
+      '/api/v1/risk/?current_or_resolved=current',
+    ])
+    expect(paths.some(path => path.includes('category=SNAPSHOT'))).toBe(true)
+    expect(w.get('.overview-returns').text()).toContain('债券成本年化')
+    w.unmount()
+  })
+
+  it.each([404, 403, 503])('only falls back for a missing bootstrap endpoint (%i)', async status => {
+    const transport = fixtureTransport({ '/api/v1/overview/bootstrap/': new ApiError(status, 'REQUEST_REJECTED') })
+    const w = mount(OverviewView, { props: { transport }, global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    const paths = transport.calls.map(call => call.path)
+    for (const path of ['overview', 'cash', 'bonds', 'equity', 'gold']) {
+      expect(paths.includes(`/api/v1/${path}/`)).toBe(status === 404)
+    }
+    w.unmount()
+  })
+
+  it('starts all summary reads together and displays balances before history and returns', async () => {
+    const calls: string[] = [], fallback = fixtureTransport()
+    let release!: () => void, finish!: () => void
+    const main = new Promise<void>(resolve => { release = resolve })
+    const background = new Promise<void>(resolve => { finish = resolve })
+    const transport = { async request<T>(path: string) {
+      calls.push(path)
+      if (path === '/api/v1/overview/') await main
+      if (path === '/api/v1/goals/') throw new Error('offline')
+      if (path.startsWith('/api/v1/history/') || path === '/api/v1/equity/') await background
+      return fallback.request<T>(path)
+    } }
+    const w = mount(OverviewView, { props: { transport }, global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    expect(calls).toEqual(expect.arrayContaining(['/api/v1/overview/', '/api/v1/goals/', '/api/v1/cash/', '/api/v1/finance/coverage/']))
+    release()
+    await flushPromises()
+    expect(calls).toContain('/api/v1/equity/')
+    expect(calls.some(path => path.startsWith('/api/v1/history/'))).toBe(true)
+    expect(w.get('.overview-balances').text()).toContain('净资产')
+    expect(w.findAll('.allocation-card')).toHaveLength(4)
+    finish()
+    await flushPromises()
+    w.unmount()
+  })
   it('combines pre-launch monthly data with daily values and keeps the first visible daily comparison', async () => {
     const overview = clone(wire.assets.overview)
     overview.valuation_date = '2026-12-04'

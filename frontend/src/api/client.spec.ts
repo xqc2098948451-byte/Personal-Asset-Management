@@ -36,6 +36,26 @@ describe('same-origin authentication and recoverable memory', () => {
     expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe('"trace"')
     await expect(client.request(path)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
   })
+  it('isolates v2 timeline validators by account and requires the matching ETag', async () => {
+    const path = '/api/v1/system/monitor/timeline/?v=2&window=24h'
+    const body = { schema_version: 'system-monitor-v2', data: { buckets: [], requests: [] } }
+    const headers = { ETag: '"timeline"' }
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(body), { headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers: { ETag: '"other"' } }))
+    const client = new ApiClient(fetcher)
+    client.state.accountId = 1
+    await client.request(path)
+    expect(await client.request(path)).toEqual(body)
+    expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe('"timeline"')
+    client.state.accountId = 2
+    await expect(client.request(path)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    expect(fetcher.mock.calls[2][1].headers['If-None-Match']).toBeUndefined()
+    client.state.accountId = 1
+    await expect(client.request(path)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    expect(fetcher.mock.calls[3][1].headers['If-None-Match']).toBe('"timeline"')
+  })
   it('coalesces identical in-flight reads and releases the entry after completion', async () => {
     let release!: (value: Response) => void
     const fetcher = vi.fn(() => new Promise<Response>(resolve => { release = resolve }))

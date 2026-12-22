@@ -12,7 +12,8 @@ import { sameRun } from '../read/contracts'
 import { deviationTone, fixedDecimal } from '../read/format'
 import { readPool, filterPool } from './pool'
 import { type createPoolFeeReader, sortPoolByFee, type FeeOrder } from './fee-sort'
-import { decodeReturns, type Index } from '../fund-returns/contracts'
+import { returnCatalog } from '../read/public-catalog'
+import type { Index } from '../fund-returns/contracts'
 import { sortPoolByDeviation, percent, reasonText, type PoolOrder } from '../fund-returns/sort'
 import { fundName } from './fund-names'
 import { purchasePresentation } from './purchase-limit'
@@ -36,12 +37,11 @@ const poolProblem = computed(() => {
 const poolValue = computed(() => !poolProblem.value && pool.value.value?.selectedBucket === props.bucket ? pool.value.value : null)
 const returnKind = ref(props.kind)
 watch([() => props.selected, () => props.kind], ([selected, kind]) => { if (selected) returnKind.value = kind })
-const returns = useResource(async () => {
-  const selected = index.value, kind = returnKind.value
-  const data = decodeReturns(await client.request(`/api/v1/equity/fund-returns/?index=${selected}&kind=${kind}`), selected)
-  if (data.bounds?.kind !== (kind === 'quarter' ? 'QUARTERLY' : 'ANNUAL')) throw new Error('INVALID_RESPONSE')
-  return { index: selected, kind, data }
-}, { key: () => `equity:returns:${index.value}:${returnKind.value}`, transport: client })
+const catalog = computed(() => returnCatalog(client, index.value, returnKind.value))
+const returns = useResource(() => catalog.value.load(), {
+  key: () => `equity:returns:${index.value}:${returnKind.value}`, transport: client,
+  freshForMs: 120_000, restorePublic: () => catalog.value.restorePublic(),
+})
 const currentReturns = computed(() => returns.value.value?.index === index.value && returns.value.value.kind === returnKind.value
   ? returns.value.value.data : null)
 const returnRows = computed(() => new Map((currentReturns.value?.rows ?? []).map(row => [row.code, row])))
@@ -106,7 +106,8 @@ async function refresh() {
   await Promise.all([pool.refresh(), returns.refresh()])
   if (feePoolKey.value && feePoolKey.value === previousKey) await fees.refresh()
 }
-useAutoRefresh(refresh, () => !props.active || pool.busy.value || returns.busy.value || fees.busy.value)
+useAutoRefresh(refresh, () => !props.active || pool.busy.value || returns.busy.value || fees.busy.value, 60_000,
+  () => !!(pool.error.value || returns.error.value || fees.error.value))
 function feeText(code: string) { const rate = feeRates.value[code]; return rate == null ? '—' : `${fixedDecimal(rate, 2)} %` }
 function toggleSort(column: 'fee' | 'comparison') {
   const order = column === 'fee' ? feeOrder : returnOrder

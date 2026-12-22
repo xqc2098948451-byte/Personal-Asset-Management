@@ -91,3 +91,17 @@ def test_pool_reads_reparsed_management_company_and_old_original_still_replays(
     validate_metadata_original(current, body)
     after = asset_browser.get(url('equity/fund-pool') + '?limit=100').json()
     assert next(r for r in after['data']['members'] if r['share_code'] == '000834')['manager_name'] == '示例基金管理有限公司'
+
+
+def test_pool_page_sql_is_bounded(accepted_pool, asset_browser):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    def queries(limit):
+        with CaptureQueriesContext(connection) as sql:
+            body = asset_browser.get(url('equity/fund-pool') + f'?limit={limit}').json()
+        assert len(body['data']['members']) == limit
+        return len(sql)
+
+    small = queries(2)
+    assert queries(55) <= small + 2

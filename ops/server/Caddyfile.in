@@ -18,11 +18,18 @@ https://@PUBLIC_IP@ {
     }
     root * "@RELEASE_ROOT@/frontend/dist"
 
+    @hashed {
+        path /assets/*
+    }
+    @static_no_store {
+        not path /api/v1/* /auth/* /alive/ /assets/*
+    }
+    header @static_no_store Cache-Control no-store
+
     header {
         X-Content-Type-Options nosniff
         X-Frame-Options DENY
         Referrer-Policy same-origin
-        Cache-Control no-store
         Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
     }
 
@@ -32,6 +39,12 @@ https://@PUBLIC_IP@ {
             reverse_proxy 127.0.0.1:@API_PORT@ {
                 header_up X-Forwarded-Proto https
             }
+        }
+        # Compress only static files to preserve Django's response headers.
+        encode zstd gzip
+        handle @hashed {
+            header Cache-Control "public, max-age=31536000, immutable"
+            file_server
         }
         handle {
             try_files {path} /index.html

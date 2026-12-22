@@ -6,7 +6,7 @@
     {
       "id": "display-authority",
       "status": "IMPLEMENTED",
-      "summary": "PUBLIC、ACCOUNT、SYSTEM 只缓存可重建展示结果；账号与公共引用注释隔离，金融命令及历史报告不用该缓存。",
+      "summary": "PUBLIC、ACCOUNT、SYSTEM 只缓存可重建展示结果；账号与公共引用注释隔离，金融命令及历史报告不用该缓存。P1 本地总览聚合为 ACCOUNT。公共基金底稿不读账户，采集提示在响应副本重绑。IndexedDB 只保存解码后公开收益率及剔除账户采集提示的红利目录，按算法和快照版本失效。",
       "refs": [
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
         "docs/evidence/display-snapshots-20261111.json",
