@@ -201,7 +201,7 @@ function npm.cmd {
     if ($env:VITE_API_ORIGIN -or $args[0] -ne '--prefix') { throw 'Web environment contaminated' }
     $global:LASTEXITCODE = 0
     if (($args[2..5] -join ' ') -eq 'ci --engine-strict=false --prefer-offline --cache' -and
-        $args[6] -like '*\.npm-cache') { Write-Host 'CLEAN_INSTALL'; return }
+        [IO.Path]::GetFileName($args[6]) -eq '.npm-cache') { Write-Host 'CLEAN_INSTALL'; return }
     $cmdArgs = ($args[2..($args.Count-1)] -join ' ')
     if ($cmdArgs -notin @('run build --outDir dist', 'run build -- --outDir dist')) { throw 'Unexpected Web build' }
     Write-Host 'WEB_BUILD'

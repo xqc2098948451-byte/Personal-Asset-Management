@@ -290,8 +290,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 128,
-   "summary": "后端CI按实测均衡拆为8个并行分片（含dca_deduction三分片）并保留uv缓存与按需磁盘清理，修复Linux下pwsh与路径分隔单测，前端CI启用npm与Playwright缓存。",
+   "revision": 129,
+   "summary": "后端CI按实测均衡拆为8个并行分片（含dca_deduction三分片）并保留uv缓存与按需磁盘清理，修复Linux下pwsh跨平台路径匹配单测，前端CI启用npm与Playwright缓存。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -617,9 +617,9 @@
   "fingerprints_lf_sha256": {
    "backend": "a3a7d26d86fc60ec6e9da37d00c3da0d29e31d86a89c8d9535d2eaf7906b9374",
    "frontend": "e88399e6ff3031dc8a6958040d0c9cc8370c95b0adbcc9aebf1f2f42c0b30845",
-   "tooling": "dc077d56e23d2ea5a12db80239be59c918fc73735984e73c005fe1ea73f73e30",
+   "tooling": "fb1c9d749e1bbcd19d0d5ad0ab477f9290aa8e5d0dbff08d6905d60f88b4d082",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "e68cfb278a7f0be570ab12650f2116aaa5190e3fc6dca8d2a7e83398fd67acfd"
+   "references": "20f34d01964c29a0a57ebfa5d518742a0ef0ab4ac8cd3fcd8d5895247c8bbb38"
   }
  }
 }
