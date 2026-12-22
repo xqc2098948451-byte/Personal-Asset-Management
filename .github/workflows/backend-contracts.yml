@@ -22,7 +22,7 @@ permissions:
 jobs:
   contracts:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,6 +55,7 @@ jobs:
           tests/unit/test_fund_return_parsers.py
           tests/unit/test_advisory_fee_documents.py
           tests/collector/test_fund_announcements.py
+          tests/collector/test_us_equity_reviewed.py
           tests/market/test_purchase_monitor_v6.py
           tests/market/test_purchase_monitor_v6_2.py
           tests/market/test_purchase_monitor_v8.py

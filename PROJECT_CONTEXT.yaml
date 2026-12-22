@@ -290,8 +290,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 124,
-   "summary": "同步V8离线回放、合并与分份额适用条件及待核验范围。索引工具无变更。",
+   "revision": 125,
+   "summary": "调整backend-contracts超时至25分钟并纳入test_us_equity_reviewed.py黄金回归；索引工具无变更。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -616,9 +616,9 @@
   "fingerprints_lf_sha256": {
    "backend": "d437efe24fd7ccaf2db24473c5732025f425d8e65194acaebbcc0aaaeabeec33",
    "frontend": "aa46f94d0018578525521de0d48bfa591bac1514ef0ea6e0fdbeea918cd4af8e",
-   "tooling": "87b334e4cb5cb0f3c9569ffb7be4830cf4975dcc7907a4282b49b1cfd4a49e4a",
+   "tooling": "43f719641d0b6afa777e42d4e54ad187c2d410c640cf472fe93082b1d4cfe2f6",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "c57c23d63dcfdc57955e5fcca3c6d0f073b08563653dfd4a42cc461585f6987a"
+   "references": "cf8449d351d2021f05014bc8f218da5a60e9efa4ee964b85c5957306dd29a475"
   }
  }
 }
