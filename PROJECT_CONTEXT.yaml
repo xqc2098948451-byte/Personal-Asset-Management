@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 200,
-   "summary": "v4.5.0候选：V10跳过T类+730d分块回溯+红利/黄金伞形；修币种分类/基准端点/黄金隔离；三池按需日更。",
+   "revision": 201,
+   "summary": "随v4.5.0双端上线（f046358f）：V10跳过T类+730d分块回溯+红利/黄金伞形；修币种/分类/基准/黄金隔离；三池按需日更。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -70,8 +70,8 @@
   },
   {
    "id": "holdings",
-   "revision": 69,
-   "summary": "v4.5.0候选：dca_deduction接入projection消除OPEN/LIMITED共存误判并拦PENDING/陈旧复核。",
+   "revision": 70,
+   "summary": "随v4.5.0双端上线（f046358f）：dca_deduction接入projection消除OPEN/LIMITED共存误判并拦PENDING/陈旧复核。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -102,8 +102,8 @@
   },
   {
    "id": "finance",
-   "revision": 71,
-   "summary": "v4.5.0候选：capital_state统一切至projection.dca_notices共享最新申购投影，金融公式不变。",
+   "revision": 72,
+   "summary": "随v4.5.0双端上线（f046358f）：capital_state统一切至projection.dca_notices共享最新申购投影，金融公式不变。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -179,8 +179,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 246,
-   "summary": "v4.5.0候选：三池接口/前端统一省流量按需净值提示；多规则/合并限额展示、渠道筛选、红利分页与泳道标签修复。",
+   "revision": 247,
+   "summary": "随v4.5.0同步上线Web与Android（53）：三池接口/前端统一省流量按需净值提示；多规则/合并限额、渠道筛选与泳道标签修复。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -618,7 +618,7 @@
    "frontend": "e88399e6ff3031dc8a6958040d0c9cc8370c95b0adbcc9aebf1f2f42c0b30845",
    "tooling": "43f719641d0b6afa777e42d4e54ad187c2d410c640cf472fe93082b1d4cfe2f6",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "31f6e1b715285c72fd3fde12d73a47a420510d60ebd001b2989484a57ccc1a2c"
+   "references": "c4f3061bf20356185425110ac990a2a0c71c684359ff2d79238fe6cb818a44b6"
   }
  }
 }
