@@ -176,11 +176,16 @@ def quotes(ctx, query):
 
 @asset_get(selectors=('instrument_code',), paginated=True)
 def cashflows(ctx, query):
-    from .read_cache import response_cache
     code = query.get('instrument_code')
-    key = ('bond-cashflows', ctx.manifest['owner_id'], ctx.run_id, ctx.strategy_version_id,
-           ctx.data_generation, code)
-    data = response_cache.get_or_build(key, lambda: _sorted_cashflows(ctx, code))
+    owner_id = ctx.manifest.get('owner_id') if isinstance(getattr(ctx, 'manifest', None), dict) else None
+    strategy_id = getattr(ctx, 'strategy_version_id', None)
+    generation = getattr(ctx, 'data_generation', None)
+    if owner_id is not None and strategy_id is not None and generation is not None:
+        from .read_cache import response_cache
+        key = ('bond-cashflows', owner_id, ctx.run_id, strategy_id, generation, code)
+        data = response_cache.get_or_build(key, lambda: _sorted_cashflows(ctx, code))
+    else:
+        data = _sorted_cashflows(ctx, code)
     data = data.copy()
     data['cashflows'], pagination = page(data['cashflows'], query)
     return data, pagination

@@ -181,8 +181,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 248,
-   "summary": "随v4.5.0同步上线Web与Android（53）：三池接口/前端统一省流量按需净值提示；多规则/合并限额、渠道筛选与泳道标签修复。 P1 本地实现 ACCOUNT 总览聚合、月快照专查、基金池分页批读、债券现金流分代缓存。公开目录仅持久化解码白名单字段，未部署。",
+   "revision": 249,
+   "summary": "v4.6.0(P0+P1): Caddy压缓存、ECharts异步/Canvas、总览bootstrap聚合、SNAPSHOT专查、基金池批读与债券现金流完整上下文缓存、公开目录IndexedDB脱敏缓存。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -623,7 +623,7 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "a0df2d6e51d0f2f663ba203f3145b6d1210f7c5c70230898a70d04f368fc6e8c",
+   "backend": "6ada471eb7e691d4802a526ef4565bb750aac965e2b9f962718433acae42205d",
    "frontend": "198602b8f361d2b7021c5a09af974559a6b3a27620394f3b0fe65d7951bcf7d9",
    "tooling": "74d9b5d98d03494905826bd65818341f8b7c86a415b14ff5465777f574b0a599",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
