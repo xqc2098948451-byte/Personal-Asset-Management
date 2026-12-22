@@ -8,10 +8,14 @@ from django.test import RequestFactory
 from django.urls import resolve
 
 
-def call(user, query='', method='get'):
+def call(user, query='', method='get', *, csrf=False):
     path = '/api/v1/gold/fund-pool/'
     request = getattr(RequestFactory(), method)(path + query)
     request.user, request.request_id = user, 'gold-pool-read'
+    if csrf:
+        from django.middleware.csrf import get_token
+        request.META['HTTP_X_CSRFTOKEN'] = get_token(request)
+        request.COOKIES['csrftoken'] = request.META['CSRF_COOKIE']
     return resolve(path).func(request)
 
 
@@ -29,7 +33,10 @@ def test_gold_pool_requires_owner_and_is_read_only(strategy_disk, monkeypatch):
     assert body['periods'] == {'quarter': None, 'annual': None}
     assert all(r['nav'] is None and r['fees'] is None for r in body['rows'])
     assert all(r['comparison']['report']['deviation_pp'] is None for r in body['rows'])
-    assert call(owner, method='post').status_code == 405
+    assert all(r['nav_collection_mode'] == 'ON_DEMAND' and r['nav_reason'] == 'ON_DEMAND_NOT_HELD'
+               for r in body['rows'])
+    assert call(owner, method='post').status_code == 403
+    assert call(owner, method='post', csrf=True).status_code == 405
     stranger = get_user_model().objects.create(username='stranger')
     assert call(stranger).status_code == 403
 

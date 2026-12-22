@@ -139,7 +139,7 @@ def test_annual_unclassified_gold_table_binds_only_the_reported_share(parent):
     if parent == '320013':
         from pam.market.gold_returns import is_historical_report_exclusion
 
-        assert rows['027784']['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+        assert rows['027784']['reason'] == 'REPORT_PERIOD_NOT_COVERED'
         assert is_historical_report_exclusion(rows['027784'], text)
         assert not identity_from_report(rows['027784'], text)
         assert not is_historical_report_exclusion(rows['027784'], text.replace('基金主代码320013', '基金主代码320013 下属分级基金027784'))
@@ -200,7 +200,7 @@ def test_archive_replay_records_noan_coverage_gap_without_creating_a_c_share_ide
     codes = ('027784', '320013')
     preview = gold_report_repair.repair_archived_reports('2025Y', codes, **args)
     assert [(row['code'], row['state'], row['reason']) for row in preview['shares']] == [
-        ('027784', 'PENDING', 'FULL_PERIOD_RETURN_MISSING'), ('320013', 'VERIFIED', None),
+        ('027784', 'PENDING', 'REPORT_PERIOD_NOT_COVERED'), ('320013', 'VERIFIED', None),
     ]
     assert gold_report_repair.repair_archived_reports('2025Y', codes, **args,
         write_guard=lambda: None, expected_preview=preview)['published'] == 2

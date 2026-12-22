@@ -1,3 +1,4 @@
+import { navFields } from '../read/pool-nav'
 import { day, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
 
 const code = (value: unknown) => /^\d{6}$/.test(text(value)) ? value as string : invalid()
@@ -26,7 +27,7 @@ const benchmarkSource = (value: unknown) => {
   } catch { /* Invalid URLs are rejected below. */ }
   return invalid()
 }
-const row = shape({ share_code: code, share_name: text, parent_code: code, index_code: text,
+const row = shape({ ...navFields, share_code: code, share_name: text, parent_code: code, index_code: text,
   index_name: text, period, benchmark_basis: oneOf('CNY_GROSS_TOTAL_RETURN'),
   benchmark_code: nullable(text), benchmark_name: nullable(text),
   report_benchmark_return_pct: nullable(decimal), report_deviation_pp: nullable(decimal),

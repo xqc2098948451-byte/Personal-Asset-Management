@@ -66,7 +66,7 @@ def capture_capital(owner_id, day, at, accounts):
     reserved = sum(split['tactical_minor'] for split in SavingsReservation.objects.filter(
         owner_id=owner_id).values_list('split', flat=True))
     from pam.accounts.dca_deduction import _status_at, STATUS, fund_bucket
-    from pam.accounts.purchase_notices import dca_notices
+    from pam.market.purchase_notices.projection import dca_notices
     from pam.market.purchase_rules import purchase_channel
 
     spent, by_channel, buckets, channels = {}, {}, {}, {}

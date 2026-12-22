@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { poolNav } from '../read/pool-nav'
 import { api } from '../../api/client'
 import FundPoolRows from '../read/FundPoolRows.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
@@ -14,12 +15,13 @@ import type { GoldPool, Sort } from './pool'
 const props = withDefaults(defineProps<{ transport?: ReadTransport; active?: boolean }>(), { active: true })
 const emit = defineEmits<{ metadata: [pool: GoldPool | null] }>()
 const kind = ref<'quarter' | 'annual'>('quarter'), group = ref('all')
+const purchaseChannel = ref('ALL')
 const purchaseStatus = ref('ALL')
 const notices = usePurchaseMonitor(props.transport ?? api, 'gold', () => props.active)
 const query = ref('')
 function resetFilters() {
   query.value = ''
-  purchaseStatus.value = 'ALL'
+  purchaseStatus.value = purchaseChannel.value = 'ALL'
   group.value = 'all'
   sortByFee.value = false
   direction.value = -1
@@ -45,10 +47,10 @@ const resource = useResource(async () => {
 const data = computed(() => resource.value.value)
 const current = computed(() => data.value?.selected_kind === kind.value ? data.value : null)
 watch(data, value => emit('metadata', value), { immediate: true })
-watch([query, kind, group, sort, direction, reportMode, purchaseStatus], () => { page.value = 1 })
+watch([query, kind, group, sort, direction, reportMode, purchaseStatus, purchaseChannel], () => { page.value = 1 })
 const filtered = computed(() => selectRows(current.value?.rows ?? [], {
   group: group.value, sort: sort.value, direction: direction.value, reportMode: reportMode.value,
-}).filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value) &&
+}).filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value, purchaseChannel.value) &&
   [row.code, row.name, row.manager].some(value => value?.toLowerCase().includes(query.value.trim().toLowerCase()))))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 10)))
 watch(pages, count => { page.value = Math.min(page.value, count) })
@@ -59,7 +61,7 @@ const tableRows = computed(() => filtered.value.slice((page.value - 1) * 10, pag
   return {
     code: row.code,
     name: row.name,
-    navValue: row.nav?.unit_nav,
+    ...poolNav(row.nav?.unit_nav, row, null, goldReason),
     navDate: row.nav?.as_of_date,
     nameDetails,
     manager: row.manager ?? '管理公司待采集',
@@ -107,7 +109,7 @@ defineExpose({ refresh })
     <div class="gold-filters" role="group" aria-label="基金池筛选">
       <div role="group" aria-label="黄金基金分类" class="gold-groups pam-chips"><button class="pam-chip" type="button" :aria-pressed="group === 'all'" @click="group = 'all'">全部</button><button class="pam-chip" v-for="g in data?.groups ?? []" :key="g.key" type="button" :aria-pressed="group === g.key" @click="group = g.key">{{ g.name }}</button></div>
       <label class="gold-report-period"><select v-model="kind" aria-label="黄金报告期"><option value="quarter">{{ periodLabel('quarter') }}</option><option value="annual">{{ periodLabel('annual') }}</option></select></label>
-      <PurchaseFilters v-model:status="purchaseStatus" />
+      <PurchaseFilters v-model:status="purchaseStatus" v-model:channel="purchaseChannel" />
       <label>搜索黄金基金<input v-model="query" type="search" placeholder="名称、代码或管理公司" /></label>
       <label>排序字段<select v-model="sortByFee" aria-label="黄金排序字段">
         <option :value="false">{{ comparisonKey === 'report' ? '报告基准偏差' : 'Au99.99 相对收益' }}</option>

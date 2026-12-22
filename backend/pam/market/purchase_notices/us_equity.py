@@ -10,13 +10,36 @@ from ..contracts import canonical
 from .contracts import COMBINED_AGGREGATION, NOTICE_V8
 
 
+def umbrella_shares(parent, text):
+    '''Bind only printed CNY shares, or the full fund when it is named as a whole.'''
+    from ..dividend_live_nav import catalog as dividend
+    from ..gold_catalog import catalog as gold
+    from ..purchase_monitor_scope import universe
+
+    entry = universe().get(parent)
+    if not entry or entry['pool'] not in ('GOLD', 'DIVIDEND'):
+        return set()
+    scope = gold() if entry['pool'] == 'GOLD' else dividend()
+    identity = scope['parents'][parent]
+    body = live.compact(text)
+    codes = set(entry['shares'])
+    named = {code for code in codes if live.compact(scope['shares'][code]['share_name']) in body}
+    printed = codes.intersection(re.findall(r'(?<!\d)\d{6}(?!\d)', body))
+    name = live.compact(identity.get('name') or identity['fund_name'])
+    if name in body and not (printed or named):
+        return codes
+    return printed | named
+
+
 def umbrella_identity(parent, text):
-    """Only a named target fund or its exact CNY code in the body can bind an umbrella."""
+    '''Only a named target fund or its exact CNY code in the body can bind an umbrella.'''
     from ..eid_transport import UMBRELLA_MANAGERS
     if parent not in UMBRELLA_MANAGERS:
         return False
     data = catalog()
     body = live.compact(text)
+    if parent not in data['parents']:
+        return bool(umbrella_shares(parent, body))
     codes = [c for c in data['parents'][parent]['share_codes'] if data['shares'][c]['currency'] == 'CNY']
     index = '标普500' if data['shares'][parent]['target_index'] == 'SP500' else '(?:纳斯达克|纳指)100'
     name = UMBRELLA_MANAGERS[parent] + index + '(?:指数|交易型开放式指数证券投资基金联接|ETF联接)'

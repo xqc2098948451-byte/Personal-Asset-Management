@@ -173,6 +173,20 @@ it('does not substitute the other benchmark when the visible comparison fails', 
   expect(w.get('tbody tr').findAll('td')[2]!.text()).toBe('+1.45')
   expect(w.find('[role="alert"]').exists()).toBe(false)
 })
+it('resets an out-of-range dividend page when the refreshed share list shrinks', async () => {
+  vi.useFakeTimers()
+  const { wrapper, body } = setup()
+  await flushPromises()
+  await wrapper.get('[aria-label="红利候选分页"]').findAll('button')[1]!.trigger('click')
+  expect(codes(wrapper)).toEqual(['000011', '000012', '000013'])
+  body.records.splice(1)
+  body.collected_leads = body.records.length
+  await vi.advanceTimersByTimeAsync(60_000)
+  await flushPromises()
+  expect(codes(wrapper)).toHaveLength(9)
+  expect(codes(wrapper)[0]).toBe('000001')
+})
+
 it('refreshes three resources while visible and online, retaining page and filters', async () => {
   vi.useFakeTimers()
   const { wrapper:w,calls,body } = setup(); await flushPromises()

@@ -349,20 +349,14 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
     run = _Run('metadata' if work == 'metadata' else 'nav', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
     parents = run.ordered()
-    scoped = work != 'metadata' and selected_codes is not None and not run.initial
-    if work == 'nav':
-        from .nav_collection_scope import nav_parents
-        selected = nav_parents(parents, catalog()['shares'], selected_codes - {'000307'})
+    scoped = work != 'metadata' and selected_codes is not None
+    if scoped:
+        from .nav_collection_scope import parent_nav_plan
+        selected = parent_nav_plan(parents, catalog()['shares'], selected_codes - {'000307'})
         parents = list(selected)
         run.totals.update(targets=sum(map(len, selected.values())), profiles=0)
     elif work == 'metadata':
         run.totals.update(targets=0, profiles=0)
-    elif scoped:
-        from .nav_collection_scope import parent_checks, parent_nav_plan
-        checks = parent_checks('gold-nav/detail/', slot, parent_index=2)
-        selected = parent_nav_plan(parents, catalog()['shares'], selected_codes - {'000307'}, checks, slot)
-        parents = sorted((parent for parent in parents if parent in selected), key=lambda parent: not selected[parent])
-        run.totals.update(targets=sum(map(len, selected.values())), profiles=sum(not wanted for wanted in selected.values()))
     for index, parent in enumerate(parents):
         if getattr(run.reader, 'blocked', False):
             from pam.jobs.collection_diagnostics import source_result
@@ -559,13 +553,24 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                         # A same-family USD summary is successfully excluded, never published.
                         run.finish(attempt, evidence, 'UNCHANGED', 'FEE_OTHER_CURRENCY')
                         continue
+                    failed = set()
                     for code in sorted(matching):
-                        identity = identity_from_summary(code, text, row=entry)
-                        run.publish_revision('PROFILE', 'share:' + code, identity, evidence)
-                        payload = parse_fee(code, text, row=entry, body_sha256=evidence.body_id)
-                        run.publish_revision('FEE', code, payload, evidence)
-                        run.totals['published'] += 1
+                        try:
+                            identity = identity_from_summary(code, text, row=entry)
+                            run.publish_revision('PROFILE', 'share:' + code, identity, evidence)
+                            payload = parse_fee(code, text, row=entry, body_sha256=evidence.body_id)
+                            run.publish_revision('FEE', code, payload, evidence)
+                            run.totals['published'] += 1
+                        except ERRORS:
+                            failed.add(code)
+                            receipt = run.claim('gold-fee/share/' + parent + '/' + code)
+                            if receipt:
+                                run.finish(receipt, evidence, 'FAILED', 'FEE_PARSE_FAILED')
                     pending -= matching
+                    if failed:
+                        ok = False
+                        run.finish(attempt, evidence, 'FAILED', 'FEE_PARSE_FAILED')
+                        continue
                     run.finish(attempt, evidence, 'UNCHANGED' if cached else 'SUCCEEDED', 'FEE_PARSED')
                 except ERRORS:
                     run.finish(attempt, evidence, 'FAILED', 'FEE_PARSE_FAILED')
@@ -599,7 +604,7 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
     if report_gap_slot(slot) and not run.initial:
         for key, payload in GoldFundDataRevision.objects.filter(
                 kind='RETURN', payload__period__in=periods, observed_at__lte=slot
-        ).order_by('-observed_at', '-id').values_list('key', 'payload'):
+        ).order_by('-payload__publication_date', '-observed_at', '-id').values_list('key', 'payload'):
             latest.setdefault(key, payload)
     shares = catalog()['shares']
     summary_texts = {}
@@ -702,8 +707,7 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
 
 def _run_benchmarks(run):
     from .gold_data_models import GoldFundDataRevision
-    from .gold_returns import history_url, parse_history_endpoint, benchmark_payload
-    from .fund_return_contracts import period_bounds
+    from .gold_returns import parse_history_endpoint, benchmark_payload
     from .fund_return_collection import public_fetch
     from .fund_return_models import FundReturnEvidence, FundReturnResult
     engine = CollectorEngine(BENCHMARK_CAPTURE, store=run.store, clock=utc_now, write_guard=run.writing)
@@ -712,21 +716,17 @@ def _run_benchmarks(run):
             observed_at__lte=utc_now()).values_list('payload__period', flat=True):
         kind = 'annual' if p.endswith('Y') else 'quarter'
         periods[kind] = max(periods.get(kind, p), p)
-    # Preserve source refusal/backoff; no alternate route, proxy, retry or CFD.
-    if FundReturnResult.objects.filter(attempt__request_key__startswith='gold-benchmark/', retry_at__gt=utc_now()).exists():
-        return
+    from .gold_store import benchmark_requests
+    deferred = set(FundReturnResult.objects.filter(attempt__request_key__startswith='gold-benchmark/',
+        retry_at__gt=utc_now()).values_list('attempt__request_key', flat=True))
     count = 0
     for period in periods.values():
         if latest_revision('BENCHMARK', 'Au99.99:' + period, utc_now()):
             continue
-        bounds = period_bounds(period)
-        start, end = date.fromisoformat(bounds['start']), date.fromisoformat(bounds['end'])
         endpoints = []
-        for target, before in ((start, True), (end, False)):
-            last = target - timedelta(days=1) if before else target
-            first = target - timedelta(days=14)
-            url = history_url(first, last)
-            key = 'gold-benchmark/history/Au99.99/' + sha256(url.encode()).hexdigest()
+        for target, before, url, key in benchmark_requests(period):
+            if key in deferred:
+                break
             attempt = run.claim(key)
             if attempt is None:
                 break
@@ -760,7 +760,9 @@ def _run_benchmarks(run):
                 run.finish(attempt, ev, 'UNCHANGED' if cached else 'SUCCEEDED', 'BENCHMARK_PARSED')
             except ERRORS:
                 run.finish(attempt, ev, 'FAILED', 'BENCHMARK_FAILED', retry_at=utc_now() + timedelta(hours=1))
-                return
+                if ev is None:  # Preserve host backoff on a transport refusal.
+                    return
+                break
         if len(endpoints) == 2:
             (first, base), (last, final) = endpoints
             payload = benchmark_payload(period, base_date=first['date'], base_value=first['value'],

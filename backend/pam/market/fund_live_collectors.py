@@ -214,14 +214,17 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         worker = collection_context.current()
         if worker and worker[0] == 'fund-nav':
             from .collection_reports import make_collection_report
-            from .nav_collection_scope import active_nav_codes
+            from .nav_collection_scope import collection_nav_codes
             self.scope_checker(context, 'callback')
             from pam.jobs import weekly_fund_policy as weekly
-            if weekly.active_at(worker[1]):
+            if not hasattr(self, 'collection_owner_ids'):
+                from .nav_collection_scope import active_nav_codes
+                active = active_nav_codes()
+            elif weekly.active_at(worker[1]):
                 from .nav_collection_scope import scheduled_nav_codes
                 active = scheduled_nav_codes(context,owner_ids=self.collection_owner_ids, slot=worker[1])
             else:
-                active = active_nav_codes()
+                active = collection_nav_codes(owner_ids=self.collection_owner_ids, at=worker[1])
             codes = [code for code in codes if code in active]
             if not codes:
                 if self.reporter is not None:

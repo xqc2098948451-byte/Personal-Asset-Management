@@ -144,7 +144,7 @@ def verified_detail(parent, body, *, observed_on, nav_codes=None):
         actual = found[code]
         if (not actual['share_name'].endswith(row['share_class'])
                 or any(token in actual['share_name'] for token in ('美元', '港币', 'USD', 'HKD'))
-                or re.fullmatch(r'2030-[0-9]{4}', actual['classification']) is None):
+                or actual['classification'] != row['classification']):
             raise ValueError('DIVIDEND_SHARE_IDENTITY_CHANGED')
     return result
 

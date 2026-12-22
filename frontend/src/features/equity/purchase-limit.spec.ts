@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { purchaseLimit, purchasePresentation } from './purchase-limit'
 
 describe('disclosed purchase limit presentation', () => {
+  it('labels the agent channel on a standalone amount', () => {
+    expect(purchaseLimit({ limit_text: '5', limit_unit: 'CURRENCY_AMOUNT', currency: 'CNY',
+      channel: 'OTHER' })).toBe('代销 · 申购限额：5元（人民币）')
+  })
   it('preserves the exact direct daily exclusive and separate-share rule', () => {
     expect(purchaseLimit({ limit_text: '100', limit_unit: 'CURRENCY_AMOUNT', currency: 'CNY',
       channel: 'MANAGER_OWN_DIRECT', scope: 'DAILY_SINGLE_ACCOUNT_AGGREGATE', threshold_inclusive: false,

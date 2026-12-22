@@ -55,10 +55,10 @@ def row(day, value, code='H00922', name='CSI Dividend Total Return Index'):
 def test_official_nontrading_day_boundaries_never_look_ahead():
     from pam.market.dividend_benchmarks import parse_history
 
-    body = history([row('20221230', '100.25'), row('20230330', '100.35')])
+    body = history([row('20221230', '100.25'), row('20230331', '100.35')])
     value = parse_history(body, code='H00922', period='2023Q1', observed_on=date(2023, 4, 1))
     assert (value['base_date'], value['end_date'], value['return_pct']) == (
-        '2022-12-30', '2023-03-30', '0.0997506234413965087281795511221945137')
+        '2022-12-30', '2023-03-31', '0.0997506234413965087281795511221945137')
 
 
 @pytest.mark.parametrize('rows', [
@@ -69,6 +69,8 @@ def test_official_nontrading_day_boundaries_never_look_ahead():
     [row('20260630', '100'), row('20261001', '110')],
     [row('20260615', '100'), row('20260930', '110')],
     [row('20260630', '100'), row('20260915', '110')],
+    [row('20260629', '100'), row('20260930', '110')],
+    [row('20260630', '100'), row('20260929', '110')],
     [row('20260630', 0), row('20260930', '110')],
     [row('20260630', '-100'), row('20260930', '110')],
     [row('20260630', 'NaN'), row('20260930', '110')],

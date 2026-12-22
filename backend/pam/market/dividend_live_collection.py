@@ -72,20 +72,14 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
     for attempt in FundReturnAttempt.objects.filter(request_key__startswith=prefix).order_by('slot_at'):
         last[attempt.request_key.rsplit('/', 1)[-1]] = attempt.slot_at
     parents = sorted(parents, key=lambda p: (last.get(p, slot - timedelta(days=36500)), p))
-    if work == 'nav':
-        from .nav_collection_scope import nav_parents
-        selected = nav_parents(parents, catalog()['shares'], set(codes) & selected_codes)
-        parents = list(selected)
-        totals.update(targets=sum(map(len, selected.values())), profiles=0)
-    elif work == 'metadata':
+    if work == 'metadata':
         selected = {parent: set() for parent in parents}
         totals.update(targets=0, profiles=0)
     elif selected_codes is not None:
-        from .nav_collection_scope import parent_checks, parent_nav_plan
-        checks = parent_checks('dividend-nav/', slot, parent_index=1)
-        selected = parent_nav_plan(parents, catalog()['shares'], set(codes) & selected_codes, checks, slot)
-        parents = sorted(selected, key=lambda parent: (not selected[parent], last.get(parent, slot - timedelta(days=36500)), parent))
-        totals.update(targets=sum(map(len, selected.values())), profiles=sum(not wanted for wanted in selected.values()))
+        from .nav_collection_scope import parent_nav_plan
+        selected = parent_nav_plan(parents, catalog()['shares'], set(codes) & selected_codes)
+        parents = list(selected)
+        totals.update(targets=sum(map(len, selected.values())), profiles=0)
     for parent in parents:
         wanted = set(codes) if work == 'legacy' and selected_codes is None else selected[parent]
         check()
@@ -97,11 +91,14 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
         evidence, failure = None, None
         try:
             def fetch():
+                check()
                 totals['attempted'] += 1
                 return reader.get(request, guard=check)
 
             url = request.url.replace('https://', getattr(reader, 'scheme', 'http') + '://', 1)
-            response, wire = capture_slot_detail(store, slot, url, fetch=fetch, guard=check, clock=utc_now)
+            # Retain an already received response under the lease even if the
+            # slot expires in flight. Business publication still checks the window.
+            response, wire = capture_slot_detail(store, slot, url, fetch=fetch, guard=guard, clock=utc_now)
             if response.url not in (request.url, request.url.replace('https://', 'http://', 1)):
                 raise ValueError('DIVIDEND_NAV_RESPONSE_URL')
             require_utc(response.fetched_at)
@@ -112,6 +109,7 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
                 from pam.jobs.collection_diagnostics import source_result
                 source_result(parent, 'request_binding', 'UNCHANGED', 'FUND_RETURN_DIVIDEND_SHARED_DETAIL')
             evidence = engine.archive_capture(response)
+            check()
             if work != 'nav':
                 payload = profile_from_detail(parent, response.body, observed_on=today)
                 check()

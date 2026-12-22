@@ -1,3 +1,4 @@
+import { navFields, navLabels, optionalReason } from '../read/pool-nav'
 import { assetDelta } from '../read/daily-assets'
 import { bool, day, decimal, dictionary, list, nullable, oneOf, record, shape, text } from '../read/decode'
 import { constraint, deviation, metric, summaryFields, target, unavailable } from '../read/contracts'
@@ -6,7 +7,7 @@ export const equityData = shape({ previous_day_delta: assetDelta('equity'), mark
   current_weight: metric, bucket_weights: dictionary(metric), target_ranges: dictionary(target), target_range: target,
   deviations: list(deviation), holdings, dca_plans: list(dca), pending_allocation: holdings,
   execution_constraints: list(constraint), index_data: unavailable, ...summaryFields })
-const candidateNav = shape({ status: oneOf('ACCEPTED', 'MISSING', 'NOT_AVAILABLE', 'UNVERIFIED', 'CONFLICT'), reason: nullable(text),
+const candidateNav = shape({ ...navFields, status: oneOf('ACCEPTED', 'MISSING', 'NOT_AVAILABLE', 'UNVERIFIED', 'CONFLICT'), reason: optionalReason,
   value: nullable(decimal), unit: oneOf('NAV_PER_FUND_UNIT'), currency: text, as_of_date: nullable(day), fetched_at: nullable(text),
   observation_id: nullable(text), source_refs: list(text), used_in_current_run: bool })
 const optionalCandidateNav = (value: unknown) => value === undefined || value === null ? null : candidateNav(value)
@@ -24,7 +25,7 @@ const channelRule = shape({
   reason: optionalChannelField(nullable(text)),
   notes: (value: unknown) => value === undefined || value === null ? null : record(value),
 })
-export const poolMember = shape({ share_code: text, parent_code: text, share_class: text, currency: text, candidate_nav: optionalCandidateNav,
+export const poolMember = shape({ ...navFields, share_code: text, parent_code: text, share_class: text, currency: text, candidate_nav: optionalCandidateNav,
   comprehensive_rate: (value: unknown) => value === undefined ? undefined : nullable(decimal)(value),
   share_name: (value: unknown) => value === undefined ? null : nullable(text)(value),
   catalog_check: (value:unknown) => value === undefined || value === null ? null : shape({status:text,reason:nullable(text),checked_at:nullable(text),attempted_at:nullable(text)})(value),
@@ -66,7 +67,7 @@ export function businessState(value: string) {
   return labels[value] ?? '未决'
 }
 export function candidateNavReason(value: string) {
-  const labels: Record<string, string> = { ACCEPTED_CANDIDATE_NAV_UNAVAILABLE: '尚无已接纳候选净值',
+  const labels: Record<string, string> = { ...navLabels,
     OUTSIDE_CONFIRMED_CNY_NAV_SCOPE: '不在已确认人民币净值范围', CANDIDATE_NAV_IDENTITY_MISMATCH: '净值份额或币种无法匹配',
     CANDIDATE_NAV_SOURCE_UNVERIFIED: '净值来源无法验证', CANDIDATE_NAV_CONFLICT: '净值存在冲突，暂不显示数值' }
   return labels[value] ?? '净值状态无法验证'

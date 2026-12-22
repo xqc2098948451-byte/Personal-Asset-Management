@@ -8,9 +8,10 @@ import { useCompactAssetLayout } from './compact-asset-layout'
 import './asset-bento.css'
 
 type TableProps = InstanceType<typeof FundPoolTable>['$props']
+type PoolRow = TableProps['rows'][number] & { navReason?: string }
 const props = defineProps<{
   variant: 'us' | 'dividend' | 'gold'
-  rows: TableProps['rows']
+  rows: PoolRow[]
   feeSort: TableProps['feeSort']
   comparisonSort: TableProps['comparisonSort']
   absoluteDirection?: 'ASC' | 'DESC'
@@ -31,7 +32,7 @@ function selectColumn(event: Event) {
   const next = (event.target as HTMLSelectElement).value
   if (next === 'fee' || next === 'comparison') emit('sort', next)
 }
-const localRows = shallowRef<TableProps['rows']>([])
+const localRows = shallowRef<PoolRow[]>([])
 const localOffset = ref(0)
 const searching = computed(() => !!query.value.trim())
 let collecting = false
@@ -42,7 +43,7 @@ async function collectPages() {
   collecting = true
   try {
     const page = props.pagination
-    const all: TableProps['rows'] = []
+    const all: PoolRow[] = []
     if (page && page.total > page.pageSize) {
       for (let offset = 0; offset < page.total; offset += page.pageSize) {
         emit('page', offset)
@@ -63,8 +64,10 @@ const matches = computed(() => localRows.value.filter(row => [row.name, row.code
   .some(value => value.toLowerCase().includes(query.value.trim().toLowerCase()))))
 const pagination = computed(() => searching.value && props.pagination
   ? { ...props.pagination, offset: localOffset.value, total: matches.value.length } : props.pagination)
-const rows = computed(() => !searching.value ? props.rows : matches.value.slice(localOffset.value,
+const visibleRows = computed(() => !searching.value ? props.rows : matches.value.slice(localOffset.value,
   localOffset.value + (pagination.value?.pageSize ?? matches.value.length)))
+const renderedRows = computed(() => visibleRows.value.map(row => row.navValue == null && row.navReason
+  ? { ...row, nameDetails: [`最新净值 ${row.navReason}`, ...(row.nameDetails ?? [])] } : row))
 function goTo(offset: number) {
   if (searching.value) localOffset.value = offset
   else emit('page', offset)
@@ -98,19 +101,19 @@ function sortLabel(column: (typeof sortColumns.value)[number]) {
     <button v-if="resetPool" type="button" @click="resetPool">重置全部筛选与排序</button>
   </div>
   <div v-if="!compact" class="bento-card pool-table-frame">
-    <FundPoolTable :variant="props.variant" :rows="rows" :fee-sort="props.feeSort" :comparison-sort="props.comparisonSort" :comparison-label="comparisonTitle" :comparison-unit="props.comparisonUnit" :empty-text="props.emptyText" :pagination="pagination" @sort="emit('sort', $event)" @page="goTo">
+    <FundPoolTable :variant="props.variant" :rows="renderedRows" :fee-sort="props.feeSort" :comparison-sort="props.comparisonSort" :comparison-label="comparisonTitle" :comparison-unit="props.comparisonUnit" :empty-text="props.emptyText" :pagination="pagination" @sort="emit('sort', $event)" @page="goTo">
       <template v-if="$slots.pagination" #pagination><slot name="pagination" /></template>
     </FundPoolTable>
   </div>
   <template v-else>
-    <template v-if="rows.length">
+    <template v-if="renderedRows.length">
       <div class="asset-list-toolbar" role="group" aria-label="基金池排序">
         <button v-for="column in sortColumns" :key="column.key" type="button"
           :aria-label="sortLabel(column)"
           @click="emit('sort', column.key)">{{ column.sortLabel }} <span aria-hidden="true">{{ arrows[column.order] }}</span></button>
       </div>
       <ul class="asset-card-list" role="list" :aria-label="labels[variant]">
-        <li v-for="row in rows" :key="row.code" class="asset-list-card">
+        <li v-for="row in renderedRows" :key="row.code" class="asset-list-card">
           <details>
             <summary class="asset-list-summary">
               <span class="category-badge" :class="variant === 'gold' ? 'tone-gold' : 'tone-equity'" aria-hidden="true">

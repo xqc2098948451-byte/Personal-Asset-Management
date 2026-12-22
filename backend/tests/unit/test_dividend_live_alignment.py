@@ -26,3 +26,10 @@ def test_scope_catalog_does_not_load_dated_research_snapshot(monkeypatch):
     # The scope has identities, not current NAV/fee values.
     assert len(catalog()['shares']) == 149
     assert all('fee' not in row and 'nav' not in row for row in catalog()['shares'].values())
+
+
+def test_well_formed_but_different_classification_is_rejected():
+    classification = catalog()['shares']['009051']['classification'].encode()
+    body = detail('009051').replace(classification, b'2030-9999')
+    with pytest.raises(ValueError, match='DIVIDEND_SHARE_IDENTITY_CHANGED'):
+        exact_navs('009051', body, observed_on=date(2026, 11, 8))

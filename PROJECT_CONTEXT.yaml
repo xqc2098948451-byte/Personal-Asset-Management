@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 199,
-   "summary": "随v4.4.0双端上线（09156ac8）：reviewed-v2纠偏55份额；10天管理人伞形采集；V7/V9共享解析摩根1648219、大成、华泰T类及圣诞假日；修复<边界拒单。",
+   "revision": 200,
+   "summary": "v4.5.0候选：V10跳过T类+730d分块回溯+红利/黄金伞形；修币种分类/基准端点/黄金隔离；三池按需日更。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -70,8 +70,8 @@
   },
   {
    "id": "holdings",
-   "revision": 68,
-   "summary": "随v4.4.0双端上线（09156ac8）：dca_deduction与回执门禁按购买渠道校验，对齐US_EQUITY通道状态与UNKNOWN拦截。",
+   "revision": 69,
+   "summary": "v4.5.0候选：dca_deduction接入projection消除OPEN/LIMITED共存误判并拦PENDING/陈旧复核。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -102,8 +102,8 @@
   },
   {
    "id": "finance",
-   "revision": 70,
-   "summary": "随v4.4.0双端上线（09156ac8）：assessment按(code,channel)拆分估值执行约束缓存，消除双渠道基金误报冲突。",
+   "revision": 71,
+   "summary": "v4.5.0候选：capital_state统一切至projection.dca_notices共享最新申购投影，金融公式不变。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -179,8 +179,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 245,
-   "summary": "随v4.4.0同步上线Web与Android（52）：fund-pool下发channels(direct/agent)；前端全渠道单行、分歧双行并列直销/代销，筛选兼容任一渠道。",
+   "revision": 246,
+   "summary": "v4.5.0候选：三池接口/前端统一省流量按需净值提示；多规则/合并限额展示、渠道筛选、红利分页与泳道标签修复。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -614,11 +614,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "d437efe24fd7ccaf2db24473c5732025f425d8e65194acaebbcc0aaaeabeec33",
-   "frontend": "aa46f94d0018578525521de0d48bfa591bac1514ef0ea6e0fdbeea918cd4af8e",
+   "backend": "a3a7d26d86fc60ec6e9da37d00c3da0d29e31d86a89c8d9535d2eaf7906b9374",
+   "frontend": "e88399e6ff3031dc8a6958040d0c9cc8370c95b0adbcc9aebf1f2f42c0b30845",
    "tooling": "43f719641d0b6afa777e42d4e54ad187c2d410c640cf472fe93082b1d4cfe2f6",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "ed272826fb294a0b596958383da1be93242604b9ed58fb8d2cb6c0c6ecf76871"
+   "references": "31f6e1b715285c72fd3fde12d73a47a420510d60ebd001b2989484a57ccc1a2c"
   }
  }
 }

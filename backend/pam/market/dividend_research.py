@@ -61,7 +61,7 @@ def research_snapshot():
                 purpose='RESEARCH_ONLY_NOT_PURCHASE_OR_VALUATION_INPUT')
 
 
-def live_research_snapshot():
+def live_research_snapshot(*, owner_id=None):
     """Operational projection: missing DB data stays missing, never a seed value."""
     from dataclasses import asdict
     from django.core.exceptions import ValidationError
@@ -75,6 +75,8 @@ def live_research_snapshot():
     from django.utils import timezone
 
     scope = identity_scope()
+    from .nav_collection_scope import read_nav_codes, nav_mode
+    active = read_nav_codes(at=timezone.now(), owner_id=owner_id)
     fee_reasons = {}
     profiles, fees = {}, current_fee_payloads(timezone.now(), reasons=fee_reasons)
     observed = None
@@ -141,5 +143,9 @@ def live_research_snapshot():
                                 as_of_date=row.as_of_date.isoformat(), observation_id=str(row.pk))
                         except (ValidationError, ValueError, TypeError, KeyError):
                             live['status'] = 'UNVERIFIED'
+            live['nav_collection_mode'] = share['nav_collection_mode'] = nav_mode(code, active)
+            live['reason'] = {'CONFLICT': 'NAV_CONFLICT', 'UNVERIFIED': 'NAV_IDENTITY_UNVERIFIED',
+                              'MISSING': 'OFFICIAL_NAV_NOT_COLLECTED' if code in active else 'ON_DEMAND_NOT_HELD'
+                              }.get(live['status'])
             share['live_nav'] = live
     return result

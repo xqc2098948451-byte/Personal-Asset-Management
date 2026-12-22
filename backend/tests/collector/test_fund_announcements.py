@@ -248,6 +248,9 @@ def test_dividend_resume_only_cancels_explicit_non_personal_caps():
     mixed = read_monitor('020602', title, body.replace('正常申购、定投及转换转入', '正常申购'),
                          verbose_identity=False)
     assert mixed['disposition'] == 'PENDING' and not mixed['events']
+    partial = body.replace('恢复办理本基金的正常申购、定投及转换转入', '恢复本基金的正常申购')
+    mixed = read_monitor('020602', title, partial, verbose_identity=False)
+    assert mixed['disposition'] == 'PENDING' and not mixed['events']
 
 
 @pytest.mark.parametrize(('audience', 'channel', 'customer', 'scope'), [

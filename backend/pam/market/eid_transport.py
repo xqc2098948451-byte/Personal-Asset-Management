@@ -104,6 +104,9 @@ UMBRELLA_MANAGERS = {
     '017641': '摩根', '019172': '摩根',
     '161125': '易方达', '161130': '易方达',
     '017028': '国泰', '160213': '国泰',
+    '160719': '嘉实', '161116': '易方达', '164701': '汇添富', '320013': '诺安',
+    '008163': '南方', '501029': '华宝', '029088': '景顺长城',
+    '020602': '易方达', '021707': '富国', '009051': '易方达',
 }
 
 
@@ -151,13 +154,17 @@ class LiveEIDRequest(EIDRequest):
     @property
     def query(self):
         if self.manager:
-            return disclosure_query(self.offset,
-                ('fundCode', 'fundId', 'reportName', 'organName', 'reportDesp', 'reportSendDate'),
-                [('fundType', ''), ('reportType', 'FC'), ('reportYear', ''),
-                 ('fundCompanyShortName', UMBRELLA_MANAGERS[self.code]), ('fundCode', ''),
-                 ('fundShortName', ''), ('startUploadDate', self.start.isoformat()),
-                 ('endUploadDate', self.end.isoformat())])
+            return manager_query(self)
         return 'instanceid=' + str(self.offset) if self.kind == 'document' else super().query
+
+
+def manager_query(request):
+    return disclosure_query(request.offset,
+        ('fundCode', 'fundId', 'reportName', 'organName', 'reportDesp', 'reportSendDate'),
+        [('fundType', ''), ('reportType', 'FC'), ('reportYear', ''),
+         ('fundCompanyShortName', UMBRELLA_MANAGERS[request.code]), ('fundCode', ''),
+         ('fundShortName', ''), ('startUploadDate', request.start.isoformat()),
+         ('endUploadDate', request.end.isoformat())])
 
 
 class EIDHTTP:

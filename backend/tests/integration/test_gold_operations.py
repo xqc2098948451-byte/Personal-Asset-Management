@@ -91,10 +91,13 @@ def test_pre_gold_schema_remains_trusted_and_dependency_hole_rejected(env):
     from pam.backup.restore import RestoreInvalid
     current=set(MigrationLoader(None).disk_migrations)
     gold=('market','0036_gold_fund_data_revisions')
-    assert trusted_migrations([list(x)for x in sorted(current-{gold})])
+    suffix = {('market', name) for name in (
+        '0037_purchase_notice_override', '0038_chinabond_bank_guards', '0039_fund_portfolio_disclosures')}
+    assert not trusted_migrations([list(x) for x in sorted(current - {gold})])
+    assert trusted_migrations([list(x) for x in sorted(current - suffix - {gold})])
     with sqlite3.connect(env['db']) as db:tables=contract.read_tables(db)
     assert 'market_goldfunddatarevision' in tables
-    legacy={k:v for k,v in tables.items()if k!='market_goldfunddatarevision'}
+    legacy={k:v for k,v in tables.items()if k not in set(contract.PORTFOLIO_TABLES) | {'market_goldfunddatarevision'}}
     contract.validate_tables(legacy)
     with pytest.raises(RestoreInvalid):
         contract.validate_tables({k:v for k,v in tables.items()if k!='market_calendarcheck'})

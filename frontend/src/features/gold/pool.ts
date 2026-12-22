@@ -1,3 +1,5 @@
+import { goldPoolNav } from './contracts'
+import { navLabels } from '../read/pool-nav'
 import { bool, day, decimal, invalid, list, nullable, oneOf, shape, text } from '../read/decode'
 import type { Decoded } from '../read/decode'
 import labels from './code-labels.json'
@@ -12,7 +14,7 @@ const row = shape({ code: text, name: text, manager: nullable(text), parent_code
   currency: oneOf('CNY'), group: oneOf('domestic_gold', 'shanghai_gold', 'gold_qdii'),
   profile_status: oneOf('ACCEPTED', 'PENDING_CURRENCY', 'MISSING'), profile_source: source,
   identity_status: oneOf('VERIFIED', 'PENDING'), identity_source: source, identity_reason: nullable(text),
-  nav: nullable(shape({ unit_nav: decimal, cumulative_nav: nullable(decimal), as_of_date: day, currency: oneOf('CNY'), source_url: text, observed_at: text, observation_id: text })), nav_reason: nullable(text),
+  ...goldPoolNav,
   fees: nullable(shape({ comprehensive_rate: nullable(decimal), reason: nullable(text), publication_date: day,
     document_url: text, document_sha256: text, legal_fee_excerpt: feeExcerpt, source })), fee_reason: nullable(text),
   comparison: shape({ period: nullable(text), publication_date: nullable(day), nav_return_pct: nullable(decimal), unit: oneOf('PERCENTAGE_POINT'),
@@ -50,7 +52,7 @@ export function selectRows(rows: GoldRow[], f: Filters): GoldRow[] {
 }
 export function goldReason(reason: string | null): string {
   if (reason === null) return ''
-  const labels: Record<string, string> = { OFFICIAL_NAV_NOT_COLLECTED: '官方净值待采集', OFFICIAL_FEE_NOT_COLLECTED: '官方费率待采集',
+  const labels: Record<string, string> = { ...navLabels, OFFICIAL_FEE_NOT_COLLECTED: '官方费率待采集',
     OFFICIAL_REPORT_NOT_COLLECTED: '官方报告待采集', NO_COMPLETE_PERIOD_REPORT: '尚无已取得的完整报告',
     CURRENCY_EVIDENCE_NOT_COLLECTED: '人民币份额身份待核验', AU9999_HISTORY_NOT_COLLECTED: 'Au99.99历史收盘待采集',
     AU9999_HISTORY_CHECK_FAILED: 'Au99.99历史收盘读取失败', REPORT_NOT_DISCLOSED: '官方目录已检查，报告待披露',

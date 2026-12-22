@@ -187,28 +187,26 @@ def nav_parents(parents, shares, selected_codes):
     return {parent: by_parent[parent] for parent in parents if parent in by_parent}
 
 
-def parent_nav_plan(parents, shares, selected_codes, checks, slot):
-    selected = defaultdict(set)
-    for code in selected_codes & shares.keys():
-        selected[shares[code]['parent_code']].add(code)
-    due = {}
-    for parent in parents:
-        last = checks.get(parent)
-        if selected[parent] or last is None or slot - last[0] >= timedelta(days=7 if last[1] else 1):
-            due[parent] = selected[parent]
-    return due
+def parent_nav_plan(parents, shares, selected_codes, checks=None, slot=None):
+    # Profile freshness is handled by the independent metadata lanes.
+    return nav_parents(parents, shares, selected_codes)
 
 
-def parent_checks(prefix, slot, *, parent_index):
-    from .fund_return_models import FundReturnAttempt
+def read_nav_codes(*, at, owner_id=None):
+    """Resolve one scope per read, without scheduling or creating a checkpoint."""
+    if owner_id is None:
+        from pam.authentication.owner import get_owner
+        owner = get_owner()
+        if owner is None:
+            # Public snapshots describe the common daily job, without owner IDs.
+            from pam.authentication.managed_accounts import investor_ids
+            return collection_nav_codes(owner_ids=tuple(investor_ids()), at=at)
+        owner_id = owner.pk
+    return collection_nav_codes(owner_ids=(owner_id,), at=at)
 
-    checks = {}
-    attempts = FundReturnAttempt.objects.filter(request_key__startswith=prefix, slot_at__lt=slot,
-        slot_at__gt=slot - timedelta(days=7))
-    for key, checked, status in attempts.order_by('-slot_at').values_list('request_key', 'slot_at', 'fundreturnresult__status'):
-        parent = key.split('/')[parent_index]
-        checks.setdefault(parent, (checked, status in ('SUCCEEDED', 'UNCHANGED')))
-    return checks
+
+def nav_mode(code, active):
+    return 'SCHEDULED' if code in active else 'ON_DEMAND'
 
 
 def record_scope(context, *, targets, profiles, accepted, host_blocked_shares=0):

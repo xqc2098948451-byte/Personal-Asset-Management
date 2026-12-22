@@ -17,6 +17,16 @@ function extraNoteText(notes?: Record<string, unknown> | null): string[] {
   return extras
 }
 
+export function channelLabel(channel?: string | null): string {
+  switch (channel) {
+    case 'MANAGER_OWN_DIRECT': return '直销'
+    case 'OTHER': return '代销'
+    case 'DIRECT_ONLINE': return '网上直销'
+    case 'DIRECT_COUNTER': return '直销柜台'
+    default: return ''
+  }
+}
+
 /** Display the disclosed amount without assuming its period or converting currency. */
 export function purchaseLimit(row: Limit): string {
   const value = row.limit_text?.trim()
@@ -25,7 +35,7 @@ export function purchaseLimit(row: Limit): string {
   const unit = ({ CNY: '元（人民币）', USD: '美元' } as Record<string, string>)[row.currency]
   const relation = row.threshold_inclusive === false ? '小于' : row.threshold_inclusive === true ? '不超过' : ''
   const period = row.scope === 'DAILY_SINGLE_ACCOUNT_AGGREGATE' ? '单日单个基金账户累计' : ''
-  const channel = row.channel === 'MANAGER_OWN_DIRECT' ? '直销 · ' : ''
+  const channel = channelLabel(row.channel) ? `${channelLabel(row.channel)} · ` : ''
   const aggregation = row.aggregation_codes?.length === 1 ? '；本份额单独计算' : row.aggregation_codes?.length
     ? `；份额 ${row.aggregation_codes.join('、')} 合并计算` : ''
   const extra = extraNoteText(row.notes)
@@ -50,7 +60,7 @@ function formatRuleDetail(rule: ChannelRule, currency: string, { prefixChannel }
   return `${prefixChannel ?? ''}${statusWord(rule.status)}`
 }
 
-function sameChannelRule(a: ChannelRule, b: ChannelRule): boolean {
+export function sameChannelRule(a: ChannelRule, b: ChannelRule): boolean {
   return (a.status ?? null) === (b.status ?? null)
     && (a.limit_text?.trim() ?? null) === (b.limit_text?.trim() ?? null)
     && (a.limit_unit ?? null) === (b.limit_unit ?? null)

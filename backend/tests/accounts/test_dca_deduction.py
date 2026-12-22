@@ -150,6 +150,28 @@ def test_formal_waits_for_review_then_replays_late_disclosure(book, monkeypatch)
     assert (row.deduction_date, row.status, row.skip_reason) == (day, 'SKIPPED', 'DCA_PURCHASE_SUSPENDED')
 
 
+def test_monitor_uncertainty_blocks_ungated_deduction(book, monkeypatch):
+    from pam.accounts.dca_deduction import _purchase_restriction
+    from pam.accounts.models import DCAPlanRevision
+    from pam.jobs.models import SystemSetting
+    from pam.market import purchase_monitor_store
+    from pam.market.purchase_monitor_collection import CHECK_PREFIX
+
+    revision = DCAPlanRevision.objects.get(plan_id=book[2])
+    day = AT.date()
+    pending = dict(source_date=str(day), disposition='PENDING', events=[])
+    reports = []
+    monkeypatch.setattr(purchase_monitor_store, 'latest_notices', lambda *args, **kwargs: reports)
+    assert not _purchase_restriction(revision, day, AT)
+    reports.append(('021707', '1', pending, AT))
+    reason = 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'
+    assert _purchase_restriction(revision, day, AT) == reason
+    reports.clear()
+    SystemSetting.objects.create(key=CHECK_PREFIX + '021707', version=1,
+                                 value=dict(status='CHECKED', checked_on='2026-09-30'))
+    assert _purchase_restriction(revision, day, AT) == reason
+
+
 def test_explicit_gate_and_cutoff(book, monkeypatch):
     from pam.accounts.dca_deduction import change_binding, cutoff, refresh_deductions
     from pam.accounts.models import DCADeductionRecord

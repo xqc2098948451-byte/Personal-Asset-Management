@@ -28,7 +28,7 @@ def test_collection_scope_keeps_unchecked_parents_due_after_preferred_parents():
                '160719': {'shares': {'160719': 'BASE'}}}
     checks = {'021707': {'checked_on': '2026-11-21'}, '160719': {'reviewed_on': day.isoformat()}}
     assert due_parents(parents, checks, {'021707'}, day) == ['021707', '000307']
-    assert review_window(day, {}) == (date(2025, 11, 22), day, 0)
+    assert review_window(day, {}) == (date(2024, 11, 22), day, 0)
     assert review_window(day, checks['021707']) == (date(2026, 11, 14), day, 0)
     checks['021707']['attempt_on'] = day.isoformat()
     assert due_parents(parents, checks, {'021707'}, day) == ['000307', '021707']

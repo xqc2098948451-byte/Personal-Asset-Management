@@ -15,6 +15,8 @@ LABELS.update({'gold-nav':'黄金基金净值与资料','gold-fees':'黄金基�
 
 
 LABELS.update({'dividend-metadata':'红利基金资料','gold-metadata':'黄金基金资料'})
+LABELS.update({'fund-announcements-sp500': '标普500基金公告', 'fund-announcements-nasdaq100': '纳斯达克100基金公告',
+               'dividend-announcements': '红利基金公告', 'gold-announcements': '黄金基金公告'})
 LABELS[FX_LANE] = 'CFETS 美元兑人民币中间价'
 
 

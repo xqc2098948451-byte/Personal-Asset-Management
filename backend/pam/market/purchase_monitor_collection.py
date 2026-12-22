@@ -18,7 +18,9 @@ from . import pipeline
 from .contracts import canonical
 from .evidence import archive
 from .purchase_monitor_parser import PARSER_VERSION, relevant_title
-from .purchase_monitor_scope import MonitorEIDRequest, PAGE_SIZE, catalogue_page, decode_catalogue, universe
+from .purchase_monitor_scope import (MonitorEIDRequest, PAGE_SIZE, catalogue_page, decode_catalogue,
+                                     universe, umbrella_row, UMBRELLA_MANAGERS, CatalogueOverflow)
+from .purchase_monitor_store import UnrelatedUmbrella
 from .purchase_monitor_store import RAW_PARSER, latest_overrides, monitor_spec, publish_notice
 from .registry import register_source
 
@@ -48,10 +50,18 @@ def _parser_upgrade(item):
     return item.get('reason') in REPARSE_REASONS and item.get('parser_version') != PARSER_VERSION
 
 
+BASELINE_DAYS = 730
+
+
+def _upgrade(check):
+    return ('parser_version' in check and (check['parser_version'] != PARSER_VERSION
+            or check.get('baseline_days') != BASELINE_DAYS))
+
+
 def due_parents(parents, checks, preferred_codes, day):
     def needs_work(parent):
         check = checks.get(parent, {})
-        return (check.get('reviewed_on') != day.isoformat()
+        return (check.get('reviewed_on') != day.isoformat() or check.get('cursor') or _upgrade(check)
                 or any(_pending_due(item, day) for item in check.get('pending_documents', {}).values())
                 or ('pending_documents' not in check and bool(check.get('pending_from'))))
 
@@ -71,18 +81,22 @@ def review_window(day, previous):
     if cursor:
         return date.fromisoformat(cursor['start']), date.fromisoformat(cursor['end']), cursor['offset']
     checked = previous.get('checked_on')
-    start = date.fromisoformat(checked) - timedelta(days=7) if checked else day - timedelta(days=365)
+    if not checked or _upgrade(previous):
+        return day - timedelta(days=BASELINE_DAYS), day, 0
+    start = date.fromisoformat(checked) - timedelta(days=7)
     if previous.get('pending_from'):
         start = min(start, date.fromisoformat(previous['pending_from']))
     start = max(day - timedelta(days=365), start)
     return start, day, 0
 
 
-def checks_state(*, overrides=None):
+def checks_state(*, overrides=None, parent_code=None):
     from .models import RawMarketEvidence
 
-    checks = {key.removeprefix(CHECK_PREFIX): value for key, value in SystemSetting.objects.filter(
-        key__startswith=CHECK_PREFIX).values_list('key', 'value')}
+    rows = SystemSetting.objects.filter(key__startswith=CHECK_PREFIX)
+    if parent_code is not None:
+        rows = rows.filter(key=CHECK_PREFIX + parent_code)
+    checks = {key.removeprefix(CHECK_PREFIX): value for key, value in rows.values_list('key', 'value')}
     if overrides is None:
         overrides = latest_overrides(checks)
     ids = {pk for value in checks.values() for pk in value.get('pages', {}).values()}
@@ -176,6 +190,8 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
             reobserve=reobserve,
             commit=lambda op: collector._batch(context, 'purchase-monitor-doc:' + parent + ':' + identity,
                                                'SOURCE04', op))
+    except UnrelatedUmbrella:
+        return None
     except NOTICE_ERRORS as exc:
         pipeline.check_item_failure(exc)
         return _pending_entry(catalogue, row, day, 'NOTICE_PARSE_FAILED', evidence)
@@ -207,6 +223,8 @@ def _pending_documents(collector, parent, previous, day, overrides=()):
         for row in rows:
             identity = str(row['uploadInfoId'])
             record = saved.get(identity)
+            if row.get('fundCode') != parent and not umbrella_row(parent, row):
+                continue
             if identity in overrides or not relevant_title(row['reportName']):
                 continue
             if record and record.payload['disposition'] == 'PENDING':
@@ -256,16 +274,27 @@ def _catalogue_outcome(check, pending):
 
 
 def _collect_page(collector, context, parent, previous, day, read, has_capacity, overrides=()):
-    start, end, offset = review_window(day, previous)
     cursor = previous.get('cursor')
+    if cursor and (cursor.get('parser_version') != PARSER_VERSION or cursor.get('baseline_days') != BASELINE_DAYS):
+        cursor = None
+    window = dict(previous, cursor=cursor)
+    if not cursor and previous.get('parser_version') != PARSER_VERSION:
+        window = {}
+    start, end, offset = review_window(day, window)
+    manager = bool(cursor and cursor.get('manager'))
+    through = date.fromisoformat(cursor['through']) if cursor else day
+    floor = date.fromisoformat(cursor['floor']) if cursor else start
+    start = max(start, end - timedelta(days=365))
     pages = dict(previous.get('pages', {})) if cursor else {}
+    factory = MonitorEIDRequest.umbrella if manager else MonitorEIDRequest.fc
+    page_key = f'{int(manager)}:{start}:{end}:{offset}'
     pending = _pending_documents(collector, parent, previous, day, overrides)
-    request = MonitorEIDRequest.fc(parent, start, end, offset)
-    body, catalogue = _retained(collector, pages.get(str(offset)))
+    request = factory(parent, start, end, offset)
+    body, catalogue = _retained(collector, pages.get(page_key))
     if catalogue is None and cursor and cursor.get('previous_page'):
         if not has_capacity():
             return previous
-        boundary = MonitorEIDRequest.fc(parent, start, end, offset - PAGE_SIZE)
+        boundary = factory(parent, start, end, offset - PAGE_SIZE)
         boundary_body, _ = read(boundary, 'CATALOG')
         count, boundary_rows = catalogue_page(boundary, boundary_body, observed_on=day)
         if (count != cursor['total'] or sha256(canonical(boundary_rows).encode()).hexdigest()
@@ -275,26 +304,43 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity,
         if not has_capacity():
             return previous
     if catalogue is None:
+        if not has_capacity():
+            return previous
         body, catalogue = read(request, 'CATALOG')
-    total, rows = catalogue_page(request, body, observed_on=day)
-    if cursor and cursor['total'] != total:
+    try:
+        total, rows = catalogue_page(request, body, observed_on=day)
+    except CatalogueOverflow:
+        if offset or start == end:
+            raise
+        # Narrow oversized manager windows without accepting truncated pages.
+        start = start + timedelta(days=((end - start).days + 1) // 2)
+        following = dict(parser_version=PARSER_VERSION, baseline_days=BASELINE_DAYS,
+                         through=through.isoformat(), floor=floor.isoformat(), manager=manager,
+                         start=start.isoformat(), end=end.isoformat(), offset=0, total=None)
+        return dict(previous, reviewed_on=None, pages=pages, cursor=following,
+                    pending_documents=pending, status='IN_PROGRESS', reason='MORE_CATALOGUE_WINDOWS')
+    if cursor and cursor.get('total') is not None and cursor['total'] != total:
         return dict(previous, cursor=None, pages={}, pending_documents=pending,
                     status='CHECK_FAILED', reason='CATALOGUE_CHANGED')
-    pages[str(offset)] = str(catalogue.pk)
-    base_cursor = dict(start=start.isoformat(), end=end.isoformat(), offset=offset, total=total,
+    pages[page_key] = str(catalogue.pk)
+    base_cursor = dict(parser_version=PARSER_VERSION, baseline_days=BASELINE_DAYS, manager=manager,
+                       through=through.isoformat(), floor=floor.isoformat(), start=start.isoformat(), end=end.isoformat(), offset=offset, total=total,
                        previous_page=cursor.get('previous_page') if cursor else None)
     identities = [str(row['uploadInfoId']) for row in rows]
     saved = _saved_notices(parent, identities)
+    excluded = set(cursor.get('excluded', ())) if cursor else set()
     for row in rows:
         identity = str(row['uploadInfoId'])
         title = row['reportName']
         row_hash = sha256(canonical(row).encode()).hexdigest()
-        if identity in overrides or not relevant_title(title):
+        if manager and not umbrella_row(parent, row):
+            continue
+        if identity in excluded or identity in overrides or not relevant_title(title):
             continue
         record = saved.get(identity)
         same_original = record and record.payload['catalog_row_sha256'] == row_hash
         upgrade = (same_original and record.payload['parser_version'] != PARSER_VERSION
-                   and universe()[parent]['pool'] == 'US_EQUITY')
+                   and universe()[parent]['pool'] in ('US_EQUITY', 'DIVIDEND', 'GOLD'))
         if same_original and not upgrade:
             if record.payload['disposition'] == 'PENDING':
                 pending[identity] = _pending_entry(record.catalog_evidence, row, day,
@@ -306,7 +352,7 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity,
         if not upgrade and existing.get('catalogue') == str(catalogue.pk):
             continue
         if not has_capacity():
-            return dict(previous, pages=pages, cursor=base_cursor, pending_documents=pending,
+            return dict(previous, pages=pages, cursor=dict(base_cursor, excluded=sorted(excluded)), pending_documents=pending,
                         status='IN_PROGRESS', reason='REQUEST_BUDGET')
         retained = existing.get('document') if existing.get('catalog_row_sha256') == row_hash else None
         if upgrade:
@@ -318,13 +364,31 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity,
         if item is not None:
             pending[identity] = item
         else:
+            if row.get('fundCode', '') is None:
+                excluded.add(identity)
             pending.pop(identity, None)
     if offset + PAGE_SIZE < total:
         return dict(previous, pages=pages, cursor=dict(base_cursor, offset=offset + PAGE_SIZE,
                     previous_page=sha256(canonical(rows).encode()).hexdigest()), pending_documents=pending,
                     status='IN_PROGRESS', reason='MORE_CATALOGUE_PAGES')
-    return _catalogue_outcome(dict(checked_on=end.isoformat(), checked_at=collector.clock().isoformat(),
-                                  reviewed_on=end.isoformat(), pages=pages, cursor=None), pending)
+    # Keep the original cutoff across slots. Never mark a partial scan reviewed.
+    # US manager pages are already handled by SOURCE04.
+    if start > floor or (not manager and parent in UMBRELLA_MANAGERS and universe()[parent]['pool'] != 'US_EQUITY'):
+        if start > floor:
+            next_end = start - timedelta(days=1)
+        else:
+            manager, next_end = True, through
+        width = (end - start).days if start > floor else 365
+        next_start = max(floor, next_end - timedelta(days=width))
+        following = dict(base_cursor, manager=manager, start=next_start.isoformat(),
+                         end=next_end.isoformat(), offset=0, total=None, previous_page=None)
+        return dict(previous, parser_version=PARSER_VERSION, baseline_days=BASELINE_DAYS,
+                    reviewed_on=None, checked_on=None, pages=pages, cursor=following,
+                    pending_documents=pending, status='IN_PROGRESS', reason='MORE_CATALOGUE_WINDOWS')
+    return _catalogue_outcome(dict(parser_version=PARSER_VERSION, baseline_days=BASELINE_DAYS,
+                                  checked_on=through.isoformat(),
+                                  checked_at=collector.clock().isoformat(),
+                                  reviewed_on=through.isoformat(), pages=pages, cursor=None), pending)
 
 
 def run_monitor(collector, context, *, group=None, begin=None):
@@ -393,6 +457,8 @@ def run_monitor(collector, context, *, group=None, begin=None):
     def read(request, kind):
         def fetch():
             nonlocal requests
+            if not has_capacity():
+                raise ValueError('PURCHASE_MONITOR_REQUEST_BUDGET')
             requests += 1
             return collector.clock(), collector.client.get(request, guard=guard)
 
@@ -415,12 +481,25 @@ def run_monitor(collector, context, *, group=None, begin=None):
 
     def collect_parent(parent):
         previous = previous_checks.get(parent, {})
-        if parent not in recheck and previous.get('reviewed_on') == day.isoformat():
+        if (parent not in recheck and previous.get('reviewed_on') == day.isoformat()
+                and not previous.get('cursor') and not _upgrade(previous)):
             pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity,
                                        overrides.get(parent, {}))
             return _catalogue_outcome(previous, pending)
-        return _collect_page(collector, context, parent, previous, day, read, has_capacity,
-                             overrides.get(parent, {}))
+        current = _collect_page(collector, context, parent, previous, day, read, has_capacity,
+                                overrides.get(parent, {}))
+        # Finish a small split scan in the same slot when possible. Larger
+        # catalogues yield to other parents after one page or four windows.
+        for _ in range(3):
+            if current.get('reason') != 'MORE_CATALOGUE_WINDOWS' or not has_capacity():
+                break
+            try:
+                current = _collect_page(collector, context, parent, current, day, read, has_capacity,
+                                        overrides.get(parent, {}))
+            except (*pipeline.ITEM_ERRORS, OSError) as exc:
+                pipeline.check_item_failure(exc)
+                return dict(current, status='CHECK_FAILED', reason='OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED')
+        return current
 
     def save_parent(parent, current):
         collector.scope_checker(context, 'publication')

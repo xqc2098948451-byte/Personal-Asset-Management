@@ -221,7 +221,25 @@ def _decode_pdf(output):
     return result
 
 
-def _performance_layout(pages, year, expected):
+_FOREIGN = re.compile(
+    r'美元|美钞|美汇|美金|港币|港元|欧元|英镑|日元|日币|澳元|澳币|加元|加币|新加坡元|新币|瑞士法郎|'
+    r'韩元|新西兰元|离岸人民币|USD|HKD|EUR|GBP|JPY|AUD|CAD|SGD|CHF|NZD|KRW|CNH', re.I)
+
+
+def _heading_class(heading, expected):
+    letters = set(re.findall(r'(?<![A-Za-z])([A-Z])(?![A-Za-z])', heading))
+    codes = set(re.findall(r'(?<!\d)\d{6}(?!\d)', heading))
+    if codes:
+        matches = [key for key, (code, _) in expected.items() if codes == {code}]
+        if len(matches) != 1 or letters and matches[0] not in letters:
+            return None
+        return matches[0]
+    if letters:
+        return next(iter(letters)) if len(letters) == 1 else None
+    return next(iter(expected)) if len(expected) == 1 else None
+
+
+def _performance_layout(pages, year):
     """Admit one complete section with six distinct left-to-right percentage cells."""
     start = re.compile(r'([23]\.2)\.1(?:本报告期)?(?:基金)?份额净值增长率')
     number = re.compile(r'[+\-]?[0-9]+(?:\.[0-9]+)?%')
@@ -260,7 +278,7 @@ def _performance_layout(pages, year, expected):
                     return None
                 name = label + ''.join(parts[:-6])
                 if (not stage.fullmatch(name) or split or not has_header
-                        or re.search(r'人民币|美元|美钞|美汇|CNY|USD|(?<![A-Za-z])[ACDEFIY](?![A-Za-z])', heading)):
+                        or _FOREIGN.search(heading) or re.search(r'人民币|CNY|(?<![A-Za-z])[A-Z](?![A-Za-z])', heading)):
                     return None
                 rows.append(name + ''.join(parts[-6:]))
                 label = heading = ''
@@ -276,21 +294,10 @@ def _performance_layout(pages, year, expected):
             if '阶段' in line or (split and parts[0] == '段'):
                 heading += line.partition('阶段')[0] if not split else ''
                 split = False
-                letters = re.findall(r'(?<![A-Za-z])([ACDEFIY])(?![A-Za-z])', heading)
-                usd = any(v in heading for v in ('美元', '美钞', '美汇', 'USD'))
-                if (len(letters) > 1 or (usd and ('人民币' in heading or 'CNY' in heading))
-                        or re.search(r'港币|港元|HKD|欧元|EUR|日元|JPY', heading)):
-                    return None
-                if letters and letters[0] not in expected:
-                    return None
-                if letters or usd or '人民币' in heading or 'CNY' in heading:
-                    if not letters and len(expected) != 1:
-                        return None
+                # Keep complete headings, including foreign tables. The shared
+                # row parser resolves their class and currency independently.
+                if heading or not has_header:
                     rows.extend([heading, '阶段'])
-                elif not has_header:
-                    if len(expected) != 1:
-                        return None
-                    rows.append('阶段')
                 has_header = True
                 heading = ''
                 continue
@@ -329,7 +336,7 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?%)'
     row_re = re.compile(r'(过去(?:三个(?:月)?|六个月|一年|三年|五年|十年)|自基金合同生效起至今)'+percent*6)
     if pages:
-        layout = _performance_layout(pages, year, expected)
+        layout = _performance_layout(pages, year)
         if layout:
             normalized = layout
     spans = []
@@ -349,10 +356,9 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
     for m in row_re.finditer(section):
         between = section[previous:m.start()]
         if '阶段' in between:
-            heading = between[:between.rfind('阶段')][-180:]
-            letters = re.findall(r'(?<![A-Za-z])([ACDEFIY])(?![A-Za-z])',heading)
-            current_class = letters[-1] if letters else next(iter(expected)) if len(expected)==1 else None
-            currency = 'USD' if any(v in heading for v in ('美元','美钞','美汇','USD')) else 'CNY'
+            heading = between[:between.rfind('阶段')].rsplit('%', 1)[-1][-180:]
+            current_class = _heading_class(heading, expected)
+            currency = None if _FOREIGN.search(heading) else 'CNY'
         previous=m.end()
         if currency == 'CNY' and current_class in expected and expected[current_class][0] in body_codes:
             current_code=expected[current_class][0];identified.add(current_code)

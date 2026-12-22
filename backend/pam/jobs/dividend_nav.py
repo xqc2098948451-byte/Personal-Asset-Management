@@ -15,12 +15,12 @@ def dividend_nav_handler(profile, *, metadata=False, scope_checker=None, owner_i
         from . import weekly_fund_policy as weekly
 
         slot = inputs['slot']
-        work = 'metadata' if metadata else 'nav' if weekly.active_at(slot) else 'legacy'
+        work = 'metadata' if metadata else 'nav'
         targets = None
         if not metadata:
             books = owner_ids()
             targets = (scheduled_nav_codes(context, owner_ids=books, slot=slot)
-                       if work=='nav' else collection_nav_codes(owner_ids=books, at=slot))
+                       if weekly.active_at(slot) else collection_nav_codes(owner_ids=books, at=slot))
         return run_collection(**inputs, codes=new_codes(), owners=OwnerRegistry(), selected_codes=targets, work=work)
 
     def finalize(context, inputs, result):

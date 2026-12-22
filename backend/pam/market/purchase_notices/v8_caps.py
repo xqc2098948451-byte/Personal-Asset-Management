@@ -346,7 +346,7 @@ _T_CODES = {'007466': '032123', '012761': '032061', '020156': '031725',
             '020466': '031894', '161907': '031607'}
 
 
-def _printed_columns(table, parent, shares, kinds, action, cap):
+def _printed_columns(table, parent, shares, kinds, action, cap, *, linear=False):
     check(len(shares) == len(kinds) and set(shares.values()) == set(kinds))
     check(table.count('是否') >= 1 and not re.search(
         r'恢复(?!大额申购\(含)|另行|合计|合并|分别|暂停办理|暂停接受|不办理|限制申购业务|上限|限额|'
@@ -368,10 +368,10 @@ def _printed_columns(table, parent, shares, kinds, action, cap):
         t_code = _T_CODES[parent]
         if parent == '007466':
             check(numbers == base[:18] + t_code + base[18:])
-            printed, flags, cells = 'TACIY', '是是是-是', cell * 3 + '-' + cell
+            printed, flags, cells = ('ACITY' if linear else 'TACIY'), '是是是-是', cell * 3 + '-' + cell
         else:
             check(numbers == base + t_code)
-            printed = 'ATC' if parent == '020466' else kinds + 'T'
+            printed = 'ATC' if parent == '020466' and not linear else kinds + 'T'
             flags += {'020466': '是', '020156': '_', '161907': '否'}.get(parent, '-')
             cells += cell if parent == '020466' else '-'
     check(''.join(re.findall('[A-Z]', name_row.replace('ETF', ''))) == printed)
@@ -571,7 +571,7 @@ def _dated_limit(parent, notes, title, start, extra, institution):
     return until(start, _day(m[2])) if m.lastindex == 2 else None
 
 
-def printed_cap(body, title, parent, shares, published):
+def printed_cap(body, title, parent, shares, published, *, linear=False):
     cover, sep, content = body.partition('公告基本信息')
     check(sep and re.fullmatch(rf'(?:公告送出日期:?{_DAY})?(?:1[.、]?|一、)', cover))
     table, _, notes = re.split(r'(注:|[二2][.、]?其他需要提示的事项)', content, maxsplit=1)
@@ -602,7 +602,7 @@ def printed_cap(body, title, parent, shares, published):
         first = re.search(r'单笔或累计超过(10|100|1000)万元', notes)
         check(first and (parent == '020466' or first[1] != '10'))
         cap = int(first[1]) * 10000
-    start, extra = _printed_columns(table, parent, shares, kinds, action, cap)
+    start, extra = _printed_columns(table, parent, shares, kinds, action, cap, linear=linear)
     check(start >= published)
     check('旧额' not in notes)
     if action == '调整':

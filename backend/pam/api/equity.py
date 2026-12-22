@@ -29,12 +29,16 @@ from .metrics import metric, unavailable, decimal_string
 from .overview import BUCKETS, assessment_summary
 
 
-def candidate_nav(ctx, code, share_class, currency):
+def candidate_nav(ctx, code, share_class, currency, *, active=None):
     """Exact accepted source NAV, independently bound to the captured run."""
     from dataclasses import asdict
     from pam.market.fund_live_nav import resolve_live_nav_contract
     from pam.market.observations import select_latest
-    result = dict(status='MISSING', reason='ACCEPTED_CANDIDATE_NAV_UNAVAILABLE', value=None,
+    from pam.market.nav_collection_scope import read_nav_codes, nav_mode
+    if active is None:
+        active = read_nav_codes(at=timezone.now(), owner_id=ctx.manifest.get('owner_id'))
+    result = dict(status='MISSING', nav_collection_mode=nav_mode(code, active),
+        reason='ACCEPTED_CANDIDATE_NAV_UNAVAILABLE' if code in active else 'ON_DEMAND_NOT_HELD', value=None,
         unit='NAV_PER_FUND_UNIT', currency=currency, as_of_date=None, fetched_at=None,
         observation_id=None, source_refs=[], used_in_current_run=False)
     try:
@@ -176,6 +180,8 @@ def fund_pool(ctx, query):
     if 'bucket' in query:
         members = members.filter(target_index=query['bucket'].upper())
     members, pagination = page(list(members), query)
+    from pam.market.nav_collection_scope import read_nav_codes
+    active = read_nav_codes(at=at, owner_id=ctx.manifest.get('owner_id'))
     rates = pool_fee_rates({member.share_code for member in members}, at)
     rows = []
     for member in members:
@@ -207,7 +213,7 @@ def fund_pool(ctx, query):
             threshold_inclusive=fact.payload.get('threshold_inclusive') if fact else None,
             aggregation_codes=fact.payload.get('aggregation_codes') if fact else None,
             purchase_status_reason=None if fact else 'ACCEPTED_PURCHASE_CONSTRAINT_UNAVAILABLE',
-            candidate_nav=candidate_nav(ctx, member.share_code, member.share_class, member.currency),
+            candidate_nav=candidate_nav(ctx, member.share_code, member.share_class, member.currency, active=active),
             used_in_current_run=False,
             valuation_input_binding=dict(universe_member='NOT_CAPTURED_AS_UNIVERSE',
                 purchase_constraint_used_in_current_run=used,

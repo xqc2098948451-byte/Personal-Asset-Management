@@ -45,6 +45,7 @@ def test_golden(doc):
         observed_on=date.fromisoformat(stamp), body_sha256=digest, parser_version=CURRENT_PARSER_VERSION)
     monitor = parse_notice(text, title=title, parent=parent, shares=shares, published_on=stamp,
                            parser_version=NOTICE_V9)
+    assert parse_notice(text, title=title, parent=parent, shares=shares, published_on=stamp) == monitor
     assert report['parse_status'] == monitor['disposition'] == ('IRRELEVANT' if doc in HOLIDAYS else 'PARSED')
     if doc in HOLIDAYS:
         assert report['events'] == monitor['events'] == []

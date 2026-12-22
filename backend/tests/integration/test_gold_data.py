@@ -122,7 +122,7 @@ def test_nav_success_reuses_original_000307_source_and_scopes_other_shares(env, 
     assert not MarketSource.objects.filter(identifier='official-gold-nav-000307').exists()
     actual = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == '002963')
     assert (actual['nav'] is not None) == wanted
-    assert actual['profile_status'] == 'ACCEPTED'
+    assert actual['profile_status'] == ('ACCEPTED' if wanted else 'MISSING')
 
 
 def test_report_collector_actual_pdf_and_common_benchmark_failure_are_independent(env, monkeypatch):
@@ -452,7 +452,7 @@ def test_market_migration_state_matches_models_on_valid_isolated_database(env, c
 
 
 @pytest.mark.parametrize('inception_only, reason', (
-    (False, 'AMBIGUOUS_REPORT_TABLE'), (True, 'FULL_PERIOD_RETURN_MISSING')))
+    (False, 'AMBIGUOUS_REPORT_TABLE'), (True, 'REPORT_PERIOD_NOT_COVERED')))
 def test_missing_full_annual_class_does_not_borrow_another_share_or_quarter(env, monkeypatch, inception_only, reason):
     from pam.market.gold_returns import parse_report
     from pam.market.gold_store import publish_revision, pool, replay_revision
@@ -656,3 +656,78 @@ def test_split_gold_detail_updates_only_weekly_profile_or_selected_nav(env,monke
     assert not calls and not GoldFundDataRevision.objects.exists()
     assert gold_collectors.run_nav(**args,work='metadata')['profiles'] == 1
     assert calls == ['000307'] and not Observation.objects.exists()
+
+
+def test_nav_mode_matches_exact_daily_share_across_all_pools(env, monkeypatch):
+    from types import SimpleNamespace
+    from pam.api.equity import candidate_nav
+    from pam.market import nav_collection_scope
+    from pam.market.dividend_research import live_research_snapshot
+    from pam.market.gold_store import pool
+    from pam.market.fund_live_nav import resolve_live_nav_contract
+
+    selected = {'161116', '009051', '000834'}
+    monkeypatch.setattr(nav_collection_scope, 'collection_nav_codes', lambda **kw: selected)
+    gold = {row['code']: row for row in pool('quarter', at=SLOT, owner_id=1)['rows']}
+    dividend = {s['code']: s['live_nav'] for p in live_research_snapshot(owner_id=1)['records'] for s in p['shares']}
+    ctx = SimpleNamespace(manifest={'owner_id': 1, 'selected_observation_ids': []})
+    def equity():
+        return candidate_nav(ctx, '000834', resolve_live_nav_contract('000834').share_class, 'CNY')
+    assert gold['161116']['nav_status'] == dividend['009051']['status'] == equity()['status'] == 'MISSING'
+    assert gold['161116']['nav_collection_mode'] == dividend['009051']['nav_collection_mode'] == equity()['nav_collection_mode'] == 'SCHEDULED'
+    selected.clear()
+    assert gold['007976']['nav_reason'] == dividend['009052']['reason'] == equity()['reason'] == 'ON_DEMAND_NOT_HELD'
+    assert gold['007976']['nav_collection_mode'] == dividend['009052']['nav_collection_mode'] == equity()['nav_collection_mode'] == 'ON_DEMAND'
+
+
+def test_newer_same_day_report_and_unrelated_benchmark_failure(env):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import benchmark_requests, publish_revision, pool
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult
+    first = parse_report('161116', '2026Q3', report_text(), publication_date='2026-10-25')[0]
+    key = first['share_code'] + ':2026Q3'
+    later = SLOT + timedelta(seconds=10)
+    old = publish_revision('RETURN', key, first, evidence(env), observed_at=SLOT)
+    revised = dict(first, nav_return_pct='13.1', deviation_pp='1.989')
+    new = publish_revision('RETURN', key, revised, evidence(env, b'correction', 1554169), observed_at=later)
+    assert new.pk != old.pk
+    def fail(period):
+        endpoint = next(benchmark_requests(period))[3]
+        attempt = FundReturnAttempt.objects.create(request_key=endpoint, slot_at=SLOT, claimed_at=SLOT)
+        FundReturnResult.objects.create(attempt=attempt, status='FAILED',
+            reason='FUND_RETURN_GOLD_BENCHMARK_FAILED', completed_at=later)
+    def comparison(at):
+        return next(r['comparison'] for r in pool('quarter', at=at)['rows'] if r['code'] == first['share_code'])
+    fail('2025Y')
+    assert comparison(SLOT)['nav_return_pct'] == first['nav_return_pct']
+    assert comparison(later)['nav_return_pct'] == '13.1'
+    assert comparison(later)['common']['reason'] == 'AU9999_HISTORY_NOT_COLLECTED'
+    fail('2026Q3')
+    assert comparison(later)['common']['reason'] == 'AU9999_HISTORY_CHECK_FAILED'
+
+
+def test_failed_fee_sibling_cannot_mask_verified_share(env, monkeypatch):
+    import json
+    from pam.market import gold_collectors
+    from pam.market.http import PublicResponse
+    from pam.market.gold_store import pool
+    setup_collection(monkeypatch, '161116')
+    entries = [dict(fundCode='161116', uploadInfoId=n, reportSendDate='2026-08-21',
+                    reportName='易方达黄金主题产品资料概要', reportCode='FA010080', tableName='PDF')
+               for n in (1554168, 1554162)]
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            body = (json.dumps(dict(iTotalRecords=2, aaData=entries)).encode()
+                    if request.kind == 'summary' else (FIXTURES / f'{request.offset}.pdf').read_bytes())
+            return PublicResponse(body, {'content-type': 'application/pdf'}, request.url.replace('https:', 'http:'), SLOT)
+    parse = gold_collectors.parse_fee
+    def reject_one(code, *args, **kw):
+        if code == '007976':
+            raise ValueError('fee paragraph rejected')
+        return parse(code, *args, **kw)
+    monkeypatch.setattr(gold_collectors, 'parse_fee', reject_one)
+    gold_collectors.run_fees(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    rows = {row['code']: row for row in pool('annual', at=SLOT)['rows']}
+    assert rows['161116']['fees']['comprehensive_rate'] == '1.24'
+    assert rows['007976']['fee_reason'] == 'LATEST_SUMMARY_CHECK_FAILED'

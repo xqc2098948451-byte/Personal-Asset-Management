@@ -1,3 +1,4 @@
+import { sameChannelRule, type ChannelRule } from './purchase-limit'
 import { ApiError } from '../../api/client'
 import { pagination, readEnvelope, sameRun } from '../read/contracts'
 import { record } from '../read/decode'
@@ -30,14 +31,19 @@ export async function readPool(client: ReadTransport, selectedBucket: string) {
   return { ...first, data: { ...first.data, members: members.filter(row => row.currency === 'CNY') }, selectedBucket }
 }
 
-export function filterPool(members: ReturnType<typeof poolMember>[], status: string) {
-  return members.filter(row => matchesPurchase(row, status))
+export function filterPool(members: ReturnType<typeof poolMember>[], status: string, channel = 'ALL') {
+  return members.filter(row => matchesPurchase(row, status, channel))
 }
 
 export function matchesPurchase(
-  row: { purchase_status: string | null; channels?: { direct: { status: string | null }; agent: { status: string | null } } | null },
-  status: string,
+  row: { purchase_status: string | null; channels?: { direct: ChannelRule; agent: ChannelRule } | null
+    purchaseEffects?: string[]; directSuspended?: boolean; split?: boolean },
+  status: string, channel = 'ALL',
 ) {
+  const { channels } = row
+  if (channel === 'DIRECT_SUSPENDED' && !(channels ? channels.direct.status === 'SUSPENDED' : row.directSuspended)) return false
+  if (channel === 'SPLIT' && !(channels ? !sameChannelRule(channels.direct, channels.agent) : row.split)) return false
+  if (row.purchaseEffects?.includes(status)) return true
   if (status === 'ALL') return true
   const normalize = (value: string | null | undefined) => (['OPEN', 'LIMITED', 'SUSPENDED'].includes(value ?? '') ? value : 'UNKNOWN')
   if (row.channels) {

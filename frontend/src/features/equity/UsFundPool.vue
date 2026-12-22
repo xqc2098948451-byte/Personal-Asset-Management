@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { poolNav } from '../read/pool-nav'
+import { candidateNavReason } from './contracts'
 import { api } from '../../api/client'
 import FundPoolRows from '../read/FundPoolRows.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
@@ -22,6 +24,7 @@ const props = defineProps<{ bucket: 'sp500' | 'nasdaq100'; kind: ReturnKind;
 const emit = defineEmits<{ 'update:kind': [value: ReturnKind] }>()
 const client = props.transport ?? api
 const offset = ref(0), pageSize = 10
+const purchaseChannel = ref('ALL')
 const purchaseStatus = defineModel<string>('purchaseStatus', { required: true })
 const feeOrder = ref<FeeOrder>('DEFAULT'), returnOrder = ref<PoolOrder>('DEFAULT')
 const index = computed<Index>(() => props.bucket === 'nasdaq100' ? 'NASDAQ100' : 'SP500')
@@ -42,7 +45,7 @@ const returns = useResource(async () => {
 const currentReturns = computed(() => returns.value.value?.index === index.value && returns.value.value.kind === returnKind.value
   ? returns.value.value.data : null)
 const returnRows = computed(() => new Map((currentReturns.value?.rows ?? []).map(row => [row.code, row])))
-const filtered = computed(() => filterPool(poolValue.value?.data.members ?? [], purchaseStatus.value))
+const filtered = computed(() => filterPool(poolValue.value?.data.members ?? [], purchaseStatus.value, purchaseChannel.value))
 const legacyMembers = computed(() => poolValue.value?.data.members.filter(row => row.comprehensive_rate === undefined) ?? [])
 const feePoolKey = computed(() => poolValue.value && legacyMembers.value.length ? JSON.stringify([poolValue.value.selectedBucket,
   poolValue.value.data.snapshot_version, poolValue.value.data.manifest_hash,
@@ -78,7 +81,7 @@ const tableRows = computed(() => sorted.value.slice(offset.value, offset.value +
   return {
     code: row.share_code,
     name: fundName(row),
-    navValue: row.candidate_nav?.value,
+    ...poolNav(row.candidate_nav?.value, row, row.candidate_nav, candidateNavReason),
     navDate: row.candidate_nav?.as_of_date,
     manager: row.manager_name ?? '未提供',
     fee: feeText(row.share_code),
@@ -95,7 +98,7 @@ const tableRows = computed(() => sorted.value.slice(offset.value, offset.value +
 watch([index, returnKind], () => { offset.value = 0 })
 watch(feeOrder, order => { offset.value = 0; if (order !== 'DEFAULT') returnOrder.value = 'DEFAULT' })
 watch(returnOrder, order => { offset.value = 0; if (order !== 'DEFAULT') feeOrder.value = 'DEFAULT' })
-watch(purchaseStatus, () => { offset.value = 0 })
+watch([purchaseStatus, purchaseChannel], () => { offset.value = 0 })
 watch(filtered, rows => { if (poolValue.value && offset.value >= rows.length) offset.value = 0 })
 onBeforeUnmount(() => { feeGeneration++ })
 async function refresh() {
@@ -118,7 +121,7 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
     <p class="fund-pool-benchmark" :title="feeDeviationNote">{{ bucket === 'sp500' ? '标普500 · VOO' : '纳斯达克100 · QQQM' }} · NAV 总回报（分红再投资，折算人民币）</p>
     <div class="fund-pool-filters" role="group" aria-label="基金池筛选">
       <label><select :value="kind" aria-label="基金池偏差数据" @change="changeKind"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
-      <PurchaseFilters v-model:status="purchaseStatus" />
+      <PurchaseFilters v-model:status="purchaseStatus" v-model:channel="purchaseChannel" />
       <div class="fund-pool-filter-summary" role="status" aria-live="polite"><span>{{ periodLabel(currentReturns?.period) }}</span><small v-if="poolValue">筛选结果 {{ filtered.length }} / {{ poolValue.data.members.length }} 份额</small><small v-else>{{ pool.error.value || poolProblem ? '份额数量暂不可用' : '正在读取份额…' }}</small></div>
     </div>
     <ResourceFeedback :busy="pool.busy.value" :error="pool.error.value || poolProblem" :has-value="!!poolValue" :received-at="pool.receivedAt.value" @retry="pool.refresh" />

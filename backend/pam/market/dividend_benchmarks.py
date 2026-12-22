@@ -203,6 +203,22 @@ def _csi_levels(response, *, code, spec, request_start, end):
     return values
 
 
+def business_endpoint(limit, market):
+    """Use frozen domestic sessions and the pinned historical SSE holiday calendar."""
+    from .trading_calendars import CALENDARS, evaluate_calendar
+
+    calendar = CALENDARS[market]
+    for offset in range(15):
+        day = limit - timedelta(days=offset)
+        status = evaluate_calendar(calendar, day).status
+        if status == 'OPEN':
+            return day
+        if status == 'UNKNOWN':
+            import QuantLib as ql
+            return ql.China(ql.China.SSE).adjust(ql.Date.from_date(day), ql.Preceding).to_date()
+    raise ValueError('NO_BUSINESS_ENDPOINT')
+
+
 def parse_history(body, *, code, period, observed_on, request_url=None):
     """Calculate complete natural-quarter/year returns from exact official TR levels."""
     spec = _ready(code)
@@ -227,7 +243,7 @@ def parse_history(body, *, code, period, observed_on, request_url=None):
     if not prior:
         raise ValueError('DIVIDEND_BENCHMARK_BASE_MISSING')
     first, last = max(prior), max(values)
-    if (base-first).days > 14 or (end-last).days > 14 or last <= base:
+    if first != business_endpoint(base, 'cn_sse') or last != business_endpoint(end, 'cn_sse') or last <= base:
         raise ValueError('DIVIDEND_BENCHMARK_ENDPOINT_MISSING')
     with localcontext() as context:
         context.prec = 40

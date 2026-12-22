@@ -1,8 +1,15 @@
+import { navFields } from '../read/pool-nav'
 import { assetDelta } from '../read/daily-assets'
 import { confirmation, dca, holding, nav } from '../read/assets'
 import { coverage, dataStatus, finding, metric, riskStatus, target } from '../read/contracts'
 import type { Finding } from '../read/contracts'
 import { day, decimal, invalid, list, nullable, oneOf, shape, text } from '../read/decode'
+
+export const goldPoolNav = {
+  ...navFields,
+  nav: nullable(shape({ unit_nav: decimal, cumulative_nav: nullable(decimal), as_of_date: day,
+    currency: oneOf('CNY'), source_url: text, observed_at: text, observation_id: text })),
+}
 
 const pending = shape({ holding_id: text, kind: nullable(text), amount: nullable(decimal), units: nullable(decimal),
   attribution: nullable(text), included_in_cash: nullable(text), included_in_total_cost: nullable(text) })

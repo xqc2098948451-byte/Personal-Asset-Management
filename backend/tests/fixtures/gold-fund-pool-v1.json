@@ -40,7 +40,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -85,7 +85,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "000217",
@@ -101,7 +103,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -146,7 +148,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "000218",
@@ -162,7 +166,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -207,7 +211,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "000307",
@@ -223,7 +229,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -268,7 +274,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "002610",
@@ -284,7 +292,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -329,7 +337,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "002611",
@@ -345,7 +355,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -390,7 +400,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "002963",
@@ -406,7 +418,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -451,7 +463,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "004253",
@@ -467,7 +481,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -512,7 +526,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "007976",
@@ -624,7 +640,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "SCHEDULED",
+      "nav_status": "ACCEPTED"
     },
     {
       "code": "008142",
@@ -640,7 +658,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -685,7 +703,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "008143",
@@ -701,7 +721,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -746,7 +766,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "008701",
@@ -762,7 +784,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -807,7 +829,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "008702",
@@ -823,7 +847,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -868,7 +892,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "008986",
@@ -884,7 +910,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -929,7 +955,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "008987",
@@ -945,7 +973,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -990,7 +1018,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "009033",
@@ -1006,7 +1036,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1051,7 +1081,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "009034",
@@ -1067,7 +1099,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1112,7 +1144,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "009198",
@@ -1128,7 +1162,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1173,7 +1207,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "009477",
@@ -1189,7 +1225,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1234,7 +1270,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "009478",
@@ -1250,7 +1288,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1295,7 +1333,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "009504",
@@ -1311,7 +1351,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1356,7 +1396,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "009505",
@@ -1372,7 +1414,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1417,7 +1459,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "014661",
@@ -1433,7 +1477,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1478,7 +1522,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "014662",
@@ -1494,7 +1540,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1539,7 +1585,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "016581",
@@ -1555,7 +1603,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1600,7 +1648,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "016582",
@@ -1616,7 +1666,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1661,7 +1711,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "018391",
@@ -1677,7 +1729,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1722,7 +1774,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "018392",
@@ -1738,7 +1792,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1783,7 +1837,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "018543",
@@ -1799,7 +1855,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1844,7 +1900,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "020341",
@@ -1860,7 +1918,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1905,7 +1963,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "021004",
@@ -1921,7 +1981,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -1966,7 +2026,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "021499",
@@ -1982,7 +2044,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2027,7 +2089,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "021738",
@@ -2043,7 +2107,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2088,7 +2152,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "021740",
@@ -2104,7 +2170,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2149,7 +2215,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "022347",
@@ -2165,7 +2233,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2210,7 +2278,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "022502",
@@ -2226,7 +2296,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2271,7 +2341,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "022653",
@@ -2287,7 +2359,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2332,7 +2404,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "023685",
@@ -2348,7 +2422,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2393,7 +2467,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "027784",
@@ -2409,7 +2485,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2454,7 +2530,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "160719",
@@ -2470,7 +2548,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2515,7 +2593,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "161116",
@@ -2626,7 +2706,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "SCHEDULED",
+      "nav_status": "ACCEPTED"
     },
     {
       "code": "164701",
@@ -2642,7 +2724,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2687,7 +2769,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     },
     {
       "code": "320013",
@@ -2703,7 +2787,7 @@
       "identity_source": null,
       "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
       "nav": null,
-      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "nav_reason": "ON_DEMAND_NOT_HELD",
       "fees": null,
       "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
       "comparison": {
@@ -2748,7 +2832,9 @@
             "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
           }
         }
-      }
+      },
+      "nav_collection_mode": "ON_DEMAND",
+      "nav_status": "MISSING"
     }
   ]
 }

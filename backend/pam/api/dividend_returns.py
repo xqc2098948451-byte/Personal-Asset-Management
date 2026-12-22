@@ -24,4 +24,8 @@ def dividend_returns(owner_id, query):
         raise AssetReadError('INVALID_REQUEST', 400) from None
     if index is not None:
         result['rows'] = [row for row in result['rows'] if row['index_code'] == index]
+    from pam.market.nav_collection_scope import read_nav_codes, nav_mode
+    active = read_nav_codes(at=timezone.now(), owner_id=owner_id)
+    for row in result['rows']:
+        row['nav_collection_mode'] = nav_mode(row['share_code'], active)
     return result

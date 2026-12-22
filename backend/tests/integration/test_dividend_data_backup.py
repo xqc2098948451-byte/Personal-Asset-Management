@@ -31,7 +31,9 @@ MIGRATION = ('market', '0034_dividend_data_revisions')
 PREVIOUS = ('market', '0033_dividend_return_observations')
 CALENDAR_MIGRATION = ('market', '0035_trading_calendars')
 GOLD_MIGRATION = ('market', '0036_gold_fund_data_revisions')
-CALENDAR_TABLES = {'market_calendardocument','market_calendarrevision','market_calendarcheck','market_goldfunddatarevision'}
+POST_GOLD = {('market', name) for name in (
+    '0037_purchase_notice_override', '0038_chinabond_bank_guards', '0039_fund_portfolio_disclosures')}
+CALENDAR_TABLES = set(contract.PORTFOLIO_TABLES) | {'market_calendardocument','market_calendarrevision','market_calendarcheck','market_goldfunddatarevision'}
 FIXTURES = Path(__file__).parents[1] / 'fixtures'
 
 
@@ -163,8 +165,8 @@ def test_detached_evidence_and_rehashed_payload_tampering_cannot_pass_backup_rep
 def test_old_dividend_schema_is_a_valid_prefix_but_dependency_holes_are_rejected(env):
     current = set(MigrationLoader(None).disk_migrations)
     encode = lambda values: [list(value) for value in sorted(values)]
-    assert trusted_migrations(encode(current - {MIGRATION,CALENDAR_MIGRATION,GOLD_MIGRATION}))
-    assert trusted_migrations(encode(current - {MIGRATION, PREVIOUS,CALENDAR_MIGRATION,GOLD_MIGRATION}))
+    assert trusted_migrations(encode(current - POST_GOLD - {MIGRATION,CALENDAR_MIGRATION,GOLD_MIGRATION}))
+    assert trusted_migrations(encode(current - POST_GOLD - {MIGRATION, PREVIOUS,CALENDAR_MIGRATION,GOLD_MIGRATION}))
     assert not trusted_migrations(encode(current - {PREVIOUS}))
     with sqlite3.connect(env['db']) as database:
         tables = contract.read_tables(database)
@@ -253,18 +255,30 @@ def test_manifest_cannot_claim_a_new_schema_without_its_revision_table(env, monk
     with pytest.raises(RestoreInvalid):
         _validate_projection(old_manifest, tables, personal)
     missing_manifest['migrations'].remove(list(MIGRATION))
-    missing_manifest['migrations'].remove(list(GOLD_MIGRATION))
-    del missing['market_goldfunddatarevision']
-    for field in ('source_counts', 'omitted_counts', 'source_table_hashes'):
-        del missing_manifest['projection'][field]['market_goldfunddatarevision']
+    for migration in POST_GOLD | {GOLD_MIGRATION, CALENDAR_MIGRATION}:
+        missing_manifest['migrations'].remove(list(migration))
+    for table in CALENDAR_TABLES:
+        del missing[table]
+        for field in ('source_counts', 'omitted_counts', 'source_table_hashes'):
+            del missing_manifest['projection'][field][table]
     _validate_projection(missing_manifest, missing, personal)
 
 
 def test_actual_pre_revision_database_restores_into_current_schema(env, market_template, tmp_path):
-    from django.core.management import call_command
-    # Reverse only the optional suffix on this isolated migrated scratch DB.
-    call_command('migrate', 'market', PREVIOUS[1], verbosity=0, interactive=False)
-    with sqlite3.connect(env['db']) as database:
+    from django.db.migrations.executor import MigrationExecutor
+    # 0038 is irreversible. Construct an actual historical database forward.
+    old_path = tmp_path / 'before-dividend-revisions.sqlite3'
+    connection.close()
+    original = connection.settings_dict['NAME']
+    connection.settings_dict['NAME'] = str(old_path)
+    try:
+        executor = MigrationExecutor(connection)
+        targets = [key for key in executor.loader.graph.leaf_nodes() if key[0] != 'market']
+        executor.migrate([*targets, PREVIOUS])
+    finally:
+        connection.close()
+        connection.settings_dict['NAME'] = original
+    with sqlite3.connect(old_path) as database:
         before = contract.read_tables(database)
         recorded = database.execute('SELECT app,name FROM django_migrations ORDER BY app,name').fetchall()
     assert DATA_TABLE not in before

@@ -128,7 +128,7 @@ def make_return_payload(row, publication_date, metadata):
             raise ValueError('GOLD_RETURN_AVAILABLE')
         deviation = number_text(value_decimal - benchmark_decimal)
     elif row['status'] == 'PENDING' and value is None and benchmark is None and row['reason'] in (
-            'FULL_PERIOD_RETURN_MISSING', 'AMBIGUOUS_REPORT_TABLE'):
+            'REPORT_PERIOD_NOT_COVERED', 'FULL_PERIOD_RETURN_MISSING', 'AMBIGUOUS_REPORT_TABLE'):
         deviation = None
     else:
         raise ValueError('GOLD_RETURN_STATUS')
@@ -175,7 +175,7 @@ def is_historical_report_exclusion(payload, text):
     # The official Noan C summary and 2026 Q3 report date the A/C split to 2026-05-29.
     return (payload['share_code'] == '027784' and payload['period'] == '2025Y'
             and payload['parent_code'] == '320013' and payload['status'] == 'PENDING'
-            and payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+            and payload['reason'] in ('FULL_PERIOD_RETURN_MISSING', 'REPORT_PERIOD_NOT_COVERED')
             and unclassified_annual_report('320013', payload['period'], compact(normalize_report_layout(text))))
 
 
@@ -201,11 +201,12 @@ def parse_report(parent, period, text, *, publication_date, _legacy_missing_reas
     rows = parse_domestic_report(parent, period, layout, shares=scope, include_benchmark=True)
     if historical_noan:
         rows.append(dict(share_code='027784', parent_code=parent, share_class='C', currency='CNY', period=period,
-                         status='PENDING', reason='FULL_PERIOD_RETURN_MISSING',
+                         status='PENDING', reason='REPORT_PERIOD_NOT_COVERED',
                          nav_return_pct=None, benchmark_return_pct=None))
     # Translate shared parser diagnostics to the existing gold API contract.
     # An unrecognized table is not evidence of a short reporting period.
-    reasons = {'REPORT_PERIOD_NOT_COVERED': 'FULL_PERIOD_RETURN_MISSING',
+    reasons = {'REPORT_PERIOD_NOT_COVERED': ('FULL_PERIOD_RETURN_MISSING'
+                   if _legacy_missing_reason else 'REPORT_PERIOD_NOT_COVERED'),
                'REPORT_TABLE_LAYOUT_UNSUPPORTED': ('FULL_PERIOD_RETURN_MISSING'
                    if _legacy_missing_reason else 'AMBIGUOUS_REPORT_TABLE')}
     for row in rows:
@@ -217,7 +218,8 @@ def benchmark_payload(period, *, base_date, base_value, end_date, end_value):
     bounds = period_bounds(period)
     start, end = date.fromisoformat(bounds['start']), date.fromisoformat(bounds['end'])
     first, last = date.fromisoformat(base_date), date.fromisoformat(end_date)
-    if not 1 <= (start - first).days <= 14 or not 0 <= (end - last).days <= 14:
+    from .dividend_benchmarks import business_endpoint
+    if first != business_endpoint(start - timedelta(days=1), 'cn_sge') or last != business_endpoint(end, 'cn_sge'):
         raise ValueError('GOLD_BENCHMARK_ENDPOINT')
     a = decimal(base_value, lower=Decimal('.000000001'), upper=Decimal('10000000'))
     b = decimal(end_value, lower=Decimal('.000000001'), upper=Decimal('10000000'))
@@ -256,7 +258,9 @@ def parse_history_endpoint(body, *, target, before=False, captured_at):
             values[day] = value
     limit = target - timedelta(days=1) if before else target
     eligible = {d: v for d, v in values.items() if 0 <= (limit - d).days <= (13 if before else 14)}
-    if not valid_table or not eligible or target > captured_at.date():
+    from .dividend_benchmarks import business_endpoint
+    if (not valid_table or not eligible or target > captured_at.date()
+            or max(eligible) != business_endpoint(limit, 'cn_sge')):
         raise ValueError('GOLD_HISTORY_ENDPOINT_MISSING')
     day = max(eligible)
     return dict(date=day.isoformat(), value=number_text(eligible[day]))

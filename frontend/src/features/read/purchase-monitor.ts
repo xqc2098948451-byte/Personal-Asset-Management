@@ -1,11 +1,12 @@
 import { computed, watch } from 'vue'
-import { purchaseLimit } from '../equity/purchase-limit'
+import { channelLabel, purchaseLimit } from '../equity/purchase-limit'
 import { useResource, type ReadTransport } from './resource'
 
 export type NoticeEvent = {
   operation: string; effect: string; effective_date: string; end_date: string | null
   limit: string | null; inclusive: boolean | null; channel: string; customer: string
-  aggregation: string | null; document_id: string; published_on: string
+  aggregation: string | null; aggregation_codes?: string[] | null; notes?: Record<string, unknown>
+  document_id: string; published_on: string
 }
 type Share = {
   code: string; check_status: string; reason: string | null; checked_at: string | null; events: NoticeEvent[]
@@ -38,26 +39,54 @@ export function noticeText(event: NoticeEvent) {
     event.aggregation === 'DAILY_ACCOUNT_SHARE' ? '单账户单份额每日累计' : null,
     event.limit === null ? null : `${limitAmount(event)} 元${event.inclusive ? '（含）' : ''}`,
     event.customer === 'PERSONAL' ? '个人投资者' : null,
-    event.channel === 'MANAGER_OWN_DIRECT' ? '管理人直销' : null,
+    channelLabel(event.channel),
+    event.aggregation_codes && event.aggregation_codes.length > 1 ? `份额 ${event.aggregation_codes.join('、')} 合并计算` : null,
     `${event.effective_date} 生效${event.end_date ? '，至 ' + event.end_date : ''}`].filter(Boolean).join(' · ')
 }
 
-function presentation(share?: Share) {
+function ruleText(event: NoticeEvent, code: string) {
+  if (event.effect === 'OPEN') return event.channel === 'ALL' ? '不限额' : '正常申购'
+  if (event.effect !== 'LIMITED') return statuses[event.effect] ?? '待核验'
+  const separate = event.aggregation === 'DAILY_ACCOUNT_SHARE'
+  return purchaseLimit({
+    limit_text: limitAmount(event), limit_unit: 'CURRENCY_AMOUNT', currency: 'CNY',
+    scope: separate || event.aggregation === 'DAILY_ACCOUNT_COMBINED' ? 'DAILY_SINGLE_ACCOUNT_AGGREGATE' : null,
+    threshold_inclusive: event.inclusive, aggregation_codes: event.aggregation_codes ?? (separate ? [code] : null),
+    notes: event.notes,
+  })
+}
+
+export function presentation(share?: Share) {
   const events = share?.events ?? []
-  const purchase = events.filter(event => event.operation === 'PURCHASE' && event.effect !== 'LIMIT_REMOVED')
-  const proof = purchase.length === 1 ? purchase[0] : undefined
-  const status = !share?.reason && proof && ['OPEN', 'LIMITED', 'SUSPENDED'].includes(proof.effect) ? proof.effect : 'UNKNOWN'
-  const limited = status === 'LIMITED' ? proof : undefined
-  const limitText = status === 'OPEN' ? '不限额' : limited ? limitAmount(limited) : null
-  const removed = events.some(event => event.operation === 'PURCHASE' && event.effect === 'LIMIT_REMOVED')
-  const limit = limited ? purchaseLimit({
-    limit_text: limitText, limit_unit: 'CURRENCY_AMOUNT', currency: 'CNY', channel: limited.channel,
-    scope: limited.aggregation === 'DAILY_ACCOUNT_SHARE' ? 'DAILY_SINGLE_ACCOUNT_AGGREGATE' : null,
-    threshold_inclusive: limited.inclusive, aggregation_codes: share ? [share.code] : null,
-  }) : limitText ?? (removed ? '该项限额已解除' : '限额未提供')
-  return { purchase_status: status, cell: {
-    status: statuses[status]!, limit, checkedAt: share?.checked_at,
-    checkNote: share ? checks[share.check_status] : undefined, events,
+  const purchase = events.filter(event => event.operation === 'PURCHASE' && event.customer !== 'INSTITUTION')
+  const restrictions = purchase.filter(event => event.effect !== 'LIMIT_REMOVED' && event.effect !== 'OPEN')
+  const rules = purchase.filter(event => event.effect !== 'LIMIT_REMOVED'
+    && (event.effect !== 'OPEN' || !restrictions.some(rule => rule.channel === event.channel)))
+  const verified = share?.check_status === 'CHECKED' && !share.reason
+  const usable = verified && rules.length > 0 && rules.every(event => ['OPEN', 'LIMITED', 'SUSPENDED'].includes(event.effect))
+  const effects = ['SUSPENDED', 'LIMITED', 'OPEN'].filter(effect => rules.some(event => event.effect === effect))
+  const status = usable ? effects[0]! : 'UNKNOWN'
+  const lines = new Map<string, string[]>()
+  if (usable) {
+    for (const event of rules) {
+      const label = channelLabel(event.channel) || (event.channel === 'ALL' ? '全渠道' : '渠道待核验')
+      const text = event.effect === 'OPEN' && restrictions.length ? '正常申购' : ruleText(event, share.code)
+      const details = lines.get(label) ?? []
+      if (!details.includes(text)) details.push(text)
+      lines.set(label, details)
+    }
+  }
+  const split = lines.size > 1 || lines.size === 1 && !lines.has('全渠道')
+  const channelLines = split ? Array.from(lines, ([label, details]) => ({ label, text: details.join('；') })) : undefined
+  const removed = verified && !rules.length && purchase.length > 0
+  const limit = channelLines?.map(line => `${line.label} · ${line.text}`).join('；')
+    ?? (status === 'SUSPENDED' && rules.length === 1 ? '暂停期间不可申购' : lines.get('全渠道')?.join('；')) ?? (removed ? '该项限额已解除' : '限额未提供')
+  return { purchase_status: status, purchaseEffects: usable ? effects : [],
+    directSuspended: usable && rules.some(rule => rule.effect === 'SUSPENDED'
+      && ['MANAGER_OWN_DIRECT', 'DIRECT_COUNTER', 'DIRECT_ONLINE'].includes(rule.channel)),
+    split, cell: {
+    status: usable ? effects.map(effect => statuses[effect]).join(' / ') : statuses.UNKNOWN!, limit, channelLines,
+    checkedAt: share?.checked_at, checkNote: share ? checks[share.check_status] : undefined, events,
     reason: share?.reason ? reasons[share.reason] ?? '有公告待核验' : undefined,
   } }
 }

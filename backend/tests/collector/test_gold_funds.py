@@ -325,3 +325,17 @@ def test_explicit_cny_code_note_does_not_override_non_cny_performance_heading(re
     text = report_text().replace('A类人民币 阶段', replacement + ' 阶段')
     row = next(r for r in parse_report('161116', '2026Q3', text, publication_date='2026-10-25') if r['share_code'] == '161116')
     assert identity_from_report(row, text) is None
+
+
+@pytest.mark.parametrize('base,end', [('2026-06-25', '2026-09-30'), ('2026-06-30', '2026-09-21')])
+def test_gold_rejects_early_trading_endpoints(base, end):
+    from pam.market.gold_returns import benchmark_payload
+    with pytest.raises(ValueError):
+        benchmark_payload('2026Q3', base_date=base, base_value='750', end_date=end, end_value='825')
+
+
+def test_mid_autumn_closure_before_2023_national_day():
+    from pam.market.gold_returns import benchmark_payload
+    result = benchmark_payload('2023Q3', base_date='2023-06-30', base_value='750',
+                               end_date='2023-09-28', end_value='825')
+    assert result['end_date'] == '2023-09-28'

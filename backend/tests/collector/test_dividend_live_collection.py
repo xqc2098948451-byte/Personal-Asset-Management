@@ -269,7 +269,7 @@ def test_profile_save_rechecks_window_and_database_fence(env, monkeypatch, failu
     assert not Observation.objects.exists()
 
 
-def test_candidate_profile_is_throttled_and_active_nav_stays_due():
+def test_daily_plan_excludes_inactive_parents_even_if_profile_is_due():
     from datetime import datetime, timedelta, timezone
     from pam.market.nav_collection_scope import parent_nav_plan
 
@@ -281,10 +281,10 @@ def test_candidate_profile_is_throttled_and_active_nav_stays_due():
               parents[2]: (slot - timedelta(days=7), True),
               parents[3]: (slot - timedelta(days=1), False)}
     assert parent_nav_plan(parents, shares, {parents[1]}, checks, slot) == {
-        parents[1]: {parents[1]}, parents[2]: set(), parents[3]: set(), parents[4]: set()}
+        parents[1]: {parents[1]}}
 
 
-def test_scheduled_nav_rechecks_only_the_selected_share_after_initial_profile(env, monkeypatch):
+def test_empty_nav_scope_skips_profile_then_fetches_only_the_selected_share(env, monkeypatch):
     from pam.market import dividend_live_collection, dividend_live_scope
     from pam.market.dividend_data_models import DividendDataRevision
     from pam.market.models import Observation
@@ -302,8 +302,8 @@ def test_scheduled_nav_rechecks_only_the_selected_share_after_initial_profile(en
         return result, reader.calls
 
     initial, calls = run(set())
-    assert initial['profiles'] == calls == 1 and initial['accepted'] == 0
-    assert DividendDataRevision.objects.filter(kind='PROFILE').count() == 1
+    assert initial['profiles'] == calls == 0 and initial['accepted'] == 0
+    assert DividendDataRevision.objects.filter(kind='PROFILE').count() == 0
     assert Observation.objects.count() == 0
     now += timedelta(hours=1)
     skipped, calls = run(set())

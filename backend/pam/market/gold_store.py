@@ -435,8 +435,22 @@ def _source(row):
                 observed_at=row.observed_at.isoformat(), revision_id=str(row.pk), body_sha256=row.evidence.body_id) if row else None
 
 
-def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
-    """Read only: no fetch, job claims, data creation or personal facts."""
+def benchmark_requests(period):
+    from datetime import timedelta
+    from hashlib import sha256
+    from .gold_returns import history_url
+
+    bounds = period_bounds(period)
+    for field in ('start', 'end'):
+        target = date.fromisoformat(bounds[field])
+        before = field == 'start'
+        last = target - timedelta(days=1) if before else target
+        url = history_url(target - timedelta(days=14), last)
+        yield target, before, url, 'gold-benchmark/history/Au99.99/' + sha256(url.encode()).hexdigest()
+
+
+def pool(kind: str, *, at=None, include_fee_checks=False, owner_id=None) -> dict:
+    """Read-only pool with the daily NAV scope for the requesting book."""
     from .gold_data_models import GoldFundDataRevision
     from .models import MarketSource, Observation
     from .fund_return_models import FundReturnAttempt, FundReturnResult
@@ -447,6 +461,8 @@ def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
     if kind not in ('quarter', 'annual'):
         raise ValueError('GOLD_POOL_KIND')
     scope = catalog()
+    from .nav_collection_scope import read_nav_codes, nav_mode
+    active = read_nav_codes(at=at, owner_id=owner_id)
     records = list(GoldFundDataRevision.objects.filter(observed_at__lte=at).select_related('evidence__body').order_by('-observed_at', '-id'))
     periods = dict(quarter=None, annual=None)
     for row in records:
@@ -472,20 +488,27 @@ def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
     contracts = {code: resolve_contract(code) for code in scope['shares']}
     sources = {(s.identifier, s.version): s for s in MarketSource.objects.filter(identifier__in=[c.spec.identifier for c in contracts.values()])}
     fee_failures, fee_checks, report_checks = {}, {}, {}
-    benchmark_failed = False
+    benchmark_checks = {}
+    benchmark_keys = {key for _, _, _, key in benchmark_requests(selected)} if selected else set()
+    share_failures = {}
     for terminal in FundReturnResult.objects.filter(attempt__request_key__startswith='gold-',
             completed_at__lte=at).select_related('attempt', 'evidence').order_by('-completed_at', '-id'):
         key = terminal.attempt.request_key
         if key.startswith('gold-fee/'):
-            parent = key.split('/')[2]
+            parts = key.split('/')
+            parent = parts[2]
             if terminal.status == 'FAILED':
-                fee_failures.setdefault(parent, terminal.completed_at)
+                if (parts[1] in ('share', 'document') and len(parts) >= 4
+                        and scope['shares'].get(parts[-1], {}).get('parent_code') == parent):
+                    share_failures.setdefault(parts[-1], terminal.completed_at)
+                elif parts[1] == 'summary':
+                    fee_failures.setdefault(parent, terminal.completed_at)
             elif terminal.evidence_id and terminal.reason == 'FUND_RETURN_GOLD_FEE_PARSED':
                 fee_checks.setdefault(terminal.evidence_id, terminal.completed_at)
         elif key.startswith('gold-report/report/'):
             report_checks.setdefault(key.split('/')[2], terminal)
-        elif key.startswith('gold-benchmark/') and terminal.status == 'FAILED':
-            benchmark_failed = True
+        elif key in benchmark_keys and terminal.reason != 'FUND_RETURN_GOLD_BENCHMARK_BUDGET_PENDING':
+            benchmark_checks.setdefault(key, terminal.status)
     period_checks = {}
     for attempt in FundReturnAttempt.objects.filter(request_key__startswith='gold-report/period/',
             claimed_at__lte=at).select_related('fundreturnresult').order_by('-claimed_at', '-id'):
@@ -507,7 +530,10 @@ def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
         candidates = returns.get(code, [])
         published = max((r.payload['publication_date'] for r in candidates), default=None)
         latest = [r for r in candidates if r.payload['publication_date'] == published]
-        # Different same-publication contents stay a conflict; never choose the better number.
+        # Immutable corrections supersede earlier observations. Simultaneous
+        # contradictory observations cannot be ordered by a random UUID.
+        if latest:
+            latest = [r for r in latest if r.observed_at == latest[0].observed_at]
         conflict = len({digest(r.payload) for r in latest}) > 1
         report = latest[0] if latest and not conflict else None
         payload = report.payload if report else None
@@ -530,7 +556,7 @@ def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
             benchmark_change_note=payload['benchmark_change_note'] if payload else None,
             reason=reason, source=_source(report))
         benchmark = benchmarks.get('Au99.99:' + selected) if selected else None
-        common_reason = reason if reason else ('AU9999_HISTORY_CHECK_FAILED' if benchmark_failed else
+        common_reason = reason if reason else ('AU9999_HISTORY_CHECK_FAILED' if 'FAILED' in benchmark_checks.values() else
             'AU9999_HISTORY_NOT_COLLECTED') if benchmark is None else None
         relative = None
         if common_reason is None:
@@ -562,8 +588,14 @@ def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
                     nav_reason = None
                 else:
                     nav_reason = 'NAV_CONFLICT'
+        nav_status = 'ACCEPTED' if nav else 'CONFLICT' if nav_reason == 'NAV_CONFLICT' else 'MISSING'
+        if nav_status == 'MISSING' and code not in active:
+            nav_reason = 'ON_DEMAND_NOT_HELD'
         fee = fees.get(code)
-        failed_at = fee_failures.get(identity['parent_code'])
+        # An unbound catalogue/transport failure cannot revoke a verified sibling.
+        failed_at = share_failures.get(code)
+        if not fee and not failed_at:
+            failed_at = fee_failures.get(identity['parent_code'])
         checked_at = max(fee_check_timestamp(fee), fee_checks.get(fee.evidence_id, fee_check_timestamp(fee))) if fee else None
         fee_failed = failed_at is not None and (checked_at is None or failed_at > checked_at)
         fee_payload = dict(fee.payload, source=_source(fee)) if fee else None
@@ -577,7 +609,8 @@ def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
             profile_status='ACCEPTED' if profile and identity_profile else 'PENDING_CURRENCY' if profile else 'MISSING', profile_source=_source(profile),
             identity_status='VERIFIED' if identity_profile else 'PENDING', identity_source=_source(identity_profile),
             identity_reason=None if identity_profile else 'CURRENCY_EVIDENCE_NOT_COLLECTED',
-            nav=nav, nav_reason=nav_reason, fees=fee_payload,
+            nav=nav, nav_reason=nav_reason, nav_status=nav_status,
+            nav_collection_mode=nav_mode(code, active), fees=fee_payload,
             **({'verified_fee_month':checked_at.astimezone(SHANGHAI).strftime('%Y-%m') if checked_at else None}
                if include_fee_checks else {}),
             fee_reason='LATEST_SUMMARY_CHECK_FAILED' if fee_failed else fee.payload['reason'] if fee else 'OFFICIAL_FEE_NOT_COLLECTED',

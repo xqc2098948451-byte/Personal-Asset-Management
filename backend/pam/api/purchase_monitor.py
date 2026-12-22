@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
-from pam.accounts.purchase_notices import active_events
+from pam.market.purchase_notices.projection import active_events
 from pam.market.nav_collection_scope import collection_nav_codes
 from pam.market.purchase_monitor_collection import checks_state
 from pam.market.purchase_monitor_scope import universe

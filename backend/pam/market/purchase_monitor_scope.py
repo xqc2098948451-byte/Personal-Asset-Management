@@ -6,7 +6,7 @@ from functools import lru_cache
 import json
 import re
 
-from .eid_transport import EIDRequest, FC_PATH, PREFIX
+from .eid_transport import EIDRequest, FC_PATH, PREFIX, UMBRELLA_MANAGERS, manager_query
 
 
 FUND_CODE = re.compile(r'[0-9]{6}')
@@ -39,7 +39,16 @@ def universe():
 
 @dataclass(frozen=True)
 class MonitorEIDRequest(EIDRequest):
+    manager: bool = False
+
+    @classmethod
+    def umbrella(cls, parent, start, end, offset=0):
+        return cls('fc', parent, start, end, offset, manager=True)
+
     def __post_init__(self):
+        if type(self.manager) is not bool or self.manager and (
+                self.kind != 'fc' or self.code not in UMBRELLA_MANAGERS):
+            raise ValueError('PURCHASE_MONITOR_MANAGER_SCOPE')
         if self.code not in universe() or self.kind not in ('document', 'fc'):
             raise ValueError('PURCHASE_MONITOR_REQUEST_SCOPE')
         if self.kind == 'document':
@@ -47,7 +56,7 @@ class MonitorEIDRequest(EIDRequest):
                     or not DOCUMENT_ID.fullmatch(str(self.offset))):
                 raise ValueError('PURCHASE_MONITOR_DOCUMENT_IDENTITY')
         elif (type(self.start) is not date or type(self.end) is not date
-              or not 0 <= (self.end - self.start).days <= 366 or type(self.offset) is not int
+              or not 0 <= (self.end - self.start).days < 366 or type(self.offset) is not int
               or not 0 <= self.offset < MAX_CATALOGUE_ROWS or self.offset % PAGE_SIZE):
             raise ValueError('PURCHASE_MONITOR_CATALOGUE_WINDOW')
 
@@ -63,38 +72,58 @@ class MonitorEIDRequest(EIDRequest):
 
     @property
     def query(self):
+        if self.manager:
+            return manager_query(self)
         return f'instanceid={self.offset}' if self.kind == 'document' else super().query
 
 
-def validate_catalogue(parent, rows, *, observed_on):
+def umbrella_row(parent, row):
+    company = UMBRELLA_MANAGERS.get(parent)
+    return bool(company and row.get('fundCode', '') is None and row.get('fundId') in (None, '')
+                and row.get('tableName') == 'PDF'
+                and row.get('organName') in (company, company + '基金', company + '基金管理有限公司',
+                                             company + '基金管理股份有限公司'))
+
+
+def validate_catalogue(parent, rows, *, observed_on, manager=None):
     identity = universe().get(parent)
     if identity is None or type(rows) is not list or len(rows) > PAGE_SIZE or type(observed_on) is not date:
         raise ValueError('PURCHASE_MONITOR_CATALOGUE_IDENTITY')
     ids = set()
+    if manager is None:
+        manager = any(isinstance(r, dict) and umbrella_row(parent, r) for r in rows)
+    accepted = []
     for row in rows:
         if type(row) is not dict:
             raise ValueError('PURCHASE_MONITOR_CATALOGUE_IDENTITY')
         doc = str(row.get('uploadInfoId'))
         title = row.get('reportName')
         published = row.get('reportSendDate')
-        if (row.get('fundCode') != parent or str(row.get('fundId')) != identity['fund_id']
+        exact = row.get('fundCode') == parent and str(row.get('fundId')) == identity['fund_id']
+        if (not manager and not exact and not umbrella_row(parent, row)
                 or not DOCUMENT_ID.fullmatch(doc) or doc in ids or type(title) is not str
                 or not 0 < len(title.strip()) < 2048 or row.get('tableName') not in ('PDF', 'HTML')
                 or type(published) is not str or date.fromisoformat(published) > observed_on):
             raise ValueError('PURCHASE_MONITOR_CATALOGUE_IDENTITY')
         ids.add(doc)
-    return rows
+        if exact or umbrella_row(parent, row):
+            accepted.append(row)
+    return accepted
 
 
 def catalogue_page(request, body, *, observed_on):
     if not isinstance(request, MonitorEIDRequest) or request.kind != 'fc' or request.end > observed_on:
         raise ValueError('PURCHASE_MONITOR_CATALOGUE_WINDOW')
     total, rows = decode_catalogue(body)
-    validate_catalogue(request.code, rows, observed_on=observed_on)
+    validate_catalogue(request.code, rows, observed_on=observed_on, manager=request.manager)
     if (request.offset > total or len(rows) != min(PAGE_SIZE, total - request.offset)
             or any(not request.start <= date.fromisoformat(row['reportSendDate']) <= request.end for row in rows)):
         raise ValueError('PURCHASE_MONITOR_CATALOGUE_PAGE')
     return total, rows
+
+
+class CatalogueOverflow(ValueError):
+    """The date range exceeds the EID offset budget and needs splitting."""
 
 
 def decode_catalogue(body):
@@ -108,6 +137,8 @@ def decode_catalogue(body):
     if type(raw) is not dict or raw.get('success') is False:
         raise ValueError('PURCHASE_MONITOR_CATALOGUE_PAGE')
     total, visible, rows = raw.get('iTotalRecords'), raw.get('iTotalDisplayRecords'), raw.get('aaData')
+    if type(total) is int and type(visible) is int and total == visible and total > MAX_CATALOGUE_ROWS:
+        raise CatalogueOverflow('PURCHASE_MONITOR_CATALOGUE_PAGE')
     if (type(total) is not int or type(visible) is not int or visible != total or not 0 <= total <= MAX_CATALOGUE_ROWS
             or type(rows) is not list or len(rows) > min(PAGE_SIZE, total)):
         raise ValueError('PURCHASE_MONITOR_CATALOGUE_PAGE')

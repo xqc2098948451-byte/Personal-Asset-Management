@@ -130,8 +130,8 @@ def _purchase_restriction(revision, day, at, *, gated=False):
     from pam.market.fund_disclosure_store import current_events, disclosure_index
     from pam.market.models import PurchaseConstraintObservation
     from pam.market.purchase_rules import purchase_channel, resolve_purchase
+    from pam.market.purchase_notices.projection import dca_notices
     from .models import CashflowEvent
-    from .purchase_notices import dca_notices
 
     code, owner = revision.plan.fund.fund_code, revision.plan.owner_id
     baseline = PurchaseConstraintObservation.objects.filter(share_code=code, currency='CNY',

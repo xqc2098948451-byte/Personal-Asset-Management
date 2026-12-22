@@ -255,3 +255,10 @@ def test_pdf_worker_round_trip_reorders_real_text_runs():
     text = _decode_pdf(output)
     assert text.index('-0.01%') < text.index('过去三个月')
     assert parse_domestic_report('017641', '2026Q3', text)[0]['nav_return_pct'] == '1.08'
+
+
+@pytest.mark.parametrize('heading', ['A类港币', '港元A', 'HKD A', 'EUR C', 'C类英镑', 'A类GBP', 'JPY A', '人民币A、C'])
+def test_non_cny_and_ambiguous_performance_tables_are_not_assigned(heading):
+    text = ('017641 019305 摩根标普500指数2026年第3季度报告 3.2.1基金份额净值增长率'
+            + table(heading, '过去三个月1.08%0.77%1.12%0.78%-0.04%-0.01%') + '3.2.2其他')
+    assert all(row['status'] == 'PENDING' for row in parse_domestic_report('017641', '2026Q3', text))
