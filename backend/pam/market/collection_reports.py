@@ -191,7 +191,7 @@ def _host_state(value):
 
 
 def assert_eid_host_available(now):
-    """Only this fixed public host shares security/Retry-After debt across jobs."""
+    """Check shared EID cooldowns, including security and Retry-After debt."""
     from pam.jobs.models import SystemSetting
     require_utc(now)
     row = SystemSetting.objects.filter(pk=EID_HOST_BUDGET_KEY).first()
@@ -199,6 +199,11 @@ def assert_eid_host_available(now):
     value = _host_state(row.value)
     if now < _stamp(value['highest_utc']): raise ValueError('SOURCE_BUDGET_HOST_CLOCK')
     if now < _stamp(value['until']): raise BudgetUnavailable('SOURCE_BUDGET_HOST_BACKOFF')
+
+
+def cool_down_eid_host(now, until=None):
+    # The same atomic max preserves any longer concurrent security refusal.
+    return defer_eid_host(now, max(now + timedelta(seconds=240), until or now))
 
 
 def defer_eid_host(now, until):

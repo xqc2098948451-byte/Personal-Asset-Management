@@ -405,7 +405,8 @@ def extract_report_pdf(body):
         except subprocess.TimeoutExpired as exc:
             raise ValueError('FUND_RETURN_PDF_TIMEOUT') from exc
         if result.returncode:
-            raise ValueError('FUND_RETURN_PDF_UNAVAILABLE')
+            from .fund_pdf_worker import PDF_ERRORS
+            raise ValueError('FUND_RETURN_PDF_' + PDF_ERRORS.get(result.returncode, 'UNAVAILABLE'))
         return _decode_pdf(result.stdout)
 
 

@@ -1,5 +1,6 @@
 """Read-only, network-disabled bounded performance-table extraction process."""
-import io
+from pathlib import Path
+import re
 import json
 import math
 import socket
@@ -53,31 +54,75 @@ class PageLayout:
         return rows
 
 
+def selected_pages(reader):
+    count = len(reader.pages)
+    if count <= 24:
+        return range(count)
+    # Keep the cover and roster. Rank section boundaries and performance
+    # rows above generic NAV mentions, including adjacent continuation pages.
+    scores = [0] * count
+    for index, page in enumerate(reader.pages):
+        try:
+            text = page.extract_text() or ''
+        except Exception:
+            text = page.extract_text(extraction_mode='layout') or ''
+        if len(text) > 600_000:
+            raise OverflowError
+        line = ''.join(text.split())
+        if re.search(r'(?<![0-9.])[23]\.2\.[12](?![0-9])', line):
+            scores[index] = 6
+        elif re.search(r'过去(?:三个月|一年)[^%]{0,80}%', line):
+            scores[index] = 5
+        elif '份额净值增长率' in line:
+            scores[index] = 4
+        elif re.search(r'净值表现|净值增长率|业绩比较基准|下属分级基金|基金主代码|份额净值', line):
+            scores[index] = 2
+
+    def priority(i):
+        neighbours = scores[max(0, i-1):i+2]
+        return max(scores[i], min(3, max(neighbours)-1))
+
+    return sorted([*range(6), *sorted(range(6, count), key=priority, reverse=True)[:18]])
+
+
 def main():
     if sys.platform!='win32':
         import resource
         resource.setrlimit(resource.RLIMIT_AS,(192*1024*1024,192*1024*1024))
         resource.setrlimit(resource.RLIMIT_CPU,(15,15))
     socket.socket=socket.create_connection=denied
-    from pypdf import PdfReader
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from fund_pdf_worker import cascade
     raw=sys.stdin.buffer.read(16*1024*1024+1)
-    if not raw.startswith(b'%PDF-') or len(raw)>16*1024*1024:return 1
-    reader=PdfReader(io.BytesIO(raw),strict=True)
-    if reader.is_encrypted or not 0<len(reader.pages)<=512:return 1
+    return cascade(raw, 512, render)
+
+
+def render(reader, fallback):
     pages = []
     layout = []
     total = 0
-    for index in range(min(24,len(reader.pages))):
+    try:
+        indices = selected_pages(reader)
+    except OverflowError:
+        return 4
+    for index in indices:
         page=reader.pages[index]
         hints = PageLayout()
-        page_text = page.extract_text(visitor_text=hints.visit) or ''
+        if fallback:
+            try:
+                page_text = page.extract_text()
+            except Exception:
+                page_text = None
+            page_text = page_text or page.extract_text(extraction_mode='layout') or ''
+        else:
+            page_text = page.extract_text(visitor_text=hints.visit) or ''
         total += len(page_text) + 3
         if total > 600_000:
-            return 1
+            return 4
         pages.append(page_text)
         layout.append(hints.rows())
     if not any(page.strip() for page in pages):
-        return 1
+        return 5
     raw_text = ''.join(page + '\n\f\n' for page in pages)
     output = raw_text.encode('utf-8')
     if '--layout' in sys.argv:
@@ -93,4 +138,4 @@ def main():
 
 if __name__=='__main__':
     try:sys.exit(main())
-    except Exception:sys.exit(1)
+    except Exception:sys.exit(6)

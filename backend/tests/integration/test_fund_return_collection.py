@@ -104,10 +104,13 @@ def test_lane_health_remains_readable_before_and_after_optional_enable(env,monke
     monkeypatch.setattr(collection_scope,'enabled',lambda profile:True)
     profile=SimpleNamespace(data_root=env['db'].parent)
     before=read_lanes(profile,reports={})
-    assert len(before)==11 and all(r['lane']!='fund-returns' for r in before)
+    baseline = {r['lane'] for r in before}
+    assert baseline == set(collection_scope.active_lanes().values())
+    assert 'fund-returns' not in baseline
     scope.install_scope(scope.expected_manifest())
     after=read_lanes(profile,reports={})
-    assert len(after)==12
+    assert len(after) == len(before) + 1
+    assert {r['lane'] for r in after} == baseline | {'fund-returns'}
     assert next(r for r in after if r['lane']=='fund-returns')['status']=='PENDING'
 
 

@@ -166,6 +166,7 @@ def dividend_setup(monkeypatch,clock):
             guard()
             body=(CATALOG.replace(b'1471330',b'1608323') if request.kind=='detail' else b'%PDF-fixture')
             return SimpleNamespace(body=body,url=request.url.replace('https://','http://',1),
+                headers={'content-type': 'text/html' if request.kind == 'detail' else 'application/pdf'},
                 fetched_at=clock[0])
     return c,Reader(),extracted
 

@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 202,
-   "summary": "随v4.5.0双端上线（f046358f）：V10跳过T类+730d分块回溯+红利/黄金伞形；修币种/分类/基准/黄金隔离；三池按需日更。 P1 本地优化基金与黄金净值批量读取，按来源和语义键保留最新日全部修订及冲突，未改变采集范围。",
+   "revision": 204,
+   "summary": "随v4.5.0双端上线+v4.6.0-next(Waves1-3采集韧性)：真实主机归因+SAFE成功回执+结构化诊断+零网络归档重放；EID分级冷却/RetryAfter下限/Keep-Alive/EDF+AIMD；PDF级联+25-512页定位+母基金共享与轮转续采。本地修复EID终止5xx冷却取240秒与Retry-After较长者、四路采集重试计入时段额度、HTTP读/连接≤30秒、归档重放补发缺失或过期的收益对比快照；未部署。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -181,8 +181,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 249,
-   "summary": "v4.6.0(P0+P1): Caddy压缓存、ECharts异步/Canvas、总览bootstrap聚合、SNAPSHOT专查、基金池批读与债券现金流完整上下文缓存、公开目录IndexedDB脱敏缓存。",
+   "revision": 250,
+   "summary": "v4.6.0(P0+P1): Caddy压缓存、ECharts异步/Canvas、总览bootstrap聚合、SNAPSHOT专查、基金池批读与债券现金流完整上下文缓存、公开目录IndexedDB脱敏缓存；监控兼容Vanguard/Invesco/SAFE与旧EID解析回执查询。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -623,11 +623,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "6ada471eb7e691d4802a526ef4565bb750aac965e2b9f962718433acae42205d",
+   "backend": "bb9e6b792011e8cdec0c88bcfe7794bc6cf0f8a6e63cc3c2beaa0257a5b72253",
    "frontend": "198602b8f361d2b7021c5a09af974559a6b3a27620394f3b0fe65d7951bcf7d9",
    "tooling": "74d9b5d98d03494905826bd65818341f8b7c86a415b14ff5465777f574b0a599",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "e1507f176b640e2b794fcfc20056ebf470e1dfe44b00968566fd5026f8ad515f"
+   "references": "e2f9b60ef44cea3c691d54e8e70da048cba844454c7e950d658c6e47b53e895d"
   }
  }
 }

@@ -82,6 +82,8 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     register_history_owner(owners)
     wire=client if client is not None else EIDHTTP(clock=utc_now,scheme='http')
     catalog_cache={}
+    parsed_pages = {}
+    resolved_documents = {}
     totals['status']='COMPLETED'
     claim_until = fund_fee_claim_deadline(slot) if slot is not None else None
     for code in targets:
@@ -112,6 +114,10 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
             continue
         documents=[]
         class CapturingClient:
+            # Run-local only. Unscheduled attempts still capture their own catalogs.
+            summary_pages = parsed_pages
+            summary_documents = resolved_documents
+
             def extract_summary_text(self, body):
                 return fee_text(cache_root(store), body, guard=check)
 

@@ -55,11 +55,40 @@ def catalog_page(code, body, *, observed_on, report_types=None):
     return total, rows
 
 
+def _wrapped_identities(text, shares):
+    from .fund_return_contracts import catalog_data
+    if shares is None:
+        shares = catalog_data()['shares']
+    header = re.split(r'二\s*、', unicodedata.normalize('NFKC', text), maxsplit=1)[0]
+    parents = re.findall(r'(?m)(?<!下属)基金主?代码[ \t]+([0-9]{6})[ \t]*\r?$', header)
+    rows = re.findall(r'(?m)^[ \t]*下属基金份额类[ \t]+([^\n]+?)[ \t]+下属基金份额类[ \t]+'
+                      r'([0-9]{6})[ \t]*\r?\n[ \t]*别[ \t]+([^\n]+?)[ \t]+别代码[ \t]*\r?$', header)
+    normalized = compact(header)
+    codes = [code for _, code, _ in rows]
+    # Dividend documents have their own versioned replay of this layout.
+    if (len(parents) != 1 or not 1 <= len(rows) <= 8 or len(set(codes)) != len(rows)
+            or normalized.count('下属基金份额类') != 2 * len(rows)
+            or normalized.count('代码') != len(rows) + 1
+            or normalized.count('交易币种') != 1 or '交易币种人民币' not in normalized):
+        raise ValueError('EID_SUMMARY_EXACT_SHARE_MISSING')
+    for start, code, end in rows:
+        share = shares.get(code, {})
+        name = share.get('share_name') or share.get('nav', {}).get('eid_raw_share_name')
+        if (code not in fee_codes() or share.get('parent_code') != parents[0]
+                or share.get('currency', 'CNY') != 'CNY' or not name
+                or share.get('share_class') != fee_identity(code)['share_class']
+                or compact(start + end) != compact(name)):
+            raise ValueError('EID_SUMMARY_EXACT_SHARE_MISSING')
+    return [(code, 'CNY') for code in codes]
+
+
 def summary_identities(text, *, shares=None):
     """Read explicit subordinate codes; combined CNY summaries retain each code."""
     header = compact(text).split('二、', 1)[0]
     if '基金产品资料概要' not in header:
         raise ValueError('EID_SUMMARY_HEADER_MISSING')
+    if '下属基金份额类' in header and not re.search(r'下属基金(?:交易)?代码|份额代码', header):
+        return _wrapped_identities(text, shares)
     labels = r'(?:下属基金交易代码|下属基金代码|份额代码)'
     codes = re.findall(labels + r'([0-9]{6})(?![0-9])', header)
     if not re.search(labels, header):
@@ -96,9 +125,21 @@ def summary_identities(text, *, shares=None):
     if re.search(labels + r'[0-9]{12}', header) or not 1 <= len(codes) <= 8 or len(set(codes)) != len(codes):
         raise ValueError('EID_SUMMARY_EXACT_SHARE_MISSING')
     currencies = re.findall(r'交易币种(人民币|美元|港币|欧元)', header)
-    if len(currencies) != 1:
+    if '基金主代码' in header:
+        from .fund_return_contracts import catalog_data
+        members = shares if shares is not None else catalog_data()['shares']
+        parents = re.findall(r'基金主代码([0-9]{6})(?![0-9])', header)
+        if (len(parents) != 1 or header.count('基金主代码') != 1
+                or any(members.get(code, {}).get('parent_code') != parents[0] for code in codes)):
+            raise ValueError('EID_SUMMARY_EXACT_SHARE_MISSING')
+        classes = set(re.findall(r'\(([ACDEFI])类份额\)', header))
+        if classes and classes != {members[code].get('share_class') for code in codes}:
+            raise ValueError('EID_SUMMARY_EXACT_CLASS_MISMATCH')
+    if len(currencies) != 1 or header.count('交易币种') != 1:
         raise ValueError('EID_SUMMARY_CURRENCY_MISSING')
     currency = {'人民币': 'CNY', '美元': 'USD', '港币': 'HKD', '欧元': 'EUR'}[currencies[0]]
+    if '基金主代码' in header and any(members[code].get('currency') != currency for code in codes):
+        raise ValueError('EID_SUMMARY_CURRENCY_MISSING')
     return [(code, currency) for code in codes]
 
 

@@ -15,7 +15,8 @@ from django.db import DatabaseError
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
-from pam.jobs.collection_diagnostics import source_result
+from pam.jobs.collection_context import COMMIT_RESERVE, SlotRequests
+from pam.jobs.collection_diagnostics import record_failure, source_result
 from pam.jobs import weekly_fund_policy as weekly
 from .collection_reports import assert_eid_host_available, BudgetUnavailable
 from .dividend_live_nav import DividendEIDRequest, FEE_HISTORY_START, catalog
@@ -100,6 +101,8 @@ def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=
             continue
         check()
         evidence = row.evidence
+        if evidence.body.availability != 'PRESENT':
+            continue
         # Do not promote a previous month's document or a deferred check to a new success.
         item = items.get(row.key, {})
         checked = verified_times.get(row.key)
@@ -115,7 +118,8 @@ def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=
                 texts[evidence.body_id] = fee_text(cache_root(store), store.read(evidence.body_id),
                                                    extract=extract_pdf, guard=check)
             payload = parse_fee(row.key, texts[evidence.body_id], row=row.payload['catalog_row'], body_sha256=evidence.body_id)
-        except (OSError, *ERRORS):
+        except (OSError, *ERRORS) as exc:
+            record_failure('parse', exc, item=row.key)
             source_result(row.key, 'parse', 'FAILED', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_PARSE_FAILED')
             continue
         if stale and payload == row.payload:
@@ -255,6 +259,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
     checked_on = local.date()
     reader = transport or EIDHTTP(scheme='http')
     totals = dict(attempted=0, published=0, pending=0, failed=0, cached=0, checked=0)
+    requests = SlotRequests(MAX_REQUESTS_PER_SLOT, totals)
     progress = monthly.Progress('dividend-fees', slot, lambda: business_writing()) if monthly.active(slot) else None
     signals, due_codes, success_times = {}, {}, {}
     extension = dividend_fee_scope.catalog_extension()
@@ -313,7 +318,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         check_window()
 
     def check_window():
-        if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
+        if not slot <= utc_now() < effective_deadline('dividend-fees', slot) - timedelta(seconds=COMMIT_RESERVE):
             raise ValueError('DIVIDEND_FEE_WINDOW_EXPIRED')
 
     def final_totals():
@@ -409,13 +414,14 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
                 store.read(evidence.body_id)
                 totals['cached'] += 1
                 return attempt, evidence, True
-            totals['attempted'] += 1
-            response = reader.get(request, guard=check)
+            with requests.request():
+                response = reader.get(request, guard=check)
             # Capture before interpretation, including unreadable PDFs and
             # malformed catalogues. Failed parsing keeps the evidence FK.
             evidence = engine.capture(response, url=url, earliest=attempt.claimed_at, before_archive=_live_check)
             return attempt, evidence, False
-        except ERRORS:
+        except ERRORS as exc:
+            record_failure('receive', exc, item=request.code)
             finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_FETCH_FAILED')
             return None
 
@@ -492,7 +498,8 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
             if weekly.weekend_active_at(slot):
                 try:
                     assert_eid_host_available(utc_now())
-                except BudgetUnavailable:
+                except BudgetUnavailable as exc:
+                    record_failure('budget', exc, item=parent)
                     totals['host_deferred'] = True
                     break
             if not progress.claim(sorted(needed), changed=signals[parent]['changed'], recheck=targets):
@@ -578,7 +585,8 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
                             or any(code not in scope['shares'] or scope['shares'][code]['parent_code'] != parent for code in codes)
                             or share_code and disclosed_codes != {share_code}):
                         raise ValueError('DIVIDEND_FEE_DOCUMENT_IDENTITY')
-                except ERRORS:
+                except ERRORS as exc:
+                    record_failure('parse', exc, item=share_code or parent)
                     if share_code:
                         failures.add(share_code)
                     else:
@@ -684,7 +692,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
             raise ValueError('DIVIDEND_FEE_RECHECK_SCOPE')
     guard()
     _live_check()
-    if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
+    if not slot <= utc_now() < effective_deadline('dividend-fees', slot) - timedelta(seconds=COMMIT_RESERVE):
         raise ValueError('DIVIDEND_FEE_WINDOW_EXPIRED')
 
     def writing():
@@ -693,7 +701,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
 
     def claim_guard():
         writing()
-        if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
+        if not slot <= utc_now() < effective_deadline('dividend-fees', slot) - timedelta(seconds=COMMIT_RESERVE):
             raise ValueError('DIVIDEND_FEE_WINDOW_EXPIRED')
 
     round_engine = CollectorEngine(CapturePolicy('DIVIDEND_FEE_RESPONSE_BINDING'), store=store,

@@ -177,11 +177,13 @@ class CollectorEngine:
     def checkpoint(context, key, checkpoint, operation, *, count, day):
         from pam.jobs.collection_diagnostics import record, request_item, stage
         from pam.jobs.scheduler import BatchResult, commit_publication
+        from pam.jobs.collection_context import COMMIT_RESERVE, remaining_seconds
 
         def measure(value):
             return BatchResult(candidates=count, accepted=count, skipped=int(count == 0))
 
         with request_item(key.partition(':')[2]) if count else nullcontext(), stage('persist') if count else nullcontext():
+            remaining_seconds(reserve=COMMIT_RESERVE)
             published, value = commit_publication(context, key, checkpoint, operation, measure)
             if count and published:
                 record('persist', 'OK', count=count, business_date=day)

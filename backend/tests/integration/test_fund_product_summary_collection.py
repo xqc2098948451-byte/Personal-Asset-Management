@@ -177,7 +177,14 @@ def test_t_pdf_round(active, monkeypatch):
                 expected[code] = sha256(body).hexdigest()
         catalogs[parent] = json.dumps(dict(iTotalRecords=len(rows), aaData=rows)).encode()
     texts = dict(documents.values())
-    monkeypatch.setattr(runtime, 'fee_text', lambda _root, body, *, guard: texts[body])
+    from pam.market import eid_product_collection
+    from unittest.mock import Mock
+    extract = Mock(side_effect=lambda _root, body, *, guard: texts[body])
+    parse_page = Mock(wraps=eid_product_collection.catalog_page)
+    resolve = Mock(wraps=eid_product_collection.catalog_summary_identities)
+    monkeypatch.setattr(runtime, 'fee_text', extract)
+    monkeypatch.setattr(eid_product_collection, 'catalog_page', parse_page)
+    monkeypatch.setattr(eid_product_collection, 'catalog_summary_identities', resolve)
 
     class Wire:
         def get(self, request, *, guard):
@@ -196,6 +203,9 @@ def test_t_pdf_round(active, monkeypatch):
         'COMPLETED', 6, 6, 0), outcome['items']
     assert not Result.objects.filter(status='FAILED').exists()
     assert dict(Snapshot.objects.values_list('code', 'document__body_id')) == expected
+    assert parse_page.call_count == len(catalogs)
+    assert extract.call_count == resolve.call_count == len(documents)
+    assert Evidence.objects.filter(kind='catalog', request_url__contains='FA010080').count() == len(expected)
     assert set(Evidence.objects.filter(body_id__in=advisory_bodies).values_list('body_id', flat=True)) == set(advisory_bodies)
 
 

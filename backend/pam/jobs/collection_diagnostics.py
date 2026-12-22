@@ -37,6 +37,12 @@ STATES = frozenset({
 })
 FAILURES = {"FAILED", "PARTIAL", "INTERRUPTED", "UNKNOWN", "RETRY"}
 CODES = frozenset({
+    "HTTP_FORBIDDEN", "HTTP_PRECONDITION_FAILED", "HTTP_REDIRECT",
+    "EID_CATALOGUE_BACKOFF", "EID_NOTICE_CATALOGUE_BACKOFF", "EID_NOTICE_SOURCE_BACKOFF",
+    "EID_NOTICE_SOURCE_BUDGET", "EID_NOTICE_INCOMPLETE_CATALOG", "EID_NOTICE_VALIDATION_FAILED",
+    "PDF_TIMEOUT", "PDF_EXTRACTION_FAILED", "PDF_LIMIT",
+    "PDF_ENCRYPTED", "PDF_PAGE_LIMIT", "PDF_EMPTY_TEXT", "PDF_CORRUPT",
+    "EID_NOTICE_NETWORK_TIMEOUT", "EID_NOTICE_NETWORK_TRANSPORT",
     "UNCLASSIFIED", "VALIDATION", "HTTP_STATUS", "HTTP_LIMIT", "HTTP_SERVER", "NETWORK",
     "TIMEOUT", "IO", "DB_LOCKED", "DATABASE_ERROR", "DB_CONNECTION_WAIT", "RESOURCE_WAIT", "MISSED_SLOT",
     "WORKER_LAUNCH", "WORKER_EXIT", "WORKER_SIGNAL", "SCHEDULER_STOP", "JOB_ERROR", "SOURCE_FAILED",
@@ -49,8 +55,8 @@ CODES = frozenset({
 })
 SOURCE_REASONS = re.compile(
     r"(?!.*(?:TOKEN|PASSWORD|SECRET|CREDENTIAL|ACCOUNT|OWNER|AMOUNT|[0-9]{5}))"
-    r"(?:FUND_RETURN_|EID_SUMMARY_|CALENDAR_|INTRADAY_|YIELD_|EXACT_CNY_NAV_|"
-    r"CURRENT_METADATA_|SOURCE0[12456]_|BOND_REFERENCE_)[A-Z0-9_]{1,72}"
+    r"(?:EID_NOTICE_HTTP_[345][0-9]{2}|(?:FUND_RETURN_|EID_SUMMARY_|CALENDAR_|INTRADAY_|YIELD_|EXACT_CNY_NAV_|"
+    r"CURRENT_METADATA_|SOURCE0[12456]_|BOND_REFERENCE_)[A-Z0-9_]{1,72})"
 )
 _trace = ContextVar("collection_diagnostic_trace", default=None)
 _item = ContextVar("collection_diagnostic_item", default=None)
@@ -98,6 +104,54 @@ def enabled():
     return _trace.get() is not None
 
 
+_KNOWN_ERRORS = {
+    "EID_CATALOGUE_BACKOFF": "EID_CATALOGUE_BACKOFF",
+    "EID_NOTICE_CATALOGUE_BACKOFF": "EID_NOTICE_CATALOGUE_BACKOFF",
+    "EID request rejected or source backoff active.": "EID_NOTICE_SOURCE_BACKOFF",
+    "SOURCE_BUDGET_HOST_BACKOFF": "EID_NOTICE_SOURCE_BACKOFF",
+    "Host rate budget is unavailable within the bounded request wait.": "BUDGET_DENIED",
+    "EID security response rejected.": "HTTP_FORBIDDEN",
+    "FUND_RETURN_REQUEST_BUDGET": "BUDGET_DENIED",
+    "PURCHASE_MONITOR_REQUEST_BUDGET": "BUDGET_DENIED",
+    "FUND_RETURN_REDIRECT": "HTTP_REDIRECT",
+    "EID redirect rejected.": "HTTP_REDIRECT",
+    "Redirect requires separate source review.": "HTTP_REDIRECT",
+    "Bounded PDF body required.": "PDF_LIMIT",
+    "PDF extraction timed out.": "PDF_TIMEOUT",
+    "PDF text unavailable or exceeds bound.": "PDF_EXTRACTION_FAILED",
+    "Invalid extracted text.": "PDF_EXTRACTION_FAILED",
+    "Missing/bounded PDF text required.": "PDF_LIMIT",
+}
+
+
+def _http_code(status):
+    if type(status) is not int or not 300 <= status <= 599:
+        return None
+    if status < 400:
+        return "HTTP_REDIRECT"
+    if status >= 500:
+        return "HTTP_SERVER"
+    return {403: "HTTP_FORBIDDEN", 412: "HTTP_PRECONDITION_FAILED", 429: "HTTP_LIMIT"}.get(status, "HTTP_STATUS")
+
+
+class RedirectRejected(ValueError):
+    """Only retain a bounded status, never a Location or response object."""
+
+    def __init__(self, message, status):
+        super().__init__(message)
+        self.http_status = status if _http_code(status) == "HTTP_REDIRECT" else None
+
+
+def _status(exc):
+    for error in (exc, exc.__cause__):
+        if isinstance(error, RedirectRejected):
+            return error.http_status
+        if type(error).__name__ == "HTTPStatusError":
+            status = getattr(getattr(error, "response", None), "status_code", None)
+            if _http_code(status):
+                return status
+
+
 def error_code(exc, *, default="UNCLASSIFIED"):
     for error in (exc, exc.__cause__):
         if getattr(error, "sqlstate", None) in {"55P03", "40P01", "40001"}:
@@ -105,6 +159,20 @@ def error_code(exc, *, default="UNCLASSIFIED"):
         number = getattr(error, "sqlite_errorcode", None)
         if type(number) is int and number & 0xFF in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
             return "DB_LOCKED"
+    status = _status(exc)
+    if status:
+        return _http_code(status)
+    for error in (exc, exc.__cause__):
+        if type(error).__name__ == "BudgetUnavailable":
+            return "BUDGET_DENIED"
+        if isinstance(error, ValueError) and len(error.args) == 1 and type(error.args[0]) is str:
+            message = error.args[0]
+            if message in _KNOWN_ERRORS:
+                return _KNOWN_ERRORS[message]
+            pdf = re.fullmatch(r"(?:FUND_RETURN|EID_SUMMARY|PORTFOLIO)_PDF_"
+                               r"(TIMEOUT|UNAVAILABLE|LIMIT|TEXT_LIMIT|ENCRYPTED|PAGE_LIMIT|EMPTY_TEXT|CORRUPT)", message)
+            if pdf:
+                return {"UNAVAILABLE": "PDF_EXTRACTION_FAILED", "TEXT_LIMIT": "PDF_LIMIT"}.get(pdf[1], "PDF_" + pdf[1])
     name = type(exc).__name__
     if name in ("ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout"):
         return "TIMEOUT"
@@ -121,23 +189,25 @@ def error_code(exc, *, default="UNCLASSIFIED"):
     return default
 
 
+def record_failure(phase, exc, *, item=None):
+    with request_item(item):
+        record(phase, "FAILED", code=error_code(exc, default="VALIDATION"), http_status=_status(exc))
+
+
 def response_status(status):
-    if status == 429:
-        code = "HTTP_LIMIT"
-    elif status >= 500:
-        code = "HTTP_SERVER"
-    elif status >= 400:
-        code = "HTTP_STATUS"
-    else:
-        code = None
+    code = _http_code(status)
     record("headers", "FAILED" if code else "OK", code=code, http_status=status)
 
 
-def source_result(item, phase, state, reason=None, *, count=None, business_date=None, tenor_months=None):
+def source_result(item, phase, state, reason=None, *, count=None, business_date=None, tenor_months=None, http_status=None):
     # Only use canonical adapter/result codes here. Never pass exception text.
+    if http_status is None and isinstance(reason, str):
+        match = re.fullmatch(r"(?:EID_NOTICE|FUND_RETURN|EID_SUMMARY)_HTTP_([345][0-9]{2})", reason)
+        if match:
+            http_status = int(match[1])
     with request_item(item):
         record(phase, state, code=reason, count=count, business_date=business_date, tenor_months=tenor_months,
-               _source_reason=True)
+               http_status=http_status, _source_reason=True)
 
 
 def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=None,
@@ -168,6 +238,8 @@ def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=
         event["code"] = code if safe else "UNCLASSIFIED"
     for key, value in (("elapsed_ms", elapsed_ms), ("count", count), ("http_status", http_status),
                        ("sqlite_code", sqlite_code), ("retry", retry)):
+        if key == "http_status" and (type(value) is not int or not 100 <= value <= 599):
+            continue
         if type(value) is int and 0 <= value <= 2**31 - 1:
             event[key] = value
     if type(business_date) is date:
@@ -250,7 +322,7 @@ def stage(phase, *, default_error="UNCLASSIFIED"):
         yield
     except Exception as exc:
         code = default_error if default_error == "WORKER_LAUNCH" else error_code(exc, default=default_error)
-        record(phase, "FAILED", code=code,
+        record(phase, "FAILED", code=code, http_status=_status(exc),
                elapsed_ms=int((monotonic() - started) * 1000))
         raise
     else:
@@ -373,6 +445,8 @@ def read_events_with_status(data_root, day, *, lane=None, slot=None, run_id=None
                 if type(sqlstate) is str and re.fullmatch(r"[0-9A-Z]{5}", sqlstate):
                     result["sqlstate"] = sqlstate
                 for key in ("attempt", "request", "elapsed_ms", "count", "http_status", "sqlite_code", "retry"):
+                    if key == "http_status" and (type(row.get(key)) is not int or not 100 <= row[key] <= 599):
+                        continue
                     if type(row.get(key)) is int and 0 <= row[key] <= 2**31 - 1:
                         result[key] = row[key]
             except (ValueError, TypeError, KeyError, AttributeError, OverflowError):

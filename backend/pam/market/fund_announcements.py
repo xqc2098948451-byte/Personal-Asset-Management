@@ -59,6 +59,9 @@ def extract_pdf(body):
                 input=body, capture_output=True, check=False, **limits)
         except subprocess.TimeoutExpired as exc:
             raise ValueError('PDF extraction timed out.') from exc
+        from .fund_pdf_worker import PDF_ERRORS
+        if process.returncode in PDF_ERRORS:
+            raise ValueError('EID_SUMMARY_PDF_' + PDF_ERRORS[process.returncode])
         if process.returncode or len(process.stdout) > MAX_TEXT*4:
             raise ValueError('PDF text unavailable or exceeds bound.')
         try: text = process.stdout.decode('utf-8')

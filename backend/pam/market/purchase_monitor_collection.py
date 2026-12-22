@@ -9,6 +9,7 @@ from django.conf import settings
 
 from pam.core.transactions import run_short_write
 from pam.jobs import collection_context
+from pam.jobs.collection_diagnostics import record_failure
 from pam.jobs.health import JobFailure
 from pam.jobs.collection_schedule import (ANNOUNCEMENT_EXPANSION_DATE, ANNOUNCEMENT_LANE,
                                           ROLLING_ANNOUNCEMENT_LANES, announcement_times)
@@ -183,6 +184,7 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
             raw, evidence = download()
         except NOTICE_ERRORS as exc:
             pipeline.check_item_failure(exc)
+            record_failure('receive', exc, item=parent)
             return _pending_entry(catalogue, row, day, 'NOTICE_DOWNLOAD_FAILED')
     try:
         saved = publish_notice(
@@ -194,6 +196,7 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
         return None
     except NOTICE_ERRORS as exc:
         pipeline.check_item_failure(exc)
+        record_failure('parse', exc, item=parent)
         return _pending_entry(catalogue, row, day, 'NOTICE_PARSE_FAILED', evidence)
     if saved is None:
         saved = _saved_notices(parent, [identity]).get(identity)
@@ -434,7 +437,7 @@ def run_monitor(collector, context, *, group=None, begin=None):
                        and previous_checks.get(parent, {}).get('reviewed_on') == day.isoformat()}
             targets.extend(sorted(recheck.difference(targets)))
             targets.sort(key=lambda parent: not preferred.intersection(parents[parent]['shares']))
-    requests = 0
+    requests = collection_context.SlotRequests(REQUEST_LIMIT)
     if dedicated and not targets:
         complete = all(previous_checks.get(parent, {}).get('status') == 'CHECKED' for parent in parents)
         reason = ALREADY_COMPLETE if complete else 'PURCHASE_MONITOR_DOCUMENTS_PENDING'
@@ -448,7 +451,7 @@ def run_monitor(collector, context, *, group=None, begin=None):
         overrides = latest_overrides(targets)
 
     def has_capacity():
-        return (requests < REQUEST_LIMIT and not getattr(collector.client, 'blocked', False)
+        return (requests.used < REQUEST_LIMIT and not getattr(collector.client, 'blocked', False)
                 and (worker[2] - collector.clock()).total_seconds() > WINDOW_RESERVE_SECONDS)
 
     def guard():
@@ -456,11 +459,10 @@ def run_monitor(collector, context, *, group=None, begin=None):
 
     def read(request, kind):
         def fetch():
-            nonlocal requests
             if not has_capacity():
                 raise ValueError('PURCHASE_MONITOR_REQUEST_BUDGET')
-            requests += 1
-            return collector.clock(), collector.client.get(request, guard=guard)
+            with requests.request():
+                return collector.clock(), collector.client.get(request, guard=guard)
 
         started, response = pipeline.retry_transient(
             fetch, reserve_seconds=WINDOW_RESERVE_SECONDS, can_retry=has_capacity,
@@ -498,6 +500,7 @@ def run_monitor(collector, context, *, group=None, begin=None):
                                         overrides.get(parent, {}))
             except (*pipeline.ITEM_ERRORS, OSError) as exc:
                 pipeline.check_item_failure(exc)
+                record_failure('receive', exc, item=parent)
                 return dict(current, status='CHECK_FAILED', reason='OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED')
         return current
 
@@ -507,6 +510,7 @@ def run_monitor(collector, context, *, group=None, begin=None):
                     dict(current, attempt_on=day.isoformat(), attempt_at=collector.clock().isoformat()))
 
     def fail_parent(parent, _error):
+        record_failure('update', _error, item=parent)
         save_parent(parent, dict(previous_checks.get(parent, {}), status='CHECK_FAILED',
                                  reason='OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED'))
 
@@ -515,4 +519,4 @@ def run_monitor(collector, context, *, group=None, begin=None):
         on_error=fail_parent, on_success=save_parent, errors=(*pipeline.ITEM_ERRORS, OSError),
     )
     if dedicated:
-        commit_batch(context, ROUND_BATCH, {'reason': None, 'requests': requests}, BatchResult)
+        commit_batch(context, ROUND_BATCH, {'reason': None, 'requests': requests.used}, BatchResult)

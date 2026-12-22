@@ -206,17 +206,22 @@ def _return_state(group, run, shares, at):
     from pam.market.fund_return_collection import target_periods
     from pam.market.fund_return_models import FundReturnComparison, FundReturnResult
 
+    from pam.market.fund_return_contracts import period_bounds
+
     ticker = INDEX_TICKERS[group]
-    identities = {item['parent_code'] for item in shares.values()} | {ticker}
+    periods = target_periods(run.scheduled_slot)
+    endpoints = {period_bounds(period)[key] for period in periods for key in ('base', 'end')}
+    identities = {item['parent_code'] for item in shares.values()} | {ticker} | endpoints
     # Domestic parser receipts name the exact parent. US providers are
     # benchmark-specific. Regulator fetch digests without identity stay shared.
     root = Q(attempt__request_key__regex=r'^eid\.csrc\.gov\.cn/parse/(' + '|'.join(sorted(identities)) + ')/')
     provider = r'^(workplace\.vanguard\.com|personal1\.vanguard\.com)/' if group == 'SP500' else r'^(www\.invesco\.com|dng-api\.invesco\.com)/'
-    results = list(FundReturnResult.objects.filter(root | Q(attempt__request_key__regex=provider),
+    fx = Q(attempt__request_key__regex=r'^www\.safe\.gov\.cn/parse/(' + '|'.join(sorted(endpoints)) + ')/')
+    provider_keys = Q(attempt__request_key__regex=provider + r'((?!parse/)|parse/' + ticker + '/)')
+    results = list(FundReturnResult.objects.filter(root | fx | provider_keys,
         attempt__slot_at=run.scheduled_slot, completed_at__lte=at).order_by('-completed_at', '-id')
         .values('status', 'reason', 'completed_at'))
     failed = next((item for item in results if item['status'] == 'FAILED'), None)
-    periods = target_periods(run.scheduled_slot)
     snapshots = FundReturnComparison.objects.filter(index=group, observed_at__lte=at).order_by('-observed_at', '-id')
     facts = [item for period in periods if (item := snapshots.filter(period=period).first())]
     day = max((item.payload['bounds']['end'] for item in facts

@@ -12,7 +12,10 @@ def extract_prospectus(body):
             r=subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('fund_prospectus_worker.py'))],
                 input=body,capture_output=True,check=False,**limits)
         except subprocess.TimeoutExpired as exc:raise ValueError('EID_SUMMARY_PDF_TIMEOUT') from exc
-        if r.returncode or len(r.stdout)>2_400_000:raise ValueError('EID_SUMMARY_PDF_UNAVAILABLE')
+        if r.returncode:
+            from .fund_pdf_worker import PDF_ERRORS
+            raise ValueError('EID_SUMMARY_PDF_' + PDF_ERRORS.get(r.returncode, 'UNAVAILABLE'))
+        if len(r.stdout)>2_400_000:raise ValueError('EID_SUMMARY_PDF_TEXT_LIMIT')
         text=r.stdout.decode('utf-8')
         if not text.strip() or len(text)>600_000:raise ValueError('EID_SUMMARY_PDF_TEXT_LIMIT')
         return text

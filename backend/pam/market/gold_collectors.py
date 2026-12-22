@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
+from pam.jobs.collection_context import COMMIT_RESERVE, SlotRequests
+from pam.jobs.collection_diagnostics import record_failure
 from . import gold_scope
 from .gold_catalog import catalog, COMBINED_FEE_SHARES, COMBINED_FEE_VERSION, COMBINED_FEE_V2, COMBINED_FEE_VERSIONS
 from .gold_nav import GoldEIDRequest, exact_navs, resolve_contract, PARSER
@@ -90,6 +92,8 @@ def _reparse_combined_fees(run, current_fees, extract_pdf):
                 (COMBINED_FEE_VERSION, 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS')):
             continue
         evidence = fee.evidence
+        if evidence.body.availability != 'PRESENT':
+            continue
         try:
             run.check()
             if evidence.body_id not in texts:
@@ -100,7 +104,8 @@ def _reparse_combined_fees(run, current_fees, extract_pdf):
             if 'comprehensive_parser_version' not in payload or payload['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS':
                 continue
             current_fees[code] = run.publish_revision('FEE', code, payload, evidence)
-        except ERRORS:
+        except (OSError, *ERRORS) as exc:
+            record_failure('update', exc, item=code)
             source_result(code, 'update', 'FAILED', 'FUND_RETURN_GOLD_FEE_ARCHIVE_REPARSE_FAILED')
             run.totals['failed'] += 1
         else:
@@ -165,6 +170,8 @@ class _Run:
         elif staggered:
             self.until = deadline(schedule_lane, slot, slot + timedelta(days=1))
         self.totals = dict(attempted=0, accepted=0, published=0, failed=0, cached=0, unchanged=0, identity_pending=0)
+        self.requests = SlotRequests(gold_scope.expected_manifest()['max_requests_per_slot'], self.totals,
+                                     on_send=self.initial.request if self.initial else None)
         self.engine = CollectorEngine(CAPTURE, store=store, slot=slot, clock=utc_now,
                                       claim_guard=self.business_writing, write_guard=self.writing)
         self.check()
@@ -176,7 +183,7 @@ class _Run:
         self.check_window()
 
     def check_window(self):
-        if not self.slot <= utc_now() < self.until:
+        if not self.slot <= utc_now() < self.until - timedelta(seconds=COMMIT_RESERVE):
             raise ValueError('GOLD_WINDOW_EXPIRED')
 
     def writing(self):
@@ -250,7 +257,7 @@ class _Run:
         self.check()
         request.__post_init__()
         url = request.url.replace('https://', 'http://', 1)
-        if shared is None and self.totals['attempted'] >= gold_scope.expected_manifest()['max_requests_per_slot']:
+        if shared is None and self.requests.used >= self.requests.limit:
             return None
         key = 'gold-' + self.lane + '/' + request.kind + '/' + request.code + '/' + sha256(url.encode()).hexdigest()
         if FundReturnResult.objects.filter(attempt__request_key=key, retry_at__gt=utc_now()).exists():
@@ -270,8 +277,8 @@ class _Run:
                 return attempt, evidence, True
             if request.kind in ('detail', 'report') and not self.initial and isinstance(self.reader, EIDHTTP):
                 def fetch():
-                    self.totals['attempted'] += 1
-                    return self.reader.get(request, guard=self.check)
+                    with self.requests.request():
+                        return self.reader.get(request, guard=self.check)
 
                 response, sent = capture_slot_detail(self.store, self.slot, url, fetch=fetch,
                                                      guard=self.check, clock=utc_now)
@@ -305,15 +312,15 @@ class _Run:
                 if self.initial:self.initial.cached(body)
                 self.totals['cached'] += 1
                 return attempt, evidence, True
-            self.totals['attempted'] += 1
-            if self.initial:self.initial.request()
             before_bytes=self.initial.bytes if self.initial else None
-            response = self.reader.get(request, guard=self.check)
+            with self.requests.request():
+                response = self.reader.get(request, guard=self.check)
             if self.initial:self.initial.response(response.body,before_bytes)
             evidence = self.engine.capture(response, url=url, earliest=attempt.claimed_at)
             self.check()
             return attempt, evidence, False
-        except ERRORS:
+        except ERRORS as exc:
+            record_failure('receive', exc, item=request.code)
             self.finish(attempt, evidence, 'FAILED', 'FETCH_FAILED',
                         retry_at=utc_now() + timedelta(hours=1) if cached else None)
             return None
@@ -489,7 +496,8 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
         if weekly.weekend_active_at(slot) and not run.initial:
             try:
                 assert_eid_host_available(utc_now())
-            except BudgetUnavailable:
+            except BudgetUnavailable as exc:
+                record_failure('budget', exc, item=parent)
                 run.totals['host_deferred'] = True
                 break
         opportunity = run.claim('gold-fee/opportunity/' + parent)
@@ -572,7 +580,8 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                         run.finish(attempt, evidence, 'FAILED', 'FEE_PARSE_FAILED')
                         continue
                     run.finish(attempt, evidence, 'UNCHANGED' if cached else 'SUCCEEDED', 'FEE_PARSED')
-                except ERRORS:
+                except ERRORS as exc:
+                    record_failure('parse', exc, item=parent)
                     run.finish(attempt, evidence, 'FAILED', 'FEE_PARSE_FAILED')
                     ok = False
             ok = ok and not pending
@@ -696,7 +705,8 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
                     run.finish(period_check, report, ('UNCHANGED' if cached else 'SUCCEEDED') if ok else 'FAILED',
                                'REPORT_SHARE_IDENTITY_UNVERIFIED' if identity_failed else
                                'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
-                except ERRORS:
+                except ERRORS as exc:
+                    record_failure('parse', exc, item=parent)
                     run.finish(parsing, report, 'FAILED', 'REPORT_PARSE_FAILED')
                     run.finish(period_check, report, 'FAILED', 'REPORT_PARSE_UNVERIFIED')
         if getattr(run.reader, 'blocked', False):
@@ -719,7 +729,8 @@ def _run_benchmarks(run):
     from .gold_store import benchmark_requests
     deferred = set(FundReturnResult.objects.filter(attempt__request_key__startswith='gold-benchmark/',
         retry_at__gt=utc_now()).values_list('attempt__request_key', flat=True))
-    count = 0
+    requests = SlotRequests(gold_scope.expected_manifest()['max_benchmark_requests_per_slot'], run.totals,
+                            on_send=(lambda: run.initial.request(benchmark=True)) if run.initial else None)
     for period in periods.values():
         if latest_revision('BENCHMARK', 'Au99.99:' + period, utc_now()):
             continue
@@ -741,16 +752,14 @@ def _run_benchmarks(run):
                     if run.initial and run.initial.benchmark_requests>=run.initial.activity.benchmark_requests:
                         run.finish(attempt,None,'UNCHANGED','BENCHMARK_BUDGET_PENDING')
                         return
-                    if count >= 4:
+                    if requests.used >= requests.limit:
                         raise ValueError('GOLD_BENCHMARK_BUDGET')
-                    count += 1
-                    run.totals['attempted'] += 1
-                    if run.initial:run.initial.request(benchmark=True)
                     def check():
                         run.check()
                     check.deadline = run.until
                     before_bytes=run.initial.bytes if run.initial else None
-                    response = public_fetch(url, check)
+                    with requests.request():
+                        response = public_fetch(url, check)
                     if run.initial:run.initial.response(response.body,before_bytes)
                     ev = engine.capture(response, url=url, earliest=attempt.claimed_at)
                 body=run.store.read(ev.body_id)
@@ -758,8 +767,10 @@ def _run_benchmarks(run):
                 endpoint = parse_history_endpoint(body, target=target, before=before, captured_at=ev.captured_at)
                 endpoints.append((endpoint, ev))
                 run.finish(attempt, ev, 'UNCHANGED' if cached else 'SUCCEEDED', 'BENCHMARK_PARSED')
-            except ERRORS:
-                run.finish(attempt, ev, 'FAILED', 'BENCHMARK_FAILED', retry_at=utc_now() + timedelta(hours=1))
+            except ERRORS as exc:
+                retry_at = utc_now() + timedelta(hours=1)
+                run.finish(attempt, ev, 'FAILED', 'BENCHMARK_FAILED',
+                           retry_at=max(retry_at, getattr(exc, 'retry_at', None) or retry_at))
                 if ev is None:  # Preserve host backoff on a transport refusal.
                     return
                 break

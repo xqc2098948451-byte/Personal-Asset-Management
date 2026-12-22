@@ -1,12 +1,10 @@
 """Typed anonymous EID GETs. The public HTTP exception is EID-only and explicit."""
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from html.parser import HTMLParser
 import ipaddress
 import json
-import math
 import re
 import threading
 import time
@@ -16,7 +14,8 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from pam.core.values import require_utc
-from .http import PublicResponse, public_addresses
+from .http import (AnonymousSession, PublicResponse, paced_stream, public_addresses,
+                   request_timeout, retry_after, retry_delay)
 
 HOST = 'eid.csrc.gov.cn'
 PREFIX = '/fund/disclose/'
@@ -167,7 +166,16 @@ def manager_query(request):
          ('endUploadDate', request.end.isoformat())])
 
 
-class EIDHTTP:
+def _security_response(body):
+    lower = body.lower()
+    return any(token in lower for token in (b'<title>waf', b'access denied', b'web application firewall'))
+
+
+class CatalogueBusy(ValueError):
+    pass
+
+
+class EIDHTTP(AnonymousSession):
     def __init__(self, *, transport=None, resolve_host=public_addresses, sleep=time.sleep,
                  monotonic=time.monotonic, clock=lambda: datetime.now(timezone.utc), scheme='https'):
         if scheme not in ('https', 'http'):
@@ -180,14 +188,51 @@ class EIDHTTP:
             self._gate = _HOST_GATES.setdefault(monotonic, {'lock': threading.Lock(), 'next': 0.})
         self.lock, self.blocked = self._gate['lock'], False
 
+    def _remaining(self, guard):
+        from pam.jobs.collection_context import COMMIT_RESERVE, remaining_seconds
+        remaining = remaining_seconds(reserve=COMMIT_RESERVE)
+        deadline = getattr(guard, 'deadline', None)
+        if deadline is not None:
+            available = (deadline - self.clock()).total_seconds() - COMMIT_RESERVE
+            if available <= 0:
+                raise ValueError('COLLECTION_WORKER_EXPIRED')
+            return min(remaining, available) if remaining is not None else available
+        return remaining
+
     def get(self, request, *, guard):
         from pam.jobs.collection_diagnostics import request as diagnostic_request, stage
         with diagnostic_request(getattr(request, 'code', None)), stage('wire'):
-            return self._get(request, guard=guard)
+            from pam.jobs.collection_context import retry_available
+            from .collection_reports import cool_down_eid_host
+            for attempt in range(3):
+                try:
+                    return self._get(request, guard=guard, attempt=attempt)
+                except (CatalogueBusy, httpx.TimeoutException, httpx.NetworkError, httpx.HTTPStatusError) as exc:
+                    now = self.clock()
+                    target = None
+                    if isinstance(exc, httpx.HTTPStatusError):
+                        status = exc.response.status_code
+                        if not 500 <= status < 600:
+                            raise
+                        target = retry_after(exc.response.headers, now)
+                        if status not in (500, 502, 503, 504):
+                            cool_down_eid_host(now, until=target)
+                            raise
+                    if attempt == 2 or not retry_available():
+                        cool_down_eid_host(now, until=target)
+                        raise
+                    delay = retry_delay(attempt, now, target)
+                    remaining = self._remaining(guard)
+                    gate = max(0, self._gate['next'] - self.monotonic())
+                    if delay > 30 or (remaining is not None and max(delay, gate) >= remaining):
+                        cool_down_eid_host(now, until=target)
+                        raise
+                    guard()
+                    self.sleep(delay)
 
-    def _get(self, request, *, guard):
-        from pam.jobs.collection_context import check, remaining_seconds, wait_for_host
-        from pam.jobs.collection_diagnostics import record, response_status, source_result, stage
+    def _get(self, request, *, guard, attempt):
+        from pam.jobs.collection_context import charge_retry, check, wait_for_host
+        from pam.jobs.collection_diagnostics import RedirectRejected, record, response_status, source_result, stage
         check()
         from .eid_product_transport import ProductSummaryRequest
         from .dividend_live_nav import DividendEIDRequest
@@ -199,6 +244,7 @@ class EIDHTTP:
         # Revalidate the frozen typed object before deriving the only permitted URL.
         request.__post_init__()
         guard()
+        self._remaining(guard)
         from .collection_reports import assert_eid_host_available, defer_eid_host
         now = self.clock(); require_utc(now)
         assert_eid_host_available(now)
@@ -214,85 +260,80 @@ class EIDHTTP:
             if delay > 30:
                 raise ValueError('EID host budget unavailable.')
             if delay:
-                remaining = remaining_seconds()
-                self.sleep(delay if remaining is None else min(delay, remaining))
+                remaining = self._remaining(guard)
+                if remaining is not None and delay >= remaining:
+                    raise ValueError('COLLECTION_SEND_DEADLINE')
+                self.sleep(delay)
                 check()
             guard()
-            wait_for_host(HOST,guard)
+            feedback = wait_for_host(HOST,guard)
             assert_eid_host_available(self.clock())
-            remaining = remaining_seconds()
-            timeout = httpx.Timeout(30, connect=10) if remaining is None else httpx.Timeout(
-                min(30, remaining), connect=min(10, remaining))
-            self._gate['next'] = self.monotonic() + 5.1
+            timeout = request_timeout(self._remaining(guard), document=request.kind == 'document')
             url = request.url.replace('https://', self.scheme + '://', 1)
-            with httpx.Client(transport=self.transport, auth=None, cookies={}, trust_env=False,
-                              follow_redirects=False, timeout=timeout,
-                              limits=httpx.Limits(max_connections=1, max_keepalive_connections=0)) as client:
-                accept = ('application/pdf, text/html' if request.kind == 'document'
-                          else 'text/html, application/json')
-                record('send', 'START')
-                if request.path == DETAIL_PATH:
-                    source_result(request.code, 'request_binding', 'START', 'FUND_RETURN_EID_DETAIL_REQUEST')
-                elif request.kind == 'document':
-                    source_result(str(request.offset), 'request_binding', 'START', 'FUND_RETURN_EID_DOCUMENT_REQUEST')
-                with client.stream('GET', url, headers={'Accept': accept}) as response:
-                    response_status(response.status_code)
+            client = self.session(timeout)
+            if attempt:
+                charge_retry()
+            self._gate['next'] = self.monotonic() + 5.1
+            accept = ('application/pdf, text/html' if request.kind == 'document'
+                      else 'text/html, application/json')
+            record('send', 'START', retry=attempt)
+            if request.path == DETAIL_PATH:
+                source_result(request.code, 'request_binding', 'START', 'FUND_RETURN_EID_DETAIL_REQUEST')
+            elif request.kind == 'document':
+                source_result(str(request.offset), 'request_binding', 'START', 'FUND_RETURN_EID_DOCUMENT_REQUEST')
+            with paced_stream(client, feedback, 'GET', url, timeout=timeout, headers={'Accept': accept}) as response:
+                response_status(response.status_code)
+                check()
+                if response.is_redirect:
+                    self.blocked = True
+                    defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))
+                    raise RedirectRejected('EID redirect rejected.', response.status_code)
+                if response.status_code in (401, 403, 405, 412, 429):
+                    self.blocked = True
+                    current = self.clock()
+                    until = current + timedelta(hours=1)
+                    defer_eid_host(current, max(until, retry_after(response.headers, current) or until))
+                elif response.status_code >= 500:
+                    # A challenge page can itself arrive as a gateway error.
+                    prefix = next(response.iter_bytes(8192), b'')
                     check()
-                    if response.is_redirect:
-                        self.blocked = True
-                        defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))
-                        raise ValueError('EID redirect rejected.')
-                    if response.status_code in (401, 403, 405, 412, 429) or response.status_code >= 500:
-                        self.blocked = True
-                        current = self.clock(); until = current+timedelta(hours=1)
-                        retry = response.headers.get('retry-after', '')
-                        if retry:
-                            try: seconds = float(retry)
-                            except ValueError:
-                                try:
-                                    proposed = parsedate_to_datetime(retry)
-                                    if proposed.tzinfo is None: raise ValueError('Naive Retry-After.')
-                                    proposed = proposed.astimezone(timezone.utc)
-                                    until = max(until, proposed)
-                                except (ValueError, TypeError, OverflowError): pass
-                            else:
-                                if seconds > 0:
-                                    try:
-                                        proposed = current+timedelta(seconds=seconds) if math.isfinite(seconds) else datetime.max.replace(tzinfo=timezone.utc)
-                                    except OverflowError: proposed = datetime.max.replace(tzinfo=timezone.utc)
-                                    until = max(until, proposed)
-                        defer_eid_host(current, until)
-                    response.raise_for_status()
-                    mime = response.headers.get('content-type', '').partition(';')[0].strip().lower()
-                    allowed_mimes = ('application/pdf', 'text/html', 'text/plain') if request.kind == 'document' else ('application/json', 'text/html', 'text/plain')
-                    if mime not in allowed_mimes:
-                        raise ValueError('EID MIME rejected.')
-                    body = bytearray()
-                    chunks = response.iter_bytes(65536)
-                    while True:
-                        check()
-                        try: chunk = next(chunks)
-                        except StopIteration: break
-                        check()
-                        if type(request) is GoldEIDRequest:
-                            from .gold_initial import current as initial_activity
-                            initial=initial_activity()
-                            if initial:initial.body(chunk)
-                        body.extend(chunk)
-                        if len(body) > MAX_BYTES: raise ValueError('EID size exceeded.')
-                    if any(token in body.lower() for token in (b'<title>waf', b'access denied', b'web application firewall')):
-                        self.blocked = True
-                        defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))
-                        raise ValueError('EID security response rejected.')
-                    if request.kind == 'fc' and catalogue_requests_backoff(body):
+                    if _security_response(prefix):
                         self.blocked = True
                         current = self.clock()
-                        defer_eid_host(current, current + timedelta(hours=1))
-                        raise ValueError('EID_CATALOGUE_BACKOFF')
-                    captured = self.clock(); require_utc(captured)
-                    check(); guard()
-                    record('receive', 'OK')
-                    return PublicResponse(bytes(body), {'content-type': mime}, url, captured)
+                        defer_eid_host(current, max(current + timedelta(hours=1),
+                                                    retry_after(response.headers, current) or current))
+                        raise ValueError('EID security response rejected.')
+                response.raise_for_status()
+                mime = response.headers.get('content-type', '').partition(';')[0].strip().lower()
+                allowed_mimes = ('application/pdf', 'text/html', 'text/plain') if request.kind == 'document' else ('application/json', 'text/html', 'text/plain')
+                if mime not in allowed_mimes:
+                    raise ValueError('EID MIME rejected.')
+                body = bytearray()
+                chunks = response.iter_bytes(65536)
+                while True:
+                    check()
+                    try: chunk = next(chunks)
+                    except StopIteration: break
+                    check()
+                    if type(request) is GoldEIDRequest:
+                        from .gold_initial import current as initial_activity
+                        initial=initial_activity()
+                        if initial:initial.body(chunk)
+                    body.extend(chunk)
+                    if len(body) > MAX_BYTES: raise ValueError('EID size exceeded.')
+                if _security_response(body):
+                    self.blocked = True
+                    defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))
+                    raise ValueError('EID security response rejected.')
+                if request.path == FC_PATH and catalogue_requests_backoff(body):
+                    if feedback:
+                        feedback(True)
+                    record('receive', 'FAILED', code='EID_CATALOGUE_BACKOFF', http_status=response.status_code)
+                    raise CatalogueBusy('EID_CATALOGUE_BACKOFF')
+                captured = self.clock(); require_utc(captured)
+                check(); guard()
+                record('receive', 'OK')
+                return PublicResponse(bytes(body), {'content-type': mime}, url, captured)
 
 
 def catalogue_requests_backoff(body):
