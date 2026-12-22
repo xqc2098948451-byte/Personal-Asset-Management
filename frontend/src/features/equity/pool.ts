@@ -34,7 +34,14 @@ export function filterPool(members: ReturnType<typeof poolMember>[], status: str
   return members.filter(row => matchesPurchase(row, status))
 }
 
-export function matchesPurchase(row: { purchase_status: string | null }, status: string) {
-  const currentStatus = ['OPEN', 'LIMITED', 'SUSPENDED'].includes(row.purchase_status ?? '') ? row.purchase_status : 'UNKNOWN'
-  return status === 'ALL' || currentStatus === status
+export function matchesPurchase(
+  row: { purchase_status: string | null; channels?: { direct: { status: string | null }; agent: { status: string | null } } | null },
+  status: string,
+) {
+  if (status === 'ALL') return true
+  const normalize = (value: string | null | undefined) => (['OPEN', 'LIMITED', 'SUSPENDED'].includes(value ?? '') ? value : 'UNKNOWN')
+  if (row.channels) {
+    return normalize(row.channels.direct.status) === status || normalize(row.channels.agent.status) === status
+  }
+  return normalize(row.purchase_status) === status
 }

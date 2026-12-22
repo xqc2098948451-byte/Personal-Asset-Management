@@ -2,7 +2,7 @@
 import pytest
 
 from pam.market.purchase_monitor_parser import (
-    NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, NOTICE_V8, PARSER_VERSION, REPLAY_PARSER_VERSIONS,
+    NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, NOTICE_V8, NOTICE_V9, PARSER_VERSION, REPLAY_PARSER_VERSIONS,
     SUPPORTED_PARSER_VERSIONS, parse_notice,
 )
 from pam.market.purchase_monitor_store import _validate_event
@@ -81,7 +81,7 @@ def test_mixed_audience_preserves_v6_scope_resolution(heading, operative, expect
 
 
 def test_version_and_scoped_replay():
-    assert PARSER_VERSION == NOTICE_V8
+    assert PARSER_VERSION == NOTICE_V9
     assert NOTICE_V8 in SUPPORTED_PARSER_VERSIONS and NOTICE_V8 in REPLAY_PARSER_VERSIONS
     assert NOTICE_V6_2 in SUPPORTED_PARSER_VERSIONS and NOTICE_V6_2 in REPLAY_PARSER_VERSIONS
     assert NOTICE_V7 in REPLAY_PARSER_VERSIONS and NOTICE_V7 not in SUPPORTED_PARSER_VERSIONS

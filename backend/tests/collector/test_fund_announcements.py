@@ -687,6 +687,16 @@ def test_huatai_t_opening_combined_cap(wrapped):
                 .replace('金额-5.00', '金-5.00额')
                 + '中国证监会的要求或基金合同的规定公告暂停申购、赎回时除外。')
     result = december('019524', '1642403', title, body, 4)
+    assert all(e['notes']['out_of_pool_aggregation_codes'] == ['032048'] for e in result['events'])
+    from pam.market.purchase_monitor_parser import parse_notice
+    from pam.market.purchase_monitor_store import _validate_event
+    from pam.market.purchase_monitor_scope import universe
+    shares = universe()['019524']['shares']
+    monitor = parse_notice(body, title=title, parent='019524', shares=shares, published_on='2026-12-04')
+    assert monitor['disposition'] == 'PARSED'
+    for item in monitor['events']:
+        _validate_event(item, shares, 'PURCHASE_MONITOR_NOTICE_V9')
+        assert item['notes']['out_of_pool_aggregation_codes'] == ['032048']
     assert (result['parse_status'], result['reason']) == ('PARSED', 'EXPLICIT_CODE_CHANNEL_DATE_RULE')
     codes = {'019524', '019525', '022664'}
     assert {e['share_code'] for e in result['events']} == codes
@@ -724,6 +734,13 @@ def test_current_all_channel_caps(parent, instance, title, day, rule, limits, in
     result = december(parent, instance, title, body, day)
     assert result['parse_status'] == 'PARSED'
     assert {e['share_code']: e['limit'] for e in result['events']} == limits
+    from pam.market.purchase_monitor_parser import parse_notice
+    from pam.market.purchase_monitor_scope import universe
+    monitor = parse_notice(body, title=title, parent=parent, shares=universe()[parent]['shares'],
+                           published_on=result['source_date'])
+    assert monitor['disposition'] == 'PARSED'
+    assert {e['share_code']: e['limit'] for e in monitor['events']} == limits
+    assert all(e['inclusive'] is inclusive for e in monitor['events'])
     for e in result['events']:
         assert (e['status'], e['channel'], e['scope'], e['threshold_inclusive']) == (
             'LIMITED', 'ALL_CHANNELS', 'DAILY_SINGLE_ACCOUNT_AGGREGATE', inclusive)

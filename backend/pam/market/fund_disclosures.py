@@ -82,7 +82,8 @@ def select_constraint_events(events, *, code, currency, on_date, channel='MANAGE
     if type(on_date) is not date or type(events) not in (tuple, list):
         raise ValueError('Explicit business date and event sequence required.')
     candidates = []
-    for event in events:
+    from .adapters.purchase_constraints_reviewed import reviewed_events
+    for event in (row for original in events for row in reviewed_events(original)):
         if event['share_code'] != code or event['currency'] != currency: continue
         if event['channel'] not in (channel, 'ALL_CHANNELS', 'ALL_CHANNELS_INCLUDING_MANAGER_DIRECT'): continue
         effective = date.fromisoformat(event['effective_date']) if event.get('effective_date') else None
@@ -91,7 +92,7 @@ def select_constraint_events(events, *, code, currency, on_date, channel='MANAGE
         if effective is None or source is None or effective > on_date or source > on_date: continue
         if end is not None and on_date > end: continue
         candidates.append(dict(event))
-    removed = {r for e in candidates for r in e.get('supersedes', ())}
+    removed = {r for e in candidates for r in (e.get('supersedes') or ())}
     # An effective correction also resolves earlier blockers for repackaged PDFs.
     corrected = {(e['source_url'], e['source_date'], earlier)
                  for e in candidates if e.get('supersedes') and e.get('parser_version') in SUPPORTED_PARSER_VERSIONS
@@ -118,4 +119,4 @@ def select_constraint_events(events, *, code, currency, on_date, channel='MANAGE
     if len({semantic(e) for e in candidates}) > 1:
         return dict(status='UNKNOWN', reason='CONFLICTING_DISCLOSURES', share_code=code, currency=currency,
                     limit=None, conflicts=sorted(e['revision'] for e in candidates))
-    return max(candidates, key=lambda e:e['revision'])
+    return max(candidates, key=lambda e: (e.get('input_kind') == 'fund_disclosure', e['revision']))

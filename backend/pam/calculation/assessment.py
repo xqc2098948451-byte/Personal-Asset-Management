@@ -49,6 +49,17 @@ def decimal_scaled(value, scale):
         return Decimal(value) / (Decimal(10) ** scale)
 
 
+def _execution_accounts(accounts, notices):
+    # purchase_accounts deliberately deduplicates plan-only funds. A single
+    # valuation input can nevertheless represent two active purchase channels.
+    from pam.market.purchase_rules import purchase_channel
+    for kind, account in accounts:
+        code = account['entity']['fund_code']
+        channels = notices.get(code) or {purchase_channel(account['data'].get('purchase_terms')): []}
+        for channel in sorted(channels):
+            yield kind, account, channel, channels[channel], len(channels) > 1
+
+
 def _deduction_account(fund, identity):
     return {'reference': RevisionRef('dca_deduction_revision', UUID(fund['confirmed_ref']['id']), 1).to_dict(),
         'data': dict(as_of_date=fund['confirmed_ref']['date'], units_scaled=0, total_cost_minor=0,
@@ -610,6 +621,7 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
     from .purchase_scope import POLICY as PURCHASE_SCOPE_POLICY, purchase_accounts
     from pam.market.fund_disclosure_store import disclosure_index, select_current_constraint
     from pam.market.purchase_rules import resolve_purchase
+    from pam.market.fund_return_contracts import share_scope
     constraints = []
     baselines, disclosures = {}, []
     for leaf in leaves:
@@ -620,32 +632,33 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
     indexed = disclosure_index(disclosures, ctx.valuation_date)
     capital = p.get('capital_state', {})
     resolved = {}
-    for kind, a in purchase_accounts(p['accounts'], ctx.valuation_date,
-            include_plans=p.get('purchase_scope_policy') == PURCHASE_SCOPE_POLICY):
+    accounts = purchase_accounts(p['accounts'], ctx.valuation_date,
+        include_plans=p.get('purchase_scope_policy') == PURCHASE_SCOPE_POLICY)
+    for kind, a, channel, notices, multiple in _execution_accounts(accounts, capital.get('notices', {})):
         code = a['entity']['fund_code']
         matches = baselines.get(code, ())
         fact = matches[0] if len(matches) == 1 else None
         decision = None
         if 'notices' in capital:
-            if code not in resolved:
-                channels = capital['notices'].get(code) or {'OTHER': []}
+            key = code, channel
+            if key not in resolved:
                 events = [dict(row['data']['payload'], disclosure_identity=row['identity'],
                                input_kind='purchase_constraint') for row in matches]
                 events.extend(indexed.get(code, ()))
-                decisions = [resolve_purchase(code, channel, ctx.valuation_date, events, notices,
-                             capital['spent_by_channel']) for channel, notices in channels.items()]
-                decision = decisions[0]
-                if len(decisions) != 1:
-                    decision['reason'] = 'CONFLICTING_PURCHASE_CHANNELS'
-                resolved[code] = decision
-            decision = resolved[code]
+                resolved[key] = resolve_purchase(code, channel, ctx.valuation_date, events,
+                    notices, capital['spent_by_channel'], allow_untracked=code not in share_scope())
+            decision = resolved[key]
             selected = decision['fact']
             fact = next((row for row in matches if row['identity'] == selected.get('disclosure_identity')), None)
+            if fact and selected.get('parser_version') == 'SOURCE04_REVIEWED_V2':
+                fact = dict(fact, data=dict(selected, constraint_scope=selected['scope'], limit_text=selected['limit']))
             if selected.get('input_kind') == 'fund_disclosure':
                 fact = dict(model='fund_disclosure', identity=selected['disclosure_identity'], data=dict(
                     selected, constraint_scope=selected.get('scope'), limit_text=selected.get('limit')))
-        elif disclosures:
+        elif disclosures or fact:
             selected = select_current_constraint(code, on_date=ctx.valuation_date, baseline=fact, indexed=indexed)
+            if selected and selected.get('parser_version') == 'SOURCE04_REVIEWED_V2':
+                fact = dict(fact, data=dict(selected, constraint_scope=selected['scope'], limit_text=selected['limit']))
             if selected and selected.get('input_kind')=='fund_disclosure':
                 fact=dict(model='fund_disclosure',identity=selected['disclosure_identity'],data=dict(
                     status=selected['status'],effective_date=selected['effective_date'],source_date=selected['source_date'],
@@ -661,6 +674,8 @@ def calculate_manifest(capture, p, *, frozen_benchmark_freshness=None):
             elif decision['boundaries'] and state == ExecutionState.NORMAL:
                 state = ExecutionState.CONSTRAINED
         scope = kind + '_' + a['data']['logical_entity_id'].replace('-', '')
+        if multiple:
+            scope += '_direct' if channel == 'MANAGER_OWN_DIRECT' else '_agent'
         definition = RuleDefinition('purchase_execution', 'wu021.v1', RiskDomain.EXECUTION, scope,
             False, ('current', 'configuration'), 'execution_state', Applicability.APPLICABLE, None)
         policy = ExecutionPolicy(tuple((ExecutionState(k), RiskLevel(v)) for k, v in p['execution_policy'])) if p['execution_policy'] else None

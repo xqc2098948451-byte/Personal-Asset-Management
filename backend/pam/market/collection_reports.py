@@ -267,6 +267,8 @@ def _requests(report):
         request_type = LiveEIDRequest if live else EIDRequest
         request = request_type(value['kind'], value['code'], date.fromisoformat(value['start']) if value['start'] else None,
             date.fromisoformat(value['end']) if value['end'] else None, value['offset'])
+        if live and request.kind == 'fc' and request.digest != value['request_sha256']:
+            request = LiveEIDRequest.umbrella(request.code, request.start, request.end, request.offset)
         if (request.digest != value['request_sha256'] or value['evidence_id'] not in report['evidence_refs']
             or request.kind not in {'SOURCE01': ('nav', 'detail'), 'SOURCE02': ('detail',), 'SOURCE04': ('fc','document')}.get(report['source_id'], ())):
             raise ValueError('EID request hash/source boundary mismatch.')

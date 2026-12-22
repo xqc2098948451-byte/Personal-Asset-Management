@@ -59,4 +59,45 @@ describe('unified fund pool', () => {
     expect(view.findAll('h2').map(node => node.text())).not.toContain('A 股红利指数候选')
     view.unmount()
   })
+
+  it('displays parallel direct and agent lines when channels differ and matches either on filter', async () => {
+    const pool = clone(wire.assets.pool)
+    pool.data.members = pool.data.members.filter(row => row.target_index === 'sp500' && row.currency === 'CNY').slice(0, 2)
+    Object.assign(pool.data.members[0]!, {
+      purchase_status: 'SUSPENDED',
+      channels: {
+        direct: { status: 'SUSPENDED', limit_text: null, limit_unit: null, channel: 'MANAGER_OWN_DIRECT',
+          scope: 'SUBSCRIPTION_AND_DCA', threshold_inclusive: null, aggregation_codes: [pool.data.members[0]!.share_code],
+          effective_date: '2026-12-18', source_date: '2026-12-18', reason: null, notes: {} },
+        agent: { status: 'LIMITED', limit_text: '1', limit_unit: 'CURRENCY_AMOUNT', channel: 'OTHER',
+          scope: 'DAILY_SINGLE_ACCOUNT_AGGREGATE', threshold_inclusive: true, aggregation_codes: [pool.data.members[0]!.share_code],
+          effective_date: '2026-12-18', source_date: '2026-12-18', reason: null, notes: {} },
+      },
+    })
+    Object.assign(pool.data.members[1]!, {
+      purchase_status: 'SUSPENDED',
+      channels: {
+        direct: { status: 'SUSPENDED', limit_text: null, limit_unit: null, channel: 'ALL_CHANNELS',
+          scope: 'SUBSCRIPTION_AND_DCA', threshold_inclusive: null, aggregation_codes: [pool.data.members[1]!.share_code],
+          effective_date: '2026-10-18', source_date: '2026-10-18', reason: null, notes: {} },
+        agent: { status: 'SUSPENDED', limit_text: null, limit_unit: null, channel: 'ALL_CHANNELS',
+          scope: 'SUBSCRIPTION_AND_DCA', threshold_inclusive: null, aggregation_codes: [pool.data.members[1]!.share_code],
+          effective_date: '2026-10-18', source_date: '2026-10-18', reason: null, notes: {} },
+      },
+    })
+    pool.pagination.count = 2
+    const view = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool }) },
+      global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    const cells = view.findAll('.pool-table tbody td.purchase-column')
+    expect(cells[0]!.findAll('.purchase-channel-line').map(node => node.text())).toEqual([
+      '直销：暂停申购',
+      '代销：限额申购 · 单日单个基金账户累计申购限额：不超过1元（人民币）；本份额单独计算',
+    ])
+    expect(cells[1]!.findAll('.purchase-channel-line')).toHaveLength(0)
+    expect(cells[1]!.text()).toContain('全渠道 · 暂停申购')
+    await view.get('select[aria-label="基金池申购状态"]').setValue('LIMITED')
+    expect(view.findAll('.pool-table tbody tr')).toHaveLength(1)
+    view.unmount()
+  })
 })

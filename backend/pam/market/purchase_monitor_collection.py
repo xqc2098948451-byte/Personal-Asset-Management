@@ -292,7 +292,10 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity,
         if identity in overrides or not relevant_title(title):
             continue
         record = saved.get(identity)
-        if record and record.payload['catalog_row_sha256'] == row_hash:
+        same_original = record and record.payload['catalog_row_sha256'] == row_hash
+        upgrade = (same_original and record.payload['parser_version'] != PARSER_VERSION
+                   and universe()[parent]['pool'] == 'US_EQUITY')
+        if same_original and not upgrade:
             if record.payload['disposition'] == 'PENDING':
                 pending[identity] = _pending_entry(record.catalog_evidence, row, day,
                     record.payload['reason'], record.evidence, parser_version=record.payload['parser_version'])
@@ -300,15 +303,18 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity,
                 pending.pop(identity, None)
             continue
         existing = pending.get(identity, {})
-        if existing.get('catalogue') == str(catalogue.pk):
+        if not upgrade and existing.get('catalogue') == str(catalogue.pk):
             continue
         if not has_capacity():
             return dict(previous, pages=pages, cursor=base_cursor, pending_documents=pending,
                         status='IN_PROGRESS', reason='REQUEST_BUDGET')
         retained = existing.get('document') if existing.get('catalog_row_sha256') == row_hash else None
-        _, original_catalogue = _retained(collector, existing.get('catalogue')) if retained else (None, None)
+        if upgrade:
+            retained, original_catalogue = str(record.evidence_id), record.catalog_evidence
+        else:
+            _, original_catalogue = _retained(collector, existing.get('catalogue')) if retained else (None, None)
         item = _publish_document(collector, context, parent, row, original_catalogue or catalogue, day, read,
-                                 retained=retained if original_catalogue else None)
+                                 retained=retained if original_catalogue else None, reparse=bool(upgrade))
         if item is not None:
             pending[identity] = item
         else:

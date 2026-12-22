@@ -10,6 +10,20 @@ const candidateNav = shape({ status: oneOf('ACCEPTED', 'MISSING', 'NOT_AVAILABLE
   value: nullable(decimal), unit: oneOf('NAV_PER_FUND_UNIT'), currency: text, as_of_date: nullable(day), fetched_at: nullable(text),
   observation_id: nullable(text), source_refs: list(text), used_in_current_run: bool })
 const optionalCandidateNav = (value: unknown) => value === undefined || value === null ? null : candidateNav(value)
+const optionalChannelField = <T>(decode: (value: unknown) => T) => (value: unknown) => value === undefined ? null : decode(value)
+const channelRule = shape({
+  status: nullable(text),
+  limit_text: optionalChannelField(nullable(text)),
+  limit_unit: optionalChannelField(nullable(text)),
+  channel: optionalChannelField(nullable(text)),
+  scope: optionalChannelField(nullable(text)),
+  threshold_inclusive: optionalChannelField(nullable(bool)),
+  aggregation_codes: optionalChannelField(nullable(list(text))),
+  effective_date: optionalChannelField(nullable(day)),
+  source_date: optionalChannelField(nullable(day)),
+  reason: optionalChannelField(nullable(text)),
+  notes: (value: unknown) => value === undefined || value === null ? null : record(value),
+})
 export const poolMember = shape({ share_code: text, parent_code: text, share_class: text, currency: text, candidate_nav: optionalCandidateNav,
   comprehensive_rate: (value: unknown) => value === undefined ? undefined : nullable(decimal)(value),
   share_name: (value: unknown) => value === undefined ? null : nullable(text)(value),
@@ -22,6 +36,7 @@ export const poolMember = shape({ share_code: text, parent_code: text, share_cla
   scope: (v: unknown) => v === undefined ? null : nullable(text)(v),
   threshold_inclusive: (v: unknown) => v === undefined ? null : nullable(bool)(v),
   aggregation_codes: (v: unknown) => v === undefined ? null : nullable(list(text))(v),
+  channels: (v: unknown) => v === undefined || v === null ? null : shape({ direct: channelRule, agent: channelRule })(v),
   purchase_status_reason: nullable(text), valuation_input_binding: shape({ universe_member: text,
     purchase_constraint_used_in_current_run: bool, purchase_constraint_identity: nullable(text) }) })
 const poolBase = shape({ members: list(poolMember), coverage: shape({ state: text, complete: bool }),

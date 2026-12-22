@@ -14,8 +14,9 @@ from .contracts import canonical
 PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V3'
 DUAL_CHANNEL_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V4'
 SCOPE_PARSER_V5 = 'EID_PURCHASE_BODY_CNY_V5'
-CURRENT_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V6'
-SCOPE_PARSER_VERSIONS = (SCOPE_PARSER_V5, CURRENT_PARSER_VERSION)
+SCOPE_PARSER_V6 = 'EID_PURCHASE_BODY_CNY_V6'
+CURRENT_PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V7'
+SCOPE_PARSER_VERSIONS = (SCOPE_PARSER_V5, SCOPE_PARSER_V6, CURRENT_PARSER_VERSION)
 SUPPORTED_PARSER_VERSIONS = (PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, *SCOPE_PARSER_VERSIONS)
 DOCUMENT_PATH = '/fund/disclose/instance_show_pdf_id.do'
 DOCUMENT_URL_PREFIX = 'http://eid.csrc.gov.cn' + DOCUMENT_PATH + '?instanceid='
@@ -334,6 +335,9 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
             or re.fullmatch(r'[a-f0-9]{64}', body_sha256) is None or type(observed_on) is not date
             or date.fromisoformat(source_date) > observed_on):
         raise ValueError('Exact official announcement identity/date required.')
+    if parser_version == CURRENT_PARSER_VERSION:
+        from .purchase_notices.us_equity import announcement
+        return announcement(parent, title, text, source_date, instance_id, body_sha256, observed_on)
     raw_text = text
     text, title = compact(text), compact(title)
     scope_parser = parser_version in SCOPE_PARSER_VERSIONS
@@ -348,7 +352,7 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         body_sha256=body_sha256, parse_status='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
     if not related_title(title):
         return dict(result, parse_status='IRRELEVANT', reason='NO_PURCHASE_RULE_CHANGE')
-    current = parser_version == CURRENT_PARSER_VERSION
+    current = parser_version == SCOPE_PARSER_V6
     combined_opening = current and parent == '019524' and 'T类份额开放日常申购' in title
     t_table = current and not combined_opening and t_share_title(title) and (
         parent in ('019524', '040046') or parent in _T_TABLES and '暂停' in title
@@ -380,12 +384,12 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
     operative = re.search(r'(?:起[,，]?|决定继续)([^。；;]{0,600}(?:申购)[^。；;]{0,300})', text)
     scope_text = title + (operative[1] if operative else '')
     classes = set(re.findall(r'([ACDEFIY])类', scope_text))
-    t_share = 'T类(?:基金)?份额+' if parser_version == CURRENT_PARSER_VERSION else 'T类(?:基金)?份额'
+    t_share = 'T类(?:基金)?份额+' if parser_version == SCOPE_PARSER_V6 else 'T类(?:基金)?份额'
     t_scope = rf'{t_share}(?:暂停|恢复|调整)'
     if scope_parser and not t_table and re.search(t_scope, title):
         explicit_t_scope = re.search(t_scope, text)
         parent_identified = parent in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text)
-        if parser_version == CURRENT_PARSER_VERSION:
+        if parser_version == SCOPE_PARSER_V6:
             body_scope = rf'(?:{t_scope}|(?:暂停|恢复|调整)(?:本基金的?)?{t_share}的?)(?:大额)?申购'
             action = r'(?:暂停|恢复|调整|停止|开放)(?:办理|接受)?(?:本基金的?)?[^,。;]{0,45}申购'
             body = re.sub(

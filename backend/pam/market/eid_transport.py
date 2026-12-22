@@ -100,12 +100,28 @@ class EIDRequest(DisclosureRequest):
         return disclosure_query(self.offset, columns, fields)
 
 
+UMBRELLA_MANAGERS = {
+    '017641': '摩根', '019172': '摩根',
+    '161125': '易方达', '161130': '易方达',
+    '017028': '国泰', '160213': '国泰',
+}
+
+
 @dataclass(frozen=True)
 class LiveEIDRequest(EIDRequest):
-    """Owner's explicit CNY-only amendment; v1 requests retain their old scope."""
+    """Parent-bound manager searches retain the same evidence and pagination bounds."""
+    manager: bool = False
+
+    @classmethod
+    def umbrella(cls, parent, start, end, offset=0):
+        return cls('fc', parent, start, end, offset, manager=True)
+
     def __post_init__(self):
         from .confirmed_funds import catalog
         data = catalog()
+        if type(self.manager) is not bool or self.manager and (
+                self.kind != 'fc' or self.code not in UMBRELLA_MANAGERS):
+            raise ValueError('Unapproved manager catalogue.')
         if self.kind == 'document':
             if (self.code not in data['parents'] or self.start is not None or self.end is not None
                     or type(self.offset) is not int or not 1 <= self.offset <= 999999999):
@@ -134,6 +150,13 @@ class LiveEIDRequest(EIDRequest):
 
     @property
     def query(self):
+        if self.manager:
+            return disclosure_query(self.offset,
+                ('fundCode', 'fundId', 'reportName', 'organName', 'reportDesp', 'reportSendDate'),
+                [('fundType', ''), ('reportType', 'FC'), ('reportYear', ''),
+                 ('fundCompanyShortName', UMBRELLA_MANAGERS[self.code]), ('fundCode', ''),
+                 ('fundShortName', ''), ('startUploadDate', self.start.isoformat()),
+                 ('endUploadDate', self.end.isoformat())])
         return 'instanceid=' + str(self.offset) if self.kind == 'document' else super().query
 
 

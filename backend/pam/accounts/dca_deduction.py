@@ -126,7 +126,7 @@ def reverse_deduction(owner_id, identity, *, expected_status=_UNSET, at=None):
     return run_short_write(write, idempotent=True, max_attempts=3)
 
 
-def _purchase_restriction(revision, day, at):
+def _purchase_restriction(revision, day, at, *, gated=False):
     from pam.market.fund_disclosure_store import current_events, disclosure_index
     from pam.market.models import PurchaseConstraintObservation
     from pam.market.purchase_rules import purchase_channel, resolve_purchase
@@ -149,8 +149,10 @@ def _purchase_restriction(revision, day, at):
         for member, terms, amount in query.values_list('plan__fund__fund_code', 'plan_revision__purchase_terms', 'amount_minor'):
             amounts = spent.setdefault(purchase_channel(terms), {})
             amounts[member] = amounts.get(member, 0) + amount
+    # Legacy simulations and monitor-only pools have no mandatory SOURCE04 baseline.
+    from pam.market.fund_return_contracts import share_scope
     return resolve_purchase(code, channel, day, events, dca_notices(code, channel, day, at),
-                            spent, amount_minor=revision.amount_minor)['reason']
+        spent, amount_minor=revision.amount_minor, allow_untracked=not gated or code not in share_scope())['reason']
 
 
 def _holding(plan):
@@ -274,7 +276,7 @@ def _announcement_gate(at):
         return {jobs[key]: start for key, start in JobDefinition.objects.filter(
             job_key__in=jobs, enabled=True).values_list('job_key', 'start_at')}
 
-    def ready(code, day):
+    def ready(code, day, channel=None):
         parent = _monitor_parents().get(code)
         if parent is None:
             return False
@@ -289,6 +291,8 @@ def _announcement_gate(at):
             dedicated = schedule.ANNOUNCEMENT_GROUP_LANES[group]
             item = receipt(code)
             if not item or item.get('result') not in ('PUBLISHED', 'UNCHANGED_RECONFIRMED'):
+                return False
+            if item.get('channels', {}).get(channel, item).get('state') == 'UNKNOWN':
                 return False
             stamp = item.get('checked_at')
             if (not isinstance(stamp, datetime) or stamp.tzinfo is None
@@ -341,6 +345,7 @@ def _post_due(binding, last_day, at, *, announcement_ready=None):
         return False
     revisions = iter(DCAPlanRevision.objects.filter(plan=plan, as_of_date__lte=last_day)
                      .select_related('plan__fund').order_by('as_of_date', 'confirmation__published_generation'))
+    from pam.market.purchase_rules import purchase_channel
     from .dca_schedule import consumed_accrual_days
     consumed = consumed_accrual_days(plan.owner_id, plan_id=plan.pk).get(str(plan.pk), set())
     posted = set(DCADeductionRecord.objects.filter(plan=plan, deduction_date__gte=first, deduction_date__lte=last_day,
@@ -356,11 +361,11 @@ def _post_due(binding, last_day, at, *, announcement_ready=None):
             calendar = _subscription(plan, bucket, day) if revision.frequency_kind == 'WORKDAY' else None
             gated = announcement_ready is not None and day >= DEDUCTION_CUTOFF_ROLLOVER_DATE
             if (due_on(revision.frequency_kind, revision.effective_date, day, subscription_status=calendar)
-                    and (not gated or announcement_ready(plan.fund.fund_code, day))):
+                    and (not gated or announcement_ready(plan.fund.fund_code, day, purchase_channel(revision.purchase_terms)))):
                 # Late evidence can describe an earlier day. Both notice selectors
                 # still enforce publication and effective dates against that day.
                 evidence_at = at if gated else min(at, datetime.combine(day, time.max, SHANGHAI).astimezone(timezone.utc))
-                reason = _purchase_restriction(revision, day, evidence_at)
+                reason = _purchase_restriction(revision, day, evidence_at, gated=gated)
                 DCADeductionRecord.objects.create(plan=plan, plan_revision=revision, cash_position=binding.cash_position,
                     deduction_date=day, amount_minor=revision.amount_minor, created_at=at,
                     status=STATUS.SKIPPED if reason else STATUS.PENDING_NAV, skip_reason=reason)

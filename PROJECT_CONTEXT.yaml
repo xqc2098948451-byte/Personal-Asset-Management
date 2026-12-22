@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 198,
-   "summary": "随v4.3.3上线Web端（4f48d38c）：is_scope_correction补充FOREIGN_HOLIDAY_CALENDAR_ONLY修复博时UNKNOWN，扩展ANNOUNCEMENT_LANES支持next_slot安全回拨。",
+   "revision": 199,
+   "summary": "v4.4.0未部署：reviewed-v2纠偏55份额；10天管理人伞形采集；V7/V9共享解析摩根1648219、大成、华泰T类及圣诞假日；修复<边界拒单。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -49,11 +49,12 @@
     "backend/tests/market/test_purchase_monitor_v6_2.py",
     "backend/pam/market/dividend_fee_parser.py",
     "backend/pam/market/gold_collectors.py",
-    "backend/tests/market/test_purchase_monitor_v8.py"
+    "backend/tests/market/test_purchase_monitor_v8.py",
+    "backend/tests/collector/test_us_equity_reviewed.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -69,8 +70,8 @@
   },
   {
    "id": "holdings",
-   "revision": 67,
-   "summary": "随v4.3.2上线：定投按公告列明人民币份额集合累计当日已用金额，含12月22日23:25扣款截止与公告回执门禁。",
+   "revision": 68,
+   "summary": "v4.4.0未部署：dca_deduction与回执门禁按购买渠道校验，对齐US_EQUITY通道状态与UNKNOWN拦截。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -86,11 +87,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-22",
     "refs": [
      "docs/evidence/formal-bond-dca-ui-20261126.json",
      "docs/evidence/account-feature-production-20261123.json",
@@ -101,8 +102,8 @@
   },
   {
    "id": "finance",
-   "revision": 69,
-   "summary": "修复情景过滤与联接ETF同报告期匹配，新增twr_is_approximated、简称规整及多类份额汇总。",
+   "revision": 70,
+   "summary": "v4.4.0未部署：assessment按(code,channel)拆分估值执行约束缓存，消除双渠道基金误报冲突。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -127,11 +128,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-22",
     "refs": [
      "docs/evidence/formal-market-collection-20261126.json",
      "docs/evidence/dividend-fee-parser-release-20261117.json",
@@ -178,8 +179,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 244,
-   "summary": "随v4.3.3上线Web端（4f48d38c）：版本升至v4.3.3，纯后端与排期修复（Android维持4.3.1/51）。",
+   "revision": 245,
+   "summary": "v4.4.0未部署：fund-pool下发channels(direct/agent)；前端全渠道单行、分歧双行并列直销/代销，筛选兼容任一渠道。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -215,11 +216,12 @@
     "frontend/src/features/overview/PortfolioHoldingsOverview.vue",
     "frontend/src/features/history/PeriodReport.vue",
     "backend/pam/api/collection_lane_health.py",
+    "backend/pam/api/equity.py",
     "frontend/src/features/settings/CollectionTasks.vue"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -612,11 +614,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "229dc4a1362eeb416871902f25c89a3028f0389b6c32b500a169ef6026b6ef15",
-   "frontend": "118c02b6d2b8b9ee66834488cbb9230c08ead24a12550624958e53c522059355",
+   "backend": "d437efe24fd7ccaf2db24473c5732025f425d8e65194acaebbcc0aaaeabeec33",
+   "frontend": "aa46f94d0018578525521de0d48bfa591bac1514ef0ea6e0fdbeea918cd4af8e",
    "tooling": "87b334e4cb5cb0f3c9569ffb7be4830cf4975dcc7907a4282b49b1cfd4a49e4a",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "475ea15d7a768bc0a1b1c9929c18f2c3a5856801e1afd95d0af2182179dae4c3"
+   "references": "c57c23d63dcfdc57955e5fcca3c6d0f073b08563653dfd4a42cc461585f6987a"
   }
  }
 }

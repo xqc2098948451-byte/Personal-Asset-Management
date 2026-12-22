@@ -37,6 +37,35 @@ def test_metadata_job_publishes_changed_document_lists_for_only_55_cny_shares(en
     assert len(client.calls)==23
 
 
+def test_umbrella_catalog_checks_manager_and_pdf_body_before_publication(env):
+    from pam.market.collection_reports import _validate
+    from pam.market.models import FundDisclosure
+    from pam.market.http import PublicResponse
+    from tests.integration.test_dividend_data_backup import pdf_original
+
+    class Client:
+        def get(self, request, *, guard):
+            guard()
+            if request.kind == 'document':
+                body = pdf_original('自2026年11月2日起暂停旗下以下基金申购及定期定额投资业务。'
+                                    '摩根标普500指数型发起式证券投资基金(QDII)017641。')
+                return PublicResponse(body, {'content-type': 'application/pdf'}, request.url, NOW)
+            rows = []
+            if request.manager and request.code in ('017641', '019172'):
+                rows.append(dict(fundCode=None, fundId=None, organName='摩根', tableName='PDF',
+                    uploadInfoId=9999991, reportName='旗下部分基金暂停申购及定投公告', reportSendDate='2026-11-02'))
+            body = json.dumps(dict(aaData=rows, iTotalRecords=len(rows), iTotalDisplayRecords=len(rows))).encode()
+            return PublicResponse(body, {'content-type': 'application/json'}, request.url, NOW)
+
+    collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
+        clock=lambda: NOW, client=Client(), reporter=lambda c, r: _validate(r, context=c))
+    assert collector.constraints(collection_context(env, 'purchase-constraint-refresh')).complete
+    saved = FundDisclosure.objects.get(document_id='9999991')
+    assert saved.parent_code == '017641'
+    assert {e['share_code'] for e in saved.payload['events']} == {'017641', '019305'}
+    assert {e['status'] for e in saved.payload['events']} == {'SUSPENDED'}
+
+
 class AnnClient:
     def __init__(self):self.calls=[]
     def get(self,request,*,guard):
@@ -84,7 +113,8 @@ def test_new_announcement_is_parsed_and_committed_after_catalog_validation(env, 
     from pam.market.models import FundDisclosure
     row=FundDisclosure.objects.get(kind='ANNOUNCEMENT')
     assert row.document_id=='1595894' and row.catalog_evidence_id
-    assert {e['limit']for e in row.payload['events']}=={'100'}
+    assert {(e['channel'], e['limit']) for e in row.payload['events']} == {
+        ('MANAGER_OWN_DIRECT', '100'), ('OTHER', '5')}
     assert len([r for r in client.calls if r.kind=='document'])==1
     assert len(attempts) == (2 if transient else 1)
     assert reports[0]['counts']['requested'] == len(client.calls) + int(transient)
@@ -99,7 +129,7 @@ def test_saved_v3_pending_notice_is_reparsed_in_source04(env, monkeypatch, catal
     from pam.jobs.models import JobBatch, JobRun
     from pam.jobs.scheduler import begin_run, finish_run
     from pam.market import collection_reports
-    from pam.market.fund_announcements import DUAL_CHANNEL_PARSER_VERSION
+    from pam.market.fund_announcements import CURRENT_PARSER_VERSION
     from pam.market.fund_disclosures import select_constraint_events
     from pam.market.http import PublicResponse
     from pam.market.models import FundDisclosure
@@ -129,6 +159,9 @@ def test_saved_v3_pending_notice_is_reparsed_in_source04(env, monkeypatch, catal
             guard()
             if request.kind == 'document':
                 downloads.append(request.offset)
+                if request.offset == 1595894:
+                    return PublicResponse(env['store'].read(parsed_v3.evidence.body_id),
+                                          {'content-type': 'text/html'}, request.url, at)
                 assert request.offset == 1626195
                 return PublicResponse(body + b'\n', {'content-type': 'application/pdf'}, request.url, at)
             if request.code == '000834':
@@ -150,12 +183,12 @@ def test_saved_v3_pending_notice_is_reparsed_in_source04(env, monkeypatch, catal
     result = collector.constraints(context)
 
     assert result.complete and reports[0]['counts']['failed'] == 0
-    assert {item['code'] for item in reports[0]['items'] if item['status'] == 'PUBLISHED'} == {'000834', '008971'}
-    assert downloads == [1626195]
+    assert {item['code'] for item in reports[0]['items'] if item['status'] == 'PUBLISHED'} == {'000834', '008971', '019441', '019442'}
+    assert sorted(downloads) == [1595894, 1626195]
     saved = list(FundDisclosure.objects.filter(document_id='1626195').order_by('observed_at'))
     assert [item.payload['parse_status'] for item in saved] == ['PENDING', 'PARSED']
     assert saved[0].pk == pending.pk
-    assert saved[1].payload['parser_version'] == DUAL_CHANNEL_PARSER_VERSION
+    assert saved[1].payload['parser_version'] == CURRENT_PARSER_VERSION
     assert saved[1].evidence.body_id != pending.evidence.body_id
     assert len(saved[1].payload['events']) == 4
 
@@ -170,7 +203,7 @@ def test_saved_v3_pending_notice_is_reparsed_in_source04(env, monkeypatch, catal
     next_context = begin_run(definition, at, context.token)
     assert collector.constraints(next_context).complete
     assert {(item['state'], item['identity']) for item in share_receipts(next_context).values()} == {('LIMITED', str(saved[1].pk))}
-    assert downloads == [1626195]
+    assert sorted(downloads) == [1595894, 1626195]
     events = pending.payload['events'] + saved[1].payload['events']
     for code in ('000834', '008971'):
         for channel, cap in (('MANAGER_OWN_DIRECT', '50'), ('OTHER', '5')):
@@ -472,3 +505,68 @@ def test_group_source_backoff_records_failed_shares_without_requesting(env, monk
     assert reports[0]['status'] == 'FAILED' and reports[0]['counts']['requested'] == 0
     assert {item['code'] for item in reports[0]['items']} == set(share_scope('SP500'))
     assert {item['reason'] for item in reports[0]['items']} == {'EID_NOTICE_SOURCE_BACKOFF'}
+
+
+def test_manager_catalog_filters_substring_matches_without_relaxing_exact_queries():
+    notice = dict(fundCode=None, fundId=None, organName='摩根', tableName='PDF', uploadInfoId=1648219,
+                  reportName='旗下部分基金调整申购业务限制规则的公告', reportSendDate='2026-12-18')
+    other = dict(notice, organName='摩根士丹利', uploadInfoId=9000001)
+    validate = api().validate_catalog
+    day = datetime(2026, 12, 22).date()
+    for mode in (True, None):
+        assert validate('017641', [other, notice], today=day, manager=mode) == [notice]
+    with pytest.raises(ValueError):
+        validate('017641', [other], today=day, manager=False)
+    with pytest.raises(ValueError):
+        validate('017641', [dict(notice, organName=None)], today=day, manager=True)
+    with pytest.raises(ValueError):
+        validate('017641', [dict(notice, reportSendDate='2026-12-23')], today=day, manager=True)
+
+
+def test_umbrella_reuses_manager_pages_and_body_with_separate_evidence(env):
+    from datetime import date
+    from pam.market.collection_reports import _validate
+    from pam.market.http import PublicResponse
+    from pam.market.models import FundDisclosure
+    from tests.collector.test_us_equity_reviewed import fixture_text
+    from tests.integration.test_dividend_data_backup import pdf_original
+
+    at = datetime(2026, 12, 22, tzinfo=timezone.utc)
+    calls = []
+    reports = []
+    original = pdf_original(fixture_text('1648219'))
+    notice = dict(fundCode=None, fundId=None, organName='摩根', tableName='PDF', uploadInfoId=1648219,
+                  reportName='摩根基金管理（中国）有限公司关于旗下部分基金调整申购、定期定额投资及转换转入业务限制规则的公告',
+                  reportSendDate='2026-12-18')
+    rows = [dict(notice, organName='摩根士丹利', uploadInfoId=9000000+i) for i in range(20)] + [notice]
+
+    class Client:
+        def get(self, request, *, guard):
+            guard()
+            calls.append(request)
+            if request.kind == 'document':
+                assert request.offset == 1648219
+                return PublicResponse(original, {'content-type': 'application/pdf'}, request.url, at)
+            assert request.start == (date(2026, 12, 12) if request.manager else date(2026, 10, 19))
+            matches = rows if request.manager and request.code in ('017641', '019172') else []
+            page = dict(aaData=matches[request.offset:request.offset+20], iTotalRecords=len(matches),
+                        iTotalDisplayRecords=len(matches))
+            return PublicResponse(json.dumps(page).encode(), {'content-type': 'application/json'}, request.url, at)
+
+    def report(context, data):
+        _validate(data, context=context)
+        reports.append(data)
+
+    collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
+        clock=lambda: at, client=Client(), reporter=report)
+    assert collector.constraints(collection_context(env, 'purchase-constraint-refresh')).complete
+    assert [r.offset for r in calls if r.manager and r.code in ('017641', '019172')] == [0, 20]
+    assert [r.offset for r in calls if r.kind == 'document'] == [1648219]
+    assert reports[0]['counts']['requested'] == reports[0]['counts']['received'] == len(calls)
+    records = list(FundDisclosure.objects.filter(document_id='1648219'))
+    assert {r.parent_code for r in records} == {'017641', '019172'}
+    assert len({r.evidence_id for r in records}) == len({r.catalog_evidence_id for r in records}) == 2
+    for record in records:
+        record.clean()
+        assert record.payload['parse_status'] == 'PARSED'
+        assert {e['share_code'] for e in record.payload['events']} == set(api().cny_codes(record.parent_code))

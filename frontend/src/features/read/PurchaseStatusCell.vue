@@ -3,13 +3,20 @@ import { when } from '../settings/format'
 import { noticeText, type NoticeEvent } from './purchase-monitor'
 
 defineProps<{ status: string; limit: string; checkedAt?: string | null; checkNote?: string;
-  reason?: string; events?: NoticeEvent[]; as?: 'td' | 'div' }>()
+  reason?: string; events?: NoticeEvent[]; channelLines?: { label: string; text: string }[]; as?: 'td' | 'div' }>()
 </script>
 
 <template>
   <component :is="as ?? 'td'" class="purchase-column">
-    {{ status }}
-    <small>{{ limit }}</small>
+    <template v-if="channelLines?.length">
+      <div v-for="entry in channelLines" :key="entry.label" class="purchase-channel-line">
+        <strong>{{ entry.label }}：</strong><span>{{ entry.text }}</span>
+      </div>
+    </template>
+    <template v-else>
+      {{ status }}
+      <small>{{ limit }}</small>
+    </template>
     <small v-if="reason">{{ reason }}</small>
     <small v-if="checkedAt">公告目录复核 {{ when(checkedAt) }}<template v-if="checkNote"> · {{ checkNote }}</template></small>
     <small v-else>{{ checkNote || '最近公告目录复核尚未确认' }}</small>
@@ -24,6 +31,8 @@ defineProps<{ status: string; limit: string; checkedAt?: string | null; checkNot
 </template>
 
 <style scoped>
+.purchase-channel-line { font-size: .84rem; line-height: 1.4; }
+.purchase-channel-line + .purchase-channel-line { margin-top: 3px; }
 .purchase-notice-details { margin-top: 5px; font-size: .8rem; }
 .purchase-notice-details summary { cursor: pointer; color: var(--pam-accent); }
 .purchase-notice-details ul { margin: 5px 0 0; padding-inline-start: 1em; }

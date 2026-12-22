@@ -150,7 +150,7 @@ def fund_pool(ctx, query):
         coverage='COMPLETE' if constraints_complete else 'PARTIAL_OR_UNAVAILABLE',
         coverage_basis='ACCEPTED_WU016_PAYLOAD_MANIFEST' if constraints_complete else None)
     from pam.market.fund_disclosure_store import (
-        VERSION, current_events, current_metadata, has_pending_announcements, select_current_constraint,
+        VERSION, current_events, current_metadata, has_pending_announcements, disclosure_index, select_current_channels,
     )
     from pam.market.contracts import canonical
     metadata = current_metadata()
@@ -162,6 +162,7 @@ def fund_pool(ctx, query):
     for disclosure in disclosures: disclosure.clean()
     disclosure_map = {str(r.pk):r for r in disclosures}
     today = at.astimezone(ZoneInfo('Asia/Shanghai')).date()
+    indexed = disclosure_index(disclosures, today)
     if disclosures:
         data['constraint_source'] = dict(snapshot_version=VERSION,
             manifest_hash=sha256(canonical([latest.manifest_hash if latest else None,
@@ -220,7 +221,23 @@ def fund_pool(ctx, query):
             fund_name=current_metadata_row.payload['fund_name'] if current_metadata_row else None,
             metadata_identity=str(current_metadata_row.pk) if current_metadata_row else None,
             metadata_observed_at=current_metadata_row.observed_at.isoformat() if current_metadata_row else None)
-        selected = select_current_constraint(member.share_code,on_date=today,baseline=fact,disclosures=disclosures)
+        channels = select_current_channels(member.share_code, on_date=today, baseline=fact, indexed=indexed)
+        row['channels'] = {}
+        for name, value in channels.items():
+            rule = value or {'status': 'UNKNOWN', 'reason': 'NO_KNOWN_EFFECTIVE_CONSTRAINT'}
+            item = {key: rule.get(key) for key in ('status', 'limit_unit', 'channel', 'scope',
+                'threshold_inclusive', 'aggregation_codes', 'effective_date', 'source_date', 'reason', 'notes')}
+            item['limit_text'] = rule.get('limit')
+            if not item['channel']:
+                item['channel'] = 'OTHER' if name == 'agent' else 'MANAGER_OWN_DIRECT'
+            if rule.get('input_kind') == 'fund_disclosure' and rule['status'] == 'UNKNOWN':
+                item['reason'] = disclosure_map[rule['disclosure_identity']].payload['reason']
+            row['channels'][name] = item
+        selected = channels['direct']
+        if selected and selected.get('parser_version') == 'SOURCE04_REVIEWED_V2':
+            row.update(purchase_status=selected['status'], constraint_revision=selected['revision'],
+                       **{key: row['channels']['direct'][key] for key in (
+                           'channel', 'scope', 'limit_text', 'limit_unit', 'threshold_inclusive', 'aggregation_codes')})
         if selected and selected.get('input_kind')=='fund_disclosure':
             origin=disclosure_map[selected['disclosure_identity']]
             row.update(purchase_status=selected['status'],limit_text=selected['limit'],limit_unit=selected['limit_unit'],

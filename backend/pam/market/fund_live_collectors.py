@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from decimal import InvalidOperation
 from hashlib import sha256
 import json
+import re
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -17,13 +18,13 @@ from .confirmed_funds import (ConfirmedFundCollectors, catalog, confirmed_nav_co
 from .contracts import canonical
 from .collection_reports import BudgetUnavailable
 from .disclosure_reuse import slot_detail
-from .eid_transport import EIDHTTP, EIDRequest, LiveEIDRequest
+from .eid_transport import EIDHTTP, EIDRequest, LiveEIDRequest, UMBRELLA_MANAGERS
 from .evidence import archive
 from .fund_live_nav import nav_targets, resolve_live_nav_contract, parse_live_nav, PARSER_VERSION as NAV_PARSER
 from .fund_disclosure_store import (VERSION, live_spec, publish_metadata, publish_announcement)
 from .fund_announcements import (
-    CURRENT_PARSER_VERSION, DUAL_CHANNEL_PARSER_VERSION, PARSER_VERSION as LEGACY_ANNOUNCEMENT_PARSER,
-    SUPPORTED_PARSER_VERSIONS, related_title, t_share_title,
+    CURRENT_PARSER_VERSION,
+    SUPPORTED_PARSER_VERSIONS, related_title,
 )
 from .funds import NAV_CONTRACTS
 from .models import FundDisclosure, PurchaseConstraintObservation, RawMarketEvidence
@@ -37,14 +38,30 @@ def cny_codes(parent):
     return [c for c in data['parents'][parent]['share_codes'] if data['shares'][c]['currency']=='CNY']
 
 
-def validate_catalog(parent, rows, *, today):
+def validate_catalog(parent, rows, *, today, manager=None):
     data = catalog()
     if parent not in data['parents'] or type(rows) is not list or len(rows)>80:
         raise ValueError('Exact bounded official catalog required.')
-    ids = set()
+    ids, accepted = set(), []
+    company = UMBRELLA_MANAGERS.get(parent)
+    # Restore validates the complete archived page without the original request flag.
+    manager_page = manager is True or (manager is None and any(
+        isinstance(r, dict) and 'fundCode' in r and r['fundCode'] is None for r in rows))
+    if manager_page and not company:
+        raise ValueError('Unapproved manager catalogue.')
     for row in rows:
-        if (type(row) is not dict or row.get('fundCode')!=parent
-            or str(row.get('fundId'))!=data['parents'][parent]['fund_id']
+        if type(row) is not dict or 'fundCode' not in row:
+            raise ValueError('Missing catalogue identity.')
+        exact = row['fundCode'] == parent and str(row.get('fundId')) == data['parents'][parent]['fund_id']
+        owned = company and row.get('organName') in (company, company + '基金', data['shares'][parent]['manager_name'])
+        if manager_page and not owned and isinstance(row.get('organName'), str) and row['organName'].strip():
+            # EID searches by substring, e.g. 摩根 also returns 摩根士丹利.
+            continue
+        umbrella = (owned and row['fundCode'] is None and row.get('fundId') in (None, '')
+                    and row.get('tableName') == 'PDF')
+        sibling = owned and isinstance(row['fundCode'], str) and re.fullmatch('[0-9]{6}', row['fundCode'])
+        valid_identity = (umbrella or sibling) if manager_page else exact
+        if (not valid_identity
             or type(row.get('reportName')) is not str or not 0<len(row['reportName'])<2048
             or str(row.get('uploadInfoId')) in ids or not str(row.get('uploadInfoId','')).isdigit()
             or row.get('tableName') not in ('PDF','HTML')
@@ -53,7 +70,8 @@ def validate_catalog(parent, rows, *, today):
             raise ValueError('Catalog identity/date/document differs.')
         LiveEIDRequest.document(parent,str(row['uploadInfoId']))
         ids.add(str(row['uploadInfoId']))
-    return rows
+        accepted.append(row)
+    return accepted
 
 
 def notice_failure(exc):
@@ -353,45 +371,104 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         from pam.jobs import weekly_fund_policy as weekly
         weekly_checks = group is not None or weekly.active_at(started)
 
+        umbrella_responses = {}
+
+        def fetch_notice(request, umbrella):
+            if not umbrella:
+                return self._fetch(context, request)
+            key = UMBRELLA_MANAGERS[request.code], request.digest
+            if key not in umbrella_responses:
+                source, response = self._fetch(context, request)
+                umbrella_responses[key] = response
+                return source, response
+            # Share the wire response only. Archive under each parent's exact
+            # source and original fetch timestamp for independent evidence replay.
+            kind = 'CATALOG' if request.kind == 'fc' else 'ANNOUNCEMENT'
+            return self.engine.source(live_spec(kind, request.code)), umbrella_responses[key]
+
         def collect_parent(work):
             parent, target, parent_refs, disclosures = work
             captured = []
             failure_reasons, changed_codes = {}, set()
-            rows=[];catalog_pages={};total=None
-            for offset in range(0,80,20):
-                req=LiveEIDRequest.fc(parent,date.fromisoformat(catalog()['archived_checkpoint']),today,offset)
-                source,response=self._fetch(context,req);ev=self._archive(source,response,req)
-                evidence.append(ev);captured.append(ev)
-                page=json.loads(response.body)
-                if (type(page) is not dict or type(page.get('aaData')) is not list or type(page.get('iTotalRecords'))is not int
-                    or page['iTotalRecords']!=page.get('iTotalDisplayRecords')or not 0<=page['iTotalRecords']<=80
-                    or len(page['aaData'])>20 or total is not None and total!=page['iTotalRecords']):
+            rows, catalog_pages = [], {}
+            checkpoint = date.fromisoformat(catalog()['archived_checkpoint'])
+            for manager in ([False, True] if parent in UMBRELLA_MANAGERS else [False]):
+                factory = LiveEIDRequest.umbrella if manager else LiveEIDRequest.fc
+                start = max(checkpoint, today - timedelta(days=10)) if manager else checkpoint
+                found, total = [], None
+                bound = 400 if manager else 80
+                for offset in range(0, bound, 20):
+                    req = factory(parent, start, today, offset)
+                    source, response = fetch_notice(req, manager)
+                    ev = self._archive(source, response, req)
+                    evidence.append(ev)
+                    captured.append(ev)
+                    page = json.loads(response.body)
+                    if (type(page) is not dict or type(page.get('aaData')) is not list
+                            or type(page.get('iTotalRecords')) is not int
+                            or page['iTotalRecords'] != page.get('iTotalDisplayRecords')
+                            or not 0 <= page['iTotalRecords'] <= bound or len(page['aaData']) > 20
+                            or total is not None and total != page['iTotalRecords']):
+                        raise ValueError('INCOMPLETE_CATALOG')
+                    total = page['iTotalRecords']
+                    batch = page['aaData']
+                    accepted = validate_catalog(parent, batch, today=today, manager=manager)
+                    # Pagination counts include substring matches even though
+                    # only the exact manager's rows may lead to a PDF request.
+                    found.extend(batch)
+                    for notice in accepted:
+                        if manager and notice['fundCode'] is not None:
+                            continue
+                        doc = str(notice['uploadInfoId'])
+                        if doc not in catalog_pages:
+                            rows.append(notice)
+                            catalog_pages[doc] = ev
+                    if len(found) >= total:
+                        break
+                    if len(batch) != 20:
+                        raise ValueError('INCOMPLETE_CATALOG')
+                if len(found) != total or len({str(r['uploadInfoId']) for r in found}) != total:
                     raise ValueError('INCOMPLETE_CATALOG')
-                validate_catalog(parent, page['aaData'], today=today)
-                total=page['iTotalRecords'];rows.extend(page['aaData'])
-                for notice in page['aaData']:catalog_pages[str(notice['uploadInfoId'])]=ev
-                if len(rows)>=total:break
-                if len(page['aaData'])!=20:raise ValueError('INCOMPLETE_CATALOG')
-            if len(rows)!=total:raise ValueError('INCOMPLETE_CATALOG')
-            validate_catalog(parent,rows,today=today)
             for notice in rows:
                 doc=str(notice['uploadInfoId'])
                 catalog_hash = sha256(canonical(notice).encode()).hexdigest()
-                if target['known_fc'].get(doc) == catalog_hash or not related_title(notice['reportName']):continue
-                parser_version = (CURRENT_PARSER_VERSION if group is not None or t_share_title(notice['reportName'])
-                                  else DUAL_CHANNEL_PARSER_VERSION)
+                if not related_title(notice['reportName']):
+                    continue
+                parser_version = CURRENT_PARSER_VERSION
                 try:
                     revisions=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
                         payload__parser_version__in=SUPPORTED_PARSER_VERSIONS).order_by('-observed_at','-id')
                     saved = revisions.filter(payload__catalog_row_sha256=catalog_hash).first()
-                    if saved is None or (saved.payload['parse_status'] == 'PENDING'
-                            and (group is not None or saved.payload['parser_version'] != parser_version)):
+                    if saved is None and target['known_fc'].get(doc) == catalog_hash and not revisions.exists():
+                        continue
+                    upgrade = saved and saved.payload['parser_version'] != parser_version
+                    if upgrade:
+                        from .fund_disclosure_store import announcement_payload
+                        saved.clean()
+                        retained = announcement_payload(parent, self.store.read(saved.evidence.body_id), notice,
+                            evidence=saved.evidence, parser_version=parser_version)
+                        # The database binds observed_at to the actual fetch. Reconfirm changed rules
+                        # before publishing, and keep the immutable prior evidence available for replay.
+                        if retained['parse_status'] == saved.payload['parse_status'] == 'PARSED':
+                            def business(payload):
+                                return [{k: v for k, v in e.items() if k not in (
+                                    'revision', 'parser_version', 'supersedes')} for e in payload['events']]
+                            upgrade = business(retained) != business(saved.payload)
+                    if saved is None or upgrade or saved.payload['parse_status'] == 'PENDING':
                         request=LiveEIDRequest.document(parent,doc)
-                        source,response=self._fetch(context,request)
+                        source,response=fetch_notice(request, notice['fundCode'] is None)
                         body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
+                        if notice['fundCode'] is None:
+                            from .purchase_notices.us_equity import umbrella_identity
+                            from .fund_announcements import compact, extract_pdf
+                            if body_ev.mime_type != 'application/pdf':
+                                raise ValueError('Manager notice requires PDF evidence.')
+                            text = compact(extract_pdf(response.body)).removeprefix(compact(notice['reportName']))
+                            if not umbrella_identity(parent, text):
+                                continue
                         saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
                             parser_version=parser_version,
-                            commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
+                            commit=lambda op,d=doc:self._batch(context,'announcement:'+parent+':'+d,'SOURCE04',op))
                         changed_codes.update(e['share_code']for e in saved.payload['events'])
                     saved.clean();disclosures.append(saved);parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
                     if saved.payload['parse_status'] == 'PENDING':
@@ -402,8 +479,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                         # The old unresolved rule still applies before the new rule's effective date.
                         prior = revisions.filter(source_id=saved.source_id, source_date=saved.source_date,
                             observed_at__lt=saved.observed_at,
-                            payload__parser_version__in=SUPPORTED_PARSER_VERSIONS
-                            if group is not None else (LEGACY_ANNOUNCEMENT_PARSER,), payload__parse_status='PENDING').first()
+                            payload__parse_status='PENDING').first()
                         if prior is not None:
                             prior.clean()
                             disclosures.append(prior)

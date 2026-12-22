@@ -1,0 +1,2124 @@
+{
+  "schema_version": 2,
+  "baseline": "WU016-SOURCE04-20261019-V1",
+  "documents": {
+    "1500819": {
+      "parent": "000834",
+      "source_date": "2026-06-03",
+      "body_sha256": "ddb804d58cd406f9540b7a2dc5ca0f703743f25f4b3e9e9c23c08898433c3d89",
+      "text_sha256": "16eb071951b011396015045b255aaecb35dad61da41f8f329831c803ab9865a5",
+      "kind": "RULE"
+    },
+    "1487831": {
+      "parent": "050025",
+      "source_date": "2026-05-08",
+      "body_sha256": "9caf35e57efcde97e43c7c241eec8754c6c92ae315bbe5a7a790b870a4cff58d",
+      "text_sha256": "03c8dfd3420d69dd86aa34df2f3633844a3ca903f9cf3e69902b3d2e316dbc00",
+      "kind": "RULE"
+    },
+    "1593287": {
+      "parent": "270042",
+      "source_date": "2026-10-14",
+      "body_sha256": "b522ed35623089a2cf18bad8c401567cef50f07ec707949b3c2afb6d00f9be55",
+      "text_sha256": "00b7b34e33edf40f1b522034c8445399b1307f735d0f204a2be86d10d788c7a9",
+      "kind": "RULE"
+    },
+    "1580422": {
+      "parent": "007721",
+      "source_date": "2026-09-18",
+      "body_sha256": "c6cd413990e712213d4c138915f92e6d5c296140ae8d4e3fe71a90a08e6344fa",
+      "text_sha256": "10c18ea99a74f06a12bcc42e8e8708e447a773cd88e3bb9272c74a6849fd3305",
+      "kind": "RULE"
+    },
+    "1553296": {
+      "parent": "539001",
+      "source_date": "2026-08-19",
+      "body_sha256": "cea163799532b6b79d5d93899a9e2f7785473ccd2142c5d9cf712fa4ae79c078",
+      "text_sha256": "30d1a4704ae17602c1ee26688c666fc041e12b538ec715105a00a853f9a4ab5d",
+      "kind": "RULE"
+    },
+    "1444273": {
+      "parent": "161125",
+      "source_date": "2026-03-18",
+      "body_sha256": "83195d2289a12fd5cbea170b929c79ca0f29a41a973c59ca6ed644439dc282ed",
+      "text_sha256": "4211632c5576b41c0ae2aec4704ca9eb6b978c5ae14a33b6f8141cb0e6ae8cae",
+      "kind": "RULE"
+    },
+    "1444269": {
+      "parent": "161130",
+      "source_date": "2026-03-18",
+      "body_sha256": "1d1ebffac3d767a76a020ba45d5ad8db2044a2b500f525f3cadd45c5eaf026ea",
+      "text_sha256": "89aafad12ac26c9ab3c12bcfb120232d6de20509baab2289ea8cb8b43fc7e885",
+      "kind": "RULE"
+    },
+    "1586711": {
+      "parent": "040046",
+      "source_date": "2026-09-23",
+      "body_sha256": "0b2a994506c50c650420e90a6f04f02565ca65d22a8df0a86d5b79f483af906b",
+      "text_sha256": "15437def40856c8a5117555f6403d7423b57da7ae3d039d1751af48fa2a6d4ff",
+      "kind": "RULE"
+    },
+    "1548362": {
+      "parent": "015299",
+      "source_date": "2026-08-07",
+      "body_sha256": "46b431dcbe50c964871a476b11f660607f5fdce938202b5e3ba455852c45e4e7",
+      "text_sha256": "737d85673941ca560794d0b0b750c81cb2cb638a1f1a4af5c6cbbc19efb314af",
+      "kind": "RULE"
+    },
+    "1391840": {
+      "parent": "016055",
+      "source_date": "2025-11-21",
+      "body_sha256": "f4f94fca705173fd48cb570c577a2b2c9cfcbbfe722e64a1b19dff4bf5de29fc",
+      "text_sha256": "cf4f2c883b9a2d53c9b67cf919ffd2fd279309edc8b735a61364117c1d1d7bb8",
+      "kind": "RULE"
+    },
+    "1521869": {
+      "parent": "016452",
+      "source_date": "2026-07-08",
+      "body_sha256": "29929f42d2e4718eb777163b46811ff821224d669e9fcefcf8fc434cfeabbe0c",
+      "text_sha256": "9df4b4843e98066e50ba7fb1c167a7566a87230108cae146926cb46de0f3c61b",
+      "kind": "RULE"
+    },
+    "1432279": {
+      "parent": "016532",
+      "source_date": "2026-02-03",
+      "body_sha256": "d5097805f1f6ec2a7221ccc7317e306de394019c32c82801a6a4c66271943fe2",
+      "text_sha256": "4b5c6342a177ec863b789c02261da1a984823e276e7629ab4dc2c29f85073e9b",
+      "kind": "RULE"
+    },
+    "1366381": {
+      "parent": "017028",
+      "source_date": "2025-10-17",
+      "body_sha256": "6655ddb280628316e7985e13333fc207cff75934082a27af8b6028b58f8d2f3f",
+      "text_sha256": "b3bd5bad9f92a9f8df0587a6fd96edd579707f971ac7da60d7d2d1f477f3bdc6",
+      "kind": "RULE"
+    },
+    "1543694": {
+      "parent": "017641",
+      "source_date": "2026-07-27",
+      "body_sha256": "a022ae0bb77d7997ae6dacf0c1c44d992f76c1e9ec043aa8a15896093b2be374",
+      "text_sha256": "8d4d266a358519895ba9ec5801fbb664937fd33eac077182d57c3f9f9736aed5",
+      "kind": "RULE"
+    },
+    "1580423": {
+      "parent": "018043",
+      "source_date": "2026-09-18",
+      "body_sha256": "c8201966e04ee3d629e69e8b20602771735c7570c4fdfe60c09854bbcd294fc9",
+      "text_sha256": "e851a41fc12579ad6dc48ba1e63a5584f3426231c18f2b7638dc2b4115f9081f",
+      "kind": "RULE"
+    },
+    "1548363": {
+      "parent": "018064",
+      "source_date": "2026-08-07",
+      "body_sha256": "c6586c3cb94a3ba314f063329881fe575a05b8950a682f7e8391674e9d5121ee",
+      "text_sha256": "de27ce29a10c472a6416a2298006fc123e4bc2bec38fb2edda1ecc88007c8dd8",
+      "kind": "RULE"
+    },
+    "1553145": {
+      "parent": "050025",
+      "source_date": "2026-08-19",
+      "body_sha256": "a79b64b7e4708ecda69decc4cf35bc433ee37ea43ac42e837429a7e14b6fbabf",
+      "text_sha256": "acfc11fbbda68e74c14f9090ed9e80ceb634d15166ddd32c37fb692c9ea53da1",
+      "kind": "RULE"
+    },
+    "1587379": {
+      "parent": "018966",
+      "source_date": "2026-09-24",
+      "body_sha256": "1e1e21b35994e9da5d7897df33ee6414e030f20a4294175a9ef2f717ece89c39",
+      "text_sha256": "8fe6bebe9b68be49327729407e8075b9404c28e343286608482d0df3efbe822e",
+      "kind": "RULE"
+    },
+    "1543695": {
+      "parent": "019172",
+      "source_date": "2026-07-27",
+      "body_sha256": "2cea72cc65eba4deef6e7ede82869ea0f3c64b32b82ffef7787245dfb7fd9cb4",
+      "text_sha256": "1515556aeec0ee92bbc6fdb5b24a4fb8eecdee9d9832364adad91932034217c5",
+      "kind": "RULE"
+    },
+    "1586689": {
+      "parent": "019441",
+      "source_date": "2026-09-23",
+      "body_sha256": "5f5df36d60fd16b318ecac7ba460a140aac14ed9fd53d4b8c44c8a4c2eb11c9d",
+      "text_sha256": "d14abf6f61484f851d5c85928028b29df6a72f124ed2eb946fd127aecf47aa99",
+      "kind": "RULE"
+    },
+    "1585867": {
+      "parent": "019524",
+      "source_date": "2026-09-22",
+      "body_sha256": "77b02fecc88469410493e0885d61dcd3478480f46c39a0334f699b2869cb4c79",
+      "text_sha256": "a36328afc33aa6da2f60dda7f68b805edadab5dd853b29c2ab4ea5fed5b20748",
+      "kind": "RULE"
+    },
+    "1593178": {
+      "parent": "019547",
+      "source_date": "2026-10-14",
+      "body_sha256": "dcb0a6d87f80cba4a8261b6756a10e5242bf7939811f0ab2b9a5a6821063080c",
+      "text_sha256": "48bc79eae2d9de34aecde3cd4db8ea5c9a4e18c4669cf269d52b26a921c2f189",
+      "kind": "RULE"
+    },
+    "1587707": {
+      "parent": "019736",
+      "source_date": "2026-09-24",
+      "body_sha256": "4f0431882265c7d9007b814f19e758b35440c64197526809455dc05b74c992a4",
+      "text_sha256": "51d13abd61f8693e2bd1598a04e163a29efbb3b4dd5b6f39fea102cc24af02c1",
+      "kind": "RULE"
+    },
+    "1530893": {
+      "parent": "016452",
+      "source_date": "2026-07-20",
+      "body_sha256": "b9c7cdd5a9919dd6e66b1d39dd4f6929259c9a09965ffb7ddd9c695b047a7913",
+      "text_sha256": "88f0740cbf4da4c10d5cc310eb23e5689dcbbb41c697c30514eca951dc84cd80",
+      "kind": "RULE"
+    },
+    "1573957": {
+      "parent": "007721",
+      "source_date": "2026-09-01",
+      "body_sha256": "b0bacc1c8567d8c8ae219e5b7e321e0c9fc69ba3ead5c610165cc06453ec97db",
+      "text_sha256": "323857d0f0290e85f8284693b717a55b1c8883a1d3abb0b10000bb9f527fd83e",
+      "kind": "RULE"
+    },
+    "1573958": {
+      "parent": "018043",
+      "source_date": "2026-09-01",
+      "body_sha256": "0904bfba37208b2c8da6464232e540b054e1d1f0c2997d8be5a9e87f5675ab9a",
+      "text_sha256": "f7d16ed0a2b0780b564cbce9c73887fa3fb47a8494d29cb3d1f016cf188dbae4",
+      "kind": "RULE"
+    },
+    "1585966": {
+      "parent": "160213",
+      "source_date": "2026-09-22",
+      "body_sha256": "3f1349faa3cb54e82fe13554dc33e14b8680d52eb8a5882975c47677816ba108",
+      "text_sha256": "9d5a661f012e69ceba85667e9e8a979fd1a06192dda7b36b04dc5c7a561855cb",
+      "kind": "RULE"
+    },
+    "1546135": {
+      "parent": "015299",
+      "source_date": "2026-07-31",
+      "body_sha256": "ad0606352ff127995480be788f7ab0fe8900298a7254f4bb4b394dc02d6beb40",
+      "text_sha256": "47a847ec43b27000a9606716d3c9357c2fa179135587ebfd5497407be625b583",
+      "kind": "ONLINE"
+    },
+    "1546137": {
+      "parent": "018064",
+      "source_date": "2026-07-31",
+      "body_sha256": "3e8fee13d98bb644d4d78b2b86043bc58c69fa04f0a53d9fe91aa344ec06ff7b",
+      "text_sha256": "7658a96d668984d2990e09f273e8871284970601c014e54579c0d665ea41a6b3",
+      "kind": "ONLINE"
+    },
+    "1411046": {
+      "parent": "016055",
+      "source_date": "2026-01-07",
+      "body_sha256": "39632b2f5297230c85f11cf2dec15a6b6e5192adf00368f384fe229b5aff7b3a",
+      "text_sha256": "346f3c72c5af2abee2b78ae029d1f000f83f7d73186ec294877b0702d2696164",
+      "kind": "CALENDAR"
+    },
+    "1413003": {
+      "parent": "040046",
+      "source_date": "2026-01-14",
+      "body_sha256": "19fc9b7242f75db97e1fdd5f1bbf7b26eea03be52d06f2bfe89aac6523ad9d19",
+      "text_sha256": "2e36c00123b792bfc32c8f506f19571e07196f9fb136574f7c986c9f3f62f1d5",
+      "kind": "CALENDAR"
+    },
+    "1408553": {
+      "parent": "161125",
+      "source_date": "2025-12-27",
+      "body_sha256": "ec025953f74b031f398bc9a8c23903d578adb1eac9c55aa7c8ddcf72266e1b59",
+      "text_sha256": "a4f528890c003584ca5b915fee4b4b32522fdd1191e5358557b8d46343948f8d",
+      "kind": "CALENDAR"
+    },
+    "1408555": {
+      "parent": "161130",
+      "source_date": "2025-12-27",
+      "body_sha256": "12a6c3dc92f351b30701beebf2ab1da4847d47191a2e1f8e7a3c89409ba3bb53",
+      "text_sha256": "a96893eab7e8d70970a4d22b14be0467f3f0833820e3c2564d1df5b62d004406",
+      "kind": "CALENDAR"
+    }
+  },
+  "facts": [
+    {
+      "share_code": "000834",
+      "channel": "MANAGER_OWN_DIRECT",
+      "status": "LIMITED",
+      "limit": "100",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-06-04",
+      "source_date": "2026-06-03",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "000834"
+      ],
+      "supersedes": [
+        "639080e98f0220e721b5dcde9278ef47f8c01e88caf2c99fd55df313f9b86ae8"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1500819",
+        "parent_code": "000834",
+        "channel_scope": "MANAGER_OWN_DIRECT",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "f1cb7e395d61de86e35406a7264297f2e428c39c36f4fd01e526502fe9faab88"
+    },
+    {
+      "share_code": "000834",
+      "channel": "OTHER",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-06-04",
+      "source_date": "2026-06-03",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "000834"
+      ],
+      "supersedes": [
+        "639080e98f0220e721b5dcde9278ef47f8c01e88caf2c99fd55df313f9b86ae8"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1500819",
+        "parent_code": "000834",
+        "channel_scope": "OTHER",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "bb29fb8369b804406e077b5220e4046755bedff28a170012dd0620dc3e80af27"
+    },
+    {
+      "share_code": "006075",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-05-11",
+      "source_date": "2026-05-08",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "006075"
+      ],
+      "supersedes": [
+        "88c69d751d648b3f751e86ed66a95f236a62947b7196b0abdd236f4ae82710ae"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1487831",
+        "parent_code": "050025",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "87711e29521558600e006bb0bd03d5860401d28b6adeb77bb63f70aa6d5799da"
+    },
+    {
+      "share_code": "006479",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-10-15",
+      "source_date": "2026-10-14",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "006479"
+      ],
+      "supersedes": [
+        "73e474a8ffbcb3c6e6ae40e2f121e5f318ce3dc9fd02eff5fac422c808318945"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1593287",
+        "parent_code": "270042",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "9b88edce23134fd587c7bad2c8c157d55f809de1a1ec371a57483ae462b1fb8b"
+    },
+    {
+      "share_code": "007721",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-21",
+      "source_date": "2026-09-18",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "007721"
+      ],
+      "supersedes": [
+        "544fea723da58be2243994c815a9fa110622f289a6b9d4bf5baac1ce11b2e918"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1580422",
+        "parent_code": "007721",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "154585565d7881709d23589b37fea8412bb94eca5f15e3fa064d37929daa4fc0"
+    },
+    {
+      "share_code": "007722",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-21",
+      "source_date": "2026-09-18",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "007722"
+      ],
+      "supersedes": [
+        "063504142be9ad6d33d6d52fe74ea416ad53604ede42175027e74a5494b58047"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1580422",
+        "parent_code": "007721",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "3572025b46fa677b9c5aa404255f28e77c6bd3affdc558212081d03d81f2f509"
+    },
+    {
+      "share_code": "008971",
+      "channel": "MANAGER_OWN_DIRECT",
+      "status": "LIMITED",
+      "limit": "100",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-06-04",
+      "source_date": "2026-06-03",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "008971"
+      ],
+      "supersedes": [
+        "e6d19652ca45e3266f526a8fd2e20eb0273da372b16ec13593b5c22671b0609a"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1500819",
+        "parent_code": "000834",
+        "channel_scope": "MANAGER_OWN_DIRECT",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "79cb56a156de73d7a496b41566e88243b311f666af1245fc88837e45ae18b2c5"
+    },
+    {
+      "share_code": "008971",
+      "channel": "OTHER",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-06-04",
+      "source_date": "2026-06-03",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "008971"
+      ],
+      "supersedes": [
+        "e6d19652ca45e3266f526a8fd2e20eb0273da372b16ec13593b5c22671b0609a"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1500819",
+        "parent_code": "000834",
+        "channel_scope": "OTHER",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "a530c4c5f5e811de83f07802fa2b8e8ca79e7309836aaf77d1a509519f761a95"
+    },
+    {
+      "share_code": "012752",
+      "channel": "MANAGER_OWN_DIRECT",
+      "status": "LIMITED",
+      "limit": "50",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-08-20",
+      "source_date": "2026-08-19",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "012752"
+      ],
+      "supersedes": [
+        "540ef12acb4b90c377ea9ebee8c61a9555b5f3fe0aa1807ded244144a08ecb6b"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1553296",
+        "parent_code": "539001",
+        "channel_scope": "MANAGER_OWN_DIRECT",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "1abf3a26e43214993a4b1fae3178c1367bfe012b7a653b6a38dd768c45c6baa9"
+    },
+    {
+      "share_code": "012752",
+      "channel": "OTHER",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-08-20",
+      "source_date": "2026-08-19",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "012752"
+      ],
+      "supersedes": [
+        "540ef12acb4b90c377ea9ebee8c61a9555b5f3fe0aa1807ded244144a08ecb6b"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1553296",
+        "parent_code": "539001",
+        "channel_scope": "OTHER",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "b463d377535174544cc7d8739999b74d7e689ba143e43e34e75414386e47ae15"
+    },
+    {
+      "share_code": "012860",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-03-19",
+      "source_date": "2026-03-19",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "012860"
+      ],
+      "supersedes": [
+        "15708829893ebcab3b7ed258fd1b2994beff5475429ddce6db4539f6f53f26d1"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1444273",
+        "parent_code": "161125",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "c7f6d9cf19a4fdd19348ba5e7b61095472ecc441d88b5474edd2f34ea8ec5944"
+    },
+    {
+      "share_code": "012870",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-03-19",
+      "source_date": "2026-03-19",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "012870"
+      ],
+      "supersedes": [
+        "f0bd5b6c4dceeab35940d0564c31478ef7bdcdd0d3dc274835a9aa06df5577d7"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1444269",
+        "parent_code": "161130",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "e29dd14d5c7b0042e9aab3f29973a256bd3026cb8c011c5f664c7efa7c05b5a7"
+    },
+    {
+      "share_code": "014978",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "5",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-24",
+      "source_date": "2026-09-23",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "014978"
+      ],
+      "supersedes": [
+        "94c78be8fc019af7c42a4123492c7ff906d6338aa0b810b3a64747ba0527acb7"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1586711",
+        "parent_code": "040046",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "109bef50e35db40825fecdb5707371751b9dc6ba6a77f628ffff1c015e0a687f"
+    },
+    {
+      "share_code": "015299",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-08-10",
+      "source_date": "2026-08-07",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "015299"
+      ],
+      "supersedes": [
+        "2d2612b6ca5bfa7acd40878a9c363f2dc04e545cc893a4e9b7f39b803d477f75"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1548362",
+        "direct_channels": [
+          "DIRECT_ONLINE",
+          "DIRECT_COUNTER"
+        ],
+        "parent_code": "015299",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "2f9949a8d4f06d8c2f64a91d9179b0bdde9a84b0cd8f63a17f7eebf03f9f315f"
+    },
+    {
+      "share_code": "015300",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-08-10",
+      "source_date": "2026-08-07",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "015300"
+      ],
+      "supersedes": [
+        "2e0a7c6560df20c13b5b4fe5e4ae4836755d65dd12bdb13e1e0c40dd492944ee"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1548362",
+        "direct_channels": [
+          "DIRECT_ONLINE",
+          "DIRECT_COUNTER"
+        ],
+        "parent_code": "015299",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "b3693979436f1d36b981c84fe703d71ab48c0bb1a284c26c6d0c16145d67c37d"
+    },
+    {
+      "share_code": "016055",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2025-09-29",
+      "source_date": "2025-11-21",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "016055"
+      ],
+      "supersedes": [
+        "17d69e99af1f0ed1b04c21b26b291dd753e6e8283421eb4fd14626aee7f2f297"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1391840",
+        "parent_code": "016055",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "b89b1f2e57e7af32fe6ff3edc706cfd2996c8b68ee05ac4da97e879fc933663a"
+    },
+    {
+      "share_code": "016057",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2025-09-29",
+      "source_date": "2025-11-21",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "016057"
+      ],
+      "supersedes": [
+        "b2cc32460307a67568d072eabae2e14ae231dbeba5dd4b6b5ee438dddc11b3fb"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1391840",
+        "parent_code": "016055",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "40b8f6a4bd71196923bad56a157395195bcc4887a792529e89fb0955adb34d19"
+    },
+    {
+      "share_code": "016452",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-07-09",
+      "source_date": "2026-07-08",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "016452"
+      ],
+      "supersedes": [
+        "5c456244660c1a968fe8be595fe9eae624d4435e8a3b6c7428b56c42dc6c0d9c"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1521869",
+        "parent_code": "016452",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "e433141ad6bd5b508af3cbeca7dc80548ac121d665efa3453a5cddab712f980f"
+    },
+    {
+      "share_code": "016453",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-07-09",
+      "source_date": "2026-07-08",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "016453"
+      ],
+      "supersedes": [
+        "35642994255cbbfb1872147a3fded89f40e876d062f02775b095c60df4da8950"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1521869",
+        "parent_code": "016452",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "83f3d38f9e5b7dfda2d07a6bbb2036ca2d6620748aa61a9048f6e2cf6f2a27d0"
+    },
+    {
+      "share_code": "016532",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-02-03",
+      "source_date": "2026-02-03",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "016532"
+      ],
+      "supersedes": [
+        "5caa2612f97d4867b395db9020c17103cdfba433d26fa7052ced11ccf1020588"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1432279",
+        "parent_code": "016532",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "9e0b014185a0f361b7d42dc61ef3189f61b14b91fc16ba5f1398e487343973cb"
+    },
+    {
+      "share_code": "016533",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-02-03",
+      "source_date": "2026-02-03",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "016533"
+      ],
+      "supersedes": [
+        "a4b3471afe29002fba9bfa45b9609ef95dda29abf63416e51b77689be4386626"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1432279",
+        "parent_code": "016532",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "33810fbb1ff90c59609022df11d83859d91a1a48ac7b411c1184164af615c5ee"
+    },
+    {
+      "share_code": "017028",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2025-10-17",
+      "source_date": "2025-10-17",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "017028"
+      ],
+      "supersedes": [
+        "07c4dc074ecd49566d1f97dd69be3f9c18be149cf74268d1bcc711e4844d7183"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1366381",
+        "parent_code": "017028",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "7cce4cf5e5bc1329b083d26441b4a11aa20c057d01e94b3b06d0ed67d8f4f427"
+    },
+    {
+      "share_code": "017030",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2025-10-17",
+      "source_date": "2025-10-17",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "017030"
+      ],
+      "supersedes": [
+        "63ec8c1b220b34b9c6c7bc2e2642c03bacf42b47e2fad891978ffb283ea69b58"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1366381",
+        "parent_code": "017028",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "1005e20fcbc90bae03a1b0a19da11353d79d2e7ba6d3bb7126567bd669e90712"
+    },
+    {
+      "share_code": "017641",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-07-27",
+      "source_date": "2026-07-27",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "017641"
+      ],
+      "supersedes": [
+        "6842fb6bb66c083eb295b305fd3979fea21edadbb99d462e5af9933a1c7f137a"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1543694",
+        "parent_code": "017641",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "bdd03c2ad56801a5102cbc24d1f99b95066706694f654747deebecf16ebbb24e"
+    },
+    {
+      "share_code": "018043",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-21",
+      "source_date": "2026-09-18",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "018043"
+      ],
+      "supersedes": [
+        "fff4729d6c8aa14489c5b1df0f3703a9a38b454bc182d8ad3f86d7c029ade860"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1580423",
+        "parent_code": "018043",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "6c08039a2edac4fe353748bd09a33b1139e65ef1fe5ba96ab474809b1e22975d"
+    },
+    {
+      "share_code": "018044",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-21",
+      "source_date": "2026-09-18",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "018044"
+      ],
+      "supersedes": [
+        "d16dd9e0981146ac6d39856e9e8f6f5c0bbacac2a3d920ddb265ead9d1feb0c4"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1580423",
+        "parent_code": "018043",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "e266c9126068153b36338836c9259da87cfdf9971f58f6e166b649f3468489d4"
+    },
+    {
+      "share_code": "018064",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-08-10",
+      "source_date": "2026-08-07",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "018064"
+      ],
+      "supersedes": [
+        "a55b70e2619deacfabab337f2e3149d5779953f157801fe848a21460ac3a2c36"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1548363",
+        "direct_channels": [
+          "DIRECT_ONLINE",
+          "DIRECT_COUNTER"
+        ],
+        "parent_code": "018064",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "686186c8763bf5e34bc2ae532caf78d0ae0f70dbf8dac01222269863cbe45082"
+    },
+    {
+      "share_code": "018065",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-08-10",
+      "source_date": "2026-08-07",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "018065"
+      ],
+      "supersedes": [
+        "37fdcd82653835f0f4df0736210e3bbb5dee85e6709b3766e8fe94799eefc601"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1548363",
+        "direct_channels": [
+          "DIRECT_ONLINE",
+          "DIRECT_COUNTER"
+        ],
+        "parent_code": "018064",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "46a3cb4c898c87ec0b8be46807b9b70b43ae546875308af9e61c952785140a58"
+    },
+    {
+      "share_code": "018738",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-08-19",
+      "source_date": "2026-08-19",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "018738"
+      ],
+      "supersedes": [
+        "ec12396d3be25c0bfc20b2bcac27c32efa271e247d37170827d90f5dfe4b7628"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1553145",
+        "parent_code": "050025",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "E",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "c1e96c82e4264a9d137e3d51604706636dd794933999a09b1ffbf3e1636d1a69"
+    },
+    {
+      "share_code": "018966",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-24",
+      "source_date": "2026-09-24",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "018966"
+      ],
+      "supersedes": [
+        "83a2785642a0bc071eb76c0b35f54c567a544fa268a6c053bdd5e5dfecc8ead4"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1587379",
+        "parent_code": "018966",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "7153eb9ef40f793785609ffe6effa77a42628b202e03018dd66ed4660ba67e3e"
+    },
+    {
+      "share_code": "018967",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-24",
+      "source_date": "2026-09-24",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "018967"
+      ],
+      "supersedes": [
+        "35bb21885a95f45970a2628fe2287b77a7df35908719bec9ae33469485bc3691"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1587379",
+        "parent_code": "018966",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "b7943c1be627b8fd3fa2b3dc7db95e6865fedd80b7e85f11a8384bf4082a46e2"
+    },
+    {
+      "share_code": "019172",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-07-27",
+      "source_date": "2026-07-27",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019172"
+      ],
+      "supersedes": [
+        "d4a1a5030a240b322a4c055080d0d4c1cc803ca45001c72aa65d88b7c1042edf"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1543695",
+        "parent_code": "019172",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "3017f8d3577408631b7e49a59d042fd1295f6cb56502c1dc5011a536b48026a1"
+    },
+    {
+      "share_code": "019173",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-07-27",
+      "source_date": "2026-07-27",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019173"
+      ],
+      "supersedes": [
+        "fa0d74bdf2ca89da6084421ab5a3a4d65373e5cd2164315d0e1aa5c34cda1f06"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1543695",
+        "parent_code": "019172",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "cbefa0dbc3a2e50102fdbb6c4046b6abc21e47b43dfa6cf9451a47c60d2411aa"
+    },
+    {
+      "share_code": "019305",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-07-27",
+      "source_date": "2026-07-27",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019305"
+      ],
+      "supersedes": [
+        "ed368416b693af5359a77aef2ddd9578ea2ca512be6ca5f3b883a05641e8868d"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1543694",
+        "parent_code": "017641",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "9203b5f648b3e020c97ae3005dd838332f5e71fa7f01eb8a7e17a30ac65ed4e1"
+    },
+    {
+      "share_code": "019441",
+      "channel": "MANAGER_OWN_DIRECT",
+      "status": "LIMITED",
+      "limit": "100",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-23",
+      "source_date": "2026-09-23",
+      "threshold_inclusive": false,
+      "aggregation_codes": [
+        "019441",
+        "019442"
+      ],
+      "supersedes": [
+        "563328b19765013dabe93b3d4e67eeeb7be103f35784e73c424313be7cb64487"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "COMBINED",
+        "document_id": "1586689",
+        "parent_code": "019441",
+        "channel_scope": "MANAGER_OWN_DIRECT",
+        "comparison": "LT"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "6b80ea6c85a911dc65f09c6f28bbf6dfc66ac0ceb1a7436b5f6720a9346a3c34"
+    },
+    {
+      "share_code": "019441",
+      "channel": "OTHER",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-23",
+      "source_date": "2026-09-23",
+      "threshold_inclusive": false,
+      "aggregation_codes": [
+        "019441",
+        "019442"
+      ],
+      "supersedes": [
+        "563328b19765013dabe93b3d4e67eeeb7be103f35784e73c424313be7cb64487"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "COMBINED",
+        "document_id": "1586689",
+        "parent_code": "019441",
+        "channel_scope": "OTHER",
+        "comparison": "LT"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "373a47d2cfd04ae938f83097ff8ed50683aeed58c2d953e51aa5dee739d4d2d9"
+    },
+    {
+      "share_code": "019442",
+      "channel": "MANAGER_OWN_DIRECT",
+      "status": "LIMITED",
+      "limit": "100",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-23",
+      "source_date": "2026-09-23",
+      "threshold_inclusive": false,
+      "aggregation_codes": [
+        "019441",
+        "019442"
+      ],
+      "supersedes": [
+        "e4ff2da8436a1dcecf8b4a4cf088ed99862c39e2dc7aeb85487da7ad37b3b6fd"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "COMBINED",
+        "document_id": "1586689",
+        "parent_code": "019441",
+        "channel_scope": "MANAGER_OWN_DIRECT",
+        "comparison": "LT"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "cd727ea313962f9798d907e2e4cfff24daef12b628990c0267d1ab5236032fb9"
+    },
+    {
+      "share_code": "019442",
+      "channel": "OTHER",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-23",
+      "source_date": "2026-09-23",
+      "threshold_inclusive": false,
+      "aggregation_codes": [
+        "019441",
+        "019442"
+      ],
+      "supersedes": [
+        "e4ff2da8436a1dcecf8b4a4cf088ed99862c39e2dc7aeb85487da7ad37b3b6fd"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "COMBINED",
+        "document_id": "1586689",
+        "parent_code": "019441",
+        "channel_scope": "OTHER",
+        "comparison": "LT"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "ef711a7e8b45b3d286c5bef4eb2c630926e2d27e763ffe58c39e3af0699832f0"
+    },
+    {
+      "share_code": "019524",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "5",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-22",
+      "source_date": "2026-09-22",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "supersedes": [
+        "202bdf99d48aaee7be201e3bbb8ccfc113eb1c1130c32afcfced6ca036c1144a"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "COMBINED",
+        "document_id": "1585867",
+        "parent_code": "019524",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "1e4a0df108e5587b4e3aef8f16e8e171b422dc0385190c65326f17f54fa134c6"
+    },
+    {
+      "share_code": "019525",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "5",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-22",
+      "source_date": "2026-09-22",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "supersedes": [
+        "9123512f7dde9944e4034fe9a9296b90aff531feb4e9fd4ac783cf852f359109"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "COMBINED",
+        "document_id": "1585867",
+        "parent_code": "019524",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "19d8ea7fd816f351c8d1d5e1197282a962056470b8ceb08fd383f6816fc74da2"
+    },
+    {
+      "share_code": "019547",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-10-14",
+      "source_date": "2026-10-14",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "019547"
+      ],
+      "supersedes": [
+        "0448b59784191ce8759f72a1ccc30f81ba3de46cc22537f18cce432a639f621a"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1593178",
+        "parent_code": "019547",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "117295006d4f9022563f52c4d6cb116d5925960aadc209a4c75eccfb36ed69ea"
+    },
+    {
+      "share_code": "019548",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-10-14",
+      "source_date": "2026-10-14",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "019548"
+      ],
+      "supersedes": [
+        "be1679b91189b8a61fc11bf91b1140c67855b56dfd12119d709677f6e1618a3c"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1593178",
+        "parent_code": "019547",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "5d54033f9362a1e63161ab9972a13254a9cbddba3651ee075fce35206760e3c8"
+    },
+    {
+      "share_code": "019736",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-28",
+      "source_date": "2026-09-24",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019736"
+      ],
+      "supersedes": [
+        "86427750a18b943062dd7fbf0a58e510df328a36f859bd47662ff6b966050c8b"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1587707",
+        "parent_code": "019736",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "9a9aa7502f14038c261f95a48944f058fa8fadfed1f7e6461560954caea100e1"
+    },
+    {
+      "share_code": "019737",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-28",
+      "source_date": "2026-09-24",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019737"
+      ],
+      "supersedes": [
+        "19531cefb2740ddd6616b72ac3298ec00b309c072ba085c75aa3dc1d77c7abed"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1587707",
+        "parent_code": "019736",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "C",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "b7e7d74e42dac04e65816e7faf31d9a927f33c3ecc2aad3e86151dc2c133790b"
+    },
+    {
+      "share_code": "021000",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "200",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-07-21",
+      "source_date": "2026-07-20",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "021000"
+      ],
+      "supersedes": [
+        "dbf7800bba1697486ce7cf464a553da97f51fc26830dd83717fe6b7c75b1133e"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1530893",
+        "parent_code": "016452",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "I",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "37ea4a88a8985e291c271550796d5417d97fc24a3824a4e709f1ff44c513b880"
+    },
+    {
+      "share_code": "021773",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-24",
+      "source_date": "2026-09-24",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "021773"
+      ],
+      "supersedes": [
+        "4fc3f913474fbef7b604c3c9df6434d0f74e0d3c9885dbbbcb5b397c705b7169"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1587379",
+        "parent_code": "018966",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "E",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "ddc74d76a5ffbe765991d6c8cd38fcb80d0837b174eb6425fd688c506e8c602c"
+    },
+    {
+      "share_code": "021778",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-10-15",
+      "source_date": "2026-10-14",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "021778"
+      ],
+      "supersedes": [
+        "7cd83d957bd75a72f4eb1a35f4deb1464b8a42d099a9a512613264f12b4bb508"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1593287",
+        "parent_code": "270042",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "F",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "168a33ef6218052382086dfdd092dbbe28a1db9b910e6b066e14c83aa691cfb2"
+    },
+    {
+      "share_code": "021838",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-02-03",
+      "source_date": "2026-02-03",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "021838"
+      ],
+      "supersedes": [
+        "050f501034f016d9330e8a6f1680a1f95d623dbcf424524d374ae20c71dfe6c2"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1432279",
+        "parent_code": "016532",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "I",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "abb9f0b2b0f9a80ced981596b15aa08606759f90b73e65cd9e5b432a32836f74"
+    },
+    {
+      "share_code": "022523",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "100",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-02",
+      "source_date": "2026-09-01",
+      "threshold_inclusive": false,
+      "aggregation_codes": [
+        "022523"
+      ],
+      "supersedes": [
+        "06acd5d2ad07b967c2e2d5e556dc675849b5b251b5d629b61b215bdf8f921076"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1573957",
+        "parent_code": "007721",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LT"
+      },
+      "currency": "CNY",
+      "share_class": "D",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "7a7dd0341839cb09cecdb4e474414a4187429d0d9c2ce3484c8c143bc6820db5"
+    },
+    {
+      "share_code": "022525",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "100",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-02",
+      "source_date": "2026-09-01",
+      "threshold_inclusive": false,
+      "aggregation_codes": [
+        "022525"
+      ],
+      "supersedes": [
+        "c695f1ec3bb2c127e83656ad0e6807f142e887280cb9f47b43e73d652da5039c"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1573958",
+        "parent_code": "018043",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LT"
+      },
+      "currency": "CNY",
+      "share_class": "D",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "54b46df0dbad3ce83b3475afe011912de44f3a74439c1c4bdab207fad1f2bb31"
+    },
+    {
+      "share_code": "022664",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "5",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-22",
+      "source_date": "2026-09-22",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "019524",
+        "019525",
+        "022664"
+      ],
+      "supersedes": [
+        "3fe9bed2ab5626e70dc16f9c61946c58fa430abddd80d5eb8adc6f08bdb6fc66"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "COMBINED",
+        "document_id": "1585867",
+        "parent_code": "019524",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "I",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "7da34a8b38580852ddb284d3da5fc9f5daf0ebc731375d48969a2b7f01fef995"
+    },
+    {
+      "share_code": "023422",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-08-20",
+      "source_date": "2026-08-19",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "023422"
+      ],
+      "supersedes": [
+        "f12d1ea729cd76934c53043ee86309fc7fca030f66f839b8b49d5e12530547cf"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1553296",
+        "parent_code": "539001",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "D",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "cc8b197202114954bb58ad141921f30ef5e1100b84d6926a15ae0462e6ae184e"
+    },
+    {
+      "share_code": "024237",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2025-11-21",
+      "source_date": "2025-11-21",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "024237"
+      ],
+      "supersedes": [
+        "9a1c3053047d9f194283b6e4d59f7564f0b4abc0d3b169c5fe6a094620304c0f"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1391840",
+        "parent_code": "016055",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "I",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "c35f5b9afa1e4efcfdac68e8b46ead526c41aae61fee95bd29ca03de1ca42597"
+    },
+    {
+      "share_code": "040046",
+      "channel": "ALL_CHANNELS",
+      "status": "LIMITED",
+      "limit": "5",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-09-24",
+      "source_date": "2026-09-23",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "040046"
+      ],
+      "supersedes": [
+        "5cecb6db117694d38d3a5004fde756b5c0e6b52b324e599043e64fe667e790f4"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1586711",
+        "parent_code": "040046",
+        "channel_scope": "ALL_CHANNELS",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "c1f4264cf367e06b75bda1af8a647ab29facdbe36882233e09fc33d249176cb9"
+    },
+    {
+      "share_code": "050025",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-05-11",
+      "source_date": "2026-05-08",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "050025"
+      ],
+      "supersedes": [
+        "f1d776e9af15daca31c66cc82d94c59a9e5b215a1481ef0e04640ade6fccc44a"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1487831",
+        "parent_code": "050025",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "3b398dc2f117d0ae4a2cf3f53c7250a23a38b2726d9ad15b5321186902771cc3"
+    },
+    {
+      "share_code": "160213",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-09-28",
+      "source_date": "2026-09-22",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "160213"
+      ],
+      "supersedes": [
+        "aca5317a0c7b43802bd3214ed32921206405de84e6e4c4d41f3cfa863c2b9d2b"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1585966",
+        "parent_code": "160213",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "UNLETTERED_SINGLE_CLASS",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "7ed2fd5d26ee497ae5def07ea3fc13698d28f660b54696f83c2fd7c49cac4ec9"
+    },
+    {
+      "share_code": "161125",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-03-19",
+      "source_date": "2026-03-19",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "161125"
+      ],
+      "supersedes": [
+        "2c0952771fa908b047c5eb8a999711b69e7c345c15fe45a23094456dd4220779"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1444273",
+        "parent_code": "161125",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "1ebd880205fab190b6d4f1c767678e1f7bcf7ee8f952dbe8c49a2767fb8ef164"
+    },
+    {
+      "share_code": "161130",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-03-19",
+      "source_date": "2026-03-19",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "161130"
+      ],
+      "supersedes": [
+        "8989528018319a5270da785a0be950ef7bcc776e87ac15cf98d7f339a19cdabb"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1444269",
+        "parent_code": "161130",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "5925fe01176dd33eb0e38a734e88aeed3102a35c4e5fe11b52f07122e09e36e7"
+    },
+    {
+      "share_code": "270042",
+      "channel": "ALL_CHANNELS",
+      "status": "SUSPENDED",
+      "limit": null,
+      "limit_unit": null,
+      "effective_date": "2026-10-15",
+      "source_date": "2026-10-14",
+      "threshold_inclusive": null,
+      "aggregation_codes": [
+        "270042"
+      ],
+      "supersedes": [
+        "7226e6701f12d2bfa1091651fba6aaa27970fe776c28307453d4c19bc7dbfcbf"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1593287",
+        "parent_code": "270042",
+        "channel_scope": "ALL_CHANNELS"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "SUBSCRIPTION_AND_DCA",
+      "revision": "e74e7bd808810b54135ea471407a966968f78282bda19df6df2041323a011b52"
+    },
+    {
+      "share_code": "539001",
+      "channel": "MANAGER_OWN_DIRECT",
+      "status": "LIMITED",
+      "limit": "50",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-08-20",
+      "source_date": "2026-08-19",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "539001"
+      ],
+      "supersedes": [
+        "d34b12c5e49575dd541ff0e21606f9e40912a46e415d86a24e7adb9a590a660e"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1553296",
+        "parent_code": "539001",
+        "channel_scope": "MANAGER_OWN_DIRECT",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "6fd05cf1d46f5ff6f6a001b702ef0f476db184c8f548ef7e3545671e71405380"
+    },
+    {
+      "share_code": "539001",
+      "channel": "OTHER",
+      "status": "LIMITED",
+      "limit": "10",
+      "limit_unit": "CURRENCY_AMOUNT",
+      "effective_date": "2026-08-20",
+      "source_date": "2026-08-19",
+      "threshold_inclusive": true,
+      "aggregation_codes": [
+        "539001"
+      ],
+      "supersedes": [
+        "d34b12c5e49575dd541ff0e21606f9e40912a46e415d86a24e7adb9a590a660e"
+      ],
+      "notes": {
+        "operations": [
+          "PURCHASE",
+          "DCA"
+        ],
+        "aggregation": "PER_CLASS",
+        "document_id": "1553296",
+        "parent_code": "539001",
+        "channel_scope": "OTHER",
+        "comparison": "LE"
+      },
+      "currency": "CNY",
+      "share_class": "A",
+      "scope": "DAILY_SINGLE_ACCOUNT_AGGREGATE",
+      "revision": "5d0bb75577476feef29f8ad7a047b22330169a570efa860e813e284cd7f370ab"
+    }
+  ]
+}

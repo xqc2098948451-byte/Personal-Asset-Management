@@ -12,7 +12,7 @@ from .eid_transport import FC_PATH, HOST, MAX_BYTES, _HTML
 from .fund_announcements import DOCUMENT_PATH, extract_pdf
 from .fund_disclosure_store import (MONITOR_PAYLOAD_KIND as PAYLOAD_KIND, MONITOR_SOURCE_PREFIX as SOURCE_PREFIX,
                                     VERSION as RAW_PARSER, _publish, spec_dict)
-from .purchase_monitor_parser import (COMBINED_AGGREGATION, NOTICE_V7, NOTICE_V8, PARSER_VERSION, REPLAY_PARSER_VERSIONS,
+from .purchase_monitor_parser import (COMBINED_AGGREGATION, NOTICE_V7, NOTICE_V8, NOTICE_V9, PARSER_VERSION, REPLAY_PARSER_VERSIONS,
                                       SUPPORTED_PARSER_VERSIONS, parse_notice)
 from .purchase_monitor_scope import decode_catalogue, universe, validate_catalogue
 from .registry import SourceSpec
@@ -138,10 +138,16 @@ def _build_payload(parent, body, catalogue, *, evidence, catalog_evidence, parse
 def _validate_event(event, shares, parser_version):
     combined = isinstance(event, dict) and event.get('aggregation') == COMBINED_AGGREGATION
     fields = _EVENT | {'aggregation_codes'} if combined else _EVENT
+    if combined and parser_version == NOTICE_V9 and 'notes' in event:
+        if (set(shares) != {'019524', '019525', '022664'} or event['notes'] != {
+                'out_of_pool_aggregation_codes': ['032048'], 'share_class': 'T'}):
+            raise ValueError('Unverified external combined quota.')
+        fields = fields | {'notes'}
     if (type(event) is not dict or event.keys() != fields or event['share_code'] not in shares
             or event['operation'] not in ('PURCHASE', 'DCA', 'TRANSFER_IN')
             or event['customer'] not in ('ALL', 'PERSONAL', 'INSTITUTION')
-            or event['channel'] not in ('ALL', 'MANAGER_OWN_DIRECT')
+            or event['channel'] not in ('ALL', 'MANAGER_OWN_DIRECT') and not (
+                parser_version == NOTICE_V9 and event['channel'] in ('OTHER', 'DIRECT_ONLINE', 'DIRECT_COUNTER'))
             or event['effect'] not in ('OPEN', 'LIMITED', 'SUSPENDED', 'LIMIT_REMOVED')):
         raise ValueError('Purchase monitor event scope differs.')
     effective = _day(event['effective_date'])
@@ -161,11 +167,11 @@ def _validate_event(event, shares, parser_version):
         raise ValueError('Non-limit purchase event contains an amount.')
     if combined:
         codes = event['aggregation_codes']
-        if (parser_version not in (NOTICE_V7, NOTICE_V8) or type(codes) is not list or not 2 <= len(codes) <= len(shares)
+        if (parser_version not in (NOTICE_V7, NOTICE_V8, NOTICE_V9) or type(codes) is not list or not 2 <= len(codes) <= len(shares)
                 or any(not isinstance(code, str) or code not in shares for code in codes)
                 or codes != sorted(set(codes)) or event['share_code'] not in codes
                 # No reviewed combined template identifies a prior cap for removal.
-                or event['effect'] != 'LIMITED' or event['customer'] != 'ALL' or event['channel'] != 'ALL'
+                or event['effect'] != 'LIMITED' or event['customer'] != 'ALL' or parser_version != NOTICE_V9 and event['channel'] != 'ALL'
                 or parser_version == NOTICE_V7 and (
                     event['operation'] not in ('PURCHASE', 'DCA') or not event['inclusive']
                     or event['end_date'] is not None)):
@@ -200,7 +206,11 @@ def validate_record(row):
     keys = [_validate_event(event, shares, data['parser_version']) for event in data['events']]
     if len(keys) != len(set(keys)):
         raise ValueError('Duplicate purchase monitor event scope.')
-    _validate_combined(data['events'])
+    if data['parser_version'] == NOTICE_V9:
+        for scope in {event['channel'] for event in data['events']}:
+            _validate_combined([event for event in data['events'] if event['channel'] == scope])
+    else:
+        _validate_combined(data['events'])
 
 
 def _validate_combined(events):

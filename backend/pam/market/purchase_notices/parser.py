@@ -62,6 +62,9 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
     except ValueError:
         return result('PENDING', 'INVALID_NOTICE_INPUT')
 
+    if parser_version == PARSER_VERSION:
+        from .us_equity import monitor
+        return monitor(parent, shares, title, text, published_on)
     body, title = _compact(text), _compact(title)
     level = VERSION_LEVEL[parser_version]
     expanded = level >= 2

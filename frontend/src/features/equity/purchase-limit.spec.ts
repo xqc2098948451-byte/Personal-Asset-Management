@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { purchaseLimit } from './purchase-limit'
+import { purchaseLimit, purchasePresentation } from './purchase-limit'
 
 describe('disclosed purchase limit presentation', () => {
   it('preserves the exact direct daily exclusive and separate-share rule', () => {
@@ -24,5 +24,36 @@ describe('disclosed purchase limit presentation', () => {
   ])('keeps amount, currency and uncertainty for %s/%s/%s', (limit_text, limit_unit, currency, expected) => {
     expect(purchaseLimit({ limit_text, limit_unit, currency: currency! })).toBe(expected)
     expect(purchaseLimit({ limit_text, limit_unit, currency: currency! })).not.toMatch(/每日|每笔|CURRENCY_AMOUNT/)
+  })
+
+  it('renders single line when direct and agent rules match and parallel lines when they differ', () => {
+    const unified = purchasePresentation({
+      currency: 'CNY', purchase_status: 'LIMITED', limit_text: '5', limit_unit: 'CURRENCY_AMOUNT',
+      channels: {
+        direct: { status: 'LIMITED', limit_text: '5', limit_unit: 'CURRENCY_AMOUNT', scope: 'DAILY_SINGLE_ACCOUNT_AGGREGATE',
+          threshold_inclusive: false, aggregation_codes: ['019524', '019525', '022664'],
+          notes: { out_of_pool_aggregation_codes: ['032048'] } },
+        agent: { status: 'LIMITED', limit_text: '5', limit_unit: 'CURRENCY_AMOUNT', scope: 'DAILY_SINGLE_ACCOUNT_AGGREGATE',
+          threshold_inclusive: false, aggregation_codes: ['019524', '019525', '022664'],
+          notes: { out_of_pool_aggregation_codes: ['032048'] } },
+      },
+    })
+    expect(unified.channelLines).toBeUndefined()
+    expect(unified.status).toBe('限额申购')
+    expect(unified.limit).toContain('全渠道 · 单日单个基金账户累计申购限额：小于5元（人民币）')
+    expect(unified.limit).toContain('含池外份额 032048')
+
+    const split = purchasePresentation({
+      currency: 'CNY', purchase_status: 'SUSPENDED', limit_text: null, limit_unit: null,
+      channels: {
+        direct: { status: 'SUSPENDED', limit_text: null, limit_unit: null },
+        agent: { status: 'LIMITED', limit_text: '1', limit_unit: 'CURRENCY_AMOUNT',
+          scope: 'DAILY_SINGLE_ACCOUNT_AGGREGATE', threshold_inclusive: true, aggregation_codes: ['017641'] },
+      },
+    })
+    expect(split.channelLines).toEqual([
+      { label: '直销', text: '暂停申购' },
+      { label: '代销', text: '限额申购 · 单日单个基金账户累计申购限额：不超过1元（人民币）；本份额单独计算' },
+    ])
   })
 })

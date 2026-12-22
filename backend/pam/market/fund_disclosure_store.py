@@ -147,6 +147,12 @@ def announcement_payload(parent, body, catalog_row, *, evidence, parser_version)
     except ValueError as exc:
         from .fund_data_status import failure_code
         text='';extraction_issue=failure_code(exc,'EID_NOTICE')
+    if 'fundCode' in catalog_row and catalog_row['fundCode'] is None:
+        from .purchase_notices.us_equity import umbrella_identity
+        from .fund_announcements import CURRENT_PARSER_VERSION, compact
+        if (parser_version != CURRENT_PARSER_VERSION or evidence.mime_type != 'application/pdf'
+                or not umbrella_identity(parent, compact(text).removeprefix(compact(catalog_row['reportName'])))):
+            raise ValueError('Manager notice body does not identify the target fund.')
     parsed = parse_announcement(parent,title=catalog_row['reportName'],text=text,
         source_date=catalog_row['reportSendDate'],instance_id=str(catalog_row['uploadInfoId']),
         body_sha256=evidence.body_id,observed_on=evidence.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date(),
@@ -246,7 +252,7 @@ def disclosure_index(disclosures, on_date):
     return index
 
 
-def select_current_constraint(code, *, on_date, baseline=None, disclosures=(), indexed=None):
+def select_current_constraint(code, *, on_date, baseline=None, disclosures=(), indexed=None, channel='MANAGER_OWN_DIRECT'):
     from .confirmed_funds import catalog
     if code not in catalog()['shares'] or catalog()['shares'][code]['currency'] != 'CNY': return None
     events = []
@@ -257,4 +263,12 @@ def select_current_constraint(code, *, on_date, baseline=None, disclosures=(), i
     index = indexed if indexed is not None else disclosure_index(disclosures, on_date)
     events.extend(index.get(code, ()))
     if not events: return None
-    return select_constraint_events(events,code=code,currency='CNY',on_date=on_date)
+    return select_constraint_events(events,code=code,currency='CNY',on_date=on_date,channel=channel)
+
+
+def select_current_channels(code, *, on_date, baseline=None, disclosures=(), indexed=None):
+    if indexed is None:
+        indexed = disclosure_index(disclosures, on_date)
+    return {key: select_current_constraint(code, on_date=on_date, baseline=baseline,
+                                          indexed=indexed, channel=channel)
+            for key, channel in (('direct', 'MANAGER_OWN_DIRECT'), ('agent', 'OTHER'))}

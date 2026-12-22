@@ -31,14 +31,18 @@ def due_parents(group, at):
 
 def record_parent(context, parent, items, baseline, disclosures, day, checked_at):
     from pam.jobs.scheduler import BatchResult, commit_batch
-    from .fund_disclosure_store import select_current_constraint
+    from .fund_disclosure_store import disclosure_index, select_current_channels
 
+    indexed = disclosure_index(disclosures, day)
     shares = {}
     for item in items:
         code = item['code']
-        fact = (select_current_constraint(code, on_date=day, baseline=baseline[code], disclosures=disclosures)
-                if item['evidence_refs'] and item['status'] != 'FAILED' else None) or {}
-        shares[code] = dict(result=item['status'], date=fact.get('source_date'),
+        channels = (select_current_channels(code, on_date=day, baseline=baseline[code], indexed=indexed)
+                    if item['evidence_refs'] and item['status'] != 'FAILED' else {})
+        fact = channels.get('direct') or {}
+        shares[code] = dict(channels={channel: {'state': (channels.get(key) or {}).get('status')}
+                                      for channel, key in (('MANAGER_OWN_DIRECT', 'direct'), ('OTHER', 'agent'))},
+                            result=item['status'], date=fact.get('source_date'),
                             identity=fact.get('disclosure_identity'), state=fact.get('status'),
                             reason=item['reason'] if item['status'] == 'FAILED' else None)
     commit_batch(context, PREFIX+parent, {'shares':shares, 'checked_at':checked_at.isoformat()}, BatchResult)

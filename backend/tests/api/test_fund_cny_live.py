@@ -8,6 +8,13 @@ from tests.collector.test_fund_disclosures import detail
 def test_pool_excludes_every_usd_share_before_pagination(accepted_pool,asset_browser):
     body=asset_browser.get(url('equity/fund-pool')+'?limit=100').json()
     assert body['pagination']['count']==55
+    shares = {r['share_code']: r for r in body['data']['members']}
+    for code, direct, agent in [('539001', '50', '10'), ('000834', '100', '10'), ('022523', '100', '100')]:
+        channels = shares[code]['channels']
+        assert channels['direct']['limit_text'] == shares[code]['limit_text'] == direct
+        assert channels['agent']['limit_text'] == agent
+        assert channels['agent']['aggregation_codes'] == [code]
+        assert channels['agent']['threshold_inclusive'] is (code != '022523')
     assert len(body['data']['members'])==55
     assert all(row['currency']=='CNY'for row in body['data']['members'])
 

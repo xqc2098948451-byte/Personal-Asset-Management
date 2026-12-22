@@ -7,13 +7,13 @@ import PurchaseFilters from '../read/PurchaseFilters.vue'
 import { useResource, problem, type ReadTransport } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { sameRun } from '../read/contracts'
-import { deviationTone, fixedDecimal, label } from '../read/format'
+import { deviationTone, fixedDecimal } from '../read/format'
 import { readPool, filterPool } from './pool'
 import { type createPoolFeeReader, sortPoolByFee, type FeeOrder } from './fee-sort'
 import { decodeReturns, type Index } from '../fund-returns/contracts'
 import { sortPoolByDeviation, percent, reasonText, type PoolOrder } from '../fund-returns/sort'
 import { fundName } from './fund-names'
-import { purchaseLimit } from './purchase-limit'
+import { purchasePresentation } from './purchase-limit'
 import { feeDeviationNote, periodLabel, type ReturnKind } from './pool-presentation'
 
 const props = defineProps<{ bucket: 'sp500' | 'nasdaq100'; kind: ReturnKind;
@@ -86,8 +86,7 @@ const tableRows = computed(() => sorted.value.slice(offset.value, offset.value +
     comparisonTone: deviationTone(comparison?.deviation_pp),
     comparisonDetails: comparison?.reason ? [reasonText[comparison.reason] ?? '收益输入尚未核实'] : undefined,
     purchase: {
-      status: label(row.purchase_status),
-      limit: purchaseLimit(row),
+      ...purchasePresentation(row),
       checkedAt,
       checkNote: row.catalog_check?.status === 'UNCHANGED_RECONFIRMED' && checkedAt ? '未变化' : undefined,
     },
