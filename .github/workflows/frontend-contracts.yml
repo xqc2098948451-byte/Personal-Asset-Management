@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   contracts:
     runs-on: ubuntu-24.04
@@ -31,7 +35,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.21.0'
-          package-manager-cache: false
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
       - name: Use the project npm version and install the exact lock
         run: |
           test "$(npm --version)" = '11.19.0'
@@ -64,11 +69,23 @@ jobs:
           src/features/managed-accounts/ResetPasswordView.spec.ts
           src/features/managed-accounts/contracts.spec.ts
           src/components/__tests__/SeasonalBackdrop.spec.ts
+      - name: Cache Playwright Chromium
+        id: chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/package-lock.json') }}
+      - name: Install Chromium system dependencies on cache hit
+        if: steps.chromium.outputs.cache-hit == 'true'
+        run: npx --no-install playwright install-deps chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
       - name: Install Chromium for the locked Playwright version
+        if: steps.chromium.outputs.cache-hit != 'true'
         run: npx --no-install playwright install --with-deps chromium
         env:
-          PLAYWRIGHT_BROWSERS_PATH: '0'
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
       - name: Exercise the login flow in the production build
         run: npm run test:e2e -- --project=app tests/smoke.spec.ts
         env:
-          PLAYWRIGHT_BROWSERS_PATH: '0'
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright

@@ -75,6 +75,11 @@ class AndroidReleaseTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('cmd.exe'), 'The Gradle wrapper is a Windows batch file')
     def test_android_build_flow_uses_live_code_and_stages_matching_metadata(self):
+        for prepared in (False, True):
+            with self.subTest(prepared=prepared):
+                self.check_android_build(prepared)
+
+    def check_android_build(self, prepared):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             frontend = root / 'frontend'
@@ -97,6 +102,8 @@ class AndroidReleaseTest(unittest.TestCase):
                 'if not "%ANDROID_VERSION_NAME%"=="3.2.7" exit /b 2\n'
                 'if not "%ANDROID_KEYSTORE_PASSWORD%"=="TEST_SIGNING_MARKER" exit /b 3\n'
                 'if not "%~4"==":app:assembleRelease" exit /b 4\n'
+                'if not "%~1"=="--build-cache" exit /b 5\n'
+                'if not "%~2"=="--init-script" exit /b 6\n'
                 'echo %ANDROID_KEYSTORE_PASSWORD%\n'
                 'echo %ANDROID_KEYSTORE_PASSWORD% 1>&2\n'
                 'mkdir app\\build\\outputs\\apk\\release\n'
@@ -111,8 +118,20 @@ class AndroidReleaseTest(unittest.TestCase):
                 f'-SigningScript {ps_literal(signing)} -Notes {ps_literal("test notes")}'
             )
             prelude = f'$fixture = {ps_literal(root)}\n' + SOURCE_STUB + ANDROID_BUILD_STUBS
+            if prepared:
+                (frontend / 'package.json').write_text('{}')
+                (frontend / 'node_modules').mkdir()
+                (frontend / 'dist').mkdir()
+                (frontend / 'dist/index.html').write_text('web')
+                (frontend / 'dist-android').mkdir()
+                (frontend / 'dist-android/stale').touch()
+                args += f' -PreparedFrontendPath {ps_literal(frontend)}'
+                prelude += "\n$prepared = $true\n"
             status, output = self.run_script(ANDROID, args, prelude=prelude)
             self.assertEqual(status, 0, output)
+            if prepared:
+                self.assertEqual((frontend / 'dist/index.html').read_text(), 'web')
+                self.assertEqual((frontend / 'dist-android/index.html').read_text().strip(), 'android')
             self.assertIn('STAGED_ANDROID_RELEASE', output)
             self.assertIn('VERIFIED_ANDROID_RELEASE', output)
             self.assertNotIn('TEST_SIGNING_MARKER', output)
@@ -128,16 +147,16 @@ class AndroidReleaseTest(unittest.TestCase):
     def test_formal_release_preflight_checks_signing_only_when_sync_is_needed(self):
         prelude = NO_RELEASE_COMMANDS + FORMAL_PREFLIGHT_STUBS + r'''
 function ssh {
-    if ($args[0] -eq 'tencent-pam' -and $args[1] -match 'downloads/version.json') {
-        $global:LASTEXITCODE = 0
-        return (@{source_sha = 'a' * 40} | ConvertTo-Json -Compress)
-    }
     if ($args[0] -ne 'tencent-pam' -or $args[1] -notmatch 'readlink -e') {
         throw 'UNEXPECTED_RELEASE_COMMAND: ssh'
     }
     Write-Host 'CHECKED_PREVIOUS_RELEASE'
     $global:LASTEXITCODE = 0
     '/home/pamtest/pam-formal-releases/' + ('a' * 40) + '.candidate-' + ('c' * 32)
+    if ($args[1] -match 'downloads/version.json') {
+        Write-Host 'CHECKED_ANDROID'
+        @{source_sha = 'a' * 40} | ConvertTo-Json -Compress
+    }
 }
 '''
         for arguments, changed, signing_failure, checks_previous in (
@@ -153,8 +172,68 @@ function ssh {
                 )
                 self.assertNotEqual(status, 0, output)
                 self.assertIn('Android signing script not found' if signing_failure else 'REACHED_LOCAL_BUILD', output)
-                self.assertEqual('CHECKED_PREVIOUS_RELEASE' in output, checks_previous, output)
+                self.assertEqual(output.splitlines().count('CHECKED_PREVIOUS_RELEASE'), 1, output)
+                self.assertEqual(output.splitlines().count('CHECKED_ANDROID'), int(checks_previous), output)
                 self.assertNotIn('UNEXPECTED_RELEASE_COMMAND', output)
+
+    def test_backend_only_reuses_web_without_frontend_archive_or_upload(self):
+        with TemporaryDirectory() as directory:
+            prelude = NO_RELEASE_COMMANDS + f'\n$fixture = {ps_literal(directory)}\n' + WEB_STUBS
+            status, output = self.run_script(FORMAL, '-Version v3.2.7 -AllowDirty -SkipAndroid', prelude)
+            self.assertEqual(status, 0, output)
+            self.assertIn('REUSED_FRONTEND', output)
+            self.assertIn('[TIMING] Remote release', output)
+
+    def test_forced_web_build_installs_once_and_clears_android_origin(self):
+        with TemporaryDirectory() as directory:
+            prelude = NO_RELEASE_COMMANDS + f'\n$fixture = {ps_literal(directory)}\n' + WEB_STUBS + r'''
+$env:VITE_API_ORIGIN = 'https://android.invalid'
+function tar {
+    if ($args[0] -eq '-xf') {
+        New-Item -ItemType Directory (Join-Path $args[3] 'frontend') | Out-Null
+    } elseif ($args[0] -ne '-czf') { throw 'Unexpected tar' }
+    $global:LASTEXITCODE = 0
+}
+function npm.cmd {
+    if ($env:VITE_API_ORIGIN -or $args[0] -ne '--prefix') { throw 'Web environment contaminated' }
+    $global:LASTEXITCODE = 0
+    if (($args[2..5] -join ' ') -eq 'ci --engine-strict=false --prefer-offline --cache' -and
+        $args[6] -like '*\.npm-cache') { Write-Host 'CLEAN_INSTALL'; return }
+    if (($args[2..($args.Count-1)] -join ' ') -ne 'run build --outDir dist') { throw 'Unexpected Web build' }
+    Write-Host 'WEB_BUILD'
+    New-Item -ItemType File (Join-Path $args[1] 'dist\index.html') -Force | Out-Null
+}
+function scp {
+    if ($args.Count -ne 3 -or $args[1] -notlike '*\frontend-dist.tar.gz') { throw 'Missing Web upload' }
+    throw 'WEB_UPLOAD_READY'
+}
+'''
+            status, output = self.run_script(
+                FORMAL, '-Version v3.2.7 -AllowDirty -SkipAndroid -ForceFrontendBuild', prelude,
+            )
+            self.assertNotEqual(status, 0)
+            self.assertIn('WEB_UPLOAD_READY', output)
+            self.assertEqual(output.splitlines().count('CLEAN_INSTALL'), 1)
+            self.assertEqual(output.splitlines().count('WEB_BUILD'), 1)
+
+    def test_cumulative_contract_requires_unchanged_inputs_since_green_run(self):
+        for missing in ('Frontend', 'Backend'):
+            for changed in (1, 0):
+                with self.subTest(missing=missing, changed=changed):
+                    prelude = NO_RELEASE_COMMANDS + WEB_STUBS + (
+                        f"\n$missing = '{missing}'\n$changed = {changed}\n"
+                        "function New-Item { throw 'REACHED_LOCAL_BUILD' }\n"
+                    )
+                    status, output = self.run_script(
+                        FORMAL, '-Version v3.2.7 -AllowDirty -SkipAndroid -ForceFrontendBuild', prelude,
+                    )
+                    self.assertNotEqual(status, 0)
+                    self.assertIn('CHECKED_GREEN_PARENT', output)
+                    if changed:
+                        self.assertIn('Missing cumulative CI coverage for ' + missing, output)
+                        self.assertNotIn('REACHED_LOCAL_BUILD', output)
+                    else:
+                        self.assertIn('REACHED_LOCAL_BUILD', output)
 
 
 SOURCE_STUB = r'''
@@ -171,6 +250,7 @@ function git {
             'v3.2.7'
         }
         '-c' {
+            if ($prepared) { throw 'Unexpected second archive' }
             if ($args[4] -ne 'archive' -or $args[7] -cne $sha -or !$fixture) { throw 'Unexpected archive' }
             New-Item -ItemType File -Path $args[6].Substring(9) | Out-Null
         }
@@ -206,12 +286,27 @@ function Invoke-RestMethod {
     @{ versionCode = 17 }
 }
 function npm.cmd {
+    if ($prepared) { throw 'Unexpected second npm install or typecheck' }
     if (($args -join ' ') -eq 'ci --engine-strict=false') { $global:LASTEXITCODE = 0; return }
     if (($args -join ' ') -ne 'run build' -or $env:VITE_API_ORIGIN -ne 'https://110.42.240.113' -or
         $env:ANDROID_KEYSTORE_PASSWORD) { throw 'Unexpected npm build inputs' }
+    New-Item -ItemType Directory dist | Out-Null
+    Set-Content dist/index.html android -Encoding ASCII
     $global:LASTEXITCODE = 0
 }
 function npx.cmd {
+    if ($prepared) {
+        if ($env:CAPACITOR_WEB_DIR -ne 'dist-android' -or $env:VITE_API_ORIGIN -ne 'https://110.42.240.113') {
+            throw 'Android environment not isolated'
+        }
+        if (($args -join ' ') -eq 'vite build --outDir dist-android') {
+            if (Test-Path dist-android) { throw 'Stale Android output' }
+            New-Item -ItemType Directory dist-android | Out-Null
+            Set-Content dist-android/index.html android -Encoding ASCII
+            $global:LASTEXITCODE = 0
+            return
+        }
+    }
     if (($args -join ' ') -ne 'cap sync android') { throw 'Unexpected Capacitor command' }
     $global:LASTEXITCODE = 0
 }
@@ -249,7 +344,10 @@ function git {
         'rev-parse' { 'b' * 40 }
         'show' { 'v3.2.7' }
         'diff' {
-            if (($args[3..6] -join ' ') -ne "--quiet $('a' * 40)^{commit} $('b' * 40) frontend/") {
+            $diff = $args[3..($args.Count-1)] -join ' '
+            # PowerShell consumes the -- separator when calling a function stub.
+            if ($diff -ne "--quiet $('a' * 40)^{commit} $('b' * 40) frontend/" -and
+                $diff -ne "--quiet $('a' * 40)..$('b' * 40) frontend/ backend/pam/market/data/ backend/tests/fixtures/") {
                 throw 'UNEXPECTED_RELEASE_COMMAND: git diff arguments'
             }
             if ($frontendChanged) { $global:LASTEXITCODE = 1 }
@@ -262,7 +360,70 @@ function New-Item { throw 'REACHED_LOCAL_BUILD' }
 '''
 
 
+WEB_STUBS = r'''
+function Join-Path {
+    param($Path, $ChildPath)
+    if ($fixture -and $ChildPath -like 'release-v*') { $Path = $fixture }
+    Microsoft.PowerShell.Management\Join-Path $Path $ChildPath
+}
+function ssh {
+    $global:LASTEXITCODE = 0
+    if ($args[1] -match 'readlink -e') { return '/home/pamtest/pam-formal-releases/' + ('a' * 40) }
+    if ($args[1] -like 'umask 077*') { return }
+    if (($input | Out-String) -notmatch 'REUSE_FRONTEND="1"') { throw 'Expected reuse' }
+    Write-Host 'REUSED_FRONTEND'
+}
+function scp {
+    if ($args.Count -ne 2 -or $args[0] -notlike '*\source.tar.gz') { throw 'Unexpected upload' }
+    $global:LASTEXITCODE = 0
+}
+function gh {
+    $global:LASTEXITCODE = 0
+    if ($args[3] -eq ('b' * 40)) {
+        $name = if ($missing -eq 'Backend') { 'Frontend' } else { 'Backend' }
+    } elseif ($args[3] -eq ('c' * 40)) {
+        $name = $missing
+    } else { throw 'Unexpected CI lookup' }
+    ConvertTo-Json -Compress -InputObject @(@{workflowName="$name product contracts"; status='completed'; conclusion='success'})
+}
+function git {
+    $global:LASTEXITCODE = 0
+    switch ($args[2]) {
+        'rev-parse' { 'b' * 40 }
+        'show' { 'v3.2.7' }
+        'rev-list' { 'c' * 40 }
+        'diff' {
+            if (!$missing) { return }
+            $paths = if ($missing -eq 'Frontend') { 'frontend/ backend/tests/fixtures/' } else { 'backend/ ops/server/ ops/tests/' }
+            if (($args[5..($args.Count-1)] -join ' ') -ne $paths) { throw 'Wrong contract paths' }
+            if ($args[4] -eq "$('a' * 40)..$('b' * 40)") { $global:LASTEXITCODE = 1; return }
+            if ($args[4] -ne "$('c' * 40)..$('b' * 40)") { throw 'Wrong parent' }
+            Write-Host 'CHECKED_GREEN_PARENT'
+            $global:LASTEXITCODE = $changed
+        }
+        '-c' { if (!$ForceFrontendBuild -and $args[5] -ne '--format=tar.gz') { throw 'Unexpected frontend archive' } }
+        default { throw 'Unexpected git command' }
+    }
+}
+'''
+
+
 class FormalAndroidWiringTest(unittest.TestCase):
+    def test_remote_staging_precedes_lock_and_rechecks_link(self):
+        script = FORMAL.read_text(encoding='utf-8')
+        lock = script.index('flock -n 9')
+        for operation in ('tar -xzf', 'cp -aT', 'chmod 644'):
+            self.assertLess(script.rindex(operation), lock)
+        self.assertLess(script.index('resolve_previous', lock), script.index('call_command("migrate"'))
+        self.assertIn('$AndroidArgs.PreparedFrontendPath = $Frontend', script)
+
+    def test_gradle_properties(self):
+        settings = (LOCAL.parents[1] / 'frontend/android/gradle.properties').read_text().splitlines()
+        for option in ('parallel', 'daemon', 'caching', 'configuration-cache'):
+            self.assertIn(f'org.gradle.{option}=true', settings)
+        self.assertIn('org.gradle.jvmargs=-Xmx4g -XX:+UseG1GC', settings)
+        self.assertIn('android.useAndroidX=true', settings)
+
     def test_android_arguments_and_order_preserve_formal_deploy_gate(self):
         script = FORMAL.read_text(encoding='utf-8')
         parameters = script.split("$ErrorActionPreference = 'Stop'", 1)[0]

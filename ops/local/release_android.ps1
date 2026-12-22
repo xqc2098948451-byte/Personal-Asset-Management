@@ -24,7 +24,8 @@ param(
     [ValidatePattern('^[0-9a-f]{40}\z', Options = 'None')]
     [string]$SourceSha,
     [ValidatePattern('^[0-9a-f]{40}\z', Options = 'None')]
-    [string]$ExpectedFormalSha
+    [string]$ExpectedFormalSha,
+    [string]$PreparedFrontendPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -93,13 +94,21 @@ $Attempt = [guid]::NewGuid().ToString('N')
 $Stage = Join-Path $WorkRoot "android-release-$Version-$Attempt"
 New-Item -ItemType Directory -Path $Stage | Out-Null
 
-# Include the tracked backend JSON fixtures used by vue-tsc.
-$Archive = Join-Path $Stage 'build-input.tar'
-git -C $RepoRoot -c core.autocrlf=false archive --format=tar "--output=$Archive" $Sha -- frontend backend/pam/market/data backend/tests/fixtures
-if ($LASTEXITCODE -ne 0) { throw 'Failed to archive Android build inputs.' }
-tar -xf $Archive -C $Stage
-if ($LASTEXITCODE -ne 0) { throw 'Failed to extract Android build inputs.' }
-$FrontendPath = Join-Path $Stage 'frontend'
+if ($PreparedFrontendPath) {
+    $FrontendPath = (Resolve-Path -LiteralPath $PreparedFrontendPath).Path
+    if (-not (Test-Path -LiteralPath (Join-Path $FrontendPath 'package.json') -PathType Leaf) -or
+        -not (Test-Path -LiteralPath (Join-Path $FrontendPath 'node_modules') -PathType Container)) {
+        throw 'Prepared frontend requires package.json and node_modules.'
+    }
+} else {
+    # Include the tracked backend JSON fixtures used by vue-tsc.
+    $Archive = Join-Path $Stage 'build-input.tar'
+    git -C $RepoRoot -c core.autocrlf=false archive --format=tar "--output=$Archive" $Sha -- frontend backend/pam/market/data backend/tests/fixtures
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to archive Android build inputs.' }
+    tar -xf $Archive -C $Stage
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to extract Android build inputs.' }
+    $FrontendPath = Join-Path $Stage 'frontend'
+}
 
 $Android = Join-Path $FrontendPath 'android'
 $Apk = Join-Path $Android 'app\build\outputs\apk\release\app-release.apk'
@@ -128,14 +137,35 @@ try {
         $env:PATH = "$Node;$env:PATH"
     }
     $env:VITE_API_ORIGIN = $ApiOrigin
-    $env:CAPACITOR_WEB_DIR = 'dist'
-    npm.cmd ci --engine-strict=false
-    if ($LASTEXITCODE -ne 0) { throw 'Android npm ci failed.' }
-    npm.cmd run build
+    if ($PreparedFrontendPath) {
+        $env:CAPACITOR_WEB_DIR = 'dist-android'
+        $Output = Join-Path $FrontendPath 'dist-android'
+        if (Test-Path -LiteralPath $Output) {
+            if ((Get-Item -LiteralPath $Output -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw 'Refusing linked Android output directory.'
+            }
+            Remove-Item -LiteralPath $Output -Recurse -Force
+        }
+        npx.cmd vite build --outDir dist-android
+    } else {
+        $env:CAPACITOR_WEB_DIR = 'dist'
+        npm.cmd ci --engine-strict=false
+        if ($LASTEXITCODE -ne 0) { throw 'Android npm ci failed.' }
+        npm.cmd run build
+    }
     if ($LASTEXITCODE -ne 0) { throw 'Android frontend build failed.' }
+    if (-not (Test-Path -LiteralPath (Join-Path $env:CAPACITOR_WEB_DIR 'index.html') -PathType Leaf)) {
+        throw 'Missing Android frontend index.html.'
+    }
     npx.cmd cap sync android
     if ($LASTEXITCODE -ne 0) { throw 'Capacitor Android sync failed.' }
 
+    # Isolate native sources per attempt and reuse the Gradle user home's build cache.
+    foreach ($OldOutput in @($Apk, $GradleMetadata)) {
+        if (Test-Path -LiteralPath $OldOutput -PathType Leaf) {
+            Remove-Item -LiteralPath $OldOutput -Force
+        }
+    }
     Set-Location -LiteralPath $Android
     try {
         & $SigningScript *> $null
@@ -160,7 +190,7 @@ try {
         # Windows PowerShell turns redirected native stderr into error records.
         $ErrorActionPreference = 'Continue'
         $PSNativeCommandUseErrorActionPreference = $false
-        & '.\gradlew.bat' --no-daemon --init-script $GradleInit :app:assembleRelease *> $null
+        & '.\gradlew.bat' --build-cache --init-script $GradleInit :app:assembleRelease *> $null
         $LASTEXITCODE
     }
     if ($GradleExit -ne 0) {

@@ -32,6 +32,7 @@ param(
     [switch]$AllowDirty,
     [switch]$SyncAndroid,
     [switch]$SkipAndroid,
+    [switch]$ForceFrontendBuild,
     [ValidateRange(0, 2147483647)]
     [int]$AndroidVersionCode = 0,
     [ValidatePattern('^[0-9a-f]{40}\z', Options = 'None')]
@@ -61,58 +62,112 @@ if ($FileVersion -cne $Version -and ($SourceSha -or $FileVersion -cne $Version.S
     throw "VERSION at $Sha must match $Version."
 }
 
+function Test-ReleaseDiff([string]$Base, [string[]]$Paths) {
+    git -C $RepoRoot diff --quiet "$Base..$Sha" -- @Paths
+    if ($LASTEXITCODE -notin 0, 1) { throw "Cannot compare $Base..$Sha for $Paths." }
+    return $LASTEXITCODE -eq 1
+}
+
+function Assert-ContractCoverage([string]$Workflow, [string[]]$Paths) {
+    if ($Runs.workflowName -contains $Workflow) { return }
+    if (-not (Test-ReleaseDiff $PreviousWebSha $Paths)) { return }
+
+    # Walk mainline history in order. A green run on a sibling branch is insufficient.
+    $Parents = git -C $RepoRoot rev-list --first-parent --skip=1 "$PreviousWebSha..$Sha"
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot enumerate contract history.' }
+    foreach ($Parent in $Parents) {
+        $History = gh run list --commit $Parent --json workflowName,status,conclusion
+        if ($LASTEXITCODE -ne 0) { throw "Cannot read CI history at $Parent." }
+        $Green = ($History | ConvertFrom-Json) | Where-Object {
+            $_.workflowName -eq $Workflow -and $_.status -eq 'completed' -and $_.conclusion -eq 'success'
+        }
+        if ($Green) {
+            if (Test-ReleaseDiff $Parent $Paths) { break }
+            Write-Host "$Workflow covered by $Parent."
+            return
+        }
+    }
+    throw "Missing cumulative CI coverage for $Workflow at $Sha."
+}
+
+$Timer = [Diagnostics.Stopwatch]::StartNew()
+function Write-StageTime([string]$Name) {
+    Write-Host "[TIMING] $Name $($Timer.ElapsedMilliseconds) ms"
+    $Timer.Restart()
+}
+
+$AutoAndroid = -not ($SkipAndroid -or $SyncAndroid)
+$PreviousWebSha = $null
+$WebBase = 'unchecked'
+$AndroidBaseRelease = 'unchecked'
+if ($AutoAndroid -or -not $ForceFrontendBuild -or -not $SkipCiCheck) {
+    $Probe = 'set -e; if test -e /home/pamtest/pam-formal-current || test -L /home/pamtest/pam-formal-current; then readlink -e /home/pamtest/pam-formal-current; else echo absent; fi'
+    if ($AutoAndroid) {
+        $Probe += '; if test -f /home/pamtest/pam-formal/downloads/version.json; then cat /home/pamtest/pam-formal/downloads/version.json; fi'
+    }
+    $Reply = @(ssh tencent-pam $Probe)
+    if ($LASTEXITCODE -ne 0 -or !$Reply.Count) { throw 'Failed to probe formal release.' }
+    $WebBase = ''
+    if ($Reply[0] -cne 'absent') {
+        if ($Reply[0] -cnotmatch '^/home/pamtest/pam-formal-releases/(?<release>(?<sha>[0-9a-f]{40})(?:\.candidate-[0-9a-f]{32}(?:/\k<sha>)?)?)\z') {
+            throw 'The current formal release path does not identify a commit for Android sync.'
+        }
+        $PreviousWebSha = $Matches['sha']
+        $WebBase = $Matches['release']
+    }
+    if ($AutoAndroid) {
+        $AndroidBaseRelease = $WebBase
+        $Metadata = $Reply | Select-Object -Skip 1
+    }
+}
+
 if (-not $SkipCiCheck) {
     Write-Host "Checking GitHub Actions CI for $Sha ..."
     Push-Location $RepoRoot
     try {
         $RunJson = gh run list --commit $Sha --json workflowName,status,conclusion
         if ($LASTEXITCODE -ne 0) { throw "Failed to read CI runs for $Sha." }
+        $Runs = @(($RunJson | ConvertFrom-Json))
+        if ($Runs.Count -eq 0) { throw "No GitHub Actions runs found for $Sha." }
+        foreach ($Run in $Runs) {
+            if ($Run.status -ne 'completed' -or $Run.conclusion -ne 'success') {
+                throw "CI check not green: $($Run.workflowName) status=$($Run.status) conclusion=$($Run.conclusion)"
+            }
+        }
+        if ($PreviousWebSha) {
+            Assert-ContractCoverage 'Frontend product contracts' @('frontend/', 'backend/tests/fixtures/')
+            Assert-ContractCoverage 'Backend product contracts' @('backend/', 'ops/server/', 'ops/tests/')
+        }
     } finally {
         Pop-Location
     }
-    $Runs = @(($RunJson | ConvertFrom-Json))
-    if ($Runs.Count -eq 0) { throw "No GitHub Actions runs found for $Sha." }
-    foreach ($Run in $Runs) {
-        if ($Run.status -ne 'completed' -or $Run.conclusion -ne 'success') {
-            throw "CI check not green: $($Run.workflowName) status=$($Run.status) conclusion=$($Run.conclusion)"
-        }
-    }
 }
+Write-StageTime 'CI and baseline'
 
+$ReuseFrontend = $false
+if (-not $ForceFrontendBuild -and $PreviousWebSha) {
+    $ReuseFrontend = -not (Test-ReleaseDiff $PreviousWebSha @('frontend/', 'backend/pam/market/data/', 'backend/tests/fixtures/'))
+}
 $PublishAndroid = $false
-$AndroidBaseRelease = 'unchecked'
 $AndroidSigningScript = 'D:\AI-Collaboration\secrets\pam-android-signing.ps1'
 if (-not $SkipAndroid) {
-    if ($SyncAndroid) {
+    if ($SyncAndroid -or -not $PreviousWebSha) {
         $PublishAndroid = $true
     } else {
-        $PreviousRelease = ssh tencent-pam 'if test -e /home/pamtest/pam-formal-current || test -L /home/pamtest/pam-formal-current; then readlink -e /home/pamtest/pam-formal-current; fi'
-        if ($LASTEXITCODE -ne 0) { throw 'Failed to resolve the current formal release for Android sync.' }
-        if (-not $PreviousRelease) {
-            $AndroidBaseRelease = ''
+        # Only a successfully published APK advances the Android baseline.
+        $PreviousSha = if ($Metadata) { (($Metadata -join "`n") | ConvertFrom-Json).source_sha }
+        if ($null -eq $PreviousSha) {
+            # First publication or legacy metadata without a known source.
             $PublishAndroid = $true
         } else {
-            if ($PreviousRelease -isnot [string] -or $PreviousRelease -cnotmatch '^/home/pamtest/pam-formal-releases/(?<release>(?<sha>[0-9a-f]{40})(?:\.candidate-[0-9a-f]{32})?)$') {
-                throw 'The current formal release path does not identify a commit for Android sync.'
+            if ($PreviousSha -isnot [string] -or $PreviousSha -cnotmatch '^[0-9a-f]{40}\z') {
+                throw 'Invalid Android source_sha. Select -SyncAndroid or -SkipAndroid.'
             }
-            $AndroidBaseRelease = $Matches['release']
-            # Only a successfully published APK advances the Android baseline.
-            $Metadata = ssh tencent-pam 'if test -f /home/pamtest/pam-formal/downloads/version.json; then cat /home/pamtest/pam-formal/downloads/version.json; fi'
-            if ($LASTEXITCODE -ne 0) { throw 'Failed to read Android publication metadata.' }
-            $PreviousSha = if ($Metadata) { (($Metadata -join "`n") | ConvertFrom-Json).source_sha }
-            if ($null -eq $PreviousSha) {
-                # First publication or legacy metadata without a known source.
-                $PublishAndroid = $true
-            } else {
-                if ($PreviousSha -isnot [string] -or $PreviousSha -cnotmatch '^[0-9a-f]{40}\z') {
-                    throw 'Invalid Android source_sha. Select -SyncAndroid or -SkipAndroid.'
-                }
-                git -C $RepoRoot diff --quiet "${PreviousSha}^{commit}" $Sha -- frontend/
-                if ($LASTEXITCODE -notin 0, 1) {
-                    throw "Failed to compare frontend changes from $PreviousSha. Fetch the Android commit or select -SyncAndroid or -SkipAndroid."
-                }
-                $PublishAndroid = $LASTEXITCODE -eq 1
+            git -C $RepoRoot diff --quiet "${PreviousSha}^{commit}" $Sha -- frontend/
+            if ($LASTEXITCODE -notin 0, 1) {
+                throw "Failed to compare frontend changes from $PreviousSha. Fetch the Android commit or select -SyncAndroid or -SkipAndroid."
             }
+            $PublishAndroid = $LASTEXITCODE -eq 1
         }
     }
     if ($PublishAndroid -and -not (Test-Path -LiteralPath $AndroidSigningScript -PathType Leaf)) {
@@ -128,17 +183,27 @@ $BuildArchive = Join-Path $StageLocal 'build-input.tar'
 $SourceArchive = Join-Path $StageLocal 'source.tar.gz'
 $DistArchive = Join-Path $StageLocal 'frontend-dist.tar.gz'
 
-# vue-tsc also reads the tracked backend JSON fixtures imported by frontend specs.
-git -C $RepoRoot -c core.autocrlf=false archive --format=tar "--output=$BuildArchive" $Sha -- frontend backend/pam/market/data backend/tests/fixtures
-if ($LASTEXITCODE -ne 0) { throw 'Failed to archive frontend build inputs.' }
-tar -xf $BuildArchive -C $BuildRoot
-if ($LASTEXITCODE -ne 0) { throw 'Failed to extract frontend build inputs.' }
-$Frontend = Join-Path $BuildRoot 'frontend'
-npm --prefix $Frontend ci --engine-strict=false
-if ($LASTEXITCODE -ne 0) { throw 'Frontend npm ci failed.' }
-npm --prefix $Frontend run build
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $Frontend 'dist\index.html') -PathType Leaf)) {
-    throw 'Frontend build failed or did not produce dist/index.html.'
+if (-not $ReuseFrontend) {
+    # vue-tsc also reads the tracked backend JSON fixtures imported by frontend specs.
+    git -C $RepoRoot -c core.autocrlf=false archive --format=tar "--output=$BuildArchive" $Sha -- frontend backend/pam/market/data backend/tests/fixtures
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to archive frontend build inputs.' }
+    tar -xf $BuildArchive -C $BuildRoot
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to extract frontend build inputs.' }
+    $Frontend = Join-Path $BuildRoot 'frontend'
+    $NpmCache = Join-Path $WorkRoot '.npm-cache'
+    $SavedOrigin = $env:VITE_API_ORIGIN
+    try {
+        $env:VITE_API_ORIGIN = $null
+        npm.cmd --prefix $Frontend ci --engine-strict=false --prefer-offline --cache $NpmCache
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend npm ci failed.' }
+        # package.json runs vue-tsc --noEmit followed by vite build.
+        npm.cmd --prefix $Frontend run build -- --outDir dist
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $Frontend 'dist\index.html') -PathType Leaf)) {
+            throw 'Frontend build failed or did not produce dist/index.html.'
+        }
+    } finally {
+        $env:VITE_API_ORIGIN = $SavedOrigin
+    }
 }
 
 $RuntimePaths = @(
@@ -148,14 +213,20 @@ $RuntimePaths = @(
 )
 git -C $RepoRoot -c core.autocrlf=false archive --format=tar.gz "--output=$SourceArchive" $Sha -- @RuntimePaths
 if ($LASTEXITCODE -ne 0) { throw 'Failed to archive release source.' }
-tar -czf $DistArchive -C $Frontend dist
-if ($LASTEXITCODE -ne 0) { throw 'Failed to archive the new frontend build.' }
+$Uploads = @($SourceArchive)
+if (-not $ReuseFrontend) {
+    tar -czf $DistArchive -C $Frontend dist
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to archive the new frontend build.' }
+    $Uploads += $DistArchive
+}
+Write-StageTime 'Local build'
 
 $RemoteStage = "/home/pamtest/pam-formal-staging/$Version-$Sha-$Attempt"
 ssh tencent-pam "umask 077 && mkdir -- '$RemoteStage'"
 if ($LASTEXITCODE -ne 0) { throw 'Remote staging directory creation failed.' }
-scp $SourceArchive $DistArchive "tencent-pam:$RemoteStage/"
+scp @Uploads "tencent-pam:$RemoteStage/"
 if ($LASTEXITCODE -ne 0) { throw 'SCP upload failed.' }
+Write-StageTime 'Upload'
 
 $RemoteTemplate = @'
 set -euo pipefail
@@ -174,35 +245,61 @@ ENABLE_DAILY_BACKUP="__DAILY_BACKUP__"
 ANDROID_BASE_RELEASE="__ANDROID_BASE_RELEASE__"
 WEB_SCHEDULER=(pam-formal-web.service pam-formal-scheduler.service)
 
-# Serialize link changes, verification and pruning across release attempts.
-exec 9>"${RELEASES}/.release.lock"
-flock -n 9 || { echo "Another formal release is in progress." >&2; exit 1; }
-PREV_REL=""
-if [[ -L "${CURRENT}" ]]; then
-  PREV_REL="$(readlink -e -- "${CURRENT}")"
-  [[ -d "${PREV_REL}/backend" ]]
-elif [[ -e "${CURRENT}" ]]; then
-  echo "The current path must be a release symlink." >&2
-  exit 1
-fi
-if [[ "${ANDROID_BASE_RELEASE}" != unchecked && "${PREV_REL##*/}" != "${ANDROID_BASE_RELEASE}" ]]; then
-  echo "The current release changed after the Android sync check. Retry the formal release." >&2
-  exit 1
-fi
+WEB_BASE="__WEB_BASE__"
+REUSE_FRONTEND="__REUSE_FRONTEND__"
+resolve_previous() {
+  PREV_REL=""
+  if [[ -L "${CURRENT}" ]]; then
+    PREV_REL="$(readlink -e -- "${CURRENT}")"
+    [[ -d "${PREV_REL}/backend" ]]
+  elif [[ -e "${CURRENT}" ]]; then
+    echo "The current path must be a release symlink." >&2
+    exit 1
+  fi
+  local previous="${PREV_REL#"${RELEASES}/"}"
+  if [[ ( "${WEB_BASE}" != unchecked && "$previous" != "${WEB_BASE}" ) ||
+        ( "${ANDROID_BASE_RELEASE}" != unchecked && "$previous" != "${ANDROID_BASE_RELEASE}" ) ]]; then
+    echo "The current release changed after preflight. Retry the formal release." >&2
+    exit 1
+  fi
+}
 
+resolve_previous
+STAGED_BASE="$PREV_REL"
 echo "=== Staging __VERSION__ (${SHA}) ==="
+[[ "$SHA" =~ ^[0-9a-f]{40}$ && "$ATTEMPT" =~ ^[0-9a-f]{32}$ ]]
 CANDIDATE="${RELEASES}/${SHA}.candidate-${ATTEMPT}"
-mkdir -- "${CANDIDATE}" "${CANDIDATE}/${SHA}"
+# Reserve before mkdir so a concurrent pruner never sees an unprotected candidate.
+RESERVATION="${CANDIDATE}.staging"
+mkdir -- "$RESERVATION"
+trap 'rmdir -- "$RESERVATION"' EXIT
+mkdir -- "${CANDIDATE}"
+trap 'rm -rf -- "$CANDIDATE"; rmdir -- "$RESERVATION"' EXIT
 REL="${CANDIDATE}/${SHA}"
+mkdir -- "$REL"
 tar -xzf "${STAGE}/source.tar.gz" -C "${REL}"
-tar -xzf "${STAGE}/frontend-dist.tar.gz" -C "${REL}"
-mv -T -- "${REL}/dist" "${REL}/frontend"
+if [[ "$REUSE_FRONTEND" == 1 ]]; then
+  [[ -n "$PREV_REL" && -d "${PREV_REL}/frontend" && ! -L "${PREV_REL}/frontend" ]]
+  unexpected="$(find "${PREV_REL}/frontend" ! -type f ! -type d -print -quit)"
+  [[ -z "$unexpected" ]]
+  cp -aT -- "${PREV_REL}/frontend" "${REL}/frontend"
+  cmp -s "${PREV_REL}/frontend/index.html" "${REL}/frontend/index.html"
+else
+  tar -xzf "${STAGE}/frontend-dist.tar.gz" -C "${REL}"
+  mv -T -- "${REL}/dist" "${REL}/frontend"
+fi
 test "$(tr -d '\r' < "${REL}/VERSION")" = "__FILE_VERSION__"
 printf '%s\n' "__VERSION__" > "${REL}/VERSION"
 test -s "${REL}/frontend/index.html"
 test -f "${REL}/ops/server/formal/verify_release.py"
 find "${REL}/frontend" -type d -exec chmod 755 {} +
 find "${REL}/frontend" -type f -exec chmod 644 {} +
+
+# Serialize link changes, verification and pruning across release attempts.
+exec 9>"${RELEASES}/.release.lock"
+flock -n 9 || { echo "Another formal release is in progress." >&2; exit 1; }
+resolve_previous
+[[ "$PREV_REL" == "$STAGED_BASE" ]] || { echo 'Release changed during staging.' >&2; exit 1; }
 
 set -a
 source /home/pamtest/pam-formal/config/web.env
@@ -313,6 +410,8 @@ if [[ ! -e "${CANONICAL}" && ! -L "${CANONICAL}" ]]; then
   rmdir -- "${CANDIDATE}"
   REL="${CANONICAL}"
 fi
+trap - EXIT
+rmdir -- "$RESERVATION"
 
 switch_current() {
   local target="$1" next="${CURRENT}.switch-${ATTEMPT}"
@@ -602,6 +701,7 @@ test "$(readlink -e -- "${CURRENT}")" = "${REL}"
 for d in "${RELEASES}/"*; do
   [[ -d "$d" && ! -L "$d" ]] || continue
   [[ "${d##*/}" =~ ^[0-9a-f]{40}(\.candidate-[0-9a-f]{32})?$ ]] || continue
+  [[ ! -d "${d}.staging" ]] || continue
   [[ "${REL}" == "$d" || "${REL}" == "$d/"* || "${PREV_REL}" == "$d" || "${PREV_REL}" == "$d/"* ]] && continue
   echo "Pruning superseded release: ${d##*/}"
   rm -rf -- "$d"
@@ -618,6 +718,8 @@ $RemoteScript = $RemoteTemplate.
     Replace('__FILE_VERSION__', $FileVersion).
     Replace('__STAGE__', $RemoteStage).
     Replace('__ATTEMPT__', $Attempt).
+    Replace('__WEB_BASE__', $WebBase).
+    Replace('__REUSE_FRONTEND__', ([int]$ReuseFrontend).ToString()).
     Replace('__MIGRATE_APPS__', ($MigrateApps -join ' ')).
     Replace('__SKIP_IDLE__', ([int]$SkipIdleCheck.IsPresent).ToString()).
     Replace('__ANNOUNCEMENT_SPLIT__', ([int]$EnableAnnouncementSplit.IsPresent).ToString()).
@@ -628,6 +730,7 @@ $RemoteScript = $RemoteTemplate.
 $RemoteScript | ssh tencent-pam "tr -d '\r' | bash -s"
 if ($LASTEXITCODE -ne 0) { throw "Remote deploy failed with exit code $LASTEXITCODE." }
 Write-Host "Formal Web release $Version ($Sha) completed and verified."
+Write-StageTime 'Remote release'
 
 if ($PublishAndroid) {
     $AndroidArgs = @{
@@ -638,9 +741,12 @@ if ($PublishAndroid) {
         SourceSha = $Sha
         ExpectedFormalSha = $Sha
     }
+    if (-not $ReuseFrontend) { $AndroidArgs.PreparedFrontendPath = $Frontend }
     try {
         & (Join-Path $PSScriptRoot 'release_android.ps1') @AndroidArgs
     } catch {
         throw "Web release $Version was verified, but Android sync failed. Retry with -SyncAndroid. $($_.Exception.Message)"
+    } finally {
+        Write-StageTime 'Android release'
     }
 }

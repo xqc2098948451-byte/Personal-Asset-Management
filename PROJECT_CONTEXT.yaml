@@ -249,8 +249,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 176,
-   "summary": "随v4.3.0移除盘中参考服务与计时器模板、发布校验和巡检依赖，并已在tencent-pam停用清理存量计时器。停用投资者账号经确认删除时，同一事务按账号清理资金状态、储蓄预留和每日资产快照。",
+   "revision": 177,
+   "summary": "发布脚本新增累计CI覆盖门禁、纯后端复用已部署前端、Web与Android共享单次安装/类型检查、Gradle构建缓存并行及远端锁外暂存解包，全部保留原有安全门禁。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -290,8 +290,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 125,
-   "summary": "调整backend-contracts超时至25分钟并纳入test_us_equity_reviewed.py黄金回归；索引工具无变更。",
+   "revision": 126,
+   "summary": "后端CI拆为4个并行分片并新增uv缓存与按需磁盘清理，前端CI启用npm与Playwright浏览器缓存，均启用PR自动取消；新增test_ci_workflow_contracts.py与发布优化回归。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -308,6 +308,7 @@
     ".github/workflows/source05-transport-admission.yml",
     "ops/tests/test_release_baselines.py",
     "ops/tests/test_release_android.py",
+    "ops/tests/test_ci_workflow_contracts.py",
     "docs/context/module-refs.md"
    ],
    "status": {
@@ -316,7 +317,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-21",
+    "as_of": "2026-12-22",
     "refs": [
      "docs/evidence/project-context-20261108.json",
      "docs/DEVELOPMENT_STATUS.md",
@@ -616,9 +617,9 @@
   "fingerprints_lf_sha256": {
    "backend": "a3a7d26d86fc60ec6e9da37d00c3da0d29e31d86a89c8d9535d2eaf7906b9374",
    "frontend": "e88399e6ff3031dc8a6958040d0c9cc8370c95b0adbcc9aebf1f2f42c0b30845",
-   "tooling": "43f719641d0b6afa777e42d4e54ad187c2d410c640cf472fe93082b1d4cfe2f6",
+   "tooling": "08c3d9c504c86c413cb654755e8a7673b138a77d0422328533797140fcd29e54",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "c4f3061bf20356185425110ac990a2a0c71c684359ff2d79238fe6cb818a44b6"
+   "references": "c6cb2881353bc91843b8f8e9fd9c5b4890b7ee8db2b62655913714715fe4efdd"
   }
  }
 }

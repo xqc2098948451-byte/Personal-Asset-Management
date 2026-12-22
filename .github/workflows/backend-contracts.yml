@@ -19,8 +19,72 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  contracts:
+  shard:
+    name: shard (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core_and_ops
+            needs_disk_headroom: true
+            targets: >-
+              tests/jobs/test_valuation_refresh.py::test_job_success_only_after_complete_publication_and_checkpoint_retry
+              tests/api/test_cashflow_commands.py::test_owner_csrf_cashflow_post_is_idempotent_and_read_only_method_rejects
+              tests/integration/test_split_backup.py::test_personal_archive_excludes_market_and_full_sqlite_but_preserves_frozen_rows
+              tests/database/test_postgresql_production.py
+              tests/release/test_release_runner.py::test_release_inventory_checks_both_postgresql_distributions
+              tests/unit/test_formal_settings.py
+              tests/api/test_display_snapshots.py::test_warm_public_variants_share_one_token_per_round
+              tests/unit/test_fund_return_parsers.py
+              tests/unit/test_advisory_fee_documents.py
+          - name: valuation_and_trials
+            needs_disk_headroom: true
+            targets: >-
+              tests/calculation/test_portfolio_trial.py
+              tests/api/test_bond_trial.py
+              tests/unit/test_performance.py
+              tests/api/test_performance_and_export.py
+              tests/unit/test_portfolio_trial.py
+              tests/api/test_portfolio_trial.py
+              tests/unit/test_portfolio_scenarios.py
+              tests/api/test_portfolio_scenarios.py
+              tests/calculation/test_fund_portfolio_projection.py
+              tests/calculation/test_valuation.py::test_confirmed_zero_position_has_no_nav_dependency_when_scoped
+              tests/integration/test_trial_v2.py::test_daily_resumes_same_ready_pair_after_encryption_interruption
+          - name: market_and_collectors
+            needs_disk_headroom: false
+            targets: >-
+              tests/collector/test_fund_announcements.py
+              tests/collector/test_us_equity_reviewed.py
+              tests/market/test_purchase_monitor_v6.py
+              tests/market/test_purchase_monitor_v6_2.py
+              tests/market/test_purchase_monitor_v8.py
+              tests/market/test_purchase_monitor_v10.py
+              tests/market/test_purchase_monitor_wave_b.py
+              tests/integration/test_calculation_closure.py::test_coverage_reads_last_bond_confirmation_available_on_valuation_date_and_replays_v1
+              tests/integration/test_calculation_closure.py::test_long_cash_ledger_captures_and_publishes_bounded_references
+          - name: integration_and_backup
+            needs_disk_headroom: true
+            targets: >-
+              tests/market/test_fund_portfolio_scope.py
+              tests/market/test_fund_portfolio_parsers.py
+              tests/market/test_fund_portfolio_collection_job.py
+              tests/api/test_fund_portfolio_overlap.py
+              tests/api/test_fund_statement_preview.py
+              tests/api/test_cash_and_coverage_reconciliation.py
+              tests/jobs/test_formal_runtime.py
+              tests/integration/test_archived_bond_capture.py
+              tests/database/test_financial_date_guard.py
+              tests/api/test_financial_state.py::test_future_financial_date_is_rejected_but_future_repayments_are_allowed
+              tests/api/test_cashflow_commands.py::test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry
+              tests/unit/test_liabilities.py::test_future_unknown_budget_preserves_proven_earlier_payments
+              tests/accounts/test_dca_deduction.py
+              tests/integration/test_split_restore.py::test_legacy_personal_sessions_verify_then_clear_in_isolated_restore
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -31,63 +95,44 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.16'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: 'backend/requirements*.lock'
       - name: Install hash-locked runtime, PostgreSQL driver and tests
-        run: python -m pip install --require-hashes -r backend/requirements-test.lock
+        run: uv pip install --system --require-hashes -r backend/requirements-test.lock
       - run: python -m pip check
       - name: Ensure runner temporary storage meets 10 GiB backup test headroom
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc && df -h /
-      - name: Verify valuation publication, write commands, personal backup and PostgreSQL binding
+        if: matrix.needs_disk_headroom
+        run: |
+          df -h /
+          avail_gb="$(df -BG --output=avail / | tail -1 | tr -dc '0-9')"
+          if [ "$avail_gb" -lt 35 ]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          fi
+          df -h /
+      - name: Run ${{ matrix.name }} contracts
         working-directory: backend
-        run: >-
-          python -m pytest -q
-          tests/jobs/test_valuation_refresh.py::test_job_success_only_after_complete_publication_and_checkpoint_retry
-          tests/api/test_cashflow_commands.py::test_owner_csrf_cashflow_post_is_idempotent_and_read_only_method_rejects
-          tests/integration/test_split_backup.py::test_personal_archive_excludes_market_and_full_sqlite_but_preserves_frozen_rows
-          tests/database/test_postgresql_production.py
-          tests/release/test_release_runner.py::test_release_inventory_checks_both_postgresql_distributions
-          tests/unit/test_formal_settings.py
-      - name: Exercise repaired valuation, cash, source evidence and backup boundaries
-        working-directory: backend
-        run: >-
-          python -m pytest -q
-          tests/calculation/test_portfolio_trial.py
-          tests/api/test_bond_trial.py
-          tests/unit/test_fund_return_parsers.py
-          tests/unit/test_advisory_fee_documents.py
-          tests/collector/test_fund_announcements.py
-          tests/collector/test_us_equity_reviewed.py
-          tests/market/test_purchase_monitor_v6.py
-          tests/market/test_purchase_monitor_v6_2.py
-          tests/market/test_purchase_monitor_v8.py
-          tests/unit/test_performance.py
-          tests/api/test_performance_and_export.py
-          tests/unit/test_portfolio_trial.py
-          tests/api/test_portfolio_trial.py
-          tests/unit/test_portfolio_scenarios.py
-          tests/api/test_portfolio_scenarios.py
-          tests/market/test_fund_portfolio_scope.py
-          tests/market/test_fund_portfolio_parsers.py
-          tests/market/test_fund_portfolio_collection_job.py
-          tests/calculation/test_fund_portfolio_projection.py
-          tests/api/test_fund_portfolio_overlap.py
-          tests/api/test_fund_statement_preview.py
-          tests/api/test_cash_and_coverage_reconciliation.py
-          tests/jobs/test_formal_runtime.py
-          tests/calculation/test_valuation.py::test_confirmed_zero_position_has_no_nav_dependency_when_scoped
-          tests/integration/test_archived_bond_capture.py
-          tests/database/test_financial_date_guard.py
-          tests/integration/test_calculation_closure.py::test_coverage_reads_last_bond_confirmation_available_on_valuation_date_and_replays_v1
-          tests/integration/test_calculation_closure.py::test_long_cash_ledger_captures_and_publishes_bounded_references
-          tests/api/test_financial_state.py::test_future_financial_date_is_rejected_but_future_repayments_are_allowed
-          tests/api/test_cashflow_commands.py::test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry
-          tests/unit/test_liabilities.py::test_future_unknown_budget_preserves_proven_earlier_payments
-          tests/api/test_display_snapshots.py::test_warm_public_variants_share_one_token_per_round
-          tests/integration/test_split_restore.py::test_legacy_personal_sessions_verify_then_clear_in_isolated_restore
-          tests/integration/test_trial_v2.py::test_daily_resumes_same_ready_pair_after_encryption_interruption
-      - name: Verify sealed releases and the preceding installed version
+        env:
+          TARGETS: ${{ matrix.targets }}
+        run: |
+          read -r -a targets <<< "$TARGETS"
+          python -m pytest -q --durations=25 --durations-min=0.5 "${targets[@]}"
+      - name: Verify releases, backups and CI workflows
+        if: matrix.name == 'core_and_ops'
         run: |
           python -B -m unittest discover -s ops/tests -p test_quality_release.py -q
           python -B -m unittest discover -s ops/tests -p test_release_baselines.py -q
           python -B -m unittest discover -s ops/tests -p test_formal_units.py -q
           python -B -m unittest discover -s ops/tests -p 'test_formal*backup.py' -q
           python -B -m unittest discover -s ops/tests -p test_pull_formal_backup.py -q
+          python -B -m unittest discover -s ops/tests -p test_release_android.py -q
+          python -B -m unittest discover -s ops/tests -p test_ci_workflow_contracts.py -q
+
+  contracts:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every backend shard to succeed
+        run: test "${{ needs.shard.result }}" = 'success'
