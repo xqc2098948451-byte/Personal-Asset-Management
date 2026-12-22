@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 197,
-   "summary": "随v4.3.2上线：启用V8核对跨页表格、红利合并与分份额限额、机构范围、黄金场内最低额及华安T类假日，含12月22日扩窗和末轮复查。",
+   "revision": 198,
+   "summary": "Wave 1（v4.3.3，未部署）：is_scope_correction补充FOREIGN_HOLIDAY_CALENDAR_ONLY修复博时UNKNOWN，扩展ANNOUNCEMENT_LANES支持next_slot安全回拨。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -53,11 +53,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-20",
+    "as_of": "2026-12-22",
     "refs": [
      "docs/evidence/formal-announcement-isolation-20261201.json",
      "docs/evidence/formal-single-round-20261126.json",
@@ -178,8 +178,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 243,
-   "summary": "随v4.3.2上线Web端：版本升至v4.3.2，纯后端及排期更新（Android维持4.3.1/51）；红利/黄金费率口径及采集操作列沿用v4.3.1。",
+   "revision": 244,
+   "summary": "随v4.3.3升级（未部署）：版本升至v4.3.3，纯后端与排期修复（Android维持4.3.1/51）。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -219,11 +219,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-21",
+    "as_of": "2026-12-22",
     "refs": [
      "backend/tests/api/test_fund_product_summary.py",
      "backend/tests/api/test_system_contracts.py",
@@ -612,11 +612,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "d73c7a0214ee5ba67d871cd8192ce33d0216eb1475ac4b60a51376d33e875d4a",
+   "backend": "229dc4a1362eeb416871902f25c89a3028f0389b6c32b500a169ef6026b6ef15",
    "frontend": "118c02b6d2b8b9ee66834488cbb9230c08ead24a12550624958e53c522059355",
    "tooling": "87b334e4cb5cb0f3c9569ffb7be4830cf4975dcc7907a4282b49b1cfd4a49e4a",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "58c4346ef7a7888d6e41000369b91b6884322e4de84b42c2bc76e09d0dbfadd8"
+   "references": "e3f2ed64e8de73123172e5bc3fb922a498aa49589e599919b33f1d4cda6a0367"
   }
  }
 }

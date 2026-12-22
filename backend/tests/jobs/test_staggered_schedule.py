@@ -343,6 +343,72 @@ def test_rolling_source_claims_do_not_spend_us_announcement_slots(env, policy, m
     assert len(SystemSetting.objects.get(pk=budget + ':gold-announcements').value['hours']) == 3
 
 
+@pytest.mark.parametrize('group,previous,last,now,expected', [
+    ('nasdaq100', '18:20', '21T20:20', '09:00', '10:20'),
+    ('sp500', '19:20', '21T21:20', '11:21', '11:20'),
+    ('nasdaq100', '18:20', '21T20:20', '13:00', '14:20'),
+    ('sp500', '19:20', '21T21:20', '13:00', '15:20'),
+    ('gold', '20:40', '22T11:08', '14:39', '14:38'),
+    ('nasdaq100', '18:20', '22T10:20', '10:21', '14:20'),
+    ('nasdaq100', '18:20', '21T20:20', '10:35', '14:20'),
+])
+def test_announcement_startup_cursor(env, policy, monkeypatch, tmp_path, group, previous, last, now, expected):
+    from uuid import uuid4
+    from pam.jobs.collection_schedule import JOB_LANES
+    from pam.jobs.formal_collection_runtime import FormalMarketRuntime
+    from pam.jobs.lease import acquire
+    from pam.jobs.models import JobDefinition, JobRun
+
+    monkeypatch.setattr(formal_collection_scope, 'verify_policy_bindings', lambda _: None)
+    start = instant('2026-12-02T00:00')
+    profile = formal_collection_scope.FormalMarketProfile(
+        instant('2026-11-26T20:00'), tmp_path, announcement_split_from=start, rolling_announcement_from=start)
+    key = f'purchase-constraint-{group}-refresh'
+    job = JobDefinition.objects.create(job_key=key, handler_key=key, start_at=start,
+        next_slot=instant('2026-12-22T' + previous), interval_seconds=3600)
+    run = JobRun.objects.create(definition=job, scheduled_slot=instant('2026-12-' + last),
+                                config_version=job.config_version, status='SKIPPED')
+    (profile.data_root / 'raw-bodies').mkdir(parents=True)
+    runtime = FormalMarketRuntime(profile)
+    runtime.token = acquire(uuid4().hex)
+    try:
+        with profile.policy_context():
+            at = instant('2026-12-22T' + now)
+            slot = instant('2026-12-22T' + expected)
+            assert dispatch_eligible(JOB_LANES[key], slot, at) == (slot <= at)
+            runtime._prime_due([job], at)
+            job.refresh_from_db()
+            assert job.next_slot == runtime.due[key] == slot
+            assert list(JobRun.objects.filter(definition=job)) == [run]
+    finally:
+        runtime.close()
+
+
+def test_announcement_rewind_rejects_stale_cursor(env, policy, monkeypatch):
+    from uuid import uuid4
+    from pam.jobs.collection_worker import IndependentSchedulerRuntime
+    from pam.jobs.lease import acquire
+    from pam.jobs.models import JobDefinition
+
+    start = instant('2026-12-02T00:00')
+    monkeypatch.setattr(formal_collection_scope, 'announcement_split_activation', lambda: start)
+    key = 'purchase-constraint-nasdaq100-refresh'
+    job = JobDefinition.objects.create(job_key=key, handler_key=key, start_at=start,
+        next_slot=instant('2026-12-22T18:20'), interval_seconds=3600)
+    runtime = IndependentSchedulerRuntime(None, handlers={key: lambda _: None})
+    runtime.token = acquire(uuid4().hex)
+    try:
+        moved = instant('2026-12-22T20:20')
+        JobDefinition.objects.filter(pk=job.pk).update(next_slot=moved)
+        with pytest.raises(ValueError, match='COLLECTION_DEFINITION_MOVED'):
+            runtime._prime_due([job], instant('2026-12-22T13:00'))
+        job.refresh_from_db()
+        assert job.next_slot == moved
+        assert key not in runtime.due
+    finally:
+        runtime.close()
+
+
 def test_expanded_announcement_grid_and_source04_buckets(env, policy, monkeypatch, tmp_path):
     from pam.jobs.collection_context import worker_context
     from pam.jobs.models import SystemSetting

@@ -11,7 +11,8 @@ from pam.market.formal_collection_window import is_supplemental_slot
 from . import collection_scope as scope
 from .collection_context import worker_context
 from .collection_diagnostics import collection_trace, error_code, record, stage
-from .collection_schedule import (FX_LANE, FX_RETRY_LOCAL_TIME, JOB_LANES, SHANGHAI, STAGGERED_LANES, YIELD_RETRY_LOCAL_TIME,
+from .collection_schedule import (ANNOUNCEMENT_LANE, ANNOUNCEMENT_LANES, FX_LANE, FX_RETRY_LOCAL_TIME, JOB_LANES, SHANGHAI,
+                                  STAGGERED_LANES, YIELD_RETRY_LOCAL_TIME,
                                   dispatch_eligible, eligible, next_slot, deadline, slots)
 from .collection_dispatch import ProcessSupervisor
 from .job_registry import JobRegistry
@@ -22,6 +23,15 @@ from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,LeaseFenceExecutor
     RunUnavailable,verify_scheduler_database)
 
 _entry=None
+
+
+def _uses_announcement_grid(lane, now):
+    if lane != ANNOUNCEMENT_LANE:
+        return lane in ANNOUNCEMENT_LANES
+    # The shared lane follows the legacy collection cadence until split activation.
+    from .formal_collection_scope import announcement_split_activation
+    cutoff = announcement_split_activation()
+    return cutoff is not None and now >= cutoff
 
 
 def advance_collection_slot(job, token, slot, *, error='COLLECTION_DEFINITION_MOVED', fence=None):
@@ -98,7 +108,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def _dispatch_floor(self, lane, now):
         from . import weekly_fund_policy as weekly
         after = now + timedelta(microseconds=1)
-        if (lane == FX_LANE or lane in STAGGERED_LANES and weekly.staggered_active_at(now)
+        if (lane == FX_LANE or _uses_announcement_grid(lane, now)
+                or lane in STAGGERED_LANES and weekly.staggered_active_at(now)
                 or lane in weekly.WEEKEND_CHANGED_LANES and weekly.weekend_active_at(now)):
             return next((slot for slot in slots(lane, now.astimezone(SHANGHAI).date())
                          if dispatch_eligible(lane, slot, now)), after)
@@ -154,8 +165,24 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
 
     def _prime_due(self, jobs, now):
         for job in jobs:
-            floor = self._initial_floor(job, now)
-            slot = job.next_slot or self._next_calendar_slot(JOB_LANES[job.job_key], floor)
+            lane = JOB_LANES[job.job_key]
+            slot = job.next_slot
+            if _uses_announcement_grid(lane, now) and (slot is None or slot > now):
+                # A wider grid can insert a window before a still-valid persisted cursor.
+                floor = max(job.start_at, self._dispatch_floor(lane, now))
+                last = JobRun.objects.filter(definition=job).order_by('-scheduled_slot').values_list(
+                    'scheduled_slot', flat=True).first()
+                if last is not None:
+                    floor = max(floor, last + timedelta(microseconds=1))
+                candidate = self._next_calendar_slot(lane, floor)
+                if slot is None:
+                    slot = candidate
+                elif candidate is not None and candidate < slot:
+                    run_short_write(lambda: advance_collection_slot(job, self.token, candidate),
+                                    idempotent=True, max_attempts=3)
+                    slot = candidate
+            elif slot is None:
+                slot = self._next_calendar_slot(lane, self._initial_floor(job, now))
             if slot is not None:
                 self.due[job.job_key] = slot
         self._refresh_calendar_due(now)

@@ -186,7 +186,7 @@ def notice_identity(payload):
 def is_scope_correction(payload):
     return (payload.get('parser_version') in SCOPE_PARSER_VERSIONS
             and payload.get('parse_status') == 'IRRELEVANT'
-            and payload.get('reason') == 'OUTSIDE_CNY_QUERY_SCOPE')
+            and payload.get('reason') in ('OUTSIDE_CNY_QUERY_SCOPE', 'FOREIGN_HOLIDAY_CALENDAR_ONLY'))
 
 
 def _notice_records(disclosures):

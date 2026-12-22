@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v4.3.2** · [版本规则](VERSIONING.md)
+**仓库软件版本 v4.3.3** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器现已切换运行 `v4.3.2`（commit `22db569b`，Web `v4.3.2` 已上线，纯后端与排期更新，Android 沿用 `4.3.1` / `versionCode: 51`，主机 `pam-formal-intraday-reference.timer` 保持停用移除态）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成并上线：
+正式服务器待切换运行 `v4.3.3`（当前在线基线为 `v4.3.2` / commit `22db569b`，Web `v4.3.2` 已上线，Android 沿用 `4.3.1` / `versionCode: 51`，主机 `pam-formal-intraday-reference.timer` 保持停用移除态）。在 `v3.2.6` 全栈架构重塑与六行债券采集底座之上，近期已累计完成：
+
+- **`v4.3.3`（Wave 1：博时美股节假日 `UNKNOWN` 修复与扩展公告采集档位回拨）**：零数据库迁移、零修改既有历史公式与冻结基线——[fund_disclosure_store.py](../backend/pam/market/fund_disclosure_store.py) `is_scope_correction()` 新增识别 `'FOREIGN_HOLIDAY_CALENDAR_ONLY'` 范围更正载荷（与 `'OUTSIDE_CNY_QUERY_SCOPE'` 同等覆盖陈旧 `UNKNOWN`），修复博时标普/纳指（`050025`/`006075`/`018738`/`016055`）因 2025 圣诞公告卡死 `UNKNOWN` 的问题；[collection_worker.py](../backend/pam/jobs/collection_worker.py) 新增 `_uses_announcement_grid()` 并在 `_dispatch_floor()` / `_prime_due()` 中将扩展后的 `ANNOUNCEMENT_LANES` 档位（如 `10:20`/`11:20`/`14:20`/`15:20`）通过 CAS `advance_collection_slot()` 安全回拨既定 `JobDefinition.next_slot`，消除新档位被旧 `18:20`/`19:20` 游标跳过问题，补充 [test_fund_announcements.py](../backend/tests/collector/test_fund_announcements.py) 与 [test_staggered_schedule.py](../backend/tests/jobs/test_staggered_schedule.py) 回归用例。
 
 - **`v4.3.2`（申购公告 `PURCHASE_MONITOR_NOTICE_V8` + 华安 `040046` T 类假日规则 + `2026-12-22` 扩窗与定投公告门禁）**：零数据库迁移、零修改既有历史公式与 `V6_1`/`V6_2`/`V7` 冻结回放语义——**公告解析规则扩充**：在 [contracts.py](../backend/pam/market/purchase_notices/contracts.py)、[parser.py](../backend/pam/market/purchase_notices/parser.py)、[v8.py](../backend/pam/market/purchase_notices/v8.py)、[v8_caps.py](../backend/pam/market/purchase_notices/v8_caps.py)、[v62.py](../backend/pam/market/purchase_notices/v62.py)、[huaan.py](../backend/pam/market/purchase_notices/huaan.py)、[purchase_monitor_store.py](../backend/pam/market/purchase_monitor_store.py) 与 [purchase_rules.py](../backend/pam/market/purchase_rules.py) 启用 `PURCHASE_MONITOR_NOTICE_V8` 覆盖红利跨份额合并限额（含 `inclusive`、显式恢复截止日、`客户服务电话` 防误杀与 `020115`/`161907` 口径对齐）、单份额限额/恢复/解除（含 `022097` 缺起始日签署版保守起算与 `023182`）、华宝/广发/招商渠道与机构排除及汇添富黄金 `164701` 场内最低额（保留 `012643` 歧义公告 `PENDING / UNRESOLVED_SHARE_SCOPE`），并在 [fund_announcements.py](../backend/pam/market/fund_announcements.py) 补齐华安 `040046` 境外主要市场节假日仅限 T 类识别；**扩窗与定投截止/门禁调整**：[collection_schedule.py](../backend/pam/jobs/collection_schedule.py)、[announcement_checks.py](../backend/pam/market/announcement_checks.py)、[collection_reports.py](../backend/pam/market/collection_reports.py)、[purchase_monitor_collection.py](../backend/pam/market/purchase_monitor_collection.py)、[formal_runtime.py](../backend/pam/jobs/formal_runtime.py) 与 [dca_deduction.py](../backend/pam/accounts/dca_deduction.py) 自 `2026-12-22` 起扩展纳指/标普（`10:20`/`11:20` 起 4 轮）与黄金（增加 `14:38`）工作日公告窗口、启用末轮目录重查，并将定投扣款截止延后至 `23:25` 及接入正式公告回执门禁。
 

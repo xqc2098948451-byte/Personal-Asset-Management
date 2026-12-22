@@ -611,9 +611,22 @@ NASDAQ_BODY = (BOSERA_BODY.replace(BOSERA_TITLE, NASDAQ_TITLE).replace('013425',
     ('016055', '1643800', NASDAQ_TITLE, NASDAQ_BODY, '030171'),
 ])
 def test_current_bosera_calendar(parent, instance, title, body, code):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from pam.market.fund_disclosure_store import disclosure_index, has_pending_announcements
+
     result = december(parent, instance, title, body)
     assert (result['parse_status'], result['reason'], result['events']) == (
         'IRRELEVANT', 'FOREIGN_HOLIDAY_CALENDAR_ONLY', [])
+    pending = december(parent, instance, title, body + '限额5元')
+    records = [SimpleNamespace(payload=payload, pk=i, observed_at=datetime(2026, 12, 19, i, tzinfo=timezone.utc))
+               for i, payload in enumerate((pending, result))]
+    day = date(2026, 12, 22)
+    affected = {'016055'} if parent == '016055' else {'050025', '006075', '018738'}
+    assert affected <= disclosure_index(records[:1], day).keys()
+    assert has_pending_announcements(records[:1], on_date=day)
+    assert not disclosure_index(records, day)
+    assert not has_pending_announcements(records, on_date=day)
     for invalid in (body.replace(code, '999999'), body.replace('12 25', '12 24'), body + '限额5元',
                     body.replace('下一开放日', '第二天'), body.replace('12月9日', '12月8日'),
                     body.replace('其他原因', '未知原因'), body + '999999'):
