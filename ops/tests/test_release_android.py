@@ -202,12 +202,13 @@ function npm.cmd {
     $global:LASTEXITCODE = 0
     if (($args[2..5] -join ' ') -eq 'ci --engine-strict=false --prefer-offline --cache' -and
         $args[6] -like '*\.npm-cache') { Write-Host 'CLEAN_INSTALL'; return }
-    if (($args[2..($args.Count-1)] -join ' ') -ne 'run build --outDir dist') { throw 'Unexpected Web build' }
+    $cmdArgs = ($args[2..($args.Count-1)] -join ' ')
+    if ($cmdArgs -notin @('run build --outDir dist', 'run build -- --outDir dist')) { throw 'Unexpected Web build' }
     Write-Host 'WEB_BUILD'
-    New-Item -ItemType File (Join-Path $args[1] 'dist\index.html') -Force | Out-Null
+    New-Item -ItemType File (Join-Path $args[1] (Join-Path 'dist' 'index.html')) -Force | Out-Null
 }
 function scp {
-    if ($args.Count -ne 3 -or $args[1] -notlike '*\frontend-dist.tar.gz') { throw 'Missing Web upload' }
+    if ($args.Count -ne 3 -or [IO.Path]::GetFileName($args[1]) -ne 'frontend-dist.tar.gz') { throw 'Missing Web upload' }
     throw 'WEB_UPLOAD_READY'
 }
 '''
@@ -377,7 +378,7 @@ function ssh {
     Write-Host 'REUSED_FRONTEND'
 }
 function scp {
-    if ($args.Count -ne 2 -or $args[0] -notlike '*\source.tar.gz') { throw 'Unexpected upload' }
+    if ($args.Count -ne 2 -or [IO.Path]::GetFileName($args[0]) -ne 'source.tar.gz') { throw 'Unexpected upload' }
     $global:LASTEXITCODE = 0
 }
 function gh {

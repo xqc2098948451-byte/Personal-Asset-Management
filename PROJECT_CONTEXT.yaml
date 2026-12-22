@@ -290,8 +290,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 127,
-   "summary": "后端CI均衡拆分为6个并行分片并新增uv缓存与按需磁盘清理，前端CI启用npm与Playwright浏览器缓存，修复Linux下PowerShell跨平台单测路径。",
+   "revision": 128,
+   "summary": "后端CI按实测均衡拆为8个并行分片（含dca_deduction三分片）并保留uv缓存与按需磁盘清理，修复Linux下pwsh与路径分隔单测，前端CI启用npm与Playwright缓存。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -617,9 +617,9 @@
   "fingerprints_lf_sha256": {
    "backend": "a3a7d26d86fc60ec6e9da37d00c3da0d29e31d86a89c8d9535d2eaf7906b9374",
    "frontend": "e88399e6ff3031dc8a6958040d0c9cc8370c95b0adbcc9aebf1f2f42c0b30845",
-   "tooling": "46a1fc28c650a2801e1d76a111db6ee685ff4f07285821d64f6d9364ad6f661d",
+   "tooling": "dc077d56e23d2ea5a12db80239be59c918fc73735984e73c005fe1ea73f73e30",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "040af1341a78be27389e20e5b68973eb155929b23c2414566548a5fb7f0dc511"
+   "references": "e68cfb278a7f0be570ab12650f2116aaa5190e3fc6dca8d2a7e83398fd67acfd"
   }
  }
 }

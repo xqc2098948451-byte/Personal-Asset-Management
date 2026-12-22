@@ -52,8 +52,36 @@ tests/api/test_display_snapshots.py::test_warm_public_variants_share_one_token_p
 tests/integration/test_split_restore.py::test_legacy_personal_sessions_verify_then_clear_in_isolated_restore
 tests/integration/test_trial_v2.py::test_daily_resumes_same_ready_pair_after_encryption_interruption
 tests/market/test_purchase_monitor_v10.py
-tests/accounts/test_dca_deduction.py
 tests/market/test_purchase_monitor_wave_b.py
+tests/accounts/test_dca_deduction.py::test_016452_t_plus_two_skips_market_holidays
+tests/accounts/test_dca_deduction.py::test_016452_workday_deduction_forecasts_and_settles_on_exact_nav
+tests/accounts/test_dca_deduction.py::test_binding_and_reversal_compare_expected_state
+tests/accounts/test_dca_deduction.py::test_binding_requires_auth_and_csrf_and_lists_owner_accounts
+tests/accounts/test_dca_deduction.py::test_binding_requires_purchase_terms_but_allows_unbinding
+tests/accounts/test_dca_deduction.py::test_bound_cash_archive_is_blocked_until_unbound
+tests/accounts/test_dca_deduction.py::test_bound_deduction_does_not_reconsume_legacy_natural_day
+tests/accounts/test_dca_deduction.py::test_cadence_uses_natural_or_subscription_dates
+tests/accounts/test_dca_deduction.py::test_cash_bridge_aligns_valuation_budget_and_forecast_after_monthly_deduction
+tests/accounts/test_dca_deduction.py::test_cash_reconciliation_anchor
+tests/accounts/test_dca_deduction.py::test_confirmed_deduction_serializes_nav_and_local_confirmation_dates
+tests/accounts/test_dca_deduction.py::test_confirmed_fund_restrictions_skip_only_when_applicable
+tests/accounts/test_dca_deduction.py::test_daily_cutoff_negative_balance_pending_conservation_and_reversal
+tests/accounts/test_dca_deduction.py::test_dca_fallback_preserves_exact_fund_calendar
+tests/accounts/test_dca_deduction.py::test_dca_fallback_requires_both_open_but_honors_a_known_closure
+tests/accounts/test_dca_deduction.py::test_dca_fallback_uses_both_markets
+tests/accounts/test_dca_deduction.py::test_explicit_gate_and_cutoff
+tests/accounts/test_dca_deduction.py::test_formal_waits_for_review_then_replays_late_disclosure
+tests/accounts/test_dca_deduction.py::test_forward_only_cutoff
+tests/accounts/test_dca_deduction.py::test_legacy_deduction_settles_using_updated_terms_without_rewriting_original
+tests/accounts/test_dca_deduction.py::test_linked_cash_transfers_keep_dca_deductions_until_balance_reconciliation
+tests/accounts/test_dca_deduction.py::test_managed_investor_cannot_read_link_or_reverse_another_book
+tests/accounts/test_dca_deduction.py::test_monitor_uncertainty_blocks_ungated_deduction
+tests/accounts/test_dca_deduction.py::test_old_pending_deductions_remain_visible_with_their_reason
+tests/accounts/test_dca_deduction.py::test_query_count_independent_of_record_count
+tests/accounts/test_dca_deduction.py::test_settlement_rounds_net_purchase_units_half_up_to_hundredths
+tests/accounts/test_dca_deduction.py::test_settlement_waits_for_open_day_confirmation_and_uses_application_nav
+tests/accounts/test_dca_deduction.py::test_share_receipt_and_overlapping_monitor
+tests/accounts/test_dca_deduction.py::test_valuation_conserves_assets_then_confirms_only_with_exact_nav
 """.split()
 
 
@@ -90,7 +118,8 @@ class WorkflowContracts(unittest.TestCase):
             [name for name, _, _ in rows],
             [
                 "core_and_ops", "valuation_and_trials", "market_and_collectors",
-                "portfolio_and_cash_api", "dca_deduction", "integration_and_backup",
+                "portfolio_and_cash_api", "dca_deduction_a", "dca_deduction_b",
+                "dca_deduction_c", "integration_and_backup",
             ],
         )
         self.assertCountEqual(
