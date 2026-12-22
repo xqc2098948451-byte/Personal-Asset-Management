@@ -26,7 +26,7 @@
   {
    "id": "collection",
    "revision": 199,
-   "summary": "v4.4.0未部署：reviewed-v2纠偏55份额；10天管理人伞形采集；V7/V9共享解析摩根1648219、大成、华泰T类及圣诞假日；修复<边界拒单。",
+   "summary": "随v4.4.0双端上线（09156ac8）：reviewed-v2纠偏55份额；10天管理人伞形采集；V7/V9共享解析摩根1648219、大成、华泰T类及圣诞假日；修复<边界拒单。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -54,7 +54,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -71,7 +71,7 @@
   {
    "id": "holdings",
    "revision": 68,
-   "summary": "v4.4.0未部署：dca_deduction与回执门禁按购买渠道校验，对齐US_EQUITY通道状态与UNKNOWN拦截。",
+   "summary": "随v4.4.0双端上线（09156ac8）：dca_deduction与回执门禁按购买渠道校验，对齐US_EQUITY通道状态与UNKNOWN拦截。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -87,7 +87,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -103,7 +103,7 @@
   {
    "id": "finance",
    "revision": 70,
-   "summary": "v4.4.0未部署：assessment按(code,channel)拆分估值执行约束缓存，消除双渠道基金误报冲突。",
+   "summary": "随v4.4.0双端上线（09156ac8）：assessment按(code,channel)拆分估值执行约束缓存，消除双渠道基金误报冲突。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -128,7 +128,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -180,7 +180,7 @@
   {
    "id": "api-ui",
    "revision": 245,
-   "summary": "v4.4.0未部署：fund-pool下发channels(direct/agent)；前端全渠道单行、分歧双行并列直销/代销，筛选兼容任一渠道。",
+   "summary": "随v4.4.0同步上线Web与Android（52）：fund-pool下发channels(direct/agent)；前端全渠道单行、分歧双行并列直销/代销，筛选兼容任一渠道。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -221,7 +221,7 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
@@ -618,7 +618,7 @@
    "frontend": "aa46f94d0018578525521de0d48bfa591bac1514ef0ea6e0fdbeea918cd4af8e",
    "tooling": "43f719641d0b6afa777e42d4e54ad187c2d410c640cf472fe93082b1d4cfe2f6",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "cf8449d351d2021f05014bc8f218da5a60e9efa4ee964b85c5957306dd29a475"
+   "references": "ed272826fb294a0b596958383da1be93242604b9ed58fb8d2cb6c0c6ecf76871"
   }
  }
 }
