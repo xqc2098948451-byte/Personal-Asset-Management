@@ -166,3 +166,58 @@ def test_same_instant_is_not_proof_of_recovery(admin):
     segment, = admin.get(PATH, query).json()['data']['segments']
     assert segment['had_failure'] and segment['latest_status'] == 'FAILED'
     assert not segment['recovered_in_bucket']
+
+
+def test_v3_latest_failure_and_measured_counts(admin):
+    from pam.market.models import SourceRefreshState
+
+    job = JobDefinition.objects.create(job_key='calendar-refresh', handler_key='calendar-refresh',
+                                       start_at=AT, interval_seconds=3600)
+    runs = []
+    for i, status in enumerate(('FAILED', 'SKIPPED', 'FAILED', 'SUCCEEDED')):
+        at = AT + timedelta(seconds=i)
+        runs.append(JobRun.objects.create(definition=job, scheduled_slot=at, config_version=1,
+                                          status=status, finished_at=at))
+    policy = SourceRefreshPolicy.objects.create(policy_id='private')
+    SourceRefreshAttempt.objects.create(policy=policy, policy_version=1, source_id='SOURCE05',
+        local_date=AT.date(), local_hour=1, reserved_at=AT, claimed_at=AT,
+        completed_at=AT+timedelta(seconds=1), phase='COMPLETED', outcome='OK', host_id='private')
+    for key in ('calendar', 'email_alerts'):
+        SourceRefreshState.objects.create(key='source:' + key, scope='source', identifier=key,
+            payload=dict(last_attempt=AT.isoformat(), error='FAILED', host='private'))
+    response = admin.get(PATH, {'v': '3'})
+    assert response.json()['schema_version'] == 'system-monitor-v3'
+    assert b'private' not in response.content and b'account_id' not in response.content
+    rows = {r['entity']: r for r in response.json()['data']['segments']}
+    assert rows['job:calendar-refresh'] == dict(index=287, entity='job:calendar-refresh', status='FAILED',
+        had_failure=True, latest_status='SUCCEEDED', recovered_in_bucket=True, sample_run_id=str(runs[-1].pk),
+        failed_run_id=str(runs[2].pk), succeeded_count=1, failed_count=2, skipped_count=1)
+    for entity in ('source:calendar', 'service:email_alerts', 'source:SOURCE05'):
+        row = rows[entity]
+        assert row['failed_run_id'] is None
+        assert row['succeeded_count'] == int(entity == 'source:SOURCE05')
+        assert row['failed_count'] == row['skipped_count'] == 0
+        assert row['had_failure'] == (entity != 'source:SOURCE05')
+
+
+@pytest.mark.parametrize('cap', [1, 2])
+def test_v3_truncated_job_counts_and_failure_use_only_retained_runs(admin, monkeypatch, cap):
+    monkeypatch.setattr(timeline, 'ROW_CAP', cap)
+    job = JobDefinition.objects.create(job_key='calendar-refresh', handler_key='calendar-refresh',
+                                       start_at=AT, interval_seconds=3600)
+    runs = []
+    for i, status in enumerate(('FAILED', 'FAILED', 'SUCCEEDED')):
+        at = AT + timedelta(seconds=i)
+        runs.append(JobRun.objects.create(definition=job, scheduled_slot=at, config_version=1,
+                                          status=status, finished_at=at))
+    data = admin.get(PATH, {'v': '3', 'entity_type': 'job', 'entity_id': job.job_key}).json()['data']
+    assert data['truncated'] and data['truncation']['tables'] == ['JobRun']
+    assert data['truncation']['row_cap'] == cap
+    segment, = data['segments']
+    bucket = data['job_buckets'][segment['index']]
+    assert bucket['succeeded'] == segment['succeeded_count'] == 1
+    assert bucket['failed'] == segment['failed_count'] == cap - 1
+    assert bucket['skipped'] == segment['skipped_count'] == 0
+    assert segment['sample_run_id'] == str(runs[-1].pk)
+    assert segment['had_failure'] == segment['recovered_in_bucket'] == (cap == 2)
+    assert segment['failed_run_id'] == (str(runs[1].pk) if cap == 2 else None)

@@ -36,9 +36,9 @@ describe('same-origin authentication and recoverable memory', () => {
     expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe('"trace"')
     await expect(client.request(path)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
   })
-  it('isolates v2 timeline validators by account and requires the matching ETag', async () => {
-    const path = '/api/v1/system/monitor/timeline/?v=2&window=24h'
-    const body = { schema_version: 'system-monitor-v2', data: { buckets: [], requests: [] } }
+  it.each([2, 3])('isolates v%i timeline validators by account and requires the matching ETag', async version => {
+    const path = `/api/v1/system/monitor/timeline/?v=${version}&window=24h`
+    const body = { schema_version: `system-monitor-v${version}`, data: { buckets: [], requests: [] } }
     const headers = { ETag: '"timeline"' }
     const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(body), { headers }))
       .mockResolvedValueOnce(new Response(null, { status: 304, headers }))

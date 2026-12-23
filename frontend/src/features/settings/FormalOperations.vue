@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { bucketLabel, resourcePath, type HostHistory } from './monitor-series'
+import { bucketLabel, resourceSeries, type HostHistory } from './monitor-series'
 import type { AdminHealth, AdminSettings } from './contracts'
 import { operationalLabel, operationalReason, runtimeReasons, troubleshooting, when } from './format'
 
@@ -106,7 +106,7 @@ function resource(label: string, remainderLabel: string, free?: number | null, t
 const trends = computed(() => {
   const data = props.history
   return data && Date.parse(data.end) - Date.parse(data.start) === 86400000
-    ? [resourcePath(data, 'memory_usage_pct'), resourcePath(data, 'disk_usage_pct')] : []
+    ? [resourceSeries(data, 'memory_usage_pct'), resourceSeries(data, 'disk_usage_pct')] : []
 })
 const resources = computed(() => [
   resource('内存使用率', '可用 / 总量', runtime.value?.memory_available_bytes, runtime.value?.memory_total_bytes),
@@ -170,10 +170,11 @@ const resources = computed(() => [
             <dd class="usage-value">{{ usage == null ? '待核实' : usage + '%' }}</dd>
             <dd v-if="usage != null" class="usage-bar"><progress :aria-label="label" :value="usage" :data-level="level" max="100"></progress></dd>
             <dd v-if="history && trends[i]" class="usage-detail">
-              <svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="label + ' 24 小时趋势'">
-                <path :d="trends[i]" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+              <svg class="spark" role="img" :aria-label="label + ' 24 小时趋势'">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path :d="trends[i].path" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" /></svg>
+                <circle v-for="dot in trends[i].dots" :key="dot.x" :cx="dot.x + '%'" :cy="dot.y + '%'" r="2.5" fill="currentColor" />
               </svg>
-              <small>24 小时 · 截至 {{ bucketLabel(history.end) }}</small>
+              <small>最近 24 小时主机水位（截至 {{ bucketLabel(history.end) }}）</small>
             </dd>
             <dd class="usage-detail"><small>{{ remainderLabel }} {{ size(free) }} / {{ size(total) }}</small></dd>
           </div>

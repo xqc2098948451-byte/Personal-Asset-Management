@@ -31,7 +31,8 @@ export function historicalGraph(graph: Topology, data: Timeline | undefined, at:
       return { id: node.id, label: node.label, type: node.type, lanes: node.lanes,
         jobKey: node.jobKey, sourceIdentifier: node.sourceIdentifier, status: segment?.latest_status ?? 'UNKNOWN',
         hadFailure: segment?.had_failure, recoveredInBucket: segment?.recovered_in_bucket,
-        runId: segment?.sample_run_id ?? undefined, evidence: segment ? 'OBSERVED' : 'DECLARED' }
+        runId: segment?.sample_run_id ?? undefined, faultRunId: segment?.failed_run_id ?? undefined,
+        evidence: segment ? 'OBSERVED' : 'DECLARED' }
     }),
     edges: graph.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target))
       .map(edge => ({ ...edge, evidence: 'DECLARED' })),
@@ -48,7 +49,12 @@ export function position(data: HostHistory, at: string) {
 }
 
 export function resourcePath(data: HostHistory, key: HostMetric) {
+  return resourceSeries(data, key)?.path ?? ''
+}
+
+export function resourceSeries(data: HostHistory, key: HostMetric) {
   let previous: number | undefined
+  const dots: { x: number; y: number }[] = []
   const commands: string[] = []
   for (const point of data.runtime) {
     const value = point[key]
@@ -58,8 +64,10 @@ export function resourcePath(data: HostHistory, key: HostMetric) {
       continue
     }
     const connected = previous !== undefined && time - previous < 600000
+    if (!connected) dots.push({ x: position(data, point.at), y: 100 - value })
+    else if (commands.at(-1)?.startsWith('M')) dots.pop()
     commands.push((connected ? 'L' : 'M') + position(data, point.at).toFixed(4) + ' ' + (100 - value))
     previous = time
   }
-  return commands.some(command => command.startsWith('L')) ? commands.join(' ') : ''
+  return commands.length ? { path: commands.some(command => command.startsWith('L')) ? commands.join(' ') : '', dots } : undefined
 }

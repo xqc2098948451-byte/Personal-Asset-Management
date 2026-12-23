@@ -4,17 +4,17 @@ import { init } from '../../charts/graph-echarts'
 import { graphHeight, monitorOptions } from '../../charts/monitor-options'
 import { holdingFundName } from '../equity/fund-names'
 import { theme } from '../theme/seasonal-theme'
-import { historicalGraph, bucketLabel } from './monitor-series'
+import { bucketLabel } from './monitor-series'
 import { operationalLabel, when } from './format'
 import { api } from '../../api/client'
 import { monitorJobs, readSourcePage, type Timeline } from './contracts'
-import { indexEdges, compactTopology, pathDiagnosis, verdictLabels, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
+import { historicalTopology, indexEdges, compactTopology, pathDiagnosis, verdictLabels, focusPath, needsAttention, type Entity, type Hops, type Topology } from './monitor-topology'
 import type { MonitorSelection } from './useMonitorSelection'
 
 const props = defineProps<{ graph: Topology; timeline?: Timeline; selection: MonitorSelection; historical: boolean; problemIds?: Map<string, string> }>()
 const emit = defineEmits<{ clearCursor: []; selectEntity: [node?: Entity, lane?: string]; hops: [value: Hops]; task: [lane: string, open: boolean, jobKey?: string, runId?: string]; problems: [ids: string[]] }>()
 const graph = computed(() => props.selection.cursorAt
-  ? historicalGraph(props.graph, props.timeline, props.selection.cursorAt) : props.graph)
+  ? historicalTopology(props.graph, props.timeline, props.selection.cursorAt) : props.graph)
 const expanded = ref(true)
 const all = ref(false)
 const mobile = ref(false)
@@ -88,6 +88,9 @@ const grouped = computed(() => {
   return directory.value.map(group => ({ ...group, items: group.items.filter(node => !shown.has(node.id)) }))
     .filter(group => group.items.length)
 })
+const hiddenHealthy = computed(() => grouped.value.reduce((sum, group) => sum +
+  group.items.filter(n => ['HEALTHY', 'SUCCEEDED', 'CHANGED', 'UNCHANGED'].includes(n.status)).length, 0))
+const hiddenOther = computed(() => graph.value.nodes.length - visible.value.nodes.length - hiddenHealthy.value)
 function laneLabel(lane: string) {
   return byId.value.get('dataset:' + lane)?.label ?? byId.value.get('service:' + lane)?.label ?? '关联任务'
 }
@@ -97,6 +100,14 @@ const sections = computed(() => [
   { title: '下游', ids: path.value.downstream },
 ])
 const adjacency = computed(() => indexEdges(graph.value.edges))
+const counts = computed(() => {
+  const id = current.value?.id ?? ''
+  const up = new Set(adjacency.value.reverse.get(id)?.map(e => e.source))
+  const down = new Set(adjacency.value.forward.get(id)?.map(e => e.target))
+  const direct = new Set([...up, ...down])
+  const faults = graph.value.nodes.filter(n => direct.has(n.id) && n.evidence === 'OBSERVED' && needsAttention(n)).length
+  return { up: up.size, down: down.size, faults }
+})
 const upstreamIds = computed(() => new Set(path.value.upstream))
 function pathEvidence(id: string) {
   const upstream = upstreamIds.value.has(id)
@@ -204,7 +215,7 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
         <button v-for="value in (['full', 1] as const)" :key="value" type="button" :aria-pressed="selection.hops === value" @click="emit('hops', value)">{{ value === 1 ? '一跳' : '完整路径' }}</button>
         <button v-if="!mobile" type="button" @click="resetView()">重置视角</button>
         <button v-if="!mobile" type="button" :aria-pressed="!fit" @click="resetView(!fit)">{{ fit ? '100%' : '适配画布' }}</button>
-        <button v-if="!mobile && graph.nodes.length > 40" type="button" @click="all = !all">{{ all ? '精简视图' : '展开全部' }} · {{ visible.nodes.length }}/{{ graph.nodes.length }}</button>
+        <button v-if="!mobile && graph.nodes.length > 40" type="button" @click="all = !all"><span v-if="!all && hiddenOther">另有 {{ hiddenOther }} 个其他节点 · </span><span v-if="!all && grouped.length">已收起 {{ hiddenHealthy }} 个正常节点 · </span>{{ all ? '精简视图' : '展开全部' }} · {{ visible.nodes.length }}/{{ graph.nodes.length }}</button>
       </div>
       <div class="layout">
         <div v-if="mobile" class="paths" aria-label="上下游路径">
@@ -217,7 +228,14 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
           </details>
         </div>
         <div v-else>
-          <small>实线 · 实测关联 / 虚线 · 声明依赖 / 红色 · 需关注。拖动平移，滚轮缩放，重置视角适配画布。</small>
+          <div class="legend" aria-label="血缘图例">
+            <span style="color:var(--pam-danger)">◆ 实心菱形 持续故障</span>
+            <span style="color:var(--pam-warning)">◇ 空心橙菱 曾失败已恢复</span>
+            <span>○ 空心圆 未知</span><span>■ 方块 已停用</span>
+            <span style="color:var(--pam-success)">● 正常</span>
+            <span>━ 实线 实测关联</span><span>┄ 虚线 声明依赖</span>
+          </div>
+          <small>拖动平移，滚轮缩放，重置视角适配画布。</small>
           <div class="columns"><span>来源</span><span>任务</span><span>数据集</span><span>使用方</span><span>服务</span></div>
           <div class="viewport" tabindex="0" role="region" aria-label="血缘图，可用上方列表定位节点">
             <div ref="canvas" aria-hidden="true" :style="{ height: canvasHeight + 'px' }" />
@@ -259,6 +277,14 @@ onBeforeUnmount(() => { dispose(); media?.removeEventListener?.('change', syncMe
           <details v-else :key="current.id"><summary>技术标识</summary>{{ current.id }}</details>
           <small>{{ types[current.type] }}</small>
           <h3>{{ current.label }}</h3>
+          <small>直接上游 {{ counts.up }} · 直接下游 {{ counts.down }} · 相邻已确认故障 {{ counts.faults }}</small>
+          <template v-if="selection.cursorAt && current.runId">
+            <p>时段内最新运行 · {{ current.runId }}<span v-if="current.recoveredInBucket">（已恢复，非失败运行）</span></p>
+            <button v-if="current.jobKey && monitorJobs.includes(current.jobKey) && current.lanes.length"
+              type="button" aria-haspopup="dialog" @click="emit('task', current.lanes[0], true, current.jobKey, current.runId)">追踪时段内最新运行</button>
+          </template>
+          <button v-if="selection.cursorAt && current.faultRunId && current.jobKey && monitorJobs.includes(current.jobKey) && current.lanes.length"
+            type="button" aria-haspopup="dialog" @click="emit('task', current.lanes[0], true, current.jobKey, current.faultRunId)">追踪时段内失败运行</button>
           <p v-if="current.hadFailure">{{ current.recoveredInBucket ? '时段内曾失败，随后成功' : '时段内有失败记录' }}</p>
           <dl>
             <dt>状态</dt><dd>{{ operationalLabel(current.status) }}</dd>
@@ -350,4 +376,5 @@ dd { margin: 0; text-align: right; }
 .columns span + span { border-left:1px solid var(--pam-border); }
 .viewport { border:1px solid var(--pam-border-soft); border-top:0; border-radius:0 0 6px 6px; }
 aside details { overflow-wrap:anywhere; font-size:12px; color:var(--pam-muted); }
+.legend { display: flex; gap: 4px 14px; flex-wrap: wrap; color: var(--pam-muted); font-size: 12px; }
 </style>

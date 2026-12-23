@@ -230,6 +230,9 @@ it('prioritizes protective stops, separates alerts and distinguishes previous re
   const wrapper = mount(AdminSystemView)
   try {
     await flushPromises()
+    const anchors = wrapper.findAll('nav[aria-label="桌面监控分区"] a').map(link => link.attributes('href'))
+    expect(anchors).toEqual(['#sec-overview', '#sec-timeline', '#sec-tasks', '#sec-lineage', '#sec-ops'])
+    for (const anchor of anchors) expect(wrapper.findAll(anchor!)).toHaveLength(1)
     const cards = wrapper.findAll('[data-priority]')
     expect(cards).toHaveLength(3)
     expect(cards[0].text()).toContain('切勿自行删除 STOP_REQUESTED 锁文件')
@@ -291,5 +294,11 @@ it('routes priority actions directly without opening the problem list', async ()
     expect(panel.emitted('selectEntity')).toEqual([[row]])
     expect(panel.emitted('trace')).toEqual([[row]])
     expect(panel.get('dialog').attributes('open')).toBeUndefined()
+    await panel.setProps({ problems: [
+      { ...row, kind: '运行异常', id: 'runtime', title: '巡检异常' },
+      { ...row, reason: 'LOW_DISK_SPACE' },
+    ] })
+    expect(panel.get('[data-priority] h3').text()).toContain(row.title)
+    expect(panel.get('.issue-summary strong').text()).toContain('核对采集结果')
   } finally { panel.unmount() }
 })

@@ -8,14 +8,29 @@ import type { Theme } from '../features/theme/seasonal-theme'
 const columns: Record<EntityType, number> = { source: 0, job: 1, dataset: 2, consumer: 3, service: 4 }
 // Mirror the solid theme.css tokens. SVG presentation attributes require resolved colors.
 const colors = {
-  light: { success: '#0F766E', ink: '#17192E', muted: '#656B8A', accent: '#4E46B4', warning: '#AA6100', danger: '#B83344', surface: '#FDFDFF' },
-  dark: { success: '#34D399', ink: '#F8FAFC', muted: '#90A0BA', accent: '#818CF8', warning: '#FBBF24', danger: '#FB7185', surface: '#171E2E' },
+  light: { success: '#0F766E', ink: '#090D16', muted: '#59677B', accent: '#2563EB', warning: '#B46A14', danger: '#B83344', surface: '#FFFFFF' },
+  dark: { success: '#34D399', ink: '#F9FAFB', muted: '#90A0BA', accent: '#38BDF8', warning: '#FBBF24', danger: '#FB7185', surface: '#12151C' },
+}
+
+function resolvedColors(theme: Theme) {
+  const palette = { ...colors[theme] }
+  if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return palette
+  const style = getComputedStyle(document.documentElement)
+  for (const key of Object.keys(palette) as (keyof typeof palette)[]) {
+    const value = style?.getPropertyValue?.('--pam-' + key)?.trim()
+    if (value && !value.includes('var(')) palette[key] = value
+  }
+  return palette
 }
 
 export function monitorOptions(graph: Topology, path: Set<string>, selected: string | null, theme: Theme, width: number, height = graphHeight(graph)) {
-  const palette = colors[theme]
+  const palette = resolvedColors(theme)
   const names = new Map(graph.nodes.map(node => [node.id, operationalLabel(node.label)]))
   const index = indexEdges(graph.edges)
+  const oneHopNeighborIds = new Set([
+    ...(index.forward.get(selected ?? '') ?? []).map(edge => edge.target),
+    ...(index.reverse.get(selected ?? '') ?? []).map(edge => edge.source),
+  ])
   const cell = width / 5
   const rank = (id: string) => id === selected ? 0 : path.has(id) ? 1 : 2
   const ordered = [...graph.nodes].sort((a, b) => rank(a.id) - rank(b.id))
@@ -78,20 +93,27 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
       const col = columns[node.type]
       const active = path.has(node.id)
       const gap = available / Math.max(1, groups[col].length - 1)
-      const showLabel = gap >= 16 || selected === node.id
+      const recovered = !fault && !!(node.hadFailure && node.recoveredInBucket)
+      const unknown = node.status === 'UNKNOWN' || node.status === 'NEVER_RUN'
+      const disabled = node.status === 'DISABLED'
+      const showLabel = gap >= 16 || selected === node.id || fault || recovered || oneHopNeighborIds.has(node.id)
+      const color = fault ? palette.danger : recovered ? palette.warning : unknown || disabled ? palette.muted : palette.success
+      const hollow = recovered || (unknown && !fault)
       const opacity = !path.size || active ? 1 : 0.24
       return {
         id: node.id, name: node.id, x: col * cell,
         y: y.get(node.id)!,
-        symbol: fault ? 'diamond' : 'circle',
-        symbolSize: selected === node.id ? 22 : Math.min(fault ? 18 : 13, Math.max(5, gap - 5)),
-        itemStyle: { opacity, color: fault ? palette.danger : active ? palette.accent : palette.muted,
-          borderWidth: selected === node.id ? 4 : fault ? 3 : 1,
-          borderColor: selected === node.id ? palette.accent : fault ? palette.danger : palette.surface },
+        symbol: fault || recovered ? 'diamond' : disabled ? 'rect' : 'circle',
+        symbolSize: selected === node.id ? 22 : Math.min(fault || recovered ? 18 : 13, Math.max(5, gap - 5)),
+        itemStyle: { opacity, color: hollow ? palette.surface : color,
+          borderWidth: selected === node.id ? 4 : hollow ? 2 : 1,
+          borderColor: color },
         label: { show: showLabel, position: compact ? 'right' : 'bottom', color: palette.ink,
           width: Math.max(1, cell - (compact ? 36 : 10)), overflow: 'truncate',
           opacity, fontWeight: fault ? 'bold' : 'normal', formatter: () => operationalLabel(node.label) },
-        tooltip: { formatter: () => [names.get(node.id), operationalLabel(node.status), operationalLabel(node.evidence)].join('\n') },
+        tooltip: { formatter: () => [names.get(node.id), operationalLabel(node.status), operationalLabel(node.evidence),
+          fault && node.hadFailure && '时段内有失败记录，未观察到恢复',
+          recovered && '时段内曾失败已恢复，样本为时段内最新运行'].filter(Boolean).join('\n') },
       }
     }),
     links: graph.edges.map(edge => {
@@ -112,10 +134,19 @@ export function graphHeight(graph: Topology) {
   return Math.max(4, ...counts) * 54 + 18
 }
 
+function statusBar(b: Timeline['buckets'][number], palette: typeof colors[Theme]) {
+  const kind = b.failed ? b.succeeded ? '混合' : '失败'
+    : b.succeeded ? '成功' : b.skipped ? '跳过' : b.n ? '结果未知' : '无记录'
+  const color = { 混合: palette.warning, 失败: palette.danger, 成功: palette.success,
+    跳过: palette.muted, 结果未知: palette.muted, 无记录: palette.muted }[kind]
+  return { value: 1, itemStyle: { color, opacity: kind === '无记录' ? 0.12 : kind === '结果未知' ? 0.45 : 1 },
+    tooltip: { formatter: bucketLabel(b.at) + ' · ' + kind + '\n成功 ' + b.succeeded + ' · 失败 ' + b.failed + ' · 跳过 ' + b.skipped } }
+}
+
 export function timelineOptions(data: Timeline, theme: Theme, cursor: string | null, tab?: Lane, metric: 'jobs' | 'requests' = 'jobs') {
   const requests = metric === 'requests' && data.requests
   const buckets = requests || data.buckets
-  const palette = colors[theme]
+  const palette = resolvedColors(theme)
   const groups = tab ? [tab] : lanes
   const labels = buckets.map(b => bucketLabel(b.at))
   const series: (BarSeriesOption | LineSeriesOption)[] = []
@@ -127,20 +158,20 @@ export function timelineOptions(data: Timeline, theme: Theme, cursor: string | n
     const first = series.length
     if (group === '状态') {
       series.push({ ...common, type: 'bar', name: '状态', barWidth: '100%',
-        data: buckets.map(b => ({ value: 1, itemStyle: {
-          color: b.failed ? palette.danger : b.skipped ? palette.muted : b.succeeded ? palette.success : palette.muted,
-          opacity: b.failed || b.succeeded || b.skipped ? 1 : 0.12,
-        }, tooltip: { formatter: b.failed ? '失败' : b.skipped ? '跳过' : b.succeeded ? '成功' : '暂无样本或未知' } })) })
+        data: buckets.map(b => statusBar(b, palette)) })
     } else if (group === '执行次数') {
       for (const [field, name, color] of [['succeeded', '成功', palette.success], ['failed', '失败', palette.danger],
         ['skipped', '跳过', palette.muted]] as const)
         series.push({ ...common, type: 'bar', name, stack: 'outcomes', itemStyle: { color }, data: buckets.map(b => b[field]) })
       if (!requests) series.push({ ...common, type: 'line', name: '重试', showSymbol: false, color: palette.accent,
-        data: buckets.map(b => b.retries) })
+        lineStyle: { type: 'dashed' }, data: buckets.map(b => b.retries) })
     } else {
       for (const [field, name, color] of [['p50_ms', '中位耗时', palette.success], ['p95_ms', '95分位慢耗时', palette.accent]] as const)
         series.push({ ...common, type: 'line', name, color, symbol: 'circle', symbolSize: 4, showAllSymbol: true,
-          data: buckets.map(b => b[field]) })
+          lineStyle: field === 'p50_ms' ? { width: 1.5, type: 'solid' } : { width: 2.5, type: 'dashed' },
+          connectNulls: false,
+          data: buckets.map(b => !b.n ? null : { value: b[field], symbol: b.n < 20 ? 'emptyCircle' : 'circle',
+            symbolSize: b.n < 20 ? 5 : 4 }) })
     }
     series[first].markLine = { symbol: 'none', label: { show: false }, data: marks }
   })

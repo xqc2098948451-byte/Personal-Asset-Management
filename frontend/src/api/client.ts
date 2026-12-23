@@ -77,7 +77,7 @@ function optionalRecord(value: unknown): Record<string, unknown> | undefined {
 const record = (value: unknown) => optionalRecord(value) ?? {}
 
 function monitorSchema(version: unknown) {
-  return version === 'system-monitor-v1' || version === 'system-monitor-v2'
+  return version === 'system-monitor-v1' || version === 'system-monitor-v2' || version === 'system-monitor-v3'
 }
 
 export class ApiClient {

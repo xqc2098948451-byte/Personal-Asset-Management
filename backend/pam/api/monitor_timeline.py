@@ -55,7 +55,8 @@ def build(query):
     window = query.get('window', '24h')
     kind = query.get('entity_type', 'all')
     key = query.get('entity_id')
-    v2 = query.get('v') == '2'
+    v3 = query.get('v') == '3'
+    v2 = v3 or query.get('v') == '2'
     entities = V2_ENTITIES if v2 else ENTITIES
     if window not in WINDOWS or kind not in entities or (key is not None and key not in entities[kind]):
         raise AssetReadError('INVALID_REQUEST')
@@ -67,6 +68,8 @@ def build(query):
     request_samples = [[] for _ in buckets] if v2 else samples
     evidence = {}
     latest = {}
+    measured = {}
+    failed_runs = {}
     capped = []
     truncated = False
 
@@ -92,6 +95,12 @@ def build(query):
         if metric:
             target[i][status.lower()] += 1
             target[i]['coalesced_slots'] += slots
+            if v3:
+                counts = measured.setdefault((i, entity), [0, 0, 0])
+                counts[STATES.index(status)] += 1
+                if status == 'FAILED' and entity.startswith('job:'):
+                    # project() yields newest finished_at first, then descending PK.
+                    failed_runs.setdefault((i, entity), run_id)
         if v2:
             # Equal timestamps cannot establish recovery. Keep the worse outcome on ties.
             previous = latest.get((i, entity))
@@ -217,6 +226,11 @@ def build(query):
             failed = segment['status'] == 'FAILED'
             segment.update(latest_status=status, had_failure=failed,
                            recovered_in_bucket=failed and status == 'SUCCEEDED', sample_run_id=run)
+            if v3:
+                point = segment['index'], segment['entity']
+                succeeded, skipped, failures = measured.get(point, (0, 0, 0))
+                segment.update(failed_run_id=failed_runs.get(point), succeeded_count=succeeded,
+                               failed_count=failures, skipped_count=skipped)
         if len(annotations) > EVENT_CAP:
             capped.append('MaintenanceRecord')
         data.update(job_buckets=data.pop('buckets'), source_buckets=requests,

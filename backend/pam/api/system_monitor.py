@@ -90,10 +90,12 @@ def _read(request, run_id=None, *, history=False, sources=False):
     except (DatabaseError, ValueError, TypeError, OverflowError):
         return error(request, 'MONITOR_UNAVAILABLE', 'Monitor unavailable.', 503)
     rows = [data['run']] if run_id else data.get('runs', [])
-    schema = 'system-monitor-v2' if history and query.get('v') == '2' else SCHEMA
+    schema = SCHEMA
+    if history and query.get('v') in ('2', '3'):
+        schema = 'system-monitor-v' + query['v']
     response = envelope_response(request, data, schema)
     if history or (rows and all(row['status'] in monitor_trace.TERMINAL for row in rows)):
-        digest = salted_hmac(SCHEMA, json.dumps([str(request.user.pk), data], sort_keys=True),
+        digest = salted_hmac(schema if schema == 'system-monitor-v3' else SCHEMA, json.dumps([str(request.user.pk), data], sort_keys=True),
                              algorithm='sha256').hexdigest()
         tag = f'"{digest}"'
         if request.headers.get('If-None-Match') == tag:

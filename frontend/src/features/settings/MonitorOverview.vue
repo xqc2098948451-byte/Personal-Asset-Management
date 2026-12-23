@@ -29,20 +29,22 @@ function locate(problem: Problem) {
 }
 
 const categories = computed(() => problemGroups(props.problems))
-const highest = computed(() => categories.value[0])
 const severity = { 运行异常: '高', 采集异常: '高', 无法判断: '中', 资料待补: '低' } as const
-const priority = computed(() => {
-  const ordered = categories.value.flatMap(group => group.rows)
+function rankProblem(a: Problem, b: Problem) {
   const rank = (row: Problem) => ['STOP_REQUESTED', 'STOP_REQUIRED'].includes(row.reason ?? '') ? 0
     : ['LOW_DISK_SPACE', 'FORMAL_POSTGRES_DOWN', 'FORMAL_TLS_EXPIRED'].includes(row.reason ?? '') ? 1
       : row.kind === '运行异常' ? 2 : row.kind === '采集异常' ? 3 : row.kind === '无法判断' ? 4 : 5
-  return ordered.sort((a, b) => rank(a) - rank(b)).slice(0, 3)
-})
+  return rank(a) - rank(b)
+}
+const ordered = computed(() => categories.value.flatMap(group => group.rows).sort(rankProblem))
+const priority = computed(() => ordered.value.slice(0, 3))
 const verdict = computed(() => {
-  if (priority.value[0]?.reason === 'STOP_REQUESTED') return '系统已请求停采，请先联系维护者'
-  if (!highest.value) return ''
+  const first = priority.value[0]
+  if (!first) return ''
+  if (first.reason === 'STOP_REQUESTED') return '系统已请求停采，请先联系维护者'
+  if (first.reason === 'STOP_REQUIRED') return '需要停采保护，请先联系维护者'
   return { 运行异常: '部分服务或任务异常，请优先处理', 采集异常: '部分数据未能更新，请核对采集结果',
-    无法判断: '部分状态无法确认，请先复查', 资料待补: '部分资料待核对' }[highest.value.kind]
+    无法判断: '部分状态无法确认，请先复查', 资料待补: '部分资料待核对' }[first.kind]
 })
 const urgency = { 高: '优先处理', 中: '尽快核实', 低: '稍后核对' }
 function priorityAction(row: Problem) {
@@ -102,7 +104,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
     <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
     <small v-if="staleMessage" role="status" data-snapshot-stale :title="staleTitle">{{ staleMessage }}</small>
   </div>
-  <section class="monitor-summary bento-card" data-monitor-summary aria-labelledby="monitor-overview-title">
+  <section :id="formal ? 'sec-overview' : undefined" class="monitor-summary bento-card" data-monitor-summary aria-labelledby="monitor-overview-title">
     <h2 id="monitor-overview-title">运行概况与需处理事项</h2>
     <div class="monitor-stats" :class="{ 'monitor-readings': formal }">
       <div v-if="formal" class="monitor-checked">
@@ -143,7 +145,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
           <dt>影响</dt><dd>{{ row.impact }}</dd>
           <dt>建议</dt><dd>{{ priorityAction(row) }}</dd>
         </dl>
-        <div v-if="topology || traceLanes?.has(row.id)" class="priority-actions">
+        <div v-if="topology || traceLanes?.has(row.id)" class="priority-actions" data-priority-actions>
           <button v-if="topology" type="button" @click="emit('selectEntity', row)">定位血缘</button>
           <button v-if="traceLanes?.has(row.id)" type="button" aria-haspopup="dialog" @click="emit('trace', row)">执行追踪</button>
         </div>

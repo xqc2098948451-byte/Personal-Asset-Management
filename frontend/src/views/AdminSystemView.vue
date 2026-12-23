@@ -177,13 +177,14 @@ function inspectHistory(range: string, at: string | null, data?: Timeline) {
   else if (!busy.value || healthData.value) playbackCatalog.value ??= topology.value
   selection.range = range
   selection.cursorAt = at
-  timeline.value = at ? data : undefined
+  if (data) timeline.value = data
 }
 // A restored timeline can arrive before the initial health catalog.
 watch(busy, loading => {
   if (!loading && selection.cursorAt) playbackCatalog.value ??= topology.value
 })
 const laneFilter = ref<string | null>(null)
+const locateSequence = ref(0)
 const openTask = ref<{ lane: string; trace?: boolean; jobKey?: string; runId?: string } | null>(null)
 const traceLanes = computed(() => {
   const result = new Map<string, string>()
@@ -202,6 +203,12 @@ function traceProblem(problem: MonitorProblem) {
 function choose(node?: Entity, lane?: string) {
   selectEntity(node, lane)
   laneFilter.value = null
+}
+function inspectCell(at: string, id: string) {
+  if (!timelinePanel.value?.selectAt(at)) return
+  const node = (playbackCatalog.value ?? topology.value).nodes.find(node => node.id === id)
+  choose(node ?? { id, type: 'job', jobKey: id.slice(4), label: id.slice(4), lanes: [], status: 'UNKNOWN', evidence: 'DECLARED' })
+  revealGraph()
 }
 function revealGraph() {
   panel.value = 'graph'
@@ -229,7 +236,10 @@ function locateLane(lane: string, reveal: boolean, options?: { fullChain?: boole
 function inspectTask(lane: string, open: boolean, jobKey?: string, runId?: string) {
   panel.value = 'tasks'
   if (open) openTask.value = { lane, trace: !!jobKey, jobKey, runId }
-  else laneFilter.value = lane
+  else {
+    laneFilter.value = lane
+    locateSequence.value++
+  }
 }
 watch([topology, () => selection.cursorAt], ([graph, at]) => {
   if (at) return
@@ -247,12 +257,21 @@ async function refresh() {
 }
 useAutoRefresh(health.refresh, () => health.busy.value, 30_000, () => !!health.error.value)
 useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!settings.error.value)
+const sections = { overview: '概况', timeline: '时间线', tasks: '采集任务', lineage: '数据血缘', ops: '运维' }
+function jumpToSection(key: keyof typeof sections) {
+  // Keep replay parameters and avoid the router's navigation scroll reset.
+  document.getElementById('sec-' + key)?.scrollIntoView({ block: 'start' })
+}
 const panels = { inspection: '巡检', tasks: '任务', graph: '血缘', ops: '运维' }
 const panel = ref<keyof typeof panels>('inspection')
 </script>
 
 <template>
   <div class="read-page admin-monitor ops-console" :data-panel="panel">
+    <nav class="desktop-sections" aria-label="桌面监控分区">
+      <a v-for="(title, key) in sections" :key="key" :href="'#sec-' + key"
+        @click.prevent="jumpToSection(key)">{{ title }}</a>
+    </nav>
     <MonitorOverview :initial-loading="busy && !health.receivedAt.value && !settings.receivedAt.value" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
       :scheduler-generation="currentHealth?.scheduler.generation"
       :database-label="databaseLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summary"
@@ -271,8 +290,10 @@ const panel = ref<keyof typeof panels>('inspection')
         :stale-at="!display.current(settingsPath) ? display.metadata.get(settingsPath)?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
-    <MonitorTimeline persist ref="timelinePanel" @inspect="inspectHistory" @history="hostHistory = $event" />
-    <CollectionTasks formal topology :graph="topology" :lane-filter="laneFilter" :open-task="openTask" @clear-lane="laneFilter = null"
+    <MonitorTimeline id="sec-timeline" persist ref="timelinePanel" @loaded="timeline = $event" @inspect="inspectHistory" @history="hostHistory = $event" />
+    <CollectionTasks id="sec-tasks" formal topology :timeline="timeline" :cursor-at="selection.cursorAt"
+      @request-history="timelinePanel?.ensureHistory()" @inspect-cell="inspectCell" :graph="topology" :lane-filter="laneFilter"
+      :locate-sequence="locateSequence" :open-task="openTask" @clear-lane="laneFilter = null"
       @select-lane="locateLane" :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
       :formal-history="currentHealth?.collectors.formal_reference_history" review-purchase-notices
@@ -281,10 +302,10 @@ const panel = ref<keyof typeof panels>('inspection')
         <CalendarStatus v-if="active" :path="settingsPath + '?calendar=1'" />
       </template>
     </CollectionTasks>
-    <PipelineTopology @clear-cursor="timelinePanel?.returnLive()" :timeline="timeline" ref="pipeline" :graph="playbackCatalog ?? topology" :selection="selection" :historical="!!healthData && !currentHealth"
+    <PipelineTopology id="sec-lineage" @clear-cursor="timelinePanel?.returnLive()" :timeline="timeline" ref="pipeline" :graph="playbackCatalog ?? topology" :selection="selection" :historical="!!healthData && !currentHealth"
       :problem-ids="topology.problemIds" @problems="panel = 'inspection'; nextTick(() => overview?.showRelated($event))"
       @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
-    <FormalOperations :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
+    <FormalOperations id="sec-ops" :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
     <BackupStatus formal @history="showHistory" :formal-evidence="currentHealth?.formal_backup" />
     <section v-if="calendarTask" class="calendar-link bento-card" aria-labelledby="calendar-heading">
       <div>

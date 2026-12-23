@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { routerKey } from 'vue-router'
-import { api } from '../../api/client'
+import { api, ApiError } from '../../api/client'
 import { init } from '../../charts/echarts'
 import { timelineOptions } from '../../charts/monitor-options'
 import { theme } from '../theme/seasonal-theme'
 import { readTimeline, type Timeline } from './contracts'
-import { backupNames, hostMetrics, position, resourcePath, bucketLabel, eventNames, indexAt, lanes, type Lane } from './monitor-series'
+import { backupNames, hostMetrics, position, resourceSeries, bucketLabel, eventNames, indexAt, lanes, type Lane } from './monitor-series'
 
 const ranges = { current: '实时', '24h': '24 小时', '7d': '7 天' }
 type Range = keyof typeof ranges
-const emit = defineEmits<{ history: [data: Timeline]; inspect: [range: Range, at: string | null, timeline?: Timeline] }>()
+const emit = defineEmits<{ loaded: [data?: Timeline]; history: [data: Timeline]; inspect: [range: Range, at: string | null, timeline?: Timeline] }>()
 const props = defineProps<{ persist?: boolean }>()
 const history = inject(routerKey, null)?.options.history
 function locationUrl() {
@@ -68,6 +68,15 @@ const selectedStats = computed(() => {
     : [{ label: '任务与来源', row: dto.buckets[i] }]
 })
 const failures = computed(() => data.value?.segments.filter(s => s.index === cursor.value && s.had_failure) ?? [])
+const anomalies = computed(() => {
+  const dto = data.value
+  if (!dto) return []
+  const failedSegments = new Set(dto.segments.filter(s => s.had_failure).map(s => s.index))
+  return dto.buckets.flatMap((b, i) =>
+    b.failed || dto.requests?.[i]?.failed || failedSegments.has(i) ? [i] : [])
+})
+const previousAnomaly = computed(() => anomalies.value.filter(i => i < (cursor.value ?? Infinity)).at(-1))
+const nextAnomaly = computed(() => anomalies.value.find(i => i > (cursor.value ?? -1)))
 const selectedEvents = computed(() => {
   const dto = data.value
   return dto?.annotations.filter(a => indexAt(dto, a.at) === cursor.value) ?? []
@@ -75,8 +84,8 @@ const selectedEvents = computed(() => {
 const hostPaths = computed(() => {
   const dto = data.value
   return dto ? {
-    memory_usage_pct: resourcePath(dto, 'memory_usage_pct'),
-    disk_usage_pct: resourcePath(dto, 'disk_usage_pct'),
+    memory_usage_pct: resourceSeries(dto, 'memory_usage_pct'),
+    disk_usage_pct: resourceSeries(dto, 'disk_usage_pct'),
   } : undefined
 })
 const selectedHost = computed(() => {
@@ -107,22 +116,47 @@ function clearCursor() {
   if (bucket.value) inspect()
 }
 function returnLive() { change('current') }
-defineExpose({ showEvents, clearCursor, returnLive })
+function ensureHistory() {
+  if (range.value === 'current') change('24h')
+  else if (failed.value) refresh.value++
+}
+function selectAt(at: string) {
+  const dto = data.value
+  if (!dto) return false
+  const i = dto.buckets.findIndex(row => row.at === at)
+  if (i < 0) return false
+  range.value = dto.window
+  inspect(i)
+  return true
+}
+defineExpose({ ensureHistory, selectAt, showEvents, clearCursor, returnLive })
 
 watch([range, refresh], async ([window], [previousRange], cleanup) => {
   let active = true
   cleanup(() => { active = false })
   if (range.value === previousRange) pendingAt.value ??= bucket.value?.at ?? null
   data.value = undefined
+  emit('loaded', undefined)
   failed.value = false
   inspect()
   if (window !== '7d') jumpPending = false
   if (window === 'current') return
   try {
-    const dto = readTimeline(await api.request('/api/v1/system/monitor/timeline/?v=2&window=' + window))
+    const request = (v: 2 | 3) => api.request('/api/v1/system/monitor/timeline/?v=' + v + '&window=' + window)
+    let dto: Timeline | undefined
+    try {
+      dto = readTimeline(await request(3))
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 400 &&
+        ['UNSUPPORTED_VERSION', 'UNSUPPORTED_SCHEMA', 'UNSUPPORTED_SCHEMA_VERSION'].includes(error.code))) throw error
+    }
+    if (!active) return
+    // Older servers silently project unknown versions onto v1. Validate it before retrying.
+    if (!dto || (!dto.requests && dto.window === window && dto.entity_type === 'all')) dto = readTimeline(await request(2))
     if (dto.window !== window || dto.entity_type !== 'all') throw new Error()
     if (!active) return
     data.value = dto
+    emit('loaded', dto)
     if (!dto.requests) metric.value = 'jobs'
     if (pendingAt.value) {
       const index = dto.buckets.findIndex(row => row.at === pendingAt.value)
@@ -149,7 +183,7 @@ function dispose() {
 function draw() {
   const el = canvas.value
   if (!el?.clientWidth || !data.value) return
-  singleLane.value = !!props.persist || el.clientWidth < 560
+  singleLane.value = el.clientWidth < 760
   if (!chart) {
     chart = init(el, undefined, { renderer: 'svg' })
     chart.getZr().on('click', e => {
@@ -159,7 +193,7 @@ function draw() {
       if (typeof index === 'number' && data.value?.buckets[index]) inspect(index)
     })
   }
-  chart.resize({ height: singleLane.value ? 182 : 474 })
+  chart.resize({ width: el.clientWidth, height: singleLane.value ? 182 : 474 })
   chart.setOption(timelineOptions(data.value, theme.value, bucket.value?.at ?? null, singleLane.value ? tab.value : undefined, metric.value),
     { replaceMerge: ['series', 'grid', 'xAxis', 'yAxis', 'title'] })
 }
@@ -198,10 +232,13 @@ onBeforeUnmount(dispose)
           </div>
           <div class="resource-line" v-for="(label, key) in hostMetrics" :key="key">
             <small>{{ label }} · 0–100%</small>
-            <svg v-if="hostPaths[key]" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="label">
-              <path :d="hostPaths[key]" stroke="currentColor" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke" />
+            <svg v-if="hostPaths[key]" role="img" :aria-label="label">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path :d="hostPaths[key].path" stroke="currentColor" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke" />
               <line v-if="bucket" :x1="position(data, bucket.at)" :x2="position(data, bucket.at)" y2="100"
                 stroke="var(--pam-ink)" vector-effect="non-scaling-stroke" />
+              </svg>
+              <circle v-for="dot in hostPaths[key].dots" :key="dot.x" :cx="dot.x + '%'" :cy="dot.y + '%'" r="2.5" fill="currentColor" />
             </svg>
             <small v-else>连续样本不足</small>
           </div>
@@ -215,16 +252,19 @@ onBeforeUnmount(dispose)
         <small v-for="note in data.coverage_notes" :key="note">{{ note }}</small>
         <p v-if="data.truncated" role="status">已达读取上限，仅显示部分记录。</p>
         <div v-if="singleLane" class="row" role="group" aria-label="指标">
-          <button v-for="lane in lanes" :key="lane" type="button" :aria-pressed="tab === lane" @click="tab = lane">{{ lane }}</button>
+          <button v-for="lane in lanes" :key="lane" type="button" :aria-pressed="tab === lane" @click="tab = lane">{{ lane === '执行次数' && metric === 'requests' ? '请求次数' : lane }}</button>
         </div>
         <div ref="canvas" :style="{ height: singleLane ? '182px' : '474px' }" aria-hidden="true" />
-        <small>中位耗时表示一半尝试在此时间内完成，95分位慢耗时表示约 95% 的尝试在此时间内完成。</small>
-        <small>绿 · 成功 / 红 · 失败 / 灰 · 跳过 / 淡色 · 无记录。紫色虚线标记维护事件，点击图表查看对应时段。</small>
+        <small>{{ metric === 'requests' ? '来源请求' : data.requests ? '任务完成（虚线为重试次数）' : '任务与来源（虚线为重试次数）' }} · 绿为成功，红为失败，橙为成功与失败并存，灰为跳过，淡色为无记录。</small>
+        <small>耗时实线为中位数（P50），粗虚线为 95 分位（P95）。空心圆表示样本数小于 20，断线表示无样本。</small>
+        <small>紫色竖线标记维护事件。异常导航同时检查任务与来源，包括时段内恢复的失败。</small>
         <div class="row">
           <select aria-label="选择历史时段" :value="cursor ?? ''" @change="inspect(Number(($event.target as HTMLSelectElement).value))">
             <option disabled value="">选择时段</option>
             <option v-for="(row, i) in data.buckets" :key="row.at" :value="i">{{ bucketLabel(row.at) }}</option>
           </select>
+          <button type="button" :disabled="previousAnomaly === undefined" @click="inspect(previousAnomaly)">上一异常时段</button>
+          <button type="button" :disabled="nextAnomaly === undefined" @click="inspect(nextAnomaly)">下一异常时段</button>
           <button type="button" @click="refresh++">刷新时间线</button>
         </div>
         <div v-if="bucket" class="banner" role="status">
@@ -272,12 +312,13 @@ header, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 h2 { margin: 0 auto 0 0; font-size: 17px; }
 .row, small { display: flex; margin-top: 10px; }
 button, select { padding: 6px 10px; color: inherit; border: 1px solid var(--pam-muted); border-radius: 8px; background: var(--pam-surface); cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
 button[aria-pressed=true], .banner { color: var(--pam-accent); border-color: currentColor; }
 .banner { padding: 12px; margin-top: 10px; border-left: 3px solid; line-height: 1.8; }
 .banner button { margin-left: 8px; }
 .events { max-height: 140px; overflow: auto; }
 .host { margin-top: 16px; }
-.host svg { display: block; width: 100%; height: 64px; color: var(--pam-accent); background: var(--pam-inset); }
+.host .resource-line > svg { display: block; width: 100%; height: 64px; color: var(--pam-accent); background: var(--pam-inset); }
 .band, .extent { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; }
 .band span { height: 10px; background: var(--pam-muted); }
 .band [data-state="HEALTHY"] { background: var(--pam-success); }
@@ -285,8 +326,8 @@ button[aria-pressed=true], .banner { color: var(--pam-accent); border-color: cur
 
 .host { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px; margin:8px 0 12px; }
 .host > :not(.resource-line) {grid-column:1/-1;}
-.host .resource-line svg {height:52px;border-radius:4px;}
-.host .resource-line + .resource-line svg {color:var(--pam-success);}
+.host .resource-line > svg {height:52px;border-radius:4px;}
+.host .resource-line + .resource-line > svg {color:var(--pam-success);}
 .timeline .row button[aria-pressed=true],.timeline header button[aria-pressed=true] { background:var(--pam-accent-soft);box-shadow:inset 0 -2px var(--pam-accent); }
 
 </style>

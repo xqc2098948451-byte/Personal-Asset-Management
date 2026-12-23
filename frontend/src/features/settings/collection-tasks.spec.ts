@@ -1,7 +1,26 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { api } from '../../api/client'
+import AdminSystemView from '../../views/AdminSystemView.vue'
+import { fixtureTransport } from '../../../tests/fixtures/read'
 import CollectionTasks from './CollectionTasks.vue'
 import { formalTaskRows } from './formal-task-catalog'
+
+it('prioritizes abnormal formal tasks within a group and can restore schedule order', async () => {
+  const { rows } = formalTaskRows([], [])
+  const failed = rows.find(row => row.lane === 'calendar')!
+  const w = mount(CollectionTasks, { props: { lanes: rows, formal: true, topology: true } })
+  const names = () => w.findAll('tbody')[1].findAll('.task-name').map(n => n.text())
+  const order = names()
+  await w.setProps({ lanes: rows.map(row => row === failed ? { ...row, status: 'FAILED', today: null } : row) })
+  expect(names()[0]).toBe(failed.name)
+  expect(w.findAll('.frequency')[1].text()).toContain('异常 1 项')
+  await w.findAll('.view-controls button')[3].trigger('click')
+  expect(names()).toEqual(order)
+  await w.findAll('.view-controls button')[2].trigger('click')
+  expect(w.findAll('.task-row')).toHaveLength(1)
+  w.unmount()
+})
 
 it('separates failed retries from the next scheduled slot', async () => {
   const { rows } = formalTaskRows([], [])
@@ -57,4 +76,53 @@ it('groups the formal task catalogue in schedule order and keeps schedule labels
   expect(dialog.element.open).toBe(true)
   expect(w.get('dialog .schedule').text()).toBe('工作日 09:30（10:00 条件重试） · 北京时间')
   w.unmount()
+})
+
+it('resets the abnormal-only filter manually and when topology targets a healthy lane', async () => {
+  const { rows } = formalTaskRows([], [])
+  const healthy = { ...rows.find(row => row.lane === 'calendar')!, status: 'UNCHANGED' as const, today: null }
+  const w = mount(CollectionTasks, { props: { lanes: [healthy], formal: true, topology: true } })
+  try {
+    const toggle = w.findAll('.view-controls button')[2]
+    await toggle.trigger('click')
+    expect(w.find('.task-row').exists()).toBe(false)
+    const reset = w.get('.task-selects button')
+    expect(reset.text()).toBe('重置筛选')
+    await reset.trigger('click')
+    expect(toggle.attributes('aria-pressed')).toBe('false')
+    expect(w.find('.task-selects button').exists()).toBe(false)
+    expect(w.get('.task-name').text()).toBe(healthy.name)
+    await toggle.trigger('click')
+    await w.setProps({ laneFilter: healthy.lane })
+    expect(toggle.attributes('aria-pressed')).toBe('false')
+    expect(w.get('.task-name').text()).toBe(healthy.name)
+  } finally { w.unmount() }
+})
+
+it('clears abnormal-only on every topology locate and open of the same healthy lane', async () => {
+  const request = vi.spyOn(api, 'request').mockImplementation(fixtureTransport().request)
+  const wrapper = mount(AdminSystemView)
+  try {
+    await flushPromises()
+    await wrapper.get('.pipeline select').setValue('dataset:fx-rate')
+    const tasks = wrapper.getComponent(CollectionTasks)
+    const toggle = tasks.findAll('.view-controls button')[2]
+    const locate = wrapper.get('[aria-label="筛选任务 美元/人民币中间价"]')
+    for (let i = 0; i < 2; i++) {
+      await toggle.trigger('click')
+      expect(toggle.attributes('aria-pressed')).toBe('true')
+      if (i) expect(tasks.find('.task-row').exists()).toBe(false)
+      await locate.trigger('click')
+      expect(toggle.attributes('aria-pressed')).toBe('false')
+      expect(tasks.findAll('.task-row')).toHaveLength(1)
+      expect(tasks.get('.task-name').text()).toBe('美元/人民币中间价')
+    }
+    const dialog = tasks.get<HTMLDialogElement>('dialog').element
+    dialog.showModal = () => { dialog.open = true }
+    await toggle.trigger('click')
+    await wrapper.get('[aria-label="打开任务 美元/人民币中间价"]').trigger('click')
+    await flushPromises()
+    expect(toggle.attributes('aria-pressed')).toBe('false')
+    expect(dialog.open).toBe(true)
+  } finally { wrapper.unmount(); request.mockRestore() }
 })

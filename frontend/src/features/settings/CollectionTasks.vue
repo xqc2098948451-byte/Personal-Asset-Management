@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { monitorJobs, type Health } from './contracts'
+import { monitorJobs, type Timeline, type Health } from './contracts'
+import { bucketLabel } from './monitor-series'
 import { collectionJobLane, scheduleRoot } from './problem-first'
 import { buildTopology, portfolioSummary, verdictLabels, type Diagnosis, type Topology } from './monitor-topology'
 import RunTracePanel from './RunTracePanel.vue'
@@ -18,9 +19,12 @@ type Check = NonNullable<Lane['source_checks']>[number] & Pick<Lane, 'job' | 'se
 const props = defineProps<{
   lanes: Lane[]
   laneFilter?: string | null
+  locateSequence?: number
   openTask?: { lane: string; trace?: boolean; jobKey?: string; runId?: string } | null
   topology?: boolean
   graph?: Topology
+  timeline?: Timeline
+  cursorAt?: string | null
   historical?: boolean
   collectors?: Pick<Health['collectors'], 'confirmed_collection' | 'weighted_yield'> & Partial<Pick<Health['collectors'], 'jobs'>>
   formal?: boolean
@@ -29,7 +33,7 @@ const props = defineProps<{
   formalHistory?: Check[] | null
   reviewPurchaseNotices?: boolean
 }>()
-const emit = defineEmits<{ purchaseReviewCommitted: []; selectLane: [lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string }]; clearLane: [] }>()
+const emit = defineEmits<{ requestHistory: []; inspectCell: [at: string, id: string]; purchaseReviewCommitted: []; selectLane: [lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string }]; clearLane: [] }>()
 const reviewPools = { 'dividend-announcements': 'DIVIDEND', 'gold-announcements': 'GOLD' } as const
 function reviewPool(check: Check) {
   if (!props.reviewPurchaseNotices || props.historical || props.unconnected?.has(check.lane)
@@ -92,8 +96,11 @@ function scheduleLabel(lane: Lane) {
 }
 const scheduleOrder = (lane: Lane) => formalTaskSchedule.get(lane.lane)?.order ?? Infinity
 const group = ref(''), frequency = ref(''), term = ref(''), status = ref('')
-const hasFilters = computed(() => Boolean(group.value || frequency.value || term.value || status.value))
+const onlyAbnormal = ref(false)
+const hasLaneFilters = computed(() => Boolean(group.value || frequency.value || term.value || status.value))
+const hasFilters = computed(() => hasLaneFilters.value || onlyAbnormal.value)
 function resetFilters() {
+  onlyAbnormal.value = false
   group.value = frequency.value = term.value = status.value = ''
 }
 function laneStatus(lane: Check) {
@@ -159,11 +166,60 @@ const statusDistribution = computed(() => {
   }
   return [...counts].filter(([, count]) => count > 0)
 })
-const filtered = computed(() => searchResults.value.filter(lane => !status.value || status.value === laneStatus(lane)))
+const matrix = ref(false)
+const abnormalFirst = ref(true)
+const enhanced = computed(() => props.formal && props.topology)
+function showMatrix() {
+  matrix.value = true
+  if (!props.timeline) emit('requestHistory')
+}
+const filtered = computed(() => searchResults.value.filter(lane =>
+  (!status.value || status.value === laneStatus(lane)) && (matrix.value || !onlyAbnormal.value || abnormal(lane))))
+const ticks = computed(() => props.timeline?.buckets.map(({ at }, index) =>
+  ({ at, index, label: bucketLabel(at) })).reverse() ?? [])
+const states = ['无采样', '正常', '曾失败后恢复', '失败', '跳过', '连续时段失败'] as const
+type CellState = typeof states[number]
+const matrixRows = computed(() => {
+  if (!matrix.value || !props.timeline) return []
+  const samples = new Map<string, CellState>()
+  const measurements = new Map<string, string>()
+  for (const s of props.timeline.segments) {
+    if (!s.entity.startsWith('job:')) continue
+    const key = s.index + ':' + s.entity
+    const { succeeded_count: ok, failed_count: failed, skipped_count: skipped } = s
+    if (ok !== null && failed !== null && skipped !== null) {
+      const total = ok + failed + skipped
+      if (total > 0) {
+        const rate = Number((100 * failed / total).toFixed(2))
+        measurements.set(key, ` · 执行 ${total} 次 · 成功 ${ok} · 失败 ${failed} · 跳过 ${skipped} · 失败率 ${rate}%`)
+      }
+    }
+    samples.set(key, s.recovered_in_bucket ? '曾失败后恢复' : s.had_failure ? '失败' : s.latest_status === 'SKIPPED' ? '跳过' : '正常')
+  }
+  const lanes = new Set(filtered.value.map(row => row.lane))
+  const graph = props.graph ?? buildTopology(props.lanes, null, props.jobVersions ?? new Map())
+  const jobs = new Map(graph.nodes.filter(n => n.type === 'job' && !n.faultOnly &&
+    (n.lanes.some(l => lanes.has(l)) || (!n.lanes.length && !hasLaneFilters.value && !props.laneFilter)))
+    .map(n => [n.id, n.label]))
+  if (!hasLaneFilters.value && !props.laneFilter) for (const { entity } of props.timeline.segments) {
+    if (entity.startsWith('job:') && !jobs.has(entity)) jobs.set(entity, entity.slice(4))
+  }
+  const rows = [...jobs].map(([id, label]) => {
+    const history = ticks.value.map(tick => samples.get(tick.index + ':' + id) ?? '无采样')
+    const cells = history.map((value, i) => value === '失败' && (history[i - 1] === '失败' || history[i + 1] === '失败')
+      ? '连续时段失败' : value)
+    const severity = cells.includes('连续时段失败') ? 3 : cells.includes('失败') ? 2 : cells.includes('曾失败后恢复') ? 1 : 0
+    const titles = cells.map((state, i) => ticks.value[i].label + ' · ' + state +
+      (measurements.get(ticks.value[i].index + ':' + id) ?? ''))
+    return { id, label, severity, cells, titles }
+  }).filter(row => !onlyAbnormal.value || row.severity)
+  return abnormalFirst.value ? rows.sort((a, b) => b.severity - a.severity) : rows
+})
 const sections = computed(() => frequencyOptions.value.map(section => {
   const rows = filtered.value.filter(lane => frequencyGroup(lane) === section.key)
-  if (props.formal) rows.sort((a, b) => scheduleOrder(a) - scheduleOrder(b))
-  return { ...section, rows }
+  if (props.formal) rows.sort((a, b) =>
+    (abnormalFirst.value && enhanced.value ? Number(abnormal(b)) - Number(abnormal(a)) : 0) || scheduleOrder(a) - scheduleOrder(b))
+  return { ...section, rows, abnormalCount: rows.filter(abnormal).length }
 }).filter(section => section.rows.length))
 watch(() => props.formal, () => { frequency.value = '' })
 const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', PARTIAL: '部分成功', FAILED: '检查失败', UNKNOWN: '状态待核验' }
@@ -251,15 +307,17 @@ async function showDetails(lane: Lane, external = false) {
   if (selected.value && !dialog.value?.open) dialog.value?.showModal()
 }
 const resetLane = ref<HTMLButtonElement>()
-watch(() => props.laneFilter, async lane => {
+watch([() => props.laneFilter, () => props.locateSequence], async ([lane]) => {
   if (!lane) return
-  term.value = status.value = frequency.value = group.value = ''
+  resetFilters()
   await nextTick()
   resetLane.value?.focus()
 })
 watch(() => props.openTask, request => {
   const lane = props.lanes.find(item => item.lane === request?.lane)
-  if (lane) showDetails(lane, true)
+  if (!lane) return
+  resetFilters()
+  showDetails(lane, true)
 })
 function locate(lane: string) {
   dialog.value?.close()
@@ -276,6 +334,12 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
     <header class="task-heading"><h2>采集任务</h2><small>北京时间</small></header>
     <button v-if="laneFilter" ref="resetLane" type="button" @click="emit('clearLane')">清除拓扑筛选 · 全部 {{ lanes.length }} 项任务</button>
     <p v-if="formal" class="task-count">按原任务目录展示，轮次及产出取自正式环境。</p>
+    <div v-if="enhanced" class="pam-chips view-controls">
+      <button class="pam-chip" type="button" :aria-pressed="!matrix" @click="matrix = false">表格视图</button>
+      <button class="pam-chip" type="button" :aria-pressed="matrix" @click="showMatrix">历史矩阵</button>
+      <button class="pam-chip" type="button" :aria-pressed="onlyAbnormal" @click="onlyAbnormal = !onlyAbnormal">仅看异常</button>
+      <button class="pam-chip" type="button" :aria-pressed="abnormalFirst" @click="abnormalFirst = !abnormalFirst">异常优先</button>
+    </div>
     <div class="task-filters">
       <div class="filter-row">
         <div class="task-status pam-chips" role="group" aria-label="按状态筛选任务"><button class="pam-chip" v-for="choice in ['', ...statuses]" :key="choice" type="button" :aria-pressed="choice === status" @click="status=choice">{{ choice || '全部' }}</button></div>
@@ -292,11 +356,39 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         </ul>
       </div>
     </div>
-    <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table role="table">
+    <template v-if="matrix">
+      <p v-if="!timeline" role="status">等待时间线数据，可点击历史矩阵重试。</p>
+      <template v-else>
+        <p class="task-count">观测时段切片（非计划应执行次数） · {{ timeline.window === '24h' ? '24 小时' : '7 天' }} · 每格 {{ timeline.bucket_seconds / 60 }} 分钟，最新在左。上方状态按任务快照筛选。</p>
+        <small v-if="timeline.truncated">已达读取上限，仅显示部分记录。</small>
+        <div class="matrix-key">
+          <strong>异常 {{ matrixRows.filter(r => r.severity).length }} 项</strong>
+          <span v-for="name in states" :key="name"><i :data-cell="name" />{{ name }}</span>
+        </div>
+        <div v-if="matrixRows.length" class="matrix" tabindex="0">
+          <table aria-label="任务历史矩阵">
+            <thead><tr><th scope="col">任务 · 北京时间</th>
+              <th v-for="tick in ticks" :key="tick.at" scope="col">{{ tick.label }}</th>
+            </tr></thead>
+            <tbody><tr v-for="row in matrixRows" :key="row.id">
+              <th scope="row" :title="row.id">{{ row.label }}</th>
+              <td v-for="(state, i) in row.cells" :key="ticks[i].at">
+                <button type="button" :data-cell="state" :aria-pressed="cursorAt === ticks[i].at"
+                  :title="row.titles[i]"
+                  :aria-label="row.label + ' · ' + row.titles[i]"
+                  @click="emit('inspectCell', ticks[i].at, row.id)" />
+              </td>
+            </tr></tbody>
+          </table>
+        </div>
+        <p v-else role="status">没有符合筛选条件的任务。</p>
+      </template>
+    </template>
+    <div v-else class="table-scroll" tabindex="0" aria-label="独立采集计划"><table role="table">
       <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col class="action-col" /></colgroup>
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">任务 / 来源</th><th scope="col" role="columnheader">计划轮次</th><th scope="col" role="columnheader">{{ historical ? '上次状态' : '状态' }}</th><th scope="col" role="columnheader">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col" role="columnheader">数据日期</th><th scope="col" role="columnheader">操作</th></tr></thead>
       <tbody v-for="section in sections" :key="section.key" role="rowgroup">
-        <tr class="frequency" role="row"><th scope="rowgroup" role="rowheader" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !historical" class="frequency-rule">{{ section.rule }}</span></th></tr>
+        <tr class="frequency" role="row"><th scope="rowgroup" role="rowheader" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="enhanced" class="outcome" :data-outcome="section.abnormalCount ? '异常' : ''">异常 {{ section.abnormalCount }} 项</span><span v-if="section.rule && !historical" class="frequency-rule">{{ section.rule }}</span></th></tr>
         <tr v-for="lane in section.rows" :key="lane.lane" class="task-row" role="row" :data-status="laneStatus(lane)">
           <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small><small v-if="formal" class="task-schedule">{{ scheduleLabel(lane) }}</small>
             <small v-if="lane.held_equity_count != null">{{ portfolioSummary(lane) }}</small>
@@ -318,7 +410,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           </td>
         </tr>
       </tbody></table></div>
-    <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
+    <p v-if="!matrix" class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
     <dialog ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
       <header v-if="selected" class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
@@ -480,10 +572,10 @@ dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width:
   .task-facts dd { overflow-wrap: anywhere; }
   .status-distribution { justify-content: flex-start; }
   .collection-tasks .table-scroll { overflow: visible; }
-  .collection-tasks table { display: block; min-width: 0; margin: 0; }
+  .collection-tasks .table-scroll table { display: block; min-width: 0; margin: 0; }
   .collection-tasks colgroup { display: none; }
-  .collection-tasks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .collection-tasks tbody { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .collection-tasks .table-scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .collection-tasks .table-scroll tbody { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
   .collection-tasks tbody + tbody { margin-top: 16px; }
   .frequency, .collection-tasks .frequency th { display: block; min-width: 0; }
   .collection-tasks .frequency th { border: 0; border-radius: var(--pam-control-radius); white-space: normal; overflow-wrap: anywhere; }
@@ -528,4 +620,21 @@ dialog[open] {
   .collection-card .filter-row { flex:1 1 auto; margin:0; }
   .collection-card .task-filters :is(button,input,select) {min-height:32px; padding-block:4px;}
 }
+.view-controls, .matrix-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; font-size: 12px; }
+.matrix { overflow: auto; max-height: 55vh; max-width: 100%; }
+.matrix table { width: max-content; table-layout: auto; border-collapse: separate; border-spacing: 0; }
+.matrix table :is(td, th) { padding: 2px; text-align: center; }
+.matrix th { position: sticky; background: var(--pam-surface); z-index: 1; }
+.matrix thead th { top: 0; writing-mode: vertical-rl; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.matrix tr th:first-child { left: 0; width: clamp(105px, 24vw, 190px); white-space: normal; overflow-wrap: anywhere; text-align: left; writing-mode: horizontal-tb; }
+.matrix thead th:first-child { z-index: 2; }
+[data-cell] { display: block; width: 26px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: var(--pam-border-soft); }
+[data-cell="正常"] { background: var(--pam-success); }
+[data-cell="曾失败后恢复"] { background: var(--pam-warning); }
+[data-cell="失败"] { background: var(--pam-danger); }
+[data-cell="连续时段失败"] { background: var(--pam-danger); box-shadow: inset 0 0 0 3px var(--pam-ink); }
+[data-cell="跳过"] { background: var(--pam-muted); }
+.matrix-key i { display: inline-block; width: 11px; height: 11px; margin-right: 4px; }
+.matrix button:is(:hover, :focus-visible, [aria-pressed=true]) { outline: 2px solid var(--pam-ink); outline-offset: 1px; }
+@media(max-width:640px) { .matrix button { width: 36px; height: 40px; } }
 </style>

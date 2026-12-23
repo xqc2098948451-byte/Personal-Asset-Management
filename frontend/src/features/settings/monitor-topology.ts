@@ -32,6 +32,8 @@ export interface Entity {
 export interface Edge { source: string; target: string; evidence: Evidence }
 export interface Topology { unmatchedHistoricalEntities?: string[]; nodes: Entity[]; edges: Edge[]; diagnoses?: Map<string, Diagnosis>; diagnosesByNode?: Map<string, Diagnosis[]> }
 
+export { historicalGraph as historicalTopology } from './monitor-series'
+
 export function indexEdges(edges: Edge[]) {
   const forward = new Map<string, Edge[]>()
   const reverse = new Map<string, Edge[]>()
@@ -337,7 +339,9 @@ function indexedPath(index: Adjacency, id: string, hops: Hops, limit = Infinity)
   return { upstream, downstream, ids: new Set([id, ...upstream, ...downstream]) }
 }
 
-export const needsAttention = (node: Entity) => node.status !== 'DISABLED' && (!!node.abnormal || ['FAILED', 'PARTIAL', 'DEGRADED', 'STALE', 'failed', 'inactive', '运行异常', '无法判断', '资料待补'].includes(node.status))
+export const needsAttention = (node: Entity) => node.status !== 'DISABLED' && (
+  (!!node.hadFailure && !node.recoveredInBucket) || !!node.abnormal ||
+  ['FAILED', 'PARTIAL', 'DEGRADED', 'STALE', 'failed', 'inactive', '运行异常', '无法判断', '资料待补'].includes(node.status))
 
 // Keep complete paths together. The full directory remains available for keyboard selection.
 export function compactTopology(graph: Topology, focus: Set<string>) {
@@ -349,7 +353,9 @@ export function compactTopology(graph: Topology, focus: Set<string>) {
     index.forward.set(id, [...new Map(edges.map(e => [e.target, e])).values()])
   for (const [id, edges] of index.reverse)
     index.reverse.set(id, [...new Map(edges.map(e => [e.source, e])).values()])
-  const prioritized = [...graph.nodes.filter(needsAttention),
+  const alerts = graph.nodes.filter(n => needsAttention(n) || n.recoveredInBucket)
+  for (const node of alerts) ids.add(node.id)
+  const prioritized = [...alerts,
     ...graph.nodes.filter(n => n.type === 'dataset' && !needsAttention(n))]
   for (const node of prioritized) {
     if (ids.size >= 40) break

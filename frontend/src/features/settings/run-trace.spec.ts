@@ -55,7 +55,8 @@ it('loads on opening only, supports keyboard tabs and keeps incomplete events se
     expect(tabs[1].attributes('aria-selected')).toBe('true')
     expect(wrapper.get('article').text()).toContain('无结束记录')
     expect(wrapper.get('article').text()).not.toContain('运行级批次')
-    expect(wrapper.findAll('article details')[1].attributes('open')).toBeUndefined()
+    expect(wrapper.findAll('article .phase')).toHaveLength(2)
+    expect(wrapper.find('article details').exists()).toBe(false)
     await tabs[2].trigger('click')
     expect(wrapper.findAll('[role=tabpanel]')[2].text()).toContain('提交 1 批')
     await tabs[3].trigger('click')
@@ -111,6 +112,13 @@ it('decodes Batch 1 evidence and presents translated failures separately from te
   const panel = mount(RunTracePanel, { props: { enabled: true, jobs: [run.job_key], trace: true } })
   try {
     await flushPromises()
+    const toggle = panel.get('.comparison > button')
+    expect(toggle.text()).toBe('查看最近运行对比')
+    expect(panel.find('.run-row').exists()).toBe(false)
+    await toggle.trigger('click')
+    expect(toggle.text()).toBe('收起最近运行对比')
+    expect(panel.get('.run-row').text()).toContain('尝试 1 次')
+    expect(panel.get('.run-row').text()).toContain('退出码 12')
     const technical = panel.get('details')
     expect(technical.attributes('open')).toBeUndefined()
     expect(technical.text()).toContain(run.run_id)
@@ -119,5 +127,46 @@ it('decodes Batch 1 evidence and presents translated failures separately from te
     for (const word of ['债券报价刷新', '失败', '退出码 12', '信号终止', '无法读取诊断记录', '解析数据', '网关', 'HTTP 502'])
       expect(visible).toContain(word)
     expect(visible).not.toMatch(/bond-quote-refresh|WORKER_|parse|UNREADABLE|FAILED|bond-7|00000000-/)
+  } finally { panel.unmount(); request.mockRestore() }
+})
+
+it('orders attempt evidence on a shared time axis and filters without hiding retry gaps or commits', async () => {
+  const later = '2026-12-01T01:20:02Z'
+  const mid = '2026-12-01T01:20:00.500Z'
+  const run = { ...row, attempt: 2, finished_at: later, duration_ms: 2000 }
+  const detail = { ...trace, run, attempts: [
+    { ...trace.attempts[0], status: 'FAILED' },
+    { ...trace.attempts[0], number: 2, started_at: later, finished_at: later, duration_ms: 0 },
+  ], spans: [
+    { ...span, state: 'FAILED', started_at: null, duration_ms: null },
+    { ...span, state: 'WAIT', started_at: mid, finished_at: mid, duration_ms: 0 },
+    { ...span, finished_at: mid, duration_ms: 500 },
+    { ...trace.spans[1], attempt: 2, started_at: later },
+  ], facets: { ...trace.facets, execution: { status: row.status, attempt_count: 2 }, quality: { failed_attempts: 1 } } }
+  const request = vi.spyOn(api, 'request').mockResolvedValueOnce(envelope({ runs: [run, { ...row,
+    run_id: '00000000-0000-4000-8000-000000000002', error_summary: 'https://private.invalid' }], next_cursor: null }))
+    .mockResolvedValueOnce(envelope(detail))
+  const panel = mount(RunTracePanel, { props: { enabled: true, jobs: [row.job_key], trace: true } })
+  try {
+    await flushPromises()
+    const shapes = () => panel.findAll('.phase .track i').map(el => el.classes()[0])
+    expect(shapes()).toEqual(['bar', 'point', 'end-tick', 'open-right'])
+    expect(panel.get('.phase .bar').attributes('style')).toContain('width: 25%')
+    expect(panel.text()).toContain('仅结束点')
+    expect(panel.get('.milestone').attributes('style')).toContain('left: 50%')
+    const buttons = panel.findAll('.filters button')
+    expect(buttons.map(b => b.text())).toEqual(['全部', '仅异常', '等待与重试', '慢阶段'])
+    for (const i of [1, 2, 3]) {
+      await buttons[i].trigger('click')
+      expect(shapes()).toEqual([['', 'end-tick', 'point', 'bar'][i]])
+      expect(panel.get('.retry-gap').text()).toContain('1000 ms')
+    }
+    await buttons[0].trigger('click')
+    expect(shapes()).toHaveLength(4)
+    await panel.get('.comparison > button').trigger('click')
+    expect(panel.findAll('.run-row .bar')[1].attributes('style')).toContain('width: 50%')
+    expect(panel.text()).not.toContain('private.invalid')
+    await panel.get('.comparison > button').trigger('click')
+    expect(panel.find('.run-row').exists()).toBe(false)
   } finally { panel.unmount(); request.mockRestore() }
 })

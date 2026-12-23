@@ -181,8 +181,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 252,
-   "summary": "v4.7.1(双端已上线): AdminSystemView/BackupStatus/problem-first去独立副本告警与卡片，保留contracts.ts与安全脱敏兼容；延续v4.6.0性能与监控路由。",
+   "revision": 253,
+   "summary": "v4.8.0(准备双端上线): 监控3轨时间线/追踪泳道/历史矩阵/拓扑语义及v3失败追踪+计数+ETag兼容，保留v1/v2契约与v4.7.1安全基线。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -230,7 +230,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "refs": [
      "backend/tests/api/test_fund_product_summary.py",
      "backend/tests/api/test_system_contracts.py",
@@ -623,11 +623,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "bb9e6b792011e8cdec0c88bcfe7794bc6cf0f8a6e63cc3c2beaa0257a5b72253",
-   "frontend": "26d4ccec491fe1edd81951130c5a94f50576df3834c322fa2699553287079010",
+   "backend": "fa2cd4670b514ddc3624dcd9ac7d83d475d8610f9a250290b5c63fb5d0f6430a",
+   "frontend": "b7ee358db7b748a64cf29253315e8b5b6ca1ceb6ece21e391560c530756ed2ba",
    "tooling": "b4b5f88c3b1b0bc5070239b63a5362002338cfca44750491f17a1b5ee48fa509",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "e31b64d49ac144de26ea869e42d782b5a457d7716eea1de9368962db6502bf4a"
+   "references": "0d9c2182ff51e44692d7e85fbbd8e2ce603fc12dad240f05a813756a7e332a74"
   }
  }
 }

@@ -396,11 +396,66 @@ const timelineV2 = exact({ ...historyFields, entity_type: oneOf('all', 'job', 's
   coverage_notes: bounded(text, 10), truncation: exact({ row_cap: integer, event_cap: integer, tables: bounded(identity, 16) }),
 })
 
+const segmentV3 = exact({
+  index: integer, entity: oneOf(...expanded.job.map(id => 'job:' + id), ...expanded.source.map(id => 'source:' + id),
+    ...expanded.service.map(id => 'service:' + id)),
+  status: outcomes, latest_status: outcomes, had_failure: bool, recovered_in_bucket: bool, sample_run_id: nullable(runId),
+  failed_run_id: nullable(runId), succeeded_count: integer, failed_count: integer, skipped_count: integer,
+})
+const timelineV3 = exact({ ...historyFields, entity_type: oneOf('all', 'job', 'source', 'runtime', 'backup', 'service'),
+  job_buckets: bounded(exact({ ...countsV2, job_p50_ms: percentile, job_p95_ms: percentile }), 336),
+  source_buckets: bounded(exact({ ...countsV2, source_p50_ms: percentile, source_p95_ms: percentile }), 336),
+  segments: bounded(segmentV3, 336 * (expanded.job.length + expanded.source.length + expanded.service.length)),
+  unsupported_entities: bounded(oneOf('dataset:*', 'consumer:*', 'source:unmapped'), 3),
+  coverage_notes: bounded(text, 10), truncation: exact({ row_cap: integer, event_cap: integer, tables: bounded(identity, 16) }),
+})
+
+function checkedTimelineV3(input: unknown) {
+  const data = timelineV3(input)
+  // Deduct from copies so the chart keeps the original bucket totals.
+  const remaining = data.job_buckets.map(b => ({ ...b }))
+  const remainingSources = data.source_buckets.map(b => ({ ...b }))
+  for (const s of data.segments) {
+    const job = s.entity.startsWith('job:')
+    const bucket = job ? remaining[s.index] : remainingSources[s.index]
+    const { succeeded_count: succeeded, failed_count: failed, skipped_count: skipped } = s
+    if (succeeded < 0 || failed < 0 || skipped < 0) return invalid()
+    if (!bucket || succeeded > bucket.succeeded || failed > bucket.failed || skipped > bucket.skipped) return invalid()
+    if ((s.failed_run_id !== null) !== (job && s.had_failure)) return invalid()
+    if (!succeeded && !failed && !skipped) {
+      if (job || s.status !== s.latest_status || s.recovered_in_bucket) return invalid()
+      continue // Source and service heartbeats carry status without measuring a request.
+    }
+    const worst = failed ? 'FAILED' : skipped ? 'SKIPPED' : 'SUCCEEDED'
+    if (s.status !== worst || (failed > 0) !== s.had_failure ||
+      (s.latest_status === 'SUCCEEDED' && !succeeded) ||
+      (s.latest_status === 'SKIPPED' && !skipped) ||
+      (s.latest_status === 'FAILED' && !failed)) return invalid()
+    if (job) {
+      if (!s.sample_run_id) return invalid()
+      if (s.failed_run_id !== null && (s.latest_status === 'FAILED') !== (s.failed_run_id === s.sample_run_id)) return invalid()
+    }
+    bucket.succeeded -= succeeded
+    bucket.failed -= failed
+    bucket.skipped -= skipped
+  }
+  // Every retained JobRun contributes to both its bucket and its segment, even under ROW_CAP.
+  if (remaining.some(b => b.succeeded !== 0 || b.failed !== 0 || b.skipped !== 0)) return invalid()
+  return data
+}
+
+const unmeasured = { failed_run_id: null, succeeded_count: null, failed_count: null, skipped_count: null }
+
+function legacyTimelineV2(input: unknown) {
+  const data = timelineV2(input)
+  return { ...data, segments: data.segments.map(s => ({ ...s, ...unmeasured })) }
+}
+
 function decodeHistory(value: unknown) {
   const raw = record(value)
   const input = { runtime: [], runtime_band: [], backup_events: [], ...record(raw.data) }
-  if (raw.schema_version === 'system-monitor-v2') {
-    const data = timelineV2(input)
+  if (raw.schema_version === 'system-monitor-v2' || raw.schema_version === 'system-monitor-v3') {
+    const data = raw.schema_version === 'system-monitor-v3' ? checkedTimelineV3(input) : legacyTimelineV2(input)
     if (data.truncated !== !!data.truncation.tables.length || data.segments.some(s =>
       s.had_failure !== (s.status === 'FAILED') || s.recovered_in_bucket !== (s.had_failure && s.latest_status === 'SUCCEEDED')
       || (s.sample_run_id && !s.entity.startsWith('job:')))) return invalid()
@@ -411,7 +466,7 @@ function decodeHistory(value: unknown) {
   const data = timeline(input)
   return { ...data, requests: null, coverage_notes: [], unsupported_entities: [],
     segments: data.segments.map(s => ({ ...s, latest_status: s.status, had_failure: s.status === 'FAILED',
-      recovered_in_bucket: false, sample_run_id: null })) }
+      recovered_in_bucket: false, sample_run_id: null, ...unmeasured })) }
 }
 
 export function readTimeline(value: unknown) {

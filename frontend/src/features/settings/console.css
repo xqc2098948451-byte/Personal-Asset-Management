@@ -15,12 +15,24 @@
 .ops-console .diagnostic-ids { margin-top: 8px; font-size: 12px; color: var(--pam-muted); }
 .ops-console .diagnostic-ids summary { cursor: pointer; }
 .ops-console .monitor-switch { display: none; }
-@media (min-width: 651px) {
+.ops-console .desktop-sections { display: none; }
+@media (min-width: 641px) {
+  .ops-console .desktop-sections {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--pam-surface);
+    border-bottom: 1px solid var(--pam-border);
+  }
+  .desktop-sections a { padding: 9px 12px; color: var(--pam-link); text-decoration: none; }
+  .desktop-sections a:is(:hover, :focus-visible) { background: var(--pam-accent-soft); text-decoration: underline; }
+  .ops-console > [id^="sec-"] { scroll-margin-top: 52px; }
   .ops-console .account-table :is(th, td), .ops-console .collection-tasks tbody :is(th, td) { padding-block: 7px; }
   .ops-console .account-table .row-status { display: flex; flex-wrap: wrap; }
   .ops-console .lifecycle { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
 }
-@media (max-width: 650px) {
+@media (max-width: 640px) {
   .ops-console > .bento-card { padding: 12px; }
   .ops-console .collection-tasks .task-count { padding: 5px 0; }
   .ops-console .monitor-switch {

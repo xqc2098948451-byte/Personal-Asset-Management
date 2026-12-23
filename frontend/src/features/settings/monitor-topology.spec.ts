@@ -10,7 +10,7 @@ import { fixtureTransport } from '../../../tests/fixtures/read'
 import { monitorOptions } from '../../charts/monitor-options'
 import { formalTaskRows } from './formal-task-catalog'
 import { historicalGraph } from './monitor-series'
-import { buildTopology, compactTopology, focusPath, readMonitorHealth, traverse, pathDiagnosis, type Entity, type Edge } from './monitor-topology'
+import { buildTopology, compactTopology, needsAttention, focusPath, readMonitorHealth, traverse, pathDiagnosis, type Entity, type Edge } from './monitor-topology'
 import { useMonitorSelection } from './useMonitorSelection'
 import RunTracePanel from './RunTracePanel.vue'
 import PipelineTopology from './PipelineTopology.vue'
@@ -174,7 +174,7 @@ it('routes issues and task drawers through the same selection without modal over
     expect(picker.element.value).toBe('dataset:yield-curve')
     await task.findAll('button').find(b => b.text() === '在拓扑中查看')!.trigger('click')
     expect(task.element.open).toBe(false)
-    expect(transport.calls.map(call => call.path).sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/monitor/timeline/?v=2&window=24h', '/api/v1/system/settings/'])
+    expect(transport.calls.map(call => call.path).sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/monitor/timeline/?v=3&window=24h', '/api/v1/system/settings/'])
   } finally { wrapper.unmount() }
 })
 
@@ -209,7 +209,7 @@ it('rolls up revisions, preserves receipt and isolates shared announcement evide
   const series = monitorOptions(result, new Set(), null, 'light', 800).series[0] as any
   expect(series.data.find((n: any) => n.id === id)).toMatchObject({ symbol: 'diamond', label: { fontWeight: 'bold' } })
   expect(series.links.find((e: Edge) => e.target === id).lineStyle.color).toBe('#B83344')
-  expect(series.links.find((e: Edge) => e.source === id).lineStyle.color).toBe('#AA6100')
+  expect(series.links.find((e: Edge) => e.source === id).lineStyle.color).toBe('#B46A14')
   const history = historicalGraph(result, undefined, at)
   expect(JSON.stringify(history)).not.toMatch(/runId|lastSuccess|version|channel|abnormal/)
   expect(history.diagnoses).toBeUndefined()
@@ -300,6 +300,30 @@ it.each(['matched', 'wrong job', 'wrong run'])('verifies off-page detail by job 
   } finally { panel.unmount(); request.mockRestore() }
 })
 
+
+it('keeps dense one-hop and alert labels and resolves hollow symbols from theme tokens', () => {
+  const nodes = Array.from({ length: 50 }, (_, i) => entity(String(i), 'job'))
+  nodes[1].status = 'DISABLED'
+  nodes[2].status = 'FAILED'
+  Object.assign(nodes[3], { status: 'SUCCEEDED', hadFailure: true, recoveredInBucket: true })
+  nodes[4].status = 'SUCCEEDED'
+  const edges: Edge[] = [{ source: '1', target: '0', evidence: 'DECLARED' },
+    { source: '0', target: '4', evidence: 'OBSERVED' }]
+  const root = document.documentElement.style
+  root.setProperty('--pam-warning', '#ab6100')
+  try {
+    const series = monitorOptions({ nodes, edges }, new Set(), '0', 'light', 920, 300).series[0] as any
+    const items = series.data.slice(0, 6)
+    expect(items.map((n: any) => n.label.show)).toEqual([true, true, true, true, true, false])
+    expect(items.map((n: any) => n.symbol)).toEqual(['circle', 'rect', 'diamond', 'diamond', 'circle', 'circle'])
+    expect(items[0].itemStyle).toMatchObject({ color: '#FFFFFF', borderColor: '#59677B' })
+    expect(items[2].itemStyle.color).toBe('#B83344')
+    expect(items[3].itemStyle).toMatchObject({ color: '#FFFFFF', borderColor: '#ab6100' })
+    expect(items[3].tooltip.formatter()).toContain('最新运行')
+    expect(items[4].itemStyle.color).toBe('#0F766E')
+    expect(compactTopology({ nodes, edges }, new Set()).nodes).toContain(nodes[3])
+  } finally { root.removeProperty('--pam-warning') }
+})
 
 function entity(id: string, type: Entity['type']): Entity {
   return { id, type, label: id, lanes: [], evidence: 'DECLARED', status: 'UNKNOWN' }
@@ -445,4 +469,43 @@ it('filters the picker independently of the graph and labels paginated fund sour
     expect(panel.text()).toContain('基金申购公告原文')
     expect(panel.get('aside article details').attributes('open')).toBeUndefined()
   } finally { panel.unmount(); request.mockRestore() }
+})
+
+it('keeps FAILED then SKIPPED visible as an unrecovered historical fault and counts it for neighbors', () => {
+  const start = '2026-12-01T00:00:00Z'
+  const id = 'job:calendar-refresh'
+  const buckets = Array.from({ length: 288 }, (_, i) => ({
+    at: new Date(Date.parse(start) + i * 300000).toISOString(), n: 0, small_sample: true,
+    succeeded: 0, failed: 0, skipped: 0, retries: 0, coalesced_slots: 0,
+  }))
+  const timeline = readTimeline({ schema_version: 'system-monitor-v3', data: {
+    start, end: '2026-12-02T00:00:00Z', window: '24h', entity_type: 'all', entity_id: null,
+    bucket_seconds: 300, truncated: false, annotations: [], coverage_notes: [], unsupported_entities: [],
+    truncation: { tables: [], row_cap: 12000, event_cap: 256 },
+    job_buckets: buckets.map((b, i) => ({ ...b, failed: Number(i === 0), skipped: Number(i === 0),
+      job_p50_ms: null, job_p95_ms: null })),
+    source_buckets: buckets.map(b => ({ ...b, source_p50_ms: null, source_p95_ms: null })),
+    segments: [{ index: 0, entity: id, status: 'FAILED', latest_status: 'SKIPPED',
+      had_failure: true, recovered_in_bucket: false, succeeded_count: 0, failed_count: 1, skipped_count: 1,
+      sample_run_id: '00000000-0000-4000-8000-000000000032', failed_run_id: '00000000-0000-4000-8000-000000000031' }],
+  } })
+  const live = graph()
+  const history = historicalGraph(live, timeline, start)
+  const node = history.nodes.find(n => n.id === id)!
+  expect(node).toMatchObject({ status: 'SKIPPED', hadFailure: true, recoveredInBucket: false,
+    faultRunId: timeline.segments[0].failed_run_id })
+  expect(needsAttention(node)).toBe(true)
+  expect(needsAttention({ ...node, hadFailure: false })).toBe(false)
+  expect(history.nodes.length).toBeGreaterThan(40)
+  expect(compactTopology(history, new Set()).nodes).toContain(node)
+  const series = monitorOptions(history, new Set(), null, 'light', 800).series[0] as any
+  const item = series.data.find((n: Entity) => n.id === id)
+  expect(item).toMatchObject({ symbol: 'diamond', itemStyle: { color: '#B83344' }, label: { fontWeight: 'bold' } })
+  expect(item.tooltip.formatter()).toContain('未观察到恢复')
+  const { selection } = useMonitorSelection()
+  selection.entityId = 'dataset:calendar'
+  selection.cursorAt = start
+  const panel = mount(PipelineTopology, { props: { graph: live, selection, timeline, historical: false } })
+  try { expect(panel.get('aside').text()).toContain('相邻已确认故障 1') }
+  finally { panel.unmount() }
 })
