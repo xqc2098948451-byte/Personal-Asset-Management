@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 204,
-   "summary": "随v4.5.0双端上线+v4.6.0-next(Waves1-3采集韧性)：真实主机归因+SAFE成功回执+结构化诊断+零网络归档重放；EID分级冷却/RetryAfter下限/Keep-Alive/EDF+AIMD；PDF级联+25-512页定位+母基金共享与轮转续采。本地修复EID终止5xx冷却取240秒与Retry-After较长者、四路采集重试计入时段额度、HTTP读/连接≤30秒、归档重放补发缺失或过期的收益对比快照；未部署。",
+   "revision": 205,
+   "summary": "已随v4.7.0双端链路与离线回放(d250245a)上线: 真实主机归因+SAFE回执+结构诊断+离线归档重放；EID分级冷却/RetryAfter/Keep-Alive/EDF+AIMD；PDF级联/24页裁剪/母基金共享与未完轮转。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -60,7 +60,7 @@
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "refs": [
      "docs/evidence/formal-announcement-isolation-20261201.json",
      "docs/evidence/formal-single-round-20261126.json",
@@ -627,7 +627,7 @@
    "frontend": "b7ee358db7b748a64cf29253315e8b5b6ca1ceb6ece21e391560c530756ed2ba",
    "tooling": "b4b5f88c3b1b0bc5070239b63a5362002338cfca44750491f17a1b5ee48fa509",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "2832de4c04075d15b6360144d0fb07683ef95e55f2d998d57fa71362e9c5f44d"
+   "references": "1b89252748f42e0a332fd351929f168018d75591e61bd368e4954f95ce49debb"
   }
  }
 }

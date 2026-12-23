@@ -97,7 +97,7 @@ python -B -m unittest discover -s ops/tests -p test_project_context.py -q
 
 正式备份状态取自 `/home/pamtest/pam-formal/operations/formal-backup-evidence.json`，并同步发布 8 天脱敏事件历史 `/home/pamtest/pam-formal/operations/formal-backup-history.json`（供管理员监控时间轴回溯展示）。
 
-仓库实现（未部署核验）在日备和本机原生恢复均通过且主回执发布成功后，自动滚动保留最近 7 份密文（每日一份时约 7 天），另保护上线基线和本轮日备。手动 `prune [--keep N]` 共用日备锁。日备与清理无需 D 盘确认，正式 Web 监控仅展示和告警本机备份与恢复验证两项例行状态。API 保留 `formal_backup.independent` 以兼容 Android 4.6.0。仍可用 `ops/local/pull_formal_backup.py` 取回同轮密文到 `D:/Asset Manage/pam-formal-independent-backups`，核对大小和 SHA-256 后登记独立副本。 [备份运行手册](../ops/server/formal/README.md)
+自 `v4.7.1` 上线后，正式日备在日备和本机原生恢复均通过且主回执发布成功后，自动滚动保留最近 7 份密文（每日一份时约 7 天），另保护上线基线和本轮日备。手动 `prune [--keep N]` 共用日备锁。日备与清理无需 D 盘确认，正式 Web 监控仅展示和告警本机备份与恢复验证两项例行状态。API 保留 `formal_backup.independent` 以兼容既有客户端解码，现行双端版本见[当前版本](CURRENT_VERSION.md)。仍可用 `ops/local/pull_formal_backup.py` 按需取回同轮密文到 `D:/Asset Manage/pam-formal-independent-backups`，核对大小和 SHA-256 后登记独立副本。 [备份运行手册](../ops/server/formal/README.md)
 
 ---
 
