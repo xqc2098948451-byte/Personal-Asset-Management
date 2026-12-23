@@ -181,8 +181,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 253,
-   "summary": "v4.8.0(准备双端上线): 监控3轨时间线/追踪泳道/历史矩阵/拓扑语义及v3失败追踪+计数+ETag兼容，保留v1/v2契约与v4.7.1安全基线。",
+   "revision": 254,
+   "summary": "v4.8.0(双端已上线 85be63be / versionCode 56): 监控3轨时间线/追踪泳道/历史矩阵/拓扑语义及v3失败追踪+计数+ETag兼容，保留v1/v2及v4.7.1基线。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -627,7 +627,7 @@
    "frontend": "b7ee358db7b748a64cf29253315e8b5b6ca1ceb6ece21e391560c530756ed2ba",
    "tooling": "b4b5f88c3b1b0bc5070239b63a5362002338cfca44750491f17a1b5ee48fa509",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "0d9c2182ff51e44692d7e85fbbd8e2ce603fc12dad240f05a813756a7e332a74"
+   "references": "2832de4c04075d15b6360144d0fb07683ef95e55f2d998d57fa71362e9c5f44d"
   }
  }
 }
