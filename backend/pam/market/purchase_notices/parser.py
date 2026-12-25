@@ -10,7 +10,7 @@ from .common import (
     _compact, _day, _matching_heading, _normalized_heading, _one, _operations, _validate_dated_changes,
     _verified_fund_codes, _verify_alternate_identity, _without_repeated_page_headings, relevant_title,
 )
-from .contracts import NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, NOTICE_V8, NOTICE_V9, NOTICE_V10, PARSER_VERSION, REPLAY_PARSER_VERSIONS, VERSION_LEVEL
+from .contracts import NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, NOTICE_V8, NOTICE_V9, NOTICE_V10, NOTICE_V11, PARSER_VERSION, REPLAY_PARSER_VERSIONS, VERSION_LEVEL
 from .holidays import _bosera_holiday_only
 from .operations import _simple_rule, _v6_rmb_resumption
 from .patterns import (
@@ -62,9 +62,9 @@ def parse_notice(text, *, title, parent, shares, published_on, parser_version=PA
     except ValueError:
         return result('PENDING', 'INVALID_NOTICE_INPUT')
 
-    if parser_version == NOTICE_V10:
+    if parser_version in (NOTICE_V10, NOTICE_V11):
         from .v10 import monitor
-        return monitor(parent, shares, title, text, published_on)
+        return monitor(parent, shares, title, text, published_on, parser_version)
     if parser_version == NOTICE_V9:
         from .us_equity import monitor
         return monitor(parent, shares, title, text, published_on)

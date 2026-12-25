@@ -10,6 +10,7 @@ import pytest
 
 from pam.market import purchase_monitor_collection as collection
 from pam.market import purchase_monitor_store as store
+from pam.market.purchase_notices.contracts import NOTICE_V11
 from pam.market.purchase_monitor_parser import NOTICE_V9, NOTICE_V10, parse_notice
 from pam.market.purchase_monitor_scope import universe
 from pam.market.purchase_notices.projection import active_events, dca_notices
@@ -144,7 +145,7 @@ def test_upgrade_old_original(monkeypatch, pool, disposition):
     result = collection._collect_page(SimpleNamespace(clock=lambda: datetime.now(timezone.utc)), None,
                                       parent, previous, day, read_page, lambda: True)
     assert calls == [dict(retained='3', reparse=True)]
-    assert result['parser_version'] == NOTICE_V10 and not result['pending_documents']
+    assert result['parser_version'] == NOTICE_V11 and not result['pending_documents']
 
 
 def cap(code):

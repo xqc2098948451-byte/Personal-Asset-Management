@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 205,
-   "summary": "已随v4.7.0双端链路与离线回放(d250245a)上线: 真实主机归因+SAFE回执+结构诊断+离线归档重放；EID分级冷却/RetryAfter/Keep-Alive/EDF+AIMD；PDF级联/24页裁剪/母基金共享与未完轮转。",
+   "revision": 208,
+   "summary": "已随v4.7.0双端链路与离线回放(d250245a)上线: 真实主机归因+SAFE回执+结构诊断+离线归档重放；EID分级冷却/RetryAfter/Keep-Alive/EDF+AIMD；PDF级联/24页裁剪/母基金共享与未完轮转。工作区未部署。公告重试分批记录，兼容缺失基金代码。NOTICE_V11 解析南方限额与节假日日历、摩根多币种公告。1208065 区分申购定投、转换开通和大额转换限额日期。南方限额须有正文定投条款，定期定额起始日冲突、排除基金定投或列名份额跨类合并均保留待解析。离线回放仅在非空待办全部解决后升级检查版本。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -52,7 +52,10 @@
     "backend/tests/market/test_purchase_monitor_v8.py",
     "backend/tests/collector/test_us_equity_reviewed.py",
     "backend/pam/market/observations.py",
-    "backend/pam/market/gold_store.py"
+    "backend/pam/market/gold_store.py",
+    "backend/tests/market/test_purchase_monitor_v11.py",
+    "backend/tests/integration/test_archive_replay.py",
+    "backend/pam/market/purchase_notices/projection.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -72,8 +75,8 @@
   },
   {
    "id": "holdings",
-   "revision": 70,
-   "summary": "随v4.5.0双端上线（f046358f）：dca_deduction接入projection消除OPEN/LIMITED共存误判并拦PENDING/陈旧复核。",
+   "revision": 73,
+   "summary": "随v4.5.0双端上线（f046358f）：dca_deduction接入projection消除OPEN/LIMITED共存误判并拦PENDING/陈旧复核。工作区未部署。扣款门控和投影共同核对待办及未覆盖披露。全部满30天后须有更新且生效的同份额、同渠道无冲突定投规则。美股也可凭覆盖待解析披露的有效回执，须显式匹配 channels 中的目标渠道，禁止回退到顶层状态。保留游标与时效检查。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -104,8 +107,8 @@
   },
   {
    "id": "finance",
-   "revision": 72,
-   "summary": "随v4.5.0双端上线（f046358f）：capital_state统一切至projection.dca_notices共享最新申购投影，金融公式不变。",
+   "revision": 73,
+   "summary": "随v4.5.0双端上线（f046358f）：capital_state统一切至projection.dca_notices共享最新申购投影，金融公式不变。工作区未部署。基金重合度与穿透投影统一十进制零值表示，权重公式不变。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -126,7 +129,9 @@
     "backend/pam/calculation/portfolio_trial.py",
     "backend/pam/calculation/performance.py",
     "backend/pam/calculation/asymmetric_capital.py",
-    "backend/pam/api/performance.py"
+    "backend/pam/api/performance.py",
+    "backend/tests/calculation/test_fund_overlap.py",
+    "backend/tests/calculation/test_fund_portfolio_projection.py"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -181,8 +186,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 254,
-   "summary": "v4.8.0(双端已上线 85be63be / versionCode 56): 监控3轨时间线/追踪泳道/历史矩阵/拓扑语义及v3失败追踪+计数+ETag兼容，保留v1/v2及v4.7.1基线。",
+   "revision": 255,
+   "summary": "v4.8.0(双端已上线 85be63be / versionCode 56): 监控3轨时间线/追踪泳道/历史矩阵/拓扑语义及v3失败追踪+计数+ETag兼容，保留v1/v2及v4.7.1基线。工作区未部署。公告监控按最新重试批次统计，基金重合度页面兼容科学计数法零值。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -222,7 +227,9 @@
     "frontend/src/features/settings/CollectionTasks.vue",
     "backend/pam/api/overview.py",
     "frontend/src/features/read/public-catalog.ts",
-    "backend/tests/api/test_fund_cny_live.py"
+    "backend/tests/api/test_fund_cny_live.py",
+    "backend/pam/api/fund_collection_monitor.py",
+    "frontend/src/features/equity/fundOverlap.spec.ts"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -623,11 +630,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "fa2cd4670b514ddc3624dcd9ac7d83d475d8610f9a250290b5c63fb5d0f6430a",
-   "frontend": "b7ee358db7b748a64cf29253315e8b5b6ca1ceb6ece21e391560c530756ed2ba",
+   "backend": "5e58f52ea4c56c166bcafc0c4174a7e44e4a4bca145c90464fd892930bf45557",
+   "frontend": "e37b8351eeb75ca79486ddd91efa35098dd138ca1cc86a94939ab2797804f800",
    "tooling": "b4b5f88c3b1b0bc5070239b63a5362002338cfca44750491f17a1b5ee48fa509",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "1b89252748f42e0a332fd351929f168018d75591e61bd368e4954f95ce49debb"
+   "references": "11e76aaf17840e2c284ca030b91b4d96430d404ae1c1076cb31905b41204ddd8"
   }
  }
 }

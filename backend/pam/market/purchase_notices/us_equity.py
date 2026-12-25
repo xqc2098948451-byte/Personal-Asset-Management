@@ -1,5 +1,6 @@
 """Shared CNY notice interpretation for SOURCE04 V7 and monitor V9."""
 from datetime import date
+from decimal import Decimal
 from hashlib import sha256
 import re
 
@@ -7,7 +8,7 @@ from .. import fund_announcements as live
 from ..adapters.purchase_constraints_reviewed import load_reviewed
 from ..confirmed_funds import catalog
 from ..contracts import canonical
-from .contracts import COMBINED_AGGREGATION, NOTICE_V8
+from .contracts import COMBINED_AGGREGATION, NOTICE_V8, NOTICE_V11
 
 
 def umbrella_shares(parent, text):
@@ -261,13 +262,154 @@ def announcement(parent, title, text, source, instance, digest, observed):
     return result
 
 
-def monitor(parent, shares, title, text, published):
+_AMOUNT = r'(?:[1-9]\d{0,2}(?:,\d{3}){1,4}|[1-9]\d{0,14}|0)(?:\.\d{1,4})?万?'
+_SOUTHERN = '南方纳斯达克100指数发起式证券投资基金(QDII)'
+
+
+def _yuan(value):
+    number = Decimal(value.rstrip('万').replace(',', '')) * (10000 if value.endswith('万') else 1)
+    if not 0 < number < 10**15:
+        raise ValueError('Invalid notice amount')
+    return format(number.normalize(), 'f')
+
+
+class _UnsafeScope(ValueError):
+    # Explicit contradictions must not fall through to a more permissive legacy parser.
+    pass
+
+
+_CLAUSE_END = re.compile(r'[。；;\n]')
+_EXCLUDED = re.compile(
+    r'不适用于?(?:本)?(?:基金)?(?:定期定额|定投|申购)'
+    r'|(?:定期定额(?:投资)?|定投)(?:业务)?(?:不受(?:限制|影响)|不限制|正常办理)'
+    r'|暂不开通(?:定期定额|定投)')
+_COMBINED = re.compile(
+    r'(?:各类|各|不同|全部)(?:类别)?基金份额[^。;]{0,12}合并计算'
+    r'|[ACEITY]类[^。;]{0,20}合并计算'
+    r'|合并计算[^。;,]{0,12}基金份额')
+
+
+def _start(body):
+    # Conversion may start later. It does not produce a purchase or DCA event.
+    starts = {live._day(m) for m in re.finditer(
+        r'(?:暂停|调整)?(?:大额)?(?:申购|定投|定期定额(?:投资)?)(?:业务)?起始日:?' + live.DATE, body)}
+    # A conversion service can open before its large-transfer cap takes effect.
+    opening, conversion = set(), set()
+    for match in re.finditer('自' + live.DATE + '起', body):
+        before = body[max(0, match.start() - 24):match.start()]
+        after = body[match.end():match.end() + 48]
+        action = re.match(
+            r',?(?:本公司)?(?:本基金)?(?:将)?(暂停|调整|限制|开通)?(?:对)?(?:本基金)?(?:下属各类基金份额)?(?:的)?(?:大额)?转换转入',
+            after,
+        )
+        end = _CLAUSE_END.search(body, match.end())
+        clause = re.sub(
+            r'与(?:本基金)?(?:的)?(?:大额)?申购(?:[、及和](?:大额)?(?:定投|定期定额投资))+(?:业务)?保持一致',
+            '',
+            body[match.end():end.start() if end else None],
+        )
+        if re.search('申购|定投|定期定额', clause):
+            starts.add(live._day(match))
+        elif action and action[1] == '开通':
+            opening.add(live._day(match))
+        elif action or re.search(r'转换转入(?:业务)?(?:的)?(?:起始日|开始时间)?[:为]?$', before):
+            conversion.add(live._day(match))
+        else:
+            starts.add(live._day(match))
+    if not starts:
+        raise ValueError('No explicit purchase start')
+    if (len(starts) != 1 or len(opening) > 1 or len(conversion) > 1
+            or any(day < min(starts) for day in opening | conversion)
+            or opening and conversion and min(opening) > min(conversion)):
+        raise _UnsafeScope('Ambiguous purchase start')
+    return starts.pop()
+
+
+def _southern_caps(body, codes, day):
+    if (not re.search(r'不含(?:本数|该金额|人民币|\d|以上|限额|[),。])', body)
+            or '不涉及本基金' in body):
+        return None
+    if not re.search(r'(?:暂停|调整)?(?:大额)?(?:定投|定期定额(?:投资)?)(?:业务)?起始日'
+                     r'|大额申购[、及和](?:大额)?(?:定投|定期定额投资)', body):
+        raise _UnsafeScope('No operative DCA clause')
+    amount = r'(?:为|:)?(?:人民币)?(' + _AMOUNT + r')元'
+    separator = r'(?:\(不含[^)]{0,24}\))?[,;、]'
+    multi = re.findall('调整后非个人投资者和本公司直销渠道以外个人投资者限额' + amount + separator
+                       + '本公司直销渠道个人投资者限额' + amount, body)
+    split = re.findall('调整后本基金A类、C类基金份额限额' + amount + separator
+                       + 'I类基金份额限额' + amount, body)
+    direct = '本基金此次调整仅针对本公司直销渠道个人投资者' in body
+    if len(multi) + len(split) + direct != 1:
+        return None
+    if multi:
+        return [_rule(c, day, _yuan(value), False, channel) for c in codes
+                for channel, value in zip(('OTHER', 'MANAGER_OWN_DIRECT'), multi[0])]
+    if split:
+        ac_limit, i_limit = map(_yuan, split[0])
+        return [_rule(c, day, i_limit if kind == 'I' else ac_limit, False) for c, kind in codes.items()]
+    caps = re.findall(r'调整后(?:本公司直销渠道个人投资者|本基金)?限额' + amount, body)
+    if not caps:
+        caps = re.findall(r'(?:超过|高于|达到|限额为)(?:人民币)?(' + _AMOUNT + r')元\(不含', body)
+    if len(set(caps)) == 1:
+        return [_rule(c, day, _yuan(caps[0]), False, 'MANAGER_OWN_DIRECT') for c in codes]
+
+
+def _v11_rules(parent, title, body, source, codes):
+    if parent not in ('016452', '017641', '019172') or '申购' not in title:
+        return None
+    if re.search('更正|补充公告|取消限额|另限额|至20[0-9]{2}年', title + body):
+        return None
+    if any(live._day(m) != source for m in re.finditer('公告送出日期:?' + live.DATE, body)):
+        return None
+    if parent == '016452' and re.fullmatch(
+            '关于' + re.escape(_SOUTHERN) + r'20[0-9]{2}年境外主要市场节假日申购赎回安排的公告', title):
+        footer = re.search('南方基金管理股份有限公司' + live.DATE + r'(?:第\d+页共\d+页)?$', body)
+        if (title in body and footer and live._day(footer) == source
+                and not re.search('大额|限额|限制|额度|金额|渠道|直销|代销|不得超过', body)):
+            return []
+        return None
+    if parent not in body or any(c != parent for c in re.findall(r'基金主代码:?(\d{6})', body)):
+        return None
+    if _EXCLUDED.search(body) or _COMBINED.search(body):
+        raise _UnsafeScope('Excluded operation or combined share classes')
+    day = _start(body)
+    if day < source:
+        return None
+    if parent == '016452':
+        if _SOUTHERN not in title or '调整' not in title:
+            return None
+        return _southern_caps(body.removeprefix(title), codes, day)
+    direct = '直销渠道' in title
+    if ('摩根' not in title or direct != ('直销渠道' in body.removeprefix(title))
+            or '代销渠道' in title or not direct and re.search('直销机构|代销机构', body)
+            or not all(c in body for c in codes)):
+        return None
+    caps = re.findall(r'单个基金账户(?:通过直销渠道)?单个人民币份额类别的单日申购、定期定额投资及转换转入'
+                      r'金额累计限额为(' + _AMOUNT + r')元\(含(' + _AMOUNT + r')元\)', body)
+    if len(caps) == 1 and _yuan(caps[0][0]) == _yuan(caps[0][1]):
+        channel = 'MANAGER_OWN_DIRECT' if direct else 'ALL_CHANNELS'
+        return [_rule(c, day, _yuan(caps[0][0]), True, channel) for c in codes]
+
+
+def monitor(parent, shares, title, text, published, parser_version=None):
     from .parser import parse_notice
     data = catalog()
     if parent in data['parents']:
         expected = {c: data['shares'][c]['share_class'] for c in data['parents'][parent]['share_codes']
                     if data['shares'][c]['currency'] == 'CNY'}
         if shares == expected:
+            if parser_version == NOTICE_V11:
+                try:
+                    rules = _v11_rules(parent, live.compact(title), live.compact(text), published, shares)
+                except _UnsafeScope:
+                    return dict(disposition='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
+                except ValueError:
+                    rules = None
+                if rules == []:
+                    return dict(disposition='IRRELEVANT', reason='FOREIGN_HOLIDAY_CALENDAR_ONLY', events=[])
+                if rules:
+                    return dict(disposition='PARSED', reason='EXPLICIT_CODE_CHANNEL_DATE_RULE',
+                                events=[event for rule in rules for event in _monitor_rows(rule)])
             parsed = announcement(parent, title, text, published, '1', '0' * 64, date.fromisoformat(published))
             if parsed['parse_status'] == 'PARSED':
                 events = []

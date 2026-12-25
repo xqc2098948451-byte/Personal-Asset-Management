@@ -147,7 +147,7 @@ def announcement_payload(parent, body, catalog_row, *, evidence, parser_version)
     except ValueError as exc:
         from .fund_data_status import failure_code
         text='';extraction_issue=failure_code(exc,'EID_NOTICE')
-    if 'fundCode' in catalog_row and catalog_row['fundCode'] is None:
+    if catalog_row.get('fundCode') in (None, ''):
         from .purchase_notices.us_equity import umbrella_identity
         from .fund_announcements import CURRENT_PARSER_VERSION, compact
         if (parser_version != CURRENT_PARSER_VERSION or evidence.mime_type != 'application/pdf'

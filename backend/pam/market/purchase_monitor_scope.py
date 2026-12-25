@@ -79,7 +79,7 @@ class MonitorEIDRequest(EIDRequest):
 
 def umbrella_row(parent, row):
     company = UMBRELLA_MANAGERS.get(parent)
-    return bool(company and row.get('fundCode', '') is None and row.get('fundId') in (None, '')
+    return bool(company and row.get('fundCode') in (None, '') and row.get('fundId') in (None, '')
                 and row.get('tableName') == 'PDF'
                 and row.get('organName') in (company, company + '基金', company + '基金管理有限公司',
                                              company + '基金管理股份有限公司'))

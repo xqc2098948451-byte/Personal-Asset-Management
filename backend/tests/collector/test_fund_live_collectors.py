@@ -37,7 +37,9 @@ def test_metadata_job_publishes_changed_document_lists_for_only_55_cny_shares(en
     assert len(client.calls)==23
 
 
-def test_umbrella_catalog_checks_manager_and_pdf_body_before_publication(env):
+@pytest.mark.parametrize('broken_first', [False, True])
+def test_umbrella_catalog_checks_manager_and_pdf_body_before_publication(env, broken_first):
+    from pam.jobs.market_refresh import MarketJobFailure
     from pam.market.collection_reports import _validate
     from pam.market.models import FundDisclosure
     from pam.market.http import PublicResponse
@@ -47,19 +49,29 @@ def test_umbrella_catalog_checks_manager_and_pdf_body_before_publication(env):
         def get(self, request, *, guard):
             guard()
             if request.kind == 'document':
+                if request.offset == 9999990:
+                    return PublicResponse(b'%PDF-broken', {'content-type': 'application/pdf'}, request.url, NOW)
                 body = pdf_original('自2026年11月2日起暂停旗下以下基金申购及定期定额投资业务。'
                                     '摩根标普500指数型发起式证券投资基金(QDII)017641。')
                 return PublicResponse(body, {'content-type': 'application/pdf'}, request.url, NOW)
             rows = []
             if request.manager and request.code in ('017641', '019172'):
-                rows.append(dict(fundCode=None, fundId=None, organName='摩根', tableName='PDF',
+                rows.append(dict(fundId=None, organName='摩根', tableName='PDF',
                     uploadInfoId=9999991, reportName='旗下部分基金暂停申购及定投公告', reportSendDate='2026-11-02'))
+                if broken_first:
+                    rows.insert(0, dict(rows[0], uploadInfoId=9999990))
             body = json.dumps(dict(aaData=rows, iTotalRecords=len(rows), iTotalDisplayRecords=len(rows))).encode()
             return PublicResponse(body, {'content-type': 'application/json'}, request.url, NOW)
 
     collector = api().LiveFundCollectors(env['store'], env['owners'], scope_checker=lambda *_: None,
         clock=lambda: NOW, client=Client(), reporter=lambda c, r: _validate(r, context=c))
-    assert collector.constraints(collection_context(env, 'purchase-constraint-refresh')).complete
+    context = collection_context(env, 'purchase-constraint-refresh')
+    if broken_first:
+        with pytest.raises(MarketJobFailure):
+            collector.constraints(context)
+        assert not FundDisclosure.objects.filter(document_id='9999990').exists()
+    else:
+        assert collector.constraints(context).complete
     saved = FundDisclosure.objects.get(document_id='9999991')
     assert saved.parent_code == '017641'
     assert {e['share_code'] for e in saved.payload['events']} == {'017641', '019305'}
@@ -505,6 +517,22 @@ def test_group_source_backoff_records_failed_shares_without_requesting(env, monk
     assert reports[0]['status'] == 'FAILED' and reports[0]['counts']['requested'] == 0
     assert {item['code'] for item in reports[0]['items']} == set(share_scope('SP500'))
     assert {item['reason'] for item in reports[0]['items']} == {'EID_NOTICE_SOURCE_BACKOFF'}
+
+
+@pytest.mark.parametrize('parent,company', [('017641', '摩根'), ('160213', '国泰'), ('161125', '易方达')])
+def test_company_catalog_without_fund_code(parent, company):
+    validate = api().validate_catalog
+    day = NOW.date()
+    notice = dict(organName=company, tableName='PDF', uploadInfoId=1648874,
+                  reportName='旗下部分基金暂停申购公告', reportSendDate=day.isoformat())
+    for row in (notice, dict(notice, fundCode='')):
+        for mode in (True, None):
+            assert validate(parent, [dict(row, organName='其他公司'), row], today=day, manager=mode) == [row]
+        with pytest.raises(ValueError):
+            validate(parent, [row], today=day, manager=False)
+    for bad in (None, {}, dict(notice, fundId=1), dict(notice, tableName='HTML')):
+        with pytest.raises(ValueError):
+            validate(parent, [bad], today=day, manager=True)
 
 
 def test_manager_catalog_filters_substring_matches_without_relaxing_exact_queries():

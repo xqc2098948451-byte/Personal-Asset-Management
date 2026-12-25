@@ -15,6 +15,15 @@ def test_monitor_universe_has_every_listed_renminbi_share():
     assert len({entry['fund_id'] for entry in parents.values()}) == len(parents)
 
 
+@pytest.mark.parametrize('fields', [{}, {'fundCode': ''}, {'fundCode': None}])
+def test_company_holiday_pdf_without_fund_code(fields):
+    from pam.market.purchase_monitor_scope import validate_catalogue
+
+    row = dict(fields, organName='易方达', tableName='PDF', uploadInfoId=1648874,
+               reportName='旗下部分基金节假日暂停申购公告', reportSendDate='2026-12-22')
+    assert validate_catalogue('161116', [row], observed_on=date(2026, 12, 22)) == [row]
+
+
 def test_purchase_monitor_request_binds_exact_fund_period_and_page():
     from pam.market.purchase_monitor_scope import MonitorEIDRequest, catalogue_page
 

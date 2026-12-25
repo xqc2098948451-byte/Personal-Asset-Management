@@ -317,7 +317,7 @@ def independent_announcement_row(base, definition, run, scheduled, receipts, at,
 
 def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=None, groups=None, dedicated=False):
     from pam.market.purchase_monitor_collection import (
-        ACTIVATION_KEY, ALREADY_COMPLETE, ROUND_BATCH, SHANGHAI, checks_state,
+        ACTIVATION_KEY, ALREADY_COMPLETE, CHECK_BATCH_PREFIX, ROUND_BATCH, SHANGHAI, checks_state,
     )
     from pam.market.purchase_monitor_scope import universe
     from pam.market.purchase_monitor_store import latest_notices, latest_overrides
@@ -347,12 +347,15 @@ def additional_notice_rows(base, definition, run, scheduled, at, *, active_from=
             day = override.published_on.isoformat()
             if override.disposition == 'APPLICABLE' and day <= local_day:
                 source_dates[parent] = max(day, source_dates.get(parent, day))
-    batches = JobBatch.objects.filter(run=run, batch_key__startswith='purchase-monitor-check:',
-        committed_at__lte=at).values_list('batch_key', 'checkpoint') if run else ()
-    completed = {key.removeprefix('purchase-monitor-check:') for key, fact in batches
-                 if fact['status'] in ('CHECKED', 'CHECKED_WITH_PENDING_DOCUMENTS')}
+    # First attempts have no suffix. Later attempts sort by zero-padded attempt number.
+    batches = (JobBatch.objects.filter(run=run, batch_key__startswith=CHECK_BATCH_PREFIX,
+        committed_at__lte=at).order_by('batch_key').values_list('batch_key', 'checkpoint') if run else ())
+    latest = {key.removeprefix(CHECK_BATCH_PREFIX).partition(':')[0]: fact for key, fact in batches}
+    completed = {parent for parent, fact in latest.items()
+                 if fact.get('status') in ('CHECKED', 'CHECKED_WITH_PENDING_DOCUMENTS')}
     current_round = dedicated and run and run.scheduled_slot.astimezone(SHANGHAI).date().isoformat() == local_day
-    round_receipt = (JobBatch.objects.filter(run=run, batch_key=ROUND_BATCH, committed_at__lte=at)
+    round_receipt = (JobBatch.objects.filter(Q(batch_key=ROUND_BATCH) | Q(batch_key__startswith=ROUND_BATCH + ':'),
+                     run=run, committed_at__lte=at).order_by('-batch_key')
                      .values_list('checkpoint', flat=True).first() if current_round else None) or {}
     rows = []
     for group, lane, name in (('DIVIDEND', 'dividend-announcements', '红利基金'),

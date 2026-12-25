@@ -252,14 +252,19 @@ def _announcement_gate(at):
     from pam.jobs.models import JobDefinition, JobRun
     from pam.market import announcement_checks, purchase_monitor_collection as monitor
     from pam.market.purchase_monitor_scope import universe
-    from pam.market.purchase_monitor_store import latest_overrides
+    from pam.market.purchase_monitor_store import latest_notices, latest_overrides
+    from pam.market.purchase_notices.projection import dca_projection
     from .purchase_notices import _monitor_parents
 
     jobs = {key: lane for key, lane in schedule.JOB_LANES.items() if lane in schedule.ANNOUNCEMENT_LANES}
 
     @cache
+    def overrides():
+        return latest_overrides(universe(), at=at)
+
+    @cache
     def checks():
-        return monitor.checks_state(overrides=latest_overrides(universe(), at=at))
+        return monitor.checks_state(overrides=overrides())
 
     @cache
     def receipt(code):
@@ -276,13 +281,17 @@ def _announcement_gate(at):
         return {jobs[key]: start for key, start in JobDefinition.objects.filter(
             job_key__in=jobs, enabled=True).values_list('job_key', 'start_at')}
 
+    @cache
+    def notices(parent):
+        return list(latest_notices([parent], at=at))
+
     def ready(code, day, channel=None):
         parent = _monitor_parents().get(code)
         if parent is None:
             return False
         pool = universe()[parent]['pool']
         check = checks().get(parent)
-        stamp = None
+        stamp = item = None
         if pool == 'US_EQUITY':
             from pam.market.fund_return_contracts import share_scope
             group = share_scope().get(code, {}).get('target_index')
@@ -302,10 +311,11 @@ def _announcement_gate(at):
             dedicated = schedule.ROLLING_ANNOUNCEMENT_LANES[pool]
             if not check:
                 return False
+        _, pending = dca_projection(code, channel, day, at, check, notices(parent),
+                                    overrides().get(parent, {}), item)
+        if pending:
+            return False
         if check is not None:
-            if (check.get('status') != 'CHECKED' or check.get('cursor')
-                    or check.get('pending_documents') or check.get('pending_from')):
-                return False
             try:
                 if pool != 'US_EQUITY':
                     reviewed = date.fromisoformat(check.get('reviewed_on'))

@@ -123,6 +123,22 @@ def test_seven_funds_preserve_raw_pairs_and_compress_us_indices():
                             member_pair_count=6, member_pair_min=D('.1'), member_pair_max=D('.2'))
 
 
+def test_fractional_minor_units_serialize_zero_exposure_without_exponent():
+    import json
+    from django.core.serializers.json import DjangoJSONEncoder
+
+    codes = ['007721', '016452']
+    positions = [position(c, D('1.000000')) for c in codes]
+    rows = {c: [report(c, [item(c, '.5')])] for c in codes}
+    result = project_portfolio(positions, rows, DAY)
+    pair, = result['index_pairs']
+    assert pair['portfolio_common_exposure_lower_bound'].as_tuple() == D(0).as_tuple()
+    assert json.loads(json.dumps(pair, cls=DjangoJSONEncoder))['portfolio_common_exposure_lower_bound'] == '0'
+    empty = project_portfolio(positions, {}, DAY)
+    assert str(empty['disclosed_coverage']) == '0'
+    assert [str(g['disclosed_coverage']) for g in empty['index_groups']] == ['0', '0']
+
+
 def test_missing_member_value_and_proxy_isolation():
     codes = ['007721', '050025', '016452', '000834', '009051', '999999']
     positions = [dict(position(c, value), is_proxy=i >= 3)

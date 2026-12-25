@@ -8,7 +8,7 @@ from pam.market.fund_index_identity import resolve_fund_index
 from pam.market.fund_portfolio_parsers import clean_security_name
 
 from .context import arithmetic
-from .fund_overlap import CST, Review, fraction, group, security
+from .fund_overlap import CST, Review, fraction, group, normalize_zero, security
 
 
 def _day(value):
@@ -95,9 +95,9 @@ def project_share(code, disclosures, valuation_date, parents):
             detail['holdings'].append(dict(market=key[0], security_id=key[1],
                                            security_name=d_name or e_name,
                                            direct_weight=d, target_weight=t, target_equity_weight=e,
-                                           weight_of_nav=d + t * e))
+                                           weight_of_nav=normalize_zero(d + t * e)))
         known = sum((h['weight_of_nav'] for h in detail['holdings']), Decimal(0))
-        detail.update(disclosed_coverage=known, unknown_weight=1-known)
+        detail.update(disclosed_coverage=known, unknown_weight=normalize_zero(1-known))
     return detail
 
 
@@ -132,14 +132,14 @@ def _index_view(rows, pairs, denominator):
                 exposure = amount * item['weight_of_nav']
                 if exposure:
                     amounts[security(item)] += exposure
-        coverage = sum(amounts.values(), Decimal(0)) / value if value else Decimal(0)
-        weights = {key: amount / value for key, amount in amounts.items()}
+        coverage = normalize_zero(sum(amounts.values(), Decimal(0)) / value) if value else Decimal(0)
+        weights = {key: normalize_zero(amount / value) for key, amount in amounts.items()}
         if value:
             exposures[index] = (amounts, weights)
         groups.append(dict(index_id=index, index_name=rows_in_group[0][0]['index_identity']['index_name'],
                            member_codes=[fund['share_code'] for fund, _ in rows_in_group],
-                           market_value_minor=value, portfolio_weight=value / denominator,
-                           disclosed_coverage=coverage, unknown_weight=Decimal(1) - coverage,
+                           market_value_minor=value, portfolio_weight=normalize_zero(value / denominator),
+                           disclosed_coverage=coverage, unknown_weight=normalize_zero(Decimal(1) - coverage),
                            holdings=[dict(market=k[0], security_id=k[1], weight_of_nav=weights[k])
                                      for k in sorted(weights)]))
 
@@ -156,7 +156,7 @@ def _index_view(rows, pairs, denominator):
         else:
             shared = sum((min(left[k], right[k]) for k in common), Decimal(0))
             overlap = sum((min(left_weights[k], right_weights[k]) for k in common), Decimal(0))
-            portfolio_common = shared / denominator
+            portfolio_common = normalize_zero(shared / denominator)
         index_pairs.append(dict(index_a=a, index_b=b, overlap_lower_bound=overlap,
                                 portfolio_common_exposure_lower_bound=portfolio_common,
                                 common_securities=[dict(market=k[0], security_id=k[1]) for k in common],
@@ -192,7 +192,7 @@ def _aggregate(rows, denominator):
                 holding_id=fund.get('holding_id'), ref_id=fund.get('ref_id'),
                 target_etf_code=fund['target_etf_code'], evidence_hash=fund['disclosure']['evidence_hash'],
                 target_evidence_hash=(fund['target_disclosure'] or {}).get('evidence_hash'),
-                market_value_minor=amount, portfolio_weight=amount * item['weight_of_nav'] / denominator))
+                market_value_minor=amount, portfolio_weight=normalize_zero(amount * item['weight_of_nav'] / denominator)))
     for item in result['look_through']:
         contribs = contributions[security(item)]
         item['contributions'] = contribs

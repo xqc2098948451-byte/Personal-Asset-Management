@@ -580,7 +580,7 @@ def test_settlement_rounds_net_purchase_units_half_up_to_hundredths(monkeypatch,
 def _valuation(owner, at, *, observation_ids=()):
     from pam.calculation.assessment import calculate
     from pam.calculation.inputs import capture_inputs
-    from pam.market.retention import OwnerRegistry
+    from pam.market.retention import OwnerRegistry, Policy, configure_policy
     from pam.strategy.service import current_activation
 
     capture = capture_inputs(owner_id=owner.pk, strategy_version_id=current_activation(owner.pk).strategy_version_id,
@@ -678,7 +678,7 @@ def test_cash_bridge_aligns_valuation_budget_and_forecast_after_monthly_deductio
     from pam.calculation.publication import calculate, capture_inputs
     from pam.core.transactions import bump_generation, read_generation, run_short_write
     from pam.core.values import utc_now
-    from pam.market.retention import OwnerRegistry
+    from pam.market.retention import OwnerRegistry, Policy, configure_policy
     from pam.strategy.service import current_activation
     from tests.unit.test_liabilities import debt, state
 
@@ -810,3 +810,160 @@ def test_query_count_independent_of_record_count(book, offline_calendars):
         assert len(records) == stop and all(r['cash_account_name'] for r in records)
         counts.append(len(queries))
     assert counts[0] == counts[1]
+
+
+def test_pending_supersession_requires_all_dates_and_verified_scope(book, monkeypatch):
+    from pam.accounts.dca_deduction import _announcement_gate
+    from pam.market import announcement_checks, purchase_monitor_collection, purchase_monitor_store
+
+    day = date(2026, 12, 26)
+    at = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
+    state = dict(status='CHECKED_WITH_PENDING_DOCUMENTS', reviewed_on=str(day), pending_from='2026-10-01')
+    monkeypatch.setattr(purchase_monitor_collection, 'checks_state',
+                        lambda **kw: {'016452': state, '160719': state})
+    channels = {'OTHER': {'state': 'LIMITED'}, 'MANAGER_OWN_DIRECT': {'state': 'OPEN'}}
+    receipt = dict(result='PUBLISHED', state='LIMITED', checked_at=at, channels=channels)
+    monkeypatch.setattr(announcement_checks, 'latest', lambda at, code: {code: receipt})
+    event = dict(share_code='160719', operation='DCA', customer='ALL', channel='ALL', effect='OPEN',
+                 aggregation=None, effective_date='2026-11-27', end_date=None)
+    payload = dict(disposition='PARSED', source_date='2026-11-27', events=[event])
+    monkeypatch.setattr(purchase_monitor_store, 'latest_notices', lambda parents, at: [
+        (parents[0], '1', payload, at)])
+
+    def ready(code, channel='OTHER'):
+        return _announcement_gate(at)(code, day, channel)
+
+    for invalid in ({}, [], {'1': {}}, {'1': {'published': '20261101'}},
+                    {'1': {'published': '2026-10-01'}, '2': {'published': '2026-11-27'}}):
+        state['pending_documents'] = invalid
+        assert not ready('016452') and not ready('160719')
+    state['pending_documents'] = {'1': {'published': '2026-10-01'}, '2': {'published': '2026-11-26'}}
+    assert ready('160719')
+    for channel in channels:
+        assert ready('016452', channel)
+        receipt['channels'] = {k: v for k, v in channels.items() if k != channel}
+        assert not ready('016452', channel)
+        del receipt['channels']
+        assert not ready('016452', channel)
+        receipt['channels'] = channels
+    assert not ready('016452', None)
+    channels['OTHER']['state'] = 'UNKNOWN'
+    payload['source_date'] = '2026-11-26'
+    assert not ready('016452') and not ready('160719')
+    payload.update(source_date='2026-11-27', disposition='PENDING')
+    assert not ready('160719')
+    state['cursor'] = {'offset': 1}
+    channels['OTHER']['state'] = 'OPEN'
+    assert not ready('016452')
+
+
+def test_refresh_waits_for_exact_supersession_then_posts_pending_nav(book, monkeypatch):
+    from pam.accounts.dca_deduction import change_binding, cutoff, refresh_deductions
+    from pam.accounts.models import DCADeductionRecord
+    from pam.jobs.models import SystemSetting
+    from pam.market import purchase_monitor_store
+    from pam.market.purchase_monitor_collection import CHECK_PREFIX
+
+    _, owner, plan, position = book
+    day = date(2026, 12, 22)
+    at = cutoff(day)
+    change_binding(owner.pk, plan, position, at=at - timedelta(hours=5))
+    SystemSetting.objects.create(key=CHECK_PREFIX + '021707', value=dict(
+        status='CHECKED_WITH_PENDING_DOCUMENTS', reviewed_on=str(day), pending_from='2026-10-01',
+        pending_documents={'1': {'published': '2026-10-01'}}))
+    event = dict(share_code='021707', operation='DCA', customer='ALL', channel='MANAGER_OWN_DIRECT',
+                 effect='OPEN', effective_date='2026-12-01', end_date=None, aggregation=None)
+    pending = dict(disposition='PENDING', source_date='2026-11-01', events=[])
+    parsed = dict(disposition='PARSED', source_date='2026-12-01', events=[event])
+    rows = [('021707', '1', pending, at), ('021707', '2', parsed, at)]
+    monkeypatch.setattr(purchase_monitor_store, 'latest_notices', lambda *args, **kwargs: rows)
+
+    def refresh():
+        return refresh_deductions(owner.pk, at=at, require_announcement_ready=True)
+
+    for change in (dict(operation='PURCHASE'), dict(channel='OTHER'), dict(share_code='021708'),
+                   dict(effective_date='2026-12-23'), dict(end_date='2026-12-21'), dict(customer='INSTITUTION')):
+        parsed['events'] = [dict(event, **change)]
+        assert not refresh()
+    parsed['events'] = [event]
+    rows.append(('021707', '3', dict(parsed, events=[dict(event, effect='SUSPENDED')]), at))
+    assert not refresh()
+    rows.pop()
+    pending['source_date'] = '2026-12-02'
+    assert not refresh()
+    pending['source_date'] = '2026-11-01'
+    parsed['source_date'] = '2026-11-01'
+    assert not refresh()
+    assert not DCADeductionRecord.objects.exists()
+    parsed['source_date'] = '2026-12-01'
+    assert refresh()
+    assert not refresh()
+    row = DCADeductionRecord.objects.get()
+    assert (row.deduction_date, row.status) == (day, 'PENDING_NAV')
+
+
+def test_stored_disclosures_supersede_pending_before_deduction(book, tmp_path):
+    from pam.accounts.dca_deduction import change_binding, cutoff, refresh_deductions
+    from pam.accounts.models import DCADeductionRecord
+    from pam.jobs.models import SystemSetting
+    from pam.market.evidence import BodyStore
+    from pam.market.purchase_monitor_collection import CHECK_PREFIX, _pending_entry
+    from pam.market.purchase_monitor_store import publish_notice
+    from pam.market.retention import OwnerRegistry, Policy, configure_policy
+    from tests.integration.test_purchase_monitor_backup import originals
+
+    _, owner, plan, position = book
+    day = date(2026, 12, 22)
+    at = cutoff(day)
+    change_binding(owner.pk, plan, position, at=at - timedelta(hours=5))
+    configure_policy(Policy(version='UDR004-v1'))
+    env = dict(store=BodyStore(tmp_path / 'monitor-bodies'), owners=OwnerRegistry())
+    title = '关于示例基金恢复办理个人投资者申购、转换转入和定期定额投资业务的公告'
+
+    def publish(doc, source, content):
+        body, row, _, ev, cat = originals(env, parent='021707', title=title, content=content,
+                                          at=at - timedelta(hours=1), doc_id=doc, published=source)
+        record = publish_notice('021707', body, row, evidence=ev, catalog_evidence=cat, owners=env['owners'])
+        return record, row
+
+    old, row = publish(101, '2026-11-01', title + '。基金主代码021707。业务安排另行公告。')
+    assert old.payload['disposition'] == 'PENDING'
+    item = _pending_entry(old.catalog_evidence, row, day, old.payload['reason'], old.evidence)
+    SystemSetting.objects.create(key=CHECK_PREFIX + '021707', value=dict(
+        status='CHECKED_WITH_PENDING_DOCUMENTS', reviewed_on=str(day), pending_from=item['published'],
+        pending_documents={'101': item}))
+    assert not refresh_deductions(owner.pk, at=at, require_announcement_ready=True)
+    assert not DCADeductionRecord.objects.exists()
+    newer, _ = publish(102, '2026-12-01', title + '。公告送出日期：2026年12月1日。基金主代码：021707。'
+                       '本基金管理人决定自2026年12月2日起恢复办理个人投资者申购、转换转入和定期定额投资业务。')
+    assert newer.payload['disposition'] == 'PARSED'
+    assert refresh_deductions(owner.pk, at=at, require_announcement_ready=True)
+    assert not refresh_deductions(owner.pk, at=at, require_announcement_ready=True)
+    record = DCADeductionRecord.objects.get()
+    assert (record.deduction_date, record.status) == (day, 'PENDING_NAV')
+
+
+def test_us_receipt_must_cover_pending_observation_and_route(monkeypatch):
+    from pam.market import announcement_checks, purchase_monitor_collection, purchase_monitor_store
+    from pam.market.purchase_notices.projection import dca_notices
+
+    day = date(2026, 12, 22)
+    at = datetime(2026, 12, 22, 10, tzinfo=timezone.utc)
+    check = dict(status='CHECKED', reviewed_on=str(day), pending_documents={})
+    receipt = dict(result='PUBLISHED', checked_at=at - timedelta(minutes=5),
+                   channels={'OTHER': {'state': 'OPEN'}, 'MANAGER_OWN_DIRECT': {'state': 'UNKNOWN'}})
+    payload = dict(disposition='PENDING', source_date='2026-10-01', events=[])
+    overrides = {}
+    monkeypatch.setattr(purchase_monitor_store, 'latest_overrides', lambda *a, **kw: overrides)
+    monkeypatch.setattr(purchase_monitor_collection, 'checks_state', lambda **kw: {'016452': check})
+    monkeypatch.setattr(announcement_checks, 'latest', lambda at, code: {code: receipt})
+    monkeypatch.setattr(purchase_monitor_store, 'latest_notices', lambda *a, **kw: [
+        ('016452', '1', payload, at - timedelta(minutes=1))])
+    assert dca_notices('016452', 'OTHER', day, at)[0]['effect'] == 'UNKNOWN'
+    receipt['checked_at'] = at
+    assert not dca_notices('016452', 'OTHER', day, at)
+    assert dca_notices('016452', 'MANAGER_OWN_DIRECT', day, at)[0]['effect'] == 'UNKNOWN'
+    payload['source_date'] = '2026-12-01'
+    assert dca_notices('016452', 'OTHER', day, at)[0]['effect'] == 'UNKNOWN'
+    overrides['016452'] = {'1': object()}
+    assert not dca_notices('016452', 'OTHER', day, at)

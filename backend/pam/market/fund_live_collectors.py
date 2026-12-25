@@ -46,20 +46,21 @@ def validate_catalog(parent, rows, *, today, manager=None):
     company = UMBRELLA_MANAGERS.get(parent)
     # Restore validates the complete archived page without the original request flag.
     manager_page = manager is True or (manager is None and any(
-        isinstance(r, dict) and 'fundCode' in r and r['fundCode'] is None for r in rows))
+        isinstance(r, dict) and r.get('fundCode') in (None, '') for r in rows))
     if manager_page and not company:
         raise ValueError('Unapproved manager catalogue.')
     for row in rows:
-        if type(row) is not dict or 'fundCode' not in row:
+        if type(row) is not dict:
             raise ValueError('Missing catalogue identity.')
-        exact = row['fundCode'] == parent and str(row.get('fundId')) == data['parents'][parent]['fund_id']
+        code = row.get('fundCode')
+        exact = code == parent and str(row.get('fundId')) == data['parents'][parent]['fund_id']
         owned = company and row.get('organName') in (company, company + '基金', data['shares'][parent]['manager_name'])
         if manager_page and not owned and isinstance(row.get('organName'), str) and row['organName'].strip():
             # EID searches by substring, e.g. 摩根 also returns 摩根士丹利.
             continue
-        umbrella = (owned and row['fundCode'] is None and row.get('fundId') in (None, '')
+        umbrella = (owned and code in (None, '') and row.get('fundId') in (None, '')
                     and row.get('tableName') == 'PDF')
-        sibling = owned and isinstance(row['fundCode'], str) and re.fullmatch('[0-9]{6}', row['fundCode'])
+        sibling = owned and isinstance(code, str) and re.fullmatch('[0-9]{6}', code)
         valid_identity = (umbrella or sibling) if manager_page else exact
         if (not valid_identity
             or type(row.get('reportName')) is not str or not 0<len(row['reportName'])<2048
@@ -420,7 +421,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                     # only the exact manager's rows may lead to a PDF request.
                     found.extend(batch)
                     for notice in accepted:
-                        if manager and notice['fundCode'] is not None:
+                        if manager and notice.get('fundCode') not in (None, ''):
                             continue
                         doc = str(notice['uploadInfoId'])
                         if doc not in catalog_pages:
@@ -459,14 +460,21 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                             upgrade = business(retained) != business(saved.payload)
                     if saved is None or upgrade or saved.payload['parse_status'] == 'PENDING':
                         request=LiveEIDRequest.document(parent,doc)
-                        source,response=fetch_notice(request, notice['fundCode'] is None)
+                        umbrella = notice.get('fundCode') in (None, '')
+                        source,response=fetch_notice(request, umbrella)
                         body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
-                        if notice['fundCode'] is None:
+                        if umbrella:
                             from .purchase_notices.us_equity import umbrella_identity
                             from .fund_announcements import compact, extract_pdf
                             if body_ev.mime_type != 'application/pdf':
                                 raise ValueError('Manager notice requires PDF evidence.')
-                            text = compact(extract_pdf(response.body)).removeprefix(compact(notice['reportName']))
+                            try:
+                                extracted = extract_pdf(response.body)
+                            except (*ITEM_ERRORS, JobFailure) as exc:
+                                pipeline.check_item_failure(exc)
+                                failure_reasons.update(dict.fromkeys(cny_codes(parent), notice_failure(exc)))
+                                continue
+                            text = compact(extracted).removeprefix(compact(notice['reportName']))
                             if not umbrella_identity(parent, text):
                                 continue
                         saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,

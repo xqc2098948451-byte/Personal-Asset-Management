@@ -10,6 +10,16 @@ const valuationDate='2026-01-01'
 const disclosures='/api/v1/equity/portfolio-disclosures/'
 const readPath=disclosures+'?valuation_date='+valuationDate
 
+it('normalizes scientific zero without accepting out-of-range ratios',()=>{
+  for(const raw of ['0E+6','0.0E+3','0e2','0.00E-8','0.000']) {
+    const group={index_id:'X',index_name:'X',member_codes:[],market_value_minor:raw,portfolio_weight:raw,holdings:[]}
+    const result=decodeOverlap({status:'READY',index_groups:[group]})
+    expect(result.index_groups[0]).toMatchObject({market_value_minor:'0',portfolio_weight:'0'})
+  }
+  for(const raw of ['1E+6','2E-0','1.2','-0.1'])
+    expect(()=>decodeOverlap({status:'READY',unknown_weight:raw})).toThrow()
+})
+
 it('loads the latest disclosures without a date',async()=>{
   const client=fixtureTransport({[disclosures]:{data:overlap}})
   const w=mount(FundOverlapPanel,{props:{client,valuationDate:null}})

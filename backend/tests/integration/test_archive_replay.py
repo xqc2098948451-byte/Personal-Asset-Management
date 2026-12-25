@@ -247,3 +247,106 @@ def test_both_fee_repairs_reuse_existing_originals(env, monkeypatch):
         result = replay.replay_archived_parses(store=env['store'], guard=lambda: None)
         assert result['dividend']['published'] == result['gold']['published'] == expected
     assert not FundReturnAttempt.objects.exists()
+
+
+def test_monitor_offline_upgrade_preserves_originals(env, monkeypatch):
+    from pam.jobs.management.commands import replay_archived_parses as command
+    from pam.market import purchase_monitor_store as notices
+    from pam.market.models import FundDisclosure, RawMarketEvidence
+    from pam.market.purchase_monitor_collection import CHECK_PREFIX, _pending_entry
+    from pam.market.purchase_notices.contracts import NOTICE_V10, NOTICE_V11
+    from tests.integration.test_purchase_monitor_backup import NOW, originals
+    from tests.market.test_purchase_monitor_v11 import START, TITLE
+
+    parent = '016452'
+    text = TITLE + START + '调整后本基金A类、C类基金份额限额1万元,I类基金份额限额2万元。以上均不含本数。'
+    body, row, raw, ev, cat = originals(env, parent=parent, title=TITLE, content=text, published='2026-01-05')
+    payload = notices._build_payload(parent, body, row, evidence=ev, catalog_evidence=cat, parser_version=NOTICE_V10)
+    assert payload['disposition'] == 'PENDING'
+    old = notices._publish(notices.KIND, parent, payload, evidence=ev, catalog_evidence=cat, owners=env['owners'])
+    pending = _pending_entry(cat, row, NOW.date(), payload['reason'], ev, parser_version=NOTICE_V10)
+    check = dict(status='CHECKED_WITH_PENDING_DOCUMENTS', reviewed_on=str(NOW.date()), parser_version=NOTICE_V10,
+                 pending_documents={'123456': pending}, pending_from=row['reportSendDate'], baseline_days=730)
+    setting = SystemSetting.objects.create(key=CHECK_PREFIX + parent, value=check)
+    healthy = SystemSetting.objects.create(key=CHECK_PREFIX + '160719', value=dict(
+        status='CHECKED', parser_version=NOTICE_V10, pending_documents={}, baseline_days=730))
+    store = env['store']
+    profile = SimpleNamespace(data_root=store.root.parent, operations_root=None, policy_context=nullcontext)
+    monkeypatch.setattr(command, 'require_collection', lambda at: profile)
+    monkeypatch.setattr(command, 'BodyStore', lambda path: store)
+    monkeypatch.setattr(store, 'require_private_root', lambda: None)
+    monkeypatch.setattr(command, 'replay_archived_parses', lambda **kwargs: {})
+    monkeypatch.setattr(replay, 'utc_now', lambda: NOW + timedelta(days=1))
+    before = RawMarketEvidence.objects.count()
+    for expected in (1, 0):
+        output = StringIO()
+        call_command('replay_archived_parses', '--include-purchase-monitor', stdout=output)
+        totals = json.loads(output.getvalue())['purchase_monitor']
+        assert totals['updated'] == expected and totals['failed'] == 0
+    healthy.refresh_from_db()
+    assert healthy.version == 1 and healthy.value['parser_version'] == NOTICE_V10
+    setting.refresh_from_db()
+    assert setting.value['parser_version'] == NOTICE_V11 and setting.value['status'] == 'CHECKED'
+    assert setting.value['pending_documents'] == {} and setting.version == 2
+    assert setting.value['reviewed_on'] == check['reviewed_on']
+    assert RawMarketEvidence.objects.count() == before + 1
+    fresh = FundDisclosure.objects.exclude(pk=old.pk).get(parent_code=parent)
+    assert fresh.evidence_id != old.evidence_id and fresh.evidence.body_id == ev.body_id
+    assert fresh.payload['disposition'] == 'PARSED'
+    for record in (old, fresh):
+        notices.validate_original(record, body, raw)
+
+
+@pytest.mark.parametrize('fields', [{}, {'fundCode': ''}])
+def test_monitor_unrelated_manager_and_unavailable_documents(env, fields):
+    from pam.market import purchase_monitor_store as notices
+    from pam.market.evidence import archive
+    from pam.market.models import RawMarketEvidence
+    from pam.market.purchase_monitor_collection import CHECK_PREFIX, _pending_entry
+    from pam.market.purchase_notices.contracts import NOTICE_V10, NOTICE_V11
+    from pam.market.registry import register_source
+    from tests.integration.test_purchase_monitor_backup import NOW, originals
+
+    parent = '017641'
+    _, _, _, ev, _ = originals(env, parent=parent)
+    row = dict(fields, organName='摩根', uploadInfoId=123456, reportName='关于旗下部分基金暂停申购业务的公告',
+               reportSendDate='2026-11-18', tableName='PDF')
+    raw = json.dumps(dict(aaData=[row], iTotalRecords=1, iTotalDisplayRecords=1)).encode()
+    spec = notices.monitor_spec('CATALOG', parent)
+    cat = archive(register_source(spec), env['store'], raw, fetched_at=NOW, mime_type='application/json',
+                  request_path=spec.paths[0], parser_version=notices.RAW_PARSER)
+    item = _pending_entry(cat, row, NOW.date(), 'NOTICE_PARSE_FAILED', ev, parser_version=NOTICE_V10)
+    missing = dict(item, document=None, published='2026-11-19')
+    setting = SystemSetting.objects.create(key=CHECK_PREFIX + parent, value=dict(
+        status='CHECKED_WITH_PENDING_DOCUMENTS', parser_version=NOTICE_V10,
+        pending_documents={'123456': item, '123457': missing}))
+    before = RawMarketEvidence.objects.count()
+    totals = replay.replay_purchase_monitor_pending(store=env['store'], guard=lambda: None)
+    assert totals == dict(updated=1, resolved=1, pending=1, failed=1)
+    setting.refresh_from_db()
+    assert setting.value['pending_documents'] == {'123457': missing}
+    assert setting.value['status'] == 'CHECKED_WITH_PENDING_DOCUMENTS'
+    assert setting.value['parser_version'] == NOTICE_V10
+    assert setting.value['pending_from'] == missing['published']
+    assert RawMarketEvidence.objects.count() == before
+
+
+def test_still_pending_replay_preserves_check_and_retry_evidence(env, monkeypatch):
+    from pam.market.models import RawMarketEvidence
+    from pam.market.purchase_monitor_collection import CHECK_PREFIX, _pending_entry
+    from pam.market.purchase_notices.contracts import NOTICE_V10
+    from tests.integration.test_purchase_monitor_backup import NOW, originals
+
+    _, row, _, ev, cat = originals(env, content='基金主代码160719。待确认申购规则。')
+    item = _pending_entry(cat, row, NOW.date(), 'UNSUPPORTED_OR_AMBIGUOUS_NOTICE', ev, parser_version=NOTICE_V10)
+    check = dict(status='CHECKED_WITH_PENDING_DOCUMENTS', parser_version=NOTICE_V10,
+                 pending_documents={'123456': item}, pending_from=item['published'])
+    setting = SystemSetting.objects.create(key=CHECK_PREFIX + '160719', value=check)
+    monkeypatch.setattr(replay, 'utc_now', lambda: NOW + timedelta(days=1))
+    before = RawMarketEvidence.objects.count()
+    for _ in range(2):
+        totals = replay.replay_purchase_monitor_pending(store=env['store'], guard=lambda: None)
+        assert totals == dict(updated=0, resolved=0, pending=1, failed=0)
+        setting.refresh_from_db()
+        assert setting.version == 1 and setting.value == check
+        assert RawMarketEvidence.objects.count() == before + 1

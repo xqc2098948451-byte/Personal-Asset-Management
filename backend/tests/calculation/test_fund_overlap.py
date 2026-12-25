@@ -11,6 +11,13 @@ A = dict(fund_code='A', portfolio_weight='.4', published_at='2024-04-10', report
 B = dict(A, fund_code='B', holdings=[dict(X, weight_of_nav='.2')])
 
 
+def test_zero_coverage_and_security_exposure_are_canonical():
+    fund = dict(A, holdings=[dict(X, weight_of_nav='0.00000000')])
+    result = calculate_overlap([fund], [], DAY)
+    assert str(result['disclosed_coverage']) == '0'
+    assert str(result['look_through'][0]['portfolio_weight']) == '0'
+
+
 def test_partial_with_direct():
     result = calculate_overlap([A, B], [dict(X, portfolio_weight='.2')], DAY)
     assert result['status'] == 'PARTIAL'

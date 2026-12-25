@@ -296,3 +296,116 @@ def replay_archived_parses(*, store, guard):
             output[name] = _replay(rows, _return, store, check)
         check()
     return output
+
+
+def _monitor_document(setting, parent, identity, item, store, guard, owners):
+    from pam.jobs.models import SystemSetting
+    from . import purchase_monitor_store as notices
+    from .evidence import archive
+    from .purchase_monitor_collection import _retained, _saved_notices
+    from .purchase_monitor_scope import validate_catalogue
+
+    reader = SimpleNamespace(store=store)
+    body, evidence = _retained(reader, item.get('document'))
+    raw, catalog = _retained(reader, item.get('catalogue'))
+    if evidence is None or catalog is None:
+        raise ValueError('PURCHASE_MONITOR_ARCHIVE_MISSING')
+    day = notices._check_evidence(parent, evidence, catalog)
+    rows = validate_catalogue(parent, notices._catalogue_page(raw, catalog), observed_on=day)
+    row = next((r for r in rows if str(r['uploadInfoId']) == identity), None)
+    if (not row or row['reportSendDate'] != item['published']
+            or item.get('catalog_row_sha256', digest(row)) != digest(row)):
+        raise ValueError('PURCHASE_MONITOR_ARCHIVE_MISMATCH')
+
+    # A prior offline pass may already have published a still-pending V11
+    # disclosure. Keep the original retry entry and avoid another observation.
+    previous = _saved_notices(parent, [identity]).get(identity)
+    if (previous and previous.payload['parser_version'] == notices.PARSER_VERSION
+            and previous.payload['disposition'] == 'PENDING' and previous.evidence.body_id == evidence.body_id
+            and previous.payload['catalog_row_sha256'] == digest(row)):
+        return previous
+
+    def reobserve():
+        guard()
+        return body, archive(evidence.source, store, body, fetched_at=utc_now(),
+            mime_type=evidence.mime_type, request_path=evidence.request_path,
+            parser_version=notices.RAW_PARSER, write_guard=guard)
+
+    def commit(save):
+        def write():
+            guard()
+            if not SystemSetting.objects.filter(pk=setting.pk, version=setting.version).exists():
+                raise ValueError('PURCHASE_MONITOR_CHECK_CHANGED')
+            current = _saved_notices(parent, [identity]).get(identity)
+            if current and (current.evidence.body_id != evidence.body_id
+                            or current.payload['catalog_row_sha256'] != digest(row)):
+                raise ValueError('PURCHASE_MONITOR_ARCHIVE_SUPERSEDED')
+            return save()
+        return run_short_write(write)
+
+    return notices.publish_notice(parent, body, row, evidence=evidence, catalog_evidence=catalog,
+                                  owners=owners, reobserve=reobserve, commit=commit)
+
+
+def replay_purchase_monitor_pending(*, store, guard):
+    """Upgrade completed catalogue checks without moving their review timestamps."""
+    from pam.jobs.models import SystemSetting
+    from .purchase_monitor_collection import CHECK_PREFIX, PARSER_VERSION, _catalogue_outcome
+    from .purchase_monitor_scope import universe
+    from .purchase_monitor_store import UnrelatedUmbrella
+    from .retention import OwnerRegistry
+
+    guard()
+    owners = OwnerRegistry()
+    totals = dict(updated=0, resolved=0, pending=0, failed=0)
+    for setting in SystemSetting.objects.filter(key__startswith=CHECK_PREFIX).order_by('key'):
+        guard()
+        parent = setting.key.removeprefix(CHECK_PREFIX)
+        check = setting.value
+        if (parent not in universe() or not isinstance(check, dict) or check.get('cursor')
+                or check.get('status') not in ('CHECKED', 'CHECKED_WITH_PENDING_DOCUMENTS')):
+            continue
+        documents = check.get('pending_documents', {})
+        if (not isinstance(documents, dict) or not documents and (
+                check.get('pending_from') or check['status'] != 'CHECKED')
+                or any(not isinstance(i, dict) or not isinstance(i.get('published'), str)
+                       for i in documents.values())):
+            totals['failed'] += 1
+            continue
+        if not documents:
+            continue
+        remaining = documents.copy()
+        for identity, item in documents.items():
+            guard()
+            if item.get('parser_version') == PARSER_VERSION:
+                continue
+            try:
+                saved = _monitor_document(setting, parent, identity, item, store, guard, owners)
+            except UnrelatedUmbrella:
+                remaining.pop(identity)
+            except ERRORS:
+                guard()
+                totals['failed'] += 1
+            else:
+                if saved.payload['disposition'] in ('PARSED', 'IRRELEVANT'):
+                    remaining.pop(identity)
+        totals['pending'] += len(remaining)
+        if remaining == documents:
+            continue
+        updated = _catalogue_outcome(check, remaining)
+        # Every failed or unresolved document stays in remaining.
+        if not remaining:
+            updated['parser_version'] = PARSER_VERSION
+
+        def sync():
+            guard()
+            return SystemSetting.objects.filter(pk=setting.pk, version=setting.version).update(
+                value=updated, version=setting.version + 1, updated_at=utc_now())
+
+        if run_short_write(sync):
+            totals['updated'] += 1
+            totals['resolved'] += len(documents) - len(remaining)
+        else:
+            totals['failed'] += 1
+    guard()
+    return totals

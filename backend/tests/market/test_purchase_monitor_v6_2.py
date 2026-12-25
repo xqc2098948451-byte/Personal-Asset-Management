@@ -1,6 +1,7 @@
 """Synthetic PDFs model split table labels without storing original disclosures."""
 import pytest
 
+from pam.market.purchase_notices.contracts import NOTICE_V11
 from pam.market.purchase_monitor_parser import (
     NOTICE_V6_1, NOTICE_V6_2, NOTICE_V7, NOTICE_V8, NOTICE_V9, NOTICE_V10, PARSER_VERSION, REPLAY_PARSER_VERSIONS,
     SUPPORTED_PARSER_VERSIONS, parse_notice,
@@ -81,7 +82,7 @@ def test_mixed_audience_preserves_v6_scope_resolution(heading, operative, expect
 
 
 def test_version_and_scoped_replay():
-    assert PARSER_VERSION == NOTICE_V10
+    assert PARSER_VERSION == NOTICE_V11
     assert NOTICE_V9 in SUPPORTED_PARSER_VERSIONS and NOTICE_V9 in REPLAY_PARSER_VERSIONS
     assert NOTICE_V8 in SUPPORTED_PARSER_VERSIONS and NOTICE_V8 in REPLAY_PARSER_VERSIONS
     assert NOTICE_V6_2 in SUPPORTED_PARSER_VERSIONS and NOTICE_V6_2 in REPLAY_PARSER_VERSIONS

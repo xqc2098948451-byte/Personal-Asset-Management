@@ -13,6 +13,10 @@ class Review(ValueError):
     pass
 
 
+def normalize_zero(value):
+    return Decimal(0) if value == 0 else value
+
+
 def identifier(value):
     if not isinstance(value, str) or not value.strip() or len(value) > 128:
         raise Review('IDENTIFIER_MISSING')
@@ -29,7 +33,7 @@ def fraction(value, *, places=24):
     number = Decimal(str(value))
     if not number.is_finite() or not 0 <= number <= 1 or number.as_tuple().exponent < -places:
         raise Review('INVALID_WEIGHT')
-    return number
+    return normalize_zero(number)
 
 
 def weights(items):
@@ -41,7 +45,7 @@ def weights(items):
     if all('market_value_minor' in i and 'portfolio_weight' not in i for i in items):
         values = [i['market_value_minor'] for i in items]
         if all(type(v) is int and 0 <= v < 10**24 for v in values) and sum(values):
-            return [Decimal(v) / sum(values) for v in values]
+            return [normalize_zero(Decimal(v) / sum(values)) for v in values]
     raise Review('WEIGHT_DENOMINATOR_UNKNOWN')
 
 
@@ -85,7 +89,7 @@ def group(rows, direct, *, denominator=None):
             raise Review('COVERAGE_CONFLICT')
         if known:
             maps[code] = positions
-        coverage.append(dict(fund_code=code, disclosed_coverage=known, unknown_weight=1-known))
+        coverage.append(dict(fund_code=code, disclosed_coverage=known, unknown_weight=normalize_zero(1-known)))
     seen = set()
     for item, weight in direct:
         key = security(item)
@@ -102,11 +106,11 @@ def group(rows, direct, *, denominator=None):
     if denominator is not None:
         # Stored valuations can contain fractional cents. Divide only once,
         # after summing exact amounts, even for recurring portfolio fractions.
-        total /= denominator
-        exposure = {key: value / denominator for key, value in exposure.items()}
-    known = min(Decimal(1), total)
-    return dict(pairs=pairs, funds=coverage, disclosed_coverage=known, unknown_weight=1-known,
-                look_through=[dict(market=k[0], security_id=k[1], portfolio_weight=v)
+        total = normalize_zero(total / denominator)
+        exposure = {key: normalize_zero(value / denominator) for key, value in exposure.items()}
+    known = normalize_zero(min(Decimal(1), total))
+    return dict(pairs=pairs, funds=coverage, disclosed_coverage=known, unknown_weight=normalize_zero(1-known),
+                look_through=[dict(market=k[0], security_id=k[1], portfolio_weight=normalize_zero(v))
                               for k, v in sorted(exposure.items(), key=lambda item: (-item[1], item[0]))])
 
 

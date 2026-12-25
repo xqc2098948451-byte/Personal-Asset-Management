@@ -389,10 +389,10 @@ def _extension(parent, shares, title, text, published, previous):
     return dict(disposition='PARSED', reason=reason, events=events)
 
 
-def monitor(parent, shares, title, text, published):
+def monitor(parent, shares, title, text, published, parser_version):
     from ..purchase_monitor_scope import universe
 
-    previous = replay_v9(parent, shares, title, text, published)
+    previous = replay_v9(parent, shares, title, text, published, parser_version)
     entry = universe().get(parent)
     if not entry or entry['pool'] == 'US_EQUITY' or shares != entry['shares']:
         return previous

@@ -7,9 +7,12 @@ export const statuses = {
   MANUAL_REVIEW_REQUIRED:'需要人工复核', PARTIAL:'部分披露', READY:'披露可用',
 }
 // Django may encode a very small Decimal as 1E-8 or an empty sum as integer zero.
+const decimalZero = /^0(?:\.0+)?(?:[Ee][+-]?\d+)?$/
 function ratio(raw:unknown) {
   if (raw === 0 || raw === 1) return String(raw)
+  if (decimalZero.test(text(raw))) return '0'
   const match = /^(\d)(?:\.(\d+))?[Ee]-(\d{1,3})$/.exec(text(raw))
+  if (match && Number(match[3]) === 0) return invalid()
   const value = decimal(match ? '0.' + '0'.repeat(Math.max(0,parseInt(match[3]!,10)-1)) + match[1] + (match[2] ?? '') : raw)
   return /^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value) ? value : invalid()
 }
@@ -62,6 +65,7 @@ const contribution = shape({
 // Projection amounts can include fractional minor units. Keep Decimal strings intact.
 function marketValue(raw:unknown) {
   if (typeof raw==='number') return integer(raw)
+  if (decimalZero.test(text(raw))) return '0'
   const value=decimal(raw)
   return value.startsWith('-') ? invalid() : value
 }

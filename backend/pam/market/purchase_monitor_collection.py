@@ -16,7 +16,9 @@ from pam.jobs.collection_schedule import (ANNOUNCEMENT_EXPANSION_DATE, ANNOUNCEM
 from pam.jobs.models import SystemSetting
 from pam.jobs.scheduler import BatchResult, _check_context, commit_batch
 from . import pipeline
+from .collection_reports import BudgetUnavailable
 from .contracts import canonical
+from .eid_transport import CatalogueBusy
 from .evidence import archive
 from .purchase_monitor_parser import PARSER_VERSION, relevant_title
 from .purchase_monitor_scope import (MonitorEIDRequest, PAGE_SIZE, catalogue_page, decode_catalogue,
@@ -33,6 +35,8 @@ DOCUMENT_RETRIES_PER_PARENT = 2
 WINDOW_RESERVE_SECONDS = 75
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 ROUND_BATCH = 'purchase-monitor-round'
+CHECK_BATCH_PREFIX = 'purchase-monitor-check:'
+ROUND_PAUSES = (BudgetUnavailable, CatalogueBusy)
 ALREADY_COMPLETE = 'PURCHASE_MONITOR_ALREADY_COMPLETE'
 NOTICE_ERRORS = (*pipeline.ITEM_ERRORS, JobFailure)
 PARSER_FAILURES = frozenset({
@@ -85,7 +89,7 @@ def review_window(day, previous):
     if not checked or _upgrade(previous):
         return day - timedelta(days=BASELINE_DAYS), day, 0
     start = date.fromisoformat(checked) - timedelta(days=7)
-    if previous.get('pending_from'):
+    if 'pending_documents' not in previous and previous.get('pending_from'):
         start = min(start, date.fromisoformat(previous['pending_from']))
     start = max(day - timedelta(days=365), start)
     return start, day, 0
@@ -122,6 +126,25 @@ def checks_state(*, overrides=None, parent_code=None):
     return checks
 
 
+def _attempt_key(context, key):
+    # A failed run can resume with a different cursor or outcome on its next attempt.
+    attempt = getattr(getattr(context, 'ref', None), 'attempt', 1)
+    return key if attempt == 1 else f'{key}:{attempt:010d}'
+
+
+def _summary_fields(state, fields):
+    # These protocol fields are short ASCII identifiers, ISO dates and counters.
+    summary = {}
+    for key in fields:
+        if key not in state:
+            continue
+        value = state[key]
+        if (value is None or isinstance(value, int) and 0 <= value < 2**63
+                or isinstance(value, str) and len(value) <= 80 and value.isascii() and value.isprintable()):
+            summary[key] = value
+    return summary
+
+
 def _save_check(context, parent, previous, current):
     key = CHECK_PREFIX + parent
     def mutation():
@@ -133,8 +156,14 @@ def _save_check(context, parent, previous, current):
         else:
             SystemSetting.objects.create(key=key, value=current)
         return BatchResult(accepted=1)
-    checkpoint = {key: value for key, value in current.items() if key != 'pending_documents'}
-    commit_batch(context, 'purchase-monitor-check:' + parent, checkpoint, mutation)
+    checkpoint = _summary_fields(current, ('status', 'reason', 'reviewed_on', 'checked_on',
+                                           'attempt_on', 'parser_version', 'baseline_days'))
+    checkpoint.update(pending_count=len(current.get('pending_documents', {})),
+                      pages_count=len(current.get('pages', {})))
+    if current.get('cursor'):
+        checkpoint['cursor'] = _summary_fields(current['cursor'], (
+            'manager', 'through', 'floor', 'start', 'end', 'offset', 'total'))
+    commit_batch(context, _attempt_key(context, CHECK_BATCH_PREFIX + parent), checkpoint, mutation)
 
 
 def _retained(collector, identity):
@@ -182,6 +211,8 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
     if evidence is None:
         try:
             raw, evidence = download()
+        except ROUND_PAUSES:
+            raise
         except NOTICE_ERRORS as exc:
             pipeline.check_item_failure(exc)
             record_failure('receive', exc, item=parent)
@@ -194,6 +225,8 @@ def _publish_document(collector, context, parent, row, catalogue, day, read, *, 
                                                'SOURCE04', op))
     except UnrelatedUmbrella:
         return None
+    except ROUND_PAUSES:
+        raise
     except NOTICE_ERRORS as exc:
         pipeline.check_item_failure(exc)
         record_failure('parse', exc, item=parent)
@@ -386,7 +419,8 @@ def _collect_page(collector, context, parent, previous, day, read, has_capacity,
         following = dict(base_cursor, manager=manager, start=next_start.isoformat(),
                          end=next_end.isoformat(), offset=0, total=None, previous_page=None)
         return dict(previous, parser_version=PARSER_VERSION, baseline_days=BASELINE_DAYS,
-                    reviewed_on=None, checked_on=None, pages=pages, cursor=following,
+                    reviewed_on=None, checked_on=window.get('checked_on') if not _upgrade(window) else None,
+                    pages=pages, cursor=following,
                     pending_documents=pending, status='IN_PROGRESS', reason='MORE_CATALOGUE_WINDOWS')
     return _catalogue_outcome(dict(parser_version=PARSER_VERSION, baseline_days=BASELINE_DAYS,
                                   checked_on=through.isoformat(),
@@ -438,20 +472,39 @@ def run_monitor(collector, context, *, group=None, begin=None):
             targets.extend(sorted(recheck.difference(targets)))
             targets.sort(key=lambda parent: not preferred.intersection(parents[parent]['shares']))
     requests = collection_context.SlotRequests(REQUEST_LIMIT)
+    pause_reason = None
+
+    def finish_round(reason):
+        if dedicated or reason is not None:
+            commit_batch(context, _attempt_key(context, ROUND_BATCH),
+                         {'reason': reason, 'requests': requests.used}, BatchResult)
+
+    def pause(error):
+        nonlocal pause_reason
+        collection_context.check()
+        pause_reason = ('SOURCE_BUDGET_UNAVAILABLE' if isinstance(error, BudgetUnavailable)
+                        else 'EID_CATALOGUE_BACKOFF')
+
     if dedicated and not targets:
         complete = all(previous_checks.get(parent, {}).get('status') == 'CHECKED' for parent in parents)
         reason = ALREADY_COMPLETE if complete else 'PURCHASE_MONITOR_DOCUMENTS_PENDING'
-        commit_batch(context, ROUND_BATCH, {'reason': reason, 'requests': 0}, BatchResult)
+        finish_round(reason)
         return
-    if begin is not None and begin() is None:
-        if dedicated:
-            commit_batch(context, ROUND_BATCH, {'reason': 'SOURCE_BUDGET_UNAVAILABLE', 'requests': 0}, BatchResult)
-        return
+    if begin is not None:
+        try:
+            started = begin()
+        except ROUND_PAUSES as exc:
+            pause(exc)
+            finish_round(pause_reason)
+            return
+        if started is None:
+            finish_round('SOURCE_BUDGET_UNAVAILABLE')
+            return
     if overrides is None:
         overrides = latest_overrides(targets)
 
     def has_capacity():
-        return (requests.used < REQUEST_LIMIT and not getattr(collector.client, 'blocked', False)
+        return (pause_reason is None and requests.used < REQUEST_LIMIT and not getattr(collector.client, 'blocked', False)
                 and (worker[2] - collector.clock()).total_seconds() > WINDOW_RESERVE_SECONDS)
 
     def guard():
@@ -483,28 +536,36 @@ def run_monitor(collector, context, *, group=None, begin=None):
 
     def collect_parent(parent):
         previous = previous_checks.get(parent, {})
-        if (parent not in recheck and previous.get('reviewed_on') == day.isoformat()
-                and not previous.get('cursor') and not _upgrade(previous)):
-            pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity,
-                                       overrides.get(parent, {}))
-            return _catalogue_outcome(previous, pending)
-        current = _collect_page(collector, context, parent, previous, day, read, has_capacity,
-                                overrides.get(parent, {}))
+        current = previous
         # Finish a small split scan in the same slot when possible. Larger
         # catalogues yield to other parents after one page or four windows.
-        for _ in range(3):
-            if current.get('reason') != 'MORE_CATALOGUE_WINDOWS' or not has_capacity():
-                break
+        for step in range(4):
             try:
+                if (not step and parent not in recheck and previous.get('reviewed_on') == day.isoformat()
+                        and not previous.get('cursor') and not _upgrade(previous)):
+                    pending = _retry_documents(collector, context, parent, previous, day, read, has_capacity,
+                                               overrides.get(parent, {}))
+                    return _catalogue_outcome(previous, pending)
                 current = _collect_page(collector, context, parent, current, day, read, has_capacity,
                                         overrides.get(parent, {}))
+            except ROUND_PAUSES as exc:
+                pause(exc)
+                record_failure('receive', exc, item=parent)
+                # Only publish fully returned windows. Leave the original receipt untouched otherwise.
+                return None if current is previous else current
             except (*pipeline.ITEM_ERRORS, OSError) as exc:
+                if not step:
+                    raise
                 pipeline.check_item_failure(exc)
                 record_failure('receive', exc, item=parent)
                 return dict(current, status='CHECK_FAILED', reason='OFFICIAL_CATALOGUE_OR_NOTICE_UNCONFIRMED')
+            if current.get('reason') != 'MORE_CATALOGUE_WINDOWS' or not has_capacity():
+                break
         return current
 
     def save_parent(parent, current):
+        if current is None:
+            return
         collector.scope_checker(context, 'publication')
         _save_check(context, parent, previous_checks.get(parent, {}),
                     dict(current, attempt_on=day.isoformat(), attempt_at=collector.clock().isoformat()))
@@ -518,5 +579,4 @@ def run_monitor(collector, context, *, group=None, begin=None):
         takewhile(lambda _: has_capacity(), targets), collect_parent,
         on_error=fail_parent, on_success=save_parent, errors=(*pipeline.ITEM_ERRORS, OSError),
     )
-    if dedicated:
-        commit_batch(context, ROUND_BATCH, {'reason': None, 'requests': requests.used}, BatchResult)
+    finish_round(pause_reason)
