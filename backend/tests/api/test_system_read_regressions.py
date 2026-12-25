@@ -145,3 +145,74 @@ def test_health_reads_ledger_heads_in_a_bounded_query_count(system_env):
     shared = [r for r in _sources() if r['identifier'] == first.identifier]
     assert all(r['enabled'] is True for r in shared)
     assert [r['last_outcome'] for r in shared] == ['OK', 'PARSE_FAILED']
+
+
+def test_confirmation_heads_use_one_query(system_env):
+    from pam.api.system_health import _confirmations
+
+    with CaptureQueriesContext(connection) as queries:
+        result = _confirmations(system_env['owner'].pk)
+    assert len(queries) == 1
+    assert list(result) == ['equity', 'bond', 'gold', 'cash']
+    assert all(row['reason'] == 'NO_CONFIRMATION_RECORD' for row in result.values())
+
+
+def test_collection_heads_batched_by_job(system_env, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from pam.api import system_health
+    from pam.jobs.models import JobDefinition, JobRun
+
+    now = timezone.now()
+    monkeypatch.setattr(system_health, '_collection_profile', lambda: SimpleNamespace(data_root=tmp_path))
+    monkeypatch.setattr('pam.config.trial_sources.validate_source_database', lambda profile: {'sources_enabled_at': {}})
+    for key in ('fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh'):
+        job = JobDefinition.objects.create(job_key=key, handler_key=key, start_at=now, interval_seconds=60)
+        JobRun.objects.create(definition=job, scheduled_slot=now, config_version=1, started_at=now,
+                              status='FAILED', error_category='SOURCE_FAILED')
+        JobRun.objects.create(definition=job, scheduled_slot=now + timedelta(hours=1), config_version=1)
+    with CaptureQueriesContext(connection) as queries:
+        sources = system_health._confirmed_collection()['sources']
+    assert sum('FROM "jobs_jobrun"' in q['sql'] for q in queries) == 1
+    assert sum(row['latest_job_status'] == 'FAILED' for row in sources) == 3
+
+
+def test_product_summary_heads_skip_future_attempts(system_env, monkeypatch):
+    from pam.api import fund_product_summary_health as summary
+
+    monkeypatch.setattr(summary.scope, 'require_live_setting', lambda: None)
+    at = timezone.now()
+    code = next(iter(summary.fee_codes()))
+    for day in (-1, 1):
+        stamp = at + timedelta(days=day)
+        summary.Attempt.objects.create(code=code, local_date=stamp.astimezone(summary.SHANGHAI).date(), claimed_at=stamp)
+    with CaptureQueriesContext(connection) as queries:
+        result = summary.product_summary_health(at=at, read_progress=False)
+    assert result['last_attempt_at'] == at - timedelta(days=1)
+    assert len(queries) <= 5
+    times = [at + timedelta(days=n) for n in (2, 0, -2)]
+    with CaptureQueriesContext(connection) as queries:
+        heads = list(summary._summary_evidence(times))
+    assert len(queries) == 2
+    assert [head[1][code].claimed_at if code in head[1] else None for head in heads] == [
+        at + timedelta(days=1), at - timedelta(days=1), None]
+
+
+def test_lane_heads_and_unresolved_faults_are_batched(system_env, tmp_path):
+    from types import SimpleNamespace
+    from pam.api.collection_lane_health import read_lanes
+    from pam.jobs.models import JobDefinition, JobRun
+
+    at = timezone.now()
+    slots = [at - timedelta(hours=n) for n in (3, 2, 1)]
+    lanes = {'valuation': 'valuation', 'fund-portfolio': 'fund-portfolio'}
+    for key in lanes:
+        job = JobDefinition.objects.create(job_key=key, handler_key=key, start_at=slots[0], interval_seconds=3600)
+        for slot, status in zip(slots, ('FAILED', 'SUCCEEDED', 'FAILED'), strict=True):
+            JobRun.objects.create(definition=job, scheduled_slot=slot, config_version=1, status=status,
+                                  started_at=slot, finished_at=slot, error_category='NETWORK' if status == 'FAILED' else '')
+    with CaptureQueriesContext(connection) as queries:
+        rows = read_lanes(SimpleNamespace(data_root=tmp_path), reports={}, job_lanes=lanes, at=at)
+    assert len(rows) == 2
+    assert all(row['today']['unresolved']['scheduled_slot'] == slots[-1] for row in rows)
+    assert sum('FROM "jobs_jobdefinition"' in q['sql'] for q in queries) == 1
+    assert sum('FROM "jobs_jobrun"' in q['sql'] for q in queries) == 3

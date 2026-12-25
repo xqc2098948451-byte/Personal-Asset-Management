@@ -2,8 +2,6 @@
 from datetime import datetime, timedelta, timezone
 import json
 from types import SimpleNamespace
-from unittest.mock import patch
-from uuid import uuid4
 
 import pytest
 from django.db import connection
@@ -25,19 +23,17 @@ def lane(env, tmp_path, monkeypatch):
     monkeypatch.setattr(collection_scope, 'enabled', lambda *_: True)
     monkeypatch.setattr(collection_scope, 'active_lanes', lambda: {'calendar-refresh': 'calendar'})
     monkeypatch.setattr(calendar_store, '_parse_document', lambda source_key, url, body, at, request=None: json.loads(body))
-    def read(status='SUCCEEDED', *, started_at=AT, finished_at=AT + timedelta(seconds=10), reason=''):
-        run = SimpleNamespace(pk=uuid4(), scheduled_slot=AT, started_at=started_at,
-            finished_at=finished_at, status=status, last_success_data_date=None, error_category=reason)
-        with patch.object(JobDefinition.objects, 'filter') as definitions, patch.object(JobRun.objects, 'filter') as runs:
-            definitions.return_value.first.return_value = SimpleNamespace(next_slot=AT + timedelta(hours=1))
-            # Both the latest attempt and the scheduled slot are filtered as of the read.
-            terminals = runs.return_value.filter.return_value
-            terminals.order_by.return_value.first.return_value = run
-            runs.return_value.values_list.return_value.first.return_value = run.pk
-            terminals.filter.return_value.order_by.return_value.first.return_value = None
-            terminals.filter.return_value.order_by.return_value.exclude.return_value.first.return_value = None
-            with CaptureQueriesContext(connection) as queries:
-                rows = collection_lane_health.read_lanes(SimpleNamespace(data_root=tmp_path), reports={})
+    def read(status='SUCCEEDED', *, started_at=AT, finished_at=AT + timedelta(seconds=10), reason='', quiet=False):
+        definition = JobDefinition.objects.create(job_key='calendar-refresh', handler_key='calendar-refresh',
+            start_at=AT, next_slot=AT + timedelta(hours=1), interval_seconds=3600)
+        run = JobRun.objects.create(definition=definition, config_version=1, scheduled_slot=AT, started_at=started_at,
+            finished_at=finished_at, status=status, error_category=reason)
+        if quiet:
+            from pam.jobs.models import JobBatch
+            JobBatch.objects.create(run=run, batch_key='calendar-cadence', committed_at=finished_at,
+                                    checkpoint={'reason': 'CALENDAR_NO_CHECK_DUE'}, result={})
+        with CaptureQueriesContext(connection) as queries:
+            rows = collection_lane_health.read_lanes(SimpleNamespace(data_root=tmp_path), reports={})
         assert not any(q['sql'].lstrip().upper().startswith(('INSERT', 'UPDATE', 'DELETE', 'REPLACE')) for q in queries)
         return next(row for row in rows if row['lane'] == 'calendar')
     return dict(env=env, store=calendar_store, read=read)
@@ -129,11 +125,7 @@ def test_calendar_checks_after_run_finished_do_not_retroactively_change_result(l
 
 
 def test_calendar_cadence_skip_does_not_forge_a_source_check(lane):
-    from pam.jobs.models import JobBatch
-
-    with patch.object(JobBatch.objects, 'filter') as batches:
-        batches.return_value.exists.return_value = True
-        row = lane['read']()
+    row = lane['read'](quiet=True)
     assert row['status'] == 'UNCHANGED' and row['reason'] == 'CALENDAR_NO_CHECK_DUE'
     assert row['checked_at'] is None
 

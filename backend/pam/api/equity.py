@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from django.core.exceptions import ValidationError
 from django.db.models import F, Window
 from django.db.models.functions import RowNumber
+from django.http import HttpResponse
 from django.utils import timezone
 from pam.market.adapters.purchase_constraints import load_packaged as accepted_constraints
 from pam.market.eid_product_summaries import verified_summaries
@@ -331,8 +332,13 @@ def overlap(request):
 
 @endpoint('GET')
 def portfolio_disclosures(request):
-    if hasattr(request, 'session'):
-        request.session.modified = False
+    from .display_snapshot_response import etag_matches
+    from .display_snapshots import digest
+
+    session = getattr(request, 'session', None)
+    changed = session is None or getattr(request, 'pam_session_changed', session.modified)
+    if session is not None and not changed:
+        session.modified = False
     now = timezone.now()
     try:
         if set(request.GET) - {'valuation_date'} or len(request.GET.getlist('valuation_date')) > 1:
@@ -344,5 +350,15 @@ def portfolio_disclosures(request):
         return error(request, 'INVALID_VALUATION_DATE', 'Invalid valuation date.', 400)
     with read_transaction(), arithmetic():
         data = owner_portfolio(request.user.pk, day, now)
-        return json_response(request, dict(data=data, valuation_date=data['owner_valuation_date']
-                                           or day or now.astimezone(CST).date()))
+        body = dict(data=data, valuation_date=data['owner_valuation_date'] or day or now.astimezone(CST).date())
+    if (changed or not session.session_key or not data.get('run_id') or data.get('reason')
+            or data.get('owner_lookup_reason') or data.get('status') == 'MANUAL_REVIEW_REQUIRED'):
+        return json_response(request, body)
+    token = digest([request.user.pk, session.session_key, request.path, request.GET.dict(), body])
+    etag = f'W/"{token}"'
+    headers = {'ETag': etag, 'Cache-Control': 'private, no-cache, must-revalidate', 'Vary': 'Cookie'}
+    validator = request.headers.get('If-None-Match', '')
+    # A wildcard does not establish that the client has this session's representation.
+    if etag_matches(validator, etag):
+        return HttpResponse(status=304, headers=headers)
+    return json_response(request, body, headers=headers)

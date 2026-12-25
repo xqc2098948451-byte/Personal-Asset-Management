@@ -1,3 +1,17 @@
+<script lang="ts">
+import { useResource, type ReadTransport } from '../read/resource'
+import { decodeGoldPool } from './pool'
+
+export function useGoldPool(transport: ReadTransport, kind: () => 'quarter' | 'annual') {
+  return useResource(async () => {
+    const requested = kind()
+    const pool = decodeGoldPool(await transport.request(`/api/v1/gold/fund-pool/?kind=${requested}`))
+    if (pool.selected_kind !== requested) throw new Error('Wrong gold report kind')
+    return pool
+  }, { key: () => `gold:pool:${kind()}`, transport })
+}
+</script>
+
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { poolNav } from '../read/pool-nav'
@@ -7,10 +21,8 @@ import ResourceFeedback from '../read/ResourceFeedback.vue'
 import PurchaseFilters from '../read/PurchaseFilters.vue'
 import { usePurchaseMonitor } from '../read/purchase-monitor'
 import { matchesPurchase } from '../equity/pool'
-import { useResource } from '../read/resource'
-import type { ReadTransport } from '../read/resource'
 import { deviationTone, fixedDecimal } from '../read/format'
-import { decodeGoldPool, goldReason, selectRows } from './pool'
+import { goldReason, selectRows } from './pool'
 import type { GoldPool, Sort } from './pool'
 const props = withDefaults(defineProps<{ transport?: ReadTransport; active?: boolean }>(), { active: true })
 const emit = defineEmits<{ metadata: [pool: GoldPool | null] }>()
@@ -38,12 +50,7 @@ watch(comparisonKey, key => {
   reportMode.value = 'absolute'
   if (!sortByFee.value) direction.value = key === 'common' ? -1 : 1
 })
-const resource = useResource(async () => {
-  const requested = kind.value
-  const pool = decodeGoldPool(await (props.transport ?? api).request(`/api/v1/gold/fund-pool/?kind=${requested}`))
-  if (pool.selected_kind !== requested) throw new Error('Wrong gold report kind')
-  return pool
-}, { key: () => `gold:pool:${kind.value}`, transport: props.transport ?? api })
+const resource = useGoldPool(props.transport ?? api, () => kind.value)
 const data = computed(() => resource.value.value)
 const current = computed(() => data.value?.selected_kind === kind.value ? data.value : null)
 watch(data, value => emit('metadata', value), { immediate: true })

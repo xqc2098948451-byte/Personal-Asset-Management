@@ -39,7 +39,7 @@ export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => b
     if (!available()) { cancel(); return }
     if (running) return
     if (retryAt > Date.now()) { schedule(retryAt - Date.now()); return }
-    if (Date.now() - lastAttempt >= 5_000) void update()
+    if (Date.now() - lastAttempt >= intervalMs) void update()
     else if (timer === undefined) schedule(Math.max(0, lastAttempt + intervalMs - Date.now()))
   }
   function activate() {

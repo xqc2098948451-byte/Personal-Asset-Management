@@ -20,6 +20,13 @@ export type StatementChannel = 'PDF_UPLOAD' | 'WECHAT_DOWNLOAD' | 'EML_ATTACHMEN
 type ApiResponse = Pick<Response, 'status' | 'ok' | 'headers' | 'json'>
 const readTimeout = 30_000
 
+// Some market responses include owner bindings. Revalidate within this session only.
+const marketPaths = new Set([
+  'equity/fund-pool', 'equity/fund-returns', 'equity/dividend-research', 'equity/dividend-returns',
+  'gold/fund-pool', 'fund-fees', 'fund-product-summary', 'market-references', 'calendars',
+  'bonds/market-data', 'bonds/quotes',
+].map(route => '/api/v1/' + route + '/'))
+
 function validatePath(path: string) {
   if (!/^\/(?!\/)[a-zA-Z0-9_/-]+(?:\?[^\\#\r\n]*)?$/.test(path) || path.includes('..')) {
     throw new TypeError('An explicit same-origin API path is required.')
@@ -97,6 +104,14 @@ export class ApiClient {
   constructor(private readonly fetcher?: typeof fetch,
     private readonly expired: () => void = () => {}) {}
 
+  private invalidateAccountReads() {
+    this.readEpoch++
+    this.reads.clear()
+    for (const key of this.conditional.keys()) {
+      if (!key.startsWith('market:')) this.conditional.delete(key)
+    }
+  }
+
   private forgetAccountData() {
     draftMemory.clear()
     unresolvedMutations.clear()
@@ -117,11 +132,11 @@ export class ApiClient {
       throw new TypeError('A validated write idempotency key is required.')
     }
     if (method === 'POST') {
-      this.readEpoch++; this.reads.clear(); this.conditional.clear()
+      this.invalidateAccountReads()
       try { return await this.send<T>(path, options) }
-      finally { this.readEpoch++; this.reads.clear(); this.conditional.clear() }
+      finally { this.invalidateAccountReads() }
     }
-    const key = `${this.state.sessionEpoch}:${this.readEpoch}:${path}`
+    const key = `${this.readVersion}:${this.state.accountId}:${path}`
     const existing = this.reads.get(key)
     if (existing) return existing as Promise<T>
     const pending = this.send<T>(path, options)
@@ -143,9 +158,10 @@ export class ApiClient {
     const session = this.state.sessionEpoch
     const isApiRequest = path.startsWith('/api/v1/')
     const accountId = isApiRequest ? this.state.accountId : null
+    const disclosures = path.split('?')[0] === '/api/v1/equity/portfolio-disclosures/'
     const assertSession = () => {
-      if ((accountId !== null || pdf) && (session !== this.state.sessionEpoch
-          || (pdf && isApiRequest && accountId !== this.state.accountId))) {
+      if ((accountId !== null || pdf || disclosures) && (session !== this.state.sessionEpoch
+          || ((pdf || disclosures) && isApiRequest && accountId !== this.state.accountId))) {
         throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
       }
     }
@@ -167,7 +183,9 @@ export class ApiClient {
     const controller = method === 'GET' ? new AbortController() : null
     const version = this.readVersion
     const monitor = path.startsWith('/api/v1/system/monitor/')
-    const cacheKey = monitor ? `${version}:${accountId}:${path}` : `${version}:${path}`
+    const cacheKey = marketPaths.has(path.split('?')[0]!)
+      ? `market:${this.state.sessionEpoch}:${accountId}:${path}`
+      : monitor || disclosures ? `${version}:${accountId}:${path}` : `${version}:${path}`
     const mayCache = method === 'GET' && isApiRequest
       && !/\/(?:history|auth|admin)\//.test(path)
       && !/\/(?:state|context|command-context|calibration-context|trial)\//.test(path)
@@ -196,8 +214,8 @@ export class ApiClient {
       if (response.status === 304) {
         if (!prior || timedOut || version !== this.readVersion) throw new ApiError(304, 'INVALID_RESPONSE')
         const cached = JSON.parse(prior.json) as unknown
-        if (monitor && (!prior.etag || response.headers.get('ETag') !== prior.etag
-            || !monitorSchema(record(cached).schema_version) || accountId !== this.state.accountId)) {
+        if ((monitor || disclosures) && (!prior.etag || response.headers.get('ETag') !== prior.etag
+            || (monitor && !monitorSchema(record(cached).schema_version)) || accountId !== this.state.accountId)) {
           this.conditional.delete(cacheKey)
           throw new ApiError(304, 'INVALID_RESPONSE')
         }
@@ -269,9 +287,10 @@ export class ApiClient {
         delete payload.collectors_ref
       }
       const etag = response.headers.get('ETag')
-      if (monitor && prior === this.conditional.get(cacheKey)) this.conditional.delete(cacheKey)
+      if ((monitor || disclosures) && prior === this.conditional.get(cacheKey)) this.conditional.delete(cacheKey)
       if (mayCache && (!etag || etag.length <= 128)
-          && (monitor ? etag && monitorSchema(payload.schema_version) && !('display_snapshot' in payload)
+          && (disclosures ? etag && !/\bno-store\b/i.test(response.headers.get('Cache-Control') ?? '')
+            : monitor ? etag && monitorSchema(payload.schema_version) && !('display_snapshot' in payload)
             : (etag && payload.display_snapshot) || (collectors && /^[a-f0-9]{64}$/.test(collectors) && record(payload.data).collectors))
           && version === this.readVersion && !timedOut) {
         const json = wire ?? JSON.stringify(value)

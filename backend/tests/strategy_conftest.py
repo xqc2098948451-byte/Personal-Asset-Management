@@ -1,6 +1,9 @@
 """Isolated file DB fixtures; immutable seeds are never flushed/deleted."""
 
+import shutil
+
 import pytest
+from django.conf import settings
 from django.core.management import call_command
 from django.db import connection, connections
 from django.test import Client
@@ -8,15 +11,22 @@ from django.test import Client
 
 @pytest.fixture
 def strategy_disk(tmp_path, django_db_blocker, request):
+    target = getattr(request, "param", None)
+    # API tests use independent file copies of the same fully migrated SQLite seed.
+    # Keep targeted migration tests and non-SQLite fixtures on their original paths.
+    database = tmp_path / "strategy.scratch.sqlite3"
+    use_template = (target is None and connection.vendor == "sqlite" and request.path.parent.name == "api"
+                    and "pam.managed_accounts" not in settings.INSTALLED_APPS)
+    if use_template:
+        shutil.copyfile(request.getfixturevalue("strategy_template"), database)
     original_name = connection.settings_dict["NAME"]
     connections.close_all()
-    database = tmp_path / "strategy.scratch.sqlite3"
     connection.settings_dict["NAME"] = str(database)
     with django_db_blocker.unblock():
         try:
-            target = getattr(request, "param", None)
             if target is None:
-                call_command("migrate", verbosity=0, interactive=False)
+                if not use_template:
+                    call_command("migrate", verbosity=0, interactive=False)
             else:
                 from django.core.management.sql import emit_post_migrate_signal
                 from django.db.migrations.executor import MigrationExecutor

@@ -1,7 +1,8 @@
 """Bounded read-only official summary coverage; parsing success is not fee coverage."""
 from datetime import date, timedelta
 
-from django.db.models import OuterRef, Subquery
+from django.db.models import Case, F, Value, When, Window
+from django.db.models.functions import RowNumber
 
 from pam.core.values import require_utc
 from pam.jobs.models import JobDefinition
@@ -15,25 +16,54 @@ from pam.market.fund_product_summary_store import ORIGINAL_PIN_KEY, OWNER
 from pam.market.models import RetentionPin
 
 
-def product_summary_health(*,at,read_progress=True):
-    require_utc(at);scope.require_live_setting()
-    local=at.astimezone(SHANGHAI)
-    from pam.jobs.collection_scope import enabled as independent_enabled
-    independent=independent_enabled()
-    due=local.date()-timedelta(days=local.hour<(18 if independent else 10))
-    from pam.market import fee_monthly_policy as monthly
-    # Mutable progress describes now. Historical recovery must be established
-    # exclusively by share-bound successful results completed by that instant.
-    monthly_items=(monthly.Progress('fund-fees',at,None).read()['items'] if read_progress else {}) if monthly.active(at) else None
-    recent_attempt=Attempt.objects.filter(code=OuterRef('code'),claimed_at__lte=at).order_by('-claimed_at','-id')
-    attempts={row.code:row for row in Attempt.objects.filter(pk=Subquery(recent_attempt.values('pk')[:1]))}
-    outcomes={row.attempt_id:row for row in Result.objects.filter(attempt_id__in=[row.pk for row in attempts.values()],completed_at__lte=at)}
-    recent_success=Result.objects.filter(attempt__code=OuterRef('attempt__code'),status='SUCCEEDED',completed_at__lte=at).order_by('-snapshot__payload__publication_date','-completed_at','-id')
-    successes={row.attempt.code:row for row in Result.objects.filter(pk=Subquery(recent_success.values('pk')[:1])).select_related('attempt','snapshot')}
+def _heads(rows, cutoffs, field, code, order):
+    # Only the best row in each interval can win at any later cutoff.
+    partitions = [F(code)]
+    if len(cutoffs) > 1:
+        interval = Case(*(When(**{field + '__lte': stop}, then=Value(i))
+                          for i, stop in enumerate(cutoffs[:-1])), default=Value(len(cutoffs) - 1))
+        partitions.append(interval)
+    ranked = rows.filter(**{field + '__lte': cutoffs[-1]}).annotate(
+        rank=Window(RowNumber(), partition_by=partitions, order_by=order)).filter(rank=1)
+    return ranked.order_by(*order) if len(cutoffs) > 1 else ranked
+
+
+def _summary_evidence(times):
+    cutoffs = sorted(set(times))
+    for at in cutoffs:
+        require_utc(at)
+    scope.require_live_setting()
+    attempts = list(_heads(Attempt.objects.select_related('fundproductsummaryresult'),
+        cutoffs, 'claimed_at', 'code', ['-claimed_at', '-id']))
+    successes = list(_heads(Result.objects.filter(status='SUCCEEDED').select_related('attempt', 'snapshot'),
+        cutoffs, 'completed_at', 'attempt__code', ['-snapshot__payload__publication_date', '-completed_at', '-id']))
     seeds={}
     for index,value in enumerate(verified_summaries()):
         key=(value['publication_date'],index)
         if value['code'] not in seeds or key>seeds[value['code']][0]:seeds[value['code']]=(key,value)
+    for at in times:
+        recent, outcomes, accepted = {}, {}, {}
+        for attempt in attempts:
+            if attempt.claimed_at <= at and attempt.code not in recent:
+                recent[attempt.code] = attempt
+                outcome = getattr(attempt, 'fundproductsummaryresult', None)
+                if outcome and outcome.completed_at <= at:
+                    outcomes[attempt.pk] = outcome
+        for success in successes:
+            if success.completed_at <= at:
+                accepted.setdefault(success.attempt.code, success)
+        yield at, recent, outcomes, accepted, seeds
+
+
+def _items(at, attempts, outcomes, successes, seeds, *, read_progress):
+    from pam.jobs.collection_scope import enabled as independent_enabled
+    from pam.market import fee_monthly_policy as monthly
+
+    local = at.astimezone(SHANGHAI)
+    independent = independent_enabled()
+    due = local.date() - timedelta(days=local.hour < (18 if independent else 10))
+    # Historical recovery excludes mutable progress and future receipts.
+    monthly_items=(monthly.Progress('fund-fees',at,None).read()['items'] if read_progress else {}) if monthly.active(at) else None
     items=[]
     for code in fee_codes():
         attempt=attempts.get(code);outcome=outcomes.get(attempt.pk) if attempt else None;success=successes.get(code)
@@ -66,6 +96,26 @@ def product_summary_health(*,at,read_progress=True):
             comprehensive_status='UNKNOWN' if comprehensive_reason else 'HEALTHY',comprehensive_reason=comprehensive_reason,
             subscription_status='UNKNOWN' if subscription_reason else 'HEALTHY',subscription_reason=subscription_reason,
             issues=list(dict.fromkeys(item for item in (reason,comprehensive_reason,subscription_reason) if item))))
+    return items, independent
+
+
+def recovered_summary(candidates):
+    from itertools import batched
+
+    for batch in batched(candidates, 32):
+        times = [candidate.finished_at for candidate in batch]
+        for candidate, evidence in zip(batch, _summary_evidence(times), strict=True):
+            items, _ = _items(*evidence, read_progress=False)
+            if all(item['status'] == 'HEALTHY' for item in items):
+                return candidate
+    return None
+
+
+def product_summary_health(*, at, read_progress=True):
+    evidence = next(_summary_evidence([at]))
+    _, attempts, outcomes, successes, _ = evidence
+    items, independent = _items(*evidence, read_progress=read_progress)
+    local = at.astimezone(SHANGHAI)
     healthy=sum(row['status']=='HEALTHY' for row in items)
     failed=sum(row['status']=='DEGRADED' for row in items)
     day_attempts=[row for row in attempts.values() if row.local_date==local.date()]

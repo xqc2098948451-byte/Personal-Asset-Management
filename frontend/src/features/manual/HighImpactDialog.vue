@@ -1,11 +1,32 @@
 <script setup lang="ts">
-import { onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import { defineAsyncComponent, h, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { registerOverlay } from '../mobile/android'
-import { ElDialog } from 'element-plus/es/components/dialog/index.mjs'
 import ChangePreview from './ChangePreview.vue'
 import type { ConfirmationPreview } from './types'
 const props = defineProps<{ modelValue: boolean; preview: ConfirmationPreview; labels?: Record<string, string> }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
+const ElDialog = defineAsyncComponent({
+  loader: async () => {
+    const [component] = await Promise.all([
+      import('element-plus/es/components/dialog/index.mjs'),
+      import('element-plus/theme-chalk/base.css'),
+      import('element-plus/theme-chalk/el-overlay.css'),
+      import('element-plus/theme-chalk/el-dialog.css'),
+    ])
+    return component.ElDialog
+  },
+  errorComponent: {
+    inheritAttrs: false,
+    setup() {
+      return () => props.modelValue
+        ? h('div', { role: 'alert' }, [h('button', { type: 'button', onClick: () => emit('cancel') }, '确认窗口加载失败，取消')])
+        : null
+    },
+  },
+  onError(_error, _retry, fail) { fail() },
+})
+const visited = ref(false)
+watch(() => props.modelValue, open => { if (open) visited.value = true }, { immediate: true })
 const active = ref(true)
 function deactivate() { active.value = false }
 onActivated(() => { active.value = true })
@@ -19,7 +40,7 @@ const reasons: Record<string, string> = { ARCHIVE: '归档当前记录并保留�
 </script>
 
 <template>
-  <ElDialog v-if="active" :close-on-press-escape="false" :model-value="modelValue" title="高影响修改：请再次确认" width="min(740px, 96vw)"
+  <ElDialog v-if="visited && active" :close-on-press-escape="false" :model-value="modelValue" title="高影响修改：请再次确认" width="min(740px, 96vw)"
     :show-close="false" @close="emit('cancel')" class="manual-high-impact">
     <template v-if="preview.fund_check?.mode === 'HISTORICAL'">
       <p>保存 {{ preview.candidate.as_of }} 的历史校对证据。当前持仓继续使用较新的确认。</p>

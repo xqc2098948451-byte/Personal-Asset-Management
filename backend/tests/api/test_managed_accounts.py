@@ -49,6 +49,29 @@ def activate(token, password=INVESTOR_PASSWORD):
     return post(Client(enforce_csrf_checks=True), '/auth/activate/', {'token': token, 'password': password})
 
 
+def test_disclosure_role_is_checked_once_per_request(managed, monkeypatch):
+    from pam.authentication import managed_accounts
+
+    account = provision(managed, 'disclosure-reader')
+    assert activate(account['token']).status_code == 200
+    reader = client_for('disclosure-reader', INVESTOR_PASSWORD)
+    route = '/api/v1/equity/portfolio-disclosures/'
+    checked = []
+    role_for = managed_accounts.role_for
+
+    def tracked(user):
+        checked.append(user.pk)
+        return role_for(user)
+
+    monkeypatch.setattr(managed_accounts, 'role_for', tracked)
+    for count in (1, 2):
+        response = reader.get(route, secure=True, HTTP_IF_NONE_MATCH='*')
+        assert response.status_code == 200 and response.json()['data']['run_id'] is None
+        assert 'ETag' not in response and len(checked) == count
+    assert reader.get(route, secure=True, HTTP_X_PAM_ACCOUNT_ID='other').status_code == 409
+    assert managed.get(route, secure=True).status_code == 403
+
+
 def test_formal_monitor_projects_aggregate_data_without_account_details(managed, settings):
     account = provision(managed, 'formal-monitor-fixture')
     assert activate(account['token']).status_code == 200

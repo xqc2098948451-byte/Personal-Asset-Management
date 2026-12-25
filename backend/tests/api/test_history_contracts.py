@@ -78,7 +78,7 @@ def test_history_list_and_detail_are_self_contained_and_write_free(history_api, 
     assert report_detail.json()['data']['effective']['missing_periods']
     assert read_generation() == generation
     writes = [q['sql'] for q in queries if q['sql'].lstrip().split(' ', 1)[0].upper() in ('INSERT', 'UPDATE', 'DELETE', 'REPLACE')]
-    assert writes and all('django_session' in sql for sql in writes)
+    assert not writes
     assert corrected['Cache-Control'] == 'no-store'
 
 

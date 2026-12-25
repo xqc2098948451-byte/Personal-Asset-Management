@@ -1,26 +1,35 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { api, ApiClient } from '../../api/client'
-import { readEnvelope } from '../read/contracts'
+import { readEnvelope, type Summary, type Finding } from '../read/contracts'
 import { label, reason } from '../read/format'
 import { useResource, type ReadTransport } from '../read/resource'
 import { currentData, readResolved } from './contracts'
 
-const props = withDefaults(defineProps<{ client: ReadTransport; open?: boolean }>(), { open: undefined })
+const props = withDefaults(defineProps<{ client: ReadTransport; open?: boolean; runId?: string; summary?: Summary }>(), { open: undefined })
 const emit = defineEmits<{ close: [] }>()
 const session = props.client instanceof ApiClient ? props.client.state : api.state
 const account = computed(()=>session.accountId ?? (session.authenticated && session.role===null?'owner':null))
 const key = computed(()=>account.value==null ? null : 'pam:risk:last-seen:'+account.value)
 const resolved = ref(false), seen = ref('')
 const root = '/api/v1/risk/?current_or_resolved='
-const ownerKey = () => 'risk:timeline:'+session.sessionEpoch+':'+account.value
+const ownerKey = () => `risk:timeline:${session.sessionEpoch}:${account.value}:${props.runId ?? ''}`
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const legacy = localStorage.key(i)
+    if (legacy?.startsWith('pam:risk:last-seen:')) localStorage.removeItem(legacy)
+  }
+} catch { /* Storage may be disabled. Read markers stay in memory. */ }
+function findingId(f: Finding) {
+  return JSON.stringify([f.definition.module, f.definition.rule_id, f.definition.scope, f.status, f.reason])
+}
 const current = useResource(async()=>{
   const raw = await props.client.request(root+'current')
   const envelope = readEnvelope(raw,'risk-goal-read-v1',currentData)
   return [...envelope.data.known_findings,...envelope.data.unknown_rules].filter(f=>f.status!=='GREEN')
-    .map(f=>({id:JSON.stringify([f.definition.module,f.definition.rule_id,f.definition.scope,f.status,f.reason]),
+    .map(f=>({id:findingId(f),
       at:envelope.calculated_at, finding:f, resolved:''}))
-}, {key:ownerKey,transport:props.client,freshForMs:0})
+}, {key:ownerKey,transport:props.client,freshForMs:0}, { immediate: props.open !== false, refreshOnKeyChange: props.open === undefined })
 const history = useResource(async()=>{
   const first = readResolved(await props.client.request(root+'resolved'),0)
   const offset = Math.max(0,first.pagination.count-50)
@@ -30,7 +39,7 @@ const history = useResource(async()=>{
     at:e.resolved_at, finding:e.finding, resolved:e.resolution_reason}))
   return {events,truncated:offset>0}
 }, {key:()=>ownerKey()+':resolved',transport:props.client},{immediate:false,refreshOnKeyChange:false})
-watch(() => props.open, open => { if (!open) resolved.value = false })
+watch(() => props.open, open => { if (open) void current.ensure(); else resolved.value = false })
 watch(resolved, selected => { if (selected && props.open !== false) void history.ensure() })
 const resource = computed(() => resolved.value ? history : current)
 function scopeTitle(scope: string) {
@@ -56,17 +65,21 @@ const groups = computed(() => {
   })
 })
 watch(ownerKey, () => { if (props.open) emit('close') }, { flush: 'sync' })
-watch(key, storage=>{
+watch(key, ()=>{
   resolved.value=false
-  try { seen.value=storage ? localStorage.getItem(storage)??'' : '' } catch { seen.value='' }
+  seen.value = ''
 },{immediate:true,flush:'sync'})
-const latest = computed(()=>current.value.value?.length ? JSON.stringify([...new Set(current.value.value.map(e=>e.id))].sort()) : '')
+const latest = computed(() => {
+  const ids = current.value.value?.map(event => event.id) ?? (props.summary
+    ? [...props.summary.known_findings, ...props.summary.unknown_rules].filter(f => f.status !== 'GREEN').map(findingId)
+    : [])
+  return ids.length ? JSON.stringify([...new Set(ids)].sort()) : ''
+})
 const unread = computed(() => !!key.value && !!latest.value && latest.value !== seen.value)
 defineExpose({ unread })
 watch([() => props.open === undefined ? resolved.value : props.open && !resolved.value,latest],([visible,id])=>{
   if (!visible || !id || !key.value) return
   seen.value=id
-  try { localStorage.setItem(key.value,id) } catch { /* Private browsing: memory only. */ }
 })
 </script>
 <template>

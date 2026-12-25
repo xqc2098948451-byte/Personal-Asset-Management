@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onActivated, onDeactivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ElDrawer } from 'element-plus/es/components/drawer/index.mjs'
+import { defineAsyncComponent, h, nextTick, onActivated, onDeactivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { registerOverlay } from '../mobile/android'
 
 defineOptions({ inheritAttrs: false })
@@ -13,10 +12,37 @@ const emit = defineEmits<{ close: []; closed: [] }>()
 const backdrop = ref<HTMLElement>(), dialog = ref<HTMLElement>()
 const background = new Map<HTMLElement, string | null>()
 let layer: ReturnType<typeof registerOverlay> | undefined
+function requestClose() {
+  if (props.beforeClose) props.beforeClose(close)
+  else close()
+}
+const ElDrawer = defineAsyncComponent({
+  loader: async () => {
+    const [component] = await Promise.all([
+      import('element-plus/es/components/drawer/index.mjs'),
+      import('element-plus/theme-chalk/base.css'),
+      import('element-plus/theme-chalk/el-overlay.css'),
+      import('element-plus/theme-chalk/el-drawer.css'),
+    ])
+    return component.ElDrawer
+  },
+  errorComponent: {
+    inheritAttrs: false,
+    setup() {
+      watch(() => props.modelValue, open => { if (!open) emit('closed') }, { flush: 'post' })
+      return () => props.modelValue
+        ? h('div', { role: 'alert' }, [h('button', { type: 'button', onClick: requestClose }, '抽屉加载失败，关闭')])
+        : null
+    },
+  },
+  onError(_error, _retry, fail) { fail() },
+})
+const visited = ref(false)
+watch(() => props.modelValue, open => { if (open) visited.value = true }, { immediate: true })
 const active = ref(true)
 watch(() => active.value && props.modelValue, open => {
   if (props.mode !== 'drawer') return
-  if (open) layer = registerOverlay(() => props.beforeClose ? props.beforeClose(close) : close())
+  if (open) layer = registerOverlay(requestClose)
   else { layer?.remove(); layer = undefined }
 }, { immediate: true, flush: 'sync' })
 let pointerStartedOutside = false
@@ -88,7 +114,7 @@ onBeforeUnmount(deactivate)
 </script>
 
 <template>
-  <ElDrawer v-if="active && mode === 'drawer'" v-bind="$attrs" :model-value="modelValue" :title="title"
+  <ElDrawer v-if="visited && active && mode === 'drawer'" v-bind="$attrs" :model-value="modelValue" :title="title"
     :close-on-press-escape="false" :before-close="beforeClose" @close="emit('close')" @closed="emit('closed')"><slot /></ElDrawer>
   <div v-else-if="mode === 'sheet'" ref="backdrop" :class="backdropClass"
     @mousedown="pointerStartedOutside = $event.target === $event.currentTarget" @click.self="backdropClick">

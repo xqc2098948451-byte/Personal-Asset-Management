@@ -1,4 +1,14 @@
+<script lang="ts">
+const feeTransports = new WeakMap<ReadTransport, number>()
+let nextFeeTransport = 0
+function feeTransport(client: ReadTransport) {
+  if (!feeTransports.has(client)) feeTransports.set(client, ++nextFeeTransport)
+  return feeTransports.get(client)!
+}
+</script>
 <script setup lang="ts">
+import { readQueryClient } from '../read/query-client'
+import { ApiClient } from '../../api/client'
 import { ref, watch, computed, reactive, onScopeDispose } from 'vue'
 import { readEnvelope, sameRun } from '../read/contracts'
 import { holdingFundName } from '../equity/fund-names'
@@ -41,7 +51,7 @@ const { value, busy, error, refresh } = useResource(async () => {
     rows: groups.flatMap(group => group.status === 'fulfilled' ? group.value : []),
     missing: categories.filter((_, i) => groups[i]?.status === 'rejected'),
   }
-}, { key: () => cacheKey.value, transport: props.client, freshForMs: 0 })
+}, { key: () => cacheKey.value, transport: props.client, freshForMs: 30_000 })
 
 const search = ref('')
 const category = ref<keyof typeof filters>('全部')
@@ -74,7 +84,11 @@ const admission = shape({ schema_version: oneOf('fund-product-summary-v1'), data
 watch([value, busy, error, cacheKey], ([result, loading, failure], _, cleanup) => {
   rates.clear()
   if (!result || loading || failure) return
+  const client = props.client
+  const version = () => client instanceof ApiClient ? client.readVersion : ''
+  const revision = version()
   let active = true
+  const current = () => active && revision === version()
   cleanup(() => { active = false })
   const candidates = [...new Set(result.rows.flatMap(row => row.module !== 'bond' && row.asset_code && /^\d{6}$/.test(row.asset_code) ? [row.asset_code] : []))]
 
@@ -83,29 +97,36 @@ watch([value, busy, error, cacheKey], ([result, loading, failure], _, cleanup) =
   async function loadRates() {
     try {
       const raw = await props.client.request(summaryPath)
-      if (!active) return
+      if (!current()) return
       const admitted = new Set(admission(raw).data.admitted_codes)
       for (const code of candidates) {
         if (admitted.has(code)) codes.push(code)
         else rates.set(code, null)
       }
     } catch {
-      if (active) for (const code of candidates) rates.set(code, false)
+      if (current()) for (const code of candidates) rates.set(code, false)
       return
     }
-    await Promise.all([worker(), worker(), worker()])
+    await Promise.all(Array.from({ length: 6 }, worker))
   }
   async function worker() {
-    while (active && codes.length) {
+    while (current() && codes.length) {
       const code = codes.pop()!
       try {
-        const raw = await props.client.request(summaryPath + '?code=' + code)
-        if (active) rates.set(code, decodeProductSummary(raw, code).summary?.comprehensive_rate ?? null)
-      } catch { if (active) rates.set(code, false) }
+        const rate = await readQueryClient.fetchQuery({
+          queryKey: [`fund:fee:${code}`, feeTransport(client), revision],
+          staleTime: 30_000,
+          queryFn: async () => {
+            const raw = await client.request(summaryPath + '?code=' + code)
+            return decodeProductSummary(raw, code).summary?.comprehensive_rate ?? null
+          },
+        })
+        if (current()) rates.set(code, rate)
+      } catch { if (current()) rates.set(code, false) }
     }
   }
   void loadRates()
-})
+}, { immediate: true })
 function fee(row: Holding) {
   const rate = rates.get(row.asset_code ?? '')
   if (row.module === 'bond') return '不适用'

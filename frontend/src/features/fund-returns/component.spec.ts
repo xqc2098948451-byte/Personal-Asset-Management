@@ -21,6 +21,8 @@ describe('actual persisted comparison contract and screen',()=>{
       return structuredClone(actual.find(r=>r.data.index===index&&r.data.period===period)) as T}}
     const view=mount(EquityView,{props:{transport},global:{stubs:{ManualConfirmationDrawer:true}}})
     await flushPromises()
+    await view.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     const table=view.get('.pool-table'),paging=view.get('[aria-label="基金池分页"]')
     expect(table.findAll('tbody tr')).toHaveLength(10)
     expect(view.get('.fund-pool-filter-summary').text()).toContain('2026')
@@ -60,6 +62,8 @@ describe('actual persisted comparison contract and screen',()=>{
       return structuredClone(actual.find(r=>r.data.index===index&&r.data.period===period)) as T
     }}
     const view=mount(EquityView,{props:{transport},global:{stubs:{ManualConfirmationDrawer:true}}})
+    await flushPromises()
+    await view.get('[data-tab="pool"]').trigger('click')
     await flushPromises()
     const pool=view.get('section.unified-fund-pool')
     const comparison=view.get('.fund-pool-benchmark')

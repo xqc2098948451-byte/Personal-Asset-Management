@@ -1,4 +1,5 @@
 """Authenticated adapters, public/account composition and conditional reads."""
+import re
 from copy import deepcopy
 from datetime import datetime, timedelta
 
@@ -8,6 +9,7 @@ from django.utils import timezone
 from pam.core.transactions import read_transaction
 
 from .common import json_response, page
+from .metrics import compact_input_dates
 from .display_snapshot_registry import get_spec, resolve_spec
 from .display_snapshots import digest, enabled, read_snapshot
 
@@ -43,6 +45,38 @@ def bind_public(data, ctx, kind):
     return data
 
 
+_ENTITY_TAG = re.compile(r'(?:W/)?"([!#-~\x80-\xff]*)"')
+
+
+def etag_matches(header_value, etag):
+    """Compare opaque tags weakly, tolerating a proxy's encoding suffix."""
+    expected = _ENTITY_TAG.fullmatch(etag)
+    if not header_value or not expected:
+        return False
+    value = header_value.strip(' \t')
+    if value == '*':
+        return False
+    token = expected[1]
+    accepted = (token, token + '-gzip', token + '-zstd')
+    # Commas within a quoted opaque tag are data, not list separators.
+    matched = False
+    while value:
+        tag = _ENTITY_TAG.match(value)
+        if tag:
+            matched |= tag[1] in accepted
+            value = value[tag.end():].lstrip(' \t')
+        if value and not value.startswith(','):
+            return False
+        value = value.lstrip(', \t')
+    return matched
+
+
+def _session_matches(request, etag):
+    return (not getattr(request, 'pam_session_changed', False)
+            and not getattr(getattr(request, 'session', None), 'modified', False)
+            and etag_matches(request.headers.get('If-None-Match'), etag))
+
+
 def health_response(request, body):
     """Only omit collectors after an explicit, account-bound content match."""
     data = body['data']
@@ -65,11 +99,12 @@ def health_response(request, body):
         if 'X-PAM-Collectors' in headers:
             projection.update(data={k: v for k, v in data.items() if k != 'collectors'},
                               collectors_ref=headers['X-PAM-Collectors'])
-        etag = 'W/"' + digest([request.user.pk, request.path, projection]) + '"'
+        session_key = getattr(getattr(request, 'session', None), 'session_key', None) or ''
+        etag = 'W/"' + digest([request.user.pk, session_key, request.path, projection]) + '"'
         headers['ETag'] = etag
         observation = data.get('runtime_observation') or {}
         now = timezone.now()
-        if (request.headers.get('If-None-Match') == etag and metadata['state'] == 'CURRENT'
+        if (_session_matches(request, etag) and metadata['state'] == 'CURRENT'
                 and observation.get('stop_requested') is False
                 and observation.get('status') not in ('STOP_REQUIRED', 'STOP_REQUESTED')
                 and not observation.get('reason') and observation.get('valid_until')
@@ -107,6 +142,19 @@ def bind_nav_modes(path, body, owner_id):
                         live['reason'] = 'OFFICIAL_NAV_NOT_COLLECTED' if code in active else 'ON_DEMAND_NOT_HELD'
 
 
+def _compact_display_dates(node):
+    """Upgrade pre-warmed DTOs on the response copy only."""
+    if isinstance(node, list):
+        for item in node:
+            _compact_display_dates(item)
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            if key in ('input_dates', 'valuation_date_vector', 'data_date') and isinstance(value, list):
+                node[key] = compact_input_dates(value)
+            elif key not in ('provenance', 'source_refs') and isinstance(value, (dict, list)):
+                _compact_display_dates(value)
+
+
 def cached_response(request, query, *, daily_scope=None, require_current=False):
     if not enabled():
         return None
@@ -130,7 +178,8 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
     if spec.mixed:
         from .common import CurrentAssetReadContext
         with read_transaction():
-            ctx = CurrentAssetReadContext.load(request.user.pk)
+            ctx = CurrentAssetReadContext.load(request.user.pk, include_metrics=False,
+                                               include_confirmations=False)
             data = bind_public(body['data'], ctx, spec.mixed)
             body = {**body, **ctx.envelope(data)}
     if spec.page_field:
@@ -174,6 +223,11 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
         metadata['valid_until'] = min(deadlines).isoformat()
         if min(deadlines) <= checked:
             metadata.update(state='STALE', reason='DISPLAY_SAFETY_EVIDENCE_EXPIRED')
+    if 'input_dates' in body:
+        body['input_dates'] = compact_input_dates(body['input_dates'])
+        # Risk detail must match the full persisted rule evidence.
+        if spec.path != '/api/v1/risk/':
+            _compact_display_dates(body.get('data'))
     if daily_scope is not None:
         from .daily_assets import add_daily_assets
         with read_transaction():
@@ -183,8 +237,10 @@ def cached_response(request, query, *, daily_scope=None, require_current=False):
         return health_response(request, body)
     # Scope, query, account bindings and stale/error state are all hashed. Never
     # hash request_id or emit 304 for an expired/failed projection.
-    etag = '"' + digest([request.user.pk, request.path, query, body]) + '"'
+    session_key = getattr(getattr(request, 'session', None), 'session_key', None) or ''
+    etag = 'W/"' + digest([request.user.pk, session_key, request.path, query, body]) + '"'
     headers = {'ETag': etag, 'Cache-Control': 'private, no-cache, must-revalidate', 'Vary': 'Cookie'}
-    if metadata['state'] == 'CURRENT' and request.headers.get('If-None-Match') == etag:
+    if (metadata['state'] == 'CURRENT' and _session_matches(request, etag)
+            and timezone.now() < datetime.fromisoformat(metadata['valid_until'])):
         return HttpResponse(status=304, headers=headers)
     return json_response(request, body, headers=headers)

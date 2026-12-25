@@ -15,6 +15,8 @@ describe('equity page contract', () => {
     expect(poolData(pool.data).members[0]!.candidate_nav?.value).toBe('1.234')
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     const row = w.findAll('.pool-table tbody tr').find(item => item.get('th small').text() === pool.data.members[0]!.share_code)!
     expect(row.text()).toContain('最新净值 1.2340（2026-10-28）')
     expect(row.text()).not.toContain('2026-10-30')
@@ -24,6 +26,8 @@ describe('equity page contract', () => {
   it.each(['040047', '040048'])('hides excluded USD share %s without changing its source record', async code => {
     const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(row => ['040047', '040048'].includes(row.share_code)); pool.pagination.count = 2
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=nasdaq100&limit=100&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
     await flushPromises(); await w.get('[aria-label="基金池指数范围"] button:nth-of-type(2)').trigger('click'); await flushPromises()
     expect(w.findAll('.pool-table tbody tr').some(row => row.text().includes(code))).toBe(false)
     expect(w.text()).toContain('当前范围暂无可展示份额')
@@ -47,6 +51,8 @@ describe('equity page contract', () => {
   it('preserves holdings when source pool is unavailable and provides a scoped retry', async () => {
     const transport = fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': new ApiError(503, 'UNAVAILABLE') })
     const w = mount(EquityView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
     await flushPromises()
     expect(w.text()).toContain('X'); expect(w.find('[role="alert"]').exists()).toBe(true)
     expect(w.text()).not.toContain('完整覆盖')

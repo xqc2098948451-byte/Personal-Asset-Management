@@ -5,7 +5,7 @@ import { maskMoney } from '../features/theme/privacy'
 import RiskTimeline from '../features/risk/RiskTimeline.vue'
 import RealPerformance from '../features/overview/RealPerformance.vue'
 import { RouterLink } from 'vue-router'
-import { computed, defineAsyncComponent, ref, nextTick, onDeactivated } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, nextTick, onDeactivated } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api, ApiError } from '../api/client'
 import { assetTrend, performancePeriods, preLaunchMonths, trendEnd, trendPeriods, windowStart, type PerformancePeriod, type TrendPeriod } from '../features/overview/trend'
@@ -17,7 +17,7 @@ import MetricDelta from '../components/MetricDelta.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, metric, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
-import type { Envelope, Finding, Goal } from '../features/read/contracts'
+import type { Envelope, Finding } from '../features/read/contracts'
 import { bool, invalid, record, shape } from '../features/read/decode'
 import { repaymentCoverage, minorAmount, repaymentLink } from '../features/finance/coverage'
 import { amount, explain, fixedDecimal, label, percent, reason } from '../features/read/format'
@@ -85,19 +85,11 @@ async function summary() {
   return { value: main.value, inline: false, cash }
 }
 async function loadOverview() {
-  const [main, goals, coverageResult] = await Promise.allSettled([
-    summary(), client.request('/api/v1/goals/'), client.request('/api/v1/finance/coverage/'),
-  ])
-  if (main.status === 'rejected') throw main.reason
-  const { value, inline, cash: cashResult } = main.value
+  const { value, inline, cash: cashResult } = await summary()
   const overview = readEnvelope(value, 'asset-read-v1',
     raw => ({...overviewData(raw), unreproduced:reproductionFailed(raw)}))
-  let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = '', coverage: ReturnType<typeof repaymentCoverage> | null = null
+  let denominator: boolean | null = null, denominatorProblem = ''
   const snapshots = [{ label: '总览估值与风险', snapshot: overview.snapshot }]
-  try { if (goals.status === 'rejected') throw goals.reason
-    goal = readEnvelope(goals.value, 'risk-goal-read-v1', goalData); sameRun(overview, goal)
-    snapshots.push({ label: '长期目标', snapshot: goal.snapshot ?? null })
-  } catch (cause) { goal = null; goalProblem = problem(cause) }
   const extra = inline ? record(record(value).data) : null
   const inlineReturns = extra ? returnSources.map(source =>
     returnRow(record(extra.asset_returns)[source.path], source)) : null
@@ -107,24 +99,39 @@ async function loadOverview() {
     snapshots.push({ label: '现金配置', snapshot: cash.snapshot })
     denominator = cash.data.emergency_in_strategic_denominator
   } catch (cause) { denominatorProblem = problem(cause) }
-  if (coverageResult.status === 'fulfilled') {
-    try {
-      const response = readEnvelope(coverageResult.value, 'asset-read-v1', raw => {
-        const decoded = repaymentCoverage(raw)
-        if (reproductionFailed(raw) || reproductionFailed(record(raw).forecast)) return invalid()
-        return decoded
-      })
-      sameRun(overview, response)
-      snapshots.push({ label: '偿债覆盖', snapshot: response.snapshot })
-      coverage = response.data
-    } catch { coverage = null }
-  }
-  return { snapshots, inlineReturns, overview, goal, goalProblem, denominator, denominatorProblem, coverage }
+  return { snapshots, inlineReturns, overview, denominator, denominatorProblem }
 }
 const page = useResource(loadOverview, { key: 'overview:summary', transport: client })
-const history = useResource(() => loadMonthly(client, 'all'), { key: 'overview:full-monthly-trend', transport: client })
-const state = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false } } : null)
-const data = computed(() => state.value?.overview.data)
+const goals = useResource(async () => readEnvelope(await client.request('/api/v1/goals/'),
+  'risk-goal-read-v1', goalData), { key: 'overview:goals', transport: client })
+const coverage = useResource(async () => readEnvelope(await client.request('/api/v1/finance/coverage/'),
+  'asset-read-v1', raw => {
+    const decoded = repaymentCoverage(raw)
+    if (reproductionFailed(raw) || reproductionFailed(record(raw).forecast)) return invalid()
+    return decoded
+  }), { key: 'overview:coverage', transport: client })
+const history = useResource(() => loadMonthly(client, 'all'),
+  { key: 'overview:full-monthly-trend', transport: client }, { immediate: false })
+const data = computed(() => page.value.value?.overview.data)
+const state = computed(() => {
+  const main = page.value.value
+  if (!main) return null
+  const { overview } = main
+  const snapshots = [...main.snapshots]
+  function matching<T>(label: string, response: Envelope<T> | null, error: string) {
+    if (!response || error) return null
+    sameRun(overview, response)
+    snapshots.push({ label, snapshot: response.snapshot ?? null })
+    return response
+  }
+  let goalProblem = goals.error.value, goal = null, forecast = null
+  try { goal = matching('长期目标', goals.value.value, goalProblem) }
+  catch (cause) { goalProblem = problem(cause) }
+  try { forecast = matching('偿债覆盖', coverage.value.value, coverage.error.value) }
+  catch { /* A different run cannot establish repayment coverage. */ }
+  return { ...main, snapshots, goal, goalProblem, coverage: forecast?.data,
+    monthly: history.value.value ?? { points: [], partial: false } }
+})
 const returnSources = [
   { path: 'bonds', field: 'cost_xirr', key: 'bond_portfolio.cost_xirr', name: '债券成本年化' },
   { path: 'equity', field: 'unrealized_return', key: 'equity.unrealized_return', name: '股票浮动收益率' },
@@ -165,8 +172,6 @@ const returnSummary = computed(() => {
     return { name, value: sign + value + '%', suffix: index === 1 && combinedFunds ? '，' : '。', tone: 'signed-' + tone }
   })
 })
-useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value, 60_000,
-  () => !!(page.error.value || history.error.value))
 const allocations = computed(() => data.value ? [
   { key: 'equity' as const, name: '股票', path: '/equity', color: 'var(--pam-equity, #547edb)', marketValue: data.value.equity.value, weight: data.value.top_level_weights.equity },
   { key: 'bond' as const, name: '债券', path: '/bonds', color: 'var(--pam-bond, #2b9a83)', marketValue: data.value.bond.value, weight: data.value.top_level_weights.bond },
@@ -259,8 +264,13 @@ const trendEndDate = computed(() => state.value ? trendEnd(state.value.overview.
 const trendStart = computed(() => trendEndDate.value ? windowStart(trendEndDate.value, trendPeriod.value) : '')
 const monthlyFallback = computed(() => state.value ? preLaunchMonths(state.value.monthly.points,
   data.value?.daily_series ?? [], trendStart.value, trendEndDate.value) : [])
-const mayNeedMonthly = computed(() => !data.value?.daily_series.length || !trendStart.value
-  || trendStart.value < data.value.daily_series[0]!.business_date)
+const mayNeedMonthly = computed(() => !!data.value && (!data.value.daily_series.length || !trendStart.value
+  || trendStart.value < data.value.daily_series[0]!.business_date))
+watch(mayNeedMonthly, needed => { if (needed) void history.ensure() }, { immediate: true })
+const resources = () => [page, goals, coverage, ...(mayNeedMonthly.value ? [history] : [])]
+function refreshOverview() { return Promise.all(resources().map(resource => resource.refresh())) }
+useAutoRefresh(refreshOverview, () => resources().some(resource => resource.busy.value), 60_000,
+  () => resources().some(resource => resource.error.value))
 const trend = computed(() => assetTrend('资产走势', trendCategory.value, data.value?.daily_series ?? [],
   monthlyFallback.value, trendStart.value, true))
 const goalOpen = ref(false)
@@ -282,7 +292,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
 </script>
 <template>
   <div class="read-page overview-page">
-    <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
+    <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="refreshOverview" />
     <template v-if="state && data">
       <h1 class="visually-hidden">资产总览</h1>
       <section class="bento-card overview-balances" aria-label="资产总量">
@@ -425,7 +435,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
         @cancel.prevent="closePanel" @mousedown="backdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
         <div class="sheet-body" tabindex="-1" autofocus>
           <h2 v-if="panel" id="sheet-heading" class="visually-hidden">{{ panel }}</h2>
-          <RiskTimeline ref="timeline" :key="state.overview.run_id" @close="closePanel" :open="panel === '风险记录'" :client="client" />
+          <RiskTimeline ref="timeline" :run-id="state.overview.run_id" :summary="state.overview.data" :key="state.overview.run_id" @close="closePanel" :open="panel === '风险记录'" :client="client" />
           <PortfolioHoldingsOverview v-if="panel === '全资产持仓'" :client="client" :snapshot="state.overview" />
           <details v-if="panel === '全资产持仓'" class="related">
             <summary>相关页面与资金操作</summary>

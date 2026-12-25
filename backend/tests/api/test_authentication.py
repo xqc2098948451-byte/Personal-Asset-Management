@@ -71,12 +71,18 @@ def test_forbidden_public_routes_do_not_exist(browser, path):
     assert browser.post(path, {}, content_type="application/json").status_code == 404
 
 
+def test_capital_alias_requires_authentication(browser):
+    response = browser.get("/api/v1/strategy/capital/")
+    assert response.status_code == 403
+    assert response.json()["code"] == "AUTH_REQUIRED"
+
+
 def test_production_route_inventory_contains_shell_and_authorized_strategies():
     from django.urls import get_resolver
 
     assert {str(pattern.pattern) for pattern in get_resolver().url_patterns} == {
         "alive/", "auth/csrf/", "auth/login/", "auth/logout/", "auth/session/",
-        "api/v1/strategies/", "api/v1/",
+        "api/v1/strategies/", "api/v1/strategy/capital/", "api/v1/",
     }
 
 

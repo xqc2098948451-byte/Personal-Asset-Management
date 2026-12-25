@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cloneVNode, computed, h, useSlots, defineAsyncComponent, ref } from 'vue'
+import { cloneVNode, computed, h, useSlots, defineAsyncComponent, ref, watch } from 'vue'
 import type { ApiClient } from '../../api/client'
 import type { MetricDTO } from '../../api/types'
 import AssetTabs from '../../components/AssetTabs.vue'
@@ -28,10 +28,11 @@ const statementOpen = ref(false)
 function supportsPreview(client: Partial<PreviewClient>): client is PreviewClient {
   return typeof client.uploadPdf === 'function' && !!client.state
 }
-// The parent slot owns the pool tabpanel and its lazy mounting.
+const poolVisited = ref(false)
+watch(tab, selected => { if (selected === 'pool') poolVisited.value = true }, { immediate: true })
 const slots = useSlots()
 function PoolPanel() {
-  const panel = slots.pool?.().find(node => node.props?.role === 'tabpanel')
+  const panel = poolVisited.value && slots.pool?.().find(node => node.props?.role === 'tabpanel')
   const attrs = { id: props.module + '-panel-pool', 'aria-labelledby': props.module + '-tab-pool' }
   return panel ? cloneVNode(panel, attrs) : h('div', { ...attrs, hidden: true, role: 'tabpanel' })
 }

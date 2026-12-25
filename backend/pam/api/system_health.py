@@ -7,7 +7,7 @@ import sqlite3
 from typing import NotRequired, TypedDict
 from contextvars import ContextVar
 
-from django.db.models import F, Max, Window
+from django.db.models import Count, F, Max, Min, Q, Window
 from django.db.models.functions import RowNumber
 from django.conf import settings
 from django.db import DatabaseError, connection
@@ -197,6 +197,10 @@ def _capital_services():
     records = {row.identifier: row.payload for row in SourceRefreshState.objects.filter(
         scope='source', identifier__in=expected)}
     now = timezone.now()
+    deliveries = AlertDelivery.objects.aggregate(
+        pending=Count('pk', filter=Q(status__in=['PENDING', 'SENDING'])),
+        failed=Count('pk', filter=Q(status='FAILED')),
+        retry=Min('due_at', filter=Q(status='PENDING', error='SMTP_FAILURE')))
     for name, enabled in expected.items():
         payload = records.get(name, {})
         if not isinstance(payload, dict):
@@ -238,8 +242,7 @@ def _capital_services():
             if not isinstance(stage, str) or stage not in SERVICE_STAGES:
                 stage = 'SMTP_FAILURE' if name == 'email_alerts' and outcome == 'NETWORK' else outcome
         if name == 'email_alerts' and enabled:
-            retry_at = AlertDelivery.objects.filter(status='PENDING', error='SMTP_FAILURE').order_by(
-                'due_at').values_list('due_at', flat=True).first()
+            retry_at = deliveries['retry']
         retryable = retry_at is not None or (name == 'fmsa_sync' and stage in {
             'NETWORK', 'CONNECT', 'TIMEOUT', 'NO_SNAPSHOT'})
         yield state(status, None if status == 'HEALTHY' else status, source_id=name, identifier=name,
@@ -247,9 +250,8 @@ def _capital_services():
             evidence_kind='SourceRefreshState', evidence_scope='SOURCE_IDENTIFIER',
             last_attempt_at=attempted, last_outcome=outcome, last_success_at=success,
             failure_stage=stage, retryable=retryable, next_retry_at=retry_at,
-            pending_count=AlertDelivery.objects.filter(status__in=['PENDING', 'SENDING']).count()
-                if name == 'email_alerts' else 0,
-            terminal_failures=AlertDelivery.objects.filter(status='FAILED').count() if name == 'email_alerts' else 0,
+            pending_count=deliveries['pending'] if name == 'email_alerts' else 0,
+            terminal_failures=deliveries['failed'] if name == 'email_alerts' else 0,
             error_category=None if outcome == 'OK' else outcome, validation_record=None,
             schema_validation_status='UNKNOWN', last_success_data_date=None)
 
@@ -510,12 +512,14 @@ def _confirmed_collection(*, formal_profile=None):
         *quote_scopes,
         ('SOURCE06', 'BOND_CONTRACTS', None if independent else 7, _BOND_QUOTE_JOB if independent else 'bond-contract-refresh'))
     definitions = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in={s[3] for s in scopes if s[3]})}
-    latest_runs = {}
-    for key, definition in definitions.items():
-        runs = JobRun.objects.filter(definition=definition).exclude(status='QUEUED')
-        if formal:
-            runs = runs.filter(scheduled_slot__gte=profile.active_from)
-        latest_runs[key] = runs.order_by('-started_at', '-scheduled_slot', '-id').first()
+    keys = {definition.pk: key for key, definition in definitions.items()}
+    runs = JobRun.objects.filter(definition_id__in=keys).exclude(status='QUEUED')
+    if formal:
+        runs = runs.filter(scheduled_slot__gte=profile.active_from)
+    ranked = runs.only('definition_id', 'status', 'error_category', 'started_at', 'finished_at').annotate(
+        latest_rank=Window(RowNumber(), partition_by=F('definition_id'),
+                           order_by=['-started_at', '-scheduled_slot', '-id'])).filter(latest_rank=1)
+    latest_runs = {keys[run.definition_id]: run for run in ranked}
     # Legacy activation and the original producer cover ABC only. Additional
     # banks need their own activation or receipt before affecting coverage.
     tracked_quotes = {_DEFAULT_QUOTE_SOURCE} | (QUOTE_SOURCE_PROFILES.keys() & (enabled_at.keys() | reports.keys()))
@@ -621,9 +625,13 @@ def _confirmed_collection(*, formal_profile=None):
 
 def _confirmations(owner_id):
     result = {}
-    for module in ('equity', 'bond', 'gold', 'cash'):
-        row = AccountConfirmation.objects.filter(owner_id=owner_id, module=module).order_by(
-            '-confirmed_at', '-published_generation', '-id').first()
+    modules = ('equity', 'bond', 'gold', 'cash')
+    rows = AccountConfirmation.objects.filter(owner_id=owner_id, module__in=modules).annotate(
+        latest_rank=Window(RowNumber(), partition_by=F('module'),
+                           order_by=['-confirmed_at', '-published_generation', '-id'])).filter(latest_rank=1)
+    latest = {row.module: row for row in rows.only('module', 'period', 'as_of_date', 'confirmed_at', 'source_kind')}
+    for module in modules:
+        row = latest.get(module)
         result[module] = state('HEALTHY' if row else 'UNKNOWN', None if row else 'NO_CONFIRMATION_RECORD',
             confirmation_id=str(row.pk) if row else None, period=row.period if row else None,
             as_of_date=row.as_of_date if row else None, confirmed_at=row.confirmed_at if row else None,

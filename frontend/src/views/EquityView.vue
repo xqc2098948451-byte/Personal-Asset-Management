@@ -12,7 +12,7 @@ import FundPool from '../features/equity/FundPool.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import FundAssetWorkspace from '../features/read/FundAssetWorkspace.vue'
 import { useFundWorkspace } from '../features/read/fund-workspace'
-import { decodeDividendResearch } from '../features/equity/dividend-research'
+import { dividendCatalog } from '../features/read/public-catalog'
 import { equityData } from '../features/equity/contracts'
 import { displayFund } from '../features/equity/fund-names'
 import { intervalPosition } from '../features/read/interval'
@@ -36,7 +36,10 @@ watch([() => route?.hash, () => !!value.value], async ([hash,loaded]) => {
     document.getElementById('fund-overlap')?.scrollIntoView?.({block:'start'})
   }
 },{immediate:true})
-const identities = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
+const catalog = dividendCatalog(client)
+const identities = useResource(catalog.load, {
+  key: 'equity:dividend-research', transport: client, restorePublic: catalog.restorePublic, freshForMs: 120_000,
+}, { immediate: false })
 const holdingIndex = ref('ALL')
 const indexByCode = computed(() => new Map((identities.value.value?.records ?? []).flatMap(row => row.shares.map(share => [share.code, row.index_code] as const))))
 const indexOptions = computed(() => (identities.value.value?.methods ?? []).filter(row => cnyHoldings.value.some(h => indexByCode.value.get(h.asset_code ?? '') === row.index_code)))
@@ -58,6 +61,9 @@ const allocationBands = computed(() => holdingBuckets.slice(1).map(item => {
 const cnyHoldings = computed(() => (data.value?.holdings ?? []).filter(row => displayFund(row.asset_code)))
 const cnyPlans = computed(() => (data.value?.dca_plans ?? []).filter(row => displayFund(row.fund_code)
   && !data.value?.holdings.some(h => h.holding_id === row.holding_id && !displayFund(h.asset_code))))
+const needsDividendCatalog = computed(() => holdingBucket.value === 'china_low_vol_dividend'
+  || cnyHoldings.value.some(row => row.classification === 'china_low_vol_dividend'))
+watch(needsDividendCatalog, needed => { if (needed) void identities.ensure() }, { immediate: true })
 const filteredHoldings = computed(() => cnyHoldings.value.filter(row => (holdingBucket.value === 'ALL' || row.classification === holdingBucket.value) && (holdingBucket.value !== 'china_low_vol_dividend' || holdingIndex.value === 'ALL' || (holdingIndex.value === 'UNKNOWN' ? !indexByCode.value.has(row.asset_code ?? '') : indexByCode.value.get(row.asset_code ?? '') === holdingIndex.value))))
 function subtotal(key: 'market_value' | 'unrealized_pl') {
   const sum = reportSum(filteredHoldings.value.map(row => row[key]?.value))
@@ -119,7 +125,7 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
       </div>
     </template>
     <template #pool>
-      <div v-if="value || tab === 'pool'" v-show="tab === 'pool'" data-panel="pool" role="tabpanel">
+      <div v-show="tab === 'pool'" data-panel="pool" role="tabpanel">
         <FundPool :transport="client" :context="value ?? undefined" :active="tab === 'pool'" />
       </div>
     </template>

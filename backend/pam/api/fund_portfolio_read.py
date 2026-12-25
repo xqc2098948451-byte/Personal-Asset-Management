@@ -5,6 +5,8 @@ from decimal import Decimal
 import json
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.db.models import F, Window
+from django.db.models.functions import RowNumber
 
 from pam.calculation.fund_overlap import CST, Review, calculate_overlap
 from pam.calculation.fund_portfolio_projection import aggregate_positions, project_details
@@ -82,15 +84,17 @@ def _amount(metrics, position):
 def _stored(codes, day):
     parents = defaultdict(set)
     bindings = FundShareParentEvidence.objects.filter(share_code__in=codes, report_end_date__lte=day)
-    for share, parent in bindings.values_list('share_code', 'parent_code'):
+    for share, parent in bindings.values_list('share_code', 'parent_code').distinct():
         parents[share].add(parent)
     roots = set(codes).union(*parents.values())
-    rows = FundPortfolioDisclosure.objects.filter(published_at__lte=day, report_end_date__lte=day)
+    rows = FundPortfolioDisclosure.objects.filter(published_at__lte=day, report_end_date__lte=day).values(
+        'id', 'parent_code', 'report_type', 'report_end_date', 'published_at', 'observed_at',
+        'document_id', 'payload', 'payload_hash', 'target_etf_code')
     disclosures = defaultdict(list)
-    for row in rows.filter(parent_code__in=roots).values():
+    for row in rows.filter(parent_code__in=roots):
         disclosures[row['parent_code']].append(row)
     targets = {r['target_etf_code'] for items in disclosures.values() for r in items if r['target_etf_code']}
-    for row in rows.filter(parent_code__in=targets - roots).values():
+    for row in rows.filter(parent_code__in=targets - roots):
         disclosures[row['parent_code']].append(row)
     return disclosures, parents
 
@@ -117,12 +121,12 @@ def _pending(details, valued, now):
             requests.setdefault(key, []).append(row)
     if requests and now:
         results = FundPortfolioResult.objects.filter(
-            attempt__request_key__in=requests, completed_at__lte=now).order_by('-completed_at', '-pk')
+            attempt__request_key__in=requests, completed_at__lte=now).annotate(
+                latest=Window(RowNumber(), partition_by=F('attempt__request_key'),
+                              order_by=['-completed_at', '-pk'])).filter(latest=1)
         for key, status, reason in results.values_list('attempt__request_key', 'status', 'reason'):
-            for row in requests.pop(key, ()):
+            for row in requests[key]:
                 row.update(last_collection_status=status, last_collection_reason=reason or None)
-            if not requests:
-                break
     return pending
 
 

@@ -14,10 +14,31 @@ describe('WU031 overview frozen business contract', () => {
     const paths = transport.calls.map(call => call.path)
     expect(paths.filter(path => !path.startsWith('/api/v1/history/'))).toEqual([
       '/api/v1/overview/bootstrap/', '/api/v1/goals/', '/api/v1/finance/coverage/',
-      '/api/v1/risk/?current_or_resolved=current',
     ])
     expect(paths.some(path => path.includes('category=SNAPSHOT'))).toBe(true)
     expect(w.get('.overview-returns').text()).toContain('债券成本年化')
+    w.unmount()
+  })
+
+  it('defers monthly history and risk details until needed', async () => {
+    const overview = clone(bootstrap)
+    overview.valuation_date = '2026-12-04'
+    const row = { total_assets: '1000', net_worth: '800', debt_principal: '200', equity: '100', bond: '600', gold: '100', cash: '200' }
+    Object.assign(overview.data, { daily_series: [
+      { ...row, business_date: '2026-05-01' }, { ...row, business_date: '2026-12-04' },
+    ] })
+    const transport = fixtureTransport({ '/api/v1/overview/bootstrap/': overview })
+    const w = mount(OverviewView, { props: { transport }, global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    const requested = (route: string) => transport.calls.some(call => call.path.startsWith('/api/v1/' + route + '/'))
+    expect(requested('history')).toBe(false)
+    expect(requested('risk')).toBe(false)
+    await w.get('[aria-label="走势区间"] button:last-child').trigger('click')
+    await flushPromises()
+    expect(requested('history')).toBe(true)
+    await w.get('button[aria-label="风险记录 ›"]').trigger('click')
+    await flushPromises()
+    expect(requested('risk')).toBe(true)
     w.unmount()
   })
 
@@ -40,7 +61,7 @@ describe('WU031 overview frozen business contract', () => {
     const transport = { async request<T>(path: string) {
       calls.push(path)
       if (path === '/api/v1/overview/') await main
-      if (path === '/api/v1/goals/') throw new Error('offline')
+      if (path === '/api/v1/goals/' || path === '/api/v1/finance/coverage/') await background
       if (path.startsWith('/api/v1/history/') || path === '/api/v1/equity/') await background
       return fallback.request<T>(path)
     } }

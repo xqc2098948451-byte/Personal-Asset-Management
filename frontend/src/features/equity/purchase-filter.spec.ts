@@ -31,6 +31,8 @@ describe('fund pool purchase status filter', () => {
   it('filters across every API page and resets display pagination without more reads', async () => {
     const transport = transportWithPool(false, 50), w = mountPool(transport)
     await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
     expect(w.find('select[aria-label="基金池限额信息"]').exists()).toBe(false)
     await w.get('[aria-label="基金池分页"]').findAll('button')[1]!.trigger('click')
@@ -56,6 +58,8 @@ describe('fund pool purchase status filter', () => {
   it('distinguishes no filter match from an empty source and preserves source coverage', async () => {
     const w = mountPool()
     await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     await w.get('select[aria-label="基金池申购状态"]').setValue('OPEN')
     expect(w.text()).toContain('当前筛选条件下暂无份额')
     expect(w.text()).toContain('筛选结果 0 / 57 份额')
@@ -70,6 +74,8 @@ describe('fund pool purchase status filter', () => {
   it('rejects mixed source snapshots instead of filtering a partial merged pool', async () => {
     const w = mountPool(transportWithPool(true, 50))
     await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     expect(w.find('.pool-table').exists()).toBe(false)
     expect(w.text()).toContain('数据批次或策略不一致')
     expect(w.find('[aria-label="基金持仓明细"]').exists()).toBe(true)
@@ -78,6 +84,8 @@ describe('fund pool purchase status filter', () => {
 
   it('bounds API reads when the server supplies unexpectedly small pages', async () => {
     const transport = transportWithPool(false, 1), w = mountPool(transport)
+    await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
     await flushPromises()
     expect(transport.calls.filter(call => call.path.startsWith('/api/v1/equity/fund-pool/')).length).toBeLessThanOrEqual(20)
     expect(w.find('.pool-table').exists()).toBe(false)

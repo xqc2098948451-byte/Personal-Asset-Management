@@ -52,6 +52,7 @@ def test_same_owner_relogin_rotates_and_revokes_previous_cookie(signed_in):
 
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_revocation_at_response_save_is_json(signed_in, settings, caplog):
+    settings.PAM_SESSION_IDLE_SECONDS = 60  # Exercise the response-save path.
     settings.ROOT_URLCONF = "tests.auth_urls"
     signed_in.raise_request_exception = False
     response = signed_in.get("/api/v1/revoke-during-request/")
@@ -65,6 +66,8 @@ def test_concurrent_revocation_at_response_save_is_json(signed_in, settings, cap
 @pytest.mark.django_db(transaction=True)
 def test_session_save_write_lock_is_bounded_json_and_recovers(signed_in, settings, caplog):
     from tests.auth_urls import held_writers
+
+    settings.PAM_SESSION_IDLE_SECONDS = 60  # Exercise the response-save path.
 
     settings.ROOT_URLCONF = "tests.auth_urls"
     signed_in.raise_request_exception = False
@@ -155,3 +158,14 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         if model._meta.can_migrate(connection)
     }
     assert set(connection.introspection.table_names()) == expected_tables | {"django_migrations"}
+
+
+def test_read_heartbeat_boundary(signed_in, settings, monkeypatch):
+    settings.PAM_SESSION_IDLE_SECONDS = 120
+    seen = signed_in.session['_pam_last_seen']
+    for elapsed in (0, 29, 30):
+        monkeypatch.setattr('pam.authentication.middleware.time', lambda: seen + elapsed)
+        response = signed_in.get('/auth/session/')
+        assert response.status_code == 200
+        assert ('sessionid' in response.cookies) == (elapsed == 30)
+        assert signed_in.session['_pam_last_seen'] == (seen + 30 if elapsed == 30 else seen)

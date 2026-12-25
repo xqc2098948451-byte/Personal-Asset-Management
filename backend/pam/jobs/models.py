@@ -79,7 +79,11 @@ class JobRun(models.Model):
             models.CheckConstraint(condition=Q(status__in=[s[0] for s in STATUSES]), name="run_known_status"),
             models.CheckConstraint(condition=Q(attempt__lte=3), name="run_bounded_attempt"),
         ]
-        indexes = [models.Index(fields=["status", "definition"], name="job_status_definition")]
+        indexes = [
+            models.Index(fields=["status", "definition"], name="job_status_definition"),
+            models.Index(fields=["definition", "-started_at", "-scheduled_slot", "-id"],
+                         name="job_def_latest_run"),
+        ]
 
 
 class JobAttempt(models.Model):

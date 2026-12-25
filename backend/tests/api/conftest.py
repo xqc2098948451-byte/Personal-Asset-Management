@@ -5,6 +5,7 @@ import pytest
 from django.test import Client
 
 from tests.collector.test_retention_foundation import env, market_template, add, NOW
+from tests.collector.test_retention_foundation import market_template as strategy_template
 from tests.calculation.test_publication import publication_env, calculate_publish
 
 

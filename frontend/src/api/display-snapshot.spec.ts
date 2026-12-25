@@ -6,6 +6,39 @@ const snapshot = { data: { example: 'ready' }, display_snapshot: { schema_versio
 const ready = () => new Response(JSON.stringify(snapshot), { status: 200, headers: { ETag: '"version1"' } })
 
 describe('conditional display reads', () => {
+  it('binds disclosure validators to the account and requires the exact returned tag', async () => {
+    const path = '/api/v1/equity/portfolio-disclosures/?valuation_date=2026-10-12'
+    const headers = { ETag: 'W/"owner"' }, body = { data: { run_id: 'run', status: 'READY' } }
+    const ok = () => new Response(JSON.stringify(body), { headers })
+    const fetcher = vi.fn().mockResolvedValueOnce(ok())
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers }))
+      .mockResolvedValueOnce(ok())
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers: { ETag: '"other"' } }))
+      .mockResolvedValueOnce(new Response(null, { status: 304, headers }))
+    const client = new ApiClient(fetcher)
+    client.state.accountId = 11
+    await client.request(path)
+    expect(await client.request(path)).toEqual(body)
+    expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe(headers.ETag)
+    client.state.accountId = 12
+    await client.request(path)
+    expect(fetcher.mock.calls[2][1].headers['If-None-Match']).toBeUndefined()
+    await expect(client.request(path)).rejects.toThrow('INVALID_RESPONSE')
+    await expect(client.request(path)).rejects.toThrow('INVALID_RESPONSE')
+  })
+  it('drops the previous disclosure validator after a no-store response', async () => {
+    const path = '/api/v1/equity/portfolio-disclosures/'
+    const fetcher = vi.fn().mockResolvedValueOnce(ready())
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { status: 'MANUAL_REVIEW_REQUIRED' } }),
+        { headers: { 'Cache-Control': 'private, no-store' } }))
+      .mockResolvedValueOnce(ready())
+    const client = new ApiClient(fetcher)
+    await client.request(path)
+    await client.request(path)
+    await client.request(path)
+    expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe('"version1"')
+    expect(fetcher.mock.calls[2][1].headers['If-None-Match']).toBeUndefined()
+  })
   it('merges only collectors and requires a live window on health 304', async () => {
     const path = '/api/v1/system/health/', token = 'a'.repeat(64)
     const headers = { 'X-PAM-Collectors': token, ETag: 'W/"health"' }
@@ -62,6 +95,19 @@ describe('conditional display reads', () => {
       await client.request(path); await client.request(path)
       expect(fetcher.mock.calls[1]?.[1]?.headers['If-None-Match']).toBeUndefined()
     }
+  })
+  it('retains market validators but clears private validators across POST', async () => {
+    const fetcher = vi.fn(async (path, init) => {
+      if (path === '/auth/csrf/') return Response.json({ csrfToken: 'test-token' })
+      return init.method === 'POST' ? Response.json({ saved: true }) : ready()
+    })
+    const client = new ApiClient(fetcher)
+    const paths = ['/api/v1/equity/fund-pool/?offset=0', '/api/v1/goals/']
+    for (const path of paths) await client.request(path)
+    await client.request('/api/v1/manual/preview/', { method: 'POST' })
+    for (const path of paths) await client.request(path)
+    expect(fetcher.mock.calls.slice(-2).map(([, init]) => init.headers['If-None-Match']))
+      .toEqual(['"version1"', undefined])
   })
   it('rejects a pre-write 304 and does not reuse it after a mutation', async () => {
     let resolve!: (response: Response) => void, count = 0

@@ -49,6 +49,18 @@ def public_value(value):
     return value
 
 
+def compact_input_dates(items):
+    """Keep the first full reference per kind/day in display order."""
+    seen = set()
+    result = []
+    for item in items:
+        key = (item['kind'], public_value(item['as_of_date']))
+        if key not in seen:
+            seen.add(key)
+            result.append(item)
+    return result
+
+
 def metric_dto(row, *, metric_key=None, unit=None, reason='METRIC_NOT_PERSISTED_IN_RUN'):
     if row is None:
         row = dict(metric_key=metric_key, value=None, unit=unit, state='NOT_EVALUATED',
@@ -56,7 +68,7 @@ def metric_dto(row, *, metric_key=None, unit=None, reason='METRIC_NOT_PERSISTED_
     provenance = public_value(row['provenance'])
     return dict(metric_key=row['metric_key'], value=decimal_string(row['value']), unit=row['unit'],
         state=row['state'], as_of_date=public_value(row['as_of_date']),
-        input_dates=public_value(row['input_dates']), provenance=provenance,
+        input_dates=compact_input_dates(public_value(row['input_dates'])), provenance=provenance,
         source_refs=[r for r in provenance if r.get('entity_type') == 'market_source'],
         data_status=None, data_status_reason='FIELD_LEVEL_STATUS_NOT_AVAILABLE',
         not_evaluated_reason=row['not_evaluated_reason'])

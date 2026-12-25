@@ -5,7 +5,58 @@ import BondPortfolioTrial from './BondPortfolioTrial.vue'
 import BondsView from '../../views/BondsView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
+import { readCashflows } from './read-cashflows'
+import { readQuotes } from './quotes'
 import { ApiError } from '../../api/client'
+it.each(['quotes', 'cashflows'])('reads %s in ordered batches of four after page zero', async kind => {
+  const quote = quotedBonds(), flow = wire.assets.cashflows
+  const calls: number[] = []
+  let release!: () => void
+  const barrier = new Promise<void>(resolve => { release = resolve })
+  const client = { async request<T>(path: string): Promise<T> {
+    const offset = Number(path.split('offset=')[1])
+    expect(path).toBe(`/api/v1/bonds/${kind}/?limit=50&offset=${offset}`)
+    calls.push(offset)
+    if (offset === 50) await barrier
+    const pagination = { limit: 50, count: 251, offset }
+    const codes = Array.from({ length: Math.min(50, 251 - offset) }, (_, i) => String(100000 + offset + i))
+    if (kind === 'quotes') return { ...quote, pagination,
+      data: codes.map(instrument_code => ({ ...quote.data[0], instrument_code })) } as T
+    return { ...flow, pagination, data: { ...flow.data, cashflows: codes.map(instrument_code => ({
+      instrument_code, date: '2028-05-15', amount: wire.assets.bonds.data.market_value,
+      date_basis: 'CONTRACTUAL_DATE_ESTIMATE', received: false,
+    })) } } as T
+  } }
+  const loading = kind === 'quotes' ? readQuotes(client) : readCashflows(client, flow)
+  await flushPromises()
+  expect(calls).toEqual([0, 50, 100, 150, 200])
+  release()
+  const { data } = await loading
+  expect(calls.at(-1)).toBe(250)
+  expect((Array.isArray(data) ? data : data.cashflows).map(row => row.instrument_code))
+    .toEqual(Array.from({ length: 251 }, (_, i) => String(100000 + i)))
+})
+
+it.each(['quotes', 'cashflows'])('rejects mixed or stale %s snapshot pages', async kind => {
+  const quote = quotedBonds(), flow = wire.assets.cashflows
+  const first = { schema_version: 1, scope: 'PUBLIC', state: 'CURRENT', version: 'a',
+    generated_at: '2026-10-01T00:00:00Z', valid_until: '2026-10-02T00:00:00Z', reason: null }
+  for (const second of [{ ...first, version: 'b' }, { ...first, state: 'STALE' }, undefined]) {
+    const client = { async request<T>(path: string): Promise<T> {
+      const offset = Number(path.split('offset=')[1])
+      const page = { pagination: { offset, count: 51, limit: 50 }, display_snapshot: offset ? second : first }
+      const codes = Array.from({ length: offset ? 1 : 50 }, (_, i) => String(100000 + offset + i))
+      if (kind === 'quotes') return { ...quote, ...page,
+        data: codes.map(instrument_code => ({ ...quote.data[0], instrument_code })) } as T
+      return { ...flow, ...page, data: { ...flow.data, cashflows: codes.map(instrument_code => ({
+        instrument_code, date: '2028-05-15', amount: wire.assets.bonds.data.market_value,
+        date_basis: 'CONTRACTUAL_DATE_ESTIMATE', received: false,
+      })) } } as T
+    } }
+    await expect(kind === 'quotes' ? readQuotes(client) : readCashflows(client, flow)).rejects.toThrow('INCONSISTENT_RUN')
+  }
+})
+
 describe('WU033 bond sections and independent customer quote directions', () => {
   it.each([true, false])('hides quote availability details when sell side is missing=%s', async missing => {
     const quote = quotedBonds(), row = quote.data[0]!
@@ -21,8 +72,11 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     w.unmount()
   })
   it('shows buy quotations without sell price, sell yield, maturity date or availability', async () => {
-    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
+    const transport = fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() })
+    const w = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true, RouterLink: true } } })
     await flushPromises()
+    expect(transport.calls.filter(call => call.path.includes('/bonds/quotes/'))).toHaveLength(1)
+    expect(w.findComponent(BondPortfolioTrial).exists()).toBe(false)
     expect(w.findAll('[role=tab]').map(node => node.text())).toEqual(['持仓', '行情', '组合试算'])
     const table = w.find('[aria-label="债券公开报价"]')
     const headers = table.findAll('thead th').map(node => node.text())

@@ -13,6 +13,8 @@ describe('Owner CNY-only fund display', () => {
       '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool,
     }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     expect(w.text()).not.toContain('000055')
     expect(w.get('[aria-label="基金池筛选"]').text()).toContain('筛选结果 1 / 1 份额')
     w.unmount()

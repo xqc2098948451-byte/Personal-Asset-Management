@@ -31,9 +31,13 @@ def both(browser):
     with CaptureQueriesContext(connection) as queries:
         responses = [post(browser, POST, {}), browser.get(GET)]
     assert not any(q['sql'].lstrip().upper().startswith(('UPDATE', 'INSERT', 'DELETE')) for q in queries)
-    for response in responses:
-        assert response.status_code == 200 and response['Cache-Control'] == 'no-store'
+    assert all(response.status_code == 200 for response in responses)
+    assert responses[0]['Cache-Control'] == 'no-store'
     data = responses[0].json()['data']
+    cacheable = (data['run_id'] and not data.get('reason') and not data.get('owner_lookup_reason')
+                 and data['status'] != 'MANUAL_REVIEW_REQUIRED')
+    expected = 'private, no-cache, must-revalidate' if cacheable else 'no-store'
+    assert responses[1]['Cache-Control'] == expected
     assert data == responses[1].json()['data']
     return data
 
@@ -123,6 +127,23 @@ def test_missing_metric_fails_closed(history_browser, monkeypatch):
     data = both(history_browser)
     assert data['status'] == 'MANUAL_REVIEW_REQUIRED' and data['disclosed_coverage'] is None
     assert data['reason'] == 'MARKET_VALUE_UNAVAILABLE'
+    response = history_browser.get(GET, HTTP_IF_NONE_MATCH='*')
+    assert response.status_code == 200 and not response.has_header('ETag')
+    assert 'no-store' in response['Cache-Control']
+
+
+@pytest.mark.parametrize('failure', [
+    dict(status='MANUAL_REVIEW_REQUIRED'), dict(reason='MARKET_VALUE_UNAVAILABLE'),
+    dict(owner_lookup_reason='OWNER_UNAVAILABLE'),
+])
+def test_disclosure_errors_never_cache(asset_browser, monkeypatch, failure):
+    data = dict(owner_valuation_date=None, run_id='run', status='READY')
+    monkeypatch.setattr('pam.api.equity.owner_portfolio', lambda *args: data)
+    tag = asset_browser.get(GET)['ETag']
+    data.update(failure)
+    response = asset_browser.get(GET, HTTP_IF_NONE_MATCH=tag)
+    assert response.status_code == 200 and not response.has_header('ETag')
+    assert 'no-store' in response['Cache-Control']
 
 
 def test_frozen_owner_run(asset_publication, asset_browser, monkeypatch):
@@ -131,7 +152,10 @@ def test_frozen_owner_run(asset_publication, asset_browser, monkeypatch):
 
     expected = both(asset_browser)
     assert Decimal(expected['denominator_minor']) == 100000
+    previous = asset_browser.get(GET)['ETag']
     fund(asset_publication, code='016453')
+    changed = asset_browser.get(GET, HTTP_IF_NONE_MATCH=previous)
+    assert changed.status_code == 200 and changed['ETag'] != previous
     assert both(asset_browser)['pending_holdings'] != expected['pending_holdings']
     monkeypatch.setattr(CurrentAssetReadContext, 'load', lambda owner: pytest.fail('current context'))
     monkeypatch.setattr('pam.api.fund_portfolio_read.held_equity_share_codes',
@@ -169,3 +193,30 @@ def test_confirmed_deductions_and_exclusions(history_browser, monkeypatch):
     assert data['owner_fund_codes'] == ['a', 'b']
     assert Decimal(data['denominator_minor']) == Decimal('.3')
     assert data['unknown_weight'] == '1'
+
+
+def test_disclosure_validator_binds_run_date_and_session(asset_browser, asset_publication):
+    first = asset_browser.get(GET)
+    tag = first['ETag']
+    assert tag.startswith('W/"') and 'Cookie' in first['Vary']
+    session = asset_browser.session
+    session['_pam_started_at'] -= 45
+    session['_pam_last_seen'] -= 45
+    session.save()
+    with CaptureQueriesContext(connection) as queries:
+        cached = asset_browser.get(GET, HTTP_IF_NONE_MATCH=tag[2:])
+    assert not any(q['sql'].lstrip().upper().startswith(('UPDATE', 'INSERT', 'DELETE')) for q in queries)
+    assert asset_browser.session['_pam_last_seen'] == session['_pam_last_seen']
+    assert asset_browser.get(GET, HTTP_IF_NONE_MATCH='*').status_code == 200
+    assert cached.status_code == 304 and not cached.content
+    assert cached['ETag'] == tag and 'Cookie' in cached['Vary']
+    assert cached['Cache-Control'] == 'private, no-cache, must-revalidate'
+    for query in ('?valuation_date=invalid', '?valuation_date=2999-01-01', '?other=1'):
+        assert asset_browser.get(GET + query, HTTP_IF_NONE_MATCH=tag).status_code == 400
+    missing = asset_browser.get(GET + '?valuation_date=2026-10-11', HTTP_IF_NONE_MATCH=tag)
+    assert missing.status_code == 200 and not missing.has_header('ETag')
+    session = asset_browser.session
+    session.cycle_key()
+    asset_browser.cookies['sessionid'] = session.session_key
+    rotated = asset_browser.get(GET, HTTP_IF_NONE_MATCH=tag)
+    assert rotated.status_code == 200 and rotated['ETag'] != tag

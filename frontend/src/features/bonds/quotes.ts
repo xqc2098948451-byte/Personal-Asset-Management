@@ -3,7 +3,6 @@ import { bondBankOptions, defaultBondBank, type BondBankCode } from '../../api/b
 import { pagination, readEnvelope, sameRun } from '../read/contracts'
 import { list, record, type Decoder } from '../read/decode'
 import { useResource, type ReadTransport } from '../read/resource'
-import { useAutoRefresh } from '../read/auto-refresh'
 import { bankQuoteRow, quoteRow } from './contracts'
 
 export const bondTypes = [{ value: 'TREASURY', name: '国债' }, { value: 'LOCAL_GOVERNMENT', name: '地方政府债' },
@@ -17,16 +16,23 @@ async function readQuotePages<T extends Quote>(client: ReadTransport, decode: De
     const selector = bank === defaultBondBank ? '' : `&bank_code=${bank}`
     const raw = await client.request(`/api/v1/bonds/quotes/?limit=50&offset=${offset}${selector}`)
     const result = { ...readEnvelope(raw, 'asset-read-v1', list(decode)), pagination: pagination(record(raw).pagination) }
+    if (result.snapshot && result.snapshot.state !== 'CURRENT') throw new ApiError(0, 'INCONSISTENT_RUN')
     if (result.pagination.offset !== offset || result.pagination.limit !== 50 || result.pagination.count > (bank === 'ALL' ? 6000 : 1000)
       || (bank !== 'ALL' && result.data.some(row => (row.bank_code ?? defaultBondBank) !== bank))
-      || result.data.length > Math.min(50, result.pagination.count - offset)) throw new ApiError(0, 'INVALID_RESPONSE')
+      || result.data.length !== Math.min(50, result.pagination.count - offset)) throw new ApiError(0, 'INVALID_RESPONSE')
     return result
   }
   const first = await readPage(0), data = [...first.data]
   while (data.length < first.pagination.count) {
-    const next = await readPage(data.length); sameRun(first, next)
-    if (!next.data.length || next.pagination.count !== first.pagination.count) throw new ApiError(0, 'INCONSISTENT_RUN')
-    data.push(...next.data)
+    const size = Math.min(4, Math.ceil((first.pagination.count - data.length) / 50))
+    const batch = await Promise.all(Array.from({ length: size }, (_, i) => readPage(data.length + i * 50)))
+    for (const next of batch) {
+      sameRun(first, next)
+      if (next.snapshot?.version !== first.snapshot?.version || next.snapshot?.state !== first.snapshot?.state)
+        throw new ApiError(0, 'INCONSISTENT_RUN')
+      if (next.pagination.count !== first.pagination.count) throw new ApiError(0, 'INCONSISTENT_RUN')
+      data.push(...next.data)
+    }
   }
   if (new Set(data.map(r => `${r.instrument_code}:${r.bank_code}`)).size !== data.length) throw new ApiError(0, 'INVALID_RESPONSE')
   return { ...first, data }
@@ -35,12 +41,13 @@ async function readQuotePages<T extends Quote>(client: ReadTransport, decode: De
 export const readQuotes = (client: ReadTransport) => readQuotePages(client, quoteRow, defaultBondBank)
 export const readBankQuotes = (client: ReadTransport, bank: BondBankCode | 'ALL') => readQuotePages(client, bankQuoteRow, bank)
 
-export function useBondQuotes(transport: ReadTransport, bank = (): BondBankCode | 'ALL' => defaultBondBank) {
-  const quotes = useResource(() => readBankQuotes(transport, bank()), {
-    key: () => `bonds:bank-quotes:${bank()}`, transport,
+export function useBondQuotes(transport: ReadTransport, bank = (): BondBankCode | 'ALL' | null => defaultBondBank) {
+  return useResource(async () => {
+    const selected = bank()
+    return selected ? readBankQuotes(transport, selected) : null
+  }, {
+    key: () => bank() ? `bonds:bank-quotes:${bank()}` : '', transport,
   })
-  useAutoRefresh(quotes.refresh, () => quotes.busy.value, 60_000, () => !!quotes.error.value)
-  return quotes
 }
 
 /** Exact signed decimal comparison, including yields differing beyond Number precision. */

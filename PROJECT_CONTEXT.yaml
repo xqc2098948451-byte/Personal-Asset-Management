@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 208,
-   "summary": "已随v4.7.0双端链路与离线回放(d250245a)上线: 真实主机归因+SAFE回执+结构诊断+离线归档重放；EID分级冷却/RetryAfter/Keep-Alive/EDF+AIMD；PDF级联/24页裁剪/母基金共享与未完轮转。工作区未部署。公告重试分批记录，兼容缺失基金代码。NOTICE_V11 解析南方限额与节假日日历、摩根多币种公告。1208065 区分申购定投、转换开通和大额转换限额日期。南方限额须有正文定投条款，定期定额起始日冲突、排除基金定投或列名份额跨类合并均保留待解析。离线回放仅在非空待办全部解决后升级检查版本。",
+   "revision": 209,
+   "summary": "v4.8.1(已上线)+v4.9.0待部署：NOTICE_V11解析/分段checkpoint/离线回放；jobs 0003_latest_definition_run索引加速最新运行与健康检查查询。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -75,8 +75,8 @@
   },
   {
    "id": "holdings",
-   "revision": 73,
-   "summary": "随v4.5.0双端上线（f046358f）：dca_deduction接入projection消除OPEN/LIMITED共存误判并拦PENDING/陈旧复核。工作区未部署。扣款门控和投影共同核对待办及未覆盖披露。全部满30天后须有更新且生效的同份额、同渠道无冲突定投规则。美股也可凭覆盖待解析披露的有效回执，须显式匹配 channels 中的目标渠道，禁止回退到顶层状态。保留游标与时效检查。",
+   "revision": 74,
+   "summary": "v4.8.1已上线(dca_deduction联动projection定投门控)；v4.9.0待部署：HighImpactDialog异步分包及失败恢复回退，保留原确认交互与口径。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -186,8 +186,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 255,
-   "summary": "v4.8.0(双端已上线 85be63be / versionCode 56): 监控3轨时间线/追踪泳道/历史矩阵/拓扑语义及v3失败追踪+计数+ETag兼容，保留v1/v2及v4.7.1基线。工作区未部署。公告监控按最新重试批次统计，基金重合度页面兼容科学计数法零值。",
+   "revision": 256,
+   "summary": "v4.9.0(待部署): Wave1-3优化加载—input_dates去重、总览渐进渲染、基金池/债券试算/ElementPlus延迟加载；会话绑定弱ETag与披露304、持仓概览共享缓存、债券/策略并行分页与KeepAlive；SQL窗口批查。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -261,8 +261,8 @@
   },
   {
    "id": "backup-runtime",
-   "revision": 181,
-   "summary": "v4.7.1(已上线并实测prune): backup_daily.py日备核验后自动滚动保留最近7份.age（保护基线与当前轮次）及prune子命令，不再要求D盘独立副本回执。",
+   "revision": 182,
+   "summary": "v4.9.0(待部署): Caddy为/api/v1/*启用zstd/gzip(排除/auth/*与/alive/)；Waitress --threads=8、CONN_HEALTH_CHECKS与会话只读心跳30s节流及请求级owner缓存；日备7份滚动。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
@@ -303,8 +303,8 @@
   },
   {
    "id": "context-tooling",
-   "revision": 131,
-   "summary": "8分片并行后端CI(uv缓存)与前端Playwright缓存；新增test_formal_daily_backup.py 7份滚动留存与prune用例，CI目标清单与索引工具未变。",
+   "revision": 132,
+   "summary": "v4.9.0: 同步test_caddy_template.py API压缩与test_formal_units.py Waitress线程校验；8分片后端CI与Playwright缓存、7份日备单测完整保留。",
    "source_paths": [
     "ops/project_context.py",
     "ops/tests/",
@@ -624,17 +624,17 @@
    "calculation": "0003_finding_calculation_current_rule_scope",
    "core": "0003_display_snapshots",
    "history": "0007_daily_asset_snapshot",
-   "jobs": "0002_execution_guards",
+   "jobs": "0003_latest_definition_run",
    "managed_accounts": "0002_account_admin_enhancements",
    "market": "0039_fund_portfolio_disclosures",
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "5e58f52ea4c56c166bcafc0c4174a7e44e4a4bca145c90464fd892930bf45557",
-   "frontend": "e37b8351eeb75ca79486ddd91efa35098dd138ca1cc86a94939ab2797804f800",
-   "tooling": "b4b5f88c3b1b0bc5070239b63a5362002338cfca44750491f17a1b5ee48fa509",
+   "backend": "dc9f8d647599330936546002401bc6edada9d1d1c4a3411d386a126d08d8885f",
+   "frontend": "90ae57f56c9a1ba368a7ab34922e34ff3fdc631d8fb1010f1593f8ae0581d8be",
+   "tooling": "9116d3f346e043c2a89d59283a774144bc82383d1e07a4c8fcf92d6d4083af3f",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "f1a7ea6527874c5796e74f1ad53bda92dbe8eb3da8b851123d813d59dff23f2e"
+   "references": "706f0162e3b3d602988d25e5761102c1c7945c2cf44ee87f15bcdd0342c737b7"
   }
  }
 }

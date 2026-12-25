@@ -47,7 +47,7 @@ from pam.calculation.publication import CurrentAssessmentView
 from pam.core.audit import strict_json
 from pam.core.errors import PersistenceError
 from pam.core.transactions import read_transaction
-from .metrics import ASSET_READ_SCHEMA_VERSION, public_value
+from .metrics import ASSET_READ_SCHEMA_VERSION, compact_input_dates, public_value
 from .schemas import DEFINITIONS
 
 _LIMIT_SCHEMA = DEFINITIONS['Pagination']['properties']['limit']
@@ -148,13 +148,24 @@ class CurrentAssetReadContext:
     confirmations: dict
 
     @classmethod
-    def load(cls, owner_id):
+    def load(cls, owner_id, *, include_metrics=True, include_confirmations=True):
         """Caller holds one read snapshot through all materialization/serialization."""
-        view = CurrentAssessmentView(owner_id).get()
-        if view is None:
-            raise AssetReadError('CURRENT_ASSESSMENT_UNAVAILABLE', 503)
-        run = ValuationRun.objects.select_related('capture', 'assessment', 'strategy_version').get(
-            pk=view['run_id'], owner_id=owner_id)
+        runs = ValuationRun.objects.select_related('capture', 'assessment', 'strategy_version').only(
+            'id', 'owner_id', 'data_generation', 'created_at', 'valuation_date', 'valuation_at',
+            'context_hash', 'context_manifest', 'input_hash', 'input_manifest', 'calculator_version',
+            'compact_manifest', 'compact_hash', 'capture', 'assessment__strategy_version_id',
+            'strategy_version__content_hash')
+        if include_metrics:
+            view = CurrentAssessmentView(owner_id).get()
+            if view is None:
+                raise AssetReadError('CURRENT_ASSESSMENT_UNAVAILABLE', 503)
+            run = runs.get(pk=view['run_id'], owner_id=owner_id)
+        else:
+            run = runs.filter(owner_id=owner_id, assessment__currentassessment__owner_id=owner_id).first()
+            if run is None:
+                raise AssetReadError('CURRENT_ASSESSMENT_UNAVAILABLE', 503)
+            view = dict(strategy_version_id=str(run.strategy_version_id), metrics=[],
+                        valuation_date_vector=json.loads(run.compact_manifest)['date_vector'])
         run.clean()
         run.capture.clean()
         assessment = run.assessment
@@ -172,19 +183,22 @@ class CurrentAssetReadContext:
                 for r in rows):
             raise ValueError('Inconsistent metric context.')
         # Only immutable exact confirmation IDs from this capture, never latest.
-        identities = {a['data']['confirmation_id'] for a in manifest['accounts']}
-        identities.update(c['id'] for c in manifest['confirmations'])
-        confirmations = {str(c.pk): dict(id=str(c.pk), module=c.module,
-            as_of_date=c.as_of_date.isoformat(), confirmed_at=c.confirmed_at.isoformat())
-            for c in AccountConfirmation.objects.filter(owner_id=owner_id, pk__in=identities)}
-        if identities != set(confirmations):
-            raise ValueError('Inconsistent confirmation ownership.')
+        confirmations = {}
+        if include_confirmations:
+            identities = {a['data']['confirmation_id'] for a in manifest['accounts']}
+            identities.update(c['id'] for c in manifest['confirmations'])
+            confirmations = {str(c.pk): dict(id=str(c.pk), module=c.module,
+                as_of_date=c.as_of_date.isoformat(), confirmed_at=c.confirmed_at.isoformat())
+                for c in AccountConfirmation.objects.filter(owner_id=owner_id, pk__in=identities)
+                    .only('module', 'as_of_date', 'confirmed_at')}
+            if identities != set(confirmations):
+                raise ValueError('Inconsistent confirmation ownership.')
         for item in manifest['accounts']:
             if item['entity'].get('owner_id', owner_id) != owner_id:
                 raise ValueError('Inconsistent captured owner.')
         return cls(str(run.pk), str(run.strategy_version_id), run.data_generation,
             run.created_at.isoformat(), run.valuation_date.isoformat(), run.capture.valuation_at,
-            public_value(view['valuation_date_vector']), manifest,
+            compact_input_dates(public_value(view['valuation_date_vector'])), manifest,
             {r['metric_key']: r for r in rows}, view, confirmations)
 
     def envelope(self, data, pagination: PaginationDTO | None = None):

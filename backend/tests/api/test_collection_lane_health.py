@@ -350,7 +350,8 @@ def test_successful_fee_noop_uses_committed_job_proof_without_claiming_new_sourc
     with patch.object(FundProductSummaryResult.objects,'filter') as results:
         successful=MagicMock()
         successful.order_by.return_value.first.return_value=SimpleNamespace(completed_at=run.finished_at)
-        successful.order_by.return_value.values.return_value=[dict(status='SUCCEEDED',reason='EID_SUMMARY_PUBLISHED')]
+        successful.order_by.return_value.values.return_value=[dict(status='SUCCEEDED',reason='EID_SUMMARY_PUBLISHED',
+                                                                   completed_at=run.finished_at)]
         failed=MagicMock()
         failed.order_by.return_value.first.return_value=None
         results.side_effect=lambda **kwargs: failed if kwargs.get('status')=='FAILED' else successful
@@ -428,6 +429,8 @@ def test_full_fee_recovery_survives_next_running_round_but_new_failure_remains(s
             status='PARTIAL',reason='EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE')
     monkeypatch.setattr(collection_lane_health, '_first_possible_fund_fee_recovery', lambda: recovered.finished_at)
     monkeypatch.setattr(fund_product_summary_health,'product_summary_health',coverage)
+    monkeypatch.setattr(fund_product_summary_health, 'recovered_summary', lambda candidates: next(
+        (row for row in candidates if coverage(at=row.finished_at, read_progress=False)['status']=='HEALTHY'), None))
     monkeypatch.setattr(dividend_data_store,'current_fee_payloads',lambda *_:{str(i):{'comprehensive_rate':'0.50'} for i in range(149)})
     monkeypatch.setattr(collection_lane_health,'_dividend_fee_month_complete',lambda current,at,read_progress=True,**kwargs:
         coverage(at=at,read_progress=read_progress)['status']=='HEALTHY')

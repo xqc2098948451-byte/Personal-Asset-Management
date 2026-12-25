@@ -24,7 +24,7 @@ export default defineConfig({
             { name: 'echarts-graph', test: /[\\/]echarts[\\/]lib[\\/]chart[\\/]graph[\\/]/, priority: 10,
               includeDependenciesRecursively: false },
             { name: 'echarts', test: /[\\/]node_modules[\\/]echarts[\\/]/, maxSize: 1_200_000 },
-            { name: 'element-plus', test: /[\\/]node_modules[\\/]element-plus[\\/]/, maxSize: 1_000_000 },
+            { name: 'element-plus', test: /[\\/]node_modules[\\/]element-plus[\\/]/, includeDependenciesRecursively: false },
           ],
         },
       },

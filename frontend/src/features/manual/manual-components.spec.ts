@@ -1,4 +1,4 @@
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount, flushPromises as flushVue } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { privacyMode } from '../theme/privacy'
 import ManualFactFields from './ManualFactFields.vue'
@@ -68,6 +68,10 @@ function button(wrapper: ReturnType<typeof mount>, text: string) {
   const result = wrapper.findAll('button').find(item => item.text() === text)
   expect(result, `Missing button ${text}`).toBeDefined()
   return result!
+}
+async function flushPromises() {
+  await flushVue()
+  await vi.dynamicImportSettled()
 }
 beforeEach(() => draftMemory.clear())
 afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); document.body.innerHTML = '' })

@@ -1,6 +1,6 @@
 """Persisted allocation and assessment summary, without goal/history resources."""
 from .common import asset_get
-from .metrics import metric
+from .metrics import compact_input_dates, metric
 
 BUCKETS = ('sp500', 'nasdaq100', 'china_low_vol_dividend')
 
@@ -10,7 +10,8 @@ def assessment_summary(ctx):
     def summaries(rows):
         fields = ('definition', 'strategy_version_ref', 'lifecycle', 'applicable', 'status', 'current',
             'target', 'reason', 'missing_dependency_ids', 'input_dates', 'provenance', 'input_hash')
-        return [{key: row[key] for key in fields if key in row} for row in rows]
+        return [{key: compact_input_dates(row[key]) if key == 'input_dates' else row[key]
+                 for key in fields if key in row} for row in rows]
     return dict(investment_risk_status=risk['investment_risk_status'],
         data_status=ctx.assessment['data_evaluation']['data_status'],
         evaluation_coverage=ctx.assessment['coverage'], unknown_rules=summaries(risk['unknown_rules']),

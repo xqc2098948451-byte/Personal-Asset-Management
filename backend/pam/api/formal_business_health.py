@@ -83,8 +83,9 @@ def read_formal_business(*, at=None):
         covered = MonthlySnapshot.objects.filter(owner_id__in=owners, period_end=month_end, coverage_status='COMPLETE')
         before = datetime.combine(month_start, time.min, tzinfo=zone)
         cohort = accounts.filter(activated_at__lt=before)
-        eligible = cohort.count()
-        missing = cohort.exclude(user_id__in=Subquery(covered.values('owner_id'))).count()
+        counts = cohort.aggregate(total=Count('pk'), missing=Count('pk', filter=~Exists(
+            covered.filter(owner_id=OuterRef('user_id')))))
+        eligible, missing = counts['total'], counts['missing']
     assessed, daily_snapshot = _daily_snapshot(latest)
     return dict(accounts=accounts.count(), assessed=assessed,
                 **{rule: _shareable_count(risk.get(rule, 0), assessed) for rule in RULES},

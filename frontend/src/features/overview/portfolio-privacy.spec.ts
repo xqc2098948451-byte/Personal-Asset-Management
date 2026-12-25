@@ -100,6 +100,13 @@ it('同批持仓先显示，产品概要返回后补充费率', async () => {
   await flushPromises()
   expect(wrapper.get('tbody td:last-child').text()).toBe('1.25%')
   wrapper.unmount()
+  const reopened = mount(PortfolioHoldingsOverview, { props: { client, snapshot: wire.assets.overview } })
+  await flushPromises()
+  expect(reopened.get('tbody td:last-child').text()).toBe('1.25%')
+  expect(requests).toEqual(['/api/v1/fund-product-summary/', '/api/v1/fund-product-summary/?code=123456',
+    '/api/v1/fund-product-summary/'])
+  expect(transport.calls).toHaveLength(3)
+  reopened.unmount()
 })
 
 it('拒绝不同策略版本的持仓并允许重试', async () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { routeLocationKey, useRoute } from 'vue-router'
 import ScenarioComparison from '../features/strategy/ScenarioComparison.vue'
-import { inject, computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { inject, computed, nextTick, onActivated, onDeactivated, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { usePostSaveRefresh } from '../features/read/post-save-refresh'
 import { readEnvelope, metric } from '../features/read/contracts'
@@ -80,7 +80,8 @@ watch([tab, () => !!state.current], ([active, hasCurrent]) => {
 })
 const tabs = { allocation:'配置目标', execution:'执行与试算', bond:'债券控制', goals:'长期目标', income:'收入假设' }
 const route = inject(routeLocationKey, null) ? useRoute() : null
-watch(() => route?.query.tab, key => {
+watch(() => [route?.path, route?.query.tab] as const, ([path, key]) => {
+  if (path && path !== '/strategy') return
   tab.value = typeof key === 'string' && Object.hasOwn(tabs,key) ? key : 'allocation'
 }, {immediate:true})
 watch([tab, () => state.current?.id, () => route?.hash], async () => {
@@ -252,6 +253,8 @@ const status = computed(() => {
     error:errorPaths.value.length ? '需检查输入 · 未保存' : '保存失败', clean:'参数已应用' }[state.saveState]
 })
 onMounted(()=>model.load())
+onActivated(model.resume)
+onDeactivated(model.pause)
 onBeforeUnmount(()=>model.dispose())
 useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0||state.recovery||!!state.error||!!Object.keys(errors.value).length)
 </script>

@@ -1,5 +1,6 @@
 """Django's user is the only identity. An inconsistent owner store fails closed."""
 
+from contextvars import ContextVar
 import getpass
 import warnings
 
@@ -26,7 +27,18 @@ def get_owner():
     return None
 
 
+# Middleware binds only the current request. Direct calls and mutations recheck the store.
+owner_request = ContextVar('owner_request', default=None)
+
+
 def is_owner(user):
+    request = owner_request.get()
+    if (request is not None and request.method in ('GET', 'HEAD')
+            and user is getattr(request, "_pam_checked_user", None) and user is request.user
+            and user.is_authenticated and user.is_active
+            and getattr(request, 'pam_subject_id', None) == user.pk
+            and hasattr(request, 'pam_user_role')):
+        return request.pam_user_role == (managed.INVESTOR if managed.enabled() else 'OWNER')
     if managed.enabled():
         return managed.role_for(user) == managed.INVESTOR
     if not user or not user.is_authenticated or not user.is_active:

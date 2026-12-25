@@ -30,6 +30,8 @@ const manual=ref<InstanceType<typeof ManualControlsComponent>>()
 const expandedName = ref<string | null>(null)
 const tab=ref('holdings'),holdingType=ref('ALL')
 const rolloverDraft = ref<InstanceType<typeof BondPortfolioTrial>['$props']['rolloverDraft']>(null)
+const trialVisited = ref(false)
+watch(tab, value => { if (value === 'trial') trialVisited.value = true })
 const trialPanel = ref<HTMLElement>()
 async function openRollover(draft: NonNullable<typeof rolloverDraft.value>) {
   rolloverDraft.value = draft
@@ -42,9 +44,13 @@ const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{val
 const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondPortfolioData), { key: 'bonds:overview', transport: client })
 const refreshAfterSave = usePostSaveRefresh(page.refresh, () => page.value.value?.data_generation, client)
 const quoteBank = ref<BondBankCode | 'ALL'>(defaultBondBank)
-const quotes = useBondQuotes(client, () => quoteBank.value)
 const holdingNames = useBondQuotes(client)
-const bondNames = computed(() => new Map([...(quotes.value.value?.data ?? []), ...(holdingNames.value.value?.data ?? [])]
+const otherBank = useBondQuotes(client, () => quoteBank.value === defaultBondBank ? null : quoteBank.value)
+const quotes = computed(() => quoteBank.value === defaultBondBank ? holdingNames : otherBank)
+const sources = computed(() => quoteBank.value === defaultBondBank ? [holdingNames] : [otherBank, holdingNames])
+useAutoRefresh(() => Promise.all(sources.value.filter(source => !source.busy.value).map(source => source.refresh())),
+  () => sources.value.every(source => source.busy.value), 60_000, () => sources.value.some(source => !!source.error.value))
+const bondNames = computed(() => new Map(sources.value.flatMap(source => source.value.value?.data ?? [])
   .filter(row => row.name.trim())
   .map(row => [row.instrument_code, row.name.trim()])))
 function selectQuoteBank(value: string) {
@@ -216,7 +222,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  </template>
  <BondQuotesPanel data-panel="quotes" id="bonds-panel-quotes" aria-labelledby="bonds-tab-quotes" v-show="tab==='quotes'" :transport="client" :quotes="quotes" :bank="quoteBank" role="tabpanel" @update:bank="selectQuoteBank"/>
  <div data-panel="trial" id="bonds-panel-trial" aria-labelledby="bonds-tab-trial" v-show="tab==='trial'" ref="trialPanel" role="tabpanel" tabindex="-1">
-  <BondPortfolioTrial :transport="client" :active="tab === 'trial'" :rollover-draft="rolloverDraft" @clear-rollover="rolloverDraft = null" />
+  <BondPortfolioTrial v-if="trialVisited" :transport="client" :active="tab === 'trial'" :rollover-draft="rolloverDraft" @clear-rollover="rolloverDraft = null" />
  </div>
 
 </div></template>

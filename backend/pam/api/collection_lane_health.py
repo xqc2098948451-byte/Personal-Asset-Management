@@ -38,55 +38,89 @@ def _fx_result(row, run, at):
             row.update(status='CHANGED' if changed else 'UNCHANGED', reason=None)
 
 
-def _weekly_profile(row,run):
+_RECEIPT_PREFIXES = {
+    'gold-metadata': ('gold-metadata/',), 'dividend-metadata': ('dividend-metadata/',),
+    'gold-nav': ('gold-nav/',), 'gold-fees': ('gold-fee/',),
+    'gold-returns': ('gold-report/', 'gold-benchmark/'),
+    'dividend-nav': ('dividend-nav/',), 'dividend-fees': ('dividend-fee/',),
+    'dividend-returns': ('dividend-report/', 'dividend-parse/', 'dividend-benchmark/'),
+}
+
+
+def _lane_receipts(slots):
+    """Read only the current slots, keeping producer prefixes separate even at a shared slot."""
+    from django.db.models import Case, Q, Value, When
     from pam.market.fund_return_models import FundReturnResult
+
+    grouped = {key: [] for key in slots if key[0] in _RECEIPT_PREFIXES}
+    if not grouped:
+        return grouped
+    filters, labels = Q(), []
+    for lane, slot in grouped:
+        prefixes = Q()
+        for prefix in _RECEIPT_PREFIXES[lane]:
+            prefixes |= Q(attempt__request_key__startswith=prefix)
+        condition = prefixes & Q(attempt__slot_at=slot)
+        filters |= condition
+        labels.append(When(condition, then=Value(lane)))
+    results = FundReturnResult.objects.filter(filters).annotate(
+        lane=Case(*labels)).order_by('-completed_at', '-id').values_list(
+            'lane', 'attempt__slot_at', 'attempt__request_key', 'status', 'completed_at', 'reason', named=True)
+    for item in results:
+        grouped[item.lane, item.attempt__slot_at].append(item)
+    return grouped
+
+
+def _weekly_profile(row, run, receipts=None):
     if row['lane'] == 'gold-metadata':
         from pam.market.gold_catalog import catalog
         from pam.market.gold_data_models import GoldFundDataRevision as Revision
     else:
         from pam.market.dividend_live_nav import catalog
         from pam.market.dividend_data_models import DividendDataRevision as Revision
-    prefix = row['lane']+'/'
-    results = FundReturnResult.objects.filter(attempt__slot_at=run.scheduled_slot,attempt__request_key__startswith=prefix)
-    checked = results.order_by('-completed_at').first()
-    failure = results.filter(status='FAILED').order_by('-completed_at').first()
+    key = row['lane'], run.scheduled_slot
+    if receipts is None:
+        receipts = _lane_receipts([key])[key]
+    checked = receipts[0] if receipts else None
+    failure = next((item for item in receipts if item.status == 'FAILED'), None)
     row.update(checked_at=checked.completed_at if checked else None,business_date=None)
     if failure:
         row.update(status='FAILED',reason=failure.reason)
     elif run.status=='SUCCEEDED':
-        parents = {key.split('/')[2 if row['lane']=='gold-metadata' else 1] for key in
-            results.filter(status__in=('SUCCEEDED','UNCHANGED')).values_list('attempt__request_key',flat=True)}
+        parents = {item.attempt__request_key.split('/')[2 if row['lane']=='gold-metadata' else 1]
+                   for item in receipts if item.status in ('SUCCEEDED', 'UNCHANGED')}
         complete = parents == set(catalog()['parents'])
         changed = Revision.objects.filter(kind='PROFILE',observed_at__range=(run.started_at,run.finished_at)).exists()
         row.update(status=('CHANGED' if changed else 'UNCHANGED') if complete else 'PENDING',
                    reason=None if complete else 'FUND_METADATA_COVERAGE_INCOMPLETE')
 
 
-def _nav_scope(run):
+def _nav_batches(started, lanes):
     from pam.jobs.models import JobBatch
-    return JobBatch.objects.filter(run_id=run.pk, batch_key='scheduled-nav-scope'
-        ).values_list('checkpoint', flat=True).first()
+
+    ids = [run.pk for pk, run in started.items()
+           if lanes[pk] in ('fund-nav', 'gold-nav', 'dividend-nav') and run.status == 'SUCCEEDED']
+    batches = JobBatch.objects.filter(run_id__in=ids, batch_key__in=('scheduled-nav-scope', 'scheduled-nav-demand'))
+    return {(run_id, key): value for run_id, key, value in batches.values_list('run_id', 'batch_key', 'checkpoint')}
 
 
-def _gold_result(row,run, *, formal=False):
-    from django.db.models import Q
-    from pam.market.fund_return_models import FundReturnResult
+def _gold_result(row, run, *, formal=False, receipts=None, nav_batches=None):
     from pam.market.gold_data_models import GoldFundDataRevision
     from pam.market.gold_store import pool
-    prefixes={'gold-nav':('gold-nav/',),'gold-fees':('gold-fee/',),
-              'gold-returns':('gold-report/','gold-benchmark/')}[row['lane']]
-    query=Q()
-    for prefix in prefixes:query|=Q(attempt__request_key__startswith=prefix)
-    results=FundReturnResult.objects.filter(query,attempt__slot_at=run.scheduled_slot)
-    latest=results.order_by('-completed_at','-id').first()
+    key = row['lane'], run.scheduled_slot
+    if receipts is None:
+        receipts = _lane_receipts([key])[key]
+    latest = receipts[0] if receipts else None
     if latest:row['checked_at']=latest.completed_at
-    failed=results.filter(status='FAILED').order_by('-completed_at','-id').first()
+    failed = next((item for item in receipts if item.status == 'FAILED'), None)
     if failed:
         row.update(status='FAILED',reason=failed.reason);return
     if run.status!='SUCCEEDED':return
     at=run.finished_at
     if row['lane']=='gold-nav':
-        scope = _nav_scope(run)
+        if nav_batches is None:
+            nav_batches = _nav_batches({run.pk: run}, {run.pk: 'gold-nav'})
+        scope = nav_batches.get((run.pk, 'scheduled-nav-scope'))
         if scope is None:
             values = pool('quarter',at=at)['rows']
             complete = all(r['nav'] is not None and r['identity_status']=='VERIFIED' for r in values)
@@ -235,24 +269,39 @@ def _unresolved_failure(lane, terminal, report=None):
     return value
 
 
-def _dividend_fee_month_complete(current,at,*,read_progress=True,allow_forward_documents=False):
+def _fee_history(at):
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnResult
+
+    revisions = DividendDataRevision.objects.filter(kind='FEE', observed_at__lte=at).only(
+        'key', 'payload', 'observed_at').order_by('-observed_at')
+    documents = FundReturnResult.objects.filter(attempt__request_key__startswith='dividend-fee/document/',
+        completed_at__lte=at).select_related('attempt', 'evidence').only(
+            'status', 'reason', 'completed_at', 'attempt__request_key', 'attempt__slot_at',
+            'evidence__request_url', 'evidence__body_id').order_by('-completed_at')
+    return revisions, documents
+
+
+def _dividend_fee_month_complete(current,at,*,read_progress=True,allow_forward_documents=False,history=None):
     from pam.market import fee_monthly_policy as monthly
     from pam.market.dividend_data_store import verified_fee
     if not current or not all(map(verified_fee, current.values())):return False
     if not monthly.active(at):return True
-    from pam.market.dividend_data_models import DividendDataRevision
-    from pam.market.fund_return_models import FundReturnResult
+    revisions, receipts = history or _fee_history(at)
     items=monthly.Progress('dividend-fees',at,None).read()['items'] if read_progress else {}
     month=at.astimezone(monthly.SHANGHAI).strftime('%Y-%m')
     verified={}
-    for revision in DividendDataRevision.objects.filter(kind='FEE',observed_at__lte=at).order_by('-observed_at'):
+    for revision in revisions:
+        if revision.observed_at > at:
+            continue
         if revision.key not in verified and revision.payload == current.get(revision.key):
             verified[revision.key]=revision.observed_at
     documents={}
-    for result in FundReturnResult.objects.filter(attempt__request_key__startswith='dividend-fee/document/',
-            status__in=('SUCCEEDED','UNCHANGED'),completed_at__lte=at,
-            reason__in=('FUND_RETURN_DIVIDEND_FEE_PARSED','FUND_RETURN_DIVIDEND_FEE_NOT_AVAILABLE'),
-            evidence__isnull=False).select_related('attempt','evidence').order_by('-completed_at'):
+    for result in receipts:
+        if (result.completed_at > at or result.status not in ('SUCCEEDED', 'UNCHANGED')
+                or result.reason not in ('FUND_RETURN_DIVIDEND_FEE_PARSED', 'FUND_RETURN_DIVIDEND_FEE_NOT_AVAILABLE')
+                or result.evidence_id is None):
+            continue
         parts = result.attempt.request_key.split('/')
         key = (parts[2], result.evidence.request_url, result.evidence.body_id)
         if len(parts) == 5:
@@ -299,23 +348,54 @@ def _fee_recovery(lane,terminals,first_fault):
         earliest = _first_possible_fund_fee_recovery()
         if earliest is None:
             return None, None
-        candidates = candidates.filter(finished_at__gte=earliest)
-    uncertain=None
+        from .fund_product_summary_health import recovered_summary
+        return recovered_summary(candidates.filter(finished_at__gte=earliest)), None
+
+    from pam.market.dividend_data_store import current_fee_payloads
+    if not candidates:
+        return None, None
+    history = _fee_history(max(row.finished_at for row in candidates))
+    uncertain = previous = None
     for candidate in candidates:
-        if lane=='fund-fees':
-            from .fund_product_summary_health import product_summary_health
-            complete=product_summary_health(at=candidate.finished_at,read_progress=False)['status']=='HEALTHY'
-        else:
-            from pam.market.dividend_data_store import current_fee_payloads
-            current=current_fee_payloads(candidate.finished_at)
-            covered=len(current)==149
-            complete=covered and _dividend_fee_month_complete(current,candidate.finished_at,read_progress=False)
-            # Forward document-only receipts cannot prove which shares were processed.
-            if covered and not complete and uncertain is None and _dividend_fee_month_complete(
-                    current,candidate.finished_at,read_progress=False,allow_forward_documents=True):
-                uncertain=candidate
+        # Reuse the canonical verifier only across identical evidence boundaries.
+        # Month/debt decisions still use the exact finish time of each candidate.
+        boundary = (next((r.observed_at for r in history[0] if r.observed_at <= candidate.finished_at), None),
+                    next((r.completed_at for r in history[1] if r.completed_at <= candidate.finished_at), None))
+        if boundary != previous:
+            current = current_fee_payloads(candidate.finished_at)
+            previous = boundary
+        covered=len(current)==149
+        complete=covered and _dividend_fee_month_complete(current,candidate.finished_at,read_progress=False,history=history)
+        # Forward document-only receipts cannot prove which shares were processed.
+        if covered and not complete and uncertain is None and _dividend_fee_month_complete(
+                current,candidate.finished_at,read_progress=False,allow_forward_documents=True,history=history):
+            uncertain=candidate
         if complete:return candidate,uncertain
     return None,uncertain
+
+
+def _lane_runs(runs, order):
+    from django.db.models import F, Window
+    from django.db.models.functions import RowNumber
+
+    ranked = runs.annotate(lane_rank=Window(
+        RowNumber(), partition_by=F('definition_id'), order_by=order)).filter(lane_rank=1)
+    return {run.definition_id: run for run in ranked}
+
+
+def _lane_faults(terminals, lanes):
+    from django.db.models import Exists, OuterRef, Q
+    from pam.jobs.models import JobBatch
+
+    # Fees need independent coverage evidence. A quiet calendar slot cannot restore a failure.
+    fees = [pk for pk, lane in lanes.items() if lane in ('fund-fees', 'dividend-fees')]
+    calendars = [pk for pk, lane in lanes.items() if lane == 'calendar']
+    quiet = JobBatch.objects.filter(batch_key='calendar-cadence',
+        checkpoint__reason='CALENDAR_NO_CHECK_DUE').values('run_id')
+    recovery = terminals.filter(status='SUCCEEDED', definition_id=OuterRef('definition_id'),
+        scheduled_slot__gte=OuterRef('scheduled_slot')).exclude(definition_id__in=calendars, pk__in=quiet)
+    faults = terminals.filter(Q(definition_id__in=fees) | ~Exists(recovery), status='FAILED')
+    return _lane_runs(faults.select_related('definition'), ['scheduled_slot', 'id'])
 
 
 def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, active_from=None):
@@ -348,21 +428,27 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
                                      if item['checked_at'] >= active_from}
     rows=[]
     producers = {}
+    definitions = JobDefinition.objects.in_bulk(job_lanes, field_name='job_key')
+    lanes = {definition.pk: job_lanes[key] for key, definition in definitions.items()}
+    runs = JobRun.objects.filter(definition_id__in=lanes).defer('result', 'checkpoint', 'version_bindings')
+    if active_from is not None:
+        runs = runs.filter(scheduled_slot__range=(active_from, at))
+    started = _lane_runs(runs.filter(started_at__lte=at), ['-started_at', '-id'])
+    scheduled_runs = _lane_runs(runs.filter(scheduled_slot__lte=at), ['-scheduled_slot', '-id'])
+    terminals = runs.filter(finished_at__lte=at)
+    nav_batches = _nav_batches(started, lanes)
+    lane_receipts = _lane_receipts((lanes[pk], run.scheduled_slot) for pk, run in started.items())
+    lane_faults = None
     for job,lane in job_lanes.items():
-        definition=JobDefinition.objects.filter(job_key=job).first()
-        run_scope = dict(definition=definition)
-        if active_from is not None:
-            run_scope['scheduled_slot__range'] = (active_from, at)
-        run = JobRun.objects.filter(**run_scope, started_at__lte=at).order_by(
-            '-started_at', '-id').first() if definition else None
+        definition = definitions.get(job)
+        run = started.get(definition.pk) if definition else None
         producers[job] = run
         name = LABELS['fund-announcements' if lane in ANNOUNCEMENT_LANES or lane in ROLLING_NOTICE_LANES else lane]
         row=dict(lane=lane,name=name,producer_job_key=job,status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
             next_slot=definition.next_slot if definition else None,checked_at=None,business_date=None,reason=None)
         if lane == FX_LANE:
             row['source_label'] = '中国货币网（CFETS）'
-        scheduled = JobRun.objects.filter(**run_scope, scheduled_slot__lte=at).order_by(
-            '-scheduled_slot', '-id').first() if definition else None
+        scheduled = scheduled_runs.get(definition.pk) if definition else None
         if lane in ANNOUNCEMENT_LANES:
             rows.append(independent_announcement_row(row, definition, run, scheduled, announcement_receipts,
                                                      at, active_from=active_from))
@@ -421,15 +507,16 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
             if lane=='calendar':
                 _calendar_result(row, run)
             if lane in ('gold-metadata','dividend-metadata'):
-                _weekly_profile(row,run)
+                _weekly_profile(row, run, lane_receipts[lane, run.scheduled_slot])
             elif lane.startswith('gold-'):
-                _gold_result(row, run, formal=active_from is not None)
+                _gold_result(row, run, formal=active_from is not None, nav_batches=nav_batches,
+                             receipts=lane_receipts[lane, run.scheduled_slot])
             if lane=='fund-fees' and run.status=='SUCCEEDED':
-                results=FundProductSummaryResult.objects.filter(attempt__slot_at=run.scheduled_slot)
-                latest=results.order_by('-completed_at').first()
-                if latest:
+                receipts = list(FundProductSummaryResult.objects.filter(attempt__slot_at=run.scheduled_slot)
+                                .order_by('-completed_at').values('status', 'reason', 'completed_at'))
+                if receipts:
                     from pam.market.fund_data_status import outcome_health
-                    row.update(checked_at=latest.completed_at,**outcome_health(list(results.order_by('-completed_at').values('status','reason'))))
+                    row.update(checked_at=receipts[0]['completed_at'], **outcome_health(receipts))
                 else:
                     from pam.jobs.models import JobBatch
                     if JobBatch.objects.filter(run=run,batch_key='official-product-summary-daily',
@@ -480,26 +567,18 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
                 if snapshot and any(r['domestic_return_pct'] is not None for r in snapshot.payload['rows']):
                     from datetime import date
                     row['business_date']=date.fromisoformat(snapshot.payload['bounds']['end'])
-                failure=FundReturnResult.objects.filter(attempt__slot_at=run.scheduled_slot,status='FAILED',
-                    attempt__request_key__regex=r'^(eid\.csrc\.gov\.cn|workplace\.vanguard\.com|personal1\.vanguard\.com|www\.invesco\.com|dng-api\.invesco\.com|www\.safe\.gov\.cn)/').order_by('-completed_at').first()
-                if failure:row.update(status='FAILED',reason=failure.reason,checked_at=failure.completed_at)
             if lane in ('dividend-nav','dividend-fees','dividend-returns'):
                 from django.db.models import Max
-                from pam.market.fund_return_models import FundReturnResult
                 from pam.market.dividend_data_models import DividendDataRevision
-                prefixes={'dividend-nav':('dividend-nav/',),'dividend-fees':('dividend-fee/',),
-                          'dividend-returns':('dividend-report/','dividend-parse/','dividend-benchmark/')}
-                from django.db.models import Q
-                query=Q()
-                for prefix in prefixes[lane]:query|=Q(attempt__request_key__startswith=prefix)
-                results=FundReturnResult.objects.filter(query,attempt__slot_at=run.scheduled_slot)
-                checked=results.aggregate(last=Max('completed_at'))['last']
+                receipts = lane_receipts[lane, run.scheduled_slot]
+                checked = receipts[0].completed_at if receipts else None
+                failure = next((item for item in receipts if item.status == 'FAILED'), None)
                 if checked:row['checked_at']=checked
-                scope = _nav_scope(run) if lane == 'dividend-nav' and run.status == 'SUCCEEDED' else None
+                scope = nav_batches.get((run.pk, 'scheduled-nav-scope')) if lane == 'dividend-nav' else None
                 if scope is not None and checked is None and not scope['target_count'] and not scope['profile_count']:
                     row.update(status='UNCHANGED', reason='NO_ACTIVE_NAV_TARGETS')
-                elif results.filter(status='FAILED').exists():
-                    row.update(status='FAILED',reason=results.filter(status='FAILED').order_by('-completed_at').first().reason)
+                elif failure:
+                    row.update(status='FAILED', reason=failure.reason)
                 elif run.status=='SUCCEEDED':
                     row['checked_at']=checked or run.finished_at
                     changed=False
@@ -573,27 +652,21 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         calendar_no_check = lane=='calendar' and row['reason']=='CALENDAR_NO_CHECK_DUE'
         if run and (calendar_no_check or row['status'] not in ('CHANGED','UNCHANGED')
                 and (run.status!='SUCCEEDED' or lane in ('fund-fees','dividend-fees'))):
-            terminals=JobRun.objects.filter(**run_scope, finished_at__lte=at)
-            faults=terminals.filter(status='FAILED')
-            first_fault=faults.order_by('scheduled_slot','id').first()
-            # A completed fee job can cover a subset, including zero shares.
-            # Recovery needs complete, timestamp-bound share evidence.
-            uncertain=None
-            if lane in ('fund-fees','dividend-fees'):
-                restored,uncertain=_fee_recovery(lane,terminals,first_fault) if first_fault else (None,None)
-            else:
-                successful=terminals.filter(status='SUCCEEDED').order_by('-scheduled_slot','-id')
-                if lane=='calendar':
-                    from pam.jobs.models import JobBatch
-                    quiet=JobBatch.objects.filter(batch_key='calendar-cadence',
-                        checkpoint__reason='CALENDAR_NO_CHECK_DUE').values('run_id')
-                    successful=successful.exclude(pk__in=quiet)
-                restored=successful.first()
-            if restored:faults=faults.filter(scheduled_slot__gt=restored.scheduled_slot)
-            current_faults=faults.filter(scheduled_slot__gt=uncertain.scheduled_slot) if uncertain else faults
-            terminal=current_faults.order_by('scheduled_slot','id').first()
-            recovery_unknown=terminal is None and uncertain is not None
-            if recovery_unknown:terminal=faults.order_by('scheduled_slot','id').first()
+            if lane_faults is None:
+                lane_faults = _lane_faults(terminals, lanes)
+            terminal = lane_faults.get(definition.pk)
+            recovery_unknown = False
+            if terminal and lane in ('fund-fees', 'dividend-fees'):
+                history = terminals.filter(definition=definition)
+                restored, uncertain = _fee_recovery(lane, history, terminal)
+                faults = history.filter(status='FAILED').select_related('definition').order_by('scheduled_slot', 'id')
+                if restored:
+                    faults = faults.filter(scheduled_slot__gt=restored.scheduled_slot)
+                    terminal = faults.first()
+                if uncertain:
+                    newer = faults.filter(scheduled_slot__gt=uncertain.scheduled_slot).first()
+                    recovery_unknown = newer is None
+                    terminal = newer or terminal
             if terminal:
                 unresolved=_unresolved_failure(lane,terminal,reports.get(sources.get(lane)))
                 if recovery_unknown and row['status']=='FAILED' and run.scheduled_slot>uncertain.scheduled_slot:
@@ -607,8 +680,7 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
         if lane=='calendar' and run:
             unresolved = _unresolved_calendar_check(at, active_from=active_from) or unresolved
         if run and lane in ('fund-nav','dividend-nav','gold-nav') and run.status=='SUCCEEDED':
-            from pam.jobs.models import JobBatch
-            demand = JobBatch.objects.filter(run_id=run.pk,batch_key='scheduled-nav-demand').values_list('checkpoint',flat=True).first()
+            demand = nav_batches.get((run.pk, 'scheduled-nav-demand'))
             if demand and demand['calendar_unknown'] and row['status']!='FAILED':
                 row.update(status='PENDING',reason='NAV_CALENDAR_UNKNOWN')
             elif demand and demand['closed'] and row['reason']=='NO_ACTIVE_NAV_TARGETS':

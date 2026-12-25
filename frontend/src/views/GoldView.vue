@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { provide, ref, shallowRef } from 'vue'
+import { computed, provide, ref, shallowRef } from 'vue'
 import { api } from '../api/client'
 import FundAssetWorkspace from '../features/read/FundAssetWorkspace.vue'
 import { useFundWorkspace } from '../features/read/fund-workspace'
 import { goldData } from '../features/gold/contracts'
 import type { ReadTransport } from '../features/read/resource'
-import GoldFundPool from '../features/gold/GoldFundPool.vue'
+import GoldFundPool, { useGoldPool } from '../features/gold/GoldFundPool.vue'
 import { goldMetadata } from '../features/gold/names'
 import type { GoldPool } from '../features/gold/pool'
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const pool = ref<InstanceType<typeof GoldFundPool>>()
+const quarter = useGoldPool(client, () => 'quarter')
 const metadata = shallowRef<GoldPool | null>(null)
-provide(goldMetadata, metadata)
-const workspace = useFundWorkspace(client, 'gold', goldData, () => pool.value?.refresh())
+provide(goldMetadata, computed(() => metadata.value ?? quarter.value.value))
+const workspace = useFundWorkspace(client, 'gold', goldData, () => pool.value?.refresh() ?? quarter.refresh())
 const { tab, data } = workspace
 </script>
 

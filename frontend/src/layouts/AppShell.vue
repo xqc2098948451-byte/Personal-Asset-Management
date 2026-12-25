@@ -318,8 +318,8 @@ async function logout() {
       <p v-if="error && !moreOpen" role="alert" class="error-message">{{ error }}</p>
       <p v-if="updateStatus && !moreOpen" role="status" class="update-status workspace-update-status">{{ updateStatus }}</p>
       <main id="main-content" tabindex="-1">
-        <RouterView v-if="api.state.authenticated" :key="api.state.accountId ?? 'trial'" v-slot="{ Component }">
-          <KeepAlive :max="6" :include="['OverviewView', 'EquityView', 'BondsView', 'GoldView', 'CashView', 'HistoryView']">
+        <RouterView v-if="api.state.authenticated" :key="`${api.state.sessionEpoch}:${api.state.accountId ?? 'trial'}`" v-slot="{ Component }">
+          <KeepAlive :max="7" :include="['OverviewView', 'EquityView', 'BondsView', 'GoldView', 'CashView', 'HistoryView', 'StrategyView']">
             <component :is="Component" />
           </KeepAlive>
         </RouterView>

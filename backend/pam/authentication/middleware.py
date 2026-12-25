@@ -15,7 +15,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.deprecation import MiddlewareMixin
 
 from pam.authentication.errors import error
-from pam.authentication.owner import is_owner
+from pam.authentication.owner import is_owner, owner_request
 from . import managed_accounts as managed
 
 PUBLIC_PATHS = frozenset({"/alive/", "/auth/csrf/", "/auth/login/"})
@@ -63,7 +63,11 @@ class SecurityHeadersMiddleware:
         else:
             response = self.get_response(request)
         monitor = getattr(getattr(request, 'resolver_match', None), 'url_name', None) in MONITOR_PATHS
-        response["Cache-Control"] = "private, no-store" if monitor else "no-store"
+        disclosure = (getattr(getattr(request, 'resolver_match', None), 'url_name', None)
+                      == 'equity-portfolio-disclosures' and response.status_code in (200, 304)
+                      and response.has_header('ETag'))
+        if not disclosure:
+            response["Cache-Control"] = "private, no-store" if monitor else "no-store"
         if monitor:
             patch_vary_headers(response, ('Cookie',))
         response["X-Frame-Options"] = "DENY"
@@ -85,6 +89,15 @@ def valid_session_times(session, current):
 
 
 class OwnerSessionMiddleware(MiddlewareMixin):
+    async_capable = False
+
+    def __call__(self, request):
+        token = owner_request.set(request)
+        try:
+            return super().__call__(request)
+        finally:
+            owner_request.reset(token)
+
     def process_view(self, request, view_func, view_args, view_kwargs):
         # /alive/ does not resolve request.user/session, even when a cookie is supplied.
         if request.path_info == "/alive/":
@@ -125,13 +138,30 @@ class OwnerSessionMiddleware(MiddlewareMixin):
                     return error(request, 'ACCOUNT_ACCESS_REQUIRED', 'Personal account access required.', 403)
                 if role == managed.INVESTOR and request.resolver_match.url_name in ('system-health', 'system-settings', *MONITOR_PATHS):
                     return error(request, 'ACCOUNT_ADMIN_REQUIRED', 'Account administrator required.', 403)
-                request.session[LAST_SEEN] = current
-                request.session.set_expiry(max(1, math.ceil(min(
-                    settings.PAM_SESSION_IDLE_SECONDS,
-                    settings.PAM_SESSION_ABSOLUTE_SECONDS - (current - request.session[STARTED_AT]),
-                ))))
+                request._pam_checked_user = request.user
+                request.pam_session_changed = request.session.modified
+                if (request.method in ('GET', 'HEAD') and not request.session.modified
+                        and settings.PAM_SESSION_IDLE_SECONDS > 60
+                        and current - request.session[LAST_SEEN] < 30):
+                    request._pending_heartbeat = current
+                    return None
+                self._heartbeat(request, current)
             elif not public_path:
                 return error(request, "AUTH_REQUIRED", "Authentication required.", 403)
         except OperationalError:
             return error(request, "AUTH_UNAVAILABLE", "Authentication temporarily unavailable.", 503)
         return None
+
+    def process_response(self, request, response):
+        current = getattr(request, '_pending_heartbeat', None)
+        if current is not None and response.status_code not in (200, 304) and not request.session.modified:
+            self._heartbeat(request, current)
+        return response
+
+    @staticmethod
+    def _heartbeat(request, current):
+        request.session[LAST_SEEN] = current
+        request.session.set_expiry(max(1, math.ceil(min(
+            settings.PAM_SESSION_IDLE_SECONDS,
+            settings.PAM_SESSION_ABSOLUTE_SECONDS - (current - request.session[STARTED_AT]),
+        ))))

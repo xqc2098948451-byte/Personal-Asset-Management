@@ -9,6 +9,50 @@ from django.utils import timezone
 from tests.collector.test_purchase_constraints import publish as publish_constraints
 
 
+def test_pre_warmed_dates_compact_before_etag_without_changing_evidence(monkeypatch):
+    from types import SimpleNamespace
+    from pam.api import display_snapshot_response as adapter
+
+    refs = [dict(entity_type='market_source', id=str(i), version=None) for i in range(3)]
+    first = dict(kind='NAV', as_of_date='2026-10-01', reference=refs[0])
+    other = dict(first, kind='PRICE', reference=refs[1])
+    later = dict(first, as_of_date='2026-10-02')
+    dates = [first, other, dict(first, reference=refs[2]), later]
+    metric = dict(input_dates=dates, provenance=refs, source_refs=refs)
+    payload = dict(input_dates=dates, data=dict(valuation_date_vector=dates, equity=metric))
+    found = SimpleNamespace(payload=payload, metadata=dict(state='CURRENT', valid_until=(timezone.now() + timedelta(minutes=1)).isoformat()))
+    monkeypatch.setattr(adapter, 'enabled', lambda: True)
+    monkeypatch.setattr(adapter, 'read_snapshot', lambda *args: found)
+    request = SimpleNamespace(path='/api/v1/overview/', user=SimpleNamespace(pk=1), request_id='test', headers={})
+    response = adapter.cached_response(request, {})
+    body = response.data
+    assert body['input_dates'] == body['data']['valuation_date_vector'] == [first, other, later]
+    assert body['data']['equity'] == dict(metric, input_dates=[first, other, later])
+    assert len(payload['data']['equity']['input_dates']) == 4
+    request.headers['If-None-Match'] = response['ETag']
+    dates.pop(2)
+    assert adapter.cached_response(request, {}).status_code == 304
+    tag = response['ETag']
+    assert tag.startswith('W/"')
+    for candidate in (tag[2:], tag[:-1] + '-gzip"', '"a,b", ' + tag[:-1] + '-zstd"'):
+        request.headers['If-None-Match'] = candidate
+        assert adapter.cached_response(request, {}).status_code == 304
+    request.headers['If-None-Match'] = '*'
+    assert adapter.cached_response(request, {}).status_code == 200
+    request.headers['If-None-Match'] = tag
+    request.session = SimpleNamespace(modified=True)
+    assert adapter.cached_response(request, {}).status_code == 200
+    request.session.modified = False
+    request.pam_session_changed = True
+    assert adapter.cached_response(request, {}).status_code == 200
+    request.pam_session_changed = False
+    for state in ('STALE', 'ERROR'):
+        found.metadata['state'] = state
+        assert adapter.cached_response(request, {}).status_code == 200
+    found.metadata.update(state='CURRENT', valid_until=timezone.now().isoformat())
+    assert adapter.cached_response(request, {}).status_code == 200
+
+
 def test_refresh_round_isolates_locked_owner_lookup(settings, monkeypatch):
     import sqlite3
     from django.db import OperationalError
@@ -302,8 +346,18 @@ def test_enabled_snapshot_routes_bypass_ttl_cache_and_preserve_response(
     assert cold.status_code == 200, cold.content
     assert refresh(route, owner, query) == 'PUBLISHED'
     assert 'request_id' not in read(route, owner, query).payload
-    hot = asset_browser.get(route.path, params)
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    with CaptureQueriesContext(connection) as queries:
+        hot = asset_browser.get(route.path, params)
     assert hot.status_code == 200, hot.content
+    if route.mixed:
+        sql = ' '.join(q['sql'].lower() for q in queries)
+        for unused in ('calculation_calculatedmetric', 'calculation_finding', 'aggregate_manifest',
+                       'accounts_accountconfirmation'):
+            assert unused not in sql
+        assert sum('from "auth_user"' in q['sql'].lower() for q in queries) <= 2
     cold_body, hot_body = cold.json(), hot.json()
     metadata = hot_body.pop('display_snapshot')
     assert metadata['scope'] == scope and metadata['state'] == 'CURRENT'
@@ -352,6 +406,11 @@ def test_conditional_get_and_invalid_query_keep_auth_boundary(snapshots, asset_b
     first = asset_browser.get(route.path)
     assert first.has_header('ETag')
     assert asset_browser.get(route.path, HTTP_IF_NONE_MATCH=first['ETag']).status_code == 304
+    session = asset_browser.session
+    session.cycle_key()
+    asset_browser.cookies['sessionid'] = session.session_key
+    rotated = asset_browser.get(route.path, HTTP_IF_NONE_MATCH=first['ETag'])
+    assert rotated.status_code == 200 and rotated['ETag'] != first['ETag']
     assert asset_browser.get(route.path + '?unknown=yes', HTTP_IF_NONE_MATCH=first['ETag']).status_code == 400
     assert Client().get(route.path, HTTP_IF_NONE_MATCH=first['ETag']).status_code == 403
 
@@ -616,6 +675,17 @@ def test_health_revalidates_safety_and_reuses_only_matching_collectors(snapshots
     same = asset_browser.get(route.path, **headers)
     assert same.status_code == 304
     assert same['X-PAM-Safety-Checked-At'] >= first.json()['display_snapshot']['safety_checked_at']
+    assert first['ETag'].startswith('W/"')
+    for suffix in ('-gzip', '-zstd'):
+        headers['HTTP_IF_NONE_MATCH'] = first['ETag'][:-1] + suffix + '"'
+        assert asset_browser.get(route.path, **headers).status_code == 304
+    session = asset_browser.session
+    session.cycle_key()
+    asset_browser.cookies['sessionid'] = session.session_key
+    rotated = asset_browser.get(route.path, **headers)
+    assert rotated.status_code == 200 and rotated['ETag'] != first['ETag']
+    headers['HTTP_IF_NONE_MATCH'] = '*'
+    assert asset_browser.get(route.path, **headers).status_code == 200
     for status, requested in [('HEALTHY', True), ('STOP_REQUIRED', False)]:
         observation.update(status=status, stop_requested=requested)
         stopped = asset_browser.get(route.path, **headers)

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../api/client'
 import EquityView from '../../views/EquityView.vue'
 import GoldView from '../../views/GoldView.vue'
@@ -99,6 +99,7 @@ describe('formal write receipts remain visible until a captured run includes the
       global: { stubs: { ...stubs, ManualConfirmationDrawer: false, teleport: true, transition: false } } })
     await flushPromises()
     await w.get('button[aria-label="添加持仓"]').trigger('click'); await flushPromises()
+    await vi.dynamicImportSettled()
     await w.get('input[aria-label="基金代码"]').setValue('TESTENTRY')
     await w.get('select[aria-label="基金类别"]').setValue('sp500')
     await w.get('input[aria-label="已持有份额（份）"]').setValue('10')

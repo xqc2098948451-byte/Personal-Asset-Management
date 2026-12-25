@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises as flushVue, mount } from '@vue/test-utils'
 import { draftMemory } from '../../api/client'
 import ManualConfirmationDrawer from './ManualConfirmationDrawer.vue'
 import { fixturePreview } from './manual-fixtures'
@@ -40,6 +40,10 @@ async function addFund(h: ReturnType<typeof setup>, value: string, profit: strin
   await h.input('已持有份额（份）').setValue('12.5')
   await h.input('当前市值（元）').setValue(value)
   await h.input('浮动盈亏（元，可为负）').setValue(profit)
+}
+async function flushPromises() {
+  await flushVue()
+  await vi.dynamicImportSettled()
 }
 beforeEach(() => draftMemory.clear())
 afterEach(() => { mounted.splice(0).forEach(view => view.unmount()); document.body.innerHTML = '' })

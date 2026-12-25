@@ -63,6 +63,7 @@ class FormalUnitsTest(unittest.TestCase):
                 if role == 'scheduler':
                     self.assertIn('PAM_FORMAL_SCHEDULER_ENABLED=1', service['Environment'].split())
                 else:
+                    self.assertIn('--threads=8', args)
                     self.assertNotIn('PAM_FORMAL_SCHEDULER_ENABLED=1', service['Environment'].split())
 
     def test_observer_timer_keeps_existing_cadence(self):

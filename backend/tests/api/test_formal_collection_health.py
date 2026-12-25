@@ -101,7 +101,7 @@ def test_us_failed_item_uses_the_notice_witnessed_by_its_receipt(env, profile):
     parent = '000834'
     code = next(code for code, entry in share_scope('NASDAQ100').items() if entry['parent_code'] == parent)
     title = '大成纳斯达克100指数基金调整大额申购业务的公告'
-    catalogue = dict(reportName=title, reportSendDate='2026-12-01', uploadInfoId=123)
+    catalogue = dict(fundCode=parent, reportName=title, reportSendDate='2026-12-01', uploadInfoId=123)
     cat = _archive_notice(env, live_spec('CATALOG', parent), b'{}', 'application/json', VERSION)
     raw = '<html>无法识别的公告内容</html>'.encode()
     doc = _archive_notice(env, live_spec('ANNOUNCEMENT', parent), raw, 'text/html', VERSION)

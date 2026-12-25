@@ -14,6 +14,7 @@ from pam.calculation.models import CurrentAssessment, ValuationRun
 from pam.core.references import EntityRef, RevisionRef, SourceRef, require_uuid
 from pam.strategy.models import StrategyVersion
 from pam.strategy.service import configuration
+from .metrics import compact_input_dates
 from .common import AssetReadError, CurrentAssetReadContext, owner_get
 from .metrics import metric_dto, public_value
 from .risk import RISK_GOAL_READ_SCHEMA_VERSION
@@ -53,7 +54,7 @@ def _goal_definition(version, assumptions):
 def _path_dto(metric):
     return metric_dto(dict(metric_key='goal.path_assets', value=metric.value, unit=metric.unit,
         state=metric.state, as_of_date=metric.as_of_date,
-        input_dates=[dict(kind=d.kind, reference=d.reference.to_dict(), as_of_date=d.as_of_date) for d in metric.input_dates],
+        input_dates=compact_input_dates(dict(kind=d.kind, reference=d.reference.to_dict(), as_of_date=d.as_of_date) for d in metric.input_dates),
         provenance=[r.to_dict() for r in metric.provenance], not_evaluated_reason=metric.not_evaluated_reason))
 
 
@@ -97,7 +98,7 @@ def _from_run(owner_id, version, run, current, assumptions):
     binding = (current.envelope({}) if current is not None else dict(run_id=str(run.pk),
         strategy_version_id=str(version.pk), data_generation=run.data_generation,
         valuation_date=run.valuation_date.isoformat(), calculated_at=run.created_at.isoformat(),
-        input_dates=public_value(json.loads(run.compact_manifest)['date_vector'])))
+        input_dates=compact_input_dates(public_value(json.loads(run.compact_manifest)['date_vector']))))
     return binding, dict(**metrics, path_status=goal.path_status,
         not_evaluated_reason=goal.not_evaluated_reason,
         path_points=[dict(years=public_value(p.years), assets=_path_dto(p.assets)) for p in goal.path_points],

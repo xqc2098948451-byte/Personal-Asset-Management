@@ -275,18 +275,21 @@ def test_collection_running_is_not_an_aggregate_failure(confirmed_profile, syste
 
 
 def test_unrecognized_future_job_state_stays_readable_and_unverified(confirmed_profile, monkeypatch):
-    from uuid import uuid4
-    from tests.api.test_system_contracts import job
+    from tests.api.test_system_contracts import job, run
     from pam.api import system_health
     from pam.jobs.models import JobRun
-    job('fund-nav-refresh')
-    latest = SimpleNamespace(pk=uuid4(), status='RETRY_PENDING', error_category='',
-        started_at=datetime(2026, 11, 3, 4, 15, tzinfo=timezone.utc), finished_at=None)
-    class FutureRows:
-        def exclude(self, **kwargs): return self
-        def order_by(self, *args): return self
-        def first(self): return latest
-    monkeypatch.setattr(JobRun.objects, 'filter', lambda **kwargs: FutureRows())
+
+    latest = run(job('fund-nav-refresh'), status='RUNNING',
+                 started_at=datetime(2026, 11, 3, 4, 15, tzinfo=timezone.utc))
+    from_db = JobRun.from_db
+
+    def future_status(cls, db, fields, values):
+        row = from_db(db, fields, values)
+        if row.pk == latest.pk:
+            row.status = 'RETRY_PENDING'
+        return row
+
+    monkeypatch.setattr(JobRun, 'from_db', classmethod(future_status))
     summary = system_health._confirmed_collection()
     source = next(row for row in summary['sources'] if row['source_id'] == 'SOURCE01')
     assert source['status'] == 'UNKNOWN'

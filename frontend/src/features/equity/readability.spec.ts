@@ -6,6 +6,8 @@ import { fixtureTransport } from '../../../tests/fixtures/read'
 describe('fund pool readable rows', () => {
   it('shows ten rows, one share code and a fund name without candidate calculation data', async () => {
     const transport = fixtureTransport(), w = mount(EquityView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } }); await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     const rows = () => w.findAll('.pool-table tbody tr')
     expect(rows()).toHaveLength(10)
     expect(w.get('.pool-table thead').text()).not.toContain('候选净值')

@@ -62,3 +62,4 @@ DATABASES = {'default': loopback_database(
     database, database_user, required('PAM_FORMAL_PG_PASSWORD', r'[^\x00\r\n]{16,256}'), port,
 )}
 DATABASES['default']['CONN_MAX_AGE'] = connection_age
+DATABASES['default']['CONN_HEALTH_CHECKS'] = connection_age > 0

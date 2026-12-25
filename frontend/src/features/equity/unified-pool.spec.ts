@@ -17,6 +17,8 @@ describe('unified fund pool', () => {
     const transport = fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool })
     const view = mount(EquityView, { props: { transport } })
     await flushPromises()
+    await view.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     expect(view.findAll('.pool-table tbody td.pool-fee-column').slice(0, 2).map(cell => cell.text())).toEqual(['0.45 %', '—'])
     expect(transport.calls.filter(call => call.path.startsWith('/api/v1/fund-product-summary/')).map(call => call.path))
       .toEqual([`/api/v1/fund-product-summary/?code=${pool.data.members[2]!.share_code}`])
@@ -30,6 +32,8 @@ describe('unified fund pool', () => {
     pool.pagination.count = 1
     const view = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool }) } })
     await flushPromises()
+    await view.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     expect(view.get('.pool-table tbody tr td').text()).toBe('未提供')
     expect(view.get('.pool-table tbody tr th').text()).toContain('当前官方基金名称')
     view.unmount()
@@ -39,6 +43,8 @@ describe('unified fund pool', () => {
     const view = mount(EquityView, { props: { transport: fixtureTransport({
       '/api/v1/equity/fund-returns/?index=SP500&kind=quarter': returns,
     }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    await view.get('[data-tab="pool"]').trigger('click')
     await flushPromises()
     expect(view.get('.pool-table thead').findAll('th').map(node => node.text().replace(/[↕↑↓]/g, '').trim()))
       .toEqual(['基金代码 / 基金名称', '管理公司', '综合费率（年化）', '收益偏差百分点', '当前申购状态 / 限额'])
@@ -53,6 +59,8 @@ describe('unified fund pool', () => {
 
   it('places the dividend direction in the same pool instead of a second research section', async () => {
     const view = mountPage()
+    await flushPromises()
+    await view.get('[data-tab="pool"]').trigger('click')
     await flushPromises()
     expect(view.get('[aria-label="基金池指数范围"]').findAll('button').map(button => button.text()))
       .toEqual(['标普500', '纳斯达克100', 'A股红利'])
@@ -88,6 +96,8 @@ describe('unified fund pool', () => {
     pool.pagination.count = 2
     const view = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool }) },
       global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    await view.get('[data-tab="pool"]').trigger('click')
     await flushPromises()
     const cells = view.findAll('.pool-table tbody td.purchase-column')
     expect(cells[0]!.findAll('.purchase-channel-line').map(node => node.text())).toEqual([

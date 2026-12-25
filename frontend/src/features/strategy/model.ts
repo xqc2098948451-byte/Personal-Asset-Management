@@ -213,9 +213,12 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     ownedIntent = copy(intent)
     draftMemory.set('strategy-original-intent', ownedIntent)
   }
+  let paused = false
+  function pause() { paused = true; clearTimeout(timer) }
+  function resume() { if (paused) { paused = false; schedule() } }
   function schedule() {
     clearTimeout(timer)
-    if (!active() || state.readError || state.recovery || !dirtyCount.value) return
+    if (paused || !active() || state.readError || state.recovery || !dirtyCount.value) return
     timer = setTimeout(async () => {
       if (state.pending || state.recovery || !active()) return
       await applyChanges()
@@ -326,9 +329,14 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (state.pending) return
     state.saveError = ''; state.recoveryReady = false; invalidate()
     await readStrategy(async () => {
-      await currentRead(preserve)
-      if (!active()) return
-      await historyRead(offset)
+      const reads = [currentRead(preserve), historyRead(offset)]
+      try {
+        await Promise.all(reads)
+      } catch (error) {
+        // Keep pending until neither reader can publish into a later retry.
+        await Promise.allSettled(reads)
+        throw error
+      }
       if (!active()) return
       state.recoveryReady = state.recovery
     })
@@ -412,7 +420,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (state.pending || state.recovery || !state.current || !state.draft ||
         !dirtyCount.value) return
     await previewChanges()
-    if (!active()) return
+    if (paused || !active()) return
     if (state.preview && !state.error && !state.recovery) {
       state.confirmed = true
       await save()
@@ -501,5 +509,5 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     await sendOriginal()
   }
   return { state, dirtyCount, changedPaths, load, loadHistory, showVersion, setParameter, setGoal, setGroup, fieldError,
-    previewChanges, save, applyChanges, applyPreset, discardDraft, retryOriginal, dispose, active }
+    previewChanges, save, applyChanges, applyPreset, discardDraft, retryOriginal, dispose, active, pause, resume }
 }

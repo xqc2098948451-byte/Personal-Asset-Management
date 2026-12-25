@@ -78,6 +78,7 @@ export function createAppRouter(history?: RouterHistory, client: ApiClient = api
     }
     if (!to.meta.requiresSession) return true
     try {
+      prefetchRoute(to.path)
       if (!await client.checkSession()) return { name: 'login', query: { next: nextRoute(to.path) } }
       const admin = client.state.role === 'ACCOUNT_ADMIN'
       if (to.meta.requiresAdmin) return admin ? true : { name: 'overview', replace: true }

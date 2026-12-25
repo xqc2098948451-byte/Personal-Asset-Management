@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { nextTick } from 'vue'
+import { h, KeepAlive, nextTick, ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ApiClient, ApiError, draftMemory } from '../../api/client'
@@ -86,6 +86,31 @@ function setup() {
 beforeEach(() => { draftMemory.clear() })
 
 describe('strategy workspace feedback', () => {
+  it('keeps the draft and suspends automatic saves while cached', async () => {
+    const app = setup(), visible = ref(true)
+    const w = mount({ render: () => h(KeepAlive, { include: ['StrategyView'] },
+      () => visible.value ? h(StrategyView, { client: app.client }) : null) })
+    await flushPromises()
+    vi.useFakeTimers()
+    try {
+      await w.get('[data-strategy-tab="bond"]').trigger('click')
+      const curve = w.get('[data-bond-group="curve"]')
+      await curve.get('button').trigger('click')
+      await curve.get('input').setValue('0.01')
+      visible.value = false
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(1200)
+      expect(app.requests.filter(r => r.init.method === 'POST')).toHaveLength(0)
+      visible.value = true
+      await nextTick()
+      expect(w.get<HTMLInputElement>('[data-bond-group="curve"] input').element.value).toBe('0.01')
+      expect(app.requests.filter(r => r.path.endsWith('/current/'))).toHaveLength(1)
+    } finally {
+      w.unmount()
+      vi.useRealTimers()
+    }
+  })
+
   it('never reports a read as a write or a failed load as applied', async () => {
     const app = setup()
     app.fetcher.mockRejectedValueOnce(new TypeError('offline'))
@@ -401,6 +426,9 @@ it.each(['dispose', 'switch'])('ignores a late strategy read after %s', async re
   const model = createStrategyModel(client)
   const request = vi.spyOn(client, 'request')
   const loading = model.load()
+  expect(request.mock.calls.map(([path]) => path)).toEqual([
+    '/api/v1/strategies/current/', '/api/v1/strategies/?limit=20&offset=0',
+  ])
   if (reason === 'dispose') model.dispose()
   else client.state.sessionEpoch++
   const replacement = { account: 'new' }
@@ -408,7 +436,8 @@ it.each(['dispose', 'switch'])('ignores a late strategy read after %s', async re
   await loading
   expect(model.state.current).toBeNull()
   expect(model.state.loadState).toBe('loading')
-  expect(request).toHaveBeenCalledTimes(1)
+  expect(model.state.history).toEqual([])
+  expect(request).toHaveBeenCalledTimes(2)
   expect(draftMemory.get('strategy')).toBe(replacement)
 })
 

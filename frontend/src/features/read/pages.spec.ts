@@ -59,6 +59,7 @@ describe('cross-WU publication binding', () => {
   ])('rejects secondary resource from another strategy on $path', async ({ view, path, value }) => {
     const secondary = clone(value); secondary.strategy_version_id = 'other-strategy'
     const w = mount(view, { props: { transport: fixtureTransport({ [path]: secondary }) }, global: { stubs } }); await flushPromises()
+    if (view === EquityView) { await w.get('[data-tab="pool"]').trigger('click'); await flushPromises() }
     expect(w.text()).toMatch(/数据批次或策略不一致|返回数据不符合已发布合同/)
     w.unmount()
   })

@@ -142,14 +142,21 @@ describe('gold pool readonly contract and presentation', () => {
     gold.data.funds[0]!.asset_code = '161116'
     gold.data.dca_plans = [{ holding_id: gold.data.funds[0]!.holding_id, plan_id: 'gold-plan', revision_id: 'gold-plan-revision', amount: '55.25', unit: 'CNY', frequency_kind: 'MONTHLY', active: true, effective_date: '2026-09-01', as_of_date: '2026-10-12', confirmation: gold.data.last_confirmation[0], valuation_binding: 'IN_CURRENT_RUN' }] as never
     raw.rows.find(r => r.code === '161116')!.name = '官方当前黄金名称'
-    const w = mount(GoldView, { props: { transport: fixtureTransport({ '/api/v1/gold/': gold, '/api/v1/gold/fund-pool/?kind=quarter': raw }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    const path = '/api/v1/gold/fund-pool/?kind=quarter'
+    const transport = fixtureTransport({ '/api/v1/gold/': gold, [path]: raw })
+    const w = mount(GoldView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
+    expect(w.find('.gold-fund-pool').exists()).toBe(false)
     expect(w.get('.holding-list').text()).toContain('官方当前黄金名称')
     expect(w.get('.holding-list').text()).toContain('黄金QDII')
     expect(w.get('.holding-list').text()).not.toContain('1.4996')
     expect(w.get('.dca-table').text()).toContain('官方当前黄金名称')
     expect(w.get('.dca-table').text()).toContain('黄金QDII')
     expect(w.get('.dca-table').text()).toContain('55.25')
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
+    expect(w.find('.gold-fund-pool').exists()).toBe(true)
+    expect(transport.calls.filter(call => call.path === path)).toHaveLength(1)
     w.unmount()
   })
   it('maps exact held share codes without inventing A for BASE or changing 000307', () => {

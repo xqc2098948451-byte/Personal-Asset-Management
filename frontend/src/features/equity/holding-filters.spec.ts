@@ -37,6 +37,8 @@ describe('equity held-fund bucket filter and ten-row pagination', () => {
     const transport = fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=100&offset=0': pool })
     const w = mount(EquityView, options(transport))
     await flushPromises()
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     const before = transport.calls.length
     await w.get('.pool-options input').setValue('500012')
     await flushPromises()
@@ -77,6 +79,8 @@ describe('equity held-fund bucket filter and ten-row pagination', () => {
     }
     expect(choices(w).filter(button => button.attributes('aria-pressed') === 'true').map(button => button.text())).toEqual([name])
     expect(transport.calls).toHaveLength(before)
+    await w.get('[data-tab="pool"]').trigger('click')
+    await flushPromises()
     expect(w.get('[aria-label="基金池指数范围"] button').attributes('aria-pressed')).toBe('true'); w.unmount()
   })
   it('preserves bucket and page on a fresh read and recovers when results shrink', async () => {

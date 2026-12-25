@@ -31,7 +31,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 try:
     result = [settings.PAM_DISPLAY_SNAPSHOTS_ENABLED, settings.PAM_PG_SCHEDULER_ENABLED,
-              settings.DATABASES['default'].get('CONN_MAX_AGE')]
+              settings.DATABASES['default'].get('CONN_MAX_AGE'), settings.DATABASES['default']['CONN_HEALTH_CHECKS']]
 except ImproperlyConfigured as exc:
     raise SystemExit(str(exc)) from None
 print(json.dumps(result))
@@ -44,7 +44,7 @@ print(json.dumps(result))
 def test_formal_defaults_enable_snapshots_and_disable_scheduler_and_connection_reuse():
     result = load_formal_settings()
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == [True, False, 0]
+    assert json.loads(result.stdout) == [True, False, 0, False]
 
 
 @pytest.mark.parametrize('age', [0, 1, 3600])
@@ -53,7 +53,7 @@ def test_formal_accepts_explicit_switches_and_bounded_connection_age(age):
                                   PAM_FORMAL_SCHEDULER_ENABLED='1',
                                   PAM_FORMAL_CONN_MAX_AGE=str(age))
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == [False, True, age]
+    assert json.loads(result.stdout) == [False, True, age, age > 0]
 
 
 @pytest.mark.parametrize(('name', 'value', 'expected_error'), [
@@ -84,4 +84,4 @@ def test_scheduler_stays_disabled_on_restore_databases(restore_settings):
     result = load_formal_settings(PAM_FORMAL_PG_DATABASE='pam_formal_restore_test',
                                   PAM_FORMAL_SCHEDULER_ENABLED='1', **restore_settings)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == [True, False, 0]
+    assert json.loads(result.stdout) == [True, False, 0, False]
