@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v4.10.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v4.10.1** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器（`tencent-pam` · `110.42.240.113`）已于 `2026-12-26` 同步切换至 **`v4.10.0`**（commit `1ca32bee`，Web `v4.10.0` 与 Android `4.10.0` `versionCode: 59`）：
+正式服务器（`tencent-pam` · `110.42.240.113`）最近版本为 **`v4.10.0`**（commit `1ca32bee`，Web `v4.10.0` 与 Android `4.10.0` `versionCode: 59`），当前准备上线 **`v4.10.1`** 纯后端热修（复用 `v4.10.0` 前端静态产物，Android 端维持 `4.10.0` `versionCode: 59`）：
+
+- **`v4.10.1`（周六红利/黄金/纳指费率与离线重放核验热修）**：零数据库迁移、零修改冻结金融公式与封存 `dividend-identity-scope-v2.json`——[eid_product_summaries.py](../backend/pam/market/eid_product_summaries.py) 剥离申购表跨页独立页码行（如 `3 / 4`），修复 `000307`（易方达黄金 ETF 联接 A）`M >= 500 万元` 按笔收费与 `元/笔` 跨页断行导致的 `EID_SUMMARY_FEE_AMBIGUOUS`；[fund_fee_supplement.py](../backend/pam/market/fund_fee_supplement.py) 扩展剥离 `（包含[ACDI]类基金份额...，下同）` 并支持 `申购费率为0(?:\.0+)?%?` 尾锚条款，修复 `021838`（嘉实纳斯达克 100 C）2026-12-26 新版招募说明书零申购费解析；[dividend_fee_collection.py](../backend/pam/market/dividend_fee_collection.py) 在达 `MAX_PARENTS_PER_SLOT = 14` 上限时亦顺延其余到期未选母基金并严格以已核验费率清债；[collection_lane_health.py](../backend/pam/api/collection_lane_health.py) 通过同原件后续已核验 `DividendDataRevision`（保留全母基金、149 份额及月度无欠账门槛）消解 `007466` 等已重放红利资料/费率陈旧故障标签。
 
 - **`v4.10.0`（2026-12-26 已上线 · commit `1ca32bee`，Web `v4.10.0` 与 Android `4.10.0` `versionCode: 59` · APK SHA-256 `20f38188941e8e19f85a8eb9fa68f15f59e2dd9897ac0a1482a6c1772b25b33d` · 数据血缘工作台重构 Waves 1–3）**：零数据库迁移、零修改冻结金融公式与封存 `dividend-identity-scope-v2.json`，完整保留 `/api/v1/system/health/` 与 `system-monitor-v1/v2/v3` 向后兼容——**Wave 1–2（7 层 SVG 簇叠图谱与影响清单）**：[monitor_lineage.py](../backend/pam/api/monitor_lineage.py)、[monitor-topology.ts](../frontend/src/features/settings/monitor-topology.ts)、[monitor-clusters.ts](../frontend/src/features/settings/monitor-clusters.ts)、[monitor-layout.ts](../frontend/src/features/settings/monitor-layout.ts)、[PipelineTopology.vue](../frontend/src/features/settings/PipelineTopology.vue)、[LineageCanvas.vue](../frontend/src/features/settings/LineageCanvas.vue) 与 [LineageImpactTable.vue](../frontend/src/features/settings/LineageImpactTable.vue) 落地 `Lv0` 源站至 `Lv6` 服务 7 层有向无环图（零新增 npm 依赖）、6 个可折叠业务簇、双输出端口、混合证据虚线投影、多分支四阶段诊断、安全 CSV 导出及 `<=640px` 移动端路径视图；**Wave 3（权威后端与双端联调）**：[monitor_impact.py](../backend/pam/api/monitor_impact.py)、[monitor_http.py](../backend/pam/api/monitor_http.py)、[system_monitor.py](../backend/pam/api/system_monitor.py)、[urls.py](../backend/pam/api/urls.py) 与 [middleware.py](../backend/pam/authentication/middleware.py) 暴露管理员只读 `GET /api/v1/system/monitor/lineage/`（`system-lineage-v1`，纳入 `MONITOR_PATHS` 与 ETag 缓存），实现按四路基金/债券 `binding_scope` 严格隔离的 BFS、4 级证据与 5 级影响判定、`formal_backup`/`formal_business` 故障一致性、`SNAPSHOT_EXPIRED` 单次刷新（鉴权错误严格透传）、异步导出竞态防护及 `JobRun` 窄查询预算。
 

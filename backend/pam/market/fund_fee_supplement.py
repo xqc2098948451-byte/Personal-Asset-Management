@@ -19,9 +19,12 @@ def parse_subscription(code,text,*,catalog_parent=None):
             raise ValueError('EID_SUMMARY_PROSPECTUS_IDENTITY')
     # Only the reviewed class/currency definition is removable. Client/channel
     # restrictions in parentheses must never become an unconditional zero fee.
-    cleaned=re.sub(r'\(包含[ACDI]类(?:人民币|美元)份额(?:、[ACDI]类(?:人民币|美元)份额)*,下同\)','',s)
+    currency_share = r'[ACDI]类(?:人民币|美元)(?:基金)?份额'
+    cleaned = re.sub(r'\(包含' + currency_share + r'(?:、' + currency_share + r')*,下同\)', '', s)
     token=r'[ACDI]类(?:基金份额)?'
-    pattern=r'('+token+r'(?:[、和及与,，]'+token+r'){0,3})(?:基金份额)?不收取申购费(?:用)?'
+    # A zero prefix of a positive rate or range is not an explicit zero.
+    pattern = (r'(' + token + r'(?:[、和及与,，]' + token + r'){0,3})(?:基金份额)?'
+               r'(?:不收取申购费(?:用)?|申购费率为0(?:\.0+)?%?$)')
     clauses=[]
     for sentence in re.split(r'[。；;]',cleaned):
         if re.search(r'养老金|特定|指定|机构|优惠|直销|渠道|网上|金额|大于|小于|不满|仅限|除外|不包括',sentence):continue

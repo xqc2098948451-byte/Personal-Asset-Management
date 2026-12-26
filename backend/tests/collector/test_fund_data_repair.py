@@ -60,6 +60,36 @@ def test_prospectus_zero_requires_exact_parent_share_and_explicit_clause():
         with pytest.raises(ValueError):parse_subscription('016533',bad)
 
 
+PROSPECTUS_1654835 = ('016532 016533 021838 嘉实纳斯达克100指数\n'
+                      '（2）本基金C类基金份额（包含C类人民币基金份额、C类美元基金份额，下同）'
+                      '和I类基金份额申购费率为0。')
+
+
+@pytest.mark.parametrize('rate', ['0', '0%', '0.00', '0.0％'])
+def test_1654835_zero_subscription_includes_both_cny_classes(rate):
+    from pam.market.fund_fee_supplement import parse_subscription
+    text = PROSPECTUS_1654835.replace('为0', '为' + rate)
+    for code in ('016533', '021838'):
+        assert parse_subscription(code, text) == dict(lower='0', upper=None, kind='RATE', value='0')
+    with pytest.raises(ValueError, match='CLAUSE_UNSUPPORTED'):
+        parse_subscription('016532', text)
+
+
+@pytest.mark.parametrize('invalid', ['0.01%', '0.10%', '01%', '0元', '0%-1%', '0%（仅限养老金）',
+                                     '0%（特定投资群体）', '0%（指定机构）', '0%（网上直销渠道优惠）',
+                                     '0%（金额小于100万）'])
+def test_1654835_rejects_partial_zero_or_conditional_rate(invalid):
+    from pam.market.fund_fee_supplement import parse_subscription
+    with pytest.raises(ValueError, match='CLAUSE_UNSUPPORTED'):
+        parse_subscription('021838', PROSPECTUS_1654835.replace('为0', '为' + invalid))
+
+
+def test_1654835_rejects_a_class_even_with_currency_definition():
+    from pam.market.fund_fee_supplement import parse_subscription
+    with pytest.raises(ValueError, match='CLAUSE_UNSUPPORTED'):
+        parse_subscription('021838', PROSPECTUS_1654835.replace('C类', 'A类'))
+
+
 def test_qqqm_official_growth_uses_exact_total_return_nav_endpoints():
     from pam.market.fund_return_parsers import parse_qqqm_growth
     value=dict(cusip='46138G649',performanceName='growthOf10K',currency='USD',baseline=10000,

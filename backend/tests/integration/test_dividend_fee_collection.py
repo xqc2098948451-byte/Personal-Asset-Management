@@ -322,7 +322,8 @@ def test_reparses_stored_combined_fee_without_downloading_its_pdf(env, setup_col
         payload__comprehensive_parser_version=version)} == expected
 
 
-def test_archive_repair_clears_only_confirmed_monthly_debt(env, setup_collector, monkeypatch):
+@pytest.mark.parametrize('claim', ['current', 'deferred', 'older_check'])
+def test_archive_repair_clears_only_confirmed_monthly_debt(env, setup_collector, monkeypatch, claim):
     from pam.market import dividend_data_store as store
     from pam.market.dividend_fee_parser import COMPREHENSIVE_V2, PAGE_BREAK_VERSION, parse_fee
     from pam.market.dividend_live_nav import catalog
@@ -339,12 +340,15 @@ def test_archive_repair_clears_only_confirmed_monthly_debt(env, setup_collector,
     monkeypatch.setattr(collector, 'extract_pdf', lambda body: text)
     monkeypatch.setattr(collector.monthly.calendar, 'require_live_setting', lambda: None)
     code = '023614'
+    checked = at - timedelta(days=1) if claim == 'older_check' else at
     evidence = archive_evidence(body=b'%PDF-1634200', url=collector.document_url('1634200'),
-                                captured_at=at, store=env['store'], write_guard=lambda: None)
+                                captured_at=checked, store=env['store'], write_guard=lambda: None)
     old = parse_fee(code, text, row=row, body_sha256=evidence.body_id, parser_version=COMPREHENSIVE_V2)
-    previous = store.publish_revision('FEE', code, old, evidence, observed_at=at)
+    previous = store.publish_revision('FEE', code, old, evidence, observed_at=checked)
     progress = collector.monthly.Progress('dividend-fees', at, lambda: None)
     assert progress.claim([code, '023613'])
+    if claim == 'deferred':
+        progress.defer([code])
     due = {'023613': {code, '023613'}}
     assert collector._recover_archived_fees(env['store'], lambda: None, lambda: None,
         progress=progress, due_codes=due) == 1
@@ -355,12 +359,48 @@ def test_archive_repair_clears_only_confirmed_monthly_debt(env, setup_collector,
     from pam.backup.dividend_data import validate_originals
     monkeypatch.setattr('pam.market.fund_announcements.extract_pdf', lambda body: text)
     validate_originals({'market_dividenddatarevision': {r.pk: r for r in (previous, saved)}}, env['store'].read)
+    if claim != 'current':
+        assert not progress.complete(code) and due['023613'] == {code, '023613'}
+        return
     assert progress.complete(code) and not progress.complete('023613')
     assert due['023613'] == {'023613'}
     assert progress.due(code, changed='new-publication')
     assert progress.claim([code], recheck={code})
     assert collector._recover_archived_fees(env['store'], lambda: None, lambda: None, progress=progress) == 0
     assert progress.complete(code)
+
+
+def test_saturday_parent_cap_defers_18_shares_without_spending_request_budget(env, setup_collector, monkeypatch):
+    from pam.market.dividend_live_nav import catalog
+
+    collector, _, _ = setup_collector
+    scope = catalog()
+    parents = (*sorted(scope['parents'])[:13], '021375', '021707', '022144', '023746',
+               '025388', '026671', '027137', '027705', '028257', '029088')
+    shares = {code: item for code, item in scope['shares'].items() if item['parent_code'] in parents}
+    remaining = {code for code, item in shares.items() if item['parent_code'] in parents[14:]}
+    assert len(remaining) == 18
+    slot = SLOT.replace(month=12, day=26, hour=6)
+    monkeypatch.setattr('pam.jobs.formal_collection_scope.formal_policy_active', lambda: True)
+    reader = Reader({p: [] for p in parents})
+    reader.fetched_at = slot + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={p: {} for p in parents}, shares=shares))
+    monkeypatch.setattr(collector.monthly, 'active', lambda _: True)
+    monkeypatch.setattr(collector.weekly, 'staggered_active_at', lambda _: True)
+    monkeypatch.setattr(collector.monthly.calendar, 'require_live_setting', lambda: None)
+    old = collector.monthly.Progress('dividend-fees', slot - timedelta(days=7), lambda: None)
+    assert old.claim(sorted(shares))
+    args = dict(parents=parents, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=reader)
+    result = collector.run_collection(slot=slot, **args)
+    assert result['failed'] == 0 and result['attempted'] < collector.MAX_REQUESTS_PER_SLOT
+    assert len(reader.calls) == collector.MAX_PARENTS_PER_SLOT == 14
+    assert result['deferred'] == 18 and result['monthly_pending'] == len(shares)
+    items = old.read()['items']
+    assert {c for c in shares if items[c].get('deferred_day') == '2026-12-26'} == remaining
+    assert all(items[c]['attempt_day'] == '2026-12-19' and items[c]['debt'] for c in remaining)
+    assert collector.run_collection(slot=slot, **args)['attempted'] == 0
+    assert old.read()['items'] == items
 
 
 def test_duplicate_full_scope_slot_cannot_rotate_into_a_second_parent_batch(env, setup_collector, monkeypatch):

@@ -106,10 +106,12 @@ def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=
             continue
         # Do not promote a previous month's document or a deferred check to a new success.
         item = items.get(row.key, {})
-        checked = verified_times.get(row.key)
-        checked_day = checked.astimezone(SHANGHAI).date().isoformat() if checked else None
-        stale = (item.get('debt') and not item.get('deferred_day') and checked_day
-                 and checked_day[:7] == progress.month and checked_day >= item.get('attempt_day', ''))
+        # An ambiguous revision has no verified time yet. If parsing repairs it,
+        # the original check must still cover this claim, not just today's replay.
+        checked = verified_times.get(row.key, row.observed_at)
+        checked_day = checked.astimezone(SHANGHAI).date().isoformat()
+        stale = (item.get('debt') and not item.get('deferred_day') and item.get('attempt_day')
+                 and checked_day[:7] == progress.month and checked_day >= item['attempt_day'])
         if (row.payload.get('comprehensive_parser_version'), row.payload['reason']) not in recoverable:
             if stale:
                 confirm(row.key)
@@ -123,7 +125,7 @@ def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=
             record_failure('parse', exc, item=row.key)
             source_result(row.key, 'parse', 'FAILED', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_PARSE_FAILED')
             continue
-        if stale and payload == row.payload:
+        if stale and payload == row.payload and verified_fee(payload):
             confirm(row.key)
         if verified_fee(payload) and payload != row.payload:
             check()
@@ -137,7 +139,8 @@ def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=
                 continue
             source_result(row.key, 'publish', 'OK', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_REPARSED')
             published += 1
-            confirm(row.key)
+            if stale:
+                confirm(row.key)
     if signals is None and progress is None and due_codes is None:
         from .dividend_live_nav import recover_archived_profiles
         published += _recover_advisory_fees(store, check, write_guard, at=at)
@@ -405,8 +408,8 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
     def final_totals():
         if progress:
             check()
-            if totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
-                deferred.update(code for parent in set(parents) - set(selected) for code in due_codes[parent])
+            # The parent cap can bind even when every PDF came from the cache.
+            deferred.update(code for parent in set(parents) - set(selected) for code in due_codes[parent])
             if deferred or postponed_regular:
                 progress.defer(deferred | postponed_regular)
             if finished_rechecks - deferred:

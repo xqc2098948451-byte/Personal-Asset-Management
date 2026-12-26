@@ -307,6 +307,10 @@ def subscription_tiers(code, text):
     sales = normalized.split('基金销售相关费用', 1)[1].split('基金运作相关费用', 1)[0]
     if '基金销售相关费用' in sales:
         raise ValueError('EID_SUMMARY_LAYOUT_UNSUPPORTED')
+    # Remove only standalone page counters before indexing physical rows.
+    # Keep the original text and page boundaries for the evidence fields.
+    sales = '\n'.join(line for line in sales.splitlines()
+                      if not line.strip() or not re.fullmatch(r'[0-9]+/[0-9]+', compact(line)))
     if code == '019442':
         # The shared Wanjia report names the C table separately from A's fees.
         marker = '万家纳斯达克100指数发起式(QDII)C'

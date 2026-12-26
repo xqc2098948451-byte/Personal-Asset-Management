@@ -65,13 +65,93 @@ def _lane_receipts(slots):
         labels.append(When(condition, then=Value(lane)))
     results = FundReturnResult.objects.filter(filters).annotate(
         lane=Case(*labels)).order_by('-completed_at', '-id').values_list(
-            'lane', 'attempt__slot_at', 'attempt__request_key', 'status', 'completed_at', 'reason', named=True)
+            'lane', 'attempt__slot_at', 'attempt__request_key', 'status', 'completed_at', 'reason',
+            'evidence_id', named=True)
     for item in results:
         grouped[item.lane, item.attempt__slot_at].append(item)
     return grouped
 
 
-def _weekly_profile(row, run, receipts=None):
+def _dividend_replay_complete(lane, run, receipts, at):
+    """Prove each failed parse against a later publication of its own original."""
+    from django.core.exceptions import ValidationError
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.dividend_live_nav import catalog
+
+    if (not at or run.status != 'FAILED' or run.error_category != 'SOURCE_FAILED'
+            or not run.started_at or not run.finished_at or run.finished_at > at):
+        return False
+    profile = lane == 'dividend-metadata'
+    kind = 'PROFILE' if profile else 'FEE'
+    expected = {}
+    scope = catalog()
+    for item in receipts:
+        if not run.started_at <= item.completed_at <= run.finished_at:
+            return False
+        if item.status in ('SUCCEEDED', 'UNCHANGED'):
+            continue
+        if item.status != 'FAILED':
+            return False
+        parts = item.attempt__request_key.split('/')
+        if profile:
+            if len(parts) != 2 or item.reason != 'FUND_RETURN_DIVIDEND_PARSE_FAILED':
+                return False
+            keys = {parts[1]}
+        else:
+            if parts == ['dividend-fee', 'round'] and item.reason == 'FUND_RETURN_DIVIDEND_FEE_ROUND_FAILED':
+                continue  # Aggregate marker, never sufficient on its own.
+            if (len(parts) not in (4, 5) or parts[1] != 'document' or item.reason not in (
+                    'FUND_RETURN_DIVIDEND_FEE_IDENTITY_UNRESOLVED', 'FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED')):
+                return False
+            keys = {code for code, share in scope['shares'].items() if share['parent_code'] == parts[2]
+                    and (len(parts) == 4 or code == parts[4])}
+        if not item.evidence_id or not keys:
+            return False
+        for key in keys:
+            if key in expected and expected[key] != item.evidence_id:
+                return False
+            expected[key] = item.evidence_id
+    if not expected:
+        return False
+    if profile and {r.attempt__request_key for r in receipts} != {
+            'dividend-metadata/' + parent for parent in scope['parents']}:
+        return False
+    revisions = DividendDataRevision.objects.filter(
+        kind=kind, key__in=expected, evidence_id__in=expected.values(),
+        observed_at__gt=run.finished_at, observed_at__lte=at).select_related('evidence__body').order_by('observed_at', 'id')
+    proved = {}
+    for revision in revisions:
+        if revision.evidence_id != expected[revision.key]:
+            continue
+        try:
+            revision.clean()
+        except ValidationError:
+            return False
+        proved[revision.key] = revision
+    if proved.keys() != expected.keys():
+        return False
+    if profile:
+        return True
+    from pam.market.dividend_data_store import current_fee_payloads
+    current = current_fee_payloads(at)
+    return (len(current) == 149 and all(current.get(k) == r.payload for k, r in proved.items())
+            and _dividend_fee_month_complete(current, at))
+
+
+def _remaining_dividend_fault(lane, terminals, fault, at, run, replayed):
+    # Replays are per failed run, not a successful boundary for the entire lane.
+    while fault and fault.error_category == 'SOURCE_FAILED':
+        if fault.pk == run.pk:
+            return None if replayed else fault
+        key = lane, fault.scheduled_slot
+        if not _dividend_replay_complete(lane, fault, _lane_receipts([key])[key], at):
+            break
+        fault = terminals.filter(definition_id=fault.definition_id, status='FAILED',
+            scheduled_slot__gt=fault.scheduled_slot).select_related('definition').order_by('scheduled_slot', 'id').first()
+    return fault
+
+
+def _weekly_profile(row, run, receipts=None, *, at=None):
     if row['lane'] == 'gold-metadata':
         from pam.market.gold_catalog import catalog
         from pam.market.gold_data_models import GoldFundDataRevision as Revision
@@ -85,6 +165,9 @@ def _weekly_profile(row, run, receipts=None):
     failure = next((item for item in receipts if item.status == 'FAILED'), None)
     row.update(checked_at=checked.completed_at if checked else None,business_date=None)
     if failure:
+        if row['lane'] == 'dividend-metadata' and _dividend_replay_complete(row['lane'], run, receipts, at):
+            row.update(status='CHANGED', reason=None)
+            return
         row.update(status='FAILED',reason=failure.reason)
     elif run.status=='SUCCEEDED':
         parents = {item.attempt__request_key.split('/')[2 if row['lane']=='gold-metadata' else 1]
@@ -507,7 +590,7 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
             if lane=='calendar':
                 _calendar_result(row, run)
             if lane in ('gold-metadata','dividend-metadata'):
-                _weekly_profile(row, run, lane_receipts[lane, run.scheduled_slot])
+                _weekly_profile(row, run, lane_receipts[lane, run.scheduled_slot], at=at)
             elif lane.startswith('gold-'):
                 _gold_result(row, run, formal=active_from is not None, nav_batches=nav_batches,
                              receipts=lane_receipts[lane, run.scheduled_slot])
@@ -577,6 +660,8 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
                 scope = nav_batches.get((run.pk, 'scheduled-nav-scope')) if lane == 'dividend-nav' else None
                 if scope is not None and checked is None and not scope['target_count'] and not scope['profile_count']:
                     row.update(status='UNCHANGED', reason='NO_ACTIVE_NAV_TARGETS')
+                elif failure and lane == 'dividend-fees' and _dividend_replay_complete(lane, run, receipts, at):
+                    row.update(status='CHANGED', reason=None)
                 elif failure:
                     row.update(status='FAILED', reason=failure.reason)
                 elif run.status=='SUCCEEDED':
@@ -612,7 +697,8 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
                         from pam.market import fee_monthly_policy as monthly
                         if complete and monthly.active(run.finished_at):
                             row['verified_fee_month']=run.finished_at.astimezone(monthly.SHANGHAI).strftime('%Y-%m')
-                        changed=DividendDataRevision.objects.filter(kind='FEE',observed_at__gte=run.started_at).exists()
+                        changed=DividendDataRevision.objects.filter(
+                            kind='FEE', observed_at__range=(run.started_at, run.finished_at)).exists()
                     else:
                         from pam.market.dividend_return_store import build_comparisons
                         from pam.market.fund_return_collection import target_periods
@@ -650,7 +736,9 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
                     row.update(status='UNKNOWN', reason=diagnostic['reason'])
         unresolved=None
         calendar_no_check = lane=='calendar' and row['reason']=='CALENDAR_NO_CHECK_DUE'
-        if run and (calendar_no_check or row['status'] not in ('CHANGED','UNCHANGED')
+        replayed = (run and lane in ('dividend-metadata', 'dividend-fees')
+                    and run.status == 'FAILED' and row['status'] == 'CHANGED')
+        if run and (calendar_no_check or replayed or row['status'] not in ('CHANGED','UNCHANGED')
                 and (run.status!='SUCCEEDED' or lane in ('fund-fees','dividend-fees'))):
             if lane_faults is None:
                 lane_faults = _lane_faults(terminals, lanes)
@@ -667,8 +755,12 @@ def read_lanes(profile, *, reports=None, at=None, fee_items=(), job_lanes=None, 
                     newer = faults.filter(scheduled_slot__gt=uncertain.scheduled_slot).first()
                     recovery_unknown = newer is None
                     terminal = newer or terminal
+            if terminal and lane in ('dividend-metadata', 'dividend-fees'):
+                terminal = _remaining_dividend_fault(lane, terminals, terminal, at, run, replayed)
             if terminal:
                 unresolved=_unresolved_failure(lane,terminal,reports.get(sources.get(lane)))
+                if replayed:
+                    row.update(status='FAILED', reason=unresolved['reason'], checked_at=unresolved['checked_at'])
                 if recovery_unknown and row['status']=='FAILED' and run.scheduled_slot>uncertain.scheduled_slot:
                     unresolved=dict(run_id=str(run.pk),job_key=job,checked_at=row['checked_at'],scheduled_slot=run.scheduled_slot,reason=row['reason'])
                     recovery_unknown=False

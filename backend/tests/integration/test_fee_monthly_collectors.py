@@ -167,7 +167,7 @@ def test_regressed_dividend_document_never_completes_month(env, setup_collector,
         reason='FUND_RETURN_DIVIDEND_FEE_CATALOG_REGRESSION').exists()
 
 
-def test_bounded_dividend_batch_keeps_missing_debt_and_rotates_next_day(env, setup_collector, forward, monkeypatch):
+def test_bounded_dividend_batch_defers_only_unselected_shares_and_rotates(env, setup_collector, forward, monkeypatch):
     collector, _, _ = setup_collector
     identity = collector.catalog()['shares']['009051']
     parents = ('009051','012643','016858')
@@ -178,16 +178,22 @@ def test_bounded_dividend_batch_keeps_missing_debt_and_rotates_next_day(env, set
     kwargs = dict(parents=parents,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
     result = collector.run_collection(slot=SLOT,**kwargs)
     assert result['status']=='PENDING' and result['monthly_pending']==3
+    assert result['attempted'] < collector.MAX_REQUESTS_PER_SLOT and result['deferred'] == 2
+    items = forward[0].Progress('dividend-fees', SLOT, None).read()['items']
+    assert items['009051'] == dict(attempt_day='2026-11-08', debt=True)
+    for parent in parents[1:]:
+        assert items[parent] == dict(deferred_day='2026-11-08', debt=True)
     assert reader.calls == [('summary','009051',0)]
     later = SLOT + timedelta(hours=1)
     reader.fetched_at=later+timedelta(seconds=30)
     monkeypatch.setattr(collector,'utc_now',lambda:reader.fetched_at)
-    assert collector.run_collection(slot=later,**kwargs)['attempted']==0
+    assert collector.run_collection(slot=later,**kwargs)['deferred'] == 1
+    assert reader.calls == [('summary','009051',0), ('summary','012643',0)]
     later = SLOT + timedelta(days=1)
     reader.fetched_at=later+timedelta(seconds=30)
     reader.blocked=True
     result = collector.run_collection(slot=later,**kwargs)
-    assert reader.calls[-1] == ('summary','012643',0)
+    assert reader.calls[-1] == ('summary','016858',0)
     assert result['status']=='PENDING' and result['monthly_pending']==3
 
 

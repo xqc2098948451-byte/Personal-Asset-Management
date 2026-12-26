@@ -157,6 +157,45 @@ def test_fullgoal_uses_ordinary_investor_column():
         subscription_tiers('021707', text.replace('普通客户', '未明确客户'))
 
 
+GOLD_1650501 = (
+    '易方达黄金ETF联接A基金产品资料概要更新\n送出日期：2026年12月22日\n本概要提供本基金的重要信息。\n'
+    '基金代码000307 下属基金代码000307 交易币种人民币\n二、投资信息\n\f 2 / 4\n'
+    '基金销售相关费用\nM < 100 万元 1.00% 非特定投资群体\n'
+    '100 万元 ≤ M < 500 万元 0.50% 非特定投资群体\n'
+    'M ≥ 500 万元   按笔收取，1000 非特定投资群体 \n\x0c 3 / 4 \n \n元/笔 \n'
+    'M ≥ 500 万元 100元/笔 特定投资群体\n基金运作相关费用\n基金运作综合费率（年化）0.66%')
+
+
+def test_000307_1650501_fixed_fee_across_pages_preserves_source_and_ordinary_tiers():
+    from pam.market.eid_product_summaries import parse_summary
+    result = parse_summary('000307', GOLD_1650501, body_sha256='a'*64, row=dict(
+        uploadInfoId=1650501, reportSendDate='2026-12-22', reportName='易方达黄金ETF联接A基金产品资料概要更新'))
+    assert result['subscription'] == [
+        dict(lower='0', upper='1000000', kind='RATE', value='0.01'),
+        dict(lower='1000000', upper='5000000', kind='RATE', value='0.005'),
+        dict(lower='5000000', upper=None, kind='FIXED', value='1000')]
+    assert result['subscription_reason'] is None
+    assert '\f 3 / 4 ' in result['legal_fee_excerpt']
+    assert result['fee_pages'] == [2] and result['comprehensive_rate_page'] == 3
+
+
+@pytest.mark.parametrize('invalid', ['3 / 4元', '费率3/4', '3/4%', '3.4'])
+def test_000307_does_not_discard_non_page_lines(invalid):
+    with pytest.raises(ValueError, match='FEE_AMBIGUOUS'):
+        subscription_tiers('000307', GOLD_1650501.replace('3 / 4', invalid))
+
+
+def test_000307_advisory_only_1650499_is_not_the_ordinary_share():
+    from pam.market.confirmed_funds import catalog
+    from pam.market.eid_product_summaries import catalog_summary_identities
+    from tests.unit.test_advisory_fee_documents import document
+
+    text = document('000307', '下属基金简称 易方达黄金ETF联接T 下属基金代码 030475',
+                    date_line='送出日期：2026年12月22日')
+    row = dict(fundCode='000307', uploadInfoId=1650499, reportSendDate='2026-12-22')
+    assert catalog_summary_identities(text, row=row, shares=catalog()['shares']) == []
+
+
 def test_unknown_format_never_becomes_zero():
     with pytest.raises(ValueError):
         subscription_tiers('017641', '申购费未提供')

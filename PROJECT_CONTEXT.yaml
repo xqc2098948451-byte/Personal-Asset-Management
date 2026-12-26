@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 211,
-   "summary": "已上线v4.9.2(0c704265)：修复007466新增032123(T)顺延与离线资料重放、021707/022144/023746新增T类概要及相连ISO日期折行识别、及无FA010080基金回退FA010070。",
+   "revision": 212,
+   "summary": "v4.10.1：修复000307跨页定额申购费、021838说明书零费率及离线重放，红利费率按14母基金上限顺延未选到期份额。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -48,6 +48,9 @@
     "backend/pam/market/purchase_notices/",
     "backend/tests/market/test_purchase_monitor_v6_2.py",
     "backend/pam/market/dividend_fee_parser.py",
+    "backend/pam/market/dividend_fee_collection.py",
+    "backend/pam/market/eid_product_summaries.py",
+    "backend/pam/market/fund_fee_supplement.py",
     "backend/pam/market/gold_collectors.py",
     "backend/tests/market/test_purchase_monitor_v8.py",
     "backend/tests/collector/test_us_equity_reviewed.py",
@@ -59,12 +62,14 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-23",
+    "as_of": "2026-12-26",
     "refs": [
+     "backend/tests/integration/test_archive_replay_fees.py",
+     "backend/tests/integration/test_fee_monthly_collectors.py",
      "docs/evidence/formal-announcement-isolation-20261201.json",
      "docs/evidence/formal-single-round-20261126.json",
      "docs/AI_HANDOFF.md",
@@ -186,8 +191,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 261,
-   "summary": "已双端上线v4.10.0(1ca32bee,Android 4.10.0/59)：数据血缘7层簇叠SVG图谱、影响清单与只读system-lineage-v1(含5项评审P1/P2整改与窄查询预算)。",
+   "revision": 263,
+   "summary": "v4.10.1：按原失败槽、同证据及有效修订核验红利资料与费率重放，保留149份额及月度无欠账门槛，保留v4.10.0血缘功能。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -236,12 +241,13 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-23",
+    "as_of": "2026-12-26",
     "refs": [
+     "backend/tests/api/test_dividend_lane_health.py",
      "backend/tests/api/test_fund_product_summary.py",
      "backend/tests/api/test_system_contracts.py",
      "backend/tests/api/test_lineage_contract_parity.py",
@@ -636,11 +642,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "fb249a67979cdef1c2e9666285b1270024024cccde6e05bed90b106ba5f10c7a",
+   "backend": "9fbad18906e6b29ffb971b549e3a818c1f9c763fa1a005ed833563f772e98425",
    "frontend": "8dfe0740864f9ad8bb98e966394ae0d7c1b4d82a5cceb35df832bb5b07d5619f",
    "tooling": "9116d3f346e043c2a89d59283a774144bc82383d1e07a4c8fcf92d6d4083af3f",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "e78370979b1f2a50ccdb87ed40a0abfcaf7fef8ad661cb630e8b4781084fb203"
+   "references": "9b17a5dc801168f8925d8a9ae41c417a2c0bcddf9f12bc9a3677bf40cad255a5"
   }
  }
 }
