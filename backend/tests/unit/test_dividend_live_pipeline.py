@@ -44,6 +44,57 @@ def test_exact_parent_detail_rejects_share_class_change():
         exact_navs('009051', body, observed_on=date(2026, 11, 6))
 
 
+def shifted_detail():
+    from tests.collector.test_dividend_live_collection import detail
+
+    body = detail('007466').decode()
+    start = body.rindex('<div', 0, body.index('(022951)'))
+    end = body.index('</div>', start) + len('</div>')
+    y = body[start:end]
+    t = y.replace(catalog()['shares']['022951']['share_name'], '华泰柏瑞红利低波ETF联接T').replace(
+        '(022951)', '(032123)').replace('id="isShowClassification', 'id="isShowClassification9')
+    return body[:start] + t + y.replace('2030-1050', '2030-1060') + body[end:]
+
+
+def test_inline_t_only_shifts_admitted_ordinals():
+    from pam.market.dividend_data_store import profile_from_detail
+
+    body = shifted_detail().encode()
+    day = date(2026, 12, 26)
+    profile = profile_from_detail('007466', body, observed_on=day)
+    assert profile['unadmitted_share_codes'] == ['032123']
+    expected = {'007466', '007467', '022678', '022951'}
+    assert {row['code'] for row in profile['shares']} == expected
+    assert next(row for row in profile['shares'] if row['code'] == '022951')['classification'] == '2030-1060'
+    assert resolve_contract('022951').metadata['classification'] == '2030-1050'
+    assert set(exact_navs('007466', body, observed_on=day)) == expected
+
+
+@pytest.mark.parametrize('old,new', [
+    ('2030-1050', '2030-1070'),  # extra share follows Y
+    ('2030-1050', '2030-1060'),  # collision
+    ('2030-1050', '2030-100'), ('2030-1050', '2030-１０５０'),
+    ('2030-1060', '2031-1060'), ('2030-1060', '2030-10600'),
+    ('2030-1040', '2030-1070'),  # I and Y reversed
+    ('联接Y(', '联接A('),
+    *(('联接Y(', f'联接{currency}Y(') for currency in ('美元', '港币', 'USD', 'HKD')),
+])
+def test_inline_shift_rejects_unexplained_or_unsafe_changes(old, new):
+    body = shifted_detail().replace(old, new).encode()
+    with pytest.raises(ValueError, match='DIVIDEND_SHARE_IDENTITY_CHANGED'):
+        exact_navs('007466', body, observed_on=date(2026, 12, 26))
+
+
+def test_shift_requires_extra_share_and_never_moves_backwards():
+    from tests.collector.test_dividend_live_collection import detail
+
+    original = detail('007466').decode()
+    backward = shifted_detail().replace('2030-1050', '2030-1030').replace('2030-1060', '2030-1045')
+    for body in (original.replace('2030-1050', '2030-1060'), backward):
+        with pytest.raises(ValueError, match='DIVIDEND_SHARE_IDENTITY_CHANGED'):
+            exact_navs('007466', body.encode(), observed_on=date(2026, 12, 26))
+
+
 def test_report_schedule_and_same_report_column_three_deviation(trial_collection_calendar):
     assert return_manifest()['benchmark'] == 'DUAL_DOMESTIC_CNY_TOTAL_RETURN'
     sunday = datetime(2026, 11, 8, 10, tzinfo=timezone.utc)

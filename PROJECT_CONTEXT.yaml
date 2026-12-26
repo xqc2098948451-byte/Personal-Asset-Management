@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 209,
-   "summary": "v4.8.1(已上线)+v4.9.0待部署：NOTICE_V11解析/分段checkpoint/离线回放；jobs 0003_latest_definition_run索引加速最新运行与健康检查查询。",
+   "revision": 210,
+   "summary": "v4.9.0(已上线)+v4.9.1待部署：修复007466新增032123(T)份额顺延校验与离线资料重放、021707/022144/023746新增T类概要解析、以及无FA010080更新基金回退FA010070闭环。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -186,8 +186,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 256,
-   "summary": "v4.9.0(待部署): Wave1-3优化加载—input_dates去重、总览渐进渲染、基金池/债券试算/ElementPlus延迟加载；会话绑定弱ETag与披露304、持仓概览共享缓存、债券/策略并行分页与KeepAlive；SQL窗口批查。",
+   "revision": 257,
+   "summary": "v4.9.0(已上线，双端+ETag+zstd/gzip+threads=8); v4.9.1仅升VERSION与文档支持红利T类/FA010070修复。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -630,11 +630,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "dc9f8d647599330936546002401bc6edada9d1d1c4a3411d386a126d08d8885f",
+   "backend": "fdce5585e72d1081c4731c0d85750a309a32182b4c4aaf1c519357bfc33da777",
    "frontend": "90ae57f56c9a1ba368a7ab34922e34ff3fdc631d8fb1010f1593f8ae0581d8be",
    "tooling": "9116d3f346e043c2a89d59283a774144bc82383d1e07a4c8fcf92d6d4083af3f",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "800dfd6da05325f04f8d953ee30367c674625456d2847dd16356b4f48d1b2bfd"
+   "references": "5c1220b1de60432f92049bbbc5260d6a63fe4bf762d0970a04ffc4e33f07265b"
   }
  }
 }

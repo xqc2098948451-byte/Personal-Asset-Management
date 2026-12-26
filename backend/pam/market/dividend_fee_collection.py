@@ -62,6 +62,7 @@ def publish_revision(kind, key, payload, evidence, **kwargs):
 
 
 def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=None, due_codes=None):
+    """The offline replay entry has no collection round. Live callers always supply signals."""
     from pam.jobs.collection_diagnostics import source_result
     from .dividend_data_models import DividendDataRevision
     from .dividend_data_store import current_fee_payloads
@@ -137,6 +138,96 @@ def _recover_archived_fees(store, check, write_guard, *, progress=None, signals=
             source_result(row.key, 'publish', 'OK', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_REPARSED')
             published += 1
             confirm(row.key)
+    if signals is None and progress is None and due_codes is None:
+        from .dividend_live_nav import recover_archived_profiles
+        published += _recover_advisory_fees(store, check, write_guard, at=at)
+        published += recover_archived_profiles(store, check, write_guard, at=at)
+    return published
+
+
+def _unique_archived_update(parent, result, directory, store):
+    """Bind a failed PDF to the unique newest row of a complete update page."""
+    day = result.attempt.slot_at.astimezone(SHANGHAI).date()
+    total, rows = catalog_page(parent, store.read(directory.evidence.body_id), checked_on=day)
+    if not rows or total != len(rows):
+        return None
+    latest_day = max(date.fromisoformat(row['reportSendDate']) for row in rows)
+    candidates = [row for row in rows if date.fromisoformat(row['reportSendDate']) == latest_day]
+    if len(candidates) != 1:
+        return None
+    row = candidates[0]
+    request = DividendEIDRequest('document', parent, offset=row['uploadInfoId'])
+    if (result.attempt.request_key != _request_key(request)
+            or result.evidence.request_url != document_url(str(row['uploadInfoId']))):
+        return None
+    return row
+
+
+def _recover_advisory_fees(store, check, write_guard, *, at):
+    """Only replay a uniquely latest mixed PDF from its own complete update directory."""
+    from .fund_return_models import FundReturnAttempt, FundReturnResult
+
+    failures = FundReturnResult.objects.filter(
+        attempt__request_key__startswith=PREFIX + 'document/', status='FAILED',
+        reason='FUND_RETURN_DIVIDEND_FEE_IDENTITY_UNRESOLVED', completed_at__lte=at,
+        evidence__body__availability='PRESENT').select_related('attempt', 'evidence__body')
+    published = 0
+    shares = catalog()['shares']
+    for result in failures.order_by('-completed_at', '-id').iterator(chunk_size=100):
+        attempt = result.attempt
+        parts = attempt.request_key.split('/')
+        if len(parts) != 4 or parts[2] not in catalog()['parents']:
+            continue
+        parent = parts[2]
+        check()
+        day = attempt.slot_at.astimezone(SHANGHAI).date()
+        query = DividendEIDRequest('summary', parent, start=day - timedelta(days=366), end=day)
+        directories = FundReturnAttempt.objects.filter(
+            request_key__startswith=PREFIX + 'summary/' + parent + '/', slot_at__gte=attempt.slot_at)
+        other = directories.exclude(slot_at=attempt.slot_at, request_key=_request_key(query))
+        if other.exists():
+            continue
+        directory = FundReturnResult.objects.filter(
+            attempt__in=directories, status='SUCCEEDED', reason='FUND_RETURN_DIVIDEND_FEE_CATALOG_PARSED',
+            evidence__request_url=query.url.replace('https://', 'http://', 1),
+            evidence__body__availability='PRESENT', completed_at__lte=attempt.claimed_at).first()
+        if not directory:
+            continue
+        try:
+            result.clean()
+            directory.clean()
+            row = _unique_archived_update(parent, result, directory, store)
+            if row is None or title_share_code(row['reportName'], parent, shares):
+                continue
+            archived = archived_fee_pdf(store, result.evidence.request_url, at=at)
+            if not archived or archived[0].body_id != result.evidence.body_id:
+                continue
+            text = fee_text(cache_root(store), archived[1], extract=extract_pdf, guard=check)
+            advisory = advisory_fee_scope(text, row=row, shares=shares)
+            if not advisory:
+                continue
+            fees = {code: parse_fee(code, text, row=row, body_sha256=result.evidence.body_id)
+                    for code, currency in advisory[0] if currency == 'CNY'}
+        except (OSError, *ERRORS) as exc:
+            record_failure('parse', exc, item=parent)
+            continue
+        for code, fee in fees.items():
+            if not verified_fee(fee):
+                continue
+
+            def commit(save):
+                def write():
+                    check()
+                    latest = latest_revision('FEE', code, utc_now())
+                    if other.exists() or latest and (latest.observed_at >= result.completed_at
+                            or latest.payload['publication_date'] >= fee['publication_date']):
+                        return 0
+                    save()
+                    return 1
+                return run_short_write(write)
+
+            published += publish_revision('FEE', code, fee, result.evidence, observed_at=at,
+                                          write_guard=write_guard, _commit=commit)
     return published
 
 
@@ -200,18 +291,8 @@ def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals,
                 or directory.evidence is None or directory.evidence.body.availability != 'PRESENT'):
             continue
         try:
-            total, rows = catalog_page(parent, store.read(directory.evidence.body_id),
-                                       checked_on=attempt.slot_at.astimezone(SHANGHAI).date())
-            if not rows or total != len(rows):
-                continue
-            latest_day = max(date.fromisoformat(row['reportSendDate']) for row in rows)
-            candidates = [row for row in rows if date.fromisoformat(row['reportSendDate']) == latest_day]
-            if len(candidates) != 1:
-                continue
-            row = candidates[0]
-            request = DividendEIDRequest('document', parent, offset=row['uploadInfoId'])
-            if (attempt.request_key != _request_key(request)
-                    or evidence.request_url != document_url(str(row['uploadInfoId']))):
+            row = _unique_archived_update(parent, result, directory, store)
+            if row is None:
                 continue
             text = fee_text(cache_root(store), store.read(evidence.body_id), extract=extract_pdf, guard=check)
             codes = {code for code, currency in summary_identities(text) if currency == 'CNY'}
@@ -448,10 +529,10 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
 
     selected = sorted((p for p in parents if not progress or due_codes[p]), key=priority)[:MAX_PARENTS_PER_SLOT]
     def page_for(parent, report_type, offset, needed, *, continuing, expected=None, seen=()):
-        options = dict(start=checked_on - timedelta(days=366), end=checked_on, offset=offset)
-        if extension:
-            options.update(start=FEE_HISTORY_START, report_type=report_type)
-        request = DividendEIDRequest('summary', parent, **options)
+        full_history = bool(extension) or report_type == 'FA010070'
+        start = FEE_HISTORY_START if full_history else checked_on - timedelta(days=366)
+        request = DividendEIDRequest('summary', parent, start=start, end=checked_on,
+                                     offset=offset, report_type=report_type)
         # Only a budget continuation can resume a directory already archived for
         # this day's exact query. Ordinary checks always refresh the directory.
         prior = None
@@ -473,7 +554,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         try:
             body = store.read(evidence.body_id)
             total, rows = catalog_page(parent, body, checked_on=checked_on,
-                                       report_type=report_type, full_history=bool(extension))
+                                       report_type=report_type, full_history=full_history)
             if len(rows) != min(20, total - offset):
                 raise ValueError('DIVIDEND_FEE_CATALOG_INCOMPLETE')
             if expected is not None and total != expected or any(row['uploadInfoId'] in seen for row in rows):
@@ -486,7 +567,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
             finish(attempt, evidence, status='SUCCEEDED', reason='DIVIDEND_FEE_CATALOG_PARSED')
             if progress:
                 check()
-                progress.remember_versions(parent, body, include_initial=bool(extension))
+                progress.remember_versions(parent, body, include_initial=full_history)
         return total, rows
 
     catalogs = []
@@ -522,7 +603,10 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         rows = []
         seen = set()
         complete = True
-        for report_type in (('FA010080', 'FA010070') if extension else ('FA010080',)):
+        # Only a validated empty update directory justifies looking for the
+        # initial filing. A broken page or unreadable update must not fall back.
+        include_initial = extension is not None or (bool(needed) and first[0] == 0)
+        for report_type in (('FA010080', 'FA010070') if include_initial else ('FA010080',)):
             page = first if report_type == 'FA010080' else page_for(
                 parent, report_type, 0, needed, continuing=continuing, seen=seen)
             if page is None:

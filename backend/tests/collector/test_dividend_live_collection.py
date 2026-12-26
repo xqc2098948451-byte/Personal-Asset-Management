@@ -334,6 +334,48 @@ def test_weekly_profile_and_scoped_nav_publish_independently(env, monkeypatch):
     assert Observation.objects.count() == 1
 
 
+@pytest.mark.parametrize('newer', [False, True])
+def test_offline_shifted_profile_replay_preserves_failure_and_newer_details(env, monkeypatch, newer):
+    from pam.market import archive_replay, dividend_live_scope, dividend_fee_scope, dividend_live_collection
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult
+    from pam.market.models import Observation
+    from tests.unit.test_dividend_live_pipeline import shifted_detail
+
+    body = shifted_detail().encode()
+    monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('007466',))
+    monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: SLOT)
+    args = dict(slot=SLOT, codes=new_codes(), store=env['store'], owners=env['owners'],
+                guard=lambda: None, write_guard=lambda: None, work='metadata', transport=Reader(body))
+    with monkeypatch.context() as old:
+        def reject(*args, **kwargs):
+            raise ValueError('DIVIDEND_SHARE_IDENTITY_CHANGED')
+        old.setattr('pam.market.dividend_live_nav.verified_detail', reject)
+        assert run_collection(**args)['failed'] == 1
+    failure = FundReturnResult.objects.get(status='FAILED')
+    assert failure.reason == 'FUND_RETURN_DIVIDEND_PARSE_FAILED'
+    if newer:
+        later = SLOT + timedelta(hours=1)
+        monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: later)
+        assert run_collection(**dict(args, slot=later, transport=Reader(detail('007466'), later)))['profiles'] == 1
+    for scope in (dividend_live_scope, dividend_fee_scope):
+        monkeypatch.setattr(scope, 'enabled', lambda: True)
+        monkeypatch.setattr(scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(archive_replay.dividend, 'utc_now', lambda: SLOT + timedelta(hours=2))
+    monkeypatch.setattr('pam.market.eid_transport.EIDHTTP.get', lambda *a, **kw: pytest.fail('unexpected HTTP'))
+    for count in (0 if newer else 1, 0):
+        result = archive_replay.replay_archived_parses(store=env['store'], guard=lambda: None)
+        assert result['dividend']['published'] == count
+    saved = DividendDataRevision.objects.get(kind='PROFILE', key='007466')
+    saved.clean()
+    assert saved.payload['unadmitted_share_codes'] == ([] if newer else ['032123'])
+    assert (saved.evidence_id == failure.evidence_id) == (not newer)
+    assert not Observation.objects.exists()
+    assert FundReturnAttempt.objects.count() == 1 + int(newer)
+    failure.refresh_from_db()
+    assert failure.status == 'FAILED' and env['store'].read(failure.evidence.body_id) == body
+
+
 def test_split_nav_keeps_valid_sibling_when_another_exact_share_is_malformed(env,monkeypatch):
     from pam.market import dividend_live_collection as collector, dividend_live_scope
     from pam.market.models import Observation

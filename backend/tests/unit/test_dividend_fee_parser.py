@@ -235,6 +235,58 @@ def test_unrecognised_text_between_share_and_rate_keeps_the_fee_ambiguous(footer
     assert a['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
 
 
+def december_advisory(parent):
+    from tests.unit.test_advisory_fee_documents import document
+
+    prefix, tail, t_code = {
+        '021707': ('富国中证红利低波动ETF发', '起式联接', '030331'),
+        '023746': ('华富新华中诚信红利价值', '指数', '032113'),
+        '022144': ('银华中证高股息策略ETF发', '起式联接', '032056'),
+    }[parent]
+    members = [('022144', 'A'), ('022145', 'C')] if parent == '022144' else []
+    if parent == '023746':
+        fields = f'基金简称T{prefix}基金代码T{t_code}\n{tail}T'
+    else:
+        fields = ''.join(f'下属基金简称{prefix}下属基金交易代码{code}\n{tail}{kind}\n'
+                         for code, kind in members + [(t_code, 'T')])
+    text = document(parent, fields).replace(
+        f'基金简称 示例基金 基金代码 {parent}', f'基金简称{prefix}基金代码{parent}\n{tail}')
+    if members:
+        text += '\n（三）基金运作综合费用测算\n' + ''.join(
+            f'{prefix}{tail}{kind}\n基金运作综合费率（年化）\n{rate}%\n'
+            for kind, rate in [('A', '0.4'), ('C', '0.6'), ('T', '0.9')]) + '四、风险揭示'
+    row = dict(fundCode=parent, reportSendDate='2026-12-03', reportName=text.splitlines()[0],
+               reportCode='FA010080', tableName='PDF', uploadInfoId=1600000 + int(t_code))
+    return text, row
+
+
+@pytest.mark.parametrize('parent,admitted,extra', [
+    ('021707', [], {'030331': '富国中证红利低波动ETF发起式联接T'}),
+    ('023746', [], {'032113': '华富新华中诚信红利价值指数T'}),
+    ('022144', [('022144', 'CNY'), ('022145', 'CNY')], {'032056': '银华中证高股息策略ETF发起式联接T'}),
+])
+def test_december_wrapped_advisory_scope(parent, admitted, extra):
+    from pam.market.dividend_fee_parser import parse_fee
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.eid_fee_document import advisory_fee_scope, publication_date
+
+    text, row = december_advisory(parent)
+    shares = catalog()['shares']
+    assert publication_date(text) == row['reportSendDate']
+    assert advisory_fee_scope(text, row=row, shares=shares) == (admitted, extra)
+    for code, _ in admitted:
+        fee = parse_fee(code, text, row=row, body_sha256='a'*64)
+        assert fee['publication_date'] == fee['catalog_row']['reportSendDate'] == '2026-12-03'
+        assert fee['comprehensive_rate'] == {'022144': '0.4', '022145': '0.6'}[code]
+    with pytest.raises(ValueError):
+        parse_fee(next(iter(extra)), text, row=row, body_sha256='a'*64)
+    for invalid, source in ((text, row | dict(reportSendDate='2026-12-02')),
+                            (text.replace('人民币', '美元'), row),
+                            (text.replace(next(iter(extra)), parent), row)):
+        with pytest.raises(ValueError, match='EID_FEE_ADVISORY_IDENTITY'):
+            advisory_fee_scope(invalid, row=source, shares=shares)
+
+
 def advisory_c_summary():
     from tests.unit.test_advisory_fee_documents import DIVIDEND, document
 

@@ -140,13 +140,96 @@ def verified_detail(parent, body, *, observed_on, nav_codes=None):
     expected = {code: row for code, row in data['shares'].items() if row['parent_code'] == parent}
     if not set(expected) <= set(found):
         raise ValueError('DIVIDEND_SHARE_SET_CHANGED')
+    shifted = []
     for code, row in expected.items():
         actual = found[code]
         if (not actual['share_name'].endswith(row['share_class'])
                 or any(token in actual['share_name'] for token in ('美元', '港币', 'USD', 'HKD'))
-                or actual['classification'] != row['classification']):
+                or actual['classification'] < row['classification']):
+            raise ValueError('DIVIDEND_SHARE_IDENTITY_CHANGED')
+        if actual['classification'] != row['classification']:
+            shifted.append(actual['classification'])
+    if shifted:
+        # EID can insert an unadmitted class before existing shares. The
+        # ordinals may advance, but the relative order of admitted codes cannot.
+        positions = {code: row['classification'] for code, row in found.items()}
+        extras = found.keys() - data['shares'].keys()
+        if (not all(re.fullmatch(r'2030-[0-9]{4}', value) for value in positions.values())
+                or len(set(positions.values())) != len(found)
+                or not any(positions[code] < min(shifted) for code in extras)
+                or sorted(expected, key=lambda code: expected[code]['classification'])
+                != sorted(expected, key=positions.__getitem__)):
             raise ValueError('DIVIDEND_SHARE_IDENTITY_CHANGED')
     return result
+
+
+def recover_archived_profiles(store, guard, write_guard, *, at):
+    """Recheck failed metadata details without replaying NAVs or changing receipts."""
+    from zoneinfo import ZoneInfo
+    from django.core.exceptions import ValidationError
+    from django.db.models import Exists, OuterRef, Q
+    from pam.core.transactions import run_short_write
+    from pam.jobs.collection_diagnostics import record_failure
+    from . import dividend_live_scope
+    from .dividend_data_models import DividendDataRevision
+    from .dividend_data_store import profile_from_detail, publish_revision, revision_hash
+    from .fund_return_models import FundReturnAttempt, FundReturnResult
+
+    if not dividend_live_scope.enabled():
+        return 0
+
+    def check():
+        guard()
+        dividend_live_scope.recheck_config()
+        dividend_live_scope.require_live_setting()
+
+    check()
+    newer = FundReturnAttempt.objects.filter(request_key=OuterRef('attempt__request_key'),
+                                            slot_at__gt=OuterRef('attempt__slot_at'))
+    failures = FundReturnResult.objects.filter(
+        ~Exists(newer), attempt__request_key__startswith='dividend-metadata/',
+        status='FAILED', reason='FUND_RETURN_DIVIDEND_PARSE_FAILED', completed_at__lte=at,
+        evidence__body__availability='PRESENT').select_related('attempt', 'evidence__body')
+    published = 0
+    for result in failures:
+        check()
+        attempt = result.attempt
+        parent = attempt.request_key.removeprefix('dividend-metadata/')
+        if parent not in catalog()['parents']:
+            continue
+        url = DividendEIDRequest('detail', parent).url
+        if result.evidence.request_url not in (url, url.replace('https://', 'http://', 1)):
+            continue
+        try:
+            result.clean()
+            payload = profile_from_detail(parent, store.read(result.evidence.body_id),
+                                          observed_on=attempt.slot_at.astimezone(ZoneInfo('Asia/Shanghai')).date())
+        except (OSError, ValueError, TypeError, KeyError, ValidationError) as exc:
+            record_failure('parse', exc, item=parent)
+            continue
+
+        # Other historical parse failures require separate review.
+        shares = catalog()['shares']
+        if not any(row['classification'] != shares[row['code']]['classification'] for row in payload['shares']):
+            continue
+        digest = revision_hash('PROFILE', parent, payload, result.evidence)
+
+        def commit(save):
+            def write():
+                check()
+                if (FundReturnAttempt.objects.filter(request_key=attempt.request_key,
+                                                      slot_at__gt=attempt.slot_at).exists()
+                        or DividendDataRevision.objects.filter(
+                            Q(observed_at__gte=result.completed_at) | Q(payload_hash=digest),
+                            kind='PROFILE', key=parent).exists()):
+                    return 0
+                save()
+                return 1
+            return run_short_write(write)
+
+        published += publish_revision('PROFILE', parent, payload, result.evidence,
+                                      observed_at=at, write_guard=write_guard, _commit=commit)
+    return published
 
 
 def exact_navs(parent, body, *, observed_on, nav_codes=None):

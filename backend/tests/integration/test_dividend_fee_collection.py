@@ -17,14 +17,15 @@ FIXTURES = Path(__file__).parents[1] / 'fixtures/dividend_fees'
 
 class Request:
     """Only substitutes request admission while its separate scope is integrated."""
-    def __init__(self, kind, code, start=None, end=None, offset=0):
+    def __init__(self, kind, code, start=None, end=None, offset=0, report_type='FA010080'):
+        self.report_type = report_type
         self.kind, self.code, self.start, self.end, self.offset = kind, code, start, end, offset
 
     @property
     def url(self):
         if self.kind == 'summary':
             return ('https://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do'
-                    '?fixture=' + self.code + '&offset=' + str(self.offset))
+                    '?fixture=' + self.code + '&offset=' + str(self.offset) + '&type=' + self.report_type)
         return ('https://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do'
                 '?instanceid=' + str(self.offset))
 
@@ -34,11 +35,13 @@ class Reader:
 
     def __init__(self, rows, bodies=None):
         self.rows, self.bodies, self.calls = rows, bodies or {}, []
+        self.initial_calls = []
         self.fetched_at = SLOT + timedelta(seconds=30)
 
     def get(self, request, *, guard):
         guard()
-        self.calls.append((request.kind, request.code, request.offset))
+        calls = self.initial_calls if request.report_type == 'FA010070' else self.calls
+        calls.append((request.kind, request.code, request.offset))
         body = (json.dumps(dict(iTotalRecords=len(self.rows[request.code]),
                                 aaData=self.rows[request.code][request.offset:request.offset + 20])).encode()
                 if request.kind == 'summary' else self.bodies.get(request.offset, b'%PDF-original'))
@@ -242,6 +245,7 @@ def test_oldest_parent_receives_next_bounded_round_after_restart(env, setup_coll
     reader = Reader({code: [] for code in parents})
     run(collector, env, reader, parents=parents)
     assert reader.calls == [('summary', '009051', 0)]
+    assert reader.initial_calls == [('summary', '009051', 0)]
     later = SLOT + timedelta(hours=1)
     monkeypatch.setattr(collector, 'utc_now', lambda: later + timedelta(seconds=30))
     reader.get = lambda request, guard: (reader.calls.append((request.kind, request.code, request.offset)) or
@@ -513,6 +517,145 @@ def test_request_budget_defers_incomplete_latest_group_without_publishing_partia
     assert revisions == {}
     deferred = FundReturnResult.objects.get(evidence__request_url__contains='instanceid=')
     assert (deferred.status, deferred.reason) == ('UNCHANGED', 'FUND_RETURN_DIVIDEND_FEE_BUDGET_DEFERRED')
+
+@pytest.mark.parametrize('ambiguous', [False, True])
+def test_offline_december_mixed_advisory_needs_unique_latest_directory(env, monkeypatch, ambiguous):
+    from pam.market import archive_replay, dividend_fee_collection as collector
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult
+    from tests.unit.test_dividend_fee_parser import december_advisory
+
+    slot = SLOT.replace(month=12, day=26)
+    monkeypatch.setattr('pam.jobs.formal_collection_scope.formal_policy_active', lambda: True)
+    parents = ('021707', '022144', '023746')
+    scope = collector.catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={p: scope['parents'][p] for p in parents},
+        shares={c: s for c, s in scope['shares'].items() if s['parent_code'] in parents}))
+    monkeypatch.setattr(collector.dividend_fee_scope, 'enabled', lambda: True)
+    monkeypatch.setattr(collector.dividend_fee_scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(collector, 'utc_now', lambda: slot + timedelta(seconds=30))
+    texts, rows, bodies = {}, {}, {}
+    for parent in parents:
+        text, row = december_advisory(parent)
+        rows[parent] = [row]
+        if ambiguous and parent == '022144':
+            rows[parent].append(dict(row, uploadInfoId=1700000))
+        for item in rows[parent]:
+            body = b'%PDF-' + str(item['uploadInfoId']).encode()
+            bodies[item['uploadInfoId']] = body
+            texts[body] = text
+    reader = Reader(rows, bodies)
+    reader.fetched_at = collector.utc_now()
+    monkeypatch.setattr(collector, 'extract_pdf', texts.__getitem__)
+    with monkeypatch.context() as old:
+        old.setattr(collector, 'advisory_fee_scope', lambda *a, **kw: None)
+        result = collector.run_collection(slot=slot, parents=parents, store=env['store'],
+            guard=lambda: None, write_guard=lambda: None, transport=reader)
+        assert result['failed'] == len(bodies)
+    assert not DividendDataRevision.objects.exists()
+    attempts = FundReturnAttempt.objects.count()
+    monkeypatch.setattr(collector, 'utc_now', lambda: slot + timedelta(minutes=20))
+    monkeypatch.setattr('pam.market.eid_transport.EIDHTTP.get', lambda *a, **kw: pytest.fail('unexpected HTTP'))
+    for expected in (0 if ambiguous else 2, 0):
+        result = archive_replay.replay_archived_parses(store=env['store'], guard=lambda: None)
+        assert result['dividend']['published'] == expected
+    assert set(DividendDataRevision.objects.values_list('key', flat=True)) == (
+        set() if ambiguous else {'022144', '022145'})
+    assert FundReturnAttempt.objects.count() == attempts
+    assert FundReturnResult.objects.filter(status='FAILED',
+        reason='FUND_RETURN_DIVIDEND_FEE_IDENTITY_UNRESOLVED').count() == len(bodies)
+
+
+def test_december_empty_updates_recheck_archived_initial_pdfs_per_parent(env, monkeypatch):
+    from pam.api.collection_lane_health import _dividend_fee_month_complete
+    from pam.market import dividend_fee_collection as collector
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.dividend_data_store import current_fee_payloads, verified_fee
+    from pam.market.fund_return_models import FundReturnResult
+    from pam.market.fund_return_store import archive_evidence
+    from tests.unit.test_dividend_fee_parser import combined_summary, december_advisory
+
+    slot = SLOT.replace(month=12, day=26)
+    monkeypatch.setattr('pam.jobs.formal_collection_scope.formal_policy_active', lambda: True)
+    now = slot + timedelta(seconds=30)
+    initial = ('025432', '025570', '026671', '028257', '029088')
+    parents = ('022144', *initial)
+    scope = collector.catalog()
+    shares = {k: v for k, v in scope['shares'].items() if v['parent_code'] in parents}
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={p: scope['parents'][p] for p in parents}, shares=shares))
+    monkeypatch.setattr(collector.dividend_fee_scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(collector.monthly, 'active', lambda slot: True)
+    monkeypatch.setattr(collector.monthly, 'regular_fee_slot', lambda *args: True)
+    monkeypatch.setattr(collector.monthly.calendar, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(collector, 'utc_now', lambda: now)
+    assert collector.dividend_fee_scope.catalog_extension() is None
+    rows, documents, calls = {}, {}, []
+    for parent in parents:
+        codes = sorted(c for c, v in shares.items() if v['parent_code'] == parent)
+        if parent in initial:
+            name = shares[parent]['share_name'][:-1]
+            tables = ''.join(f'{name}{kind}\n基金运作综合费率（年化）\n{rate}%\n'
+                             for kind, rate in [('A', '0.4'), ('C', '0.6')])
+            text, row = combined_summary(name, codes, tables if parent != '028257' else '无。')
+            text = text.replace('2026年', '2025年')
+            row.update(reportCode='FA010070', tableName='PDF', uploadInfoId=int(parent),
+                       reportSendDate='2025-10-20')
+        else:
+            text, row = december_advisory(parent)
+        rows[parent] = row
+        body = b'%PDF-' + parent.encode()
+        documents[body] = text
+        evidence = archive_evidence(body=body, url=collector.document_url(str(row['uploadInfoId'])),
+            captured_at=SLOT if parent in initial else slot - timedelta(days=2),
+            store=env['store'], write_guard=lambda: None)
+        if parent in initial:
+            for code in codes:
+                fee = collector.parse_fee(code, text, row=row, body_sha256=evidence.body_id)
+                assert verified_fee(fee)
+                collector.publish_revision('FEE', code, fee, evidence, observed_at=SLOT)
+
+    class DirectoryOnly:
+        def get(self, request, *, guard):
+            guard()
+            assert request.kind == 'summary' and request.end == slot.date()
+            calls.append((request.code, request.report_type))
+            if request.report_type == 'FA010070':
+                assert request.code in initial and request.start == collector.FEE_HISTORY_START
+            else:
+                assert request.start == slot.date() - timedelta(days=366)
+            row = rows[request.code]
+            batch = [row] if row['reportCode'] == request.report_type else []
+            return PublicResponse(json.dumps(dict(iTotalRecords=len(batch), aaData=batch)).encode(), {},
+                                  request.url.replace('https://', 'http://', 1), now)
+
+    monkeypatch.setattr(collector, 'extract_pdf', documents.__getitem__)
+    previous = collector.monthly.Progress('dividend-fees', slot - timedelta(days=1), lambda: None)
+    assert previous.claim(sorted(shares))
+    result = collector.run_collection(slot=slot, parents=parents, store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=DirectoryOnly())
+    assert sorted(calls) == sorted([(p, 'FA010080') for p in parents] + [(p, 'FA010070') for p in initial])
+    assert result['cached'] == len(parents) and result['attempted'] == len(calls)
+    assert result['failed'] == result['monthly_pending'] == 0
+    assert result['status'] == 'COMPLETED' and result['published'] == 2
+    assert DividendDataRevision.objects.count() == len(shares)
+    receipts = FundReturnResult.objects.filter(attempt__slot_at=slot, status='UNCHANGED', reason__in=(
+        'FUND_RETURN_DIVIDEND_FEE_PARSED', 'FUND_RETURN_DIVIDEND_FEE_NOT_AVAILABLE'))
+    assert {r.attempt.request_key.split('/')[-1] for r in receipts} == set(shares)
+    current = current_fee_payloads(now)
+    assert set(current) == set(shares) and all(map(verified_fee, current.values()))
+    assert _dividend_fee_month_complete(current, now, read_progress=False)
+    progress = collector.monthly.Progress('dividend-fees', slot, lambda: None)
+    assert all(progress.complete(code) for code in shares)
+    assert all(progress.read()['items'][code]['debt'] is False for code in shares)
+    # Simulate an interrupted progress write. Same-month per-share receipts
+    # prove the recheck even though the accepted revisions are from November.
+    assert progress.claim(sorted(shares), recheck=set(shares))
+    assert not _dividend_fee_month_complete(current, now)
+    assert collector._recover_archived_fees(env['store'], lambda: None, lambda: None, progress=progress) == 0
+    assert _dividend_fee_month_complete(current, now)
+
 
 @pytest.mark.parametrize('paged', [False, True])
 def test_extended_target_uses_both_catalogues_and_latest_exact_share_from_all_dates(env, monkeypatch, paged):

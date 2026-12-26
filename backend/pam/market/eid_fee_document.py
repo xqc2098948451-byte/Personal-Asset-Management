@@ -50,8 +50,8 @@ def publication_date(text):
 # Only move reviewed name endings, never arbitrary text from the next field.
 _NAME_TAIL = (
     r'(?P<tail>(?:数|指数)?(?:发起式?)?\(QDII(?:-LOF)?(?:-FOF)?\)'
-    r'|100ETF联接|式联接|联接|接|基金|发起式|数发起|动100指数发起式|ETF联接发起式'
-    r'|发起式联接|略ETF发起式联接|低波动ETF联接|ETF联接|利低波动指数)')
+    r'|略ETF发起式联接|动100指数发起式|100ETF联接|低波动ETF联接|ETF联接发起式'
+    r'|利低波动指数|发起式联接|ETF联接|起式联接|式联接|发起式|数发起|联接|基金|指数|接)')
 _NEXT_FIELD = r'(?=基金简称[A-Z]|基金管理人|基金托管人|基金合同生效日|运作方式|交易币种|下属基金|份额简称|$)'
 _WRAPPED_PARENT = re.compile(
     r'(?<!下属)基金简称(?P<name>(?:(?!简称|代码).){1,150}?)基金代码(?P<code>[0-9]{6})'
