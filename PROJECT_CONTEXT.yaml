@@ -187,7 +187,7 @@
   {
    "id": "api-ui",
    "revision": 261,
-   "summary": "v4.10.0待上线：数据血缘7层簇叠SVG图谱、影响清单与只读system-lineage-v1(含5项评审P1/P2整改与窄查询预算)，保持旧健康/时间线接口兼容。",
+   "summary": "已双端上线v4.10.0(1ca32bee,Android 4.10.0/59)：数据血缘7层簇叠SVG图谱、影响清单与只读system-lineage-v1(含5项评审P1/P2整改与窄查询预算)。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -640,7 +640,7 @@
    "frontend": "8dfe0740864f9ad8bb98e966394ae0d7c1b4d82a5cceb35df832bb5b07d5619f",
    "tooling": "9116d3f346e043c2a89d59283a774144bc82383d1e07a4c8fcf92d6d4083af3f",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "471fc8cbafeae2c766fb27055e12ea29cbead185b49fe81db91e7643a915d32b"
+   "references": "e78370979b1f2a50ccdb87ed40a0abfcaf7fef8ad661cb630e8b4781084fb203"
   }
  }
 }
