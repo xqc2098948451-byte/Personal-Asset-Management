@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { monitorJobs, type Timeline, type Health } from './contracts'
 import { bucketLabel } from './monitor-series'
 import { collectionJobLane, scheduleRoot } from './problem-first'
-import { buildTopology, portfolioSummary, verdictLabels, type Diagnosis, type Topology } from './monitor-topology'
+import { buildTopology, portfolioSummary, verdictLabels, type Diagnosis, type LineageTopology } from './monitor-topology'
 import RunTracePanel from './RunTracePanel.vue'
 import { marketDataRetention } from './formal-task-catalog'
 import type { MonitorTaskRow } from './formal-task-catalog'
@@ -22,7 +22,7 @@ const props = defineProps<{
   locateSequence?: number
   openTask?: { lane: string; trace?: boolean; jobKey?: string; runId?: string } | null
   topology?: boolean
-  graph?: Topology
+  graph?: LineageTopology
   timeline?: Timeline
   cursorAt?: string | null
   historical?: boolean
@@ -33,7 +33,7 @@ const props = defineProps<{
   formalHistory?: Check[] | null
   reviewPurchaseNotices?: boolean
 }>()
-const emit = defineEmits<{ requestHistory: []; inspectCell: [at: string, id: string]; purchaseReviewCommitted: []; selectLane: [lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string }]; clearLane: [] }>()
+const emit = defineEmits<{ requestHistory: []; inspectCell: [at: string, id: string]; purchaseReviewCommitted: []; selectLane: [lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string; branch?: string }]; clearLane: [] }>()
 const reviewPools = { 'dividend-announcements': 'DIVIDEND', 'gold-announcements': 'GOLD' } as const
 function reviewPool(check: Check) {
   if (!props.reviewPurchaseNotices || props.historical || props.unconnected?.has(check.lane)
@@ -65,7 +65,7 @@ const sourceNames: Record<string, string> = {
   'fund-returns': '证监会基金披露 · Vanguard · Invesco · 外汇局',
   'fund-returns-SP500': '证监会基金披露 · Vanguard（VOO） · 国家外汇管理局',
   'fund-returns-NASDAQ100': '证监会基金披露 · Invesco（QQQM） · 国家外汇管理局',
-  'dividend-returns': '证监会基金披露 · 中证指数 · 华证指数', 'gold-returns': '证监会基金披露 · 上海黄金交易所',
+  'dividend-returns': '证监会基金披露同表对比', 'gold-returns': '证监会基金披露 · 上海黄金交易所',
 }
 const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
 function sourceLabel(lane: Lane) {
@@ -132,22 +132,26 @@ function laneStatus(lane: Check) {
   return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', UNKNOWN: '待核验' }[lane.status]
 }
 const diagnostics = computed(() => {
-  const result = new Map<string, Diagnosis>()
+  const result = new Map<string, Diagnosis[]>()
   if (!props.topology) return result
   const graph = props.graph ?? buildTopology(props.lanes, null, props.jobVersions ?? new Map())
   for (const [id, d] of graph.diagnoses?.entries() ?? []) {
     if (!d.lane || id.startsWith('source:')) continue
-    if (!result.has(d.lane) || d.primaryFaultStage === 'dataset' || d.codes.length) result.set(d.lane, d)
+    const branches = result.get(d.lane) ?? []
+    branches.push(d)
+    result.set(d.lane, branches)
   }
   return result
 })
 function abnormal(lane: Lane) {
   return props.topology && ['异常', '失败', '部分成功'].includes(laneStatus(lane))
 }
-function jump(lane: string, id?: string) {
-  const diagnosis = diagnostics.value.get(lane)
+function jump(lane: string, branch?: Diagnosis, id?: string) {
+  const branches = diagnostics.value.get(lane) ?? []
+  const diagnosis = branch ?? branches.find(d => d.primaryFaultStage && d.primaryFaultStage !== 'source') ??
+    branches.find(d => d.primaryFaultStage) ?? branches[0]
   const fault = diagnosis?.stages.find(s => s.type === diagnosis.primaryFaultStage)
-  emit('selectLane', lane, true, { fullChain: true, nodeId: id ?? fault?.nodeId })
+  emit('selectLane', lane, true, { fullChain: true, nodeId: id ?? fault?.nodeId, branch: diagnosis?.component })
 }
 const statuses = computed(() => [...new Set(props.lanes.map(laneStatus))])
 const scoped = computed(() => props.lanes.filter(lane =>
@@ -392,14 +396,20 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         <tr v-for="lane in section.rows" :key="lane.lane" class="task-row" role="row" :data-status="laneStatus(lane)">
           <th class="task-identity" scope="row" role="rowheader"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small><small v-if="formal" class="task-schedule">{{ scheduleLabel(lane) }}</small>
             <small v-if="lane.held_equity_count != null">{{ portfolioSummary(lane) }}</small>
-            <div v-if="abnormal(lane)" class="micro" role="group" :aria-label="lane.name + '故障血缘'">
-              <button v-for="step in diagnostics.get(lane.lane)?.stages" :key="step.type" type="button"
-                :disabled="!step.nodeId" :class="{ fault: step.type === diagnostics.get(lane.lane)?.primaryFaultStage }"
-                :aria-label="step.label + ' · ' + verdictLabels[step.status]" @click="jump(lane.lane, step.nodeId)">
-                {{ step.type === diagnostics.get(lane.lane)?.primaryFaultStage ? '!' : '' }}{{ step.label }}
-              </button>
-              <span>{{ diagnostics.get(lane.lane)?.codes.slice(0, 3).join(' · ') }}</span>
-            </div>
+            <template v-if="abnormal(lane)">
+              <div v-for="diagnosis in diagnostics.get(lane.lane)" :key="diagnosis.component ?? diagnosis.jobKey"
+                class="micro" role="group" :aria-label="lane.name + '故障血缘'">
+                <span v-if="(diagnostics.get(lane.lane)?.length ?? 0) > 1">
+                  {{ lane.source_checks?.find(check => check.lane === diagnosis.component)?.name ?? diagnosis.component }}
+                </span>
+                <button v-for="step in diagnosis.stages" :key="step.type" type="button"
+                  :disabled="!step.nodeId" :class="{ fault: step.type === diagnosis.primaryFaultStage }"
+                  :aria-label="step.label + ' · ' + verdictLabels[step.status]" @click="jump(lane.lane, diagnosis, step.nodeId)">
+                  {{ step.type === diagnosis.primaryFaultStage ? '!' : '' }}{{ step.label }}
+                </button>
+                <span>{{ diagnosis.codes.slice(0, 3).join(' · ') }}</span>
+              </div>
+            </template>
           </th>
           <td class="task-reading" role="cell"><span class="mobile-label" aria-hidden="true">计划轮次</span><span class="number">{{ slot(lane) }}</span></td>
           <td class="task-state" role="cell"><span class="outcome" :data-outcome="laneStatus(lane)">{{ laneStatus(lane) }}</span></td>

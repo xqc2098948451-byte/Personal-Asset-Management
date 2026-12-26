@@ -17,7 +17,8 @@ const expiredCodes = new Set(['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRE
 type SessionRole = 'ACCOUNT_ADMIN' | 'INVESTOR'
 type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }
 export type StatementChannel = 'PDF_UPLOAD' | 'WECHAT_DOWNLOAD' | 'EML_ATTACHMENT'
-type ApiResponse = Pick<Response, 'status' | 'ok' | 'headers' | 'json'>
+type ApiResponse = Pick<Response, 'status' | 'ok' | 'headers' | 'json' | 'text'>
+const lineagePath = '/api/v1/system/monitor/lineage/'
 const readTimeout = 30_000
 
 // Some market responses include owner bindings. Revalidate within this session only.
@@ -74,6 +75,7 @@ async function nativeRequest(path: string, method: 'GET' | 'POST', headers: Reco
     headers: new Headers(response.headers),
     // Android decodes JSON content types itself and returns raw text for other responses.
     json: async () => typeof data === 'string' ? JSON.parse(data) : data,
+    text: async () => typeof data === 'string' ? data : '',
   }
 }
 
@@ -85,6 +87,7 @@ const record = (value: unknown) => optionalRecord(value) ?? {}
 
 function monitorSchema(version: unknown) {
   return version === 'system-monitor-v1' || version === 'system-monitor-v2' || version === 'system-monitor-v3'
+    || version === 'system-lineage-v1'
 }
 
 export class ApiClient {
@@ -154,7 +157,9 @@ export class ApiClient {
 
   private async send<T>(path: string, options: RequestOptions, pdf?: { file: Blob; channel: StatementChannel }): Promise<T> {
     const method = options.method ?? 'GET'
-    const headers: Record<string, string> = { Accept: 'application/json' }
+    const csvExport = method === 'GET' && path.startsWith(lineagePath + '?')
+      && new URLSearchParams(path.slice(lineagePath.length)).get('export') === 'csv'
+    const headers: Record<string, string> = { Accept: csvExport ? 'text/csv' : 'application/json' }
     const session = this.state.sessionEpoch
     const isApiRequest = path.startsWith('/api/v1/')
     const accountId = isApiRequest ? this.state.accountId : null
@@ -186,7 +191,7 @@ export class ApiClient {
     const cacheKey = marketPaths.has(path.split('?')[0]!)
       ? `market:${this.state.sessionEpoch}:${accountId}:${path}`
       : monitor || disclosures ? `${version}:${accountId}:${path}` : `${version}:${path}`
-    const mayCache = method === 'GET' && isApiRequest
+    const mayCache = method === 'GET' && isApiRequest && !csvExport
       && !/\/(?:history|auth|admin)\//.test(path)
       && !/\/(?:state|context|command-context|calibration-context|trial)\//.test(path)
     const prior = mayCache ? this.conditional.get(cacheKey) : undefined
@@ -236,6 +241,13 @@ export class ApiClient {
           Object.assign(meta, { safety_checked_at: checked, safety_valid_until: until })
         }
         return cached as T
+      }
+      if (csvExport && response.ok) {
+        if (!/^text\/csv(?:;|$)/i.test(response.headers.get('Content-Type') ?? '')) throw new ApiError(0, 'INVALID_RESPONSE')
+        const csv = await response.text()
+        assertSession()
+        if (!csv || timedOut || version !== this.readVersion) throw new ApiError(0, 'INVALID_RESPONSE')
+        return new Blob(['\uFEFF', csv.replace(/^\uFEFF/, '')], { type: 'text/csv;charset=utf-8' }) as T
       }
       let value: unknown
       let wire: string | undefined
@@ -369,3 +381,13 @@ export class ApiClient {
 }
 
 export const api = new ApiClient()
+
+export function fetchSystemMonitorLineage(params: URLSearchParams) {
+  return api.request(lineagePath + '?' + params)
+}
+
+export function downloadSystemMonitorLineageCsv(params: URLSearchParams) {
+  const query = new URLSearchParams(params)
+  query.set('export', 'csv')
+  return api.request<Blob>(lineagePath + '?' + query)
+}

@@ -2,12 +2,18 @@ import { errorSummary, isService, operationalLabel, operationalReason, retryHint
 import { readAdminHealth, type AdminHealth } from './contracts'
 import { formalJobName, type MonitorTaskRow } from './formal-task-catalog'
 import { collectionImpact, monitorEvidence, monitorLaneFailure, collectionJobLane, scheduleRoot, type MonitorProblem } from './problem-first'
+import { historicalGraph } from './monitor-series'
 import { bondQuoteSources } from './bond-collection'
 
-export type EntityType = 'source' | 'job' | 'dataset' | 'consumer' | 'service'
-export type Hops = 1 | 'full'
+export type EntityType = 'host' | 'source' | 'job' | 'dataset' | 'derived' | 'consumer' | 'service'
+export type Hops = 1 | 2 | 3 | 'full'
+export type Direction = 'both' | 'upstream' | 'downstream'
+export type ImpactLevel = 'DIRECT_FAILURE' | 'CONFIRMED_IMPACT' | 'POTENTIAL_IMPACT' | 'UNAFFECTED' | 'UNKNOWN'
+export type EvidenceGrade = 'CONSUMPTION_CONFIRMED' | 'RUN_RECEIPT' | 'WINDOW_MATCH' | 'DECLARED'
+type Manifest = NonNullable<AdminHealth['collectors']['lineage']>
+type Link = NonNullable<Manifest['extra_links']>[number]
 export type Evidence = 'OBSERVED' | 'DECLARED'
-export interface Entity {
+export interface LineageEntity {
   id: string
   type: EntityType
   label: string
@@ -29,10 +35,42 @@ export interface Entity {
   recoveredInBucket?: boolean
   hadFailure?: boolean
 }
-export interface Edge { source: string; target: string; evidence: Evidence }
-export interface Topology { unmatchedHistoricalEntities?: string[]; nodes: Entity[]; edges: Edge[]; diagnoses?: Map<string, Diagnosis>; diagnosesByNode?: Map<string, Diagnosis[]> }
+export interface Edge {
+  source: string
+  target: string
+  evidence: Evidence
+  grade?: EvidenceGrade
+  relation?: Link['relation']
+  scope?: string | null
+}
+export interface LineageTopology {
+  unmatchedHistoricalEntities?: string[]
+  nodes: LineageEntity[]
+  edges: Edge[]
+  diagnoses?: Map<string, Diagnosis>
+  diagnosesByNode?: Map<string, Diagnosis[]>
+  impactByNode?: Map<string, ImpactLevel>
+  clusters?: Manifest['clusters']
+  direction?: Direction
+  branch?: string | null
+}
 
-export { historicalGraph as historicalTopology } from './monitor-series'
+// The legacy chart adapter uses five display categories.
+export type Entity = LineageEntity & { type: Exclude<EntityType, 'host' | 'derived'> }
+export type Topology = Omit<LineageTopology, 'nodes'> & { nodes: Entity[] }
+
+export function pipelineGraph<T extends LineageTopology>({ nodes, ...graph }: T) {
+  return { ...graph, nodes: nodes.map((node): Entity => ({
+    ...node, type: node.type === 'host' ? 'source' : node.type === 'derived' ? 'dataset' : node.type,
+  })) }
+}
+
+export function historicalTopology(...args: Parameters<typeof historicalGraph>): LineageTopology {
+  const graph = historicalGraph(...args)
+  // Historical segments do not carry the live run's consumption evidence.
+  for (const edge of graph.edges) edge.grade = 'DECLARED'
+  return { ...graph, direction: args[0].direction, impactByNode: computeFullImpact(graph) }
+}
 
 export function indexEdges(edges: Edge[]) {
   const forward = new Map<string, Edge[]>()
@@ -48,25 +86,39 @@ export function indexEdges(edges: Edge[]) {
 
 type Adjacency = ReturnType<typeof indexEdges>
 
-function walk(index: Adjacency, id: string, direction: 'upstream' | 'downstream', hops: Hops, limit = Infinity) {
-  const visited = new Set([id])
-  const queue = [id]
-  const upstream = direction === 'upstream'
-  const next = upstream ? index.reverse : index.forward
-  for (const current of queue) {
-    for (const edge of next.get(current) ?? []) {
-      const neighbor = upstream ? edge.source : edge.target
-      if (visited.has(neighbor)) continue
-      visited.add(neighbor)
-      queue.push(neighbor)
-      if (queue.length > limit) return queue.slice(1)
-    }
-    if (hops === 1) break
-  }
-  return queue.slice(1)
+// Carry the binding only through the shared job. A second visit in another
+// scope must expand independently, but each node is returned just once.
+function crossing(incoming: string | undefined, edge: Edge, neighbor: string) {
+  if (incoming && incoming !== edge.scope) return null
+  return neighbor.startsWith('job:') ? edge.scope ?? undefined : undefined
 }
 
-export function traverse(edges: Edge[], id: string, direction: 'upstream' | 'downstream', hops: Hops) {
+function walk(index: Adjacency, id: string, direction: 'upstream' | 'downstream', hops: Hops, limit = Infinity,
+  visit?: (edge: Edge, neighbor: string, depth: number) => void) {
+  const upstream = direction === 'upstream'
+  const next = upstream ? index.reverse : index.forward
+  const queue = [{ id, depth: 0, scope: undefined as string | undefined }]
+  const seen = new Set<string>()
+  const result = new Set<string>()
+  for (const current of queue) {
+    if (current.depth === hops) continue
+    for (const edge of next.get(current.id) ?? []) {
+      const neighbor = upstream ? edge.source : edge.target
+      const scope = crossing(current.scope, edge, neighbor)
+      if (scope === null || neighbor === id) continue
+      visit?.(edge, neighbor, current.depth + 1)
+      const key = neighbor + '|' + (scope ?? '')
+      if (seen.has(key)) continue
+      seen.add(key)
+      result.add(neighbor)
+      if (result.size >= limit) return [...result]
+      queue.push({ id: neighbor, depth: current.depth + 1, scope })
+    }
+  }
+  return [...result]
+}
+
+export function traverse(edges: Edge[], id: string, direction: 'upstream' | 'downstream', hops: Hops = 'full') {
   return walk(indexEdges(edges), id, direction, hops)
 }
 
@@ -166,7 +218,7 @@ export function groupSources(health: AdminHealth | null, services = new Set<stri
 
 export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null,
   versions: ReadonlyMap<string, number>, problems: MonitorProblem[] = []) {
-  const nodes = new Map<string, Entity>()
+  const nodes = new Map<string, LineageEntity>()
   const edges = new Map<string, Edge>()
   const jobs = health?.collectors.jobs ?? []
   const byKey = new Map(jobs.map(job => [job.job_key, job]))
@@ -174,20 +226,35 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
   const reports = health?.collectors.confirmed_collection?.sources ?? []
   const manifest = health?.collectors.lineage
   const bindings = new Map(manifest?.producers.map(binding => [binding.lane, binding]))
+  const components = new Map(manifest?.binding_scopes?.map(binding => [binding.component, binding]))
+  function fundBranch(lane: string) {
+    return scheduleRoot(lane) !== lane || lane === 'announcement-audit'
+  }
+  function sharedBranch(lane: string, key: string) {
+    return fundBranch(lane) && !/^purchase-constraint-(sp500|nasdaq100|dividend|gold)-refresh$/.test(key)
+  }
+  function scopeFor(lane: string) {
+    // v1 catalogs before binding_scopes already shared the quote job.
+    return components.get(lane)?.scope ?? (lane === 'abc-bond' ? 'bond_quote'
+      : lane === 'bond-contract' ? 'bond_contract' : fundBranch(lane) ? lane : undefined)
+  }
   const actual = new Map(jobs.map(job => [collectionJobLane(job.job_key), job.job_key]))
   const problemIds = new Map<string, string>()
   const jobIds = new Map<string, string>()
   function add(type: EntityType, key: string, label: string, lane?: string, status?: string | null) {
     const id = type + ':' + key
-    const node: Entity = nodes.get(id) ?? { id, type, label: operationalLabel(label), lanes: [],
+    const node: LineageEntity = nodes.get(id) ?? { id, type, label: operationalLabel(label), lanes: [],
       status: status ?? 'UNKNOWN', evidence: status ? 'OBSERVED' : 'DECLARED' }
     if (lane && !node.lanes.includes(lane)) node.lanes.push(lane)
     nodes.set(id, node)
     return node
   }
-  function link(from: Entity, to: Entity, observed = false) {
-    const key = JSON.stringify([from.id, to.id])
-    if (!edges.has(key) || observed) edges.set(key, { source: from.id, target: to.id, evidence: observed ? 'OBSERVED' : 'DECLARED' })
+  function link(from: LineageEntity, to: LineageEntity, observed = false, scope?: string | null, meta?: Pick<Link, 'relation' | 'evidence'>) {
+    const key = JSON.stringify([from.id, to.id, scope])
+    const previous = edges.get(key)
+    const receipt = observed || previous?.evidence === 'OBSERVED'
+    edges.set(key, { source: from.id, target: to.id, evidence: receipt ? 'OBSERVED' : 'DECLARED',
+      ...(scope && { scope }), ...(meta && { relation: meta.relation, grade: receipt ? 'RUN_RECEIPT' : meta.evidence }) })
   }
   function addJob(key: string, lane?: string) {
     const job = byKey.get(key)
@@ -206,17 +273,25 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
       service.abnormal = !!row.service && ['FAILED', 'DEGRADED', 'STALE', 'PARTIAL'].includes(service.status)
       continue
     }
+    if (row.lane === 'formal-account-refresh' || row.lane === 'market-data-retention') {
+      addJob(row.lane, row.lane)
+      continue
+    }
     for (const check of row.source_checks?.length ? row.source_checks : [row]) {
       const lane = check.lane
       const root = scheduleRoot(lane)
+      const component = components.get(lane)
       const binding = bindings.get(lane) ?? bindings.get(root)
-      const key = check.producer_job_key ?? binding?.job_key ?? row.job?.job_key ?? actual.get(lane) ?? defaults.get(lane) ?? actual.get(root) ??
+      const scope = scopeFor(lane)
+      const key = check.producer_job_key ?? component?.job_key ?? binding?.job_key ?? row.job?.job_key ?? actual.get(lane) ?? defaults.get(lane) ?? actual.get(root) ??
         defaults.get(root) ?? (references.has(lane) ? 'market-reference-refresh' : lane)
       const job = byKey.get(key)
       const task = addJob(key, row.lane)
       const disabled = job?.enabled === false || check.today?.phase === 'DISABLED' || check.today?.status === 'DISABLED'
+      const notDue = check.today?.status === 'NOT_DUE' && !check.today.unresolved &&
+        !['FAILED', 'PARTIAL'].includes(check.status)
       const dataset = add('dataset', lane, check.name, row.lane,
-        disabled ? 'DISABLED' : !row.job && (check.status !== 'UNKNOWN' || check.checked_at) ? check.status : null)
+        disabled ? 'DISABLED' : notDue ? 'NOT_DUE' : !row.job && (check.status !== 'UNKNOWN' || check.checked_at) ? check.status : null)
       dataset.jobKey = key
       dataset.version = task.version
       dataset.versionLabel = task.versionLabel
@@ -235,9 +310,9 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
       const [target, name] = consumer(root)
       link(dataset, add('consumer', target, name, row.lane))
       const witnessed = !!task.runId && check.evidence_run_id === task.runId
-      link(task, dataset, !disabled && witnessed)
-      const ids = binding?.sources ?? sources.filter(id => collectionJobLane(id) === root)
-      if (!binding && !ids.length && (references.has(lane) || ['calendar', 'fx-rate', 'yield-curve'].includes(lane) || check.source_label))
+      link(task, dataset, !disabled && witnessed, scope)
+      const ids = component?.sources ?? binding?.sources ?? sources.filter(id => collectionJobLane(id) === root)
+      if (!binding && !component && !ids.length && (references.has(lane) || ['calendar', 'fx-rate', 'yield-curve'].includes(lane) || check.source_label))
         ids.push(lane === 'yield-curve' ? 'UDR015_CLOSING_YIELD' : lane)
       dataset.inputIds = ids.map(id => 'source:' + id)
       for (const id of ids) {
@@ -249,42 +324,100 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
         source.lastSuccess = curve?.last_success_at
         const receipt = !!task.runId && report?.evidence_run_id === task.runId &&
           (!report.producer_job_key || report.producer_job_key === key)
-        link(source, task, !disabled && report?.enabled !== false && (receipt ||
-          (!report && ids.length === 1 && witnessed && !!check.producer_job_key)))
+        const observed = report && !sharedBranch(lane, key) ? receipt
+          : ids.length === 1 && witnessed && check.producer_job_key === key
+        link(source, task, !disabled && report?.enabled !== false && observed, scope)
       }
     }
+  }
+  // Missing component receipts still have a declared path, never a copied parent status.
+  function declareDataset(key: string, component: string, ids: string[], label?: string | null,
+    sourceLabel?: string | null, lane?: string) {
+    const task = addJob(key, lane)
+    const dataset = add('dataset', component, label ??
+      (component === 'bond-contract' ? '债券合约资料' : formalJobName(key)), lane)
+    dataset.jobKey = key
+    dataset.inputIds = ids.map(id => 'source:' + id)
+    const scope = scopeFor(component)
+    link(task, dataset, false, scope)
+    const [target, name] = consumer(component === 'announcement-audit' ? 'fund-announcements' : scheduleRoot(component))
+    link(dataset, add('consumer', target, name, lane))
+    for (const id of ids) {
+      const report = reports.find(r => r.source_id === id)
+      const source = add('source', id, sourceLabel ?? id, lane, report?.enabled === false ? 'DISABLED' : report?.status)
+      source.sourceIdentifier = id
+      link(source, task, !sharedBranch(component, key) && !!task.runId && task.status !== 'DISABLED' && report?.enabled !== false &&
+        report?.producer_job_key === key && report.evidence_run_id === task.runId, scope)
+    }
+  }
+  for (const { job_key, component, lane, sources } of components.values()) {
+    if (nodes.has('dataset:' + component)) continue
+    const label = manifest?.clusters?.find(c => c.id === lane)?.label
+    declareDataset(job_key, component, sources, label, bindings.get(scheduleRoot(component))?.source_label, lane)
   }
   for (const binding of manifest?.producers ?? []) {
     if ([...nodes.values()].some(n => n.type === 'dataset' &&
       (n.id === 'dataset:' + binding.lane || scheduleRoot(n.id.slice(8)) === binding.lane))) continue
-    const task = addJob(binding.job_key)
-    const dataset = add('dataset', binding.lane, binding.label ??
-      (binding.lane === 'bond-contract' ? '债券合约资料' : formalJobName(binding.job_key)))
-    dataset.jobKey = binding.job_key
-    dataset.inputIds = binding.sources.map(id => 'source:' + id)
-    link(task, dataset)
-    const [target, label] = consumer(binding.lane === 'announcement-audit' ? 'fund-announcements' : scheduleRoot(binding.lane))
-    link(dataset, add('consumer', target, label))
-    for (const id of binding.sources) {
-      const report = reports.find(r => r.source_id === id)
-      const source = add('source', id, binding.source_label ?? id, undefined, report?.enabled === false ? 'DISABLED' : report?.status)
-      source.sourceIdentifier = id
-      link(source, task, !!task.runId && task.status !== 'DISABLED' && report?.enabled !== false &&
-        report?.producer_job_key === binding.job_key && report.evidence_run_id === task.runId)
-    }
+    declareDataset(binding.job_key, binding.lane, binding.sources, binding.label, binding.source_label)
   }
   const labels: Record<string, string> = { valuation: '账户估值', history: '历史报告', recovery: '备份恢复',
-    'daily-snapshot': '日资产快照', backup: '备份', 'monthly-snapshot': '月末快照' }
+    'daily-snapshot': '日资产快照', backup: '备份', 'monthly-snapshot': '月末快照', funds: '基金资料',
+    bonds: '债券分析', 'fund-overlap': '持仓重合分析', purchase: '申购计划', cash: '固定支出', returns: '收益对比' }
+  for (const host of manifest?.hosts ?? []) {
+    const parent = add('host', host.id, host.id)
+    for (const id of host.sources) link(parent, add('source', id, id), false, null, { relation: 'HOSTS', evidence: 'DECLARED' })
+  }
+  for (const item of manifest?.derived ?? []) add('derived', item.id, item.label)
   function endpoint(id: string) {
     const [type, key] = id.split(':')
-    if (!key || (type !== 'dataset' && type !== 'consumer' && type !== 'service')) return []
-    const matches = [...nodes.values()].filter(n => n.id === id ||
-      (type === 'dataset' && n.type === type && scheduleRoot(n.id.slice(8)) === key))
-    if (matches.length || type === 'dataset') return matches
-    return [add(type, key, labels[key] ?? key)]
+    if (!key) return []
+    if (type === 'dataset') {
+      const matches = [...nodes.values()].filter(n => n.id === id ||
+        (n.type === type && scheduleRoot(n.id.slice(8)) === key))
+      if (matches.length || key !== 'monthly-snapshot') return matches
+    }
+    if (type === 'job') return [addJob(key)]
+    if (type === 'dataset' || type === 'consumer' || type === 'service') return [add(type, key, labels[key] ?? key)]
+    const node = nodes.get(id)
+    return node ? [node] : []
   }
   for (const edge of manifest?.links ?? []) {
+    if (edge.source === 'consumer:valuation' && edge.target === 'service:fmsa_sync') continue
     for (const from of endpoint(edge.source)) for (const to of endpoint(edge.target)) link(from, to)
+  }
+  for (const edge of manifest?.extra_links ?? []) {
+    for (const from of endpoint(edge.source)) for (const to of endpoint(edge.target))
+      link(from, to, false, edge.scope, edge)
+  }
+  if (!manifest?.extra_links) {
+    const refresh = nodes.get('job:formal-account-refresh')
+    const fmsa = nodes.get('service:fmsa_sync')
+    if (fmsa) {
+      link(fmsa, add('consumer', 'valuation', labels.valuation))
+      link(fmsa, add('service', 'email_alerts', 'email_alerts'))
+    }
+    for (const data of [...nodes.values()]) {
+      if (data.type !== 'dataset') continue
+      const lane = scheduleRoot(data.id.slice(8))
+      if (['abc-bond', 'bond-contract', 'yield-curve'].includes(lane)) {
+        const metrics = add('derived', 'bond-metrics', '债券收益率与久期')
+        link(data, metrics)
+        link(metrics, add('consumer', 'bonds', labels.bonds))
+        if (refresh) link(metrics, refresh)
+      }
+      if (refresh && manifest && (lane.endsWith('-nav') || ['abc-bond', 'bond-contract', 'yield-curve', 'fx-rate'].includes(lane)))
+        link(data, refresh)
+    }
+    if (refresh) {
+      link(refresh, add('consumer', 'valuation', labels.valuation))
+      const history = add('consumer', 'history', labels.history)
+      const daily = add('service', 'daily-snapshot', labels['daily-snapshot'])
+      const monthly = add('dataset', 'monthly-snapshot', labels['monthly-snapshot'])
+      link(refresh, daily)
+      link(refresh, monthly)
+      link(daily, history)
+      link(monthly, history)
+    }
   }
   for (const job of jobs) addJob(job.job_key)
   for (const report of reports)
@@ -295,12 +428,33 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
     const match = nodes.get(jobIds.get(problem.id) ?? '') ??
       (problem.root.startsWith('backup:') ? nodes.get('service:backup') : undefined) ??
       nodes.get('dataset:' + (problem.component ?? problem.root)) ??
-      nodes.get('service:' + problem.root)
-    if (match?.type === 'service' && !match.lanes.length) match.status = problem.kind
+      (['bond-duration', 'bond-ytm'].includes(problem.root) ? nodes.get('derived:bond-metrics') : undefined) ??
+      nodes.get('consumer:' + problem.root) ?? nodes.get('service:' + problem.root)
+    if (match && (match.type === 'derived' || match.type === 'consumer' ||
+      (!match.lanes.length && ['service', 'dataset'].includes(match.type)))) match.status = problem.kind
     const fallback = match ?? add('service', problem.root, problem.title, undefined, problem.kind)
     if (!match) fallback.faultOnly = true
     problemIds.set(problem.id, fallback.id)
   }
+  // Keep the same raw verdicts for local rows and server CSV, regardless of problem ordering.
+  function verdict(id: string, status: string) {
+    const node = nodes.get(id)
+    if (node) node.status = status
+  }
+  const backup = health?.formal_backup
+  if (backup) {
+    const states = [backup.daily.status, backup.restore.status]
+    verdict('service:backup', states.includes('FAILED') ? 'FAILED' : states.includes('OVERDUE') ? 'OVERDUE'
+      : states.every(s => s === 'VERIFIED') ? 'HEALTHY' : 'PARTIAL')
+  }
+  const business = health?.formal_business
+  const daily = business?.daily_snapshot
+  if (daily?.reason === 'SNAPSHOT_SYNC_FAILED' || daily?.reason === 'DAILY_SNAPSHOT_MISSING')
+    verdict('service:daily-snapshot', 'FAILED')
+  else if (daily?.status) verdict('service:daily-snapshot', daily.status)
+  if (business?.snapshot_missing) verdict('dataset:monthly-snapshot', 'PARTIAL')
+  if (business?.bond_duration || business?.bond_ytm) verdict('derived:bond-metrics', 'PARTIAL')
+  if (business?.purchase_execution) verdict('consumer:purchase', 'PARTIAL')
   const services = new Set([...nodes.values()].filter(n => n.type === 'service').map(n => n.id.slice(8)))
   for (const [id, channel] of groupSources(health, services)) {
     const source = add('source', id, id === 'unmapped' ? '未映射来源' : id)
@@ -321,38 +475,87 @@ export function buildTopology(rows: MonitorTaskRow[], health: AdminHealth | null
   for (const node of graph.nodes) if (node.type === 'source' && node.lanes.length)
     graph.diagnoses.set(node.id, diagnoseIndexed(node, graph, rows, health, problems, checks, index))
   const diagnosesByNode = new Map<string, Diagnosis[]>()
-  for (const diagnosis of graph.diagnoses.values()) for (const { nodeId } of diagnosis.stages) {
-    if (!nodeId) continue
-    if (!diagnosesByNode.has(nodeId)) diagnosesByNode.set(nodeId, [])
-    diagnosesByNode.get(nodeId)!.push(diagnosis)
+  for (const [id, diagnosis] of graph.diagnoses) {
+    // Source-specific summaries must not duplicate the component in every downstream list.
+    const ids = id.startsWith('source:') ? [id] : diagnosis.stages.map(stage => stage.nodeId)
+    for (const nodeId of ids) {
+      if (!nodeId) continue
+      const branches = diagnosesByNode.get(nodeId) ?? []
+      if (!branches.some(d => d.component === diagnosis.component && d.jobKey === diagnosis.jobKey))
+        branches.push(diagnosis)
+      diagnosesByNode.set(nodeId, branches)
+    }
   }
-  return { ...graph, diagnosesByNode }
+  for (const cluster of manifest?.clusters ?? []) {
+    const branches = cluster.members.flatMap(id => graph.diagnoses.get(id) ?? [])
+    if (branches.length) diagnosesByNode.set('dataset:' + cluster.id, branches)
+  }
+  return { ...graph, diagnosesByNode, clusters: manifest?.clusters, impactByNode: computeFullImpact(graph, index) }
 }
 
-export function focusPath(graph: Topology, id: string, hops: Hops) {
-  return indexedPath(indexEdges(graph.edges), id, hops)
+export function focusPath(graph: LineageTopology, id: string, hops: Hops, direction: Direction = graph.direction ?? 'both') {
+  // Only highlight edges crossed in the active binding scope.
+  const distance = new Map([[id, 0]])
+  const edges = new Set<Edge>()
+  function visit(edge: Edge, neighbor: string, depth: number) {
+    edges.add(edge)
+    if (depth < (distance.get(neighbor) ?? Infinity)) distance.set(neighbor, depth)
+  }
+  const path = indexedPath(indexEdges(graph.edges), id, hops, Infinity, direction, visit)
+  return { ...path, distance, edges }
 }
 
-function indexedPath(index: Adjacency, id: string, hops: Hops, limit = Infinity) {
-  const upstream = walk(index, id, 'upstream', hops, limit)
-  const downstream = walk(index, id, 'downstream', hops, limit)
+function indexedPath(index: Adjacency, id: string, hops: Hops, limit = Infinity, direction: Direction = 'both',
+  visit?: (edge: Edge, neighbor: string, depth: number) => void) {
+  const upstream = direction === 'downstream' ? [] : walk(index, id, 'upstream', hops, limit, visit)
+  const downstream = direction === 'upstream' ? [] : walk(index, id, 'downstream', hops, limit, visit)
   return { upstream, downstream, ids: new Set([id, ...upstream, ...downstream]) }
 }
 
-export const needsAttention = (node: Entity) => node.status !== 'DISABLED' && (
+export const needsAttention = (node: LineageEntity) => node.status !== 'DISABLED' && (
   (!!node.hadFailure && !node.recoveredInBucket) || !!node.abnormal ||
-  ['FAILED', 'PARTIAL', 'DEGRADED', 'STALE', 'failed', 'inactive', '运行异常', '无法判断', '资料待补'].includes(node.status))
+  ['FAILED', 'OVERDUE', 'PARTIAL', 'DEGRADED', 'STALE', 'failed', 'inactive', '运行异常', '无法判断', '资料待补'].includes(node.status))
+
+const healthyData = (node: LineageEntity) => node.type === 'dataset' && !needsAttention(node) &&
+  ['CHANGED', 'UNCHANGED', 'HEALTHY', 'SUCCEEDED'].includes(node.status)
+const resting = (node: LineageEntity) => ['DISABLED', 'NOT_DUE', 'SKIPPED'].includes(node.status) && !needsAttention(node)
+
+export function computeFullImpact(graph: LineageTopology, index = indexEdges(graph.edges)) {
+  const nodes = new Map(graph.nodes.map(node => [node.id, node]))
+  const levels = new Map<string, ImpactLevel>()
+  const queue: { id: string; scope?: string; confirmed: boolean }[] = []
+  const visited = new Map<string, boolean>()
+  for (const node of graph.nodes) {
+    const fault = needsAttention(node)
+    levels.set(node.id, fault ? 'DIRECT_FAILURE' : ['UNKNOWN', 'NEVER_RUN', 'PENDING'].includes(node.status)
+      ? 'UNKNOWN' : 'UNAFFECTED')
+    if (fault) queue.push({ id: node.id, confirmed: true })
+  }
+  for (const current of queue) {
+    const key = current.id + '|' + (current.scope ?? '')
+    // Revisit only when a confirmed path improves a potential one.
+    if (visited.has(key) && (visited.get(key) || !current.confirmed)) continue
+    visited.set(key, current.confirmed)
+    for (const edge of index.forward.get(current.id) ?? []) {
+      const target = nodes.get(edge.target)
+      if (!target || edge.relation === 'MONITORS' || resting(target) || healthyData(target)) continue
+      const scope = crossing(current.scope, edge, target.id)
+      if (scope === null || levels.get(target.id) === 'DIRECT_FAILURE') continue
+      // Run IDs establish association only. Confirmed impact requires consumption evidence along the path.
+      const confirmed = current.confirmed && edge.grade === 'CONSUMPTION_CONFIRMED'
+      if (levels.get(target.id) !== 'CONFIRMED_IMPACT')
+        levels.set(target.id, confirmed ? 'CONFIRMED_IMPACT' : 'POTENTIAL_IMPACT')
+      queue.push({ id: target.id, scope, confirmed })
+    }
+  }
+  return levels
+}
 
 // Keep complete paths together. The full directory remains available for keyboard selection.
-export function compactTopology(graph: Topology, focus: Set<string>) {
+export function compactTopology(graph: LineageTopology, focus: Set<string>) {
   if (graph.nodes.length <= 40) return graph
   const ids = new Set(focus)
   const index = indexEdges(graph.edges)
-  // Bound each candidate walk even for dense graphs with parallel edges.
-  for (const [id, edges] of index.forward)
-    index.forward.set(id, [...new Map(edges.map(e => [e.target, e])).values()])
-  for (const [id, edges] of index.reverse)
-    index.reverse.set(id, [...new Map(edges.map(e => [e.source, e])).values()])
   const alerts = graph.nodes.filter(n => needsAttention(n) || n.recoveredInBucket)
   for (const node of alerts) ids.add(node.id)
   const prioritized = [...alerts,
@@ -363,7 +566,7 @@ export function compactTopology(graph: Topology, focus: Set<string>) {
     const combined = new Set([...ids, ...path.ids])
     if (combined.size <= 40) for (const id of path.ids) ids.add(id)
   }
-  return { nodes: graph.nodes.filter(node => ids.has(node.id)), edges: graph.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target)) }
+  return { ...graph, nodes: graph.nodes.filter(node => ids.has(node.id)), edges: graph.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target)) }
 }
 
 type Verdict = 'FAILED' | 'SUSPECTED' | 'PARTIAL' | 'AFFECTED' | 'UNKNOWN' | 'HEALTHY'
@@ -373,6 +576,7 @@ export interface Diagnosis {
   stages: { type: Stage; label: string; nodeId?: string; status: Verdict }[]
   primaryFaultStage?: Stage
   lane?: string
+  component?: string
   failingSources: string[]
   completeness?: string
   codes: string[]
@@ -382,8 +586,12 @@ export interface Diagnosis {
   runId?: string
 }
 
-export function pathDiagnosis(graph: Topology, node: Entity, lane?: string | null) {
+export function pathDiagnosis(graph: LineageTopology, node: LineageEntity, lane?: string | null) {
   const direct = graph.diagnoses?.get(node.id)
+  if (graph.branch) {
+    const branch = graph.diagnosesByNode?.get(node.id)?.find(d => d.component === graph.branch && (!lane || d.lane === lane))
+    if (branch) return branch
+  }
   if (direct && (!lane || direct.lane === lane)) return direct
   const candidates = graph.diagnosesByNode ? graph.diagnosesByNode.get(node.id) ?? [] :
     [...(graph.diagnoses?.values() ?? [])].filter(d => d.stages.some(stage => stage.nodeId === node.id))
@@ -392,16 +600,16 @@ export function pathDiagnosis(graph: Topology, node: Entity, lane?: string | nul
     matches.find(d => d.primaryFaultStage) ?? matches[0] ?? direct
 }
 
-export function diagnosePath(node: Entity, topology: Topology, taskRows: MonitorTaskRow[], health: AdminHealth | null,
+export function diagnosePath(node: LineageEntity, topology: LineageTopology, taskRows: MonitorTaskRow[], health: AdminHealth | null,
   problems: MonitorProblem[], checks = monitorEvidence(health?.collectors)): Diagnosis {
   return diagnoseIndexed(node, topology, taskRows, health, problems, checks, indexEdges(topology.edges))
 }
 
-function diagnoseIndexed(node: Entity, topology: Topology, taskRows: MonitorTaskRow[], health: AdminHealth | null,
+function diagnoseIndexed(node: LineageEntity, topology: LineageTopology, taskRows: MonitorTaskRow[], health: AdminHealth | null,
   problems: MonitorProblem[], checks: ReturnType<typeof monitorEvidence>, index: Adjacency): Diagnosis {
   const path = indexedPath(index, node.id, 'full')
   const members = topology.nodes.filter(n => path.ids.has(n.id))
-  const datasets = members.filter(n => n.type === 'dataset')
+  const datasets = members.filter(n => n.type === 'dataset' && (node.type !== 'source' || n.inputIds?.includes(node.id)))
   const failedJobs = new Set(members.filter(n => n.type === 'job' && needsAttention(n)).map(n => n.jobKey))
   const dataset = node.type === 'service' ? undefined : node.type === 'dataset' ? node :
     datasets.find(needsAttention) ?? datasets.find(n => failedJobs.has(n.jobKey)) ?? datasets[0]
@@ -409,30 +617,33 @@ function diagnoseIndexed(node: Entity, topology: Topology, taskRows: MonitorTask
   const row = taskRows.find(r => r.lane === lane)
   const component = dataset?.id.slice('dataset:'.length)
   const check = checks.find(c => c.root === lane && c.evidence.lane === component)?.evidence ??
-    row?.source_checks?.find(c => c.lane === component) ?? row
+    row?.source_checks?.find(c => c.lane === component) ?? (row?.lane === component ? row : undefined)
   const jobKey = dataset?.jobKey ?? node.jobKey
   const producer = members.find(n => n.type === 'job' && n.jobKey === jobKey) ?? (node.type === 'service' ? node : undefined)
-  const job = health?.collectors.jobs.find(j => j.job_key === jobKey) ?? row?.job
-  const upstream = index.reverse.get(producer?.id ?? '') ?? []
+  const job = health?.collectors.jobs.find(j => j.job_key === jobKey) ??
+    (row?.job?.job_key === jobKey ? row?.job : undefined)
   const outputs = index.forward.get(producer?.id ?? '') ?? []
+  const scope = outputs.find(e => e.target === dataset?.id)?.scope
+  const upstream = (index.reverse.get(producer?.id ?? '') ?? []).filter(e => !scope || e.scope === scope)
   const incoming = new Set(upstream.map(e => e.source))
   const witnessed = new Set(upstream.filter(e => e.evidence === 'OBSERVED').map(e => e.source))
   const allowed = dataset?.inputIds && new Set(dataset.inputIds)
   const disabled = node.status === 'DISABLED' || dataset?.status === 'DISABLED' || producer?.status === 'DISABLED'
   const shared = outputs.some(e => e.target !== dataset?.id &&
     e.target.startsWith('dataset:'))
-  const isolated = disabled || (shared && !!dataset && !needsAttention(dataset) &&
-    ['CHANGED', 'UNCHANGED'].includes(dataset.status))
+  const isolated = disabled || (!!dataset && (resting(dataset) || (shared && healthyData(dataset))))
   const inputs = topology.nodes.filter(n => n.type === 'source' && n.status !== 'DISABLED' &&
     (!allowed || allowed.has(n.id)) && incoming.has(n.id))
   const failingSources = isolated ? [] : inputs.filter(needsAttention).map(n => n.id)
   const source = node.type === 'source' ? node : inputs.find(n => needsAttention(n) &&
     witnessed.has(n.id)) ?? inputs.find(needsAttention) ?? inputs[0]
-  const consumer = members.find(n => n.type === 'consumer' && n.lanes.includes(lane))
+  const targets = new Set(index.forward.get(dataset?.id ?? '')?.map(e => e.target))
+  const consumer = members.find(n => n.type === 'consumer' && targets.has(n.id) && n.lanes.includes(lane)) ??
+    members.find(n => n.type === 'consumer' && targets.has(n.id))
   const problem = isolated ? undefined : problems.find(p => (p.component ?? p.root) === (component ?? lane) || p.id === 'job:' + job?.job_id)
   const failure = (check && monitorLaneFailure(check)) ?? problem?.failure
   const codes = [...new Set(failure?.groups.flatMap(g => g.codes) ?? check?.failed_items?.map(i => i.code))]
-  const healthy = (n?: Entity): Verdict => n && ['HEALTHY', 'SUCCEEDED', 'CHANGED', 'UNCHANGED'].includes(n.status) ? 'HEALTHY' : 'UNKNOWN'
+  const healthy = (n?: LineageEntity): Verdict => n && ['HEALTHY', 'SUCCEEDED', 'CHANGED', 'UNCHANGED'].includes(n.status) ? 'HEALTHY' : 'UNKNOWN'
   const jobState = !isolated && producer && needsAttention(producer) ? 'FAILED' : healthy(producer)
   const dataState = disabled ? 'UNKNOWN' : check?.status === 'PARTIAL' ? 'PARTIAL' : check?.status === 'FAILED' || dataset?.abnormal ||
     problem?.kind === '采集异常' ? 'FAILED' : healthy(dataset)
@@ -460,7 +671,7 @@ function diagnoseIndexed(node: Entity, topology: Topology, taskRows: MonitorTask
       job?.error_category, ...(failure?.groups.map(g => g.reason) ?? [])].filter(Boolean).map(operationalReason),
     ...[check?.error_summary, problem?.errorSummary, job?.error_summary].map(errorSummary),
   ]
-  return { stages, lane, codes, failingSources, completeness: check && portfolioSummary(check),
+  return { stages, lane, component, codes, failingSources, completeness: check && portfolioSummary(check),
     primaryFaultStage: primary?.type, jobKey, runId: dataset?.faultRunId ?? job?.run_id,
     summary: [...new Set(reasons.filter(Boolean))].join(' · '),
     impact: row?.service ? problem?.impact : affected && dataset ? problem?.impact ?? (row?.job ? '该任务暂未完成本轮运行。' : collectionImpact(component ?? lane)) : undefined }

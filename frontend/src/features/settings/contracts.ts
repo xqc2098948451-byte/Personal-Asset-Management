@@ -139,9 +139,21 @@ function withRetry<T extends object>(decode: Decoder<T>): Decoder<T & { earliest
   const retry = shape({ earliest_retry_at: optional(timestamp) })
   return value => ({ ...decode(value), ...retry(value) })
 }
+const lineageEndpoint: Decoder<string> = value => {
+  const id = identity(value)
+  return /^(host|source|job|dataset|derived|consumer|service):[A-Za-z0-9][\w.-]*$/.test(id) ? id : invalid()
+}
 const lineage = shape({
   producers: list(shape({ lane: identity, job_key: identity, sources: list(identity), label: optional(text), source_label: optional(text) })),
   links: list(shape({ source: identity, target: identity })),
+  hosts: optional(list(shape({ id: identity, sources: list(identity) }))),
+  derived: optional(list(shape({ id: identity, label: text }))),
+  clusters: optional(list(shape({ id: identity, label: text, members: list(lineageEndpoint) }))),
+  binding_scopes: optional(list(shape({ job_key: identity, lane: identity, component: identity,
+    sources: list(identity), scope: identity }))),
+  extra_links: optional(list(shape({ source: lineageEndpoint, target: lineageEndpoint,
+    relation: oneOf('READS', 'PRODUCES', 'CONSUMES', 'DERIVES', 'MONITORS', 'HOSTS'),
+    scope: nullable(identity), evidence: oneOf('CONSUMPTION_CONFIRMED', 'RUN_RECEIPT', 'WINDOW_MATCH', 'DECLARED') }))),
 })
 const collectionDetails = {
   lineage: optional(lineage),
@@ -275,6 +287,26 @@ const runRow = withSummary(shape({ ...traceFields, error_category: optional(cate
   scheduled_slot: timestamp, first_started_at: nullable(timestamp), duration_ms: nullable(integer) }), 'error_summary', 160)
 const cursor: Decoder<string> = value => typeof value === 'string' && /^[\w.:+-]{1,160}$/.test(value) ? value : invalid()
 const schema = oneOf('system-monitor-v1')
+const impactRow = shape({
+  entity_id: lineageEndpoint, entity_type: oneOf('host', 'source', 'job', 'dataset', 'derived', 'consumer', 'service'),
+  label: text, raw_status: identity, last_success: nullable(timestamp), reason: text,
+  cluster: oneOf('dividend', 'index_nasdaq_sp', 'bond', 'macro', 'portfolio_ops', 'fund_nav'),
+  direction: oneOf('当前', '上游', '下游'), hop_distance: integer,
+  impact_level: oneOf('DIRECT_FAILURE', 'CONFIRMED_IMPACT', 'POTENTIAL_IMPACT', 'UNKNOWN', 'UNAFFECTED'),
+  evidence_grade: bounded(oneOf('CONSUMPTION_CONFIRMED', 'RUN_RECEIPT', 'WINDOW_MATCH', 'DECLARED'), 4),
+})
+export function readSystemMonitorLineage(value: unknown) {
+  const { data } = shape({ schema_version: oneOf('system-lineage-v1'), data: shape({
+    snapshot: text, root: lineageEndpoint, rows: bounded(impactRow, 100), total: integer, next_cursor: nullable(cursor),
+  }) })(value)
+  if (!/^[a-f0-9]{64}$/.test(data.snapshot) || !data.rows.length || data.total < data.rows.length || data.total > 10000
+    || data.rows.some(row => !row.entity_id.startsWith(row.entity_type + ':')
+      || (row.entity_id === data.root) !== (row.hop_distance === 0)
+      || (row.direction === '当前') !== (row.hop_distance === 0)
+      || (!row.evidence_grade.length && row.hop_distance > 0)
+      || new Set(row.evidence_grade).size !== row.evidence_grade.length)) return invalid()
+  return data
+}
 export function readSourcePage(value: unknown) {
   return shape({ schema_version: schema, data: shape({
     sources: bounded(shape({ source_id: identity, identifier: identity, version: identity, status: sourceStatuses,

@@ -4,7 +4,7 @@ import AdminSystemView from '../../views/AdminSystemView.vue'
 import { api } from '../../api/client'
 import MonitorOverview from './MonitorOverview.vue'
 import PipelineTopology from './PipelineTopology.vue'
-import { buildTopology } from './monitor-topology'
+import { buildTopology, pipelineGraph } from './monitor-topology'
 import { useMonitorSelection } from './useMonitorSelection'
 import FormalOperations from './FormalOperations.vue'
 import { backupAdvice } from './format'
@@ -268,7 +268,7 @@ it('reads aggregate totals without loading raw source revisions until the drawer
     data: { sources: [{ identifier, source_id: identifier, version: 'V1', status: 'HEALTHY',
       last_attempt_at: null, last_outcome: null, enabled: true }], next_cursor } })
   const request = vi.spyOn(api, 'request').mockResolvedValueOnce(page('child1', 'cursor')).mockResolvedValueOnce(page('child2', null))
-  const wrapper = mount(PipelineTopology, { props: { graph, selection, historical: false } })
+  const wrapper = mount(PipelineTopology, { props: { graph: pipelineGraph(graph), selection, historical: false } })
   try {
     expect(wrapper.text()).toContain('注册来源 · 850')
     expect(request).not.toHaveBeenCalled()
@@ -279,6 +279,44 @@ it('reads aggregate totals without loading raw source revisions until the drawer
     await flushPromises()
     expect(request.mock.calls[1][0]).toContain('channel=unmapped&limit=25&cursor=cursor')
     expect(wrapper.text()).toContain('child2')
+  } finally { wrapper.unmount(); request.mockRestore() }
+})
+
+it('keeps both fee diagnoses addressable and resets direction and hops on a full-chain jump', async () => {
+  const raw = structuredClone(wire.assets.health)
+  const check = { status: 'FAILED', scheduled_slot: null, next_slot: null, checked_at: null,
+    reason: 'SOURCE_FAILED', business_date: null }
+  const lane = 'dividend-fees'
+  const shared = 'fund-fees-DIVIDEND'
+  Object.assign(raw.data.collectors, { lanes: [{ ...check, lane, name: '红利基金交易费率', source_checks: [
+    { ...check, lane, name: '基金池采集', failed_items: [{ code: '000001', reason: 'SOURCE_FAILED' }] },
+    { ...check, lane: shared, name: '共用产品资料复核', failed_items: [{ code: '000002', reason: 'SOURCE_FAILED' }] },
+  ] }] })
+  const transport = fixtureTransport({ '/api/v1/system/health/': raw })
+  const request = vi.spyOn(api, 'request').mockImplementation(transport.request)
+  const wrapper = mount(AdminSystemView)
+  try {
+    await flushPromises()
+    const panel = wrapper.getComponent(PipelineTopology)
+    const selection = panel.props('selection')
+    const branches = wrapper.findAll('.task-row').find(row => row.text().includes('红利基金交易费率'))!.findAll('.micro')
+    expect(branches.map(row => row.text())).toEqual([expect.stringContaining('000001'), expect.stringContaining('000002')])
+    await panel.findAll('[aria-label="血缘方向"] button').find(b => b.text() === '仅上游溯源')!.trigger('click')
+    await panel.findAll('[aria-label="血缘跳数"] button').find(b => b.text() === '2跳')!.trigger('click')
+    expect(panel.props('graph').direction).toBe('upstream')
+    expect(selection.hops).toBe(2)
+    for (const [index, component] of [lane, shared, shared].entries()) {
+      const before = selection.locateSequence
+      await branches[index ? 1 : 0].findAll('button')[3].trigger('click')
+      expect(selection).toMatchObject({ entityId: 'consumer:funds', lane, branch: component,
+        direction: 'both', hops: 'full', locateSequence: before + 1 })
+      expect(panel.get('.diagnosis').text()).toContain(index ? '000002' : '000001')
+      expect(panel.get('.diagnosis').text()).not.toContain(index ? '000001' : '000002')
+    }
+    await panel.get('[aria-label="诊断分支"]').setValue(lane)
+    expect(selection.branch).toBe(lane)
+    expect(panel.get('.diagnosis').text()).toContain('000001')
+    expect(panel.get('.diagnosis').text()).not.toContain('000002')
   } finally { wrapper.unmount(); request.mockRestore() }
 })
 

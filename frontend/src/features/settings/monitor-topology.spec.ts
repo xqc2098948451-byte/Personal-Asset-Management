@@ -10,13 +10,48 @@ import { fixtureTransport } from '../../../tests/fixtures/read'
 import { monitorOptions } from '../../charts/monitor-options'
 import { formalTaskRows } from './formal-task-catalog'
 import { historicalGraph } from './monitor-series'
-import { buildTopology, compactTopology, needsAttention, focusPath, readMonitorHealth, traverse, pathDiagnosis, type Entity, type Edge } from './monitor-topology'
+import { buildTopology, pipelineGraph, computeFullImpact, compactTopology, needsAttention, focusPath, readMonitorHealth, traverse, pathDiagnosis, type Entity, type Edge } from './monitor-topology'
 import { useMonitorSelection } from './useMonitorSelection'
 import RunTracePanel from './RunTracePanel.vue'
 import PipelineTopology from './PipelineTopology.vue'
 
 const directory = () => formalTaskRows([], [], []).rows
-const graph = () => buildTopology(directory(), null, new Map())
+const graph = () => pipelineGraph(buildTopology(directory(), null, new Map()))
+
+it('keeps shared fund receipts on their own branch even with a channel-level receipt', () => {
+  const job_key = 'fund-nav-refresh'
+  const branches = ['SP500', 'NASDAQ100', 'DIVIDEND', 'GOLD'].map(group => 'fund-nav-' + group)
+  const collectors = { jobs: [{ job_key, run_id: 'run', status: 'SUCCEEDED' }],
+    confirmed_collection: { sources: [{ source_id: 'SOURCE01', producer_job_key: job_key, evidence_run_id: 'run', status: 'HEALTHY' }] },
+    lineage: { producers: [{ lane: 'fund-nav', job_key, sources: ['SOURCE01'] }], links: [] } }
+  for (const active of branches) {
+    const rows = branches.map(lane => ({ lane, name: lane, producer_job_key: job_key, status: 'PENDING',
+      evidence_run_id: active === lane ? 'run' : null }))
+    const data = buildTopology(rows as any, { collectors } as any, new Map())
+    const observed = data.edges.filter(edge => edge.evidence === 'OBSERVED')
+    expect(traverse(observed, 'source:SOURCE01', 'downstream')).toEqual(['job:' + job_key, 'dataset:' + active])
+    for (const lane of branches) {
+      const path = focusPath(data, 'dataset:' + lane, 'full', 'upstream')
+      expect(path.upstream).toEqual(['job:' + job_key, 'source:SOURCE01'])
+      expect([...path.edges].every(edge => edge.scope === lane)).toBe(true)
+      expect([...path.edges].map(edge => edge.evidence)).toEqual(Array(2).fill(lane === active ? 'OBSERVED' : 'DECLARED'))
+    }
+  }
+})
+
+it('preserves formal backup, snapshot, bond and purchase failures in the local projection', () => {
+  const links = [['service:daily-snapshot', 'service:backup'], ['dataset:monthly-snapshot', 'consumer:purchase']]
+    .map(([source, target]) => ({ source, target }))
+  const data = buildTopology([], { collectors: { jobs: [], lineage: { producers: [], links,
+    derived: [{ id: 'bond-metrics', label: '债券指标' }] } },
+    formal_backup: { daily: { status: 'VERIFIED' }, restore: { status: 'OVERDUE' } },
+    formal_business: { daily_snapshot: { reason: 'SNAPSHOT_SYNC_FAILED' }, snapshot_missing: 1,
+      purchase_execution: 1, bond_duration: 1 } } as any, new Map())
+  for (const id of ['service:backup', 'service:daily-snapshot', 'dataset:monthly-snapshot', 'consumer:purchase', 'derived:bond-metrics']) {
+    expect(data.impactByNode.get(id)).toBe('DIRECT_FAILURE')
+    expect(data.nodes.find(n => n.id === id)?.status).not.toBe('UNKNOWN')
+  }
+})
 
 it('uses exact split job identities, grouped roots, service units and all bank sources', () => {
   const { edges, nodes } = graph()
@@ -50,7 +85,7 @@ it('matches component tasks to their parent drawer and requires matching evidenc
   expect(result.nodes.find(n => n.id === 'job:' + job.job_key)).toMatchObject({ lanes: ['gold-fees'], version: 7, lastSuccess: at })
   expect(result.nodes.some(n => n.id === 'service:pam-formal-db.service')).toBe(true)
   expect(result.edges.filter(e => e.evidence === 'OBSERVED')).toEqual([
-    { source: 'job:' + job.job_key, target: 'dataset:fund-fees-GOLD', evidence: 'OBSERVED' },
+    { source: 'job:' + job.job_key, target: 'dataset:fund-fees-GOLD', scope: 'fund-fees-GOLD', evidence: 'OBSERVED' },
   ])
   job.run_id = 'other'
   expect(buildTopology([row], health as any, new Map()).edges.every(e => e.evidence === 'DECLARED')).toBe(true)
@@ -210,7 +245,7 @@ it('rolls up revisions, preserves receipt and isolates shared announcement evide
   expect(series.data.find((n: any) => n.id === id)).toMatchObject({ symbol: 'diamond', label: { fontWeight: 'bold' } })
   expect(series.links.find((e: Edge) => e.target === id).lineStyle.color).toBe('#B83344')
   expect(series.links.find((e: Edge) => e.source === id).lineStyle.color).toBe('#B46A14')
-  const history = historicalGraph(result, undefined, at)
+  const history = historicalGraph(pipelineGraph(result), undefined, at)
   expect(JSON.stringify(history)).not.toMatch(/runId|lastSuccess|version|channel|abnormal/)
   expect(history.diagnoses).toBeUndefined()
 })
@@ -227,6 +262,8 @@ it('prefers declared shared producers and isolates the successful sibling from u
   expect(result.diagnoses.get('dataset:' + rows[0].lane)).toMatchObject({ jobKey: job_key, runId: 'old' })
   expect(result.diagnoses.get('dataset:' + rows[1].lane)?.primaryFaultStage).toBeUndefined()
   expect(result.diagnoses.get('dataset:' + rows[1].lane)?.impact).toBeUndefined()
+  expect(result.impactByNode.get('dataset:' + rows[1].lane)).toBe('UNAFFECTED')
+  expect(result.impactByNode.get('dataset:' + rows[0].lane)).toBe('DIRECT_FAILURE')
 })
 
 it('keeps all failing banks, ignores disabled sources and verifies healthy paths', () => {
@@ -371,31 +408,30 @@ it('preserves the viewport on polling and only resizes on dimension changes', as
     disconnect() {}
   })
   const size = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(() => width)
-  const chart = { setOption: vi.fn(), resize: vi.fn(), on: vi.fn(), dispose: vi.fn() }
-  const init = vi.spyOn(charts, 'init').mockReturnValue(chart as unknown as ReturnType<typeof charts.init>)
   const wrapper = mount(PipelineTopology, { props: { graph: graph(), selection: useMonitorSelection().selection, historical: false } })
   try {
     await flushPromises()
-    expect(wrapper.findAll('.columns span').map(s => s.text())).toEqual(['来源', '任务', '数据集', '使用方', '服务'])
-    expect(init).toHaveBeenCalledWith(expect.any(HTMLElement), undefined, { renderer: 'svg' })
+    const transform = () => wrapper.get('.viewport svg .world').attributes('transform')
+    expect(wrapper.findAll('.depth text')).toHaveLength(7)
+    const initial = transform()
+    await wrapper.get('[aria-label="放大"]').trigger('click')
+    const zoomed = transform()
+    expect(zoomed).not.toBe(initial)
     notify()
     await wrapper.setProps({ graph: graph() })
-    expect(chart.setOption).toHaveBeenLastCalledWith(expect.anything(), false)
-    expect(chart.resize).not.toHaveBeenCalled()
+    expect(transform()).toBe(zoomed)
     width = 900
     notify()
+    await flushPromises()
+    const resized = transform()
+    expect(resized).not.toBe(zoomed)
     notify()
-    expect(chart.resize).toHaveBeenCalledTimes(1)
-    const canvas = wrapper.get<HTMLElement>('.viewport > div').element
-    await wrapper.findAll('button').find(b => b.text() === '100%')!.trigger('click')
-    expect(parseInt(canvas.style.height)).toBeGreaterThan(420)
-    await wrapper.findAll('button').find(b => b.text() === '重置视角')!.trigger('click')
-    expect(parseInt(canvas.style.height)).toBeLessThanOrEqual(420)
-    expect(chart.setOption).toHaveBeenLastCalledWith(expect.anything(), true)
-    expect(init).toHaveBeenCalledTimes(1)
+    await flushPromises()
+    expect(transform()).toBe(resized)
+    await wrapper.findAll('button').find(b => b.text() === '适配')!.trigger('click')
+    expect(transform()).not.toBe(resized)
   } finally {
     wrapper.unmount()
-    init.mockRestore()
     size.mockRestore()
     vi.unstubAllGlobals()
   }
@@ -418,6 +454,81 @@ it('indexes large paths once per operation, including oversized compact candidat
   expect(values).not.toHaveBeenCalled()
 })
 
+it('isolates both directions at a shared job, revisits scopes, and counts hops by breadth', () => {
+  const edges: Edge[] = []
+  const job = 'job:bond-quote-refresh'
+  for (const [source, scope, target] of [
+    ['SOURCE06', 'bond_contract', 'bond-contract'], ['SOURCE05', 'bond_quote', 'abc-bond'],
+  ]) {
+    edges.push({ source: 'source:' + source, target: job, scope, evidence: 'DECLARED' },
+      { source: job, target: 'dataset:' + target, scope, evidence: 'DECLARED' },
+      { source: 'host:h', target: 'source:' + source, evidence: 'DECLARED' },
+      { source: 'dataset:' + target, target: 'consumer:bonds', evidence: 'DECLARED' })
+  }
+  expect(traverse(edges, 'source:SOURCE06', 'downstream', 2)).toEqual([job, 'dataset:bond-contract'])
+  expect(traverse(edges, 'source:SOURCE06', 'downstream')).not.toContain('dataset:abc-bond')
+  expect(traverse(edges, 'dataset:abc-bond', 'upstream')).not.toContain('source:SOURCE06')
+  const path = focusPath({ nodes: [], edges }, 'source:SOURCE06', 3, 'downstream')
+  expect(path.upstream).toEqual([])
+  expect(path.downstream).toEqual([job, 'dataset:bond-contract', 'consumer:bonds'])
+  expect(focusPath({ nodes: [], edges }, job, 1, 'upstream').downstream).toEqual([])
+  expect(traverse(edges, 'host:h', 'downstream', 3)).toEqual([
+    'source:SOURCE06', 'source:SOURCE05', job, 'dataset:bond-contract', 'dataset:abc-bond'])
+})
+
+it('keeps full impact across compact views and blocks monitor, skip and healthy sibling propagation', () => {
+  const nodes = Array.from({ length: 50 }, (_, i) => entity('job:' + i, 'job'))
+  nodes[0].status = 'FAILED'
+  nodes.push({ ...entity('dataset:ok', 'dataset'), status: 'UNCHANGED' },
+    { ...entity('dataset:later', 'dataset'), status: 'NOT_DUE' },
+    { ...entity('job:skip', 'job'), status: 'SKIPPED' })
+  const edges: Edge[] = ['job:1', 'job:2', 'job:3', 'dataset:ok', 'dataset:later', 'job:skip']
+    .map(target => ({ source: 'job:0', target, evidence: 'DECLARED' }))
+  edges[0].grade = 'CONSUMPTION_CONFIRMED'
+  edges[1].relation = 'MONITORS'
+  edges.push({ source: 'job:3', target: 'job:4', evidence: 'DECLARED' },
+    { source: 'job:4', target: 'job:5', evidence: 'DECLARED' })
+  const impactByNode = computeFullImpact({ nodes, edges })
+  expect([...impactByNode.values()].slice(0, 5)).toEqual([
+    'DIRECT_FAILURE', 'CONFIRMED_IMPACT', 'UNKNOWN', 'POTENTIAL_IMPACT', 'POTENTIAL_IMPACT'])
+  for (const id of ['dataset:ok', 'dataset:later', 'job:skip']) expect(impactByNode.get(id)).toBe('UNAFFECTED')
+  const full = { nodes, edges, impactByNode }
+  const compact = compactTopology(full, new Set(['job:4', 'job:5', ...nodes.slice(7, 45).map(n => n.id)]))
+  expect(compact.nodes).not.toContain(nodes[3])
+  expect(compact.impactByNode).toBe(impactByNode)
+  for (const view of [full, compact]) {
+    const series = monitorOptions(view, new Set(), null, 'light', 800).series[0] as any
+    expect(series.links.find((e: Edge) => e.target === 'job:5').lineStyle.color).toBe('#B46A14')
+  }
+})
+
+it('projects an old shared bond manifest without crossing into quotes or losing monthly history', () => {
+  const job_key = 'bond-quote-refresh'
+  const collectors = { jobs: [], lineage: { producers: [
+    { job_key, lane: 'abc-bond', sources: ['SOURCE05'] },
+    { job_key, lane: 'bond-contract', sources: ['SOURCE06'] },
+  ], links: [{ source: 'dataset:monthly-snapshot', target: 'consumer:history' }] },
+  confirmed_collection: { sources: [{ source_id: 'SOURCE06', status: 'FAILED' }] } }
+  const data = buildTopology([], { collectors } as any, new Map())
+  expect(data.impactByNode.get('dataset:abc-bond')).toBe('UNKNOWN')
+  expect(data.impactByNode.get('dataset:bond-contract')).toBe('POTENTIAL_IMPACT')
+  expect(focusPath(data, 'source:SOURCE06', 'full').ids.has('dataset:abc-bond')).toBe(false)
+  expect(traverse(data.edges, 'dataset:monthly-snapshot', 'downstream')).toContain('consumer:history')
+})
+
+it('rejects malformed binding and evidence metadata while retaining the v1 decoder', async () => {
+  const raw = structuredClone(await fixtureTransport().request<any>('/api/v1/system/health/'))
+  for (const invalid of [
+    { hosts: [{ id: 'bad host', sources: [] }] }, { derived: [{ id: 'bond-metrics', label: 1 }] },
+    { clusters: [{ id: 'test', label: 'test', members: ['other:invalid'] }] },
+    { binding_scopes: [{ job_key: 'job', lane: 'lane', component: 'lane', sources: [], scope: [] }] },
+    { extra_links: [{ source: 'dataset:a', target: 'consumer:b', relation: 'CONSUMES', scope: null, evidence: 'MAYBE' }] },
+  ]) {
+    raw.data.collectors.lineage = { producers: [], links: [], ...invalid }
+    expect(() => readMonitorHealth(raw)).toThrow()
+  }
+})
+
 // Set PAM_LINEAGE_TEST_DIR for both pytest and Vitest to exercise actual serialized responses.
 const contractDir = process.env.PAM_LINEAGE_TEST_DIR
 if (contractDir) it('decodes the Django health, cursor and timeline envelopes', () => {
@@ -426,6 +537,18 @@ if (contractDir) it('decodes the Django health, cursor and timeline envelopes', 
     const health = readMonitorHealth(read(name))
     const data = buildTopology(health.collectors.lanes!, health, new Map())
     expect(data.diagnoses.get('dataset:fund-portfolio')?.completeness).toContain('仍有 2 只待补充')
+    const downstream = traverse(data.edges, 'source:SOURCE06', 'downstream')
+    expect(downstream).toEqual(expect.arrayContaining(['dataset:bond-contract', 'derived:bond-metrics', 'consumer:bonds',
+      'job:formal-account-refresh', 'dataset:monthly-snapshot', 'consumer:history']))
+    expect(downstream).not.toContain('dataset:abc-bond')
+    expect(traverse(data.edges, 'dataset:abc-bond', 'upstream')).not.toContain('source:SOURCE06')
+    expect(data.nodes.some(n => n.type === 'host' && n.id === 'host:eid.csrc.gov.cn')).toBe(true)
+    expect(data.nodes.some(n => n.type === 'derived' && n.id === 'derived:bond-metrics')).toBe(true)
+    expect(traverse(data.edges, 'job:fund-product-summary-refresh', 'downstream', 1)).toContain('dataset:fund-fees-DIVIDEND')
+    expect(data.diagnosesByNode.get('dataset:dividend-fees')?.map(d => d.component))
+      .toEqual(['dividend-fees', 'fund-fees-DIVIDEND'])
+    expect(data.diagnosesByNode.get('consumer:funds')?.filter(d => d.lane === 'dividend-fees').map(d => d.jobKey))
+      .toEqual(expect.arrayContaining(['dividend-fee-refresh', 'fund-product-summary-refresh']))
     const producer = health.collectors.lineage?.producers.find(p => p.lane === 'fund-announcements-SP500')
     expect(producer?.job_key).toBe(name === 'split' ? 'purchase-constraint-sp500-refresh' : 'purchase-constraint-refresh')
     expect(data.nodes.filter(n => n.id.startsWith('source:SOURCE05') && n.status === 'UNKNOWN')).toHaveLength(6)

@@ -4,7 +4,7 @@ import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import MonitorTimeline from '../features/settings/MonitorTimeline.vue'
 import type { Timeline } from '../features/settings/contracts'
 import PipelineTopology from '../features/settings/PipelineTopology.vue'
-import { buildTopology, readMonitorHealth, type Entity } from '../features/settings/monitor-topology'
+import { buildTopology, readMonitorHealth, type LineageEntity } from '../features/settings/monitor-topology'
 import { useMonitorSelection } from '../features/settings/useMonitorSelection'
 import { api } from '../api/client'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
@@ -184,7 +184,8 @@ watch(busy, loading => {
   if (!loading && selection.cursorAt) playbackCatalog.value ??= topology.value
 })
 const laneFilter = ref<string | null>(null)
-const locateSequence = ref(0)
+const catalog = computed(() => playbackCatalog.value ?? topology.value)
+const selectedGraph = computed(() => ({ ...catalog.value, direction: selection.direction, branch: selection.branch }))
 const openTask = ref<{ lane: string; trace?: boolean; jobKey?: string; runId?: string } | null>(null)
 const traceLanes = computed(() => {
   const result = new Map<string, string>()
@@ -200,8 +201,9 @@ function traceProblem(problem: MonitorProblem) {
   const node = topology.value.nodes.find(item => item.id === topology.value.problemIds.get(problem.id))
   if (lane) inspectTask(lane, true, node?.jobKey, node?.faultRunId ?? node?.runId)
 }
-function choose(node?: Entity, lane?: string) {
-  selectEntity(node, lane)
+function choose(node?: LineageEntity, lane?: string, branch?: string) {
+  const original = (playbackCatalog.value ?? topology.value).nodes.find(n => n.id === node?.id)
+  selectEntity(original ?? node, lane, branch)
   laneFilter.value = null
 }
 function inspectCell(at: string, id: string) {
@@ -221,16 +223,21 @@ function showHistory() {
 function locateProblem(problem: MonitorProblem) {
   timelinePanel.value?.clearCursor()
   const id = topology.value.problemIds.get(problem.id)
-  choose(topology.value.nodes.find(node => node.id === id))
+  const node = topology.value.nodes.find(node => node.id === id)
+  selectEntity(node, node?.lanes.includes(problem.root) ? problem.root : undefined, problem.component)
+  laneFilter.value = null
   revealGraph()
 }
-function locateLane(lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string }) {
+function locateLane(lane: string, reveal: boolean, options?: { fullChain?: boolean; nodeId?: string; branch?: string }) {
   selection.cursorAt = null
-  if (options?.fullChain) selection.hops = 'full'
+  if (options?.fullChain) {
+    selection.hops = 'full'
+    selection.direction = 'both'
+  }
   timelinePanel.value?.clearCursor()
   const nodes = topology.value.nodes.filter(node => node.lanes.includes(lane))
   const target = nodes.find(node => node.id === options?.nodeId) ?? nodes.find(node => node.id === 'dataset:' + lane)
-  selectEntity(target ?? nodes.find(node => node.type === 'dataset') ?? nodes[0], lane)
+  selectEntity(target ?? nodes.find(node => node.type === 'dataset') ?? nodes[0], lane, options?.branch)
   if (reveal) revealGraph()
 }
 function inspectTask(lane: string, open: boolean, jobKey?: string, runId?: string) {
@@ -238,7 +245,7 @@ function inspectTask(lane: string, open: boolean, jobKey?: string, runId?: strin
   if (open) openTask.value = { lane, trace: !!jobKey, jobKey, runId }
   else {
     laneFilter.value = lane
-    locateSequence.value++
+    selection.locateSequence++
   }
 }
 watch([topology, () => selection.cursorAt], ([graph, at]) => {
@@ -293,7 +300,7 @@ const panel = ref<keyof typeof panels>('inspection')
     <MonitorTimeline id="sec-timeline" persist ref="timelinePanel" @loaded="timeline = $event" @inspect="inspectHistory" @history="hostHistory = $event" />
     <CollectionTasks id="sec-tasks" formal topology :timeline="timeline" :cursor-at="selection.cursorAt"
       @request-history="timelinePanel?.ensureHistory()" @inspect-cell="inspectCell" :graph="topology" :lane-filter="laneFilter"
-      :locate-sequence="locateSequence" :open-task="openTask" @clear-lane="laneFilter = null"
+      :locate-sequence="selection.locateSequence" :open-task="openTask" @clear-lane="laneFilter = null"
       @select-lane="locateLane" :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
       :formal-history="currentHealth?.collectors.formal_reference_history" review-purchase-notices
@@ -302,9 +309,9 @@ const panel = ref<keyof typeof panels>('inspection')
         <CalendarStatus v-if="active" :path="settingsPath + '?calendar=1'" />
       </template>
     </CollectionTasks>
-    <PipelineTopology id="sec-lineage" @clear-cursor="timelinePanel?.returnLive()" :timeline="timeline" ref="pipeline" :graph="playbackCatalog ?? topology" :selection="selection" :historical="!!healthData && !currentHealth"
+    <PipelineTopology id="sec-lineage" @clear-cursor="timelinePanel?.returnLive()" :timeline="timeline" ref="pipeline" :graph="selectedGraph" :selection="selection" :historical="!!healthData && !currentHealth"
       :problem-ids="topology.problemIds" @problems="panel = 'inspection'; nextTick(() => overview?.showRelated($event))"
-      @select-entity="choose" @hops="selection.hops = $event" @task="inspectTask" />
+      @select-entity="choose" @direction="selection.direction = $event" @hops="selection.hops = $event" @task="inspectTask" />
     <FormalOperations id="sec-ops" :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
     <BackupStatus formal @history="showHistory" :formal-evidence="currentHealth?.formal_backup" />
     <section v-if="calendarTask" class="calendar-link bento-card" aria-labelledby="calendar-heading">

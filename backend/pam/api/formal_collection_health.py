@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db import DatabaseError
 
 from pam.jobs.collection_schedule import ANNOUNCEMENT_GROUP_LANES, JOB_LANES, ROLLING_ANNOUNCEMENT_LANES
-from pam.jobs.error_summary import ERROR_SUMMARY_KEY, job_error_summary, sanitize_error_summary
+from pam.jobs.error_summary import ERROR_SUMMARY_KEY, sanitize_error_summary
 from pam.jobs.models import JobBatch, JobRun, SystemSetting
 from pam.market.collection_reports import read_collection_reports
 from pam.market.fund_product_summary_scope import enabled as summaries_enabled
@@ -74,8 +74,9 @@ def add_lane_error_summaries(rows, *, job_lanes, at):
         return
     runs = JobRun.objects.filter(status='FAILED', finished_at__lte=at, checkpoint__has_key=ERROR_SUMMARY_KEY,
         definition__job_key__in={key for _, _, key, _ in targets},
-        scheduled_slot__in={slot for _, _, _, slot in targets}).select_related('definition')
-    summaries = {(run.definition.job_key, run.scheduled_slot): job_error_summary(run) for run in runs}
+        scheduled_slot__in={slot for _, _, _, slot in targets}).values_list(
+            'definition__job_key', 'scheduled_slot', 'checkpoint__' + ERROR_SUMMARY_KEY)
+    summaries = {(key, slot): sanitize_error_summary(value) for key, slot, value in runs}
     for row, check, key, slot in targets:
         if summary := summaries.get((key, slot)):
             check['error_summary'] = summary

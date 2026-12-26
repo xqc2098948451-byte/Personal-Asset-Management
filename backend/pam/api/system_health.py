@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import re
 import sqlite3
 from typing import NotRequired, TypedDict
@@ -17,8 +18,8 @@ from pam.accounts.models import AccountConfirmation
 from pam.backup.health import backup_health
 from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
-from pam.jobs import health as job_health
 from pam.jobs.collection_diagnostics import safe_job_summary
+from pam.jobs.error_summary import ERROR_SUMMARY_KEY
 from pam.jobs.market_retention import INCOMPLETE_PROTECTION_CATEGORY, INCOMPLETE_PROTECTION_REASON
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat, STATUSES as JOB_STATUSES
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshPolicy, SourceRefreshState,
@@ -97,7 +98,23 @@ def state(status='UNKNOWN', reason=None, **evidence):
     return dict(status=status, reason=reason, **evidence)
 
 
-def _scheduler(summary):
+def _database_size():
+    # The private jobs health report also materializes the latest run's full
+    # checkpoint and result. The public read needs only storage and heartbeat.
+    with connection.cursor() as cursor:
+        if connection.vendor == 'postgresql':
+            cursor.execute('SELECT pg_database_size(current_database())')
+            return cursor.fetchone()[0]
+        cursor.execute('SELECT 1')
+        if cursor.fetchone() != (1,):
+            raise ValueError('Database evidence unavailable.')
+    try:
+        return Path(connection.settings_dict['NAME']).stat().st_size
+    except OSError:
+        return None
+
+
+def _scheduler():
     lease = SchedulerLease.objects.filter(pk=1).first()
     beat = SchedulerHeartbeat.objects.filter(lease_id=1).first()
     status, reason = 'UNKNOWN', 'NO_LEASE'
@@ -113,7 +130,7 @@ def _scheduler(summary):
             status, reason = 'DEGRADED', 'HEARTBEAT_EXPIRED'
         elif beat.observed_at > now:
             status, reason = 'DEGRADED', 'HEARTBEAT_IN_FUTURE'
-        elif beat.status != 'HEALTHY' or summary.scheduler != 'HEALTHY':
+        elif beat.status != 'HEALTHY':
             status, reason = 'DEGRADED', 'HEARTBEAT_UNHEALTHY'
         else:
             status, reason = 'HEALTHY', None
@@ -127,7 +144,9 @@ def _jobs():
     ranked = JobRun.objects.annotate(latest_rank=Window(
         RowNumber(), partition_by=F('definition_id'),
         order_by=[F('started_at').desc(nulls_last=True), F('scheduled_slot').desc(), F('id').desc()]
-    )).filter(latest_rank=1).defer('result')
+    ), summary_text=F('checkpoint__' + ERROR_SUMMARY_KEY)).filter(latest_rank=1).only(
+        'definition_id', 'scheduled_slot', 'started_at', 'finished_at', 'status', 'attempt', 'config_version',
+        'fencing_generation', 'coalesced_slots', 'error_category')
     latest_runs = {run.definition_id: run for run in ranked}
     successes = dict(JobRun.objects.filter(status='SUCCEEDED').values('definition_id')
         .annotate(day=Max('last_success_data_date')).values_list('definition_id', 'day'))
@@ -136,7 +155,8 @@ def _jobs():
         latest = latest_runs.get(definition.pk)
         accepted_date = successes.get(definition.pk)
         accepted_date = max((d for d in (definition.last_success_data_date, accepted_date) if d), default=None)
-        summary = safe_job_summary(latest)
+        summary = safe_job_summary(SimpleNamespace(status=latest.status, error_category=latest.error_category,
+            checkpoint={ERROR_SUMMARY_KEY: latest.summary_text})) if latest else None
         result.append(state(latest.status if latest else 'UNKNOWN', None if latest else 'NEVER_RUN',
             job_id=str(definition.pk), job_key=identity(definition.job_key), enabled=definition.enabled,
             last_attempt_at=(latest.started_at if latest else None),
@@ -679,9 +699,7 @@ def maintenance(*, releases_only=False):
 
 
 def read_system_health(owner_id, *, include_account=True, include_lanes: bool = True) -> SystemHealthDTO:
-    summary = job_health.read_health()
-    if summary.database not in {'HEALTHY'}:
-        raise ValueError('Database evidence unavailable.')
+    database_bytes = _database_size()
     # The collection profile also loads independent source configuration.
     # Discover it before projecting sources, including on a fresh web process.
     formal_profile = None
@@ -730,12 +748,12 @@ def read_system_health(owner_id, *, include_account=True, include_lanes: bool = 
         schema.update(status='DEGRADED' if reason else 'HEALTHY', reason=reason)
     from .runtime_observation import read_runtime_observation
     result = SystemHealthDTO(runtime_observation=read_runtime_observation(profile),
-        database=state(summary.database, database_bytes=summary.database_bytes,
-        write_elapsed_ms=summary.write_elapsed_ms, schema=schema), scheduler=_scheduler(summary),
+        database=state('HEALTHY', database_bytes=database_bytes,
+        write_elapsed_ms=None, schema=schema), scheduler=_scheduler(),
         collectors=collectors,
         market_refresh=state('HEALTHY' if day else 'UNKNOWN', None if day else 'NO_ACCEPTED_MARKET_DATA',
             last_success_data_date=day), maintenance=maintenance(), retention_maintenance=_retention_maintenance(),
-        storage=storage_health(summary.database_bytes))
+        storage=storage_health(database_bytes))
     if include_account:
         result.update(account_health(owner_id))
     else:
@@ -807,6 +825,5 @@ def runtime_profile(binding):
 def live_health_overlay(binding=None):
     """Cheap safety observations are never frozen into a healthy cache hit."""
     from .runtime_observation import read_runtime_observation
-    summary = job_health.read_health()
-    return dict(scheduler=_scheduler(summary),
+    return dict(scheduler=_scheduler(),
         runtime_observation=read_runtime_observation(runtime_profile(binding)))

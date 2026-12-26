@@ -53,7 +53,14 @@ def test_health_lineage_without_receipts(formal, monkeypatch, profile, split):
     for bank in banks:
         assert (bank['status'], bank['reason']) == ('UNKNOWN', 'NO_COLLECTION_REPORT')
         assert bank['evidence_run_id'] is bank['last_outcome'] is bank['counts'] is None
-    producers = {p['lane']: p for p in collectors['lineage']['producers']}
+    manifest = collectors['lineage']
+    assert all(set(e) == {'source', 'target'} for e in manifest['links'])
+    assert all(e['evidence'] == 'DECLARED' and 'scope' in e for e in manifest['extra_links'])
+    assert any(e['source'] == 'job:market-data-retention' and e['relation'] == 'MONITORS'
+               for e in manifest['extra_links'])
+    assert {c['id'] for c in manifest['clusters']} == {'dividend-nav', 'dividend-fees', 'gold-nav', 'gold-fees'}
+    assert [d['id'] for d in manifest['derived']] == ['bond-metrics']
+    producers = {p['lane']: p for p in manifest['producers']}
     assert set(producers['abc-bond']['sources']) == set(QUOTE_SOURCE_PROFILES)
     for group in ('SP500', 'NASDAQ100'):
         binding = producers[f'fund-announcements-{group}']

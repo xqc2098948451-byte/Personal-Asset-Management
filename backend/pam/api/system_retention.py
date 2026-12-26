@@ -5,13 +5,13 @@ from uuid import UUID
 
 from django.conf import settings
 from django.db import connection
-from django.db.models import Count, Min, Q, Sum
+from django.db.models import BooleanField, Case, CharField, Count, F, Func, JSONField, Min, Q, Sum, Value, When
 from django.utils import timezone
 
 from pam.calculation.models import CalculatedMetric, InputCapture, ValuationRun
 from pam.history.models import HistoricalReport, MonthlySnapshot
 
-from pam.jobs.models import JobDefinition, JobRun, JobBatch
+from pam.jobs.models import JobRun, JobBatch
 from pam.market.models import (MarketState, Observation, RawBody, BondQuoteSnapshot, RetentionPin, PinRelease)
 from pam.market.contracts import SemanticKey
 from pam.market.retention import Policy
@@ -104,14 +104,34 @@ def _summary(checkpoint):
     return output
 
 
+def _json_member(column, key):
+    # SQLite JSON_EXTRACT unquotes strings before Django decodes them. Keep
+    # the JSON type so a corrupt string count such as "10" still fails validation.
+    if connection.vendor == 'sqlite':
+        return Func(column, Value(key), template='(%(expressions)s)', arg_joiner=' -> ', output_field=JSONField())
+    return F(f'{column}__{key}')
+
+
 def retention_health():
-    definition = JobDefinition.objects.filter(job_key='market-data-retention').first()
-    run = JobRun.objects.filter(definition=definition).order_by('-scheduled_slot', '-id').first() if definition else None
+    fields = ('policy_id', 'policy_version', 'run_started_at', 'phase', 'cutoffs', 'reasons', 'reason')
+    json_type = 'jsonb_typeof' if connection.vendor == 'postgresql' else 'json_type'
+    run = JobRun.objects.filter(definition__job_key='market-data-retention').only(
+        'status', 'scheduled_slot', 'started_at', 'finished_at', 'error_category').annotate(
+        checkpoint_type=Func('checkpoint', function=json_type, output_field=CharField()),
+        result_type=Func('result', function=json_type, output_field=CharField()),
+        has_pending=Case(When(checkpoint__pending_body__isnull=True, then=False),
+                         When(checkpoint__pending_body=None, then=False), default=True, output_field=BooleanField()),
+        **{'fixed_' + key: _json_member('checkpoint', key) for key in fields},
+        **{'count_' + key: _json_member('result', key) for key in COUNTS},
+    ).order_by('-scheduled_slot', '-id').first()
     current = retention_policy()
     if run is None:
         return dict(status='UNKNOWN', reason='NEVER_RUN', last_run=None,
             counts=dict.fromkeys(COUNTS), current_policy=current)
-    checkpoint = _summary(run.checkpoint)
+    if run.checkpoint_type != 'object' or run.result_type != 'object':
+        raise ValueError('Invalid retention evidence.')
+    checkpoint = _summary({key: getattr(run, 'fixed_' + key) for key in fields})
+    checkpoint['pending_body'] = run.has_pending
     initial = JobBatch.objects.filter(run=run, batch_key='retention-start').first()
     if initial:
         fixed = _summary(initial.checkpoint)
@@ -119,9 +139,7 @@ def retention_health():
             if checkpoint[key] is not None and checkpoint[key] != fixed[key]:
                 raise ValueError('Retention run binding differs.')
             checkpoint[key] = fixed[key]
-    if type(run.result) is not dict:
-        raise ValueError('Invalid retention counts.')
-    counts = {key: count(run.result.get(key)) for key in COUNTS}
+    counts = {key: count(getattr(run, 'count_' + key)) for key in COUNTS}
     disabled = checkpoint['reason'] == 'CLEANUP_DISABLED'
     error = _category(run.error_category)
     last = dict(run_id=str(run.pk), status=run.status, scheduled_slot=run.scheduled_slot,

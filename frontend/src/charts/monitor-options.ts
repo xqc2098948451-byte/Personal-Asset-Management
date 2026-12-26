@@ -2,10 +2,10 @@ import { operationalLabel } from '../features/settings/format'
 import { bucketLabel, eventNames, indexAt, lanes, type Lane } from '../features/settings/monitor-series'
 import type { Timeline } from '../features/settings/contracts'
 import type { BarSeriesOption, LineSeriesOption, GraphSeriesOption } from 'echarts/charts'
-import { indexEdges, needsAttention, type EntityType, type Topology } from '../features/settings/monitor-topology'
+import { indexEdges, needsAttention, type EntityType, type LineageTopology } from '../features/settings/monitor-topology'
 import type { Theme } from '../features/theme/seasonal-theme'
 
-const columns: Record<EntityType, number> = { source: 0, job: 1, dataset: 2, consumer: 3, service: 4 }
+const columns: Record<EntityType, number> = { host: 0, source: 0, job: 1, dataset: 2, derived: 2, consumer: 3, service: 4 }
 // Mirror the solid theme.css tokens. SVG presentation attributes require resolved colors.
 const colors = {
   light: { success: '#0F766E', ink: '#090D16', muted: '#59677B', accent: '#2563EB', warning: '#B46A14', danger: '#B83344', surface: '#FFFFFF' },
@@ -23,7 +23,7 @@ function resolvedColors(theme: Theme) {
   return palette
 }
 
-export function monitorOptions(graph: Topology, path: Set<string>, selected: string | null, theme: Theme, width: number, height = graphHeight(graph)) {
+export function monitorOptions(graph: LineageTopology, path: Set<string>, selected: string | null, theme: Theme, width: number, height = graphHeight(graph)) {
   const palette = resolvedColors(theme)
   const names = new Map(graph.nodes.map(node => [node.id, operationalLabel(node.label)]))
   const index = indexEdges(graph.edges)
@@ -66,14 +66,12 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
       position(group)
     }
   }
-  const faults = new Set(ordered.filter(needsAttention).map(n => n.id))
-  // A channel alert alone does not establish impact across all its declared branches.
-  const affected = new Set(ordered.filter(n => n.type !== 'source' && faults.has(n.id)).map(n => n.id))
-  const protectedTargets = new Set(ordered.filter(n => n.status === 'DISABLED' ||
-    (n.type === 'dataset' && !needsAttention(n) && ['CHANGED', 'UNCHANGED'].includes(n.status))).map(n => n.id))
-  const propagates = (source: string, target: string) => affected.has(source) && !protectedTargets.has(target)
-  for (const id of affected) for (const edge of index.forward.get(id) ?? [])
-    if (propagates(id, edge.target)) affected.add(edge.target)
+  const faults = new Set(ordered.filter(n => graph.impactByNode?.has(n.id)
+    ? graph.impactByNode.get(n.id) === 'DIRECT_FAILURE' : needsAttention(n)).map(n => n.id))
+  function impacted(id: string) {
+    const level = graph.impactByNode?.get(id)
+    return level === 'CONFIRMED_IMPACT' || level === 'POTENTIAL_IMPACT'
+  }
   // ECharts fits the occupied extent. Reserve empty columns and keep a nonzero single-column view.
   const first = Math.max(0, groups.findIndex(group => group.length))
   const last = Math.max(first, ...groups.map((group, i) => group.length ? i : 0))
@@ -97,7 +95,7 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
       const unknown = node.status === 'UNKNOWN' || node.status === 'NEVER_RUN'
       const disabled = node.status === 'DISABLED'
       const showLabel = gap >= 16 || selected === node.id || fault || recovered || oneHopNeighborIds.has(node.id)
-      const color = fault ? palette.danger : recovered ? palette.warning : unknown || disabled ? palette.muted : palette.success
+      const color = fault ? palette.danger : recovered || impacted(node.id) ? palette.warning : unknown || disabled ? palette.muted : palette.success
       const hollow = recovered || (unknown && !fault)
       const opacity = !path.size || active ? 1 : 0.24
       return {
@@ -120,7 +118,8 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
       const active = path.has(edge.source) && path.has(edge.target)
       return { ...edge, lineStyle: { type: edge.evidence === 'OBSERVED' ? 'solid' : 'dashed',
         width: active ? 2.5 : 1.4, opacity: active ? 1 : path.size ? 0.12 : 0.55,
-        color: faults.has(edge.target) ? palette.danger : propagates(edge.source, edge.target) ? palette.warning
+        color: edge.relation === 'MONITORS' ? palette.muted : faults.has(edge.target) ? palette.danger
+          : impacted(edge.target) && (faults.has(edge.source) || impacted(edge.source)) ? palette.warning
           : active ? palette.accent : palette.muted },
         tooltip: { formatter: () => [names.get(edge.source), '→ ' + names.get(edge.target), edge.evidence === 'OBSERVED' ? '实测关联' : '声明依赖'].join('\n') } }
     }),
@@ -128,7 +127,7 @@ export function monitorOptions(graph: Topology, path: Set<string>, selected: str
   return { animation: false, tooltip: { renderMode: 'richText' as const, confine: true,
     backgroundColor: palette.surface, textStyle: { color: palette.ink } }, series: [series] }
 }
-export function graphHeight(graph: Topology) {
+export function graphHeight(graph: LineageTopology) {
   const counts = [0, 0, 0, 0, 0]
   for (const node of graph.nodes) counts[columns[node.type]]++
   return Math.max(4, ...counts) * 54 + 18

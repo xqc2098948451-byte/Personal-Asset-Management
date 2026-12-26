@@ -1,5 +1,5 @@
 import type { Timeline } from './contracts'
-import type { Entity, Topology } from './monitor-topology'
+import type { Entity, Topology, LineageTopology } from './monitor-topology'
 
 const beijing = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit',
   day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -12,7 +12,9 @@ export function indexAt(data: Timeline, at: string) {
   return Math.floor((Date.parse(at) - Date.parse(data.start)) / (data.bucket_seconds * 1000))
 }
 
-export function historicalGraph(graph: Topology, data: Timeline | undefined, at: string): Topology {
+export function historicalGraph(graph: Topology, data: Timeline | undefined, at: string): Topology
+export function historicalGraph(graph: LineageTopology, data: Timeline | undefined, at: string): LineageTopology
+export function historicalGraph(graph: LineageTopology, data: Timeline | undefined, at: string): LineageTopology {
   const index = data ? indexAt(data, at) : -1
   const states = new Map(data?.segments.filter(row => row.index === index).map(row => [row.entity, row]))
   const catalog = graph.nodes.filter(node => !node.faultOnly)
@@ -25,7 +27,7 @@ export function historicalGraph(graph: Topology, data: Timeline | undefined, at:
       jobKey: type === 'job' ? key : undefined, sourceIdentifier: type === 'source' ? key : undefined })
   }
   return {
-    unmatchedHistoricalEntities,
+    unmatchedHistoricalEntities, clusters: graph.clusters,
     nodes: catalog.map(node => {
       const segment = states.get(node.id)
       return { id: node.id, label: node.label, type: node.type, lanes: node.lanes,
