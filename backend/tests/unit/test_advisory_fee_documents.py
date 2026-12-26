@@ -248,3 +248,21 @@ def test_wrapped_sibling_code_and_printed_class_must_agree(kind):
     assert advisory_fee_scope(text, row=row, shares=shares) == ([('021376', 'CNY')], {'030499': '示例指数发起T'})
     with pytest.raises(ValueError):
         advisory_fee_scope(text, row=row, shares={'021376': dict(parent_code='021375', share_class='T')})
+
+
+def test_wrapped_advisory_ignores_adjacent_iso_dates_but_rejects_extra_codes():
+    from pam.market.eid_fee_document import advisory_fee_scope
+
+    shares = dividend_catalog()['shares']
+    stem = shares['022144']['share_name'][:-1]
+    prefix = stem.removesuffix('起式联接')
+    fields = ''.join(f'下属基金简称{prefix}下属基金代码{member}起式联接{kind}'
+                     for member, kind in (('022144', 'A'), ('022145', 'C'), ('032056', 'T')))
+    text = (f'示例基金产品资料概要更新编制日期:2026-11-30送出日期:2026-12-02本概要'
+            f'一、产品概况基金简称{prefix}基金代码022144起式联接{fields}'
+            f'基金管理人测试交易币种人民币张亦驰2024-12-032012-08-01谭普景2025-12-052013-07-24二、投资')
+    row = dict(fundCode='022144', reportSendDate='2026-12-02', reportName='示例基金产品资料概要更新')
+    assert advisory_fee_scope(text, row=row, shares=shares) == (
+        [('022144', 'CNY'), ('022145', 'CNY')], {'032056': stem + 'T'})
+    with pytest.raises(ValueError):
+        advisory_fee_scope(text.replace('二、', '附注032099二、'), row=row, shares=shares)

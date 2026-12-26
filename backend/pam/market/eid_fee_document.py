@@ -132,7 +132,8 @@ def advisory_fee_scope(text, *, row, shares):
         raise ValueError('EID_FEE_ADVISORY_IDENTITY')
     if wrapped:
         fields = re.findall(r'下属基金(?:交易)?代码|份额代码|基金代码T', header)
-        if len(re.findall(r'[0-9]{6,}', header)) != 1 + len(fields):
+        non_dates = re.sub(r'[0-9]{4}[-/.][0-9]{2}[-/.][0-9]{2}', ' ', header)
+        if len(re.findall(r'[0-9]{6,}', non_dates)) != 1 + len(fields):
             raise ValueError('EID_FEE_ADVISORY_IDENTITY')
     if standalone:
         return [], {code: name}

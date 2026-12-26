@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 210,
-   "summary": "v4.9.0(已上线)+v4.9.1待部署：修复007466新增032123(T)份额顺延校验与离线资料重放、021707/022144/023746新增T类概要解析、以及无FA010080更新基金回退FA010070闭环。",
+   "revision": 211,
+   "summary": "v4.9.0(已上线)+v4.9.2待部署：修复007466新增032123(T)顺延与离线资料重放、021707/022144/023746新增T类概要及相连ISO日期折行识别、及无FA010080基金回退FA010070。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -186,8 +186,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 257,
-   "summary": "v4.9.0(已上线，双端+ETag+zstd/gzip+threads=8); v4.9.1仅升VERSION与文档支持红利T类/FA010070修复。",
+   "revision": 258,
+   "summary": "v4.9.0(已上线，双端+ETag+zstd/gzip+threads=8); v4.9.2仅升VERSION与文档支持红利T类/FA010070热修。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -630,11 +630,11 @@
    "strategy": "0010_fmsa_fetched_index"
   },
   "fingerprints_lf_sha256": {
-   "backend": "fdce5585e72d1081c4731c0d85750a309a32182b4c4aaf1c519357bfc33da777",
+   "backend": "4a0c150e8309083936b577e5d50cee80b9c306ec3f7acc9c8700aed9d1760531",
    "frontend": "90ae57f56c9a1ba368a7ab34922e34ff3fdc631d8fb1010f1593f8ae0581d8be",
    "tooling": "9116d3f346e043c2a89d59283a774144bc82383d1e07a4c8fcf92d6d4083af3f",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "5c1220b1de60432f92049bbbc5260d6a63fe4bf762d0970a04ffc4e33f07265b"
+   "references": "bdf20bfccf28cc69a613b5f66eb1a80e90b283f800778131269798f301e170be"
   }
  }
 }
