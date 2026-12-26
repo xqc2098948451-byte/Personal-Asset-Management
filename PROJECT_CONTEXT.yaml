@@ -26,7 +26,7 @@
   {
    "id": "collection",
    "revision": 211,
-   "summary": "v4.9.0(已上线)+v4.9.2待部署：修复007466新增032123(T)顺延与离线资料重放、021707/022144/023746新增T类概要及相连ISO日期折行识别、及无FA010080基金回退FA010070。",
+   "summary": "已上线v4.9.2(0c704265)：修复007466新增032123(T)顺延与离线资料重放、021707/022144/023746新增T类概要及相连ISO日期折行识别、及无FA010080基金回退FA010070。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
@@ -76,7 +76,7 @@
   {
    "id": "holdings",
    "revision": 74,
-   "summary": "v4.8.1已上线(dca_deduction联动projection定投门控)；v4.9.0待部署：HighImpactDialog异步分包及失败恢复回退，保留原确认交互与口径。",
+   "summary": "v4.9.0已上线(dca_deduction联动projection定投门控；HighImpactDialog异步分包及失败恢复回退，保留原确认交互与口径)。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -108,7 +108,7 @@
   {
    "id": "finance",
    "revision": 73,
-   "summary": "随v4.5.0双端上线（f046358f）：capital_state统一切至projection.dca_notices共享最新申购投影，金融公式不变。工作区未部署。基金重合度与穿透投影统一十进制零值表示，权重公式不变。",
+   "summary": "已随v4.8.1上线：capital_state统一切至projection.dca_notices共享最新申购投影；基金重合度与穿透投影统一十进制零值表示，金融与权重公式不变。",
    "source_paths": [
     "backend/pam/calculation/",
     "backend/pam/risk/",
@@ -267,7 +267,7 @@
   {
    "id": "backup-runtime",
    "revision": 183,
-   "summary": "运行配置沿用 Caddy API 压缩、Waitress 8 线程、连接检查、会话心跳 30s 节流、请求级 owner 缓存及日备 7 份滚动。血缘 JSON 与 CSV 本地纳入 MONITOR_PATHS 管理员鉴权和私有缓存策略，未部署。",
+   "summary": "运行配置沿用 Caddy API 压缩、Waitress 8 线程、连接检查、会话心跳 30s 节流、请求级 owner 缓存及日备 7 份滚动；血缘 JSON/CSV 已随 v4.10.0 纳入 MONITOR_PATHS 管理员鉴权与私有缓存。",
    "source_paths": [
     "backend/pam/authentication/",
     "backend/pam/backup/",
