@@ -175,3 +175,77 @@ def test_huazheng_old_rebased_chart_is_replayable_but_not_current(env):
     comparison = build_comparisons(period, 'TRACKED_TOTAL_RETURN', at=later)
     selected = {r['benchmark_source_url'] for r in comparison['rows'] if r['index_code'] == 'HUAZHENG'}
     assert selected == {original_url}
+
+
+class BenchmarkReader:
+    def __init__(self, slot):
+        self.now = slot + timedelta(seconds=30)
+        self.csi = []
+        self.huazheng = []
+
+    def get(self, request, *, guard):
+        from tests.unit.test_dividend_benchmarks import history, row
+
+        guard()
+        days = ('20260630', '20260930') if request.period == '2026Q3' else ('20241231', '20251231')
+        if request.code == 'T95082':
+            self.huazheng.append(request.period)
+            body = huazheng_history().replace(b'20260630', days[0].encode()).replace(b'20260930', days[1].encode())
+        else:
+            self.csi.append((request.code, request.period))
+            body = history([row(days[0], '100', request.code), row(days[1], '110', request.code)])
+        return PublicResponse(body, {'content-type': 'application/json'}, request.url, self.now)
+
+
+def run_benchmarks(env, monkeypatch, slot, periods):
+    from pam.market import dividend_benchmark_collection as collector
+
+    reader = BenchmarkReader(slot)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.now)
+    result = collector.run_collection(slot=slot, periods=periods, store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=reader)
+    assert result['failed'] == 0
+    assert sorted(reader.huazheng) == sorted(periods)
+    assert result['attempted'] == len(reader.csi) + len(periods)
+    return result, reader.csi
+
+
+def test_missing_csindex_requests_resume_without_spending_pending_claims(env, monkeypatch):
+    from pam.market.dividend_benchmarks import approved_codes
+    from pam.market.fund_return_models import FundReturnAttempt
+
+    codes = [code for code in approved_codes() if code != 'T95082']
+    missing = {(code, '2026Q3') for code in codes}
+    for hour, count in enumerate((8, 8, 4)):
+        slot = SLOT + timedelta(hours=hour)
+        result, calls = run_benchmarks(env, monkeypatch, slot, ('2026Q3',))
+        assert len(calls) == count
+        assert FundReturnAttempt.objects.filter(slot_at=slot).count() == count + 1
+        assert result['pending'] == 4 + len(codes) - count
+        if not hour:
+            assert calls == [(code, '2026Q3') for code in codes[:8]]
+        assert set(calls[:min(count, len(missing))]) <= missing
+        missing.difference_update(calls)
+    assert not missing
+
+
+def test_existing_csindex_revalidates_oldest_four_across_periods(env, monkeypatch):
+    from pam.market.dividend_data_models import DividendDataRevision
+
+    periods = ('2026Q3', '2025Y')
+    batches = []
+    for hour in range(5):
+        _, calls = run_benchmarks(env, monkeypatch, SLOT + timedelta(hours=hour), periods)
+        batches.append(calls)
+    assert DividendDataRevision.objects.filter(kind='BENCHMARK').count() == 40
+    oldest = set(batches[0])
+    for hour in range(3):
+        result, calls = run_benchmarks(env, monkeypatch, SLOT + timedelta(days=1, hours=hour), periods)
+        assert len(calls) == 4
+        assert result['pending'] == 8 + 38 - 4
+        if hour < 2:
+            assert set(calls) <= oldest
+            oldest.difference_update(calls)
+        else:
+            assert not oldest
+            assert set(calls) <= set(batches[1])

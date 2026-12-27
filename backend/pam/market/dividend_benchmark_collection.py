@@ -1,10 +1,11 @@
 """One bounded anonymous attempt per approved domestic benchmark/period/slot."""
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from urllib.parse import urlsplit
 import httpx
 from django.core.exceptions import ValidationError
+from django.db.models import Max
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
@@ -16,6 +17,9 @@ from .fund_return_contracts import period_bounds
 from .collector_engine import CapturePolicy, CollectorEngine, SOURCE_ERRORS
 from .http import PublicHTTP, public_addresses
 from .registry import SourceRegistry, SourceSpec
+
+MAX_CSINDEX_REQUESTS_PER_RUN = 8
+MAX_CSINDEX_REVALIDATIONS_PER_RUN = 4
 
 
 def _history_response(response):
@@ -86,9 +90,10 @@ class BenchmarkHTTP:
             # The common worker host admission persists backoff across rounds.
             from pam.jobs.collection_context import current
             if current() is not None:
-                from .host_admission import defer
+                from .host_admission import defer, feedback
                 guard()
                 defer(request.host, utc_now() + timedelta(hours=1))
+                feedback(request.host, congested=True)
             raise
 
 
@@ -148,6 +153,7 @@ def _replay_archived(request, store, check, write_guard):
 def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
     from .dividend_data_store import latest_revision, publish_revision
     from .dividend_data_models import DividendDataRevision
+    from .fund_return_models import FundReturnResult
 
     _slot(slot)
     if (type(periods) not in (tuple, list) or not 1 <= len(periods) <= 2
@@ -191,9 +197,22 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
             totals['published'] += 1
         else:
             remaining.append(request)
+    now = utc_now()
     existing_keys = set(DividendDataRevision.objects.filter(kind='BENCHMARK',
-        key__in=[r.code + ':' + r.period for r in remaining], observed_at__lte=utc_now()).values_list('key', flat=True))
-    remaining.sort(key=lambda r: r.code + ':' + r.period in existing_keys)
+        key__in=[r.code + ':' + r.period for r in remaining], observed_at__lte=now).values_list('key', flat=True))
+    request_keys = {r: 'dividend-benchmark/' + sha256(r.url.encode()).hexdigest() for r in remaining}
+    checked = dict(FundReturnResult.objects.filter(
+        attempt__request_key__in=list(request_keys.values()), status__in=('SUCCEEDED', 'UNCHANGED'),
+        completed_at__lte=now).values_list('attempt__request_key').annotate(latest=Max('completed_at')))
+    never = datetime.min.replace(tzinfo=timezone.utc)
+
+    def priority(request):
+        existing = request.code + ':' + request.period in existing_keys
+        return existing, checked.get(request_keys[request], never) if existing else never
+
+    remaining.sort(key=priority)
+    csindex_host = urlsplit(ENDPOINT).hostname
+    csindex_attempted = 0
     is_blocked = getattr(reader, 'is_blocked', None)
     for request in remaining:
         check()
@@ -201,11 +220,18 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
         if blocked:
             totals['pending'] += 1
             continue
-        key = 'dividend-benchmark/' + sha256(request.url.encode()).hexdigest()
-
-        attempt = engine.claim(key)
+        csindex = request.host == csindex_host
+        if csindex:
+            existing = request.code + ':' + request.period in existing_keys
+            cap = MAX_CSINDEX_REVALIDATIONS_PER_RUN if existing else MAX_CSINDEX_REQUESTS_PER_RUN
+            if csindex_attempted >= cap:
+                totals['pending'] += 1
+                continue
+        attempt = engine.claim(request_keys[request])
         if attempt is None:
             continue
+        if csindex:
+            csindex_attempted += 1
         totals['attempted'] += 1
         evidence = None
         succeeded = False

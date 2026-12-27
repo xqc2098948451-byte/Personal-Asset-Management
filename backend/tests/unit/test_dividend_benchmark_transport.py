@@ -90,3 +90,27 @@ def test_huazheng_post_is_exact_anonymous_and_isolated_from_csi_failure():
     reader.get(hz, guard=lambda: None)
     assert [(r.method, str(r.url)) for r in calls] == [('GET', csi.url), ('POST', hz.url)]
     assert not calls[1].content and 'authorization' not in calls[1].headers and 'cookie' not in calls[1].headers
+
+
+@pytest.mark.parametrize('status,body', [(403, b'{}'), (200, b'<html>access denied</html>')])
+def test_worker_defers_and_reports_congestion_on_security_error(monkeypatch, status, body):
+    from datetime import timedelta
+    from unittest.mock import Mock
+    from pam.jobs import collection_context
+    from pam.market import dividend_benchmark_collection as collector, host_admission
+
+    now = collector.utc_now()
+    defer, feedback = Mock(), Mock()
+    monkeypatch.setattr(collector, 'utc_now', lambda: now)
+    monkeypatch.setattr(host_admission, 'wait_for_turn', Mock())
+    monkeypatch.setattr(host_admission, 'defer', defer)
+    monkeypatch.setattr(host_admission, 'feedback', feedback)
+    transport = httpx.MockTransport(lambda _: httpx.Response(
+        status, content=body, headers={'content-type': 'application/json'}))
+    reader = collector.BenchmarkHTTP(('2026Q3',), transport=transport, resolve_host=lambda _: ['8.8.8.8'])
+    request = collector.BenchmarkRequest('H00922', '2026Q3')
+    with collection_context.worker_context('dividend-returns', now, now + timedelta(minutes=5), lambda: None):
+        with pytest.raises(httpx.HTTPStatusError if status == 403 else ValueError):
+            reader.get(request, guard=lambda: None)
+    defer.assert_called_once_with(request.host, now + timedelta(hours=1))
+    feedback.assert_called_with(request.host, congested=True)
