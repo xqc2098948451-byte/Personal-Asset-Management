@@ -4,9 +4,9 @@
 
 ## 现行正式环境
 
-正式服务器（`tencent-pam` · `110.42.240.113`）最近基线为 **`v4.10.2`**（commit `193920ce`，Web `v4.10.2` 与 Android `4.10.0` `versionCode: 59`），当前准备双端发布 **`v4.11.0`**（前端 UI、交互统一与 Android 采数桥接）：
+正式服务器（`tencent-pam` · `110.42.240.113`）当前双端均已切换上线 **`v4.11.0`**（commit `e2a777a5`，Web `v4.11.0` 与 Android `4.11.0` `versionCode: 60` · APK SHA-256 `11ff91175fd844f75b16766d4b45b22b3af5ca6a82bd2f7e75e2727c04001f80`）：
 
-- **`v4.11.0`（全站前端 UI/主题升级、Android 现金 `Scheme A` 自动采数与交互精简）**：零数据库迁移、零修改冻结金融公式与后端核心接口——**视觉与入场鉴权**：落地「暮山紫霭 / 午夜雾蓝」液态玻璃双主题、ACG 魔导鉴权入口与管理员矩阵控制台（含监控巡检窗口面板）；**资产与策略精简**：股票持仓区按 `OPT-02` 收敛工具条并移出重复披露块，债券「持仓」页签移除重复「未来现金流」（归口至「现金流」页签），现金页移除冗余差异核对与日程折叠卡，策略页整块剔除「配置偏差与下一笔」工作台并保持按需同批估值加载；**次级弹层统一（`SEC-OPT-01`）**：桌面端右侧 Side-Rail / 居中确认框与移动端 Bottom Sheet 统一规范（[overlay.css](../frontend/src/features/commands/overlay.css)），整条剔除抽屉/弹窗顶部无操作按钮的纯标题栏并补齐安全区内边距；**Android 客户端**：新增现金 `Scheme A` 辅助采数服务与前端协同抽屉（`CashSchemeASyncDrawer`）。
+- **`v4.11.0`（2027-01-01 已上线 · commit `e2a777a5`，全站前端 UI/主题升级、Android 现金 `Scheme A` 自动采数与交互精简）**：零数据库迁移、零修改冻结金融公式与后端核心接口——**视觉与入场鉴权**：落地「暮山紫霭 / 午夜雾蓝」液态玻璃双主题、ACG 魔导鉴权入口与管理员矩阵控制台（含监控巡检窗口面板）；**资产与策略精简**：股票持仓区按 `OPT-02` 收敛工具条并移出重复披露块，债券「持仓」页签移除重复「未来现金流」（归口至「现金流」页签），现金页移除冗余差异核对与日程折叠卡，策略页整块剔除「配置偏差与下一笔」工作台并保持按需同批估值加载；**次级弹层统一（`SEC-OPT-01`）**：桌面端右侧 Side-Rail / 居中确认框与移动端 Bottom Sheet 统一规范（[overlay.css](../frontend/src/features/commands/overlay.css)），整条剔除抽屉/弹窗顶部无操作按钮的纯标题栏并补齐安全区内边距；**Android 客户端**：新增现金 `Scheme A` 辅助采数服务与前端协同抽屉（`CashSchemeASyncDrawer`）。
 
 - **`v4.10.2`（红利基准中证 WAF 403 限额与拥塞反馈热修）**：零数据库迁移、零修改冻结金融公式及封存 `dividend-report-deviation-v1.json`/`dividend-benchmarks-v1.json` 契约——[dividend_benchmark_collection.py](../backend/pam/market/dividend_benchmark_collection.py) 新增中证官网（`www.csindex.com.cn`）单轮 8 次缺失补齐上限（`MAX_CSINDEX_REQUESTS_PER_RUN = 8`）与已有修订单轮 4 次复核上限（`MAX_CSINDEX_REVALIDATIONS_PER_RUN = 4`），按 `FundReturnResult` 最近成功时间从最旧到最新轮转（超限计入 `pending`、不占用槽位也不报失败，华证 `T95082` 不受影响），并在 `BenchmarkHTTP.get` 触发 403/WAF 阻断时同步上报 `host_admission.feedback(..., congested=True)`。
 

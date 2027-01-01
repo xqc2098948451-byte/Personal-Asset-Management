@@ -157,8 +157,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 68,
-   "summary": "现金刷新、重试及应急金分母不变。保留 Android Scheme A 零 OCR 采数和 000857 草稿校对。固定支出改双列，余额校对与采数共用响应式弹层，账本口径不变。",
+   "revision": 69,
+   "summary": "已随v4.11.0上线：现金刷新、重试及应急金分母不变。保留 Android Scheme A 零 OCR 采数和 000857 草稿校对。固定支出改双列，余额校对与采数共用响应式弹层，账本口径不变。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -179,11 +179,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-28",
+    "as_of": "2027-01-01",
     "refs": [
      "docs/evidence/backup-liability-release-20261115.json",
      "backend/tests/api/test_cash_and_coverage_reconciliation.py",
@@ -195,8 +195,8 @@
   },
   {
    "id": "api-ui",
-   "revision": 268,
-   "summary": "v4.11.0 预发：v9双主题与ACG鉴权、监控矩阵、Android采数桥接，SEC-OPT-01次级弹层去纯标题头，股票OPT-02、债券现金流与策略精简。",
+   "revision": 269,
+   "summary": "v4.11.0 已双端上线(e2a777a5/Android #60)：v9双主题与ACG鉴权、监控矩阵、Android采数桥接，SEC-OPT-01次级弹层去纯标题头，股票/债券/策略精简。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -250,11 +250,11 @@
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "PENDING",
+    "deployment": "DEPLOYED",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-27",
+    "as_of": "2027-01-01",
     "refs": [
      "backend/tests/api/test_dividend_lane_health.py",
      "backend/tests/api/test_fund_product_summary.py",
@@ -655,7 +655,7 @@
    "frontend": "d4bf0bc7d59b1d8648e7151063323488bf2ff7be626bfb1a7b01f818a88c9664",
    "tooling": "9116d3f346e043c2a89d59283a774144bc82383d1e07a4c8fcf92d6d4083af3f",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "a9390b9dc92d1ea8c6b92452f0f0683bbbc50b207b64a070bd13d936f42144e6"
+   "references": "578989fea9ed729c360c92f12376f9f67f2590345075ccc257722251938877a7"
   }
  }
 }
