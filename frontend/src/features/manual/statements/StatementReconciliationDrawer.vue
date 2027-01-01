@@ -86,13 +86,13 @@ function manage(row: StatementData['holding_comparison'][number]) {
 </script>
 
 <template>
-  <dialog class="statement-drawer" ref="dialog" aria-label="官方对账单" @cancel.prevent="close" @click.self="close">
-    <div class="drawer-body">
-      <header>
-        <h2>官方对账单</h2>
+  <dialog class="statement-drawer pam-overlay pam-overlay--lg" ref="dialog" aria-label="官方对账单" @cancel.prevent="close" @click.self="close">
+    <span class="pam-overlay__grabber" aria-hidden="true"></span>
+      <header class="pam-overlay__header">
+        <h2 class="pam-overlay__title">官方对账单</h2>
         <button type="button" aria-label="关闭官方对账单" @click="close">关闭</button>
       </header>
-      <div class="content">
+      <div class="content pam-overlay__body">
         <p>仅作只读核对，不写入账本或扣款记录；不含总成本与浮盈亏，关闭后不留存原文件</p>
         <div class="upload">
           <div role="radiogroup" aria-label="下载渠道">
@@ -166,6 +166,5 @@ function manage(row: StatementData['holding_comparison'][number]) {
           </section>
         </template>
       </div>
-    </div>
   </dialog>
 </template>

@@ -38,7 +38,7 @@ function fee(row: Dca): string {
   </div><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
-    <table class="dca-table" role="table"><thead role="rowgroup" class="dca-table-head"><tr role="row"><th role="columnheader" scope="col">基金</th><th role="columnheader" scope="col" class="dca-frequency-column">频率</th><th role="columnheader" scope="col" class="numeric dca-amount-column">每期金额</th><th role="columnheader" scope="col">状态</th><th v-if="editable" role="columnheader" scope="col" class="dca-actions-column">操作</th></tr></thead>
+    <table class="dca-table blotter-tbl" role="table"><thead role="rowgroup" class="dca-table-head"><tr role="row"><th role="columnheader" scope="col">基金</th><th role="columnheader" scope="col" class="dca-frequency-column">频率</th><th role="columnheader" scope="col" class="numeric dca-amount-column">每期金额</th><th role="columnheader" scope="col">状态</th><th v-if="editable" role="columnheader" scope="col" class="dca-actions-column">操作</th></tr></thead>
       <tbody role="rowgroup"><tr v-for="row in filteredRows" :key="row.plan_id" role="row">
         <th scope="row" role="rowheader">
           <strong>{{ fundTitle(row) }}</strong>
@@ -70,7 +70,7 @@ function fee(row: Dca): string {
 <style scoped>
 .dca-scroll.table-scroll table.dca-table { min-width: 440px; }
 .dca-table .dca-frequency-column, .dca-table .dca-amount-column { min-width: 0; }
-.dca-table small { display:block; color:var(--pam-muted); font-size:11px; font-weight:400; line-height:1.6; }
+.dca-table small { display:block; color:var(--pam-muted); font-size:12px; font-weight:400; line-height:1.6; }
 .dca-row-details { font-size: 12px; font-weight: 400; }
 .dca-row-details summary { width: fit-content; margin-top: 4px; padding: 4px 10px; border-radius: var(--pam-pill-radius); background: var(--pam-accent-soft); cursor: pointer; color: var(--pam-link); }
 .dca-toolbar .dca-filters, .dca-toolbar .dca-title { margin: 0 auto 0 0; }

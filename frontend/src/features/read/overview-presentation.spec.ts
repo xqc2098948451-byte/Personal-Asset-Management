@@ -29,7 +29,7 @@ describe('overview attention and compact presentation', () => {
     expect(transport.calls.some(call => call.path === '/api/v1/performance/?window=ALL')).toBe(false)
     expect(w.get('.attention-card').findAll('article h3').map(node => node.text())).toEqual(['资产配置', '债券久期', '收益', '偿债覆盖'])
     expect(w.findAll('.overview-balances .balance-foot > div')).toHaveLength(3)
-    expect(w.get('.allocation-panel [aria-haspopup=dialog]').text()).toContain('全资产持仓')
+    expect(w.find('.allocation-panel [aria-haspopup=dialog]').exists()).toBe(false)
     expect(w.findAll('.allocation-card .allocation-name').map(cell => cell.text())).toEqual(['股票', '债券', '黄金', '现金'])
     const periods = w.get('[aria-label="走势区间"]').findAll('button')
     expect(periods.map(node => node.attributes('aria-pressed'))).toEqual(['false', 'false', 'true', 'false'])

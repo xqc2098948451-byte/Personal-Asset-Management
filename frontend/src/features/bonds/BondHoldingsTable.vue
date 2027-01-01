@@ -25,8 +25,13 @@ function toggle(id: string) {
 
 <template>
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
-  <ul v-else class="holding-list" role="list" aria-label="债券持仓明细">
-    <li v-for="row in rows" :key="row.holding_id" class="holding-row bond-holding-row">
+  <div v-if="rows.length && !compactLayout" class="blotter-head" aria-hidden="true">
+    <span>债券 / 银行</span><span>市值（元）</span>
+    <div><span>浮动盈亏</span><span>收益率</span><span>成本年化 XIRR</span></div>
+    <span>操作</span>
+  </div>
+  <ul v-if="rows.length" class="holding-list" :class="compactLayout ? 'hair-list' : 'blotter-tbl'" role="list" aria-label="债券持仓明细">
+    <li v-for="row in rows" :key="row.holding_id" class="holding-row bond-holding-row ledger-row">
       <div class="holding-identity bond-identity">
         <span v-if="compactLayout" class="category-badge tone-bond" aria-hidden="true">
           <LineIcon name="bond" />
@@ -57,7 +62,7 @@ function toggle(id: string) {
           <span aria-hidden="true">{{ expanded.has(row.holding_id) ? '▾' : '▸' }}</span> 持仓详情
         </button>
       </div>
-      <dl v-if="expanded.has(row.holding_id)" class="holding-metrics holding-details">
+      <dl v-if="expanded.has(row.holding_id)" class="holding-metrics holding-details kv-2split">
         <div><dt>买入成本（元）</dt><dd>{{ money(row.total_cost) }}</dd></div>
         <div><dt>面额</dt><dd>{{ amount(row.face_amount, 'CNY', 2) }}</dd></div>
         <div><dt>修正久期</dt><dd>{{ amount(row.modified_duration?.value ?? null, 'years', 2) }}</dd></div>
@@ -72,5 +77,4 @@ function toggle(id: string) {
       </dl>
     </li>
   </ul>
-  <p class="read-note">成本年化回报 XIRR 按真实结算日、实付成本及持有至到期的合同现金流测算（ACT/365）。当前市值、盈亏、修正久期及 DV01 使用当前市场卖出侧估值。</p>
 </template>

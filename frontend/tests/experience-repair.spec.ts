@@ -17,8 +17,8 @@ test('strategy panels, fields and summaries use their theme surfaces', async ({ 
     for (const tab of ['allocation', 'bond', 'goals', 'income'] as const) {
       await page.locator(`[data-strategy-tab="${tab}"]`).click()
       const panel = page.locator('.strategy-content:visible')
-      const surface = theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(18, 21, 28)'
-      const glass = theme === 'light' ? 'rgb(241, 244, 248)' : 'rgb(25, 29, 37)'
+      const surface = theme === 'light' ? 'rgb(249, 253, 253)' : 'rgb(20, 22, 24)'
+      const glass = theme === 'light' ? 'rgb(223, 231, 232)' : 'rgb(32, 34, 37)'
       const insetColor = tab === 'income' || tab === 'goals' ? glass : surface
       const card = tab === 'allocation' ? panel.locator(':scope > section').first() : panel
       await expect(card).toHaveCSS('background-color', surface)

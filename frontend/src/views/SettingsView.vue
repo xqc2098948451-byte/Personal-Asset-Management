@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import '../features/settings/console.css'
+import '../features/settings/matrix.css'
 import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import type { ReadTransport } from '../features/read/resource'
@@ -98,7 +98,8 @@ const dbLabel = computed(() => {
 })
 async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh(), risk.refresh()]) }
 async function recheck() { await Promise.allSettled([refresh(), calendarStatus.value?.refresh()]) }
-useAutoRefresh(health.refresh, () => health.busy.value, 30_000, () => !!health.error.value)
+const healthPaused = ref(false)
+useAutoRefresh(health.refresh, () => healthPaused.value || health.busy.value, 30_000, () => !!health.error.value)
 useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.refresh()]) },
   () => settings.busy.value || risk.busy.value, 45_000, () => !!settings.error.value || !!risk.error.value)
 const panels = { tasks: '采集任务', ops: '数据备份' }
@@ -106,7 +107,10 @@ const panel = ref<keyof typeof panels>('tasks')
 </script>
 <template>
   <div class="read-page settings-page monitor-page ops-console" :data-panel="panel">
-    <MonitorOverview :initial-loading="initialMonitorLoading" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+    <MonitorOverview v-model:health-paused="healthPaused" :initial-loading="initialMonitorLoading" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+      :scheduler-status="schedulerState" :database-status="currentHealth?.database.status"
+      :backup-status="currentHealth?.backup_restore.last_backup?.status"
+      :runtime-status="currentHealth?.runtime_observation?.stop_requested ? 'STOP_REQUIRED' : currentHealth?.runtime_observation?.status"
       :database-label="dbLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summaryTitle"
       :stale-message="stale ? '部分快照待更新 · 上次记录仅供参考' : undefined"
       :stale-title="!healthCurrent ? '健康快照上次生成 ' + when(display.metadata.get('/api/v1/system/health/')?.generated_at) : undefined"

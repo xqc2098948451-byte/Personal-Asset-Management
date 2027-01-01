@@ -50,7 +50,7 @@ tbody tr { position: relative; }
 tbody tr.selected, tbody tr:hover { background: var(--pam-accent-soft); }
 tbody button { padding: 4px 0; border: 0; background: transparent; color: var(--pam-ink); font-weight: 650; }
 tbody button::after { content: ''; position: absolute; inset: 0; }
-.archive-status { color: var(--pam-warning); font-size: 11px; }
+.archive-status { color: var(--pam-warning); font-size: 12px; }
 .archive-status.complete { color: var(--pam-success); }
 .archive-status[data-integrity=INVALID] { color: var(--pam-danger); }
 .mobile-label { display: none; }
@@ -58,7 +58,7 @@ tbody button::after { content: ''; position: absolute; inset: 0; }
   table, tbody { display: block; }
   thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .monthly-index tbody tr { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; border-bottom: 1px solid var(--pam-border-soft); padding: 4px 6px; }
-  .monthly-index tbody :is(td,th) { border: 0; padding: 0; font-size: 11px; overflow-wrap: anywhere; }
+  .monthly-index tbody :is(td,th) { border: 0; padding: 0; font-size: 12px; overflow-wrap: anywhere; }
   .archive-integrity { grid-area: 1/2; justify-self: end; }
   .monthly-index tbody td:nth-child(3) { text-align: end; }
   td:nth-child(3) .mobile-label { display: inline; color: var(--pam-muted); }

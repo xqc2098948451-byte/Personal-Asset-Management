@@ -9,7 +9,7 @@ test('the production build protects the shell and exposes only the login form to
   const response = await page.goto('/')
   expect(response?.status()).toBe(200)
   await expect(page).toHaveURL(/\/login(?:\?|$)/)
-  await expect(page.getByRole('heading', { name: '个人资产管理' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '登录', exact: true })).toBeAttached()
   await expect(page.locator('nav')).toHaveCount(0)
   await expect(page.getByLabel('账户')).toBeVisible()
   await expect(page.getByLabel('密码', { exact: true })).toHaveAttribute('type', 'password')

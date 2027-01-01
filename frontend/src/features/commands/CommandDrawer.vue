@@ -114,11 +114,11 @@ onBeforeUnmount(deactivate)
 </script>
 
 <template>
-  <ElDrawer v-if="visited && active && mode === 'drawer'" v-bind="$attrs" :model-value="modelValue" :title="title"
+  <ElDrawer v-if="visited && active && mode === 'drawer'" class="pam-overlay" v-bind="$attrs" :model-value="modelValue" :title="title"
     :close-on-press-escape="false" :before-close="beforeClose" @close="emit('close')" @closed="emit('closed')"><slot /></ElDrawer>
-  <div v-else-if="mode === 'sheet'" ref="backdrop" :class="backdropClass"
+  <div v-else-if="mode === 'sheet'" ref="backdrop" class="pam-overlay-backdrop" :class="backdropClass"
     @mousedown="pointerStartedOutside = $event.target === $event.currentTarget" @click.self="backdropClick">
-    <section ref="dialog" v-bind="$attrs" role="dialog" aria-modal="true" :aria-label="title" tabindex="-1"><slot /></section>
+    <section ref="dialog" class="pam-overlay" v-bind="$attrs" role="dialog" aria-modal="true" :aria-label="title" tabindex="-1"><slot /></section>
   </div>
   <component :is="as" v-else-if="mode === 'inline'" v-bind="$attrs"><slot /></component>
 </template>

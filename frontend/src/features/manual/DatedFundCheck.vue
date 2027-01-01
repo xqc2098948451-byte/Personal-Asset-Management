@@ -53,8 +53,8 @@ function useRecord(row: Decoded<typeof wire>['records'][number]) {
       <p v-if="data.mode === 'HISTORICAL'">保存本日校对证据，当前持仓继续使用较新的确认。</p>
       <p>模拟基线 {{ data.baseline_date ?? '未知' }} · 当日单位净值 {{ data.day_nav?.value ?? '未知' }}</p>
       <p v-if="data.plan">当日计划 {{ data.plan.amount.value }} 元 · {{ data.plan.effective_date }} 生效 · {{ data.plan.active ? '启用' : '停用' }}</p>
-      <div class="check-table"><table><thead><tr><th>指标</th><th>模拟值</th><th>实际值</th><th>差额（实际 − 模拟）</th></tr></thead>
-        <tbody><tr v-for="field in fields" :key="field.key"><th scope="row">{{ field.title }}（{{ field.unit === 'CNY' ? '元' : '份' }}）</th>
+      <div class="check-table calibration-ledger"><table><thead><tr><th>指标</th><th>模拟值</th><th>实际值</th><th>差额（实际 − 模拟）</th></tr></thead>
+        <tbody><tr class="kv-row" v-for="field in fields" :key="field.key"><th scope="row">{{ field.title }}（{{ field.unit === 'CNY' ? '元' : '份' }}）</th>
           <td>{{ shown ? shown[field.key].expected ?? '未知' : data.prediction.expected[field.key] ?? '未知' }}</td>
           <td>{{ shown?.[field.key].reported ?? '未知' }}</td><td>{{ shown?.[field.key].difference ?? '未知' }}</td></tr></tbody>
       </table></div>

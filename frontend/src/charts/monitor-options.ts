@@ -8,8 +8,8 @@ import type { Theme } from '../features/theme/seasonal-theme'
 const columns: Record<EntityType, number> = { host: 0, source: 0, job: 1, dataset: 2, derived: 2, consumer: 3, service: 4 }
 // Mirror the solid theme.css tokens. SVG presentation attributes require resolved colors.
 const colors = {
-  light: { success: '#0F766E', ink: '#090D16', muted: '#59677B', accent: '#2563EB', warning: '#B46A14', danger: '#B83344', surface: '#FFFFFF' },
-  dark: { success: '#34D399', ink: '#F9FAFB', muted: '#90A0BA', accent: '#38BDF8', warning: '#FBBF24', danger: '#FB7185', surface: '#12151C' },
+  light: { success: '#068079', ink: '#14191A', muted: '#555C5D', accent: '#005873', warning: '#9D6B22', danger: '#A14A4A', surface: '#F9FDFD' },
+  dark: { success: '#75A279', ink: '#DFE1E5', muted: '#909296', accent: '#C282A0', warning: '#B9955D', danger: '#C2757E', surface: '#141618' },
 }
 
 function resolvedColors(theme: Theme) {

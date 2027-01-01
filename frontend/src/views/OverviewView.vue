@@ -2,10 +2,9 @@
 import { snapshotCurrent, useSnapshotClock } from '../features/read/display-snapshot'
 import GoalMilestones from '../components/GoalMilestones.vue'
 import { maskMoney } from '../features/theme/privacy'
-import RiskTimeline from '../features/risk/RiskTimeline.vue'
 import RealPerformance from '../features/overview/RealPerformance.vue'
 import { RouterLink } from 'vue-router'
-import { computed, defineAsyncComponent, ref, watch, nextTick, onDeactivated } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api, ApiError } from '../api/client'
 import { assetTrend, performancePeriods, preLaunchMonths, trendEnd, trendPeriods, windowStart, type PerformancePeriod, type TrendPeriod } from '../features/overview/trend'
@@ -19,14 +18,13 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, metric, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Finding } from '../features/read/contracts'
 import { bool, invalid, record, shape } from '../features/read/decode'
-import { repaymentCoverage, minorAmount, repaymentLink } from '../features/finance/coverage'
+import { repaymentCoverage, minorAmount } from '../features/finance/coverage'
 import { amount, explain, fixedDecimal, label, percent, reason } from '../features/read/format'
 import { intervalPosition } from '../features/read/interval'
 import { loadMonthly } from '../features/read/monthly'
 import type { AssetCategory } from '../features/read/daily-assets'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
-const PortfolioHoldingsOverview = defineAsyncComponent(() => import('../features/overview/PortfolioHoldingsOverview.vue'))
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
 const performanceVisible = ref(false)
@@ -36,37 +34,6 @@ function showPerformance() {
   performanceLoaded.value = true
   performanceVisible.value = true
 }
-const timeline = ref<InstanceType<typeof RiskTimeline>>()
-const panel = ref<'风险记录' | '全资产持仓'>()
-const sheet = ref<HTMLDialogElement>()
-let opener: HTMLElement | null = null
-let backdrop: boolean | null = null
-
-async function showPanel(name: NonNullable<typeof panel.value>, event: Event) {
-  opener = event.currentTarget as HTMLElement
-  panel.value = name
-  await nextTick()
-  const dialog = sheet.value
-  if (!dialog || dialog.open || !panel.value) return
-  if (dialog.showModal) dialog.showModal()
-  else dialog.open = true
-}
-function closePanel() {
-  if (!panel.value) return
-  if (sheet.value?.close) sheet.value.close()
-  else if (sheet.value) sheet.value.open = false
-  panel.value = undefined
-  opener?.focus({ preventScroll: true })
-  opener = null
-}
-function closeOnBackdrop(event: MouseEvent) {
-  const outside = backdrop ?? event.detail === 0
-  backdrop = null
-  const bounds = sheet.value?.getBoundingClientRect()
-  if (outside && bounds && (event.clientX < bounds.left || event.clientX >= bounds.right ||
-    event.clientY < bounds.top || event.clientY >= bounds.bottom)) closePanel()
-}
-onDeactivated(closePanel)
 function reproductionFailed(raw:unknown) {
   const value=record(raw)
   return value.calculation_reproduced === false || value.baseline_parity_ok === false
@@ -254,7 +221,7 @@ function issueDescription(row: Finding | undefined, name: string) {
 const repayment = computed(() => {
   const forecast = state.value?.coverage?.forecast
   const gap = forecast?.payments.find(row => BigInt(row.shortfall_minor) > 0n)
-  if (gap) return { date: gap.date, status: '有缺口', state: 'YELLOW', text: gap.date + ' 应还 ' + minorAmount(gap.same_day_total_minor) + '，缺口 ' + minorAmount(gap.shortfall_minor) + '。' }
+  if (gap) return { status: '有缺口', state: 'YELLOW', text: gap.date + ' 应还 ' + minorAmount(gap.same_day_total_minor) + '，缺口 ' + minorAmount(gap.shortfall_minor) + '。' }
   if (forecast?.state !== 'READY') return { status: '待核验', state: '', text: forecast?.payments.length ? '尚有期数缺少偿债预测依据' : '缺少同批偿债预测' }
   if (uncertain.value || forecast.reason) return { status:'待核验', state:'', text:'预测依据未确认，暂不能判断是否无缺口。' }
   return { status: '无缺口', state: 'GREEN', text: '已知到期款项无缺口。' }
@@ -285,13 +252,14 @@ const path = computed(() => {
     basis: '年末连续规划近似；保持当前估值批次的原策略假设', provenance: [],
     strategy_version_ref: goal ? { entity_type: 'strategy_version', id: goal.strategy_version_id, version: null } : null }
 })
+const showAttention = ref(false)
 const sources = computed(() => state.value?.snapshots ?? [])
 const clock = useSnapshotClock(() => sources.value.map(item => item.snapshot))
 const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
   snapshot && !snapshotCurrent(snapshot, clock.value) ? [{ label, snapshot }] : []))
 </script>
 <template>
-  <div class="read-page overview-page">
+  <div class="read-page overview-page" :class="{ 'show-attention': showAttention }">
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="refreshOverview" />
     <template v-if="state && data">
       <h1 class="visually-hidden">资产总览</h1>
@@ -352,19 +320,22 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           </div>
         </div>
       </section>
+      <div class="overview-switch" role="group" aria-label="总览内容">
+        <button type="button" :aria-pressed="!showAttention" @click="showAttention = false">资产配置（{{ allocations.length }}）</button>
+        <button type="button" :aria-pressed="showAttention" @click="showAttention = true">关注事项</button>
+      </div>
       <section class="bento-card allocation-panel" aria-labelledby="strategic-heading">
         <div class="panel-head">
           <h2 id="strategic-heading">资产配置</h2>
-          <button type="button" aria-haspopup="dialog" @click="showPanel('全资产持仓', $event)">全资产持仓 ›</button>
         </div>
         <div class="allocation-bar" aria-label="战略配置比例">
           <template v-if="completeWeights"><span v-for="item in allocations" :key="item.key" :style="{ width: percent(item.weight.value) + '%', backgroundColor: item.color }" /></template>
         </div>
         <div class="allocation-grid">
           <RouterLink v-for="item in allocations" :key="item.key" class="allocation-card" :style="{ '--asset': item.color }" :to="item.path">
-            <div><span class="allocation-name">{{ item.name }}</span><small>{{ bandStatus(item) }}</small></div>
-            <div><strong class="allocation-weight">{{ hasChartWeight(item.weight) ? shortPercent(item.weight.value!) + '%' : '—' }}</strong>
+            <div><span class="allocation-name">{{ item.name }}</span><strong class="allocation-weight">{{ hasChartWeight(item.weight) ? shortPercent(item.weight.value!) + '%' : '—' }}</strong>
               <small>{{ money(item.marketValue) }} 元</small></div>
+            <small class="allocation-status">{{ bandStatus(item) }}</small>
             <span class="target-track" aria-hidden="true">
               <i :style="bandStyle(data.target_ranges[item.key])" />
               <b v-if="hasChartWeight(item.weight)" :style="{ left: percent(item.weight.value) + '%' }" />
@@ -377,9 +348,6 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
       <section class="bento-card attention-card" aria-label="资产与偿债提示">
         <div class="panel-head">
           <h2>关注事项</h2>
-          <button type="button" aria-haspopup="dialog" :aria-description="timeline?.unread ? '未读' : undefined" aria-label="风险记录 ›" @click="showPanel('风险记录', $event)">
-            <small v-if="timeline?.unread">未读</small> 风险记录 ›
-          </button>
         </div>
         <p v-if="uncertain" class="basis">估值依据过期或不完整，以下结果待核验。</p>
         <div class="issue-list">
@@ -421,6 +389,10 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           </template>
           <p v-else class="goal-unavailable">无法可靠评估：{{ reason(state.goal.data.completion.not_evaluated_reason) }}</p>
         </template>
+        <div v-if="state.goal?.data.assumptions.enabled" class="goal-wells">
+          <div>已有净资产积累<strong data-metric-value>{{ money(state.goal.data.current_assets.value) }} 元</strong></div>
+          <div>剩余期限<strong>{{ state.goal.data.remaining_years.value === null ? '未知' : fixedDecimal(state.goal.data.remaining_years.value, 0) + ' 年' }}</strong></div>
+        </div>
         <details v-if="state.goal?.data.assumptions.enabled || state.goal?.data.path_points.length" class="goal-details" @toggle="toggleGoal">
           <summary>目标假设路径</summary>
           <template v-if="state.goal">
@@ -431,34 +403,6 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           </template>
         </details>
       </section>
-      <dialog ref="sheet" class="overview-sheet" :class="{ wide: panel === '全资产持仓' }" aria-labelledby="sheet-heading"
-        @cancel.prevent="closePanel" @mousedown="backdrop = $event.target === $event.currentTarget" @click.self="closeOnBackdrop">
-        <div class="sheet-body" tabindex="-1" autofocus>
-          <h2 v-if="panel" id="sheet-heading" class="visually-hidden">{{ panel }}</h2>
-          <RiskTimeline ref="timeline" :run-id="state.overview.run_id" :summary="state.overview.data" :key="state.overview.run_id" @close="closePanel" :open="panel === '风险记录'" :client="client" />
-          <PortfolioHoldingsOverview v-if="panel === '全资产持仓'" :client="client" :snapshot="state.overview" />
-          <details v-if="panel === '全资产持仓'" class="related">
-            <summary>相关页面与资金操作</summary>
-            <nav aria-label="资金操作" @click="closePanel">
-              <RouterLink to="/cash?action=calibrate">余额校对</RouterLink>
-              <RouterLink to="/cash?action=event">支出校对</RouterLink>
-              <RouterLink to="/cash?action=salary">工资状态</RouterLink>
-              <RouterLink to="/cash">现金</RouterLink>
-              <RouterLink to="/strategy">计算参数</RouterLink>
-              <RouterLink :to="repaymentLink(repayment.date)">偿债覆盖</RouterLink>
-            </nav>
-              <nav aria-label="相关页面" @click="closePanel">
-                <RouterLink to="/strategy?tab=execution">配置偏差</RouterLink>
-                <RouterLink to="/equity#fund-overlap">基金重合下限</RouterLink>
-                <RouterLink to="/bonds">债券明细</RouterLink>
-                <RouterLink to="/strategy?tab=execution#scenario-comparison">利率冲击</RouterLink>
-                <RouterLink to="/history">历史报告</RouterLink>
-                <RouterLink to="/cash?tab=liabilities#repayment-timeline">还款时间线</RouterLink>
-              </nav>
-          </details>
-        </div>
-        <footer><button type="button" @click="closePanel">关闭</button></footer>
-      </dialog>
     </template>
   </div>
 </template>

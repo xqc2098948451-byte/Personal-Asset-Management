@@ -41,6 +41,7 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:${androidVersions.androidxCoordinatorLayoutVersion}"
     implementation "androidx.core:core-splashscreen:${androidVersions.coreSplashScreenVersion}"
     implementation project(':capacitor-android')
+    testImplementation 'junit:junit:4.13.2'
 }
 
 apply from: 'capacitor.build.gradle'

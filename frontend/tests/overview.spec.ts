@@ -52,7 +52,7 @@ for (const layout of overviewLayouts) {
     await expect(pageTitle).toHaveCSS('height', '1px')
     const trendBox = (await page.locator('.trend-panel').boundingBox())!
     const hero = page.locator('.overview-net')
-    await expect(hero.locator('strong')).toHaveCSS('font-size', layout.width <= 650 ? '22px' : '28px')
+    await expect(hero.locator('strong')).toHaveCSS('font-size', layout.width < 760 ? '22px' : '28px')
     await expect(hero).toContainText('195,500.00')
     await expect(hero).toContainText('在途资金')
     await expect(page.locator('.overview-mobile-tools, .overview-breakdown, .issue-list a, .issue-toggle')).toHaveCount(0)
@@ -67,19 +67,25 @@ for (const layout of overviewLayouts) {
     const chart = page.getByRole('img', { name: /资产走势/ })
     await expect(chart).toBeVisible()
     const chartBox = (await chart.boundingBox())!
-    expect(Math.abs(chartBox.height - (layout.width <= 650 ? 125 : 184))).toBeLessThan(3)
+    expect(Math.abs(chartBox.height - (layout.width < 760 ? 125 : 184))).toBeLessThan(3)
     expect(allocationBox.y).toBeGreaterThan(trendBox.y + trendBox.height)
+    if (layout.width < 760) await page.getByRole('button', { name: '关注事项' }).click()
     const attention = (await page.getByRole('region', { name: '资产与偿债提示' }).boundingBox())!
     const goalBox = (await page.getByRole('region', { name: '长期目标', exact: true }).boundingBox())!
     await expect(page.locator('.issue-list article')).toHaveCount(4)
     await expect(page.locator('.issue-list').getByText('查看依据')).toHaveCount(0)
     await expect(heading('长期目标进度')).toBeVisible()
-    let previous = allocationBox
-    for (const panel of [attention, goalBox]) {
-      expect(panel.y).toBeGreaterThan(previous.y + previous.height)
-      expect(panel.x).toBe(allocationBox.x)
-      expect(panel.width).toBe(allocationBox.width)
-      previous = panel
+    if (layout.width >= 760) {
+      expect(attention.y).toBeGreaterThan(allocationBox.y + allocationBox.height)
+      expect(goalBox.y).toBe(attention.y)
+      expect(goalBox.x).toBeGreaterThan(attention.x + attention.width)
+      expect(Math.abs(goalBox.width - attention.width)).toBeLessThan(1)
+    } else {
+      await expect(page.locator('.allocation-panel')).toBeHidden()
+      expect(goalBox.y).toBeGreaterThan(attention.y + attention.height)
+      expect(attention.width).toBe(allocationBox.width)
+      expect(goalBox.width).toBe(allocationBox.width)
+      await page.getByRole('button', { name: /资产配置（4）/ }).click()
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(layout.width)
     await expect(page.getByRole('button', { name: /近\s*6\s*月/ })).toHaveAttribute('aria-pressed', 'true')
@@ -162,59 +168,14 @@ test.describe('touch navigation', () => {
   }
 })
 
-test('overview dialogs defer history and holdings, restore focus and adapt to width', async ({ page }) => {
-  const paths: string[] = []
-  page.on('request', request => paths.push(request.url()))
-  const risk = clone(wire.assets.risk)
-  const sample = risk.data.unknown_rules[0]!
-  risk.data.unknown_rules = Array.from({ length: 7 }, (_, i) => ({
-    ...sample, reason: 'PURCHASE_CONSTRAINT_MISSING', definition: { ...sample.definition, scope: 'subject-' + i },
-  }))
-  const resolved = clone(wire.assets.resolved)
-  const records = ['one', 'two'].map(id => ({
-    id, finding: sample, resolution_reason: 'STRATEGY_SUPERSEDED', resolved_at: '2026-10-12T08:00:00Z',
-    previous_finding_id: id, previous_assessment_id: id, previous_run_id: id, previous_strategy_version_id: id,
-    ...sample.definition, created_at: '2026-10-10', new_assessment_id: id, new_run_id: id,
-    new_strategy_version_id: id, valuation_date: '2026-10-12', calculated_at: '2026-10-12',
-  }))
-  Object.assign(resolved.data, { resolved_findings: records })
-  resolved.pagination.count = records.length
-  await installReads(page, { '/api/v1/risk/?current_or_resolved=current': risk,
-    '/api/v1/risk/?current_or_resolved=resolved': resolved })
-  await page.setViewportSize({ width: 390, height: 800 })
+
+test('overview keeps asset links without secondary dialogs', async ({ page }) => {
+  await installReads(page)
   await page.goto('/overview')
-  const dialog = page.getByRole('dialog')
-  const trigger = page.getByRole('button', { name: /风险记录 ›/ })
-  await trigger.click()
-  const groups = dialog.locator('summary').filter({ hasText: /subject-\d · 申购约束待核验 · 1 项/ })
-  await expect(groups).toHaveCount(7)
-  await expect(dialog.getByRole('button', { name: '关闭' })).toHaveCount(1)
-  await page.screenshot({ path: test.info().outputPath('risk-390.png') })
-  for (const summary of await groups.all()) await summary.click()
-  await expect(dialog.locator('li')).toHaveCount(7)
-  expect(paths.some(url => url.includes('current_or_resolved=resolved'))).toBe(false)
-  await dialog.getByText('已解除').click()
-  await expect.poll(() => paths.some(url => url.includes('current_or_resolved=resolved'))).toBe(true)
-  await expect(dialog.locator('summary span')).toHaveText('2026-10-12 · 策略版本替代 · 2 项')
-  await expect(dialog.locator('details')).not.toHaveAttribute('open')
-  await page.mouse.click(1, 1)
-  await expect(trigger).toBeFocused()
-  const holdings = page.getByRole('button', { name: '全资产持仓 ›' })
-  const count = () => paths.filter(url => url.endsWith('/equity/')).length
-  await expect.poll(count).toBe(1)
-  await holdings.click()
-  await expect(dialog.locator('.asset-card-list')).toBeVisible()
-  expect(count()).toBe(2)
-  await expect(dialog.getByRole('button', { name: '关闭' })).toHaveCount(1)
-  await page.screenshot({ path: test.info().outputPath('holdings-390.png') })
-  await dialog.locator('.asset-card-list summary').first().click()
-  await expect(dialog.locator('details[open]')).toContainText('综合费率')
-  await page.setViewportSize({ width: 799, height: 800 })
-  await expect(dialog.locator('.asset-card-list')).toBeVisible()
-  await page.setViewportSize({ width: 800, height: 800 })
-  await expect(dialog.getByRole('columnheader')).toHaveCount(8)
-  await dialog.getByText('关闭').click()
-  await expect(holdings).toBeFocused()
+  await expect(page.locator('.allocation-card')).toHaveCount(4)
+  await expect(page.locator('.attention-card article')).toHaveCount(4)
+  await expect(page.getByRole('button', { name: /全资产持仓|风险记录/ })).toHaveCount(0)
+  await expect(page.locator('dialog.overview-sheet')).toHaveCount(0)
 })
 
 test('performance chart follows the compact canvas and retains independent periods', async ({ page }) => {

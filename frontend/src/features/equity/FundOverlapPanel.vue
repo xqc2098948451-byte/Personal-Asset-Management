@@ -249,8 +249,10 @@ async function preview() {
     </article>
     <template v-if="canShowWeights && result?.disclosures.length">
       <button type="button" aria-haspopup="dialog" @click="disclosure?.showModal()">查看各持仓基金披露明细</button>
-      <dialog ref="disclosure" class="metadata" aria-label="持仓基金披露明细">
-        <div class="heading"><h3>持仓基金披露明细</h3><button type="button" @click="disclosure?.close()">关闭</button></div>
+      <dialog ref="disclosure" class="metadata pam-overlay pam-overlay--lg" aria-label="持仓基金披露明细">
+        <span class="pam-overlay__grabber" aria-hidden="true"></span>
+        <div class="pam-overlay__header"><h3 class="pam-overlay__title">持仓基金披露明细</h3><button type="button" @click="disclosure?.close()">关闭</button></div>
+        <div class="pam-overlay__body">
       <table>
         <thead><tr><th>基金名称 / 代码</th><th>穿透链路</th><th>报告期与发布日</th><th>披露占比</th></tr></thead>
         <tbody><tr v-for="row in result.disclosures" :key="row.share_code">
@@ -268,6 +270,7 @@ async function preview() {
           <td>{{ row.disclosure ? pct(row.disclosed_coverage) : '未知' }}</td>
         </tr></tbody>
       </table>
+        </div>
       </dialog>
     </template>
   </section>
@@ -307,8 +310,6 @@ table { width:100%; margin:10px 0 }
 .holdings summary:hover { background:var(--pam-inset) }
 .holdings strong { text-align:right; font-weight:600 }
 .parts p { margin:4px 0 }
-.metadata { width:min(780px,92vw); max-height:80dvh; background:var(--pam-surface); color:var(--pam-ink); border:1px solid var(--pam-border-soft); border-radius:var(--pam-radius) }
-.metadata::backdrop { background:rgb(10 20 40 / .35) }
 .overlap table { min-width:0; table-layout:fixed; border-collapse:collapse }
 .overlap :is(th,td,caption) { white-space:normal; text-align:left; padding:10px 4px; border-bottom:1px solid var(--pam-border-soft); vertical-align:top }
 .overlap :is(th,td):last-child { text-align:right; width:5.5rem }

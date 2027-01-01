@@ -109,8 +109,10 @@ test('WU033 bond sections, buy quotes and responsive wide-table display', async 
   await expect(page.getByRole('button', {name:'查看试算结果'})).toBeEnabled()
   await expect(page.getByLabel('债券组合试算').getByText(/合成债券 · 买入/)).toBeVisible()
   await expect(page.getByLabel(/预计支付总价/)).toHaveValue('')
-  await page.getByRole('tab', { name: '持仓' }).click()
+  await page.getByRole('tab', { name: '现金流' }).click()
   await expect(page.getByRole('region', { name: '未来现金流' })).toContainText('部分持仓合同资料不足')
+  await page.getByRole('tab', { name: '持仓' }).click()
+  await expect(page.getByRole('tabpanel', { name: '持仓' }).getByRole('region', { name: '未来现金流' })).toHaveCount(0)
   for (const width of [1440, 1280, 620, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`bonds-${width}.png`), fullPage: true }) }
   await page.getByRole('button', { name: '添加持仓', exact: true }).focus()
   await page.keyboard.press('Enter')
@@ -144,8 +146,12 @@ test('contractual cashflows form a date timeline on narrow screens', async ({ pa
     entry('2028-05-15', holding.asset_code), entry('2027-05-15', '250420'), entry('2027-05-15', '250421'),
   ] } }
   await installReads(page, { '/api/v1/bonds/': bonds, '/api/v1/bonds/cashflows/?limit=50&offset=0': response }); await page.goto('/bonds')
-  await expect(page.getByRole('tab')).toHaveText(['持仓', '行情', '组合试算'])
-  const section = page.getByRole('tabpanel', { name: '持仓' }).getByRole('region', { name: '未来现金流' })
+  await expect(page.getByRole('tab')).toHaveText(['持仓', '现金流', '行情', '组合试算'])
+  await page.getByRole('tab', { name: '持仓' }).click()
+  await expect(page.getByRole('tabpanel', { name: '持仓' }).getByRole('region', { name: '未来现金流' })).toHaveCount(0)
+  await page.getByRole('tab', { name: '现金流' }).click()
+  const section = page.getByRole('tabpanel', { name: '现金流' }).getByRole('region', { name: '未来现金流' })
+  await expect(section).toBeVisible()
   const timeline = section.getByRole('group', { name: '合同回款日期' })
   const frame = section.getByRole('group', { name: '未来合同现金流时间轴' })
   await expect(frame).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')

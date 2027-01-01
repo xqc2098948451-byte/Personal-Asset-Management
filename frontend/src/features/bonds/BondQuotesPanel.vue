@@ -56,7 +56,7 @@ function move(n:number){offset.value+=n*pageSize}
       <template v-if="quoteValue">
         <p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
-        <div v-else class="table-scroll" tabindex="0" aria-label="债券公开报价"><table class="quotes-table">
+        <div v-else class="table-scroll" tabindex="0" aria-label="债券公开报价"><table class="quotes-table blotter-tbl">
           <colgroup><col class="quote-name-col"><col><col class="quote-type-col"><col><col><col><col span="3"><col class="quote-time-col"></colgroup>
           <thead><tr><th aria-label="名称 / 代码" :aria-sort="selectedSort === 'CODE' ? 'ascending' : 'none'">
               <span class="quote-name-heading">名称 / 代码</span>
@@ -134,7 +134,7 @@ function move(n:number){offset.value+=n*pageSize}
 .quotes-table th,.quotes-table td{padding:10px 9px;overflow-wrap:anywhere;vertical-align:middle}
 .quotes-table .quote-metric-column{text-align:center;font-variant-numeric:tabular-nums}
 .quotes-table thead th { border-top: 0; border-bottom-color: var(--pam-border-soft); }
-.quotes-table thead small{display:block;font-size:11px;font-weight:400;color:var(--pam-muted);margin-top:5px}
+.quotes-table thead small{display:block;font-size:12px;font-weight:400;color:var(--pam-muted);margin-top:5px}
 .quote-sort-header{display:flex;flex-direction:column;align-items:center;width:100%;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .quote-sort-label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.quote-sort-icon{color:var(--pam-muted)}
 .quote-sort-header:hover,.quotes-table th[aria-sort="ascending"] .quote-sort-icon,.quotes-table th[aria-sort="descending"] .quote-sort-icon{color:var(--pam-accent)}

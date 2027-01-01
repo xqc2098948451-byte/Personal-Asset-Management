@@ -29,12 +29,24 @@ export const periodChartColors = {
 
 const compactNumber = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 })
 
+function chartPalette(chart: StyledChart, theme: Theme) {
+  const base = palettes[theme]
+  if (!chart.assetTrend?.overview || typeof document === 'undefined') return base
+  const style = getComputedStyle(document.documentElement)
+  const token = (name: string, fallback: string) => style.getPropertyValue('--pam-' + name).trim() || fallback
+  const accent = token('accent', base.axisPointer)
+  return { ...base, series: [accent, ...base.series.slice(1)], axisPointer: accent,
+    label: token('muted', base.label), axis: token('border', base.axis), grid: token('border-soft', base.grid),
+    tooltip: token('surface', base.tooltip), tooltipText: token('ink', base.tooltipText),
+    tooltipBorder: token('border-soft', base.tooltipBorder) }
+}
+
 function sharedOptions(chart: StyledChart, theme: Theme) {
-  const palette = palettes[theme]
+  const palette = chartPalette(chart, theme)
   const isPeriodReport = chart.appearance === 'period-report'
   return { animation: false, aria: { enabled: true, description: `${chart.title}：${chart.description}；单位 ${chart.unit}`, decal: { show: !isPeriodReport } },
     color: [...(isPeriodReport ? periodChartColors[theme] : palette.series)],
-    textStyle: { color: palette.label, fontFamily: 'Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif' },
+    textStyle: { color: palette.label, fontFamily: 'Georgia, "STKaiti", "KaiTi", serif' },
     tooltip: { renderMode: 'richText' as const,
       valueFormatter: (value: string | number) => fixedDecimal(String(value), 2),
       backgroundColor: palette.tooltip, borderColor: palette.tooltipBorder, textStyle: { color: palette.tooltipText } },
@@ -42,7 +54,7 @@ function sharedOptions(chart: StyledChart, theme: Theme) {
 }
 
 function cartesianOptions(chart: StyledChart, theme: Theme) {
-  const palette = palettes[theme], shared = sharedOptions(chart, theme)
+  const palette = chartPalette(chart, theme), shared = sharedOptions(chart, theme)
   const isPeriodReport = chart.appearance === 'period-report'
   return { ...shared,
     tooltip: { ...shared.tooltip, trigger: 'axis' as const, axisPointer: { lineStyle: { color: palette.axisPointer } } },

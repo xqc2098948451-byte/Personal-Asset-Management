@@ -243,8 +243,8 @@ it('rolls up revisions, preserves receipt and isolates shared announcement evide
   expect(diagnosis.summary).toContain('请求超时')
   const series = monitorOptions(result, new Set(), null, 'light', 800).series[0] as any
   expect(series.data.find((n: any) => n.id === id)).toMatchObject({ symbol: 'diamond', label: { fontWeight: 'bold' } })
-  expect(series.links.find((e: Edge) => e.target === id).lineStyle.color).toBe('#B83344')
-  expect(series.links.find((e: Edge) => e.source === id).lineStyle.color).toBe('#B46A14')
+  expect(series.links.find((e: Edge) => e.target === id).lineStyle.color).toBe('#A14A4A')
+  expect(series.links.find((e: Edge) => e.source === id).lineStyle.color).toBe('#9D6B22')
   const history = historicalGraph(pipelineGraph(result), undefined, at)
   expect(JSON.stringify(history)).not.toMatch(/runId|lastSuccess|version|channel|abnormal/)
   expect(history.diagnoses).toBeUndefined()
@@ -353,11 +353,11 @@ it('keeps dense one-hop and alert labels and resolves hollow symbols from theme 
     const items = series.data.slice(0, 6)
     expect(items.map((n: any) => n.label.show)).toEqual([true, true, true, true, true, false])
     expect(items.map((n: any) => n.symbol)).toEqual(['circle', 'rect', 'diamond', 'diamond', 'circle', 'circle'])
-    expect(items[0].itemStyle).toMatchObject({ color: '#FFFFFF', borderColor: '#59677B' })
-    expect(items[2].itemStyle.color).toBe('#B83344')
-    expect(items[3].itemStyle).toMatchObject({ color: '#FFFFFF', borderColor: '#ab6100' })
+    expect(items[0].itemStyle).toMatchObject({ color: '#F9FDFD', borderColor: '#555C5D' })
+    expect(items[2].itemStyle.color).toBe('#A14A4A')
+    expect(items[3].itemStyle).toMatchObject({ color: '#F9FDFD', borderColor: '#ab6100' })
     expect(items[3].tooltip.formatter()).toContain('最新运行')
-    expect(items[4].itemStyle.color).toBe('#0F766E')
+    expect(items[4].itemStyle.color).toBe('#068079')
     expect(compactTopology({ nodes, edges }, new Set()).nodes).toContain(nodes[3])
   } finally { root.removeProperty('--pam-warning') }
 })
@@ -498,7 +498,7 @@ it('keeps full impact across compact views and blocks monitor, skip and healthy 
   expect(compact.impactByNode).toBe(impactByNode)
   for (const view of [full, compact]) {
     const series = monitorOptions(view, new Set(), null, 'light', 800).series[0] as any
-    expect(series.links.find((e: Edge) => e.target === 'job:5').lineStyle.color).toBe('#B46A14')
+    expect(series.links.find((e: Edge) => e.target === 'job:5').lineStyle.color).toBe('#9D6B22')
   }
 })
 
@@ -623,7 +623,7 @@ it('keeps FAILED then SKIPPED visible as an unrecovered historical fault and cou
   expect(compactTopology(history, new Set()).nodes).toContain(node)
   const series = monitorOptions(history, new Set(), null, 'light', 800).series[0] as any
   const item = series.data.find((n: Entity) => n.id === id)
-  expect(item).toMatchObject({ symbol: 'diamond', itemStyle: { color: '#B83344' }, label: { fontWeight: 'bold' } })
+  expect(item).toMatchObject({ symbol: 'diamond', itemStyle: { color: '#A14A4A' }, label: { fontWeight: 'bold' } })
   expect(item.tooltip.formatter()).toContain('未观察到恢复')
   const { selection } = useMonitorSelection()
   selection.entityId = 'dataset:calendar'

@@ -59,9 +59,9 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
   await page.setViewportSize({ width: 1440, height: 800 })
   await page.locator('.capital-alert button').click()
   await expect(page.locator('.preset-bar')).toHaveCount(0)
-  await page.getByRole('button',{name:'一键填入试算'}).click()
-  await expect(page.locator('.trial .prompt')).toBeInViewport()
-  await expect(page.locator('.comparison')).toHaveCount(0)
+  await expect(page.locator('.workbench')).toHaveCount(0)
+  await page.getByRole('button', { name: '展开试算' }).click()
+  await page.locator('.trial input').first().fill('1.23')
   await page.getByRole('button',{name:'开始试算'}).click()
   await expect(page.locator('.asset-comparison')).toHaveCount(7)
   const core = page.locator('.capital-core-grid')
@@ -71,17 +71,8 @@ test('v4 strategy keeps receipt rows outside the core grid and tabs visible duri
     await page.setViewportSize({ width, height: 700 })
     const mobile = width < 800
     // Wait for the changing sidebar before comparing widths from consecutive layout reads.
-    if (columns === 2) await expect(page.locator('.sidebar')).toHaveCSS('width', '58px')
-    await expect(page.locator(columns === 3 ? '.workbench table' : '.asset-summaries')).toBeVisible()
-    if (columns === 1) {
-      const first = page.locator('.asset-summaries details').first()
-      await first.locator('summary').click()
-      await expect(first.locator('.gaps')).toBeVisible()
-      await first.locator('summary').click()
-    }
-    for (const [selector,count] of [['.budget-tiles',mobile?2:4],['.trial-inputs',mobile?2:3]] as const) {
-      expect(await page.locator(selector).evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(count)
-    }
+    if (columns === 2) await expect(page.locator('.sidebar')).toHaveCSS('width', '66px')
+    expect(await page.locator('.trial-inputs').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(mobile?2:3)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await expect(page.locator('.trial-inputs input').first()).toHaveCSS('height',mobile?'44px':'40px')
     expect(await core.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1)

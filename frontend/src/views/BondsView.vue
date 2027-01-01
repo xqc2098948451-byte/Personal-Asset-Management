@@ -40,7 +40,7 @@ async function openRollover(draft: NonNullable<typeof rolloverDraft.value>) {
   trialPanel.value?.focus()
 }
 watch(() => api.state.sessionEpoch, () => { rolloverDraft.value = null }, { flush: 'sync' })
-const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'}]
+const tabs=[{value:'holdings',name:'持仓'},{value:'cashflow',name:'现金流'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'}]
 const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondPortfolioData), { key: 'bonds:overview', transport: client })
 const refreshAfterSave = usePostSaveRefresh(page.refresh, () => page.value.value?.data_generation, client)
 const quoteBank = ref<BondBankCode | 'ALL'>(defaultBondBank)
@@ -123,6 +123,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
 <template><div class="bond-page read-page asset-page investment-page asset-bento-page">
   <InvestmentDate :date="page.value.value?.valuation_date" />
  <template v-if="data">
+   <section class="bento-card bond-summary">
    <div class="metrics-four bond-metrics asset-kpis">
      <MetricValue class="bento-card" compact label="债券市值" :metric="data.market_value"
        :delta="data.previous_day_delta?.bond" :delta-date="data.previous_day_delta?.business_date"/>
@@ -136,7 +137,20 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
        </template>
      </MetricValue>
    </div>
-   <div class="bento-card asset-card bond-market-summary">
+   <section class="bond-wells bond-composition" aria-label="期限结构与风险贡献">
+    <div class="bond-maturity">
+      <div class="analysis-heading">
+        <h2>期限结构分布</h2><small>市值占比</small>
+      </div>
+      <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
+        <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
+      </div>
+      <dl v-if="visibleBands.length" class="maturity-labels">
+        <div v-for="band in visibleBands" :key="band.key" class="maturity-pill" :data-band="band.key"><dt>{{ maturityBandNames.get(band.key) ?? band.key }}</dt><dd>{{ amount(band.proportion.value, 'fraction', 2) }}</dd></div>
+      </dl>
+      <p v-else class="read-empty">当前批次暂无期限结构。</p>
+    </div>
+   <div class="bond-market-summary">
      <MetricValue compact signed label="成本年化 XIRR" :metric="data.cost_xirr"/>
      <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm">
        <template #secondary><span v-if="costSpread || benchmarkSpread" class="metric-secondary"><template v-if="costSpread">较成本 {{ costSpread }}</template><template v-if="benchmarkSpread">{{ costSpread ? ' · ' : '' }}较基准 {{ benchmarkSpread }}</template></span></template>
@@ -157,31 +171,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
        <template #secondary><span v-if="rateShiftImpact !== null" class="metric-secondary">利率 ±1% 约影响 ±{{ maskMoney(rateShiftImpact) }} 元</span></template>
      </MetricValue>
    </div>
- </template>
- <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
- <p class="bond-basis">XIRR 按实际收付日期算年化回报，YTM 按当前全价估算持有到期的年化收益率。DV01 表示收益率变动 0.01 个百分点时市值约变动多少元。卖出价是银行向你买入的价格。<RouterLink to="/strategy?tab=execution#scenario-comparison">查看压力情景</RouterLink></p>
- <AssetTabs id-prefix="bonds" v-model="tab" :items="tabs" />
- <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
- <section v-if="!data" v-show="tab==='holdings'" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" class="bento-card asset-card" role="tabpanel">
-  <div class="entry-toolbar"><button class="add-entry" type="button" :disabled="!manual" @click="manual?.addHolding()">＋ 添加持仓</button></div>
-  <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
- </section>
- <template v-if="data">
- <div data-panel="holdings" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" v-show="tab==='holdings'" class="asset-panel" role="tabpanel">
-  <section class="bento-card asset-card bond-composition analysis-box" aria-label="期限结构与风险贡献">
-    <div class="bond-maturity">
-      <div class="analysis-heading">
-        <h2>期限结构分布</h2><small>市值占比</small>
-      </div>
-      <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
-        <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
-      </div>
-      <dl v-if="visibleBands.length" class="maturity-labels">
-        <div v-for="band in visibleBands" :key="band.key" class="maturity-pill" :data-band="band.key"><dt>{{ maturityBandNames.get(band.key) ?? band.key }}</dt><dd>{{ amount(band.proportion.value, 'fraction', 2) }}</dd></div>
-      </dl>
-      <p v-else class="read-empty">当前批次暂无期限结构。</p>
-    </div>
-    <div class="bond-risk">
+    <div v-show="tab === 'holdings'" class="bond-risk">
       <div class="analysis-heading"><h2>个券利率风险贡献</h2><small>DV01 占比</small></div>
       <dl v-if="riskPositions.length" class="risk-breakdown">
         <div v-for="row in riskPositions" :key="row.holding_id" :data-band="row.band?.key">
@@ -208,16 +198,31 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
       </dl>
       <p v-else class="read-empty">当前批次暂无风险贡献。</p>
     </div>
-  </section>
+   </section>
+   </section>
+ </template>
+ <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
+ <p class="bond-basis" v-show="tab !== 'quotes'">XIRR 按实际收付日期算年化回报，YTM 按当前全价估算持有到期的年化收益率。DV01 表示收益率变动 0.01 个百分点时市值约变动多少元。卖出价是银行向你买入的价格。<RouterLink to="/strategy?tab=execution#scenario-comparison">查看压力情景</RouterLink></p>
+ <AssetTabs id-prefix="bonds" v-model="tab" :items="tabs" />
+ <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="(_, generation) => refreshAfterSave(undefined, generation)" />
+ <section v-if="!data" v-show="tab==='holdings'" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" class="bento-card asset-card" role="tabpanel">
+  <div class="entry-toolbar"><button class="add-entry" type="button" :disabled="!manual" @click="manual?.addHolding()">＋ 添加持仓</button></div>
+  <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
+ </section>
+ <div id="bonds-panel-cashflow" v-show="tab === 'cashflow'" role="tabpanel" aria-labelledby="bonds-tab-cashflow">
+   <p v-if="!data" class="read-empty">取得可用估值后展示现金流。</p>
+   <HoldingCashflowsPanel v-else class="bento-card asset-card bond-cashflows" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
+    :flow-received-at="flow.receivedAt.value" :holdings="data.holdings" :bond-names="bondNames" :valuation-date="page.value.value?.valuation_date"
+    @retry="flow.refresh" @rollover="openRollover" />
+ </div>
+ <template v-if="data">
+ <div data-panel="holdings" id="bonds-panel-holdings" aria-labelledby="bonds-tab-holdings" v-show="tab==='holdings'" class="asset-panel" role="tabpanel">
   <section class="common-card bento-card asset-card"><div class="entry-toolbar">
     <BondFilterRow v-model="holdingType" class="bond-holding-filter" label="持仓债券类型" :options="holdingTypeOptions" />
     <small class="bond-holding-count" role="status">{{ visibleHoldings.length }} 只债券</small>
     <button class="add-entry" type="button" :disabled="!manual" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
    <BondHoldingsTable :rows="visibleHoldings" :names="bondNames" @manage="manual?.manageHolding($event)"/>
   </section>
-  <HoldingCashflowsPanel class="bento-card asset-card bond-cashflows" :flows="data.flows" :flow-busy="flow.busy.value" :flow-error="data.flowProblem"
-   :flow-received-at="flow.receivedAt.value" :holdings="data.holdings" :bond-names="bondNames" :valuation-date="page.value.value?.valuation_date"
-   @retry="flow.refresh" @rollover="openRollover" />
  </div>
  </template>
  <BondQuotesPanel data-panel="quotes" id="bonds-panel-quotes" aria-labelledby="bonds-tab-quotes" v-show="tab==='quotes'" :transport="client" :quotes="quotes" :bank="quoteBank" role="tabpanel" @update:bank="selectQuoteBank"/>
@@ -248,7 +253,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   .bond-page :deep(.quotes-table tbody tr) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid var(--pam-border-soft); border-radius:12px; padding:8px; }
   .bond-page :deep(.quotes-table tbody tr th) { grid-column:1/-1; text-align:left; }
   .bond-page :deep(.quotes-table tbody tr td) { white-space:normal; text-align:right; padding:6px; }
-  .bond-page :deep(.quotes-table tbody tr td::before) { display:block; color:var(--pam-muted); font-size:11px; }
+  .bond-page :deep(.quotes-table tbody tr td::before) { display:block; color:var(--pam-muted); font-size:12px; }
   .bond-page :deep(.quotes-table td:nth-child(2)::before) { content:"银行"; }
   .bond-page :deep(.quotes-table td:nth-child(3)::before) { content:"债券类型"; }
   .bond-page :deep(.quotes-table td:nth-child(4)::before) { content:"票面利率"; }
@@ -287,7 +292,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   .bond-cashflows :deep(.flow-payment-table tbody tr > *) { padding: 0; border: 0; white-space: normal; }
   .bond-cashflows :deep(.flow-payment-table .bond-identity) { white-space: normal; }
   .bond-cashflows :deep(.flow-payment-table .numeric) { grid-area: 1 / 2; font-weight: 650; }
-  .bond-cashflows :deep(.flow-payment-table .numeric::after) { content: ' 元'; font-size: 11px; }
+  .bond-cashflows :deep(.flow-payment-table .numeric::after) { content: ' 元'; font-size: 12px; }
   .bond-cashflows :deep(.flow-payment-table td:nth-child(2)) { color: var(--pam-muted); font-size: 12px; }
   .bond-cashflows :deep(.flow-payment-table td:last-child) { text-align: end; }
   .bond-cashflows :deep(.bond-trial-action) { min-height: 34px; padding: 4px 8px; white-space: normal; }

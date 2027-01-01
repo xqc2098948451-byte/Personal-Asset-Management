@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import BrandMark from '../components/BrandMark.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ApiError } from '../api/client'
@@ -67,19 +66,18 @@ async function submitPassword() {
 
 <template>
   <main class="login-entry password-entry">
-    <section class="login-card bento-card" aria-labelledby="password-entry-title">
-      <span class="brand-mark login-mark" aria-hidden="true"><BrandMark :size="32" /></span>
+    <section class="login-card f10-leaf" aria-labelledby="password-entry-title">
       <h1 id="password-entry-title">{{ title }}</h1>
       <p v-if="completed" role="status">{{ reset ? '密码已重置，可以使用新密码登录。' : '账号已激活，可以使用刚设置的密码登录。' }}</p>
       <form v-else-if="token" @submit.prevent="submitPassword">
-        <div class="password-field">
+        <div class="login-field password-field">
           <label for="entry-password">新密码</label>
           <input id="entry-password" v-model="password" :type="showPassword ? 'text' : 'password'" name="password"
             autocomplete="new-password" minlength="12" maxlength="1024" required :disabled="busy" />
           <button type="button" :disabled="busy" aria-controls="entry-password" :aria-label="showPassword ? '隐藏新密码' : '显示新密码'"
             @click="showPassword = !showPassword">{{ showPassword ? '隐藏' : '显示' }}</button>
         </div>
-        <div class="password-field">
+        <div class="login-field password-field">
           <label for="entry-confirmation">确认新密码</label>
           <input id="entry-confirmation" v-model="confirmation" :type="showConfirmation ? 'text' : 'password'" name="password-confirmation"
             autocomplete="new-password" minlength="12" maxlength="1024" required :disabled="busy" />
@@ -90,13 +88,9 @@ async function submitPassword() {
         <button type="submit" class="primary-button" :disabled="busy">{{ busy ? `正在${action}…` : title }}</button>
       </form>
       <p v-else role="alert" class="error-message">{{ error || invalidLink }}</p>
-      <RouterLink v-if="completed || !token" :to="{ name: 'login' }" class="login-link">前往登录</RouterLink>
+      <RouterLink :to="{ name: 'login' }" class="login-link">前往登录</RouterLink>
     </section>
   </main>
 </template>
 
 <style scoped src="./session-entry.css"></style>
-<style scoped>
-.login-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px; padding-inline: 14px; border-radius: var(--pam-pill-radius); background: var(--pam-accent-soft); color: var(--pam-link); text-decoration: none; }
-.login-link:hover { text-decoration: underline; }
-</style>

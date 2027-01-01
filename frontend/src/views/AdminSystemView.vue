@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import '../features/settings/console.css'
+import '../features/settings/matrix.css'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import InspectionWindows from '../features/settings/InspectionWindows.vue'
 import MonitorTimeline from '../features/settings/MonitorTimeline.vue'
 import type { Timeline } from '../features/settings/contracts'
 import PipelineTopology from '../features/settings/PipelineTopology.vue'
@@ -262,7 +263,8 @@ async function refresh() {
   refreshHealth = true
   await Promise.all([health.refresh(), settings.refresh()])
 }
-useAutoRefresh(health.refresh, () => health.busy.value, 30_000, () => !!health.error.value)
+const healthPaused = ref(false)
+useAutoRefresh(health.refresh, () => healthPaused.value || health.busy.value, 30_000, () => !!health.error.value)
 useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000, () => !!settings.error.value)
 const sections = { overview: '概况', timeline: '时间线', tasks: '采集任务', lineage: '数据血缘', ops: '运维' }
 function jumpToSection(key: keyof typeof sections) {
@@ -279,8 +281,11 @@ const panel = ref<keyof typeof panels>('inspection')
       <a v-for="(title, key) in sections" :key="key" :href="'#sec-' + key"
         @click.prevent="jumpToSection(key)">{{ title }}</a>
     </nav>
-    <MonitorOverview :initial-loading="busy && !health.receivedAt.value && !settings.receivedAt.value" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+    <MonitorOverview v-model:health-paused="healthPaused" :initial-loading="busy && !health.receivedAt.value && !settings.receivedAt.value" :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+      :scheduler-status="schedulerState" :database-status="currentHealth?.database.status === 'HEALTHY' ? currentHealth.database.schema.status : currentHealth?.database.status"
       :scheduler-generation="currentHealth?.scheduler.generation"
+      :backup-status="currentHealth?.formal_backup?.daily?.status"
+      :runtime-status="currentHealth?.formal_runtime?.stop_requested ? 'STOP_REQUIRED' : currentHealth?.formal_runtime?.status"
       :database-label="databaseLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summary"
       :stale-message="historical ? '部分状态待更新 · 上次记录仅供参考' : undefined"
       :problem-note="currentHealth ? '正式环境 · 最近读取 ' + when(health.receivedAt.value) : '当前运行状态待重新读取'"
@@ -297,7 +302,8 @@ const panel = ref<keyof typeof panels>('inspection')
         :stale-at="!display.current(settingsPath) ? display.metadata.get(settingsPath)?.generated_at : undefined" :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
-    <MonitorTimeline id="sec-timeline" persist ref="timelinePanel" @loaded="timeline = $event" @inspect="inspectHistory" @history="hostHistory = $event" />
+    <InspectionWindows v-if="timeline" :timeline="timeline" />
+    <MonitorTimeline class="mtx-card" id="sec-timeline" persist ref="timelinePanel" @loaded="timeline = $event" @inspect="inspectHistory" @history="hostHistory = $event" />
     <CollectionTasks id="sec-tasks" formal topology :timeline="timeline" :cursor-at="selection.cursorAt"
       @request-history="timelinePanel?.ensureHistory()" @inspect-cell="inspectCell" :graph="topology" :lane-filter="laneFilter"
       :locate-sequence="selection.locateSequence" :open-task="openTask" @clear-lane="laneFilter = null"
@@ -314,7 +320,7 @@ const panel = ref<keyof typeof panels>('inspection')
       @select-entity="choose" @direction="selection.direction = $event" @hops="selection.hops = $event" @task="inspectTask" />
     <FormalOperations id="sec-ops" :history="hostHistory" :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
     <BackupStatus formal @history="showHistory" :formal-evidence="currentHealth?.formal_backup" />
-    <section v-if="calendarTask" class="calendar-link bento-card" aria-labelledby="calendar-heading">
+    <section v-if="calendarTask" class="calendar-link bento-card mtx-card" aria-labelledby="calendar-heading">
       <div>
         <h2 id="calendar-heading">交易日历</h2>
         <small>{{ historical ? '上次记录' : '更新任务' }} · {{ operationalLabel(calendarTask.job?.status ?? calendarTask.status) }} ·

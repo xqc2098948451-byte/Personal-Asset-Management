@@ -55,6 +55,6 @@ onUnmounted(() => metadataRequest.abort())
 <style scoped>
 .android-download { display: grid; justify-items: center; gap: 10px; padding: 12px 0; text-align: center; }
 .android-download p { margin: 0; color: var(--pam-muted); }
-.android-download img { display: block; max-width: 100%; height: auto; }
+.android-download img { display: block; box-sizing: content-box; max-width: calc(100% - 48px); height: auto; background: #FFFFFF; padding: 24px; border-radius: 6px; }
 .android-download a { color: var(--pam-link); }
 </style>

@@ -89,7 +89,7 @@ test('period report keeps composition, comparison, and the frozen total together
     await expect(assets.getByRole('listitem')).toHaveCount(4)
     await expect(assets.getByRole('listitem').nth(1)).toContainText('25.00%')
     await expect(assets.getByRole('listitem').nth(1)).toContainText('↓ -2,000.00')
-    await expect(assets.locator('i').first()).toHaveCSS('background-color', theme === 'light' ? 'rgb(79, 70, 229)' : 'rgb(129, 140, 248)')
+    await expect(assets.locator('i').first()).toHaveCSS('background-color', theme === 'light' ? 'rgb(65, 135, 185)' : 'rgb(68, 151, 173)')
     await expect(dialog.getByRole('img', { name: /期末资产比较/ }).locator('svg')).toBeVisible()
     expect(await dialog.locator('.attribution .bridge-summary').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(5)
     const ring = (await plot.boundingBox())!
@@ -99,7 +99,7 @@ test('period report keeps composition, comparison, and the frozen total together
     const metadata = (await dialog.locator('.report-meta').boundingBox())!
     expect(metadata.x).toBeGreaterThan(title.x + title.width)
     await dialog.screenshot({ path: info.outputPath(`period-report-${theme}.png`), animations: 'disabled' })
-    await expect(dialog).toHaveCSS('background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(18, 21, 28)')
+    await expect(dialog).toHaveCSS('background-color', theme === 'light' ? 'rgb(249, 253, 253)' : 'rgb(20, 22, 24)')
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 })
       if (theme === 'light' && [390, 1440].includes(width)) {

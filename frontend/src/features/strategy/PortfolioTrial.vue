@@ -127,7 +127,7 @@ async function calculate() {
       <p v-if="filled" class="prompt" role="status">已填入本期可执行计划，尚未计算。请核对金额后点击“开始试算”。</p>
       <p>仅模拟，不改变真实账本、持仓或定投。各项独立增减（元），买入填正数，卖出填负数。手动模式下用现金买入请同时填写现金负数。</p>
       <p>现金按策略口径调整，重算底线占用，不含在途申购。新增债券不计入合格短债，卖出优先扣减合格短债。</p>
-      <p v-if="runId===null || dataGeneration===null" role="status">等待同版估值，请刷新配置偏差与下一笔。</p>
+      <p v-if="runId===null || dataGeneration===null" role="status">等待同版估值，请在估值完成后刷新页面。</p>
       <p v-if="inflow !== null">假设流入 {{ maskMoney(inflow) }} 元，现金为流入减去本次买入。手动修改后请重新核对现金。</p>
       <form @submit.prevent="calculate">
         <fieldset :disabled="busy">

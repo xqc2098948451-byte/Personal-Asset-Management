@@ -68,7 +68,7 @@ describe('WU035 monthly cash facts', () => {
   })
   it('shows separate cash and fixed-expense totals with calibration and preserved fact rows', async () => {
     const w = mount(CashView, options()); await flushPromises()
-    for (const text of ['现金余额', '可用现金余额', '固定支出', '账户 / 存放', '生活费覆盖月数', '3,000', '1,000', '尚未校对现金基准']) expect(w.text()).toContain(text)
+    for (const text of ['现金余额', '可用现金余额', '固定支出', '账户 / 存放', '生活费覆盖月数', '3,000', '1,000']) expect(w.text()).toContain(text)
     expect(w.get('[data-budget-available] dd').text()).toContain('—')
     expect(w.text()).toContain('账户 / 存放'); expect(w.text()).not.toContain('应急现金')
     expect(w.text()).not.toContain('人工确认日期')
@@ -77,12 +77,12 @@ describe('WU035 monthly cash facts', () => {
   it('does not promote legacy strategy cash categories to the new cash baseline', async () => {
     const cash = clone(wire.assets.cash); cash.data.emergency_in_strategic_denominator = true
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('尚未校对现金基准'); expect(w.text()).not.toContain('应急现金'); w.unmount()
+    expect(w.text()).toContain('可用现金余额'); expect(w.text()).not.toContain('应急现金'); w.unmount()
   })
   it('renders absent intended use without turning pending cash into another asset', async () => {
     const cash = clone(wire.assets.cash); cash.data.categories[1]!.intended_asset = null
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.get('[aria-label="现金分类与存放明细"]').text()).not.toContain('计划用途'); expect(w.text()).toContain('账户余额以最近录入或校对为基准，计入其后的定投扣款及冲销。')
+    expect(w.get('[aria-label="现金分类与存放明细"]').text()).not.toContain('计划用途'); expect(w.text()).toContain('账户 / 存放')
     expect(w.text()).not.toContain('intended asset'); w.unmount()
   })
   it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps %s diagnostics out of the cash page', async status => {
@@ -204,7 +204,7 @@ describe('WU035 monthly cash facts', () => {
     Object.assign(cash.data, { cash_budget: { month: '2026-11', basis: 'LEGACY_ESTIMATE', items: [],
       total_minor: 120000, remaining_fixed_minor: 120000, remaining_dca_minor: null, available_minor: null, balance_minor: 400000 } })
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('尚未校对现金基准')
+    expect(w.text()).toContain('可用现金余额')
     const table = w.get('[aria-label="现金分类与存放明细"]')
     expect(table.text()).not.toContain('房租')
     expect(w.get('.cash-kpis > div:first-child dd').text()).toContain('4,000.00')

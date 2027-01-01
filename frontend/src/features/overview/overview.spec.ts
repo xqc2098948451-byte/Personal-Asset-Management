@@ -20,7 +20,7 @@ describe('WU031 overview frozen business contract', () => {
     w.unmount()
   })
 
-  it('defers monthly history and risk details until needed', async () => {
+  it('defers monthly history without requesting risk details', async () => {
     const overview = clone(bootstrap)
     overview.valuation_date = '2026-12-04'
     const row = { total_assets: '1000', net_worth: '800', debt_principal: '200', equity: '100', bond: '600', gold: '100', cash: '200' }
@@ -36,9 +36,7 @@ describe('WU031 overview frozen business contract', () => {
     await w.get('[aria-label="走势区间"] button:last-child').trigger('click')
     await flushPromises()
     expect(requested('history')).toBe(true)
-    await w.get('button[aria-label="风险记录 ›"]').trigger('click')
-    await flushPromises()
-    expect(requested('risk')).toBe(true)
+    expect(requested('risk')).toBe(false)
     w.unmount()
   })
 

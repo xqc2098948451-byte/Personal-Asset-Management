@@ -356,21 +356,13 @@ test('expanded DCA manager batch saves bindings and refreshes cash after a rever
   await expect(calibration.getByText(/当前已过 17:00（北京时间），基金公司已结束当日扣款/)).toBeVisible()
 })
 
-test('cash schedule switches ranges without nested mobile scrolling', async ({page}) => {
+test('cash accounts retain DCA controls without schedule or settlement history', async ({page}) => {
   await installReads(page)
-  await page.goto('/cash')
-  await page.getByText('现金日程',{exact:true}).click()
-  const schedule = page.locator('.asset-card .schedule')
-  await expect(schedule.locator('.schedule-metrics dd')).toHaveCount(3)
-  await expect(schedule.getByRole('button',{name:'30天'})).toHaveAttribute('aria-pressed','true')
+  await page.goto('/cash?tab=accounts')
+  await expect(page.locator('#dca-deductions h2')).toHaveText('定投扣款管理')
+  await expect(page.getByText(/现金日程|余额依据与生活费覆盖|最近投资结算/)).toHaveCount(0)
   for (const width of [1280,390,320]) {
     await page.setViewportSize({width,height:800})
-    for (const name of ['7天','90天']) {
-      const range = schedule.getByRole('button',{name})
-      await range.click()
-      await expect(range).toHaveAttribute('aria-pressed','true')
-    }
-    if (width < 800) await expect(schedule.locator('.days')).toHaveCSS('max-height','none')
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })

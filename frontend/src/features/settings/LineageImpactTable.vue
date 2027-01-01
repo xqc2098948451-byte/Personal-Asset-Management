@@ -87,12 +87,12 @@ table { border-collapse: collapse; text-align: left; width: 100%; font-size: inh
 th, td { padding: 9px 6px; border-bottom: 1px solid var(--pam-border-soft); white-space: nowrap; }
 th { position: sticky; top: 0; background: var(--pam-surface); }
 td:first-child { min-width: 126px; max-width: 200px; white-space: normal; overflow-wrap: anywhere; }
-code { display: block; font-size: 11px; color: var(--pam-muted); }
-button { padding: 5px; border: 1px solid var(--pam-border); border-radius: 5px; color: var(--pam-link); cursor: pointer; font: inherit; background: var(--pam-surface); }
+code { display: block; font-size: 12px; color: var(--pam-muted); }
+button { padding: 5px; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); color: var(--pam-link); cursor: pointer; font: inherit; background: var(--pam-surface); }
 th button { border: 0; color: inherit; font-weight: 600; padding-inline: 0; }
 .active, tr:hover, button:hover { background: var(--pam-accent-soft); }
-span { display: inline-block; color: var(--pam-muted); background: var(--pam-glass-inset); border-radius: 4px; padding: 2px 4px; }
-.severity { border-radius: 12px; border: 1px solid currentColor; padding-inline: 7px; }
+span { display: inline-block; color: var(--pam-muted); background: var(--bg-muted, var(--pam-inset)); border-radius: 4px; padding: 2px 4px; }
+.severity { border-radius: var(--pam-control-radius); border: 1px solid currentColor; padding-inline: 7px; }
 .badge { display: block; color: var(--pam-link); background: var(--pam-accent-soft); margin: 2px 0; }
 @media (max-width: 640px) { button { min-height: 44px; } }
 </style>

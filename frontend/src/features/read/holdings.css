@@ -32,10 +32,10 @@
 .holding-identity.bond-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .holding-identity.bond-identity > * { display: inline; }
 .holding-identity strong { color: var(--pam-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
-.holding-identity small, .holding-row .holding-note { color: var(--pam-muted); font-size: 11px; }
+.holding-identity small, .holding-row .holding-note { color: var(--pam-muted); font-size: 12px; }
 .holding-row .holding-note { grid-column: 1 / -1; margin: 0; }
 .holding-metrics { min-width: 0; margin: 0; }
-.holding-metrics dt { color: var(--pam-muted); font-size: 11px; }
+.holding-metrics dt { color: var(--pam-muted); font-size: 12px; }
 .holding-metrics dd {
   margin: 2px 0 0;
   color: var(--pam-ink);
@@ -46,7 +46,7 @@
   display: block;
   margin-top: 2px;
   color: var(--pam-muted);
-  font: 11px/1.4 var(--pam-font);
+  font: 12px/1.4 var(--pam-font);
 }
 .holding-market { text-align: end; }
 .holding-market dd { font-size: clamp(16px, 2.6cqi, 20px); font-weight: 600; }
@@ -135,7 +135,7 @@
   .holding-row .holding-identity > .category-badge { position: absolute; inset: 0 auto auto 0; display: inline-grid; }
   .fund-holding-row .holding-identity { display: flex; flex-direction: column; }
   .fund-holding-row .holding-identity > span:not(.category-badge) { order: -1; font-size: 12.5px; font-weight: 600; color: var(--pam-ink); }
-  .fund-holding-row .holding-identity > strong { color: var(--pam-muted); font-size: 11px; font-weight: 500; }
+  .fund-holding-row .holding-identity > strong { color: var(--pam-muted); font-size: 12px; font-weight: 500; }
   .holding-market { text-align: end; }
   .holding-row > .holding-facts { grid-area: 3 / 1 / auto / -1; padding: 10px; border-radius: var(--pam-control-radius); background: var(--pam-glass-surface); box-shadow: var(--pam-glass-rim); }
   .fund-holding-row > .holding-footer { grid-column: 1 / -1; }
@@ -146,3 +146,63 @@
 @media (pointer: coarse) {
   .holding-actions button, .holding-footer .holding-details-toggle { min-height: 44px; min-width: 44px; }
 }
+
+.investment-page .holding-list { gap: 0; }
+.investment-page .ledger-row {
+  padding: 10px 4px;
+  border: none;
+  border-bottom: 1px solid var(--pam-border-soft);
+  border-radius: 0;
+  background: var(--pam-surface);
+}
+.investment-page .ledger-row:hover { background: var(--well); }
+.ledger-row .holding-identity:has(.ledger-seal) { position: relative; padding-inline-start: 38px; }
+.ledger-row .ledger-seal {
+  position: absolute; inset: 0 auto auto 0; width: 30px; height: 30px;
+  padding: 0; background: var(--pam-accent-soft); color: var(--pam-accent);
+  border: 1px solid var(--pam-accent-border); border-radius: 5px;
+  font: 18px var(--pam-heading-font);
+}
+.ledger-row .ledger-seal[aria-expanded=true] { color: var(--pam-on-accent); background: var(--pam-accent); }
+.ledger-row .kv-2split {
+  display: grid; grid-column: 1/-1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 18px;
+  margin: 0; padding: 6px 0; background: var(--pam-surface); border-top: 1px dashed var(--pam-accent);
+}
+.ledger-row .kv-2split > div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: var(--hairline); }
+.ledger-row .kv-2split dd { margin: 0; font-family: var(--pam-numeric-font); }
+.ledger-row .kv-2split dt { color: var(--pam-muted); font-family: var(--pam-meta-font); }
+@media (max-width:759px) {
+  .ledger-row .kv-2split { grid-template-columns: minmax(0,1fr); }
+  .hair-list .ledger-row > .holding-facts { padding: 6px 0; border-radius: 0; border-top: 1px dashed var(--pam-accent); }
+  .equity-page .ledger-row .holding-actions { grid-area: 2/2; }
+}
+@media (pointer:coarse) {
+  .ledger-row .holding-identity:has(.ledger-seal) { padding-inline-start: 50px; }
+}
+
+/* Preserve list navigation and the per-value labels for assistive technology. */
+:is(.bond-page,.gold-page) .blotter-head,
+:is(.bond-page,.gold-page) .blotter-tbl .ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,3fr) 80px;
+  gap: 6px 12px;
+  padding: 8px 4px;
+  align-items: center;
+}
+.blotter-head {
+  color: var(--pam-muted);
+  background: var(--well);
+  font: 12px/1.4 var(--pam-meta-font);
+  border-block: var(--hairline);
+}
+.blotter-head > :not(:first-child), :is(.bond-page,.gold-page) .blotter-tbl .holding-metrics { text-align: end; }
+.blotter-head > div, :is(.bond-page,.gold-page) .blotter-tbl .holding-facts {
+  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 10px;
+}
+:is(.bond-page,.gold-page) .blotter-tbl :is(.holding-facts,.holding-market) dt {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.bond-page .blotter-tbl .holding-footer { grid-area: 2/4; justify-content: end; }
+.bond-page .blotter-tbl :is(.holding-identity,.holding-market,.holding-facts) { grid-row: 1/3; }
+.bond-page .blotter-tbl .holding-details { grid-row: 3; }
+.blotter-tbl .holding-row .holding-nav { margin: 0; }

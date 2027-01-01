@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, useId } from 'vue'
 import { copyDraft, editableRejection, sendCommand } from '../commands/intent'
 import { useCommandSession } from '../commands/session'
 import { api, draftMemory, unresolvedMutations } from '../../api/client'
@@ -60,6 +60,7 @@ function changeCadence() {
   if(!draft)return
   Object.assign(draft,{ due_month:null,settled:false,paid:'0',calibration_event_id:null,expense_event_ids:[],updateReference:false })
 }
+const editorId = useId()
 const dialog = ref<HTMLDialogElement | null>(null)
 const edited = ref(false)
 const retainedDraft = ref(false)
@@ -271,21 +272,23 @@ function paymentSaved(generation:number|undefined,status:string){
 }
 </script>
 <template><button type="button" @click="start({kind:'add'})">{{ pending ? '继续核对固定支出保存结果' : '＋ 添加支出' }}</button>
-<dialog v-if="open" ref="dialog" class="asset-form-modal budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
+<dialog v-if="open" ref="dialog" class="asset-form-modal budget-dialog pam-overlay pam-overlay--sm" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
+<span class="pam-overlay__grabber" aria-hidden="true"></span>
+<div class="pam-overlay__body">
 <p v-if="message" role="status">{{ message }}</p>
-<form v-show="!paymentActive" class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
+<form :id="editorId" v-show="!paymentActive" class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
   <p v-if="item&&removalTarget">从固定支出中删除「{{ removalTarget.name }}」？<template v-if="currentItems.length===1">确认后固定支出列表为空。</template></p>
-  <fieldset v-else-if="item" class="asset-form-fields" :aria-label="month + ' 固定支出'" :disabled="busy||!!pending||!ready">
+  <fieldset v-else-if="item" class="asset-form-fields pam-form-grid" :aria-label="month + ' 固定支出'" :disabled="busy||!!pending||!ready">
     <label>周期<select v-model="item.cadence" data-expense-cadence @change="changeCadence">
       <option value="MONTHLY">每月</option><option value="ANNUAL">每年</option>
     </select></label>
-    <label v-if="item.cadence==='ANNUAL'">预计支付月份<select v-model="item.due_month" data-expense-due-month required>
-      <option :value="null" disabled>请选择</option><option v-for="n in 12" :key="n" :value="n">{{ n }} 月</option>
-    </select></label>
-    <label>支出项目<input v-model="item.name" placeholder="如 房租、水电" maxlength="80" required></label>
     <label>币种<select v-model="item.currency" data-expense-currency>
       <option value="CNY">人民币</option><option value="USD">美元</option>
     </select></label>
+    <label v-if="item.cadence==='ANNUAL'" class="pam-field--full">预计支付月份<select v-model="item.due_month" data-expense-due-month required>
+      <option :value="null" disabled>请选择</option><option v-for="n in 12" :key="n" :value="n">{{ n }} 月</option>
+    </select></label>
+    <label class="pam-field--full">支出项目<input v-model="item.name" placeholder="如 房租、水电" maxlength="80" required></label>
     <label>{{ item.currency==='USD'?'美元（USD）':'人民币（元）' }}
       <input v-model="item.amount" data-expense-amount placeholder="如 3500.00" inputmode="decimal" required>
       <small v-if="item.currency==='USD'" class="expense-hint" role="status">
@@ -296,7 +299,7 @@ function paymentSaved(generation:number|undefined,status:string){
       :accounts="accounts.value.value?.accounts ?? []" @update:model-value="item.cash_position_id=$event;markEdited()" @focusin="accounts.ensure" />
     <p v-if="accounts.error.value" role="status">现金账户读取失败。<button type="button" @click="accounts.refresh()">重试读取</button></p>
     <p v-if="annualStatus" class="expense-hint">{{ month.slice(0,4) }} 年付款状态 · {{ annualStatus }}</p>
-    <details>
+    <details class="pam-disclosure">
       <summary>已扣支出依据</summary>
       <label class="expense-check"><input v-model="item.settled" type="checkbox" data-expense-settled>已结清</label>
       <label v-if="item.expense_event_ids.length||eligibleReceipts.some(r=>r.kind==='EXPENSE')">已记账支出<select v-model="item.expense_event_ids" multiple>
@@ -312,24 +315,24 @@ function paymentSaved(generation:number|undefined,status:string){
       <label v-if="canUpdateReference" class="expense-check"><input v-model="item.updateReference" type="checkbox">同步更新为后续参考金额</label>
     </details>
   </fieldset>
-<p v-if="ready && !pending && !conflict && mode !== 'delete' && !message" class="expense-hint">修改有效支出后，点击遮罩或“保存”将自动保存。</p>
-<div class="asset-form-actions"><button class="manual-primary" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
-<button v-if="!pending && mode==='delete'" data-expense-back type="button" :disabled="busy" @click="toggleRemoval('edit')">返回编辑</button>
-<button v-else-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消并关闭</button>
-<button v-if="!pending && mode==='edit' && ready && !conflict" type="button" class="expense-remove" :disabled="busy" @click="toggleRemoval('delete')">删除支出</button>
-<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load()">刷新基线</button></div>
 </form>
 <PaymentConfirmation v-if="mode==='edit' && ready && savedItem && base" :key="savedItem.id" :transport="transport"
   :payment="{ kind:'fixed', id:savedItem.id }" :base="base" :date="businessDate" :account="savedItem.cash_position_id ?? null"
   :suggested="paymentDefault" :subject="savedItem.name" :disabled="busy||!!pending||conflict||edited||retainedDraft||currentPeriod(savedItem).settled"
   @active="paymentActive=$event" @saved="paymentSaved" @reload="load()" />
+</div>
+<footer v-show="!paymentActive" class="pam-overlay__footer">
+<p v-if="ready && !pending && !conflict && mode !== 'delete' && !message" class="pam-overlay__hint">修改有效支出后，点击遮罩或“保存”将自动保存。</p>
+<div class="pam-overlay__actions"><button class="pam-btn" :class="mode==='delete' ? 'pam-btn--danger' : 'pam-btn--primary'" :form="editorId" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
+<button v-if="!pending && mode==='delete'" class="pam-btn" data-expense-back type="button" :disabled="busy" @click="toggleRemoval('edit')">返回编辑</button>
+<button v-else-if="!pending" class="pam-btn" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消并关闭</button>
+<button v-if="!pending && mode==='edit' && ready && !conflict" type="button" class="expense-remove pam-btn pam-btn--danger-ghost" :disabled="busy" @click="toggleRemoval('delete')">删除支出</button>
+<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load()">刷新基线</button></div>
+</footer>
 </dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
-.budget-dialog::backdrop { background: var(--asset-form-overlay); }
-.budget-dialog details { grid-column: 1 / -1; }
 .budget-dialog details label { margin-block: 8px; }
 .budget-dialog .expense-check { display: flex; align-items: center; gap: 8px; }
 .budget-dialog input[type=checkbox] { width: auto; min-height: 0; }
 .expense-hint { color: var(--pam-muted); font-variant-numeric: tabular-nums; margin: 0; }
-.budget-dialog .expense-remove { margin-inline-start: auto; color: var(--pam-danger); }
 </style>

@@ -33,7 +33,7 @@
 #main-content .investment-page .pam-chip:focus-visible { outline-offset: -2px; }
 @media (max-width: 650px) {
   #main-content .investment-page .pam-chips[role="group"] > .pam-chip {
-    font-size: 10.5px;
+    font-size: 12px;
     padding: 3px 7px;
   }
 }
@@ -102,7 +102,7 @@
 .investment-page :is(.unified-fund-pool, .gold-fund-pool) .pool-with-purchase { min-width: 660px; }
 .investment-page :is(.unified-fund-pool, .gold-fund-pool) .pool-with-purchase .purchase-column { padding-left: 16px; }
 .investment-page .unified-fund-pool .unified-pool-table :is(th,td), .investment-page .gold-fund-pool .gold-pool-table :is(th,td) { padding-block: 10px; }
-.investment-page .gold-fund-pool .gold-pool-table small, .investment-page .unified-fund-pool .unified-pool-table small { font-size: 11px; line-height: 1.4; }
+.investment-page .gold-fund-pool .gold-pool-table small, .investment-page .unified-fund-pool .unified-pool-table small { font-size: 12px; line-height: 1.4; }
 .investment-page .bond-trial fieldset { display: grid; gap: 12px; margin: 13px 0; padding: 0; min-width: 0; border: 0; }
 .investment-page .bond-trial fieldset label { display: grid; gap: 4px; min-width: 0; color: var(--pam-muted); font-size: 12px; }
 .investment-page .bond-trial fieldset > button { justify-self: start; }
@@ -230,7 +230,7 @@ html:not([data-theme="dark"]) .bond-composition [data-band="OVER_TEN"] { --band-
   background: var(--band-color);
 }
 .maturity-labels dd { margin: 0; color: var(--pam-ink); font-weight: 650; }
-.bond-composition .bond-identity .maturity-pill { padding: 1px 7px; font-size: 11px; font-weight: 500; }
+.bond-composition .bond-identity .maturity-pill { padding: 1px 7px; font-size: 12px; font-weight: 500; }
 .risk-breakdown {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
@@ -290,4 +290,234 @@ html:not([data-theme="dark"]) .bond-composition [data-band="OVER_TEN"] { --band-
   .investment-page :is(.metrics-four, .metric-grid.four) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
   .investment-page .allocation-bands { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .investment-page .allocation-bands strong { font-size: 21px; }
+}
+
+/* PB003 / PB513 summary surfaces */
+#main-content .investment-page { --asset-card-gap: 14px; --asset-card-padding: clamp(12px,1.4vw,18px); }
+.investment-page .investment-date { margin-bottom: 8px; padding: 0; border: none; min-height: 20px; }
+.investment-page .fund-metrics { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 12px; }
+.fund-primary, .fund-secondary, .fund-return { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.fund-primary .fund-header { margin: 0; padding: 0; border: 0; }
+.fund-return { text-align: right; margin-left: auto; }
+.fund-weight, .gold-well, .gold-band { color: var(--pam-muted); font: 12px/1.5 var(--pam-meta-font); }
+.fund-secondary > :is(.fund-weight,.gold-well) strong { display: block; color: var(--pam-ink); font: 600 16px/1.6 var(--pam-numeric-font); }
+.equity-page :is(.fund-primary,.fund-secondary), .investment-page .spine-card, .investment-page .bond-summary {
+  border-radius: var(--pam-radius);
+  padding: var(--asset-card-padding);
+  background: var(--pam-surface);
+  border: var(--hairline);
+}
+.equity-page .equity-allocation { box-shadow: none; background: transparent; border: 0; padding: 0; }
+.equity-page .allocation-bands { --wash: 6%; }
+[data-theme=dark] .equity-page .allocation-bands { --wash: 11%; }
+.equity-page .allocation-bands > div {
+  --bucket: var(--pam-equity);
+  position: relative;
+  background: linear-gradient(115deg,color-mix(in srgb,var(--bucket) var(--wash),var(--pam-surface)),var(--pam-surface));
+}
+.equity-page .allocation-bands > div:nth-child(2) { --bucket: var(--pam-bond); }
+.equity-page .allocation-bands > div:nth-child(3) { --bucket: var(--pam-gold); }
+.equity-page .allocation-bands dt button { padding: 0; background: transparent; color: var(--pam-ink); border: none; font-size: 14px; }
+.allocation-bands button::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bucket); margin-right: 6px; }
+.allocation-bands button::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.equity-page .allocation-bands > div:has(button:is([aria-pressed=true],:focus-visible,:hover)) { border-color: var(--bucket); box-shadow: inset 0 0 0 1px var(--bucket); }
+.equity-page .allocation-bands .allocation-track { height: 6px; margin: 8px 0; }
+.equity-page .allocation-track i { background: color-mix(in srgb,var(--bucket) 42%,transparent); border: 0; }
+.equity-page .allocation-track b { background: var(--bucket); }
+.equity-page .band-status { font-size: 12px; border-radius: 16px; }
+
+
+.range-track { position: relative; margin: 8px 4px; height: 7px; background: var(--pam-paper); border-radius: 9px; }
+.range-track i, .range-track b { position: absolute; background: var(--pam-gold); border-radius: inherit; inset-block: 0; opacity: .5; }
+.range-track b { width: 4px; transform: translateX(-50%); inset-block: -4px; opacity: 1; }
+.spine-card .fund-secondary > :is(.metric-value,.gold-well), .bond-wells > div {
+  background: var(--well);
+  border-radius: 10px;
+  padding: 10px 12px;
+  height: 100%;
+}
+.gold-index { display: none; }
+#main-content .bond-summary .asset-kpis { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; }
+#main-content .bond-summary .asset-kpis > div, .bond-summary .bond-market-summary > div {
+  padding: 6px 10px; border: none; border-radius: 0; background: transparent; box-shadow: none;
+}
+#main-content .bond-summary .asset-kpis > div + div { border-left: var(--hairline); }
+.investment-page .bond-wells { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; border-top: var(--hairline); padding-top: 12px; margin-top: 10px; }
+.investment-page .bond-wells .bond-market-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; margin: 0; }
+
+@media (max-width:759px) {
+  .investment-page .fund-metrics, .investment-page .bond-wells { grid-template-columns: minmax(0,1fr); }
+  .equity-page .fund-metrics { gap: 0; margin-bottom: 0; }
+  .equity-page .fund-primary { border-radius: 16px 16px 0 0; border-bottom: 0; }
+  .equity-page .fund-secondary { padding-top: 0; border-radius: 0; border-block: none; }
+  .equity-page .equity-allocation { background: var(--pam-surface); padding: 10px 12px; border: var(--hairline); border-radius: 0 0 16px 16px; }
+  .equity-page .allocation-bands { grid-template-columns: minmax(0,1fr); gap: 0; margin-top: 4px; }
+  .equity-page .allocation-bands > div { display: grid; grid-template-columns: 1fr 1.7fr; align-items: center; background: none; border: none; border-top: var(--hairline); border-radius: 0; padding: 7px 2px; }
+  .equity-page .allocation-bands :is(.allocation-track,small) { display: none; }
+  .equity-page .allocation-bands strong { margin: 0; }
+  .investment-page .spine-card { border-left: 5px solid var(--pam-gold); }
+
+  .spine-card .fund-secondary > .gold-well { display: none; }
+  .gold-index { display: grid; grid-column: 1/-1; gap: 5px; }
+  .gold-index > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 8px; background: var(--well); font-size: 12px; }
+  .gold-index strong { font-size: 13px; flex-shrink: 0; }
+  #main-content .bond-summary .asset-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #main-content .bond-summary .asset-kpis > div:nth-child(odd) { border-left: none; }
+  #main-content .fund-header .metric-value strong { font-size: 22px; }
+}
+
+.bond-summary .bond-composition .bond-risk { grid-column: 1/-1; height: auto; background: transparent; padding: 0; }
+.bond-summary .risk-breakdown { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 8px; }
+.bond-summary .risk-breakdown > div { border: none; padding: 6px; }
+.investment-page .fund-metrics.spine-card { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.spine-card :is(.fund-primary,.fund-secondary) { display: contents; }
+.spine-card .fund-header { grid-area: 1/1/2/3; }
+.spine-card .fund-return { grid-area: 1/3/2/-1; }
+.spine-card .fund-weight { grid-area: 2/1/3/2; }
+.spine-card .gold-band { grid-area: 2/2/3/-1; align-self: center; }
+.spine-card .gold-cost { background: var(--well); border-radius: 10px; padding: 10px 12px; }
+@media (max-width:759px) {
+  .investment-page .fund-metrics.spine-card { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .spine-card .fund-header { grid-area: 2/1/3/2; }
+  .spine-card .fund-return { grid-area: 2/2/3/3; }
+  .spine-card :is(.fund-weight,.gold-band) { grid-row: 1; }
+  .spine-card .gold-cost { display: none; }
+}
+
+#main-content .equity-page { display: flex; flex-direction: column; gap: 0; }
+.equity-page #equity-panel-overlap { order: 1; min-width: 0; margin-top: 12px; }
+#main-content .equity-page .asset-tabs { max-width: 100%; }
+@media (min-width:760px) {
+  .equity-page .fund-primary { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .fund-return > .metric-value { min-width: 0; }
+}
+@media (max-width:759px) {
+  .bond-page:has([data-tab=quotes][aria-selected=true]) .bond-summary { display: none; }
+  .bond-page .quotes-table tbody tr { border-inline: 0; border-radius: 0; }
+}
+
+.fund-return .metric-value .metric-line { justify-content: end; }
+.fund-return .metric-value .status-explanation { text-align: end; }
+@media (max-width:759px) {
+  .equity-page .fund-return { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .equity-page .fund-return .metric-value:first-child,
+  .equity-page .fund-return .metric-value:first-child .status-explanation { text-align: start; }
+  .equity-page .fund-return .metric-value:first-child .metric-line { justify-content: start; }
+  .equity-page .fund-secondary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .equity-page .fund-weight { text-align: end; }
+}
+
+/* Join the tab strip and the active ledger without moving the form controls. */
+#main-content .investment-page > .asset-tabs:has(:is([data-tab=holdings],[data-tab=dca])[aria-selected=true]) {
+  width: 100%;
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-radius: var(--pam-radius) var(--pam-radius) 0 0;
+  padding: 10px var(--asset-card-padding);
+  background: var(--pam-surface);
+}
+#main-content .investment-page .asset-tabs button { border-radius: var(--pam-pill-radius); }
+#main-content .investment-page .asset-panel > .common-card:first-child {
+  border-radius: 0 0 var(--pam-radius) var(--pam-radius);
+  padding-top: 10px;
+}
+
+#main-content .equity-page [data-panel="holdings"] > .common-card {
+  & > .entry-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: var(--hairline);
+  }
+  & .holding-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0;
+    min-width: 0;
+  }
+  & .holding-filters label { max-width: 100%; white-space: nowrap; }
+  & .holding-filters select { min-width: 0; }
+  & .holding-category-options {
+    padding: 3px;
+    gap: 2px;
+    border: var(--hairline);
+    border-radius: var(--pam-pill-radius);
+    background: var(--well);
+  }
+  & .holding-category-options > .pam-chip {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--pam-muted);
+  }
+  & .holding-category-options > .pam-chip[aria-pressed="true"] {
+    background: var(--pam-surface);
+    border-color: var(--pam-accent-border);
+    color: var(--pam-link);
+    font-weight: 600;
+  }
+  & > p[role="status"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 10px;
+    margin: 0 0 4px;
+    border-bottom: var(--hairline);
+    background: var(--well);
+    font-size: 13px;
+  }
+  & .subtotal-count { font-family: var(--pam-meta-font); color: var(--pam-ink); }
+  & .subtotal-separator { display: none; }
+  & .subtotal-metrics {
+    font-family: var(--pam-numeric-font);
+    font-variant-numeric: tabular-nums;
+    color: var(--pam-muted);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 650px), (pointer: coarse) {
+    & :is(.pam-chip, select, .add-entry) { min-height: 44px; }
+  }
+  @media (max-width: 650px) {
+    &:has(> .entry-toolbar) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 12px;
+    }
+    & > * { grid-column: 1 / -1; }
+    & > .entry-toolbar { display: contents; }
+    & .holding-filters {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      padding-bottom: 10px;
+      border-bottom: var(--hairline);
+    }
+    & .holding-category-options {
+      width: 100%;
+      justify-content: space-between;
+      overflow-x: auto;
+    }
+    & .holding-category-options > .pam-chip { padding-inline: clamp(2px, 5vw - 13px, 7px); }
+    & .holding-filters label { width: 100%; }
+    & .holding-filters select { flex: 1; }
+    & > p[role="status"] {
+      grid-column: 1;
+      grid-row: 2;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 0;
+      margin: 0;
+      background: transparent;
+      border-bottom: 0;
+      font-size: 12px;
+    }
+    & > .entry-toolbar > .add-entry { grid-column: 2; grid-row: 2; justify-self: end; }
+    & > :is(.holding-list, .read-empty:not(.fund-empty), [role="alert"]) { border-top: var(--hairline); }
+  }
 }

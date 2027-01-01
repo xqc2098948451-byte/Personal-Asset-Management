@@ -41,16 +41,16 @@ watch(() => [props.code, terms.value?.channel] as const, readSummary, { immediat
 onBeforeUnmount(() => { requestKey++ })
 </script>
 <template>
-  <label>申购渠道<select :value="terms?.channel ?? ''" aria-label="申购渠道" @change="channel">
+  <label class="kv-row">申购渠道<select :value="terms?.channel ?? ''" aria-label="申购渠道" @change="channel">
     <option v-if="!terms" value="">未知（保留旧记录）</option>
     <option value="MANAGER_OWN_DIRECT">基金公司官方直销</option><option value="OTHER">其他渠道</option>
   </select></label>
-  <label v-if="terms?.channel === 'MANAGER_OWN_DIRECT'">申购费用（元 / 笔）
+  <label class="kv-row" v-if="terms?.channel === 'MANAGER_OWN_DIRECT'">申购费用（元 / 笔）
     <input v-model="terms.fee_amount" aria-label="申购费用（元 / 笔）" placeholder="如 0.15" inputmode="decimal" required @input="emit('edited')">
   </label>
   <template v-else-if="terms?.channel === 'OTHER'">
-    <label>渠道名称<input v-model="terms.channel_name" aria-label="渠道名称" maxlength="80" placeholder="如支付宝、银行" required @input="emit('edited')"></label>
-    <label>渠道折扣（折）<input v-model="terms.discount" aria-label="渠道折扣（折）" placeholder="1 折填 1，原价填 10" inputmode="decimal" required @input="emit('edited')"></label>
+    <label class="kv-row">渠道名称<input v-model="terms.channel_name" aria-label="渠道名称" maxlength="80" placeholder="如支付宝、银行" required @input="emit('edited')"></label>
+    <label class="kv-row">渠道折扣（折）<input v-model="terms.discount" aria-label="渠道折扣（折）" placeholder="1 折填 1，原价填 10" inputmode="decimal" required @input="emit('edited')"></label>
     <p class="manual-note">按含费申购金额匹配官方费率档位，1 折为标准费率的 10%。</p>
     <p v-if="reading" role="status" class="manual-note">正在读取该份额的官方申购费资料…</p>
     <p v-else-if="problem" role="status" class="manual-entry-error">{{ problem }} <button type="button" @click="readSummary">重试读取官方资料</button></p>

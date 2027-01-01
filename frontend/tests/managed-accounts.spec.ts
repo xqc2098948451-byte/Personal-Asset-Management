@@ -303,9 +303,9 @@ test('an account administrator opens global monitoring and retries an unavailabl
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await themeToggle.click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-    await expect(readings.getByText('数据库', { exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(89, 103, 123)' : 'rgb(144, 160, 186)')
-    await expect(readings.getByRole('button', { name: '复查', exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(29, 78, 216)' : 'rgb(125, 211, 252)')
-    await expect(readings.locator('.issue-alert strong')).toHaveCSS('color', theme === 'light' ? 'rgb(180, 106, 20)' : 'rgb(251, 191, 36)')
+    await expect(readings.getByText('数据库', { exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(85, 92, 93)' : 'rgb(144, 146, 150)')
+    await expect(readings.getByRole('button', { name: '复查', exact: true })).toHaveCSS('color', theme === 'light' ? 'rgb(0, 88, 115)' : 'rgb(194, 130, 160)')
+    await expect(readings.locator('.issue-alert strong')).toHaveCSS('color', theme === 'light' ? 'rgb(157, 107, 34)' : 'rgb(185, 149, 93)')
   }
   await themeToggle.click()
   await page.getByRole('button', { name: /需处理事项/ }).click()

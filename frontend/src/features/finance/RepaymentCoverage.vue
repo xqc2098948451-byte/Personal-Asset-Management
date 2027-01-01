@@ -251,7 +251,7 @@ h3 { font-size: 14px; margin: 0 0 6px; }
 .payment-table :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
 .payment-table td { font-variant-numeric: tabular-nums; }
 .payment-table td:not(:last-child), .payment-table strong { white-space: nowrap; }
-.payment-table small { display: block; margin-top: 3px; color: var(--pam-muted); font-size: 11px; font-weight: 400; }
+.payment-table small { display: block; margin-top: 3px; color: var(--pam-muted); font-size: 12px; font-weight: 400; }
 .coverage-metrics .shortfall, .payment-table .shortfall { color: var(--pam-warning); }
 .coverage-basis { margin-top: 12px; padding: 8px 0; }
 .coverage-basis summary { width: fit-content; color: var(--pam-link); font-weight: 600; }

@@ -30,9 +30,9 @@ async function reads(page:Parameters<typeof installReads>[0]){
 }
 
 const workspaceViewports = [
-  { width: 941, height: 871, contentLeft: 196 + 24 },
+  { width: 941, height: 871, contentLeft: 220 + 24 },
   { width: 390, height: 844, contentLeft: 12 },
-  { width: 1440, height: 1000, contentLeft: 196 + 55 },
+  { width: 1440, height: 1000, contentLeft: 220 + 55 },
 ]
 
 for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', 'settings']) {
@@ -64,7 +64,7 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
     await page.goto('/' + route)
     const main = page.getByRole('main')
     const heading = (name: string | RegExp) => main.getByRole('heading', { name, exact: true })
-    const viewports = route === 'settings' ? [...workspaceViewports, { width: 1044, height: 871, contentLeft: 196 + 24 }] : workspaceViewports
+    const viewports = route === 'settings' ? [...workspaceViewports, { width: 1044, height: 871, contentLeft: 220 + 24 }] : workspaceViewports
     for (const { width, height, contentLeft } of viewports) {
       await page.setViewportSize({ width, height })
       const mobile = width === 390
@@ -157,6 +157,7 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       await page.screenshot({ path: info.outputPath(`${route}-${width}.png`), animations: 'disabled' })
       if (route === 'equity') {
+        await main.getByRole('tab', { name: '重合度' }).click()
         const panel = main.locator('#fund-overlap')
         await expect(panel.locator('.concentration')).toHaveText('35.00%')
         const row = panel.locator('.holdings summary').first()
@@ -181,7 +182,7 @@ test('asset pages preserve selection and layout across background reads without 
  await reads(page);await page.clock.install()
  const writes:string[]=[];page.on('request',r=>{if(r.url().includes('/api/v1/')&&r.method()!=='GET')writes.push(r.url())})
  for(const route of ['overview','equity','bonds','gold','cash']){
-  await page.goto('/'+route);await expect(page.locator('.common-card:visible').first()).toBeVisible()
+  await page.goto('/'+route);await expect(page.locator('#main-content .bento-card:visible, #main-content .common-card:visible').first()).toBeVisible()
   await expect(page.getByText('个人工作空间',{exact:true})).toHaveCount(0)
   for (const title of await page.locator('#main-content h1').all()) {
     expect((await title.boundingBox())!.height).toBeLessThanOrEqual(32)

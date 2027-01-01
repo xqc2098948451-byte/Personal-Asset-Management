@@ -1,0 +1,186 @@
+/* SEC-OPT-01. Keep closed native dialogs out of layout. */
+.pam-overlay--sm { --pam-overlay-width: 480px; }
+.pam-overlay--md { --pam-overlay-width: 560px; }
+.pam-overlay--cal { --pam-overlay-width: 680px; }
+.pam-overlay--lg { --pam-overlay-width: 780px; }
+
+.pam-overlay-backdrop:not(.el-overlay) {
+  position: fixed;
+  inset: 0;
+  height: var(--pam-vvh, 100dvh);
+  z-index: 100;
+}
+.pam-overlay-backdrop, .el-overlay.pam-overlay-backdrop,
+html dialog.pam-overlay::backdrop {
+  background: var(--pam-backdrop);
+  backdrop-filter: none;
+}
+html .pam-overlay:not(dialog:not([open])) {
+  --overlay-pad: clamp(16px, 3vw, 24px);
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  width: var(--pam-overlay-width, 560px);
+  max-width: 100%;
+  height: var(--pam-vvh, 100dvh);
+  max-height: var(--pam-vvh, 100dvh);
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-left: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius) 0 0 var(--pam-radius);
+  background: var(--pam-surface);
+  color: var(--pam-text);
+  box-shadow: var(--pam-dialog-shadow);
+  font: 14px/1.55 var(--pam-body-font);
+}
+/* Keep the panel inside the visual viewport while the keyboard is open. */
+html .pam-overlay-backdrop:not(.el-overlay) > .pam-overlay[role=dialog] { position: absolute; }
+.pam-overlay.el-drawer.rtl { transform: none; transition: none; }
+
+.pam-overlay.el-drawer .el-drawer__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+html .pam-overlay.el-dialog.pam-overlay--confirm {
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-width: calc(100% - 32px);
+  max-height: 82dvh;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--pam-radius);
+}
+.pam-overlay__grabber { display: none; }
+.pam-overlay .pam-overlay__header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  flex: none;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: calc(18px + var(--pam-safe-top)) calc(var(--overlay-pad) + var(--pam-safe-right)) 16px calc(var(--overlay-pad) + var(--pam-safe-left));
+  border-bottom: 1px solid var(--pam-border-soft);
+  background: var(--pam-surface);
+}
+.pam-overlay__header > button { flex: none; margin-left: auto; }
+.pam-overlay .pam-overlay__title { margin: 0; color: var(--pam-ink); font-size: 19px; font-weight: 650; line-height: 1.4; }
+.pam-overlay__header-meta, .pam-overlay__hint { font-size: 13px; color: var(--pam-muted); margin: 0 0 8px; }
+.pam-overlay .pam-overlay__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 18px calc(var(--overlay-pad) + var(--pam-safe-right)) calc(16px + var(--pam-safe-bottom)) calc(var(--overlay-pad) + var(--pam-safe-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px 96px;
+}
+.pam-overlay:not(:has(> .pam-overlay__header)) > .pam-overlay__body {
+  padding-top: calc(18px + var(--pam-safe-top));
+}
+.pam-overlay .pam-overlay__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  flex: none;
+  margin: 0;
+  padding: 12px calc(var(--overlay-pad) + var(--pam-safe-right)) calc(12px + var(--pam-safe-bottom)) calc(var(--overlay-pad) + var(--pam-safe-left));
+  background: var(--pam-surface);
+  border-top: 1px solid var(--pam-border-soft);
+  max-height: calc(var(--pam-vvh, 100dvh) * .4);
+  overflow-y: auto;
+}
+.pam-overlay .pam-overlay__body:has(> .pam-overlay__footer),
+.pam-overlay .pam-overlay__body:has(.asset-form-panel > .pam-overlay__footer) {
+  padding-bottom: 0;
+}
+.pam-overlay__body .pam-overlay__footer:not(.el-dialog__footer) { padding-inline: 0; }
+.pam-overlay__body > .asset-form-panel:has(> .pam-overlay__footer),
+.mtx-dialog .pam-overlay__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pam-overlay__body > .asset-form-panel:has(> .pam-overlay__footer) { min-height: 100%; }
+.pam-overlay .pam-overlay__body .pam-overlay__footer:not(.el-dialog__footer) { margin-top: auto; }
+.pam-overlay__body > .asset-form-panel > :empty[role=status] { display: none; }
+.pam-overlay__body > .asset-form-panel > fieldset { flex: none; }
+.pam-overlay .pam-overlay__footer .pam-overlay__actions > .pam-btn--primary { min-width: 96px; }
+
+.pam-overlay__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pam-overlay__actions > button, button.pam-btn {
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0;
+  border-radius: var(--pam-control-radius);
+}
+.pam-overlay button.pam-btn--primary {
+  background: var(--pam-accent);
+  border-color: var(--pam-accent);
+  color: var(--pam-on-accent);
+}
+.pam-overlay button.pam-btn--primary:enabled:hover {
+  background: var(--pam-accent-hover);
+  border-color: var(--pam-accent-hover);
+  color: var(--pam-on-accent);
+}
+.pam-overlay button.pam-btn--danger { background: var(--pam-danger); border-color: var(--pam-danger); color: var(--pam-on-accent); }
+.pam-overlay button.pam-btn--danger-ghost { margin-left: auto; color: var(--pam-danger); border-color: var(--pam-danger-border); }
+.pam-overlay button.pam-btn--danger-ghost:enabled:hover { background: var(--pam-danger-soft); }
+.pam-overlay .pam-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.pam-form-grid > * { min-width: 0; }
+.pam-form-grid > :is(.pam-field--full, p, small, details, [role=alert]) { grid-column: 1 / -1; }
+.pam-disclosure { padding: 8px 12px; border-radius: var(--pam-control-radius); background: var(--pam-paper); border: 1px solid var(--pam-border-soft); }
+.pam-disclosure summary { cursor: pointer; color: var(--pam-link); font-weight: 600; line-height: 28px; }
+.pam-overlay :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+
+@media (max-width: 759px) {
+  html .pam-overlay:not(dialog:not([open])):not(.pam-overlay--confirm) {
+    --pam-overlay-width: 100%;
+    inset: auto 0 0 0;
+    margin: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(var(--pam-vvh, 100dvh) - var(--pam-safe-top) - 108px);
+    border-radius: var(--pam-radius) var(--pam-radius) 0 0;
+    border: 0;
+    border-top: 1px solid var(--pam-border-soft);
+  }
+  .pam-overlay .pam-overlay__header { padding-block: 6px 12px; }
+  .pam-overlay:not(:has(> .pam-overlay__header)) > .pam-overlay__body { padding-top: 8px; }
+  .pam-overlay .pam-overlay__footer .pam-overlay__actions > .pam-btn--primary { flex: 1; }
+  .pam-overlay--confirm .pam-overlay__header { padding-top: 16px; }
+  .pam-overlay__grabber {
+    content: "";
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 4px;
+    margin: 9px auto 6px;
+    border-radius: 4px;
+    background: var(--pam-border);
+  }
+  #main-content .pam-overlay :is(button, select, input:not([type=radio],[type=checkbox],[type=file])),
+  .pam-overlay :is(button, select, input:not([type=radio],[type=checkbox],[type=file])) { min-height: 44px; }
+  .pam-overlay__actions > button { padding-inline: 10px; }
+}
+
+/* Keep the desktop preview trigger after its funding fields. The final save stays pinned. */
+@media (min-width: 760px) {
+  .manual-form-panel > .pam-overlay__footer { position: static; }
+}

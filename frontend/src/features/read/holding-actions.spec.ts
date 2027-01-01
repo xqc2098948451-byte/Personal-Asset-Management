@@ -51,7 +51,7 @@ describe('contextual asset actions', () => {
     const wrapper = mount(page.view, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
     const tabs = wrapper.findAll('.asset-tabs [role="tab"]')
-    expect(tabs).toHaveLength(3)
+    expect(tabs).toHaveLength(page.view === GoldView ? 3 : 4)
     for (const tab of tabs) {
       const panel = wrapper.get('#' + tab.attributes('aria-controls'))
       expect(panel.attributes('role')).toBe('tabpanel')

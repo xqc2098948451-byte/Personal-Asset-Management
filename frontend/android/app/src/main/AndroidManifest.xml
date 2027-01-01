@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <queries>
+        <package android:name="com.eg.android.AlipayGphone" />
+        <package android:name="com.chinamworld.main" />
+        <package android:name="com.android.bankabc" />
+        <package android:name="com.stfund.android" />
+        <package android:name="com.efund.jqb" />
+        <package android:name="com.fullgoal.android" />
+        <package android:name="com.nanfangjijin.app" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -24,6 +34,31 @@
             </intent-filter>
 
         </activity>
+
+        <service
+            android:name=".collector.PamAccessibilityService"
+            android:exported="true"
+            android:label="@string/pam_collector"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/pam_accessibility_service" />
+        </service>
+
+        <service
+            android:name=".collector.CollectorTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_pam_collector"
+            android:label="@string/pam_collector"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

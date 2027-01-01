@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import '../features/settings/console.css'
+import '../features/settings/matrix.css'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import { ApiError } from '../api/client'
@@ -272,29 +272,29 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
     <h1 class="sr-only">账号管理</h1>
     <section v-if="accountCounts" class="account-summary" aria-label="账号总数与状态快捷筛选">
       <div class="stat-tiles" role="group" aria-label="快速筛选">
-        <button v-for="{ status, label } in quickFilters" :key="status" type="button"
+        <button class="stat-tile" v-for="{ status, label } in quickFilters" :key="status" type="button"
           :disabled="busy" :aria-pressed="draftFilters.status === status" @click="quickFilter(status)">
           <span class="stat-label">{{ label }}</span>
           <span class="stat-value">{{ accountCounts[status || 'total'] }}</span>
         </button>
       </div>
     </section>
-    <section class="account-list bento-card" aria-label="投资账号列表">
-      <form class="list-tools" aria-label="筛选投资账号" @submit.prevent="searchAccounts">
+    <section class="account-list bento-card mtx-card" aria-label="投资账号列表">
+      <form class="list-tools toolbar" aria-label="筛选投资账号" @submit.prevent="searchAccounts">
         <div class="list-filters">
-          <input ref="accountSearch" v-model="draftFilters.query" type="search" aria-label="搜索账号或备注" placeholder="搜索账号或备注"
+          <input class="ctl-input" ref="accountSearch" v-model="draftFilters.query" type="search" aria-label="搜索账号或备注" placeholder="搜索账号或备注"
             maxlength="150" autocomplete="off" :disabled="busy" />
-          <button type="submit" :disabled="busy">查询</button>
-          <select v-model="draftFilters.status" aria-label="账号状态" :disabled="busy" @change="searchAccounts">
+          <button class="ctl-btn" type="submit" :disabled="busy">查询</button>
+          <select class="ctl-select" v-model="draftFilters.status" aria-label="账号状态" :disabled="busy" @change="searchAccounts">
             <option value="">全部状态</option>
             <option v-for="(label, status) in labels" :key="status" :value="status">{{ label }}</option>
           </select>
-          <button type="button" :disabled="busy || !(hasFilters || draftFilters.query || draftFilters.status)"
+          <button class="ctl-btn" type="button" :disabled="busy || !(hasFilters || draftFilters.query || draftFilters.status)"
             @click="resetFilters">重置</button>
         </div>
         <div class="list-actions">
-          <button type="button" :disabled="busy" @click="loadAccounts()">刷新列表</button>
-          <button type="button" class="action-primary" aria-haspopup="dialog" :disabled="busy" @click="showDialog(null)">开通账号</button>
+          <button class="ctl-btn" type="button" :disabled="busy" @click="loadAccounts()">刷新列表</button>
+          <button type="button" class="ctl-btn action-primary" aria-haspopup="dialog" :disabled="busy" @click="showDialog(null)">开通账号</button>
         </div>
       </form>
       <p v-if="listError" role="alert" class="error-message">{{ listError }}
@@ -304,7 +304,7 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
       <p v-if="busy && !accountCounts" role="status">正在读取账号…</p>
       <div v-else-if="accountCounts && !accounts.length" class="account-empty">
         <p class="status-note" role="status">{{ hasFilters ? '没有匹配的账号。' : '暂无投资账号。' }}</p>
-        <button v-if="hasFilters" type="button" :disabled="busy" @click="resetFilters">重置筛选</button>
+        <button class="ctl-btn" v-if="hasFilters" type="button" :disabled="busy" @click="resetFilters">重置筛选</button>
       </div>
       <div v-if="accounts.length" class="account-table">
       <table role="table">
@@ -317,12 +317,12 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
             </th>
             <td role="cell">
               <div class="row-status">
-                <span class="status-badge" :data-state="account.status">{{ labels[account.status] }}</span>
-                <span class="status-badge row-hint">{{ account.has_asset_data ? '有资产记录' : '空账号' }}</span>
+                <span class="badge status-badge" :data-state="account.status">{{ labels[account.status] }}</span>
+                <span class="badge status-badge row-hint neutral">{{ account.has_asset_data ? '有资产记录' : '空账号' }}</span>
                 <span v-if="account.status === 'PENDING' && inviteExpired(account.invite_expires_at)"
-                  class="status-badge row-hint expired">激活链接已过期</span>
+                  class="badge status-badge row-hint expired danger">激活链接已过期</span>
                 <span v-if="account.status === 'ACTIVE' && resetPending(account.reset_expires_at)"
-                  class="status-badge row-hint">重置链接有效</span>
+                  class="badge status-badge row-hint neutral">重置链接有效</span>
               </div>
             </td>
             <td role="cell">
@@ -344,51 +344,52 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
               </dl>
             </td>
             <td class="account-action" role="cell">
-              <button type="button" :aria-label="`管理 ${account.username}`"
+              <button class="ctl-btn" type="button" :aria-label="`管理 ${account.username}`"
                 aria-haspopup="dialog" :disabled="busy" @click="showDialog(account)">管理</button>
             </td>
           </tr>
         </tbody>
       </table>
       </div>
-      <button v-if="nextAfter !== null" class="load-more" type="button" :disabled="busy" @click="loadAccounts(nextAfter)">载入更多</button>
+      <button v-if="nextAfter !== null" class="ctl-btn load-more" type="button" :disabled="busy" @click="loadAccounts(nextAfter)">载入更多</button>
     </section>
-    <dialog ref="dialog" :aria-label="issued ? linkLabel + '已签发' : selected ? '管理账号 · ' + selected.username : '开通账号'" @close="resetDialog"
+    <dialog class="mtx-dialog pam-overlay pam-overlay--sm" ref="dialog" :aria-label="issued ? linkLabel + '已签发' : selected ? '管理账号 · ' + selected.username : '开通账号'" @close="resetDialog"
       @cancel="busy && $event.preventDefault()" @click.self="dismissBackdrop">
+      <span class="pam-overlay__grabber" aria-hidden="true"></span>
+      <div class="pam-overlay__body">
       <template v-if="issued">
-        <h2>{{ linkLabel }}已签发</h2>
         <p>请私下交给 <strong>{{ issued.result.account.username }}</strong>。关闭后无法再次查看这条链接。</p>
         <label for="account-link">{{ linkLabel }}
-          <input id="account-link" ref="linkInput" :value="linkUrl" type="text" readonly autocomplete="off" />
+          <input class="ctl-input" id="account-link" ref="linkInput" :value="linkUrl" type="text" readonly autocomplete="off" />
         </label>
         <p>仅可使用一次，有效期至 <time :datetime="issued.result.expires_at">{{ when(issued.result.expires_at) }}</time>。</p>
         <p v-if="issued.kind === 'reset-password'">用户完成密码重置后，旧会话将失效。</p>
         <p v-if="copyStatus" role="status">{{ copyStatus }}</p>
-        <div class="actions">
-          <button type="button" class="action-primary" @click="copyLink">复制链接</button>
-          <button type="button" @click="closeDialog">完成</button>
+        <div class="actions pam-overlay__footer pam-overlay__actions">
+          <button type="button" class="ctl-btn action-primary" @click="copyLink">复制链接</button>
+          <button class="ctl-btn" type="button" @click="closeDialog">完成</button>
         </div>
       </template>
       <template v-else-if="selected">
         <div class="account-identity"><strong>{{ selected.username }}</strong>
-          <span class="status-badge" :data-state="selected.status">{{ labels[selected.status] }}</span>
+          <span class="badge status-badge" :data-state="selected.status">{{ labels[selected.status] }}</span>
         </div>
         <form v-if="confirmation" class="dialog-form" @submit.prevent="performOperation">
           <p v-if="confirmation === 'reissue'">重新签发后，原激活链接立即失效。</p>
           <p v-else-if="confirmation === 'reset'">签发后，之前的密码重置链接立即失效。用户完成密码重置后，旧会话将失效。</p>
-          <p v-else-if="confirmation === 'disable'">停用后，该账号无法登录，现有会话失效。历史数据会保留。</p>
+          <p class="danger-zone" v-else-if="confirmation === 'disable'">停用后，该账号无法登录，现有会话失效。历史数据会保留。</p>
           <div v-else class="danger-zone">
             <p id="delete-warning">此操作将永久清除该账号的全部金融数据，包括持仓、现金、定投和历史记录，且无法恢复。</p>
             <label for="delete-account-name">输入完整账号以确认删除
-              <input id="delete-account-name" v-model="deleteName" type="text" autocomplete="off" autocapitalize="none"
+              <input class="ctl-input" id="delete-account-name" v-model="deleteName" type="text" autocomplete="off" autocapitalize="none"
                 spellcheck="false" required :disabled="busy" :aria-invalid="Boolean(deleteName && deleteMismatch)"
                 aria-describedby="delete-warning" />
             </label>
             <p v-if="deleteName && deleteMismatch" class="error-message">输入的账号与待删除的账号不一致。</p>
           </div>
-          <div class="actions">
-            <button ref="safeAction" type="button" :disabled="busy" @click="confirm(null)">返回</button>
-            <button type="submit" :class="confirmation === 'disable' || confirmation === 'delete' ? 'danger-action' : 'action-primary'"
+          <div class="actions pam-overlay__footer pam-overlay__actions">
+            <button class="ctl-btn" ref="safeAction" type="button" :disabled="busy" @click="confirm(null)">返回</button>
+            <button class="ctl-btn" type="submit" :class="confirmation === 'disable' || confirmation === 'delete' ? 'danger-action' : 'action-primary'"
               :disabled="busy || (confirmation === 'delete' && deleteMismatch)">
               {{ busy ? '正在处理…' : confirmationLabels[confirmation] }}
             </button>
@@ -397,77 +398,78 @@ onBeforeUnmount(() => { clearInterval(clock); disposed = true; issued.value = nu
         <template v-else>
           <form class="note-form" @submit.prevent="saveNote">
             <label for="edit-account-note">备注
-              <input id="edit-account-note" v-model="note" type="text" maxlength="120" autocomplete="off" :disabled="busy" />
+              <input class="ctl-input" id="edit-account-note" v-model="note" type="text" maxlength="120" autocomplete="off" :disabled="busy" />
             </label>
-            <button type="submit" :disabled="busy || note.trim() === selected.note">保存备注</button>
+            <button class="ctl-btn" type="submit" :disabled="busy || note.trim() === selected.note">保存备注</button>
           </form>
           <p v-if="dialogNotice" role="status">{{ dialogNotice }}</p>
           <template v-if="selected.status === 'DISABLED'">
             <p>重新启用后，可签发密码重置链接，供用户设置新密码。</p>
             <div class="danger-zone">
-              <button class="danger-action" type="button" :disabled="busy" @click="confirm('delete')">彻底删除账号</button>
+              <button class="ctl-btn danger-action" type="button" :disabled="busy" @click="confirm('delete')">彻底删除账号</button>
             </div>
           </template>
-          <div class="actions">
-            <button v-if="selected.status === 'PENDING'" type="button" :disabled="busy"
+          <div class="actions pam-overlay__footer pam-overlay__actions">
+            <button class="ctl-btn" v-if="selected.status === 'PENDING'" type="button" :disabled="busy"
               @click="confirm('reissue')">重新签发激活链接</button>
-            <button v-else-if="selected.status === 'ACTIVE'" type="button" :disabled="busy"
+            <button class="ctl-btn" v-else-if="selected.status === 'ACTIVE'" type="button" :disabled="busy"
               @click="confirm('reset')">签发密码重置链接</button>
-            <button v-else class="action-primary" type="button" :disabled="busy" @click="enableSelected">重新启用账号</button>
-            <button v-if="selected.status !== 'DISABLED'" class="danger-action" type="button" :disabled="busy"
+            <button v-else class="ctl-btn action-primary" type="button" :disabled="busy" @click="enableSelected">重新启用账号</button>
+            <button v-if="selected.status !== 'DISABLED'" class="ctl-btn danger-action" type="button" :disabled="busy"
               @click="confirm('disable')">停用账号</button>
-            <button ref="safeAction" type="button" :disabled="busy" @click="closeDialog">关闭</button>
+            <button class="ctl-btn" ref="safeAction" type="button" :disabled="busy" @click="closeDialog">关闭</button>
           </div>
         </template>
         <p v-if="operationError" role="alert" class="error-message">{{ operationError }}</p>
       </template>
       <form v-else class="open-account" @submit.prevent="openAccount">
         <label for="managed-username">账号
-          <input id="managed-username" ref="usernameInput" v-model="username" type="text" name="username" maxlength="150"
+          <input class="ctl-input" id="managed-username" ref="usernameInput" v-model="username" type="text" name="username" maxlength="150"
             placeholder="例如：alice_01（英文字母或数字开头）"
             autocapitalize="none" autocomplete="off" spellcheck="false" required :disabled="busy" />
         </label>
         <label for="open-account-note">备注（可选）
-          <input id="open-account-note" v-model="note" type="text" maxlength="120" autocomplete="off" :disabled="busy" />
+          <input class="ctl-input" id="open-account-note" v-model="note" type="text" maxlength="120" autocomplete="off" :disabled="busy" />
         </label>
         <p>用户通过激活链接自行设置密码。</p>
         <p v-if="operationError" role="alert" class="error-message">{{ operationError }}</p>
-        <div class="actions">
-          <button type="button" :disabled="busy" @click="closeDialog">取消</button>
-          <button class="action-primary" type="submit" :disabled="busy || !username.trim()">
+        <div class="actions pam-overlay__footer pam-overlay__actions">
+          <button class="ctl-btn" type="button" :disabled="busy" @click="closeDialog">取消</button>
+          <button class="ctl-btn action-primary" type="submit" :disabled="busy || !username.trim()">
             {{ busy ? '正在签发…' : '签发激活链接' }}
           </button>
         </div>
       </form>
+      </div>
     </dialog>
   </div>
 </template>
 
 <style scoped>
-.account-admin { display: grid; gap: 10px; width: 100%; min-width: 0; }
+.account-admin { display: grid; gap: 8px; width: 100%; min-width: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 h1, h2, p { margin: 0; }
 h2 { font-size: 18px; overflow-wrap: anywhere; }
 
-.account-summary .stat-tiles { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--pam-surface);border:1px solid var(--pam-border-soft);border-radius:8px;overflow:hidden; }
-.stat-tiles > button { border:0;border-radius:0;display:flex;gap:14px;align-items:center;justify-content:center;background:transparent;padding:12px 4px;min-width:0; }
+.account-summary .stat-tiles { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--pam-surface);border:1px solid var(--pam-border-soft);border-radius:var(--radius-admin);overflow:hidden; }
+.stat-tiles > button { border:0;border-radius:0;display:flex;gap:10px;align-items:center;justify-content:center;background:transparent;padding:8px 6px;min-height:44px;min-width:0; }
 .stat-tiles > button + button { border-left:1px solid var(--pam-border-soft); }
-.stat-tiles > button:hover:not(:disabled) { background: var(--pam-paper); }
-.stat-tiles > button[aria-pressed="true"] { color:var(--pam-link);background:var(--pam-accent-soft);box-shadow:inset 0 -3px var(--pam-accent); }
-.account-admin button:not(.stat-tiles > button) { border-radius: var(--pam-pill-radius); }
+.stat-tiles > button:hover:not(:disabled,[aria-pressed=true]) { background: var(--pam-paper); }
+.stat-tiles > button[aria-pressed="true"] { color:var(--pam-link);background:var(--pam-accent-soft);box-shadow:inset 0 -2px var(--pam-accent); }
+.stat-label { font-size: 12px; color: var(--pam-muted); }
+.stat-tile[aria-pressed=true] .stat-label { color: var(--pam-accent); font-weight: 600; }
+.stat-value { color: var(--pam-ink); }
 .stat-tiles > button:focus-visible { outline-offset: -2px; }
-.account-summary .stat-value { font: 650 25px/1.2 var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
-.account-list, .open-account, .dialog-form { display: grid; gap: 12px; min-width: 0; }
-.account-list { padding: clamp(12px, 2vw, 20px); }
-.list-tools, .list-filters, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.list-tools { justify-content: space-between; column-gap: 16px; }
+.account-summary .stat-value { font: 700 19px/1.2 var(--pam-font); font-variant-numeric: tabular-nums; }
+.account-list, .open-account, .dialog-form { display: grid; gap: 8px; min-width: 0; }
+
+.list-tools, .list-filters, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.list-tools { justify-content: space-between; column-gap: 6px; }
 .list-filters { flex: 1 1 390px; min-width: 0; }
 .list-actions { justify-content: flex-end; margin-left: auto; }
 .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
-input, select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: inherit; background: var(--pam-surface);
-  border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); font: inherit; }
-.list-tools :is(input, select, button) { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+input, select { width: 100%; min-width: 0; }
 :is(input, select):focus { border-color: var(--pam-focus); outline: 1px solid var(--pam-focus); outline-offset: 0; }
 .list-filters input { flex: 1 1 125px; min-width: 100px; max-width: 320px; }
 .list-filters select { width: auto; }
@@ -485,41 +487,32 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .phone-username { white-space: nowrap; }
 .account-note { display: block; margin-top: 3px; color: var(--pam-muted); font-size: 12px; font-weight: 400; }
 .row-status { display: grid; justify-items: start; gap: 4px; }
-.row-hint { background: var(--pam-paper); color: var(--pam-muted); font-size: 11px; }
-.row-hint.expired { color: var(--pam-danger); }
 .lifecycle { display: grid; gap: 3px; margin: 0; font-size: 12px; }
 .lifecycle > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
 .lifecycle dt { color: var(--pam-muted); min-width: 5em; }
 .lifecycle dd { margin: 0; font-variant-numeric: tabular-nums; }
 .lifecycle time { white-space: nowrap; }
 .status-note, dialog p:not(.error-message) { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
-.status-badge { border-radius: var(--pam-pill-radius); }
-.status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); border-color: var(--pam-success-border); }
-.status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
-.status-badge[data-state="DISABLED"] { background: var(--pam-paper); color: var(--pam-muted); border-color: var(--pam-border); }
+.badge { display: inline-flex; align-items: center; padding: 1px 7px; border: 1px solid currentColor; border-radius: 3px; font: 500 12px/1.45 var(--pam-font); }
+.badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); }
+.badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); }
+.badge.danger { background: var(--pam-danger-soft); color: var(--pam-danger); }
+.badge.neutral, .badge[data-state="DISABLED"] { background: var(--bg-muted); color: var(--pam-muted); border-color: var(--pam-border-soft); }
 .load-more { justify-self: start; }
-dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 4vw, 24px);
-  color: var(--pam-text); background: var(--pam-surface-solid, var(--pam-surface)); border: 1px solid var(--pam-border-soft);
-  border-radius: var(--pam-radius); box-shadow: var(--pam-dialog-shadow); }
-dialog[open] { display: grid; gap: 14px; }
-.account-identity { display: flex; align-items: center; gap: 8px; }
+.account-identity { display: flex; align-items: center; gap: 6px; }
 .account-identity strong { min-width: 0; overflow-wrap: anywhere; }
 dialog input[readonly] { background: var(--pam-paper); }
 dialog time { font-variant-numeric: tabular-nums; }
-dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--pam-border-soft); }
+dialog .open-account, dialog .dialog-form { flex: 1; display: flex; flex-direction: column; }
 .note-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
-.note-form button { min-height: 38px; }
-.danger-zone { display: grid; justify-items: start; gap: 8px; padding: 10px 12px;
-  border: 1px solid var(--pam-danger-border); border-radius: var(--pam-control-radius); }
-.danger-zone label { width: 100%; }
-@media (max-width: 650px) {
-  .account-admin { gap: 10px; }
 
+.danger-zone { display: grid; justify-items: start; gap: 8px; padding: 8px 10px;
+  border: 1px solid var(--pam-danger); border-radius: 3px; background: var(--pam-danger-soft); }
+dialog p.danger-zone, dialog .danger-zone p:not(.error-message) { color: var(--pam-danger); font-size: 12px; }
+.danger-zone label { width: 100%; }
+@media (max-width: 760px) {
   .stat-tiles > button { display: grid; justify-items: center; gap: 2px; padding: 6px 0; text-align: center; background: transparent; border-color: transparent; box-shadow: none; }
-  .stat-tiles > button[aria-pressed=true] { background: var(--pam-accent-soft); }
-  .account-summary .stat-label { font-size: 12px; }
   #main-content .account-summary .stat-value { font-size: 18px; }
-  .account-admin .list-tools :is(input,select,button), .account-admin .account-action button { min-height: 44px; }
   .list-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; flex-basis: 100%; }
   .list-filters input, .list-filters select { width: 100%; max-width: none; min-width: 0; }
   .account-table { overflow: visible; border: 0; background: none; }
@@ -539,13 +532,8 @@ dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(
   tbody tr { grid-template-columns:minmax(0,1fr) auto; }
   tbody td:has(.lifecycle) { grid-column:1/-1; }
   .account-action { grid-area:1/2/3/3;align-self:center; }
-  .account-action button { min-height: 36px; }
+
 }
 .stale-list { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--pam-pill-radius); font-size: 12px; }
 
-@media(min-width:651px){
-  .account-list {padding:12px 14px;gap:8px;}
-  .list-tools :is(input,select,button), .account-action button { min-height:34px; padding-block:4px; }
-  .account-table :is(th,td) {font-size:13px;}
-}
 </style>

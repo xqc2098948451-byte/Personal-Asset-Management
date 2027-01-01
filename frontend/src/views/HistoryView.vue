@@ -125,10 +125,10 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
       <h1 class="archive-heading">历史报告</h1>
       <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度报告' }, { key: 'SEMIANNUAL', title: '半年度报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
       <button type="button" aria-haspopup="dialog" @click="openExport">导出账本</button>
-      <dialog v-if="exportOpen" ref="exportDialog" @close="exportOpen = false" class="export-drawer" aria-labelledby="export-title">
-        <h2 id="export-title">导出账本</h2>
-        <LedgerExport :client="client" />
-        <button type="button" @click="exportDialog?.close()">关闭</button>
+      <dialog v-if="exportOpen" ref="exportDialog" @close="exportOpen = false" class="export-drawer pam-overlay pam-overlay--sm" aria-label="导出账本">
+        <span class="pam-overlay__grabber" aria-hidden="true"></span>
+        <div class="pam-overlay__body"><LedgerExport :client="client" /></div>
+        <footer class="pam-overlay__footer pam-overlay__actions"><button class="pam-btn" type="button" @click="exportDialog?.close()">关闭</button></footer>
       </dialog>
     </header>
     <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
@@ -154,9 +154,15 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
         <template v-if="data.integrity_status === 'VALID'">
           <PeriodReport :key="data.effective_hash ?? data.artifact_id" :detail="data">
             <template #title><h2 id="history-report-title" class="report-title">{{ reportTitle(selected) }}</h2></template>
+            <template v-if="data.review" #changes>
+        <div class="table-scroll"><table class="asset-changes blotter-tbl"><thead><tr><th>资产</th><th class="numeric">期初（元）</th><th class="numeric">期末（元）</th><th class="numeric">变动（元）</th><th>战略配置 / 目标</th><th>期末评价</th></tr></thead>
+        <tbody class="hair-list"><tr class="ledger-row" v-for="asset in data.review.assets" :key="asset.scope"><th>{{ assetNames[asset.scope] }}</th><td class="numeric"><span class="change-label" aria-hidden="true">期初（元）</span>{{ amount(asset.opening, 'CNY', 2) }}</td><td class="numeric"><span class="change-label" aria-hidden="true">期末（元）</span>{{ amount(asset.closing, 'CNY', 2) }}</td><td class="numeric asset-change" :class="changeTone(asset.change)"><span class="change-label" aria-hidden="true">变动（元）</span>{{ amount(asset.change, 'CNY', 2) }}</td><td><span class="change-label" aria-hidden="true">战略配置 / 目标</span>{{ amount(asset.strategy_weight, 'fraction', 2) }} / {{ asset.target ? explain(asset.target, 'fraction', 2) : '未提供' }}</td><td><span class="change-label" aria-hidden="true">期末评价</span>{{ asset.status === 'GREEN' && mode === 'CURRENT_CORRECTED_VIEW' && !data.calculation_reproduced ? '未重算' : label(asset.status) }}</td></tr></tbody></table></div>
+            </template>
           </PeriodReport>
         </template>
         <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
+        <div class="history-workbench">
+        <button v-if="data.integrity_status === 'VALID'" type="button" :aria-pressed="!technicalOpen" @click="technicalOpen = false">分类变动</button>
         <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件核验与更正</summary>
         <p>历史报告按当期冻结依据展示，不回填当前压力情景或期后披露。</p>
         <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
@@ -164,8 +170,6 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
         <section v-if="data.review && data.integrity_status === 'VALID'" class="bento-card report-detail-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
         <p>期初 {{ data.review.opening_date ?? data.review.opening_period + ' 原件缺失或无同月估值' }} · 期末 {{ data.review.closing_date ?? data.review.closing_period + ' 估值待核对' }}</p>
         <dl class="report-totals"><div v-for="(value,key) in data.review.totals" :key="key"><dt>{{ key === 'net' ? '期末净资产' : '期末总资产' }}</dt><dd>{{ amount(value.closing, 'CNY', 2) }}<small>较期初 <span class="asset-change" :class="changeTone(value.change)">{{ amount(value.change, 'CNY', 2) }}</span></small></dd></div></dl>
-        <div class="table-scroll"><table class="asset-changes"><thead><tr><th>资产</th><th class="numeric">期初（元）</th><th class="numeric">期末（元）</th><th class="numeric">变动（元）</th><th>战略配置 / 目标</th><th>期末评价</th></tr></thead>
-        <tbody><tr v-for="asset in data.review.assets" :key="asset.scope"><th>{{ assetNames[asset.scope] }}</th><td class="numeric"><span class="change-label" aria-hidden="true">期初（元）</span>{{ amount(asset.opening, 'CNY', 2) }}</td><td class="numeric"><span class="change-label" aria-hidden="true">期末（元）</span>{{ amount(asset.closing, 'CNY', 2) }}</td><td class="numeric asset-change" :class="changeTone(asset.change)"><span class="change-label" aria-hidden="true">变动（元）</span>{{ amount(asset.change, 'CNY', 2) }}</td><td><span class="change-label" aria-hidden="true">战略配置 / 目标</span>{{ amount(asset.strategy_weight, 'fraction', 2) }} / {{ asset.target ? explain(asset.target, 'fraction', 2) : '未提供' }}</td><td><span class="change-label" aria-hidden="true">期末评价</span>{{ asset.status === 'GREEN' && mode === 'CURRENT_CORRECTED_VIEW' && !data.calculation_reproduced ? '未重算' : label(asset.status) }}</td></tr></tbody></table></div>
         <details><summary>期末负债明细</summary><div v-if="data.review.liabilities?.length" class="table-scroll"><table><thead><tr><th>负债</th><th>未偿本金</th><th>首期还款日</th><th>已还 / 总期数</th></tr></thead><tbody><tr v-for="(debt,index) in data.review.liabilities" :key="index"><th>{{ debt.name }}</th><td>{{ amount(debt.principal,'CNY',2) }}</td><td>{{ debt.first_due }}</td><td>{{ debt.paid }} / {{ debt.periods }}</td></tr></tbody></table></div><p v-else>{{ data.review.liabilities ? '已确认无负债。' : '本期原件未确认负债。' }}</p></details>
         <h3>资金变动</h3><p class="read-note">从 {{ data.review.movement_after }} 日终至 {{ data.review.closing_date ?? '期末' }}，按已确认的现金流水汇总。</p>
         <ul v-if="data.review.cash_movements && Object.keys(data.review.cash_movements).length"><li v-for="(value,key) in data.review.cash_movements" :key="key">{{ movementNames[key] ?? key }} · {{ amount(value, 'CNY', 2) }}</li></ul><p v-else>{{ data.review.cash_movements ? '期间无已记录的实际收付。' : '当期缺少冻结流水。' }}</p><p>余额变动待核对差额 {{ amount(data.review.unexplained_cash_change, 'CNY', 2) }}</p>
@@ -193,7 +197,8 @@ useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.valu
           <details><summary>预览来源与历史版本依据</summary><p>预览哈希 {{ preview.preview_hash }}</p><p>来源清单哈希 {{ preview.manifest_hash }}</p><p>更正输入哈希 {{ preview.correction_input_hash }}</p><p>更正合同 {{ preview.correction_version }} / {{ preview.original_schema_version }}</p><p>原历史策略版本仍绑定于上方历史策略清单。</p></details>
           <label><input v-model="confirmed" type="checkbox" name="confirm-correction" :disabled="locked || preview.status !== 'READY'" />我已核对上述来源和影响，明确确认创建新更正记录</label><div class="history-controls"><button type="button" class="action-primary" data-commit :disabled="locked || !confirmed || preview.status !== 'READY'" @click="submit(false)">确认保存更正</button><button type="button" :disabled="locked" @click="editPreview">返回编辑</button></div>
         </div>
-      </section></details></template>
+      </section></details>
+        </div></template>
       </div>
     </section>
   </div>
@@ -249,18 +254,23 @@ input[type="checkbox"] { margin-right: 6px; }
 }
 
 .archive-heading, .history-page :deep(h3) { font-family: var(--pam-heading-font); }
-.export-drawer { margin: auto 0 auto auto; width: min(100%, 450px); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 22px; border: 0; color: var(--pam-ink); background: var(--pam-surface-solid, var(--pam-surface)); box-shadow: var(--pam-dialog-shadow); }
-.export-drawer::backdrop { background: rgb(9 19 44 / 40%); }
-.export-drawer > button { margin-top: 18px; min-height: 44px; width: 100%; }
 .change-label { display: none; }
-@media(max-width:650px) {
-  .asset-changes { display: block; min-width: 0; }
+.asset-changes.blotter-tbl { width:100%; border-collapse:collapse; }
+.asset-changes.blotter-tbl :is(td,th) { font-size:12px; padding:7px 4px; white-space:normal; }
+.asset-changes.blotter-tbl .numeric { font:14px var(--pam-numeric-font); }
+@media(max-width:759px) {
+  .asset-changes.blotter-tbl { display:block; min-width:0; }
   .asset-changes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .asset-changes tbody { display: grid; gap: 10px; }
-  .asset-changes tbody tr { display: grid; grid-template-columns: minmax(0,1fr); padding: 10px; background: var(--pam-glass-inset); border-radius: var(--pam-control-radius); }
+  .asset-changes tbody { display:grid; gap:0; }
+  .asset-changes tbody tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:8px 0; border-bottom:1px solid var(--pam-border-soft); }
+  .asset-changes tbody td:nth-child(5) { grid-area:1/2; }
+  .asset-changes tbody td:nth-child(4) { grid-area:2/3; }
+  .asset-changes tbody td:nth-child(6) { grid-area:1/3; }
+  .asset-changes tbody td:nth-child(2) { grid-area:2/1; }
+  .asset-changes tbody td:nth-child(3) { grid-area:2/2; }
   .asset-changes tbody :is(th,td) { padding: 4px 0; border: 0; white-space: normal; }
-  .asset-changes tbody td { display: flex; justify-content: space-between; gap: 10px; text-align: right; }
-  .change-label { display: block; color: var(--pam-muted); flex: none; }
+  .asset-changes tbody td { text-align:right; }
+  .change-label { display:block; color:var(--pam-muted); font:12px var(--pam-meta-font); }
 }
 
 .history-page { gap: 12px; font-size: 12.5px; }
@@ -278,4 +288,19 @@ input[type="checkbox"] { margin-right: 6px; }
   .archive-header .history-controls { order: 1; width: 100%; }
   .archive-header .history-controls button { flex: 1; padding: 5px 2px; }
 }
+
+.report-content { display:flex; flex-direction:column; }
+.report-content :deep(.period-report) { display:contents; }
+.history-workbench { position:relative; border-block:1px solid var(--pam-border-soft); }
+.history-workbench > button { position:absolute; top:0; left:0; }
+.history-workbench > button, .history-workbench summary:first-child { font:500 14px/22px var(--pam-body-font); }
+.history-workbench > button, .history-workbench .technical-details > summary {
+  width:fit-content; padding:9px 12px; background:none; border:0; border-radius:0; list-style:none;
+}
+.history-workbench .technical-details { margin:0; padding:0; border:0; }
+.history-workbench button + .technical-details > summary { margin-left:90px; }
+.history-workbench > button[aria-pressed=true], .history-workbench .technical-details[open] > summary {
+  border-bottom:2px solid var(--pam-accent); color:var(--pam-accent);
+}
+.report-content:has(.technical-details[open]) :deep(.period-analysis) { display:none; }
 </style>

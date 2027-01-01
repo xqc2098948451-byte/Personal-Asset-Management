@@ -164,7 +164,7 @@ watch(layout, (next, previous) => {
             fill="var(--pam-muted)" :fill-opacity="i % 2 ? 0.05 : 0" />
           <g v-for="b in bounds" :key="b.id">
             <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :stroke="b.color" :stroke-opacity="b.focused ? 1 : 0.55"
-              stroke-width="1.5" stroke-dasharray="6 4" rx="12" :fill="b.collapsed ? 'var(--pam-surface)' : b.color" :fill-opacity="b.collapsed ? 1 : 0.045" />
+              stroke-width="1.5" stroke-dasharray="6 4" rx="4" :fill="b.collapsed ? 'var(--pam-surface)' : b.color" :fill-opacity="b.collapsed ? 1 : 0.045" />
           </g>
           <path v-for="e in paths" :key="e.key" :d="e.d" :data-evidence="e.evidence" :data-active="e.active"
             fill="none" :stroke="e.color" :stroke-opacity="e.active ? 0.95 : e.evidence === 'MIXED' ? 0.7 : 0.22"
@@ -179,16 +179,16 @@ watch(layout, (next, previous) => {
             <text x="14" :y="b.collapsed ? 26 : 21" font-weight="600">{{ b.label }} ({{ b.members.length }})</text>
             <text v-if="b.collapsed" x="14" y="49" class="muted">已折叠 · 故障 {{ b.counts.DIRECT_FAILURE }} · 影响 {{ b.affected }} · 待核验 {{ b.counts.UNKNOWN }}</text>
             <text v-else-if="b.counts.DIRECT_FAILURE" x="165" y="21" :fill="colors.DIRECT_FAILURE">● {{ b.counts.DIRECT_FAILURE }} 异常</text>
-            <rect :x="b.collapsed ? 280 : 234" :y="b.collapsed ? 20 : 5" width="54" height="23" rx="5" class="card" stroke="var(--pam-border)" />
+            <rect :x="b.collapsed ? 280 : 234" :y="b.collapsed ? 20 : 5" width="54" height="23" rx="4" class="card" stroke="var(--pam-border)" />
             <text :x="b.collapsed ? 307 : 261" :y="b.collapsed ? 36 : 21" text-anchor="middle">{{ b.collapsed ? '+ 展开' : '− 收起' }}</text>
           </g>
           <g v-for="c in cards" :key="c.node.id" :data-node-id="c.node.id" :opacity="c.opacity" role="button" tabindex="0"
             :aria-label="c.node.label + ' · ' + c.tag" :aria-pressed="current === c.node.id"
             @click="emit('select', c.node.id)" @keydown.enter.prevent="emit('select', c.node.id)" @keydown.space.prevent="emit('select', c.node.id)">
             <title>{{ c.node.label }} · {{ c.node.id }} · {{ operationalLabel(c.node.status) }} · {{ c.tag }}</title>
-            <rect v-if="current === c.node.id" :x="c.x - 4" :y="c.y - 4" :width="c.w + 8" :height="c.h + 8" rx="12"
+            <rect v-if="current === c.node.id" :x="c.x - 4" :y="c.y - 4" :width="c.w + 8" :height="c.h + 8" rx="4"
               fill="none" stroke="var(--pam-accent)" stroke-width="3" />
-            <rect :x="c.x" :y="c.y" :width="c.w" :height="c.h" rx="9" class="card" :stroke="c.color" stroke-width="1.5" />
+            <rect :x="c.x" :y="c.y" :width="c.w" :height="c.h" rx="4" class="card" :stroke="c.color" stroke-width="1.5" />
             <rect :x="c.x" :y="c.y" width="5" :height="c.h" rx="2" :fill="c.color" />
             <text :x="c.x + 13" :y="c.y + 20" class="muted">{{ types[c.node.type] }}{{ c.distance ? ' · ' + c.distance + ' 跳' : '' }}</text>
             <text :x="c.x + c.w - 10" :y="c.y + 20" :fill="c.color" text-anchor="end">{{ c.tag.slice(0, 9) }}</text>
@@ -222,16 +222,16 @@ watch(layout, (next, previous) => {
 .chrome, .tools, .legend { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .chrome { justify-content: space-between; padding: 8px 10px; font-size: 12px; color: var(--pam-muted); }
 .legend { gap: 4px 10px; }
-button { cursor: pointer; font: inherit; border-radius: 5px; border: 1px solid var(--pam-border); background: var(--pam-surface); color: var(--pam-link); padding: 3px 7px; }
+button { cursor: pointer; font: inherit; border-radius: var(--pam-control-radius); border: 1px solid var(--pam-border); background: var(--pam-surface); color: var(--pam-link); padding: 3px 7px; }
 button:hover, button[aria-pressed=true] { background: var(--pam-accent-soft); }
 output { min-width: 40px; text-align: center; }
-.viewport { position: relative; height: 540px; overflow: hidden; background: var(--pam-glass-inset); touch-action: none; cursor: grab; user-select: none; border-top: 1px solid var(--pam-border-soft); }
+.viewport { position: relative; height: 540px; overflow: hidden; background: var(--bg-muted, var(--pam-inset)); touch-action: none; cursor: grab; user-select: none; border-top: 1px solid var(--pam-border-soft); }
 .viewport:active { cursor: grabbing; }
-.main { display: block; font: 12px "Segoe UI", "Microsoft YaHei UI", sans-serif; fill: var(--pam-ink); }
+.main { display: block; font: 12px var(--pam-font); fill: var(--pam-ink); }
 .card { fill: var(--pam-surface); }
 .muted { fill: var(--pam-muted); }
 .port { paint-order: stroke; stroke: var(--pam-surface); stroke-width: 3px; }
 [role=button] { cursor: pointer; }
 [role=button]:is(:hover,:focus-visible) { opacity: 1; outline: 2px solid var(--pam-accent); }
-.mini { position: absolute; right: 12px; bottom: 12px; width: 150px; height: 102px; cursor: crosshair; border: 1px solid var(--pam-border); border-radius: 8px; background: var(--pam-surface); }
+.mini { position: absolute; right: 12px; bottom: 12px; width: 150px; height: 102px; cursor: crosshair; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); background: var(--pam-surface); }
 </style>

@@ -100,7 +100,14 @@ function changed(){dirty.value=true;saved.value=false;message.value='';persist()
 watch(()=>page.value.value,value=>{
   if(!value)return
   ready.value=true
-  if(!dirty.value){baseline.value=copy(value.row?.payload??newState(today));base.value=value.row?.id??null;generation=value.generation;Object.assign(input,inputFor(baseline.value))}
+  if(!dirty.value){
+    // A kept-alive page has just read the current revision again.
+    if(saved.value){saved.value=false;message.value=''}
+    baseline.value=copy(value.row?.payload??newState(today))
+    base.value=value.row?.id??null
+    generation=value.generation
+    Object.assign(input,inputFor(baseline.value))
+  }
   else if(!original){
     if(base.value!==(value.row?.id??null))conflict.value=true
     else{baseline.value=copy(value.row?.payload??newState(today));generation=value.generation}

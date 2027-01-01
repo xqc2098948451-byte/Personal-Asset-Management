@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { snapshotCurrent, useSnapshotClock } from '../features/read/display-snapshot'
-import CashSchedule from '../features/cash/CashSchedule.vue'
-import CashReconciliation from '../features/cash/CashReconciliation.vue'
-import { chinaToday } from '../features/read/format'
 import { privacyMode } from '../features/theme/privacy'
 import MetricBadge from '../components/MetricBadge.vue'
 import LineIcon from '../components/LineIcon.vue'
@@ -23,14 +20,17 @@ import type ManualControlsComponent from '../features/read/ManualControls.vue'
 const ManualControls = defineAsyncComponent(() => import('../features/read/ManualControls.vue'))
 import CashflowForm from '../features/cash/CashflowForm.vue'
 import CashCalibration from '../features/cash/CashCalibration.vue'
-import InvestmentHistory from '../features/finance/InvestmentHistory.vue'
+import CashSchemeASyncDrawer from '../features/cash/CashSchemeASyncDrawer.vue'
+import type { ImportedBalances } from '../features/cash/scheme-a-sync'
+import { isAndroid } from '../features/mobile/android'
 import { useCompactAssetLayout } from '../features/read/compact-asset-layout'
 import '../features/read/asset-bento.css'
 import { cashData, remainingDcaBudget } from '../features/cash/contracts'
 import { expenseAmountLabel, expensePaymentStatus, expenseStatusLabel } from '../features/cash/recurring-expenses'
+import { grossShare, reportDifference } from '../features/history/presentation'
 import { balanceBasis } from '../features/cash/balance-basis'
 import { day, integer, list, record } from '../features/read/decode'
-import { readEnvelope } from '../features/read/contracts'
+import { overviewData, readEnvelope } from '../features/read/contracts'
 import { amount, fixedDecimal, isExactZero } from '../features/read/format'
 import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
@@ -40,6 +40,15 @@ const page = useResource(async () => {
   const cash = readEnvelope(await client.request('/api/v1/cash/'), 'asset-read-v1', cashData)
   return { cash }
 }, { key: 'cash:overview', transport: client })
+// Portfolio weights are meaningful only for the same valuation as the cash ledger.
+const overview = useResource(async () =>
+  readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1', overviewData),
+  { key: 'cash:weight', transport: client })
+const cashWeight = computed(() => {
+  const snapshot = overview.value.value, cash = page.value.value?.cash
+  return snapshot && cash && !overview.error.value && snapshot.run_id === cash.run_id &&
+    snapshot.strategy_version_id === cash.strategy_version_id && snapshot.data_generation === cash.data_generation ? snapshot.data.top_level_weights.cash.value : null
+})
 const expenseList = useResource(async () => {
   const reply = record(await client.request('/api/v1/finance/state/'))
   const month = day(reply.business_date).slice(0, 7)
@@ -49,10 +58,9 @@ const expenseList = useResource(async () => {
     receipts: reply.expense_evidence === undefined ? [] : list(expenseReceipt)(reply.expense_evidence),
     generation: integer(reply.data_generation), date: day(reply.business_date), remainingDca: remainingDcaBudget(reply.dca_budget, month) }
 })
-const scheduleOpen = ref(false)
 const coverage = ref<InstanceType<typeof RepaymentCoverage> | null>(null)
 async function refreshBudget() {
-  await Promise.all([page.refresh(), expenseList.refresh(), coverage.value?.refresh?.(), reconciliation.value?.refresh()])
+  await Promise.all([page.refresh(), overview.refresh(), expenseList.refresh(), coverage.value?.refresh?.()])
 }
 const refreshAfterSave = usePostSaveRefresh(refreshBudget, () => page.value.value?.cash.data_generation, client)
 const value = page.value
@@ -61,15 +69,21 @@ const data = computed(() => value.value?.cash.data)
 useAutoRefresh(refreshBudget, () => page.busy.value || expenseList.busy.value, 60_000,
   () => !!(page.error.value || expenseList.error.value), 2)
 const activeTab = ref('accounts'), calibrating = ref(false)
+const android = isAndroid()
+const capturing = ref(false)
+const importedBalances = ref<ImportedBalances>()
+if (android) watch([() => api.state.sessionEpoch, () => api.state.accountId], () => {
+  capturing.value = false
+  closeCalibration()
+}, { flush: 'sync' })
 const cashPage = ref<HTMLElement|null>(null)
 const compactLayout = useCompactAssetLayout(cashPage, 800)
 const liabilitiesVisited = ref(false)
 watch(activeTab, tab => { if (tab === 'liabilities') liabilitiesVisited.value = true }, { flush: 'sync' })
 const expenseEditor = ref<InstanceType<typeof ExpenseBudgetEditor> | null>(null)
 const route=inject(routeLocationKey,null)
-const reconciliation = ref<InstanceType<typeof CashReconciliation> | null>(null)
 watch(() => route?.query.tab, tab => {
-  activeTab.value = tab === 'liabilities' || tab === 'reconciliation' ? tab : 'accounts'
+  activeTab.value = tab === 'liabilities' ? tab : 'accounts'
 }, { immediate: true })
 watch(()=>[route?.fullPath,activeTab.value,!!data.value,coverage.value?.loaded],async()=>{
   if (route?.hash === '#repayment-timeline' && activeTab.value === 'liabilities' && coverage.value?.loaded) {
@@ -79,8 +93,17 @@ watch(()=>[route?.fullPath,activeTab.value,!!data.value,coverage.value?.loaded],
   if(route?.hash==='#fixed-expenses'&&activeTab.value==='accounts'){await nextTick();document.getElementById('fixed-expenses')?.scrollIntoView?.()}
 },{immediate:true})
 const accounts = computed(() => data.value?.categories.filter(row => row.classification !== 'FIXED_EXPENSE') ?? [])
-const tabs = [{ value: 'accounts', name: '现金账户' }, { value: 'liabilities', name: '偿债覆盖' }]
-if (route) tabs.push({ value: 'reconciliation', name: '资金对账' })
+const tabs = [
+  { value: 'accounts', name: '现金账户', title: '账户' },
+  { value: 'liabilities', name: '偿债覆盖', title: '安全底线与负债' },
+]
+function moveTab(event: KeyboardEvent) {
+  const index = tabs.findIndex(item => item.value === activeTab.value)
+  const delta = event.key === 'ArrowRight' ? 1 : -1
+  const next = tabs[(index + delta + tabs.length) % tabs.length]!
+  selectTab(next.value)
+  document.getElementById('cash-tab-' + next.value)?.focus()
+}
 function selectTab(tab: string) {
   if (!router || !route) { activeTab.value = tab; return }
   void router.replace({ path: '/cash', query: { ...route.query, tab, bond: undefined, date: undefined }, hash: '' })
@@ -144,6 +167,9 @@ const minor = (value: number | string | bigint | null | undefined) => value == n
 const isNegative = (value: number | string | null | undefined) => /^-.*[1-9]/.test(String(value))
 const flow = computed(() => data.value?.cashflow)
 const cashBasis = computed(() => data.value ? balanceBasis(data.value.total_cash.value, data.value.categories) : null)
+const accountShare = (balance: string | null) => privacyMode.value ? '****' :
+  grossShare(balance, cashBasis.value?.accountTotal ?? null) ?? '—'
+const snapshotGap = computed(() => reportDifference(data.value?.total_cash.value ?? null, cashBasis.value?.accountTotal ?? null))
 const manual = ref<InstanceType<typeof ManualControlsComponent> | null>(null)
 const router = inject(routerKey,null)
 const entry = ref('calibrate')
@@ -156,9 +182,24 @@ watch(() => route?.query.action, action => {
   openCalibration(action)
 }, {immediate:true})
 function openCalibration(action='calibrate') {
+  capturing.value = false
   entry.value = action
   calibrating.value = true
   void expenseList.refresh()
+}
+function closeCalibration() {
+  calibrating.value = false
+  importedBalances.value = undefined
+}
+function applyCapture(balances: ImportedBalances) {
+  if (!capturing.value) return
+  importedBalances.value = balances
+  openCalibration()
+}
+async function addCaptureAccount() {
+  capturing.value = false
+  await nextTick()
+  manual.value?.addHolding()
 }
 const sources = computed(() => [{ label: '现金估值', snapshot: value.value?.cash.snapshot }])
 const clock = useSnapshotClock(() => sources.value.map(item => item.snapshot))
@@ -170,6 +211,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
   <div ref="cashPage" class="read-page cash-page asset-bento-page">
     <h1 class="sr-only">现金</h1>
     <section class="cash-hero bento-card asset-card">
+      <div class="cash-lead">
       <header class="cash-heading">
         <dl class="cash-metrics">
           <div data-budget-available><dt>可用现金余额</dt><dd class="metric-line"><span :data-metric-value="data ? '' : undefined" :class="{ 'negative-balance': isNegative(budget?.available_minor) }">{{ minor(budget?.available_minor) }}</span> <small>元</small>
@@ -184,11 +226,15 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           </details>
         </div>
       </header>
+      <div class="ledger-line">账本余额 {{ budget?.balance_minor == null ? cashNumber(data?.total_cash.value) : minor(budget.balance_minor) }} 元 · 配置占比 {{ privacyMode ? '****' : amount(cashWeight, 'fraction', 2) }}
+        <button v-if="cashBasis?.mismatch" class="diff-chip" @click="openCalibration()">快照差 {{ cashNumber(snapshotGap) }} 元 · 校对</button>
+      </div>
       <details v-if="budget" class="cash-caption">
         <summary>可用现金计算明细</summary>
         <p>账本余额 {{ minor(budget.balance_minor) }} 元 − 未付月度固定支出 {{ minor(budget.remaining_monthly_minor ?? budget.remaining_fixed_minor) }} 元 − 未付本月到期年付 {{ minor(budget.remaining_annual_due_minor ?? 0) }} 元 − 剩余定投 {{ minor(budget.remaining_dca_minor) }} 元 = 可用现金 {{ minor(budget.available_minor) }} 元。</p>
       </details>
-      <dl class="cash-metrics cash-kpis">
+      </div>
+      <dl class="cash-metrics cash-kpis hair-list">
         <div><dt>账户余额合计</dt><dd class="metric-line"><span>{{ cashNumber(cashBasis?.accountTotal) }}</span> <small>元</small>
           <MetricDelta :value="data?.previous_day_delta?.cash" :date="data?.previous_day_delta?.business_date"
             :label="!cashBasis || cashBasis.mismatch ? '估值现金' : undefined" />
@@ -197,28 +243,37 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           <small v-if="budget?.annual_due_total_minor != null && BigInt(budget.annual_due_total_minor) > 0n" class="cash-metric-caption">本月到期年付总额 {{ minor(budget.annual_due_total_minor) }} 元</small>
         </dd></div>
         <div><dt>本月剩余定投</dt><dd class="metric-line"><span>{{ minor(budget?.remaining_dca_minor) }}</span> <small>元</small></dd></div>
-        <div><dt>生活费覆盖月数</dt><dd><MetricValue v-if="data" compact :metric="data.living_expense_coverage" /><span v-else>—</span></dd></div>
+        <div class="coverage-pill"><dt>生活费覆盖月数</dt><dd><MetricValue v-if="data" compact :metric="data.living_expense_coverage" /><span v-else>—</span></dd></div>
       </dl>
+      <div class="cash-audit hair-list">
+        <div><span>最近全局对账</span><span>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}<template v-if="flow?.last_check"> · 差异 {{ cashNumber(flow.last_check.difference) }}</template></span></div>
+        <div><span>CFETS 汇率</span><span>{{ fx?.rate ?? '—' }} {{ fx?.as_of_date }}</span></div>
+      </div>
     </section>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
-    <AssetTabs id-prefix="cash" :model-value="activeTab" :items="tabs" @update:model-value="selectTab" />
-    <details class="bento-card asset-card" @toggle="scheduleOpen = ($event.target as HTMLDetailsElement).open">
-      <summary>现金日程</summary>
-      <CashSchedule v-if="scheduleOpen" :key="value?.cash.run_id + ':' + currentExpenses?.generation"
-        :client="client" :snapshot="value?.cash" :start="currentExpenses?.date ?? chinaToday()"
-        :expenses-generation="currentExpenses?.generation" :expenses="listedExpenses" :missing="!currentExpenses?.items" :plans="data?.cashflow?.available_plans ?? []" />
-    </details>
+    <div v-if="route" class="asset-tabs" role="tablist" aria-label="资产内容"
+      @keydown.left.prevent="moveTab" @keydown.right.prevent="moveTab">
+      <button v-for="item in tabs" :id="'cash-tab-' + item.value" :key="item.value" type="button" role="tab"
+        :data-tab="item.value" :aria-controls="'cash-panel-' + item.value" :aria-selected="activeTab === item.value"
+        :aria-label="item.value === 'accounts' ? item.name : item.title + ' · ' + item.name"
+        :tabindex="activeTab === item.value ? 0 : -1" @click="selectTab(item.value)">{{ item.title }}</button>
+    </div>
+    <AssetTabs v-else id-prefix="cash" :model-value="activeTab" :items="tabs" @update:model-value="selectTab" />
     <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="refreshAfterSave()" />
     <div v-show="activeTab === 'accounts'" class="asset-panel" data-panel="accounts" id="cash-panel-accounts" aria-labelledby="cash-tab-accounts" role="tabpanel">
       <section class="bento-card asset-card cash-section" aria-label="现金账户">
         <div class="cash-bar">
           <small>最近校对 <time>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}</time></small>
-          <div class="cash-actions"><button type="button" @click="openCalibration()">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
+          <div class="cash-actions">
+            <button type="button" @click="openCalibration()">余额校对</button>
+            <button v-if="android" type="button" @click="capturing = true">手机自动采数校对</button>
+            <button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button>
+          </div>
         </div>
         <p v-if="!data" class="read-note">账户列表和指标在取得可用估值后展示。可先校对余额或录入明细。</p>
         <p v-else-if="!accounts.length" class="read-empty">暂无已确认现金明细。</p>
-        <ul v-else-if="compactLayout" class="asset-card-list" role="list" aria-label="现金分类与存放明细">
-          <li v-for="row in accounts" :key="row.position_id ?? row.holding_id" class="asset-list-card asset-list-card-with-badge">
+        <ul v-else-if="compactLayout" class="asset-card-list hair-list" role="list" aria-label="现金分类与存放明细">
+          <li v-for="row in accounts" :key="row.position_id ?? row.holding_id" class="asset-list-card asset-list-card-with-badge ledger-row">
             <span class="category-badge tone-cash" aria-hidden="true">
               <LineIcon name="cash" />
             </span>
@@ -227,7 +282,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
               <span class="asset-list-figure" :class="{ 'negative-balance': isNegative(row.amount) }">{{ cashNumber(row.amount) }} 元</span>
             </div>
             <div class="asset-list-line">
-              <small :class="{ 'negative-balance': isNegative(row.amount) }">{{ isNegative(row.amount) ? '余额为负' : '账户余额' }}</small>
+              <small :class="{ 'negative-balance': isNegative(row.amount) }"><span v-if="isNegative(row.amount)">余额为负</span><template v-else>{{ row.confirmation.as_of_date }} · {{ accountShare(row.amount) }}</template></small>
               <div class="cash-row-actions">
                 <button type="button" class="cash-row-edit" :aria-label="'修改账户，' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">修改</button>
                 <button v-if="isExactZero(row.amount)" type="button" class="account-edit" :aria-label="'删除 ' + (row.storage_label || '现金账户')" @click="manual?.archive(row.position_id ?? row.holding_id)">删除</button>
@@ -236,9 +291,11 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           </li>
         </ul>
         <div v-else class="table-scroll" tabindex="0" aria-label="现金分类与存放明细">
-          <table><thead><tr><th>账户 / 存放</th><th class="numeric">余额（元）</th><th>操作</th></tr></thead><tbody>
+          <table class="blotter-tbl"><thead><tr><th>账户 / 存放</th><th>确认日期</th><th class="numeric">占快照比</th><th class="numeric">余额（元）</th><th>操作</th></tr></thead><tbody>
             <tr v-for="row in accounts" :key="row.position_id ?? row.holding_id">
               <th scope="row"><button class="account-edit" data-cash-edit type="button" :aria-label="'修改 ' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">{{ row.storage_label || '未提供' }}</button></th>
+              <td><time>{{ row.confirmation.as_of_date }}</time></td>
+              <td class="account-share">{{ accountShare(row.amount) }}</td>
               <td class="numeric"><span :class="{ 'negative-balance': isNegative(row.amount) }">{{ cashNumber(row.amount) }}</span>
                 <small v-if="isNegative(row.amount)" class="negative-balance-note">余额为负</small></td>
               <td><div class="cash-row-actions">
@@ -265,8 +322,8 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
           <h3>{{ group.title }}</h3>
           <p v-if="!group.items.length && !expenseList.busy.value" class="cash-caption">{{ group.empty }}</p>
           <div v-if="compactLayout && (group.items.length || group.total != null)" :aria-label="group.title + '明细'" role="group">
-            <ul v-if="group.items.length" class="asset-card-list" role="list">
-              <li v-for="(item, index) in group.items" :key="item.id || index" class="asset-list-card asset-list-card-with-badge">
+            <ul v-if="group.items.length" class="asset-card-list hair-list" role="list">
+              <li v-for="(item, index) in group.items" :key="item.id || index" class="asset-list-card asset-list-card-with-badge ledger-row">
                 <MetricBadge :name="group.annual ? 'calendar' : 'liability'" />
                 <div class="asset-list-line"><strong>{{ item.name }}</strong><span class="asset-list-figure">{{ privacyMode ? '****' : expenseAmountLabel(item, item.currency === 'USD' && !fx) }}</span></div>
                 <div class="asset-list-line">
@@ -284,7 +341,7 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
             </p>
           </div>
           <div v-else-if="group.items.length || group.total != null" class="table-scroll" tabindex="0" :aria-label="group.title + '明细'">
-            <table class="expense-table">
+            <table class="expense-table blotter-tbl">
               <thead v-if="group.items.length"><tr><th scope="col">支出项目</th><th v-if="group.annual" scope="col">预计月份</th>
                 <th scope="col" class="numeric">金额</th><th scope="col">状态</th><th v-if="currentExpenses?.items" scope="col">操作</th></tr></thead>
               <tbody><tr v-for="(item,index) in group.items" :key="item.id || index">
@@ -306,20 +363,11 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
         </section>
       </section>
       <template v-if="value && data">
-        <section class="bento-card asset-card cash-extra" aria-labelledby="cash-balance-basis"><h2 id="cash-balance-basis">余额依据与生活费覆盖</h2>
-          <p class="cash-caption">账户余额以最近录入或校对为基准，计入其后的定投扣款及冲销。</p>
-          <p v-if="cashBasis?.mismatch" class="read-notice" role="status" data-cash-basis>账本余额与账户快照合计（{{ amount(cashBasis.accountTotal, 'CNY', 2) }}）不同。请在“余额校对”中逐项核对存放位置。</p>
-          <p v-if="!flow || flow.state === 'UNSET'" class="cash-caption">尚未校对现金基准。请逐账户核对余额和工资到账状态。</p>
-        </section>
         <section id="dca-deductions" class="bento-card asset-card cash-extra" aria-labelledby="dca-manager-title">
           <h2 id="dca-manager-title">定投扣款管理</h2>
           <CashflowForm :transport="client" @saved="refreshAfterSave()" />
-          <InvestmentHistory :transport="client" />
         </section>
       </template>
-    </div>
-    <div v-if="activeTab === 'reconciliation'" class="asset-panel" id="cash-panel-reconciliation" aria-labelledby="cash-tab-reconciliation" role="tabpanel">
-      <CashReconciliation v-if="value" ref="reconciliation" :cash="value.cash" :transport="client" />
     </div>
     <div v-show="activeTab === 'liabilities'" class="bento-card asset-card cash-section liability-panel" data-panel="liabilities" id="cash-panel-liabilities" aria-labelledby="cash-tab-liabilities" role="tabpanel">
       <template v-if="liabilitiesVisited">
@@ -333,7 +381,8 @@ const outdated = computed(() => sources.value.flatMap(({ label, snapshot }) =>
         </KeepAlive>
       </template>
     </div>
-    <CashCalibration v-if="calibrating" :entry="entry" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="calibrating=false" />
+    <CashSchemeASyncDrawer v-if="android && capturing" :transport="client" @close="capturing = false" @add="addCaptureAccount" @apply="applyCapture" />
+    <CashCalibration v-if="calibrating" @capture="closeCalibration(); capturing = true" :entry="entry" :transport="client" :imported-balances="importedBalances" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" :current-dca="currentExpenses" @saved="refreshAfterSave()" @rebased="expenseList.refresh()" @close="closeCalibration" />
   </div>
 </template>
 <style scoped>

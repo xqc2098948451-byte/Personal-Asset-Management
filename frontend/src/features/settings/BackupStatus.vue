@@ -34,7 +34,7 @@ const restoreLabel = computed(() => {
 })
 </script>
 <template>
-  <section class="backup-section bento-card" :class="{ 'common-card backup-card': formal }" aria-labelledby="backup-title" data-backup>
+  <section class="backup-section bento-card mtx-card" :class="{ 'common-card backup-card': formal }" aria-labelledby="backup-title" data-backup>
     <h2 id="backup-title">数据备份</h2>
     <dl v-if="formal" class="backup-facts formal-facts">
       <div v-for="(title, key) in { daily: '本机备份', restore: '本机恢复验证' }" :key="key">
@@ -81,14 +81,14 @@ h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
 .backup-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
 .backup-facts { gap: 8px; }
 .formal-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.backup-facts > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); overflow-wrap: anywhere; }
+.backup-facts > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--bg-muted, var(--pam-inset)); overflow-wrap: anywhere; }
 dt, .note { font-size:12px; color:var(--pam-muted); }
 dd { margin:4px 0 0; font-weight:600; }.note { font-weight:400; }
 .status-badge { border-radius: var(--pam-pill-radius); }
 .routine-reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
-.routine-reading .note { white-space: nowrap; font-size: 11px; }
+.routine-reading .note { white-space: nowrap; font-size: 12px; }
 .backup-card .note { font-variant-numeric: tabular-nums; }
-.initial-evidence { margin: 12px 0 0; padding: 9px 12px; background: var(--pam-glass-inset); color: var(--pam-ink); border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); }
+.initial-evidence { margin: 12px 0 0; padding: 9px 12px; background: var(--bg-muted, var(--pam-inset)); color: var(--pam-ink); border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); }
 .initial-evidence strong { margin-inline-end: 6px; }
 @media (max-width: 650px) { .backup-facts { grid-template-columns: minmax(0, 1fr); } }
 </style>

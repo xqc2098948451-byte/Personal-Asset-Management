@@ -12,7 +12,8 @@ test('eight business pages omit the decorative title block and retain their oper
   await install(page)
   for (const route of ['overview', 'equity', 'bonds', 'gold', 'cash', 'strategy', 'history', 'settings']) {
     await page.goto('/' + route)
-    await expect(page.getByRole('navigation', { name: '主导航' }).locator('a[aria-current="page"]')).toHaveCount(1)
+    if (route === 'settings') await expect(page.getByRole('navigation', { name: '主导航' }).locator('a[aria-current="page"]')).toHaveCount(0)
+    else await expect(page.getByRole('navigation', { name: '主导航' }).locator('a[aria-current="page"]')).toHaveCount(1)
     await expect(page.locator('#main-content .eyebrow')).toHaveCount(0)
     for (const title of await page.locator('#main-content h1').all()) {
       expect((await title.boundingBox())!.height).toBeLessThanOrEqual(32)

@@ -4,12 +4,17 @@ import { problemGuidance, problemReason, problemGroups, type MonitorProblem as P
 import MonitorProblem from './MonitorProblem.vue'
 import { errorSummary, when } from './format'
 
+const healthPaused = defineModel<boolean>('healthPaused', { default: false })
 const props = defineProps<{
   inspectionDay?: string | null
   inspectedAt?: string | null
   schedulerLabel: string
   schedulerGeneration?: number | null
   databaseLabel: string
+  schedulerStatus?: string
+  databaseStatus?: string
+  backupStatus?: string
+  runtimeStatus?: string
   problems: Problem[]
   unavailable: boolean
   initialLoading?: boolean
@@ -104,18 +109,21 @@ function dismissIssueBackdrop(event: MouseEvent) {
     <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
     <small v-if="staleMessage" role="status" data-snapshot-stale :title="staleTitle">{{ staleMessage }}</small>
   </div>
-  <section :id="formal ? 'sec-overview' : undefined" class="monitor-summary bento-card" data-monitor-summary aria-labelledby="monitor-overview-title">
+  <section :id="formal ? 'sec-overview' : undefined" class="monitor-summary bento-card mtx-card" data-monitor-summary aria-labelledby="monitor-overview-title">
     <h2 id="monitor-overview-title">运行概况与需处理事项</h2>
     <div class="monitor-stats" :class="{ 'monitor-readings': formal }">
       <div v-if="formal" class="monitor-checked">
         <span>检查日 <time :datetime="inspectionDay ?? undefined">{{ inspectionDay ?? '—' }}</time></span>
         <strong><time v-if="inspectedAt" :datetime="inspectedAt" :title="when(inspectedAt)">{{ when(inspectedAt).slice(11, 19) }}</time><template v-else>—</template></strong>
       </div>
-      <div>
-        <span>调度与租约</span>
-        <strong :title="schedulerGeneration != null ? `第 ${schedulerGeneration} 代` : undefined">{{ schedulerLabel }}</strong>
+      <div class="sre-matrix">
+        <div class="sre-cell"><span>SCHEDULER · <span>调度与租约</span></span>
+          <strong :data-state="schedulerStatus" :title="schedulerGeneration != null ? `第 ${schedulerGeneration} 代` : undefined">{{ schedulerLabel }}</strong>
+        </div>
+        <div class="sre-cell"><span>DATABASE · <span>数据库</span></span><strong :data-state="databaseStatus">{{ databaseLabel }}</strong></div>
+        <div class="sre-cell"><span>BACKUP · {{ formal ? '日备份' : '最近备份' }}</span><strong :data-state="backupStatus">{{ backupStatus ?? '—' }}</strong></div>
+        <div class="sre-cell"><span>RUNTIME · 运行</span><strong :data-state="runtimeStatus">{{ runtimeStatus ?? '—' }}</strong></div>
       </div>
-      <div><span>数据库</span><strong>{{ databaseLabel }}</strong></div>
       <div>
         <span id="issue-count-label">需处理事项</span>
         <button class="issue-count" :class="{ 'issue-alert': problems.length > 0 }" type="button" data-open-problems aria-haspopup="dialog"
@@ -127,6 +135,10 @@ function dismissIssueBackdrop(event: MouseEvent) {
       <div v-if="!formal"><span>最近检查（北京）</span><strong>{{ inspectedAt ? when(inspectedAt).slice(11,19) : '—' }}</strong></div>
       <button v-else class="monitor-recheck" type="button" :disabled="busy"
         @click="$emit('recheck')">{{ busy ? '正在复查' : '复查' }}</button>
+      <button type="button" class="monitor-recheck" :aria-pressed="healthPaused"
+        aria-label="暂停健康轮询（30 秒）" @click="healthPaused = !healthPaused">
+        {{ healthPaused ? '恢复健康轮询' : '暂停健康轮询' }} · 30s
+      </button>
     </div>
     <small v-if="formal && staleMessage" class="monitor-stale" role="status" data-snapshot-stale
       :title="staleTitle">{{ staleMessage }}</small>
@@ -138,7 +150,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
     </div>
     <slot name="navigation" />
     <div v-if="priority.length" class="priorities" aria-label="优先关注">
-      <article v-for="row in priority" :key="row.id" :data-priority="severity[row.kind]">
+      <article class="prob-card" v-for="row in priority" :key="row.id" :data-priority="severity[row.kind]">
         <h3><span>{{ urgency[severity[row.kind]] }}</span>{{ row.title }}</h3>
         <dl>
           <dt>原因</dt><dd>{{ problemReason(row) }}</dd>
@@ -153,13 +165,14 @@ function dismissIssueBackdrop(event: MouseEvent) {
     </div>
     <p v-if="initialLoading" role="status" class="read-notice">正在读取资料…</p>
     <slot />
-    <dialog ref="issueDrawer" class="monitor-issues" id="monitor-problems" data-current-problems
+    <dialog ref="issueDrawer" class="monitor-issues pam-overlay pam-overlay--md" id="monitor-problems" data-current-problems
       aria-label="当前运行问题" @close="clearFilters" @click.self="dismissIssueBackdrop">
-      <header class="issue-heading">
-        <h2>需处理事项 <small v-if="topology">共 {{ problems.length }} 项</small></h2>
+      <span class="pam-overlay__grabber" aria-hidden="true"></span>
+      <header class="issue-heading pam-overlay__header">
+        <h2 class="pam-overlay__title">需处理事项 <small v-if="topology">共 {{ problems.length }} 项</small></h2>
         <button class="drawer-close" type="button" aria-label="关闭异常详情" autofocus @click="issueDrawer?.close()">关闭</button>
       </header>
-      <div class="issue-body">
+      <div class="issue-body pam-overlay__body">
         <p class="read-note" data-monitor-day>{{ problemNote }}</p>
         <div v-if="problems.length" class="issue-filters">
           <button v-if="related" type="button" @click="clearFilters">仅关联问题 · 清除筛选</button>
@@ -217,7 +230,7 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .issue-summary strong { color: var(--pam-ink); }
 .view-all { margin-left: auto; padding: 7px 13px; background: var(--pam-accent-soft); border: 1px solid var(--pam-accent-border); color: var(--pam-link); }
 .priorities { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
-.priorities article { --tone: var(--pam-link); min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--pam-border-soft); border-left: 3px solid var(--tone); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); padding: 12px; }
+.priorities article { --tone: var(--pam-link); min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--pam-border-soft); border-left: 3px solid var(--tone); border-radius: var(--pam-control-radius); background: var(--bg-muted, var(--pam-inset)); padding: 12px; }
 .priorities [data-priority="高"] { --tone: var(--pam-danger); }
 .priorities [data-priority="中"] { --tone: var(--pam-warning); }
 .priorities h3 { margin: 0 0 6px; font-size: 14px; }
@@ -245,29 +258,18 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-summary button { border-radius: var(--pam-pill-radius); }
 .monitor-dateline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:0 2px; color:var(--pam-muted); font-size:12px; }
 .monitor-dateline span { display:flex; align-items:center; gap:8px; }
-.monitor-dateline small { font-size:11px; }
+.monitor-dateline small { font-size: 12px; }
 .monitor-dateline time { font:14px/1.55 var(--pam-numeric-font); font-variant-numeric: tabular-nums; color:var(--pam-ink); }
-.monitor-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.monitor-stats:not(.monitor-readings) { gap: 8px; }
-.monitor-stats:not(.monitor-readings) > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); box-shadow: var(--pam-glass-rim); }
-.monitor-readings {
-  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) auto;
-  align-items: start;
-  padding: 14px 16px;
-  gap: 10px 0;
-  border-radius: var(--pam-control-radius);
-  background: var(--pam-glass-inset);
-  border: 1px solid var(--pam-border-soft);
-  box-shadow: var(--pam-glass-rim);
-}
-.monitor-readings > div { display: grid; grid-template-rows: auto auto; min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
-.monitor-readings > div:first-child { padding-left: 0; }
-.monitor-readings > div + div { border-left: 1px solid var(--pam-border-soft); }
-.monitor-readings time { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
-.monitor-readings .monitor-checked > span { white-space: normal; }
-.monitor-stale { display: block; margin-top: 8px; color: var(--pam-muted); }
-.monitor-stats span { display:block; font-size:12px; color:var(--pam-muted); }
-.monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; font-variant-numeric: tabular-nums; }
+.monitor-stats { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.monitor-stats > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.monitor-stats > .sre-matrix { display: grid; order: -1; flex: 1 0 100%; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.sre-cell { padding: 6px 8px; background: var(--bg-muted); border: 1px solid var(--pam-border-soft); border-radius: var(--radius-admin); overflow-wrap: anywhere; font-family: var(--admin-mono); }
+.sre-cell > span { display: block; }
+.sre-cell strong:is([data-state=HEALTHY],[data-state=READY],[data-state=VERIFIED]) { color: var(--pam-success); }
+.sre-cell strong:is([data-state=PENDING],[data-state=RUNNING]) { color: var(--pam-warning); }
+.sre-cell strong:is([data-state=DEGRADED],[data-state=FAILED],[data-state=STOP_REQUIRED]) { color: var(--pam-danger); }
+.monitor-stats span { font-size: 12px; color: var(--pam-muted); }
+.monitor-stats strong { font: 600 13px/1.55 var(--admin-mono); color: var(--pam-ink); }
 .monitor-stats .issue-count { display:block; margin-top:3px; padding:2px 10px; min-height:30px; border: 1px solid var(--pam-accent-border); background:var(--pam-accent-soft); border-radius:var(--pam-pill-radius); text-align: left; }
 .monitor-stats .issue-count strong { margin-top:0; color:var(--pam-link); }
 .monitor-readings .issue-count { justify-self: start; }
@@ -278,18 +280,17 @@ function dismissIssueBackdrop(event: MouseEvent) {
   min-height: 36px;
   padding: 5px 14px;
   border-color: var(--pam-accent-border);
-  background: var(--pam-glass);
+  background: var(--pam-surface);
   color: var(--pam-link);
   white-space: nowrap;
 }
 .monitor-recheck:hover:not(:disabled) { background: var(--pam-accent-soft); }
 .issue-count:hover strong { text-decoration:underline; text-decoration-color: currentColor; }
-.monitor-issues { overflow-wrap:anywhere; position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); border-start-start-radius:var(--pam-radius); border-end-start-radius:var(--pam-radius); background:var(--pam-surface-solid, var(--pam-surface)); color:var(--pam-ink); box-shadow:var(--pam-dialog-shadow); }
 .issue-heading { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; padding-bottom:12px; border-bottom:1px solid var(--pam-border-soft); }
 .issue-heading h2 { margin:0; font-size:20px; }
 .issue-heading .drawer-close { flex-shrink:0; min-width:48px; min-height:36px; padding:4px 8px; font-size:14px; }
 .monitor-category { margin:16px 0; }
-.monitor-category > h3 { margin:0; padding:6px 10px; background:var(--pam-glass-inset); border-radius:var(--pam-control-radius); font-size:13px; }
+.monitor-category > h3 { margin:0; padding:6px 10px; background:var(--bg-muted, var(--pam-inset)); border-radius:var(--pam-control-radius); font-size:13px; }
 .monitor-category > h3 span { font-size:12px; color:var(--pam-muted); font-weight:400; margin-left:8px; }
 .monitor-category :deep(.monitor-problem) { margin-top: 0; padding-inline: 0; border-top: 1px solid var(--pam-border-soft); }
 .monitor-category :deep(.monitor-problem > summary:focus-visible) { outline-offset: -2px; }
@@ -301,39 +302,14 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .problem-failures p { margin:4px 0; }
 .problem-failures button { min-height:28px; padding:2px 8px; font-size:12px; }
 #monitor-overview-title { margin:0 0 8px; font-size:var(--pam-panel-size); font-weight:600; }
-@media(max-width: 800px) {
-  .monitor-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
-  .monitor-readings > div:nth-child(3) { border-left: 0; padding-left: 0; }
-  .monitor-recheck { grid-column: 1 / -1; justify-self: stretch; }
-}
-@media(max-width: 650px) {
-  .monitor-summary .priorities article { padding: 5px 8px; }
+@media(max-width: 760px) {
+  .monitor-checked { flex-basis: 100%; }
+  .monitor-stats > .sre-matrix { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .monitor-summary .priorities dl { font-size: 12px; line-height: 1.4; gap: 2px 6px; }
-  .monitor-stats:not(.monitor-readings) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .monitor-stats:not(.monitor-readings) > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 2px 4px;
-    padding: 4px 6px;
-  }
-  .monitor-stats:not(.monitor-readings) :is(strong, .issue-count) { margin: 0; }
-  .monitor-stats strong { font-size: var(--pam-kpi-size); }
   .monitor-summary > .monitor-stale { margin-bottom: 0; }
-  .monitor-issues { --dialog-space: 16px; }
+
 }
 
-.monitor-issues[open] {
-  display: flex;
-  flex-direction: column;
-  height: var(--pam-vvh, 100dvh);
-  padding: calc(var(--dialog-space, 24px) + var(--pam-safe-top)) calc(var(--dialog-space, 24px) + var(--pam-safe-right))
-    calc(var(--dialog-space, 24px) + var(--pam-safe-bottom)) calc(var(--dialog-space, 24px) + var(--pam-safe-left));
-  overflow: hidden;
-}
-.issue-heading { position: sticky; top: 0; flex: none; background: var(--pam-surface); }
-.issue-body { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (pointer: coarse) {
   .issue-heading button, .problem-failures button, .issue-count, .monitor-recheck { min-width: 44px; min-height: 44px; }
 }

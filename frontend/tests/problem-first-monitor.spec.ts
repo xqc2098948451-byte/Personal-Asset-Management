@@ -188,9 +188,18 @@ test.describe('edge-to-edge monitor', () => {
     const before = (await close.boundingBox())!
     expect(before.height).toBeGreaterThanOrEqual(44)
     expect(before.y).toBeGreaterThanOrEqual(28)
+    expect(before.x).toBeGreaterThanOrEqual(20)
     expect(before.x + before.width).toBeLessThanOrEqual(740 - 32)
-    await expect(dialog).toHaveCSS('padding', '52px 56px 40px 44px')
+    expect(before.y + before.height).toBeLessThanOrEqual(320 - 16)
     const body = dialog.locator('.issue-body')
+    expect(await dialog.locator('.issue-heading').evaluate(el => {
+      const style = getComputedStyle(el)
+      return [parseFloat(style.paddingLeft) >= 36, parseFloat(style.paddingRight) >= 48]
+    })).toEqual([true, true])
+    expect(await body.evaluate(el => {
+      const style = getComputedStyle(el)
+      return [parseFloat(style.paddingRight) >= 48, parseFloat(style.paddingBottom) >= 32, parseFloat(style.paddingLeft) >= 36]
+    })).toEqual([true, true, true])
     await body.locator('summary').first().click()
     expect(await body.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop })).toBeGreaterThan(0)
     expect(await close.boundingBox()).toEqual(before)

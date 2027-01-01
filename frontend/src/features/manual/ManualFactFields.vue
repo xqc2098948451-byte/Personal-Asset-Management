@@ -102,7 +102,7 @@ function cashCategory(event: Event) {
 </script>
 
 <template>
-  <div class="manual-fields" :class="{ 'manual-cash-fields': module === 'cash' }">
+  <div class="manual-fields kv-2split" :class="{ 'manual-cash-fields': module === 'cash' }">
     <template v-if="'units' in change">
       <label v-if="change.operation === 'CREATE'">基金代码<input :value="change.fund_code" aria-label="基金代码" placeholder="如 050025" required maxlength="32" @input="editFundCode"></label>
       <p v-if="equityFundName !== '名称未提供'" class="manual-note">{{ equityFundName }}</p>

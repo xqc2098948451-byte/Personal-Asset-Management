@@ -270,7 +270,7 @@ function pathEvidence(id: string) {
 </script>
 
 <template>
-  <section class="pipeline bento-card" aria-label="数据血缘">
+  <section class="pipeline bento-card mtx-card" aria-label="数据血缘">
     <header>
       <h2>数据血缘</h2>
       <small>{{ graph.nodes.length }} 个节点</small>
@@ -452,31 +452,31 @@ h2, h3 { margin: 0; font-size: 16px; }
 header button, .views, .kpis small { margin-left: auto; }
 small, dt, .kpis span { color: var(--pam-muted); font-size: 12px; }
 .kpis { padding: 10px 0; }
-.kpis span { background: var(--pam-glass-inset); border-radius: 5px; padding: 4px 7px; font-weight: 600; }
-.controls { border: 1px solid var(--pam-border-soft); border-radius: 10px 10px 0 0; padding: 10px; background: var(--pam-glass-inset); }
+.kpis span { background: var(--bg-muted, var(--pam-inset)); border-radius: var(--pam-control-radius); padding: 4px 7px; font-weight: 600; }
+.controls { border: 1px solid var(--pam-border-soft); border-radius: 4px 4px 0 0; padding: 10px; background: var(--bg-muted, var(--pam-inset)); }
 .search { flex: 1 1 350px; max-width: 465px; flex-wrap: nowrap; }
 .search input, .search select { flex: 1 1 0; width: 0; }
 .search select { max-width: 180px; }
 select, button, summary, input { font: inherit; font-size: 12px; color: var(--pam-ink); padding: 6px 9px; max-width: 100%; }
 select, button, summary { cursor: pointer; }
-input, select, button, .segment { border: 1px solid var(--pam-border-soft); border-radius: 7px; background: var(--pam-surface); }
+input, select, button, .segment { border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-surface); }
 select { text-overflow: ellipsis; }
 button { color: var(--pam-link); }
 .segment { padding: 2px; gap: 1px; }
-.segment button { border: 0; padding: 5px 8px; border-radius: 5px; }
+.segment button { border: 0; padding: 5px 8px; border-radius: var(--pam-control-radius); }
 button:disabled { opacity: .6; cursor: default; }
 button:hover, button[aria-pressed=true] { background: var(--pam-accent-soft); border-color: var(--pam-accent); }
 .segment button[aria-pressed=true], .primary { background: var(--pam-accent); color: var(--pam-paper); font-weight: 600; }
 .filters { margin-top: 9px; }
-.filters > :is(select,button) { border-radius: 16px; padding-block: 4px; }
+.filters > :is(select,button) { border-radius: var(--pam-control-radius); padding-block: 4px; }
 :focus-visible { outline: 2px solid var(--pam-accent); outline-offset: 2px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 26%); border: 1px solid var(--pam-border-soft); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
 aside { max-height: 608px; overflow: auto; padding: 14px; border-left: 1px solid var(--pam-border-soft); }
 aside h3 { margin: 5px 0; }
 aside article { border-top: 1px solid var(--pam-border-soft); padding: 10px 0; }
-aside details, .paths details { padding: 6px; background: var(--pam-glass-inset); border-radius: 6px; margin: 8px 0; }
+aside details, .paths details { padding: 6px; background: var(--bg-muted, var(--pam-inset)); border-radius: var(--pam-control-radius); margin: 8px 0; }
 aside > button { margin: 5px 4px 0 0; }
-.scope { color: var(--pam-muted); background: var(--pam-glass-inset); padding: 6px; }
+.scope { color: var(--pam-muted); background: var(--bg-muted, var(--pam-inset)); padding: 6px; }
 .diagnosis { margin-top: 12px; padding-block: 12px; border-block: 1px solid var(--pam-border-soft); }
 .diagnosis select { width: 100%; margin-top: 6px; }
 .stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
@@ -486,7 +486,7 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 dd { margin: 0; text-align: right; }
 .actions { margin-top: 8px; }
 .actions small { width: 100%; }
-.replay { margin-top: 12px; padding: 12px; background: var(--pam-accent-soft); border-radius: 6px; }
+.replay { margin-top: 12px; padding: 12px; background: var(--pam-accent-soft); border-radius: var(--pam-control-radius); }
 .replay span { display: block; }
 .paths button { width: 100%; display: block; text-align: left; margin: 4px 0; }
 .paths small { display: block; }

@@ -2,10 +2,10 @@
 import { computed, ref } from 'vue'
 import ChartPanel from '../../components/ChartPanel.vue'
 import AssetTrendControls from '../../components/AssetTrendControls.vue'
-import { periodChartColors, type PeriodChartData } from '../../charts/options'
+import type { PeriodChartData } from '../../charts/options'
 import type { Detail, Snapshot } from './contracts'
 import { wealthBridge, frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf, reportSum, trend } from './presentation'
-import { theme } from '../theme/seasonal-theme'
+import { privacyMode } from '../theme/privacy'
 import { assetTrend } from '../overview/trend'
 import type { AssetCategory } from '../read/daily-assets'
 
@@ -26,6 +26,19 @@ function balances(snapshot: Snapshot | null) {
   return { gross, debt: reportDifference(gross, net), net }
 }
 const points = computed(() => months(props.detail).map(row => ({ ...row, ...balances(row.snapshot) })))
+// Keep missing dates as breaks in the frozen series.
+const pulse = computed(() => {
+  const daily = review.value?.daily_series
+  const values = daily?.length ? daily.map(row => row.net_worth) : points.value.map(row => row.net)
+  const amounts = values.flatMap(v => v == null ? [] : [Number(v)])
+  if (privacyMode.value || amounts.length < 2) return ''
+  const low = Math.min(...amounts), range = Math.max(...amounts) - low
+  return values.map((v, i) => {
+    if (v == null) return ''
+    const y = range ? 68 - 60 * (Number(v) - low) / range : 38
+    return (values[i - 1] == null ? 'M' : 'L') + (300 * i / (values.length - 1)) + ' ' + y
+  }).join(' ')
+})
 const last = computed(() => points.value.at(-1))
 const valuationDate = computed(() => review.value ? review.value.closing_date : last.value?.snapshot?.publication?.valuation_date)
 const closing = computed(() => {
@@ -109,8 +122,8 @@ const attribution = computed(() => {
     { label: '合计', value: layer1.net_change },
   ]
 })
-const assetItems = computed(() => assets.value.map((row, index) => ({
-  ...row, name: scopeNames[row.scope], color: periodChartColors[theme.value][index],
+const assetItems = computed(() => assets.value.map(row => ({
+  ...row, name: scopeNames[row.scope], color: 'var(--pam-' + row.scope + ')',
   share: grossShare(row.closing, closing.value.gross), delta: delta(row.change),
 })))
 const hasAssetDeltas = computed(() => assetItems.value.some(row => row.delta !== null))
@@ -147,6 +160,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
         <div v-if="report"><dt>月度原件</dt><dd>{{ report.present_snapshot_count }} / {{ report.expected_snapshot_count }} · {{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</dd></div>
       </dl>
     </header>
+    <div class="pulse-card">
     <dl class="report-balances">
       <div v-for="item in balanceItems" :key="item.key" :class="{ 'report-net': item.key === 'net' }">
         <dt>{{ item.name }}</dt>
@@ -155,6 +169,41 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
         <dd v-if="item.key === 'net' && !review?.opening_date" class="balance-context"><span class="baseline-badge">首期基线</span></dd>
       </div>
     </dl>
+    <figure class="pulse-plot">
+      <figcaption>净资产走势 · {{ review?.daily_series?.length ? '日度' : '月末' }}</figcaption>
+      <svg v-if="pulse" viewBox="0 0 300 76" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 8H300 M0 38H300 M0 68H300" stroke="var(--pam-border-soft)" />
+        <path :d="pulse" fill="none" stroke="var(--pam-accent)" stroke-width="2" vector-effect="non-scaling-stroke" />
+      </svg>
+      <p v-else>{{ privacyMode ? '****' : '暂无连续净资产记录' }}</p>
+    </figure>
+    </div>
+    <div class="period-analysis">
+    <slot name="changes" />
+    <section class="report-section report-composition" aria-label="期末资产构成">
+      <h3>期末资产构成</h3>
+      <div class="composition-layout">
+        <div v-if="composition" role="img" class="composition-strip" aria-label="四类资产构成图，按四类资产期末余额占比绘制">
+          <span v-for="asset in composition" :key="asset.name" :style="{ width: asset.share ?? '0%', background: asset.color }" />
+        </div>
+        <p v-else class="composition-empty">四类资产余额不足以绘制构成图。</p>
+        <div class="asset-breakdown blotter-tbl" :class="{ 'has-asset-deltas': hasAssetDeltas }">
+          <div class="asset-breakdown-head" aria-hidden="true"><span>类别</span><span>占总资产</span><span>期末金额（元）</span><span v-if="hasAssetDeltas">较期初（元）</span></div>
+          <ul class="hair-list" aria-label="期末资产明细">
+            <li class="ledger-row" v-for="row in assetItems" :key="row.scope">
+              <span class="asset-name"><i aria-hidden="true" :style="{ backgroundColor: row.color }" />{{ row.name }}</span>
+              <span class="asset-share"><span class="visually-hidden">占总资产 </span>{{ row.share ?? '—' }}</span>
+              <span class="asset-amount"><span class="visually-hidden">期末金额（元） </span>{{ reportMoney(row.closing) }}</span>
+              <span v-if="row.delta" class="delta-badge" :class="row.delta.tone"><span class="visually-hidden">较期初（元） </span><span aria-hidden="true">{{ row.delta.icon }}</span> {{ row.delta.amount }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section v-if="dailyTrend.dates.length" class="report-section" aria-label="日度资产走势">
+      <AssetTrendControls v-model="dailyCategory" />
+      <ChartPanel class="report-chart report-trend" :chart="dailyTrend" :show-data-table="false" :height="220" />
+    </section>
     <section class="report-section attribution">
       <h3>本期净资产变化归因</h3>
       <p v-if="layers.some(layer => layer.rows.some(row => row.value === null))" class="period-meta">部分依据缺失，缺项不按零计算。</p>
@@ -176,30 +225,6 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
       </template>
       <small>单位为元。F 是工资等收入减支出，I 是投资买卖、票息和还本带来的现金净变动，R 是待核对的差额，不能当作投资收益。</small>
       </details>
-    </section>
-    <section class="report-section report-composition" aria-label="期末资产构成">
-      <h3>期末资产构成</h3>
-      <div class="composition-layout">
-        <div v-if="composition" role="img" class="composition-strip" aria-label="四类资产构成图，按四类资产期末余额占比绘制">
-          <span v-for="asset in composition" :key="asset.name" :style="{ width: asset.share ?? '0%', background: asset.color }" />
-        </div>
-        <p v-else class="composition-empty">四类资产余额不足以绘制构成图。</p>
-        <div class="asset-breakdown" :class="{ 'has-asset-deltas': hasAssetDeltas }">
-          <div class="asset-breakdown-head" aria-hidden="true"><span>类别</span><span>占总资产</span><span>期末金额（元）</span><span v-if="hasAssetDeltas">较期初（元）</span></div>
-          <ul aria-label="期末资产明细">
-            <li v-for="row in assetItems" :key="row.scope">
-              <span class="asset-name"><i aria-hidden="true" :style="{ backgroundColor: row.color }" />{{ row.name }}</span>
-              <span class="asset-share"><span class="visually-hidden">占总资产 </span>{{ row.share ?? '—' }}</span>
-              <span class="asset-amount"><span class="visually-hidden">期末金额（元） </span>{{ reportMoney(row.closing) }}</span>
-              <span v-if="row.delta" class="delta-badge" :class="row.delta.tone"><span class="visually-hidden">较期初（元） </span><span aria-hidden="true">{{ row.delta.icon }}</span> {{ row.delta.amount }}</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-    <section v-if="dailyTrend.dates.length" class="report-section" aria-label="日度资产走势">
-      <AssetTrendControls v-model="dailyCategory" />
-      <ChartPanel class="report-chart report-trend" :chart="dailyTrend" :show-data-table="false" :height="220" />
     </section>
     <ChartPanel v-if="visual" class="report-chart report-trend" :chart="visual.chart" :kind="visual.kind" :show-data-table="false" :height="220" />
     <section v-if="hasCashComparison" class="report-section">
@@ -237,6 +262,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
       </tbody></table></div><p v-else class="period-meta">{{ review?.liabilities ? '已确认无负债。' : '本期原件未确认负债。' }}</p>
     </details>
     <p class="period-meta">净资产变动包含外部收支和负债变化，投资收益需单独核算。</p>
+    </div>
   </div>
 </template>
 
@@ -270,7 +296,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .balance-value small { display:inline;color:var(--pam-muted);font-weight:400; }
 .report-net .balance-value { font-weight:750; }
 .balance-context { padding-top:5px; }
-.delta-badge,.baseline-badge { display:inline-block;border-radius:var(--pam-pill-radius);padding:2px 5px;color:var(--pam-muted);background:var(--pam-paper);font-size:11px;line-height:1.35; }
+.delta-badge,.baseline-badge { display:inline-block;border-radius:var(--pam-pill-radius);padding:2px 5px;color:var(--pam-muted);background:var(--pam-paper);font-size:12px;line-height:1.35; }
 .delta-badge.gain { color:var(--pam-success);background:var(--pam-success-soft); }
 .delta-badge.loss { color:var(--pam-danger);background:var(--pam-danger-soft); }
 .period-report .report-composition { margin-top:0; }
@@ -285,7 +311,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .asset-breakdown ul { list-style:none;padding:0;margin:0; }
 .asset-breakdown-head,.asset-breakdown li { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px clamp(6px,1.5vw,14px);text-align:right; }
 .has-asset-deltas :is(.asset-breakdown-head,li) { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr); }
-.asset-breakdown-head { padding:0 0 7px;color:var(--pam-muted);font-size:11px; }
+.asset-breakdown-head { padding:0 0 7px;color:var(--pam-muted);font-size:12px; }
 .asset-breakdown li { padding:9px 0;border-top:1px solid var(--pam-border-soft);font-size:13px; }
 .asset-breakdown-head > :first-child,.asset-name { text-align:left; }
 .asset-name { display:flex;align-items:center;gap:6px;font-weight:600; }
@@ -297,7 +323,7 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
 .report-trend :deep(h2) { margin:0 0 5px;font-size:14px;font-weight:650; }
 .report-section { background:var(--pam-glass); min-width:0;margin:14px 0 0;padding:12px;border:1px solid var(--pam-border-soft);border-radius:var(--pam-radius); }
 .report-section h3,.report-section summary { margin:0;font-weight:650;font-size:14px; }
-.basis-date { display:block;color:var(--pam-muted);font-size:11px; }
+.basis-date { display:block;color:var(--pam-muted);font-size:12px; }
 .period-report table { margin:7px 0 0;min-width:0; }
 .period-report th,.period-report td { padding:8px 4px;white-space:normal;overflow-wrap:anywhere; }
 .period-report thead th { border-top:0;background:var(--pam-paper); }
@@ -339,5 +365,19 @@ const visual = computed<{ kind: 'line' | 'bar'; chart: PeriodChartData } | null>
   .balance-value { font-size: 16px; }
   .bridge-summary > div { padding: 8px; }
   .bridge-summary dd { text-align: start; }
+}
+
+.pulse-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:14px; margin-bottom:12px; }
+.pulse-card .report-balances { grid-template-columns:minmax(0,1fr); margin:0; gap:0; }
+.pulse-card .report-balances > div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; padding:6px 0; border:0; border-bottom:1px solid var(--pam-border-soft); border-radius:0; background:none; }
+.pulse-card .report-balances .report-net { order:-1; }
+.pulse-card .report-net .balance-value { font:500 clamp(26px,2.4vw,38px)/1.2 var(--pam-numeric-font); }
+.pulse-plot { margin:0; background:var(--pam-inset); padding:10px 14px; border-radius:10px; font:12px var(--pam-meta-font); color:var(--pam-muted); }
+.pulse-plot svg { width:100%; height:96px; display:block; }
+.period-analysis { order:2; min-width:0; }
+.blotter-tbl .ledger-row { padding:8px 0; font:14px var(--pam-numeric-font); }
+@media(max-width:759px) {
+  .pulse-card { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .pulse-plot svg { height:70px; }
 }
 </style>

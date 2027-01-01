@@ -43,7 +43,7 @@ const guidance = computed(() => problemGuidance(props.problem))
 .monitor-problem:last-child { border-bottom: 0; }
 .monitor-problem > summary { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 11px 0; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-.problem-tag { width: fit-content; margin-top: 2px; padding: 2px 7px; border: 1px solid var(--pam-warning-border); border-radius: var(--pam-pill-radius); background: var(--pam-warning-soft); color: var(--pam-warning); font-size: 11px; line-height: 1.5; white-space: nowrap; }
+.problem-tag { width: fit-content; margin-top: 2px; padding: 2px 7px; border: 1px solid var(--pam-warning-border); border-radius: var(--pam-pill-radius); background: var(--pam-warning-soft); color: var(--pam-warning); font-size: 12px; line-height: 1.5; white-space: nowrap; }
 .problem-tag[data-tone='bad'] { color: var(--pam-danger); border-color: var(--pam-danger-border); background: var(--pam-danger-soft); }
 .problem-text { display: grid; gap: 3px; min-width: 0; }
 .problem-text strong { font-size: 13px; color: var(--pam-ink); font-weight: 650; }

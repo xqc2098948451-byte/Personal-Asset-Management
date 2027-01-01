@@ -36,7 +36,7 @@ describe('equity page contract', () => {
   it('renders holdings, plans, pool evidence levels and independent strategy/execution states', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.findAll('[role="tab"]').map(node => node.text())).toEqual(['持仓', '定投计划', '基金池'])
+    expect(w.findAll('[role="tab"]').map(node => node.text())).toEqual(['持仓', '定投计划', '基金池', '重合度'])
     expect(w.get('[data-panel="holdings"]').text()).toContain('申购状态缺少依据')
     await w.get('[data-tab="dca"]').trigger('click')
     for (const value of ['预计定投安排', '50.25', '实际成交以确认记录为准']) expect(w.get('[data-panel="dca"]').text()).toContain(value)

@@ -81,8 +81,8 @@
   },
   {
    "id": "holdings",
-   "revision": 74,
-   "summary": "v4.9.0已上线(dca_deduction联动projection定投门控；HighImpactDialog异步分包及失败恢复回退，保留原确认交互与口径)。",
+   "revision": 75,
+   "summary": "v4.9.0已上线，定投门控沿用projection。手工确认改用侧栏/底单，高影响确认居中，保留异步失败回退。",
    "source_paths": [
     "backend/pam/accounts/",
     "frontend/src/features/manual/"
@@ -157,8 +157,8 @@
   },
   {
    "id": "cash-and-liabilities",
-   "revision": 66,
-   "summary": "复核原工作区现金流水刷新间隔与失败重试，聚合读取沿用应急金分母配置。现金页突出可用余额、负值及快照时效，可展开扣减明细；调整日程、对账、校准与偿债覆盖展示，计算口径不变。",
+   "revision": 68,
+   "summary": "现金刷新、重试及应急金分母不变。保留 Android Scheme A 零 OCR 采数和 000857 草稿校对。固定支出改双列，余额校对与采数共用响应式弹层，账本口径不变。",
    "source_paths": [
     "frontend/src/features/cash/",
     "frontend/src/views/CashView.vue",
@@ -173,27 +173,30 @@
     "backend/pam/calculation/closure_inputs.py",
     "frontend/src/features/finance/LiabilityFinancialState.vue",
     "frontend/src/features/cash/CashCalibration.vue",
+    "frontend/src/features/cash/CashSchemeASyncDrawer.vue",
+    "frontend/src/features/cash/scheme-a-sync.ts",
     "frontend/src/features/cash/CashSchedule.vue"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
-    "deployment": "DEPLOYED",
+    "deployment": "PENDING",
     "verification": "PARTIAL"
    },
    "evidence": {
-    "as_of": "2026-12-20",
+    "as_of": "2026-12-28",
     "refs": [
      "docs/evidence/backup-liability-release-20261115.json",
      "backend/tests/api/test_cash_and_coverage_reconciliation.py",
      "frontend/src/features/cash/coverage-banner.spec.ts",
+     "frontend/src/features/cash/scheme-a-sync.spec.ts",
      "docs/AI_HANDOFF.md"
     ]
    }
   },
   {
    "id": "api-ui",
-   "revision": 264,
-   "summary": "v4.10.2：升级软件版本号并保持v4.10.1红利消警、同证据校验与v4.10.0血缘工作台/前端静态产物。",
+   "revision": 268,
+   "summary": "v4.11.0 预发：v9双主题与ACG鉴权、监控矩阵、Android采数桥接，SEC-OPT-01次级弹层去纯标题头，股票OPT-02、债券现金流与策略精简。",
    "source_paths": [
     "backend/pam/api/",
     "backend/pam/config/urls.py",
@@ -203,7 +206,11 @@
     "docs/VERSIONING.md",
     "frontend/package.json",
     "frontend/package-lock.json",
-    "frontend/android/app/src/main/java/com/personalassetmanagement/app/AppUpdatePlugin.java"
+    "frontend/android/app/build.gradle",
+    "frontend/android/app/src/main/AndroidManifest.xml",
+    "frontend/android/app/src/main/java/com/personalassetmanagement/app/",
+    "frontend/android/app/src/main/res/",
+    "frontend/android/app/src/test/java/com/personalassetmanagement/app/"
    ],
    "refs": [
     "backend/pam/api/system_health.py",
@@ -238,7 +245,8 @@
     "frontend/src/features/read/public-catalog.ts",
     "backend/tests/api/test_fund_cny_live.py",
     "backend/pam/api/fund_collection_monitor.py",
-    "frontend/src/features/equity/fundOverlap.spec.ts"
+    "frontend/src/features/equity/fundOverlap.spec.ts",
+    "frontend/src/features/commands/overlay.css"
    ],
    "status": {
     "implementation": "IMPLEMENTED",
@@ -644,10 +652,10 @@
   },
   "fingerprints_lf_sha256": {
    "backend": "c964d5b087ace5d23bb424bf326676ec2a7d991daa8987265ae2357d48031f2e",
-   "frontend": "8dfe0740864f9ad8bb98e966394ae0d7c1b4d82a5cceb35df832bb5b07d5619f",
+   "frontend": "d4bf0bc7d59b1d8648e7151063323488bf2ff7be626bfb1a7b01f818a88c9664",
    "tooling": "9116d3f346e043c2a89d59283a774144bc82383d1e07a4c8fcf92d6d4083af3f",
    "rules": "23996178994968c1df6b777013a627576cfb6e53fe6d33a530612aab5ae664e1",
-   "references": "eb1b44b87a7e52e2712cde494c0fca20bb571a63d99f795bdeef8453d79ea754"
+   "references": "a9390b9dc92d1ea8c6b92452f0f0683bbbc50b207b64a070bd13d936f42144e6"
   }
  }
 }

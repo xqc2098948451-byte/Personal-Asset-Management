@@ -10,6 +10,7 @@ import { maskMoney } from '../features/theme/privacy'
 import { fixedDecimal } from '../features/read/format'
 import FundPool from '../features/equity/FundPool.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
+import FundSummary from '../features/read/FundSummary.vue'
 import FundAssetWorkspace from '../features/read/FundAssetWorkspace.vue'
 import { useFundWorkspace } from '../features/read/fund-workspace'
 import { dividendCatalog } from '../features/read/public-catalog'
@@ -31,7 +32,7 @@ watch([value, workspace.page.busy], ([current, busy]) => {
 const route = inject(routeLocationKey,null)
 watch([() => route?.hash, () => !!value.value], async ([hash,loaded]) => {
   if (hash==='#fund-overlap' && loaded) {
-    tab.value='holdings'
+    tab.value='overlap'
     await nextTick()
     document.getElementById('fund-overlap')?.scrollIntoView?.({block:'start'})
   }
@@ -82,13 +83,15 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
       · {{ pendingLabel(row) }}
     </p>
   </section>
-  <FundAssetWorkspace module="equity" :client="client" :workspace="workspace" name="股票"
+  <FundAssetWorkspace hide-summary class="equity-page" module="equity" :client="client" :workspace="workspace" name="股票"
     :holdings="cnyHoldings" :plans="data ? cnyPlans : undefined">
     <template #overview>
+      <FundSummary v-if="data" :data="data" module="equity" name="股票" />
       <section v-if="data" class="bento-card asset-card equity-allocation"><h2>股票分类占比与目标</h2>
     <dl class="allocation-bands">
         <div v-for="item in allocationBands" :key="item.value" :data-deviation="item.direction">
-          <dt>{{ item.name }}</dt><dd :title="item.description">
+          <dt><button type="button" :aria-label="'筛选持仓：' + item.name" :aria-pressed="holdingBucket === item.value"
+            @click="tab = 'holdings'; holdingBucket = holdingBucket === item.value ? 'ALL' : item.value">{{ item.name }}</button></dt><dd :title="item.description">
           <div class="band-reading">
             <strong :data-empty="item.weight == null || undefined">{{ amount(item.weight, 'fraction', 2) }}</strong>
             <span class="band-status">{{ item.status }}</span>
@@ -100,7 +103,10 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
           <small>目标 {{ item.target ? explain(item.target, 'fraction') : '未设置' }}</small></dd>
         </div>
       </dl></section>
-      <FundOverlapPanel v-if="value" v-show="tab==='holdings'" id="fund-overlap" :client="client" :run-id="value?.run_id ?? null" :valuation-date="value?.valuation_date ?? null" />
+      <div id="equity-panel-overlap" v-show="tab === 'overlap'"
+        role="tabpanel" aria-labelledby="equity-tab-overlap">
+      <FundOverlapPanel v-if="value" id="fund-overlap" :client="client" :run-id="value?.run_id ?? null" :valuation-date="value?.valuation_date ?? null" />
+      </div>
     </template>
     <template #holding-filters>
       <div class="read-actions filter-choices holding-filters">
@@ -115,7 +121,9 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
       <p v-if="holdingBucket === 'china_low_vol_dividend' && identities.error.value" role="alert">
         红利跟踪指数读取失败 <button type="button" @click="identities.refresh()">重试</button>
       </p>
-      <p v-if="data" role="status">筛选结果 {{ filteredHoldings.length }} 只 · 市值小计 {{ subtotal('market_value') }} · 浮动盈亏小计 {{ subtotal('unrealized_pl') }}</p>
+      <p v-if="data" role="status">
+        <span class="subtotal-count">筛选结果 {{ filteredHoldings.length }} 只</span><span class="subtotal-metrics"><span class="subtotal-separator"> · </span>市值小计 {{ subtotal('market_value') }} · 浮动盈亏小计 {{ subtotal('unrealized_pl') }}</span>
+      </p>
       <p v-if="data?.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
       <HoldingsTable v-else compact hide-classification :rows="visibleHoldings" :manage-disabled="manageDisabled" :purchase-gaps="purchaseGaps" @manage="manage($event)" />
       <div v-if="filteredHoldings.length > pageSize" class="read-actions" aria-label="持仓基金分页">
@@ -131,10 +139,3 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
     </template>
   </FundAssetWorkspace>
 </template>
-<style scoped>
-.holding-filters { min-width: 0; max-width: 100%; }
-.holding-category-options { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; padding: 2px; }
-.holding-category-options > button { flex: none; white-space: nowrap; }
-.holding-category-options > button:focus-visible { outline-offset: -2px; }
-.holding-filters label, .holding-filters select { min-width: 0; }
-</style>

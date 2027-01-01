@@ -28,7 +28,7 @@ function multi(event: Event) {
 </script>
 
 <template>
-  <div class="strategy-field" :data-strategy-field="name">
+  <div class="strategy-field kv-row" :data-strategy-field="name">
     <label :class="{ 'visually-hidden': hideLabel }" :for="'strategy-' + name">{{ spec.label }} <small v-if="unitLabel(spec)">({{ unitLabel(spec) }})</small></label>
     <select v-if="spec.type === 'boolean'" :id="'strategy-' + name" :value="value === null ? '' : String(value)" :disabled="disabled" @change="emit('change', ($event.target as HTMLSelectElement).value === 'true'); emit('commit')">
       <option v-if="value === null" disabled value="">未配置</option><option value="false">否</option><option value="true">是</option>
@@ -73,7 +73,7 @@ label { display: block; margin-bottom: 5px; color: var(--pam-muted); font-size: 
 :is(input, select)[aria-invalid="true"] { border-color: var(--pam-danger); }
 :is(input, select):focus { border-color: var(--pam-focus); outline: 2px solid var(--pam-focus); outline-offset: 2px; }
 :is(input, select):disabled { background: var(--pam-paper); color: var(--pam-muted); }
-.field-help { display: block; margin-top: 4px; color: var(--pam-muted); font-size: 11px; overflow-wrap: anywhere; }
+.field-help { display: block; margin-top: 4px; color: var(--pam-muted); font-size: 12px; overflow-wrap: anywhere; }
 .field-error { color: var(--pam-danger); }
 .visually-hidden { position: absolute; left: 0; top: 0; clip-path: inset(50%); }
 @media (max-width: 650px) { :is(input, select) { min-height: 44px; font-size: 16px; } }

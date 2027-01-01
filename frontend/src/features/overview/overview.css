@@ -41,13 +41,13 @@
 .balance-foot, .allocation-grid, .issue-list { display: grid; gap: 10px; }
 .balance-foot { grid-template-columns: repeat(3,minmax(0,1fr)); padding-top: 10px; border-top: var(--line); }
 .balance-foot strong { display: block; color: var(--ink); font: 600 15px/1.55 var(--number); }
-.balance-foot small { font-size: 11px; }
+.balance-foot small { font-size: 12px; }
 .panel-head > button { padding: 4px 10px; font-size: 12px; border: var(--line); background: transparent; border-radius: 6px; color: var(--ink); }
 .allocation-bar { height: 8px; display: flex; overflow: hidden; border-radius: 6px; margin: 10px 0; background: var(--tint); }
 .allocation-bar span + span { border-left: 2px solid var(--pam-surface); }
-.allocation-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
-.overview-page .allocation-card, .issue-list article { padding: 10px 12px; background: var(--tint); border: var(--line); border-radius: 8px; }
-.overview-page .allocation-card { display: grid; gap: 5px; color: var(--ink); text-decoration: none; border-top: 3px solid var(--asset); }
+
+.issue-list article { padding: 10px 12px; background: var(--tint); border: var(--line); border-radius: 8px; }
+.overview-page .allocation-card { display: grid; gap: 5px; color: var(--ink); text-decoration: none; align-items: center; grid-template-columns: minmax(135px, 1fr) 3fr minmax(100px, 1fr); padding: 10px 0; border-bottom: var(--line); }
 .overview-page .allocation-card:hover { border-color: var(--asset); }
 .allocation-name { font-weight: 650; }
 .allocation-name::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--asset); margin-right: 5px; }
@@ -55,7 +55,7 @@
 .issue-list { margin-top: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .issue-list h3 { font-size: 13px; }
 .issue-list p, .goal-panel p { margin: 4px 0 0; }
-.issue-status { padding: 2px 6px; border-radius: 4px; font-size: 11px; color: var(--muted); }
+.issue-status { padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--muted); }
 .issue-status[data-state=GREEN], .signed-positive { color: var(--pam-success); background: var(--pam-success-soft); }
 .issue-status[data-state=RED], .signed-negative { color: var(--pam-danger); background: var(--pam-danger-soft); }
 .issue-status[data-state=YELLOW], .basis { color: var(--pam-warning); background: var(--pam-warning-soft); }
@@ -64,49 +64,63 @@
 .goal-ratio { grid-area: 1/2; color: var(--pam-link); font: 600 18px var(--number); }
 .goal-track progress { display: block; width: 100%; height: 6px; accent-color: var(--pam-accent); }
 .goal-details { font-size: 12px; }
-.overview-sheet {
-  margin: auto; padding: 0; width: min(94vw, 620px); max-width: 98vw; max-height: 90dvh;
-  background: var(--pam-surface); color: var(--pam-ink); border: 1px solid var(--pam-card-border);
-  border-radius: var(--pam-radius); box-shadow: var(--pam-card-shadow); overscroll-behavior: contain;
-}
-.overview-sheet.wide { width: min(98vw, 1220px); }
-.overview-sheet::backdrop { background: rgb(9 19 44 / 48%); }
-.sheet-body { padding: clamp(12px, 2vw, 22px); }
-.overview-sheet footer { position: sticky; bottom: 0; padding: 10px 16px; text-align: end; background: var(--pam-surface-solid, var(--pam-surface)); }
-.overview-sheet footer button { min-height: 44px; min-width: 88px; }
 
-.related nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.related a { color: var(--pam-link); padding: 8px; }
-@media(max-width: 980px) {
-  .allocation-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-@media(max-width: 650px) {
+@media(max-width: 759px) {
   .overview-page { gap: 8px; }
   .overview-page > .bento-card { padding: 10px; }
   .overview-net { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 3px; padding-bottom: 7px; }
   #main-content .overview-net strong { grid-area: 2/1; font-size: 22px; }
-  .overview-net > time { grid-area: 1/2; font-size: 11px; }
-  .overview-net :deep(.metric-delta) { grid-area: 2/2; justify-self: end; font-size: 11px; }
+  .overview-net > time { grid-area: 1/2; font-size: 12px; }
+  .overview-net :deep(.metric-delta) { grid-area: 2/2; justify-self: end; font-size: 12px; }
   .overview-net :is(.pending,small,details) { grid-column: 1/-1; }
   .trend-toolbar { margin-top: 6px; gap: 4px; }
   .trend-filter-group { display: contents; }
   .trend-panel :deep(.asset-trend-controls) { width: 100%; order: 3; }
-  .trend-panel :deep(.trend-periods button) { padding: 4px 6px; font-size: 11px; min-height: 30px; flex: 1 0 auto; }
+  .trend-panel :deep(.trend-periods button) { padding: 4px 6px; font-size: 12px; min-height: 30px; flex: 1 0 auto; }
   .compact-trend :deep(.chart-canvas) { height: 125px; }
   .balance-foot, .allocation-grid { gap: 6px; }
-  .balance-foot { font-size: 11px; padding-top: 6px; }
-  .balance-foot strong { font-size: clamp(11px,3.25vw,14px); }
-  .balance-foot :deep(.metric-delta) { font-size: 10px; }
-  .overview-page .allocation-card { padding: 7px; gap: 3px; }
-  .allocation-card small { font-size: 11px; }
+  .balance-foot { font-size: 12px; padding-top: 6px; }
+  .balance-foot strong { font-size: clamp(12px,3.25vw,14px); }
+  .balance-foot :deep(.metric-delta) { font-size: 12px; }
+  .overview-page .allocation-card { grid-template-columns: 1.3fr 1fr 1fr; }
+  .allocation-card small { font-size: 12px; }
   .allocation-card > div { gap: 3px; }
   .allocation-weight { font-size: 14px; }
   .issue-list { grid-template-columns: minmax(0,1fr); gap: 0; margin-top: 4px; }
   .issue-list article { border: 0; border-radius: 0; border-top: var(--line); padding: 7px 0; background: none; }
   .panel-head > button { min-height: 34px; }
-  .overview-sheet.wide { height: 96dvh; max-height: 96dvh; }
 }
 
 .target-track { display:block; position:relative; height:4px; margin:4px 0; border-radius:4px; background:var(--pam-border-soft); }
 .target-track i { position:absolute; inset-block:0; background:var(--asset); opacity:.55; border-radius:inherit; }
 .target-track b { position:absolute; width:3px; height:10px; top:-3px; transform:translateX(-50%); border-radius:2px; background:var(--asset); }
+
+.overview-switch { display: none; }
+.overview-page .allocation-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+.allocation-card > div { grid-row: 1/3; justify-content: start; }
+.allocation-card > div small { width: 100%; font-family: var(--number); }
+.allocation-card .allocation-status { grid-area: 1/3/3; justify-self: end; padding: 3px 8px; border-radius: 20px; background: var(--tint); }
+.allocation-target { grid-column: 2; font-family: var(--number); }
+.allocation-card .target-track { height: 6px; align-self: end; }
+.goal-details summary { width: fit-content; margin-left: auto; background: var(--pam-accent-soft); color: var(--pam-link); border-radius: 20px; padding: 5px 12px; }
+.goal-track progress { appearance: none; height: 8px; }
+.goal-track progress::-webkit-progress-bar { background: var(--tint); border-radius: 8px; }
+.goal-track progress::-webkit-progress-value { background: var(--pam-accent); border-radius: 8px; }
+.goal-wells { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.goal-wells div { padding: 12px; border-radius: 8px; background: var(--tint); }
+.goal-wells strong { display: block; font: 600 16px var(--number); margin-top: 5px; }
+@media (min-width: 760px) {
+  .read-page.overview-page { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
+  .overview-page > :not(.attention-card,.goal-panel) { grid-column: 1/-1; }
+  .goal-panel { align-content: space-between; }
+  .issue-list article, .goal-wells div { background: color-mix(in srgb,var(--tint) 55%,var(--pam-surface)); }
+}
+@media (max-width: 759px) {
+  .overview-switch { display: flex; background: var(--tint); padding: 3px; border-radius: 24px; }
+  .overview-switch button { flex: 1; background: transparent; border: none; border-radius: inherit; }
+  .overview-switch button[aria-pressed=true] { background: var(--pam-surface); color: var(--pam-link); }
+  .show-attention .allocation-panel, .overview-page:not(.show-attention) .attention-card, .goal-wells { display: none; }
+  .goal-panel h2 { border-left: 4px solid var(--pam-accent); padding-left: 8px; }
+}
+
+.goal-track :deep(.milestones) { font-size: 12px; }

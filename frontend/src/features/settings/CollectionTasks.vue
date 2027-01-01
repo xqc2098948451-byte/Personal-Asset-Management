@@ -334,7 +334,7 @@ function dismissBackdrop(event: MouseEvent) {
 watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() })
 </script>
 <template>
-  <section class="collection-tasks bento-card" :class="{ 'common-card collection-card': formal }" aria-label="采集任务">
+  <section class="collection-tasks bento-card mtx-card" :class="{ 'common-card collection-card': formal }" aria-label="采集任务">
     <header class="task-heading"><h2>采集任务</h2><small>北京时间</small></header>
     <button v-if="laneFilter" ref="resetLane" type="button" @click="emit('clearLane')">清除拓扑筛选 · 全部 {{ lanes.length }} 项任务</button>
     <p v-if="formal" class="task-count">按原任务目录展示，轮次及产出取自正式环境。</p>
@@ -421,11 +421,12 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
         </tr>
       </tbody></table></div>
     <p v-if="!matrix" class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
-    <dialog ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
-      <header v-if="selected" class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
-          <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
+    <dialog class="pam-overlay pam-overlay--md" ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
+      <span class="pam-overlay__grabber" aria-hidden="true"></span>
+      <header v-if="selected" class="drawer-heading pam-overlay__header"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
+          <h2 class="pam-overlay__title" id="task-title">{{ selected.name }}</h2><p class="pam-overlay__header-meta" v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">关闭</button></header>
-      <div class="task-body">
+      <div class="task-body pam-overlay__body">
         <RunTracePanel v-if="selected || !formal" :key="formal ? selected?.lane : 'local'" :jobs="traceJobs"
           :enabled="!!formal" :trace="initialTrace" :run-id="targetRun">
         <template v-if="selected">
@@ -532,16 +533,16 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .collection-tasks .frequency th { background: var(--pam-paper); padding: 8px; text-align: left; }
 .frequency span { margin-left: 8px; font-weight: 400; color: var(--pam-muted); }.frequency span + span { margin-left: 12px; }
 .task-name { display: block; font-size: 13px; font-weight: 650; }
-.collection-tasks tbody th small { display: block; margin-top: 3px; color: var(--pam-muted); font-size: 11px; font-weight: 400; }
+.collection-tasks tbody th small { display: block; margin-top: 3px; color: var(--pam-muted); font-size: 12px; font-weight: 400; }
 .task-schedule { overflow-wrap: anywhere; }
 .number { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
-.outcome { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: var(--pam-pill-radius); white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--pam-unknown); background: var(--pam-unknown-soft); }
+.outcome { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: var(--pam-pill-radius); white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--pam-unknown); background: var(--pam-unknown-soft); }
 .outcome::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .outcome:is([data-outcome='异常'], [data-outcome='失败']), :is([data-status='异常'], [data-status='失败']) .task-name { color: var(--pam-danger); }
 .outcome:is([data-outcome='异常'], [data-outcome='失败']) { background: var(--pam-danger-soft); }
 .outcome:is([data-outcome='未到期'], [data-outcome='采集中'], [data-outcome='运行中'], [data-outcome='部分成功']) { color: var(--pam-warning); background: var(--pam-warning-soft); }
 .outcome:is([data-outcome='已发布'], [data-outcome='月度完成'], [data-outcome='成功'], [data-outcome='全部成功']) { color: var(--pam-success); background: var(--pam-success-soft); }
-.micro { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 11px; overflow-wrap: anywhere; }
+.micro { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 12px; overflow-wrap: anywhere; }
 .micro button { font: inherit; color: var(--pam-link); border: 1px solid var(--pam-border-soft); background: var(--pam-surface); padding: 4px 6px; }
 .micro button:disabled { color: var(--pam-muted); }
 .micro .fault { color: var(--pam-danger); background: var(--pam-danger-soft); border-color: currentColor; font-weight: bold; }
@@ -551,7 +552,6 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 .mobile-label { display: none; }
 .detail { color: var(--pam-link); border: 1px solid var(--pam-border-soft); background: var(--pam-surface); padding: 4px 8px; white-space: nowrap; font-weight: 650; }
 .detail:hover { text-decoration: underline; }.task-count { margin: 0; padding: 10px 0 6px; }
-dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(16px, 4vw, 26px); border: 0; border-left: 1px solid var(--pam-border); border-start-start-radius: var(--pam-radius); border-end-start-radius: var(--pam-radius); background: var(--pam-surface-solid, var(--pam-surface)); color: var(--pam-ink); box-shadow: var(--pam-dialog-shadow); overscroll-behavior: contain; }
 .drawer-heading { display: flex; justify-content: space-between; align-items: start; gap: 15px; }
 .drawer-heading h2 { font-size: 22px; margin: 5px 0 0; }.drawer-heading p { margin: 0; color: var(--pam-muted); }
 .close { flex-shrink: 0; min-width: 52px; min-height: 36px; padding: 4px 8px; font-size: 13px; }
@@ -610,21 +610,11 @@ dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width:
   .detail { min-height: 36px; padding: 4px 8px; }
 }
 
-dialog[open] {
-  display: flex;
-  flex-direction: column;
-  height: var(--pam-vvh, 100dvh);
-  padding: calc(var(--dialog-space, 24px) + var(--pam-safe-top)) calc(var(--dialog-space, 24px) + var(--pam-safe-right))
-    calc(var(--dialog-space, 24px) + var(--pam-safe-bottom)) calc(var(--dialog-space, 24px) + var(--pam-safe-left));
-  overflow: hidden;
-}
-.drawer-heading { position: sticky; top: 0; flex: none; background: var(--pam-surface); }
-.task-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (pointer: coarse) {
   .drawer-heading button, .task-action .detail { min-width: 44px; min-height: 44px; }
 }
 
-.collection-card .task-filters { background:var(--pam-glass-inset);border:1px solid var(--pam-border-soft);padding:8px 10px;border-radius:6px; }
+.collection-card .task-filters { background:var(--bg-muted, var(--pam-inset));border:1px solid var(--pam-border-soft);padding:8px 10px;border-radius: var(--pam-control-radius); }
 @media(min-width:961px) {
   .collection-card .task-filters { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; }
   .collection-card .filter-row { flex:1 1 auto; margin:0; }

@@ -115,7 +115,7 @@ const resources = computed(() => [
 </script>
 
 <template>
-  <div class="formal-operations common-card bento-card">
+  <div class="formal-operations common-card bento-card mtx-card">
     <section aria-labelledby="formal-core-services">
       <h3 id="formal-core-services">核心服务与主机水位</h3>
       <p v-if="email?.terminal_failures || email?.pending_count" role="alert">
@@ -305,7 +305,7 @@ dl { margin: 0; }
   .facts-three > div:nth-child(n+4) { border-top: 1px solid var(--pam-border-soft); }
 }
 .security-audit { margin-top: 8px; }
-.units { border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-glass-inset); }
+.units { border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--bg-muted, var(--pam-inset)); }
 .units > div:first-child { padding-inline-start: 10px; }
 .runtime-facts { margin-top: 6px; }
 .retention-details { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--pam-border-soft); }
@@ -325,7 +325,7 @@ dt, small { font-size: 12px; color: var(--pam-muted); }
 dd { margin: 3px 0 0; overflow-wrap: anywhere; font-weight: 550; font-variant-numeric: tabular-nums; }
 small { display: block; font-weight: 400; }
 .release-version { font-weight: 700; color: var(--pam-ink); }
-.release-trace { display: inline; margin-inline-start: 6px; font-family: var(--pam-numeric-font); font-size: 11px; }
+.release-trace { display: inline; margin-inline-start: 6px; font-family: var(--pam-numeric-font); font-size: 12px; }
 .time-zone { white-space: nowrap; }
 .tls-expiry[data-level="danger"] { color: var(--pam-danger); }
 .tls-expiry[data-level="warn"], .business-gap { color: var(--pam-warning); }

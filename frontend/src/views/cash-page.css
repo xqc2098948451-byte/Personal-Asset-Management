@@ -5,13 +5,9 @@
 .cash-dateline time { margin-left: 5px; font-size: 14px; color: var(--pam-ink); }
 .cash-metrics { margin: 0; }
 .cash-hero [data-budget-available] dt { font: 600 16px var(--pam-heading-font); color: var(--pam-ink); }
-#main-content .cash-hero [data-budget-available] dd { font-size: clamp(22px,2vw,30px); }
-.cash-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; border-top: 1px solid var(--pam-border-soft); padding-top: 10px; margin-top: 8px; }
-#main-content .cash-kpis dd, #main-content .cash-kpis :deep(.metric-line strong) { font-size: 17px; }
-.cash-kpis :deep(.metric-line) { margin: 0; flex-wrap: wrap; }
 .cash-metric-caption { display: block; }
 .cash-metrics dt, small { color: var(--pam-muted); font-size: 12px; }
-.cash-metrics dd { margin: 3px 0 0; font: 22px/1.3 Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cash-metrics dd { margin: 3px 0 0; font: 22px/1.3 var(--pam-numeric-font); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .cash-metrics small { font: 12px/1.4 var(--pam-font); }
 .cash-page :deep(.asset-tabs) { vertical-align: top; }
 .cash-section { min-width: 0; }
@@ -27,7 +23,7 @@
 .cash-section thead th { font-size: 12px; }
 .cash-section :is(th,td):first-child { padding-left: 0; text-align: left; }
 .cash-section :is(th,td):last-child { padding-right: 0; text-align: right; }
-.cash-section td.numeric { font: 14px/1.55 Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: normal; }
+.cash-section td.numeric { font: 14px/1.55 var(--pam-numeric-font); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: normal; }
 .cash-section .account-edit { padding: 0; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; }
 .account-edit:hover { text-decoration: underline; }
 .expense-section { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px 12px; }
@@ -55,8 +51,8 @@
 .expense-edit { min-height: 28px; white-space: nowrap; color: var(--pam-link); font-weight: 650; }
 .expense-mobile-total { margin-block: 8px 0; color: var(--pam-ink); font-weight: 600; }
 .cash-extra h2 { margin: 0 0 10px; }
-.cash-page > details.asset-card > summary { cursor: pointer; font-weight: 600; color: var(--pam-ink); }
-.cash-page > details.asset-card[open] > summary { margin-bottom: 12px; }
+.cash-page details.asset-card > summary { cursor: pointer; font-weight: 600; color: var(--pam-ink); }
+.cash-page details.asset-card[open] > summary { margin-bottom: 12px; }
 .cash-extra details.cash-caption {
   padding: 12px;
   border-radius: var(--pam-control-radius);
@@ -69,8 +65,6 @@
 .cash-caption p { margin: 4px 0 0; }
 .cash-page, .liability-panel { container-type:inline-size; }
 @container (max-width:800px) {
-  .cash-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
-  #main-content .cash-kpis dd, #main-content .cash-kpis :deep(.metric-line strong) { font-size: 15px; }
   .expense-status { white-space: normal; }
   .liability-panel :deep([aria-label="负债偿还覆盖表"]) { overflow: visible; }
   .liability-panel :deep(.payment-table) { display: block; min-width:0; }
@@ -86,14 +80,14 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px 10px;
-    padding: 9px 11px;
+    padding: 9px 12px;
     border: 1px solid var(--pam-border-soft);
     border-radius: var(--pam-control-radius);
     background: var(--pam-paper);
   }
   .liability-panel :deep(.payment-table tbody tr > *) { border: 0; padding: 0; text-align: start; }
   .liability-panel :deep(.payment-table tbody tr > :nth-child(even)) { text-align: end; }
-  .liability-panel :deep(.payment-table td::before) { display: block; color: var(--pam-muted); font-size: 11px; }
+  .liability-panel :deep(.payment-table td::before) { display: block; color: var(--pam-muted); font-size: 12px; }
   .liability-panel :deep(.payment-table td:nth-child(2)::before) { content: '应还本息'; }
   .liability-panel :deep(.payment-table td:nth-child(3)::before) { content: '可用于偿还'; }
   .liability-panel :deep(.payment-table td:nth-child(4)::before) { content: '同日资金缺口'; }
@@ -106,4 +100,40 @@
 
 @media (pointer: coarse) {
   .cash-page :is(.cash-row-edit, .account-edit, .expense-edit) { min-height: 44px; min-width: 44px; }
+}
+.cash-page .cash-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  gap:0 24px;
+  align-items:center;
+}
+.cash-lead { grid-area:1/1; min-width:0; }
+.cash-hero .cash-heading { flex-direction:column-reverse; }
+#main-content .cash-hero [data-budget-available] dd { font:500 clamp(28px,3vw,40px)/1.2 var(--pam-numeric-font); }
+.cash-kpis { display:contents; }
+.cash-kpis > div:not(.coverage-pill), .cash-audit { grid-column:2; }
+.cash-kpis > div:not(.coverage-pill), .cash-audit > div, .coverage-pill {
+  display:flex; justify-content:space-between; align-items:center; gap:6px;
+  padding:7px 0; border-bottom:1px solid var(--pam-border-soft);
+}
+.cash-audit { grid-row:4; font-size:12px; color:var(--pam-muted); }
+.cash-audit > div:last-child { border:0; }
+.cash-audit > div > :last-child, .cash-kpis dd { font:500 15px/1.4 var(--pam-numeric-font); color:var(--pam-ink); text-align:right; margin:0; }
+.cash-kpis .metric-line { flex-wrap:wrap; justify-content:flex-end; }
+.cash-kpis dt { flex-shrink:0; }
+.cash-kpis .coverage-pill { grid-area:4/1; padding:6px 12px; border:0; border-radius:12px; background:var(--pam-inset); flex-wrap:wrap; }
+.ledger-line { margin:9px 0; font:13px var(--pam-meta-font); color:var(--pam-muted); }
+.ledger-line .diff-chip { color:var(--pam-warning); padding:3px 8px; border-radius:20px; }
+.cash-page .blotter-tbl :is(td,th) { padding:6px 9px; border-bottom:1px solid var(--pam-border-soft); font-size:13px; }
+.cash-page .blotter-tbl :is(.account-share,.numeric) { text-align:right; font:15px var(--pam-numeric-font); }
+.cash-page .hair-list { gap:0; }
+.cash-page .ledger-row { border:0; border-bottom:1px solid var(--pam-border-soft); background:transparent; box-shadow:none; border-radius:0; padding-block:8px; }
+.cash-page summary { cursor:pointer; }
+@media(min-width:760px) {
+  .cash-lead { grid-row:1/4; }
+}
+@media(max-width:759px) {
+  .cash-page .cash-hero { grid-template-columns:minmax(0,1fr); }
+  .cash-kpis .coverage-pill { grid-area:2/1; margin:8px 0; }
+  .cash-kpis > div:not(.coverage-pill), .cash-audit { grid-column:1; grid-row:auto; }
 }

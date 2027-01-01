@@ -120,13 +120,13 @@ const navIcons = {
   '/admin/accounts': 'accounts',
   '/admin/system': 'monitor',
 } as const
-const investorItems = computed(() => navigation.filter(item => api.state.role !== 'INVESTOR' || item.path !== '/settings'))
+const investorItems = computed(() => navigation.filter(item => item.path !== '/settings'))
 const groups = computed(() => {
   const role = api.state.role
   if (role === 'ACCOUNT_ADMIN') return [{ label: '', items: adminNavigation }]
   return [
-    { label: '', items: navigation.slice(0, 1) },
-    { label: '资产', items: navigation.slice(1, 5) },
+    { label: '', items: investorItems.value.slice(0, 1) },
+    { label: '资产', items: investorItems.value.slice(1, 5) },
     { label: '管理', items: investorItems.value.slice(5) },
   ]
 })
@@ -160,9 +160,35 @@ function replaceTab(index: number, path: string) {
   paths[index] = path
   saveTabs(paths)
 }
-const moreItems = computed(() => groups.value.flatMap(group => [...group.items])
-  .filter(item => !mobileTabs.value.some(tab => tab.path === item.path)))
+const moreGroups = computed(() => groups.value.map(group => ({
+  label: group.label,
+  items: group.items.filter(item => !mobileTabs.value.some(tab => tab.path === item.path)),
+})).filter(group => group.items.length))
+const moreItems = computed(() => moreGroups.value.flatMap(group => group.items))
 const moreActive = computed(() => moreItems.value.some(item => item.path === route.path))
+
+const dockIndex = computed(() => moreOpen.value || moreActive.value
+  ? mobileTabs.value.length : mobileTabs.value.findIndex(item => item.path === route.path))
+
+// Measure the current row relative to the nav, including group headings and touch targets.
+const mainNav = ref<HTMLElement>()
+const lens = ref<{ height: string, transform: string }>()
+function alignLens() {
+  const item = mainNav.value?.querySelector<HTMLElement>('[aria-current="page"]')
+  lens.value = item?.offsetHeight
+    ? { height: item.offsetHeight + 'px', transform: `translateY(${item.offsetTop}px)` }
+    : undefined
+}
+let navObserver: ResizeObserver | undefined
+onMounted(() => {
+  alignLens()
+  if (mainNav.value && typeof ResizeObserver !== 'undefined') {
+    navObserver = new ResizeObserver(alignLens)
+    navObserver.observe(mainNav.value)
+  }
+})
+watch([() => route.path, groups, desktopCollapsed, compactRail], alignLens, { flush: 'post' })
+onBeforeUnmount(() => navObserver?.disconnect())
 
 function closeMore() {
   if (!signingOut.value) moreOpen.value = false
@@ -278,13 +304,14 @@ async function logout() {
           <span class="sidebar-brand-label">资产管理</span>
         </div>
       </header>
-      <nav id="main-nav" aria-label="主导航">
+      <nav id="main-nav" ref="mainNav" aria-label="主导航">
+        <span v-if="lens" class="lg-slider" aria-hidden="true" :style="lens"></span>
         <div v-for="group in groups" :key="group.label" class="nav-group">
           <span v-if="group.label" class="nav-title">{{ group.label }}</span>
           <RouterLink v-for="item in group.items" :key="item.path" class="nav-item" @pointerenter="prefetchRoute(item.path)" @focusin="prefetchRoute(item.path)"
             :to="item.path" :title="item.label" :aria-label="item.label">
             <LineIcon class="nav-icon" :name="navIcons[item.path]" />
-            <span class="nav-label">{{ item.label }}</span>
+            <span class="nav-label" :data-label="item.label"><span>{{ item.label }}</span></span>
           </RouterLink>
         </div>
       </nav>
@@ -325,28 +352,40 @@ async function logout() {
         </RouterView>
       </main>
     </div>
-    <nav class="mobile-nav" aria-label="移动导航">
+    <nav class="mobile-nav" aria-label="移动导航" :style="{ '--slots': mobileTabs.length + 1 }">
+      <span v-if="dockIndex >= 0" class="lg-slider" aria-hidden="true"
+        :style="{ transform: `translateX(${dockIndex * 100}%)` }"></span>
       <RouterLink v-for="item in mobileTabs" :key="item.path" class="mobile-tab" @touchstart.passive="prefetchRoute(item.path)" @focusin="prefetchRoute(item.path)" :to="item.path">
         <LineIcon class="nav-icon" :name="navIcons[item.path]" />
         <span>{{ item.label }}</span>
       </RouterLink>
       <button class="mobile-tab" :aria-current="moreActive ? 'location' : undefined" :class="{ 'mobile-tab-active': moreActive }" type="button"
         aria-haspopup="dialog" :aria-expanded="moreOpen" @click="moreOpen = true">
-        <LineIcon class="nav-icon" name="more" />
-        <span>更多</span><i v-if="moreActive" class="more-dot" aria-hidden="true"></i>
+        <span class="more-icon">
+          <LineIcon class="nav-icon" name="more" />
+          <i v-if="moreActive" class="more-dot" aria-hidden="true"></i>
+        </span>
+        <span>更多</span>
       </button>
     </nav>
     <CommandDrawer v-if="moreOpen" mode="sheet" title="更多" backdrop-class="mobile-more-backdrop"
-      class="bottom-sheet mobile-more-sheet" :busy="signingOut" @close="closeMore">
-      <div class="sheet-controls">
-        <div class="mobile-more-handle" aria-hidden="true"></div>
+      class="bottom-sheet mobile-more-sheet pam-overlay--sm" :busy="signingOut" @close="closeMore">
+      <span class="pam-overlay__grabber mobile-more-handle" aria-hidden="true"></span>
+      <div class="pam-overlay__header">
+        <span class="pam-overlay__title">更多</span>
         <button type="button" class="mobile-more-close" :disabled="signingOut" @click="closeMore">关闭</button>
       </div>
-      <div class="mobile-more-links">
-        <RouterLink v-for="item in moreItems" :key="item.path" class="nav-item" @pointerenter="prefetchRoute(item.path)" @focusin="prefetchRoute(item.path)" :to="item.path" @click="closeMore">
+      <div class="pam-overlay__body">
+      <div v-for="group in moreGroups" :key="group.label" class="mobile-more-links"
+        role="group" :aria-label="group.label || '导航'">
+        <span v-if="group.label" class="nav-title">{{ group.label }}</span>
+        <RouterLink v-for="item in group.items" :key="item.path" class="nav-item"
+          @pointerenter="prefetchRoute(item.path)" @focusin="prefetchRoute(item.path)" :to="item.path" @click="closeMore">
           <LineIcon class="nav-icon" :name="navIcons[item.path]" />
           {{ item.label }}
         </RouterLink>
+      </div>
+      <div class="sheet-tiles">
         <button type="button" class="nav-item mobile-more-appearance" :aria-pressed="privacyMode" @click="togglePrivacy"
             :aria-label="privacyMode ? '显示金额' : '隐藏金额'" :title="privacyMode ? '显示金额' : '隐藏金额'">
             <svg class="appearance-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -381,13 +420,17 @@ async function logout() {
         <p class="update-status" role="status">{{ updateStatus }}</p>
       </template>
       <p v-if="error" class="error-message" role="alert">{{ error }}</p>
+      </div>
+      <footer class="pam-overlay__footer">
       <button class="mobile-more-action mobile-more-logout" type="button" :disabled="signingOut" @click="logout">
         {{ signingOut ? '正在退出…' : '退出登录' }}
       </button>
+      </footer>
     </CommandDrawer>
     <CommandDrawer v-else-if="availableUpdate && !signingOut" mode="sheet" title="发现 Android 更新"
-      backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog" :busy="installingUpdate" @close="closeUpdate">
-      <h2>发现 Android 更新</h2>
+      backdrop-class="mobile-more-backdrop android-dialog-backdrop" class="android-dialog pam-overlay--sm" :busy="installingUpdate" @close="closeUpdate">
+      <span class="pam-overlay__grabber" aria-hidden="true"></span>
+      <div class="pam-overlay__body">
       <div class="update-details" tabindex="0" aria-label="版本说明">
         <p>安装包版本 {{ androidReleaseVersion(availableUpdate) }}</p>
         <p v-if="availableUpdate.notes" class="update-notes">{{ availableUpdate.notes }}</p>
@@ -404,7 +447,8 @@ async function logout() {
       <p v-if="returnMessage" class="update-status" role="status">{{ returnMessage }}</p>
       <p v-if="installerOpened" class="update-status" role="status">已打开系统安装界面，请按提示完成更新。</p>
       <p v-if="updateInstallError" class="error-message" role="alert">{{ updateInstallError }}</p>
-      <div class="update-actions">
+      </div>
+      <div class="update-actions pam-overlay__footer pam-overlay__actions">
         <button v-if="installingUpdate" type="button" :disabled="cancelling || updateProgress?.phase === 'installing' || updateProgress?.phase === 'verifying'"
           @click="cancelDownload">取消下载</button>
         <button v-else type="button" @click="closeUpdate">{{ installerOpened ? '关闭' : '稍后再说' }}</button>

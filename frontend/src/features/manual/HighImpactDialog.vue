@@ -40,16 +40,17 @@ const reasons: Record<string, string> = { ARCHIVE: '归档当前记录并保留�
 </script>
 
 <template>
-  <ElDialog v-if="visited && active" :close-on-press-escape="false" :model-value="modelValue" title="高影响修改：请再次确认" width="min(740px, 96vw)"
-    :show-close="false" @close="emit('cancel')" class="manual-high-impact">
+  <ElDialog v-if="visited && active" :close-on-press-escape="false" :model-value="modelValue" title="高影响修改：请再次确认" modal-class="pam-overlay-backdrop" header-class="pam-overlay__header" body-class="pam-overlay__body" footer-class="pam-overlay__footer pam-overlay__actions"
+    :show-close="false" @close="emit('cancel')" class="manual-high-impact pam-overlay pam-overlay--cal pam-overlay--confirm">
+    <template #header><span class="pam-overlay__title">高影响修改：请再次确认</span></template>
     <template v-if="preview.fund_check?.mode === 'HISTORICAL'">
       <p>保存 {{ preview.candidate.as_of }} 的历史校对证据。当前持仓继续使用较新的确认。</p>
       <p>实际份额 {{ preview.fund_check.comparison.units.reported }} 份 · 平台市值 {{ preview.fund_check.comparison.market_value.reported }} 元 · 浮动盈亏 {{ preview.fund_check.comparison.unrealized_pl.reported }} 元</p>
     </template>
     <p v-else>请单独核对下列修改及原值、新值。此操作只确认账户事实，不代表已执行买卖或资金划转。</p>
-    <ul><li v-for="(item, index) in preview.high_impact" :key="index">{{ reasons[item.reason] ?? '服务端要求对该修改再次确认' }}</li></ul>
+    <ul class="impact-warning"><li v-for="(item, index) in preview.high_impact" :key="index">{{ reasons[item.reason] ?? '服务端要求对该修改再次确认' }}</li></ul>
     <ChangePreview v-if="preview.fund_check?.mode !== 'HISTORICAL'" :preview="preview" :labels="labels" />
-    <template #footer><button type="button" @click="emit('cancel')">返回核对</button>
-      <button type="button" class="manual-primary" @click="emit('confirm')">我已核对，确认此修改</button></template>
+    <template #footer><button class="pam-btn" type="button" @click="emit('cancel')">返回核对</button>
+      <button type="button" class="pam-btn pam-btn--primary" @click="emit('confirm')">我已核对，确认此修改</button></template>
   </ElDialog>
 </template>

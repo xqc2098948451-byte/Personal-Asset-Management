@@ -86,7 +86,7 @@ test('US index and quarterly/annual selectors reuse their own results and keep n
   await page.screenshot({ path: test.info().outputPath('pool-revisit.png'), fullPage: true })
 })
 
-test('cash keeps its values and selected filter through a timed-out background read and explicit recovery', async ({ page }) => {
+test('cash keeps its values and selected tab through a timed-out background read and explicit recovery', async ({ page }) => {
   await page.clock.install()
   await installReads(page)
   let hang = false, finish!: () => void
@@ -99,22 +99,21 @@ test('cash keeps its values and selected filter through a timed-out background r
   const metric = page.locator('[data-metric-value]').first()
   await expect(metric).toBeVisible()
   const text = await metric.textContent()
-  await page.getByText('现金日程', { exact: true }).click()
-  const filter = page.getByRole('button', { name: '90天', exact: true })
-  await filter.click()
+  const tab = page.getByRole('tab', { name: /偿债覆盖/ })
+  await tab.click()
   hang = true
   await page.clock.fastForward(60_001)
   await expect(metric).toHaveText(text!)
   await page.clock.fastForward(30_001)
   const alert = page.getByRole('alert').filter({ hasText: '资料读取超时' })
   await expect(alert).toContainText('保留上次成功视图')
-  await expect(filter).toHaveAttribute('aria-pressed', 'true')
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
   await page.screenshot({ path: test.info().outputPath('cash-timeout-retained.png'), fullPage: true })
   hang = false; finish()
   await alert.getByRole('button', { name: '重试读取' }).click()
   await expect(alert).toHaveCount(0)
   await expect(metric).toHaveText(text!)
-  await expect(filter).toHaveAttribute('aria-pressed', 'true')
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: test.info().outputPath('cash-recovered-mobile.png'), fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

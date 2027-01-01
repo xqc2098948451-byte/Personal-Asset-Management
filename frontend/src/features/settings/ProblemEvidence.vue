@@ -40,7 +40,7 @@ const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, {
 
 <style scoped>
 .evidence-facts { padding: 9px 10px; border: 1px solid var(--pam-border-soft); border-radius: var(--pam-control-radius); background: var(--pam-surface); }
-.evidence-facts dd { min-width: 0; }
+.evidence-facts dd { min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .table-scroll { max-width: 100%; }
 @media (max-width: 650px) {
   .evidence-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }

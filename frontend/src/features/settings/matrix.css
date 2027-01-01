@@ -1,0 +1,70 @@
+@import './console.css';
+
+#main-content .ops-console {
+  --radius-admin: 4px;
+  --pam-radius: var(--radius-admin);
+  --pam-control-radius: var(--radius-admin);
+  --pam-pill-radius: 3px;
+  --pam-card-shadow: none;
+  --admin-mono: "Cascadia Mono", Consolas, monospace;
+  --pam-numeric-font: var(--admin-mono);
+  --pam-link: var(--pam-accent);
+  --bg-muted: #EEF4F5;
+  --pam-glass-inset: var(--bg-muted);
+  --pam-glass: var(--pam-surface);
+  --pam-glass-rim: none;
+  --pam-meta-font: var(--pam-font);
+  --pam-body-font: var(--pam-font);
+  --pam-meta-size: 12px;
+  font: 13.5px/1.45 var(--pam-font);
+  font-variant-numeric: tabular-nums;
+  gap: 8px;
+}
+html[data-theme=dark] #main-content .ops-console { --bg-muted: #1D2024; }
+#main-content .ops-console h2 { font-family: var(--pam-font); }
+#main-content .ops-console .mtx-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pam-border-soft);
+  border-radius: var(--radius-admin);
+  background: var(--pam-surface);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#main-content .ops-console dialog {
+  background: var(--pam-surface);
+  backdrop-filter: none;
+}
+#main-content .ops-console :is(button:not(.stat-tile), select, input:not([type=checkbox],[type=radio])) {
+  min-height: 34px;
+  border-radius: var(--radius-admin);
+  font-family: var(--pam-font);
+  font-size: 12.5px;
+}
+#main-content .ops-console :is(.ctl-input, .ctl-select, .ctl-btn) {
+  padding: 4px 8px;
+  background: var(--bg-muted);
+  color: var(--pam-ink);
+  border: 1px solid var(--pam-border);
+}
+#main-content .ops-console .ctl-btn { padding-inline: 10px; font-weight: 500; }
+#main-content .ops-console .ctl-btn:hover:enabled { border-color: var(--pam-accent); }
+#main-content .ops-console .action-primary { background: var(--pam-accent); color: var(--pam-on-accent); border-color: var(--pam-accent); }
+#main-content .ops-console .danger-action { color: var(--pam-danger); border-color: currentColor; background: var(--pam-surface); }
+#main-content .ops-console :is(.status-badge,.outcome,.problem-tag) { font-size: 12px; border-radius: 3px; }
+#main-content .ops-console :is(time, code, .task-facts dd) { font-family: var(--admin-mono); }
+.ops-console small { font-size: 12px; }
+.ops-console .priorities .prob-card { padding: 8px 10px; border-radius: 3px; }
+@media (min-width: 761px) {
+  #main-content .ops-console :is(th, td) { padding: 6px 8px; font-size: 12.5px; vertical-align: middle; }
+  #main-content .ops-console thead th { background: var(--bg-muted); font-size: 12px; font-weight: 600; color: var(--pam-muted); }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  #main-content .ops-console :is(button, select, input:not([type=checkbox],[type=radio]), summary, .desktop-sections a) {
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 13.5px;
+  }
+}
+#main-content .ops-console .trace article { padding: 8px 10px; border-radius: var(--radius-admin); border-color: var(--pam-border-soft); }
+#main-content .ops-console :is(h3,h4) { font-family: var(--pam-font); }

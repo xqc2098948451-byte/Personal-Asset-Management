@@ -39,7 +39,7 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
 </script>
 
 <template>
-  <details v-if="visible" class="collapsible-section bento-card" data-calendar-status>
+  <details v-if="visible" class="collapsible-section bento-card mtx-card" data-calendar-status>
     <summary><h2>交易日历 · {{ summary }}</h2></summary>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <p v-if="stale || !current || resource.error.value" role="status">当前日历更新状态无法判断；已有覆盖与版本仅表示上次成功读取的依据。</p>

@@ -3,7 +3,7 @@ import { label } from '../read/format'
 import { operationalReason } from './format'
 defineProps<{ status: string; reason?: string | null }>()
 </script>
-<template><span class="operational-state"><span role="status" class="status-badge" :data-state="status">{{ status === 'QUEUED' ? '排队中' : label(status) }}</span><small v-if="reason">{{ operationalReason(reason) }}</small><details v-if="reason"><summary>技术依据</summary>{{ reason }}</details></span></template>
+<template><span class="operational-state"><span role="status" class="badge status-badge" :data-state="status">{{ status === 'QUEUED' ? '排队中' : label(status) }}</span><small v-if="reason">{{ operationalReason(reason) }}</small><details v-if="reason"><summary>技术依据</summary>{{ reason }}</details></span></template>
 <style scoped>
 .status-badge { border-radius: var(--pam-pill-radius); }
 .operational-state details { margin-top: 5px; }

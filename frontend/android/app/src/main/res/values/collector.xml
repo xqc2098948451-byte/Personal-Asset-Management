@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pam_collector">PAM 资产采集</string>
+    <string name="pam_collector_description">开启采集会话后，点击“采当前页”读取指定应用的可见余额和基金信息，仅在内存中生成核对草稿。关闭服务会清空草稿，闲置五分钟自动关闭。</string>
+    <string name="pam_capture">采当前页</string>
+    <string name="pam_disable">关闭无障碍</string>
+    <string name="pam_reading">读取中</string>
+    <string name="pam_success">已采集</string>
+    <string name="pam_failed">未采集</string>
+</resources>

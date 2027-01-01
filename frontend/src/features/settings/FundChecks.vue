@@ -33,7 +33,7 @@ function measurement(value: string | null, unit: string, difference = false) {
 </script>
 
 <template>
-  <section class="bento-card fund-checks" :aria-label="section === 'holdings' ? '持仓校对记录' : '预计定投安排'">
+  <section class="bento-card mtx-card fund-checks" :aria-label="section === 'holdings' ? '持仓校对记录' : '预计定投安排'">
     <h2>{{ section === 'holdings' ? '持仓校对记录' : '预计定投安排' }}</h2>
     <ResourceFeedback :busy="view.busy" :error="view.error" :has-value="!!view.data" :received-at="view.receivedAt" @retry="$emit('retry')" />
     <template v-if="section === 'dca'">

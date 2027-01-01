@@ -51,7 +51,7 @@
 .findings-table td:nth-child(5) { min-width: 260px; }
 .read-page td { vertical-align: top; max-width: 330px; overflow-wrap: anywhere; }
 .read-page th.numeric, .read-page td.numeric { text-align: right; white-space: nowrap; }
-.read-page td small, .read-page th small { display: block; font-size: 11px; color: var(--pam-muted); margin-top: 5px; }
+.read-page td small, .read-page th small { display: block; font-size: 12px; color: var(--pam-muted); margin-top: 5px; }
 .read-page .status-badge { white-space: nowrap; }
 .read-page [data-state="RED"], .read-page [data-state="FAILED"], .read-page [data-state="DEGRADED"] { background: var(--pam-danger-soft); color: var(--pam-danger); border-color: var(--pam-danger-border); }
 .read-page [data-state="YELLOW"], .read-page [data-state="RUNNING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
@@ -79,7 +79,7 @@ html:not([data-theme="dark"]) .status-badge[data-state="PARTIAL"],
   border: 1px solid var(--pam-border-soft);
   border-radius: var(--pam-radius);
   background: var(--pam-glass);
-  backdrop-filter: var(--pam-glass-blur);
+  backdrop-filter: none;
   box-shadow: var(--pam-card-shadow);
 }
 @media (max-width: 650px) {
@@ -95,3 +95,72 @@ html:not([data-theme="dark"]) .status-badge[data-state="PARTIAL"],
 .formal-operations .status-badge[data-state="active"], .admin-monitor .backup-card [data-state="VERIFIED"], .account-admin .status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); border-color: var(--pam-success-border); color: var(--pam-success); }
 .formal-operations .status-badge:is([data-state="activating"], [data-state="deactivating"]), .admin-monitor .backup-card [data-state="OVERDUE"], .account-admin .status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); border-color: var(--pam-warning-border); color: var(--pam-warning); }
 .formal-operations .status-badge:is([data-state="inactive"], [data-state="failed"]), .admin-monitor .backup-card [data-state="FAILED"] { background: var(--pam-danger-soft); border-color: var(--pam-danger-border); color: var(--pam-danger); }
+
+#main-content :is(.overview-page, .asset-bento-page, .manual-form-panel) {
+  --pam-meta-size: 12px;
+  --well: color-mix(in srgb, var(--pam-paper) 52%, var(--pam-surface));
+  --hairline: 1px solid var(--pam-border-soft);
+}
+#main-content :is(.overview-page, .investment-page) :is(small,.metric-delta,.status-badge,.eyebrow) { font-size: 12px; }
+#main-content .investment-page .asset-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  gap: 2px;
+  border: var(--hairline);
+  border-radius: 24px;
+  background: var(--pam-paper);
+  margin: 0 0 10px;
+}
+#main-content .investment-page .asset-tabs button {
+  border: 0;
+  padding: 6px clamp(7px,1.3vw,18px);
+  font: 500 13px/1.5 var(--pam-body-font);
+  border-radius: inherit;
+  background: transparent;
+  color: var(--pam-muted);
+}
+#main-content .investment-page .asset-tabs button[aria-selected=true] {
+  background: var(--pam-accent);
+  color: var(--pam-on-accent);
+}
+#main-content .investment-page .table-scroll :is(.blotter-tbl,.unified-pool-table,.gold-pool-table) :is(th,td) {
+  padding: 7px 8px;
+  border-bottom: var(--hairline);
+}
+#main-content .investment-page .table-scroll thead th {
+  background: var(--well);
+  font-family: var(--pam-meta-font);
+  border-top: var(--hairline);
+}
+#main-content .investment-page :is(td.numeric,.metric-main,.holding-identity strong) { font-family: var(--pam-numeric-font); }
+#main-content .investment-page .entry-toolbar :is(.statement-entry,.add-entry) { border-radius: 20px; }
+#main-content .investment-page .entry-toolbar .add-entry { background: var(--pam-accent); color: var(--pam-on-accent); }
+@media (max-width:759px) {
+  #main-content .investment-page .asset-card-list { gap: 0; }
+  #main-content .investment-page .asset-list-card { padding: 9px 2px; border: none; border-bottom: var(--hairline); border-radius: 0; background: var(--pam-surface); }
+}
+
+#main-content .investment-page .fund-checks td:is(.numeric,.check-date) {
+  font-family: var(--pam-numeric-font), Inter;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width:759px) {
+  :is(.overview-page,.investment-page) dialog::backdrop,
+  body:has(.overview-page,.investment-page,.manual-drawer) dialog::backdrop,
+  .el-overlay:has(.manual-drawer,.manual-high-impact) { backdrop-filter: none; }
+}
+
+:is(.cash-page,.history-page,.strategy-page,.asset-form-sheet,.export-drawer) { --pam-meta-size:12px; }
+#main-content :is(.cash-page,.history-page,.strategy-page) :is(small,.status-badge),
+.asset-form-sheet small, .export-drawer small { font-size:12px; }
+@media(max-width:759px) {
+  :is(.asset-form-sheet,.export-drawer,.manual-drawer,[data-preset-preview],.manual-high-impact) {
+    background:var(--pam-surface);
+    backdrop-filter:none;
+  }
+  body:has(.cash-page,.history-page,.strategy-page) dialog::backdrop,
+  :is(.calibration-backdrop,.capture-backdrop,.asset-form-backdrop) { backdrop-filter:none; }
+}

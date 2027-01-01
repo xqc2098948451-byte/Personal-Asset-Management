@@ -117,11 +117,8 @@ const cashModal = computed(() => props.module === 'cash' &&
 const bondEditDates = computed(() => props.module === 'bond' && props.initialAction?.kind === 'holding-edit')
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
   || cashModal.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
-const drawerSize = computed(() => {
-  if (cashModal.value) return 'var(--asset-form-modal-width)'
-  if (compactEntry.value || bondEditDates.value || props.alternateTitle) return 'var(--asset-form-width)'
-  return 'min(860px, calc(100vw - 48px))'
-})
+const drawerTier = computed(() => cashModal.value ? 'pam-overlay--sm'
+  : compactEntry.value || bondEditDates.value || props.alternateTitle ? 'pam-overlay--md' : 'pam-overlay--lg')
 const cashConfirmationDates = computed(() => props.module === 'cash' && !cashEntry.value && !props.archiveHoldingId)
 const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value || cashConfirmationDates.value)
 const basis = ref<string | null>(null)
@@ -405,13 +402,15 @@ function editDcaCode(plan: DcaChange, event: Event) {
 
 <template>
   <div @mousedown="startBackdrop" @click="saveOnBackdrop">
-  <CommandDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
-    :size="drawerSize" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashModal, 'bond-edit-drawer': bondEditDates }" :close-on-click-modal="false" :busy="busy"
+  <CommandDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop pam-overlay-backdrop" :with-header="false"
+    size="var(--pam-overlay-width)" :class="{ [drawerTier]: true, 'compact-entry-drawer': compactEntry || alternateTitle, 'asset-form-modal': cashModal, 'bond-edit-drawer': bondEditDates }" :close-on-click-modal="false" :busy="busy"
     :before-close="done => { if (!busy) done() }"
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
+    <span class="pam-overlay__grabber" aria-hidden="true"></span>
+    <div class="pam-overlay__body">
     <slot name="actions" :disabled="busy || !!pendingBuy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />
     <slot v-if="alternateTitle" name="alternate" />
-    <div v-else-if="state && session" class="manual-form-panel asset-form-panel" :class="{ 'bond-edit-panel': bondEditDates }">
+    <div v-else-if="state && session" class="manual-form-panel asset-form-panel" :data-module="module" :class="{ 'bond-edit-panel': bondEditDates }">
       <InvestmentSettlementForm v-if="purchase && module !== 'cash'" :module="module" :transport="transport" :purchase="purchase"
         @busy-change="buyBusy = $event" @saved="purchased" />
       <template v-else>
@@ -531,8 +530,8 @@ function editDcaCode(plan: DcaChange, event: Event) {
         修改有效事实后，点击遮罩将自动预览并保存。也可先预览，再确认保存。高影响变更需再次确认。
         <button type="button" :disabled="busy" @click="emit('update:modelValue', false)">取消并关闭</button>
       </div>
-      <div v-if="!state.saved" :class="{ 'cash-confirmation-actions': module === 'cash' }">
-        <button type="submit" :form="formId" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary">预览变更</button>
+      <div v-if="!state.saved" class="pam-overlay__actions" :class="{ 'pam-overlay__footer': !state.preview, 'cash-confirmation-actions': module === 'cash' }">
+        <button type="submit" :form="formId" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary pam-btn pam-btn--primary">预览变更</button>
       </div>
       <section v-if="state.latestContext" class="manual-conflict"><h3>最新事实已变化，草稿未覆盖</h3>
         <ChangePreview :summary="conflictSummary" :labels="labels" title="当前草稿与最新事实比较" />
@@ -541,9 +540,9 @@ function editDcaCode(plan: DcaChange, event: Event) {
       <button v-else-if="state.phase === 'conflict'" type="button" :disabled="state.busy" @click="session.load()">重试读取最新事实以比较</button>
       <div ref="previewElement" :class="{ 'manual-preview-flow': state.preview }">
         <ChangePreview v-if="state.preview && state.preview.fund_check?.mode !== 'HISTORICAL'" :preview="state.preview" :labels="labels" />
-        <div :class="{ 'manual-preview-actions': state.preview }">
+        <div :class="{ 'manual-preview-actions pam-overlay__footer pam-overlay__actions': state.preview }">
           <button v-if="state.phase === 'uncertain'" type="button" :disabled="state.busy" @click="session.retrySave()">{{ state.queryOnly ? '查询保存结果（预览已过期，结果仍未知）' : '查询保存结果，再使用相同操作重试' }}</button>
-          <button v-if="state.phase !== 'saved' && (!initialAction || state.preview)" type="button" class="manual-primary" :disabled="!state.preview || locked" @click="session.requestSave()">确认保存</button>
+          <button v-if="state.phase !== 'saved' && (!initialAction || state.preview)" type="button" class="manual-primary pam-btn pam-btn--primary" :disabled="!state.preview || locked" @click="session.requestSave()">确认保存</button>
         </div>
       </div>
       <DatedFundCheck v-if="datedId && state.context && datedEntry" :key="datedId" :holding-id="datedId" :as-of="state.draft.as_of"
@@ -552,6 +551,7 @@ function editDcaCode(plan: DcaChange, event: Event) {
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"
         @cancel="cancelReview" @confirm="session.confirmHighImpact()" />
       </template>
+    </div>
     </div>
   </CommandDrawer>
   </div>

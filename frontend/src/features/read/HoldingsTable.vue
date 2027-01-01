@@ -11,6 +11,7 @@ import { missingPurchaseEvidence } from './fund-evidence'
 import { useCompactAssetLayout } from './compact-asset-layout'
 import './holdings.css'
 
+const seals = [...'壹贰叁肆伍陆柒捌玖拾']
 const goldIdentity = useGoldIdentity()
 const props = defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; manageDisabled?: boolean; purchaseGaps?: ReadonlySet<string> }>()
 defineEmits<{ manage: [row: Holding] }>()
@@ -27,11 +28,18 @@ function toggle(id: string) {
   <p v-if="navDates.length > 1" class="read-note holding-nav-range">
     持仓净值日期范围：{{ navDates[0] }} 至 {{ navDates.at(-1) }}
   </p>
-  <ul v-if="rows.length" class="holding-list" role="list" aria-label="基金持仓明细">
-    <li v-for="row in rows" :key="row.holding_id" class="holding-row fund-holding-row">
+  <div v-if="!compactLayout && rows[0]?.module === 'gold'" class="blotter-head" aria-hidden="true">
+    <span>基金 / 代码</span><span>市值 / 净值</span>
+    <div><span>份额</span><span>总成本</span><span>浮动盈亏</span><span>收益率</span></div>
+    <span>操作</span>
+  </div>
+  <ul v-if="rows.length" class="holding-list" :class="compactLayout ? 'hair-list' : 'blotter-tbl'" role="list" aria-label="基金持仓明细">
+    <li v-for="(row, index) in rows" :key="row.holding_id" class="holding-row fund-holding-row ledger-row">
       <div class="holding-identity">
-        <span v-if="compactLayout" class="category-badge" :class="row.module === 'gold' ? 'tone-gold' : 'tone-equity'" aria-hidden="true">
-          <LineIcon :name="row.module === 'gold' ? 'gold' : 'equity'" />
+        <button v-if="row.module === 'equity'" type="button" class="ledger-seal" :aria-expanded="expanded.has(row.holding_id)"
+          :aria-label="'持仓详情，' + row.asset_code" @click="toggle(row.holding_id)">{{ seals[index] ?? index + 1 }}</button>
+        <span v-else-if="compactLayout" class="category-badge" :class="row.module === 'gold' ? 'tone-gold' : 'tone-equity'" aria-hidden="true">
+          <LineIcon name="gold" />
         </span>
         <strong>{{ row.asset_code ?? '代码未提供' }}</strong>
         <span>{{ goldIdentity(row.asset_code)?.name ?? holdingFundName(row.asset_code) }}</span>
@@ -42,7 +50,7 @@ function toggle(id: string) {
         <div><dt>当前市值</dt><dd class="holding-market-value" :data-empty="row.market_value?.value == null || undefined"><MetricCell :compact="compact" :metric="row.market_value" /></dd></div>
         <div v-show="!compactLayout || expanded.has(row.holding_id)" class="holding-nav"><dt>最新净值</dt><dd><NavReading :value="row.nav?.value" :date="row.nav?.as_of_date" /></dd></div>
       </dl>
-      <div v-if="compactLayout" class="holding-footer holding-mobile-toggle">
+      <div v-if="compactLayout && row.module !== 'equity'" class="holding-footer holding-mobile-toggle">
         <button type="button" class="holding-details-toggle" :aria-expanded="expanded.has(row.holding_id)"
           :aria-label="'持仓详情，' + (row.asset_code ?? '代码未提供')" @click="toggle(row.holding_id)">
           <span aria-hidden="true">{{ expanded.has(row.holding_id) ? '▾' : '▸' }}</span> 持仓详情
@@ -67,6 +75,10 @@ function toggle(id: string) {
           <small>在途归属 {{ label(row.pending_fields.attribution) }}</small>
         </details>
       </div>
+      <dl v-if="row.module === 'equity' && expanded.has(row.holding_id)" class="kv-2split ledger-detail">
+        <div class="kv-row"><dt>基金类别</dt><dd>{{ label(row.classification) }}</dd></div>
+        <div class="kv-row"><dt>净值日期</dt><dd>{{ row.nav?.as_of_date ?? '未提供' }}</dd></div>
+      </dl>
       <div class="holding-actions">
         <span v-if="row.archived">已归档</span>
         <button v-else type="button" :disabled="manageDisabled" :aria-label="'管理持仓，' + (row.asset_code ?? '代码未提供')"

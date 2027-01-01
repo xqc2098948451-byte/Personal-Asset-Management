@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import BrandMark from '../components/BrandMark.vue'
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, ApiError } from '../api/client'
@@ -69,39 +68,27 @@ async function login() {
 <template>
   <main class="login-entry login-entry-split">
     <div class="login-visual">
-      <div class="login-editorial">
-        <div class="login-signature">
-          <span class="brand-mark" aria-hidden="true"><BrandMark :size="28" /></span>
-          <span lang="en">Personal Asset Management</span>
-        </div>
-        <p class="login-headline">理性配置<br />敬畏风险</p>
-        <p class="login-subtitle">投资有风险，历史净值不代表未来收益；本系统估值与偏离度仅作个人记录与核验参考，不构成任何投资建议。</p>
-        <p class="login-subtitle">市场波动与流动性风险始终存在，请结合自身风险承受能力与偿债周期独立决策。</p>
-      </div>
+      <p class="login-headline">来去如实</p>
+      <p class="login-lead">钱从哪里来，又花在何处。</p>
+      <p class="login-note">天圆地方有节，素纸仅留清白数字。</p>
     </div>
     <div class="login-mobile-hero">
-      <BrandMark variant="hero" />
-      <p class="login-mobile-brand">个人资产管理</p>
-      <p class="login-mobile-tagline">理性配置 · 敬畏风险</p>
+      <p class="login-headline">来去<span aria-hidden="true">05</span></p>
+      <p class="login-lead">钱从哪里来，又花在何处。</p>
+      <p class="login-note">窗外喧声自去，素纸仅留几行清白数字。</p>
     </div>
     <div class="login-form-area">
-      <section class="login-card bento-card" :aria-labelledby="mobile ? 'login-mobile-title' : 'login-title'">
-        <header class="login-card-header">
-          <div class="login-lockup">
-            <span class="brand-mark login-mark" aria-hidden="true">
-              <BrandMark />
-            </span>
-            <h1 id="login-title">个人资产管理</h1>
-          </div>
-          <p class="login-card-subtitle">登录您的个人资产工作台</p>
-        </header>
-        <h1 id="login-mobile-title" class="login-mobile-title">欢迎登录</h1>
+      <section class="login-card f10-leaf" aria-labelledby="login-title">
+        <h1 id="login-title" class="sr-only">登录</h1>
         <p v-if="api.state.accountChanged" role="status" class="session-message">浏览器会话已切换账号，请重新登录。</p>
         <p v-else-if="api.state.expired" role="status" class="session-message">登录已过期，请重新登录。当前未提交草稿保留在本页内存中。</p>
         <p v-else-if="route.query.unavailable" role="status" class="session-message">暂时无法验证登录状态，请稍后重试。</p>
         <form @submit.prevent="login">
-          <label for="username">账户<input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" /></label>
-          <div class="password-field">
+          <div class="login-field">
+            <label for="username">账户</label>
+            <input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" />
+          </div>
+          <div class="login-field password-field">
             <label for="password">密码</label>
             <input ref="passwordInput" id="password" v-model="password" name="password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" maxlength="1024" required :disabled="busy" />
             <button type="button" :disabled="busy" aria-controls="password" :aria-label="showPassword ? '隐藏密码' : '显示密码'"
@@ -115,7 +102,6 @@ async function login() {
           <summary>下载 Android 应用</summary>
           <AndroidDownloadQr v-if="downloadOpen" />
         </details>
-        <footer class="login-mobile-risk">投资有风险，历史净值不代表未来收益。<br />本系统仅供个人记录与核验参考，不构成投资建议。</footer>
       </section>
     </div>
   </main>

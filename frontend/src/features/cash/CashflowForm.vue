@@ -349,7 +349,7 @@ select:focus-visible, button:focus-visible { border-color: var(--pam-ink); outli
   .deduction-records th { grid-area: 1 / 1 / 2 / 3; }
   .deduction-records .numeric { grid-area: 1 / 3 / 2 / 5; text-align: end; font-weight: 650; white-space: normal; }
   .deduction-records .deduction-date { grid-area: 2 / 1; }
-  .deduction-records :is(.deduction-date, .deduction-account, .deduction-badge) { font-size: 11px; }
+  .deduction-records :is(.deduction-date, .deduction-account, .deduction-badge) { font-size: 12px; }
   .deduction-records :is(time, .deduction-badge) { white-space: normal; }
   .deduction-records .deduction-action:has(.reverse-confirm) { grid-column: 1 / -1; }
   .deduction-records .deduction-action { text-align: end; }

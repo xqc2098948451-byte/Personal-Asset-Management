@@ -36,7 +36,7 @@ test('monitor has three ordered sections and a read-only backup summary', async 
   await shortcut.press('Enter')
   const drawer = page.getByRole('dialog', { name: '当前运行问题' })
   await expect(drawer).toBeVisible()
-  await expect(drawer).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(drawer).toHaveCSS('background-color', 'rgb(249, 253, 253)')
   for (const width of [1440, 768, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     expect(await drawer.locator('.issue-body').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
