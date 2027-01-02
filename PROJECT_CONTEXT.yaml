@@ -25,8 +25,8 @@
  "modules": [
   {
    "id": "collection",
-   "revision": 214,
-   "summary": "v4.11.1：FX按银行间开市排期，修上金所引用与美股冬夏时检查；QDII跨年及12月公告双入口打通。",
+   "revision": 215,
+   "summary": "v4.11.1：FX按银行间开市排期，修上金所引用与美股冬夏时检查；QDII跨年/12月公告双入口打通并保留博时日历路径。",
    "source_paths": [
     "backend/pam/jobs/",
     "backend/pam/core/transactions.py",
