@@ -228,8 +228,10 @@ def _legacy_slots(lane, day):
     if lane not in LANES or type(day)is not date:
         raise ValueError('COLLECTION_LANE_OR_DAY')
     if lane == FX_LANE:
+        if evaluate_calendar('cn_interbank_bond', day).status != 'OPEN':
+            return ()
         return tuple(datetime.combine(day, when, SHANGHAI).astimezone(timezone.utc)
-            for when in (time(9, 30), FX_RETRY_LOCAL_TIME)) if day.weekday() < 5 else ()
+            for when in (time(9, 30), FX_RETRY_LOCAL_TIME))
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
     from . import weekly_fund_policy as weekly
     weekend = weekly.weekend_active_at(start.astimezone(timezone.utc))

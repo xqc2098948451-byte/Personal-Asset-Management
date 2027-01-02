@@ -11,7 +11,7 @@ from pam.market.formal_collection_window import is_supplemental_slot
 from . import collection_scope as scope
 from .collection_context import worker_context
 from .collection_diagnostics import collection_trace, error_code, record, stage
-from .collection_schedule import (ANNOUNCEMENT_LANE, ANNOUNCEMENT_LANES, FX_LANE, FX_RETRY_LOCAL_TIME, JOB_LANES, SHANGHAI,
+from .collection_schedule import (ANNOUNCEMENT_LANE, ANNOUNCEMENT_LANES, FX_JOB, FX_LANE, FX_RETRY_LOCAL_TIME, JOB_LANES, SHANGHAI,
                                   STAGGERED_LANES, YIELD_RETRY_LOCAL_TIME,
                                   dispatch_eligible, eligible, next_slot, deadline, slots)
 from .collection_dispatch import ProcessSupervisor
@@ -122,7 +122,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         staggered = weekly.staggered_active_at(now)
         epoch = (calendar_runtime.epoch(), staggered)
         if self._calendar_epoch==epoch:return
-        affected={'fund-universe-refresh','dividend-metadata-refresh','gold-metadata-refresh','bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
+        affected={FX_JOB,'fund-universe-refresh','dividend-metadata-refresh','gold-metadata-refresh','bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
             'dividend-fee-refresh','dividend-return-refresh','gold-fee-refresh'}
         if weekly.enabled():
             changed = STAGGERED_LANES if staggered else weekly.WEEKEND_CHANGED_LANES

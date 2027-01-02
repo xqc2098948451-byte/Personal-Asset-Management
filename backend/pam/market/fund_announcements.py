@@ -329,6 +329,99 @@ def _v6_caps(parent, title, text, classes):
     return caps
 
 
+_HOLIDAY_TITLE = re.compile(
+    r'2027年(?:境外主要市场节假日申购赎回安排|境外主要交易市场节假日暂停申购、?赎回等业务'
+    r'|因境外主要交易市场休市暂停申购、?赎回等业务|境外主要投资场所节假日暂停申购\(含定期定额投资\)和赎回业务)的公告')
+_RESTRICTION = re.compile(
+    r'大额|限额|限购|限制|额度|金额|上限|超过|渠道|直销|代销|柜台|网上交易|仅限|单日|单笔|单个账户'
+    r'|机构投资者|个人投资者|另行通知|继续暂停|延长暂停|暂停申购起始日|[A-Z]类(?:基金)?份额|\d[\d,.]*万?元'
+    r'|更正|补充公告|暂停定投|暂停定期定额投资|暂停转换转入|暂停大额|不受理|合并计算|单独计算')
+_DECEMBER_NOTICES = {
+    '016452': ('1691788', ('2026-12-30',), '关于调整', '申购、定投及转换转入业务金额限制的公告'),
+    '019736': ('1677460', ('2026-12-30',), '', '暂停申购、定期定额投资业务的公告'),
+    '019524': ('1656273', ('2026-12-26', '2026-12-28'), '', 'I类份额暂停申购(含定期定额投资)业务的公告'),
+    '018966': ('1639326', ('2026-12-01',), '关于', 'T类份额暂停申购、定期定额投资业务的公告'),
+}
+
+
+def _year_end_scope(parent, name, title, body, source, instance, codes):
+    """Return a reviewed disposition and rules, or None for other layouts."""
+    from .purchase_notices.us_equity import _rule, _EXCLUDED, _COMBINED
+
+    holiday = '2027年' in title and '境外' in title and ('节假日' in title or '休市' in title)
+    if not holiday and parent not in _DECEMBER_NOTICES:
+        return None
+    name = compact(name)
+    stamps = {_day(m) for m in re.finditer('公告送出日期:?' + DATE, body)}
+    main = {a or b for a, b in re.findall(r'基金主(?:代码:?(\d{6})|(\d{6})代码)', body)}
+    if holiday:
+        prefix, sep, suffix = title.partition(name)
+        footer = re.search(r'基金管理(?:股份有限公司|有限责任公司|有限公司)' + DATE + r'(?:第\d+页共\d+页)?$', body)
+        if (not sep or prefix not in ('', '关于', '建信基金管理有限责任公司关于')
+                or prefix.startswith('建信') and not name.startswith('建信')
+                or not _HOLIDAY_TITLE.fullmatch(suffix) or title not in body
+                or main - {parent} or stamps - {source} or (footer and _day(footer) != source)
+                or not (footer or stamps) or _RESTRICTION.search(body)
+                or not re.search(r'(?:休市|节假日)[^。;]{0,32}暂停[^。;]{0,90}申购[^。;]{0,20}赎回', body.replace(title, ''))):
+            raise ValueError('Unverified overseas holiday scope')
+        return 'FOREIGN_HOLIDAY_CALENDAR_ONLY', []
+
+    document, sources, prefix, suffix = _DECEMBER_NOTICES[parent]
+    if instance != document and (source not in sources or title != prefix + name + suffix):
+        return None
+    if (source not in sources or title != prefix + name + suffix or title not in body
+            or main != {parent} or len(stamps) != 1 or not stamps.issubset(sources)
+            or re.search(r'更正|补充公告|取消限制|另限额|仅限|渠道|直销|代销|柜台|不暂停|至20\d\d年'
+                         r'|仅针对|不涉及本基金|不适用|不含定投|不含定期定额|暂不办理定投|份额合并计算', body)
+            or _EXCLUDED.search(body) or _COMBINED.search(body)):
+        raise ValueError('Ambiguous notice identity or scope')
+    if parent == '018966':
+        if (not re.search(r'(?<!\d)018966018967(?:018969018968)?021773030574(?!\d)', body)
+                or not re.search(r'(?:人民币T|T类份额)暂停申购、定期定额投资业务期间', body)
+                or re.search(r'(?:人民币[ACE]|[ACE]类(?:基金)?份额)(?:同时|也|将|仍)?(?:暂停|恢复|调整)'
+                             r'|暂停(?:本基金)?[ACE]类|\d+元|限额', body)
+                or not (re.findall('[是否]{3,}', body) in (['否否否是'], ['否否否否否是'])
+                        or '是否暂停-----是' in body)):
+            raise ValueError('Unverified T-only suspension')
+        return 'OUTSIDE_CNY_QUERY_SCOPE', []
+
+    day = '2027-01-04' if parent == '019524' else '2026-12-31'
+    dates = {_day(m) for m in re.finditer(DATE, body)}
+    if day not in dates or dates - set(sources) - {day}:
+        raise ValueError('Conflicting effective dates')
+    starts = {_day(m) for m in re.finditer(r'(?:起始日:?|自)' + DATE, body)}
+    if starts != {day}:
+        raise ValueError('Unverified purchase start')
+    if parent == '016452':
+        clause = '调整后本基金A类、C类、T类基金份额限额2元,I类基金份额限额40元'
+        if (body.count(clause) != 1 or '各类基金份额的申请金额每类单独计算' not in body
+                or not re.search(r'(?<!\d)016452016453032025021000(?!\d)', body)
+                or not all(re.search(op + r'起始日:?2026年12月31日', body) for op in ('申购', '定投'))
+                or re.search('暂停申购|取消限额|不单独计算|份额合并', body)
+                or re.findall(r'限额(?:为|:)?(\d+)元', body) != ['2', '40']
+                or set(re.findall(r'\d[\d,.]*万?元', body)) != {'2元', '40元'}
+                or not all(f'不超过{n}元(含{n}元)' in body for n in (2, 40))
+                or ('该基金份额的限制金额' in body and '该基金份额的限制金额2元2元2元40元' not in body)):
+            raise ValueError('Unverified separate A/C/T and I caps')
+        return None, [_rule(c, day, '40' if c == '021000' else '2') for c in ('016452', '016453', '021000')]
+
+    if re.search(r'大额|限额|限购|上限|[0-9]万?元|[AC]类(?:基金)?份额暂停|暂停(?:本基金)?[AC]类|恢复申购起始日', body):
+        raise ValueError('Mixed suspension')
+    if parent == '019524':
+        if (not re.search(r'(?<!\d)019524019525022664(?:032048)?(?!\d)', body)
+                or re.findall('[是否]{3,}', body) != ['否否是否' if '032048' in body else '否否是']
+                or not re.search(r'自2027年0?1月0?4日起暂停(?:' + re.escape(name) +
+                                 r'|本基金)I类份额(?:\([^)]{1,30}\))?的?(?:基金)?申购\(含定期定额投资\)', body)):
+            raise ValueError('Unverified I-only suspension')
+        return None, [_rule('022664', day)]
+    if (set(codes) != {'019736', '019737'} or not re.search(r'(?<!\d)019736019737(?!\d)', body)
+            or re.findall('[是否]{2,}', body.replace('是否', '')) != ['是是']
+            or not re.search(r'暂停申购起始日:?2026年12月31日', body)
+            or not re.search(r'暂停定期定额投资(?:业务)?起始日:?2026年12月31日', body)):
+        raise ValueError('Unverified A/C suspension')
+    return None, [_rule(c, day) for c in codes]
+
+
 def parse_announcement(parent, *, title, text, source_date, instance_id, body_sha256, observed_on,
                        parser_version=PARSER_VERSION):
     from .confirmed_funds import catalog
@@ -356,6 +449,26 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
     if not related_title(title):
         return dict(result, parse_status='IRRELEVANT', reason='NO_PURCHASE_RULE_CHANGE')
     current = parser_version == SCOPE_PARSER_V6
+    if current and ('2027年' in title or parent in _DECEMBER_NOTICES):
+        try:
+            reviewed = _year_end_scope(parent, data['parents'][parent]['detail']['fields']['sp_fundName'],
+                                       title, text, source_date, instance_id, codes)
+        except ValueError:
+            from .purchase_notices.us_equity import _rule
+            reviewed = (None, [dict(_rule(c, source_date), status='UNKNOWN', scope='UNRESOLVED',
+                                    effective_date_basis='UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION') for c in codes])
+        if reviewed is not None:
+            reason, events = reviewed
+            if reason:
+                return dict(result, parse_status='IRRELEVANT', reason=reason)
+            if events and events[0]['status'] != 'UNKNOWN':
+                result.update(parse_status='PARSED', reason='EXPLICIT_CODE_CHANNEL_DATE_RULE')
+            for event in events:
+                event.update(share_class=data['shares'][event['share_code']]['share_class'], currency='CNY',
+                             source_date=source_date, source_url=DOCUMENT_URL_PREFIX + instance_id,
+                             body_sha256=body_sha256, parser_version=parser_version, supersedes=[])
+                event['revision'] = sha256(canonical(event).encode()).hexdigest()
+            return dict(result, events=events)
     combined_opening = current and parent == '019524' and 'T类份额开放日常申购' in title
     t_table = current and not combined_opening and t_share_title(title) and (
         parent in ('019524', '040046') or parent in _T_TABLES and '暂停' in title

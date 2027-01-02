@@ -4,6 +4,41 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pam.api.collection_lane_health import read_lanes
 
+
+def test_fx_closed_run_projection_retains_real_faults(strategy_disk, tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from pam.api.collection_lane_health import _lane_faults
+    from pam.api.system_health import _jobs
+    from pam.jobs.formal_collection_scope import FormalMarketProfile
+    from pam.jobs.models import JobDefinition, JobRun
+
+    slot = datetime(2026, 10, 1, 1, 30, tzinfo=timezone.utc)
+    key = 'fx-rate-refresh'
+    definition = JobDefinition.objects.create(job_key=key, handler_key=key, enabled=True,
+        start_at=slot, interval_seconds=86400)
+    profile = FormalMarketProfile(slot, tmp_path, fx_enabled=True)
+    for i, (status, reason) in enumerate([('FAILED', 'FX_NOT_PUBLISHED_TODAY'),
+                                           ('SUCCEEDED', ''), ('FAILED', 'FX_SOURCE_FAILED')]):
+        start = slot + timedelta(days=i)
+        at = start + timedelta(minutes=1)
+        run = JobRun.objects.create(definition=definition, scheduled_slot=start, status=status,
+            error_category=reason, config_version=1, started_at=start, finished_at=at)
+        row, = read_lanes(profile, at=at, active_from=slot, reports={}, job_lanes={key: 'fx-rate'})
+        job = next(item for item in _jobs() if item['job_id'] == str(definition.pk))
+        assert row['today']['status'] == ('NOT_DUE' if i < 2 else 'FAILED')
+        if i < 2:
+            assert row['status'] == 'UNCHANGED' and not row['today']['unresolved']
+            assert job['last_outcome'] == 'SUCCEEDED' and not job['error_category']
+            assert not _lane_faults(JobRun.objects.all(), {definition.pk: 'fx-rate'})
+        else:
+            assert row['status'] == job['last_outcome'] == 'FAILED'
+        run.refresh_from_db()
+        assert run.status == status
+    row, = read_lanes(profile, at=datetime(2027, 1, 1, 3, tzinfo=timezone.utc),
+                      active_from=slot, reports={}, job_lanes={key: 'fx-rate'})
+    assert row['today']['reason'] == 'TODAY_CALENDAR_UNAVAILABLE'
+
+
 @pytest.mark.parametrize('reason,covered', [
     ('EID_COMPREHENSIVE_NOT_DISCLOSED', True),
     ('EID_COMPREHENSIVE_NOT_MEASURED', True),

@@ -16,7 +16,7 @@ ARCHIVED_NOTICE_REVIEW = 'CALENDAR_ARCHIVED_NOTICE_IRRELEVANT'
 # Local time for each source, with one following hourly slot for failed requests.
 # The US windows shift with New York daylight saving time.
 NOTICE_HOURS = {'chinamoney': (8, 18), 'sse': (8, 17), 'sge': (8, 16, 20),
-                'cifm': (8, 17), 'nyse': (8, 17), 'nasdaq': (8, 17)}
+                'cifm': (8, 17), 'nyse': (7, 8, 17, 19, 20), 'nasdaq': (7, 8, 17, 19, 20)}
 CALENDAR_SUCCESS = ('SUCCESS', 'NOT_MODIFIED')
 SOURCE_ZONES = {source: ZoneInfo(zone) for source, zone in CALENDAR_SPECS.values()}
 

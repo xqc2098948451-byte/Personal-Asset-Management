@@ -20,6 +20,17 @@ LABELS.update({'fund-announcements-sp500': '标普500基金公告', 'fund-announ
 LABELS[FX_LANE] = 'CFETS 美元兑人民币中间价'
 
 
+def closed_fx_run(run):
+    from pam.jobs.collection_schedule import SHANGHAI
+    from pam.market.trading_calendars import evaluate_calendar
+
+    if run.status != 'SUCCEEDED' and not (
+            run.status == 'FAILED' and run.error_category == 'FX_NOT_PUBLISHED_TODAY'):
+        return False
+    day = run.scheduled_slot.astimezone(SHANGHAI).date()
+    return evaluate_calendar('cn_interbank_bond', day).status == 'CLOSED'
+
+
 def _fx_result(row, run, at):
     from pam.market.fx_rates import SHANGHAI, captured_fx_rate
     from pam.market.models import Observation
@@ -29,7 +40,9 @@ def _fx_result(row, run, at):
     row['business_date'] = fx['as_of_date'] if fx else None
     if run.finished_at and run.finished_at <= at:
         row['checked_at'] = run.finished_at
-    if run.status == 'SUCCEEDED' and row['checked_at']:
+    if closed_fx_run(run):
+        row.update(status='UNCHANGED', reason=None)
+    elif run.status == 'SUCCEEDED' and row['checked_at']:
         observed = captured_fx_rate(run.scheduled_slot.astimezone(SHANGHAI).date(), captured_by=run.finished_at)
         if not observed or observed['stale']:
             row.update(status='PENDING', reason='FX_RESULT_UNVERIFIED')
@@ -478,6 +491,10 @@ def _lane_faults(terminals, lanes):
     recovery = terminals.filter(status='SUCCEEDED', definition_id=OuterRef('definition_id'),
         scheduled_slot__gte=OuterRef('scheduled_slot')).exclude(definition_id__in=calendars, pk__in=quiet)
     faults = terminals.filter(Q(definition_id__in=fees) | ~Exists(recovery), status='FAILED')
+    fx_ids = [pk for pk, lane in lanes.items() if lane == FX_LANE]
+    if fx_ids:
+        candidates = faults.filter(definition_id__in=fx_ids, error_category='FX_NOT_PUBLISHED_TODAY')
+        faults = faults.exclude(pk__in=[run.pk for run in candidates if closed_fx_run(run)])
     return _lane_runs(faults.select_related('definition'), ['scheduled_slot', 'id'])
 
 

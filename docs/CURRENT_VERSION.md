@@ -1,10 +1,12 @@
 # 当前版本与采集窗口
 
-**仓库软件版本 v4.11.0** · [版本规则](VERSIONING.md)
+**仓库软件版本 v4.11.1** · [版本规则](VERSIONING.md)
 
 ## 现行正式环境
 
-正式服务器（`tencent-pam` · `110.42.240.113`）当前双端均已切换上线 **`v4.11.0`**（commit `e2a777a5`，Web `v4.11.0` 与 Android `4.11.0` `versionCode: 60` · APK SHA-256 `11ff91175fd844f75b16766d4b45b22b3af5ca6a82bd2f7e75e2727c04001f80`）：
+正式服务器（`tencent-pam` · `110.42.240.113`）Web 端将切换上线 **`v4.11.1`**（纯后端与排期/公告解析热修，自动复用 `v4.11.0` 前端静态产物；Android 端维持 **`4.11.0`** `versionCode: 60` · APK SHA-256 `11ff91175fd844f75b16766d4b45b22b3af5ca6a82bd2f7e75e2727c04001f80`）：
+
+- **`v4.11.1`（正常休市不报错、上金所风控引用/美股冬夏令日历及 QDII 跨年与 12 月末公告解析热修）**：零数据库迁移、零修改冻结金融公式与前端产物——**FX 休市豁免**：[collection_schedule.py](../backend/pam/jobs/collection_schedule.py) 令 `FX_LANE` 遵循 `cn_interbank_bond` 开市日历，[collection_entry.py](../backend/pam/jobs/collection_entry.py) 在确认休市日不请求不抛出 `FX_NOT_PUBLISHED_TODAY`，[collection_worker.py](../backend/pam/jobs/collection_worker.py) 联动日历重排 `fx-rate-refresh`，[collection_day_health.py](../backend/pam/api/collection_day_health.py)、[collection_lane_health.py](../backend/pam/api/collection_lane_health.py) 与 [system_health.py](../backend/pam/api/system_health.py) 按上海排期日识别休市日历史 `FX_NOT_PUBLISHED_TODAY` 为正常休市（保留开市日/未知日历真实故障）；**官方交易日历修复**：[calendar_cn.py](../backend/pam/market/calendar_cn.py) 预先归一化`节假日休市安排公告/通知`引用短语修复 SGE `10007750` 解析，[calendar_collection.py](../backend/pam/market/calendar_collection.py) 扩展 `nyse`/`nasdaq` `NOTICE_HOURS` 覆盖交错窗口美东冬/夏令时；**QDII 跨年与 12 月末公告修复**：[fund_announcements.py](../backend/pam/market/fund_announcements.py) 与 [us_equity.py](../backend/pam/market/purchase_notices/us_equity.py) 打通 `_year_end_scope` 双入口，识别 2027 境外节假日纯日历公告（`FOREIGN_HOLIDAY_CALENDAR_ONLY`）与 12 月末结构明确的限额/暂停/`T` 类范围更正公告（兼容真实双栏 PDF 表头）。
 
 - **`v4.11.0`（2027-01-01 已上线 · commit `e2a777a5`，全站前端 UI/主题升级、Android 现金 `Scheme A` 自动采数与交互精简）**：零数据库迁移、零修改冻结金融公式与后端核心接口——**视觉与入场鉴权**：落地「暮山紫霭 / 午夜雾蓝」液态玻璃双主题、ACG 魔导鉴权入口与管理员矩阵控制台（含监控巡检窗口面板）；**资产与策略精简**：股票持仓区按 `OPT-02` 收敛工具条并移出重复披露块，债券「持仓」页签移除重复「未来现金流」（归口至「现金流」页签），现金页移除冗余差异核对与日程折叠卡，策略页整块剔除「配置偏差与下一笔」工作台并保持按需同批估值加载；**次级弹层统一（`SEC-OPT-01`）**：桌面端右侧 Side-Rail / 居中确认框与移动端 Bottom Sheet 统一规范（[overlay.css](../frontend/src/features/commands/overlay.css)），整条剔除抽屉/弹窗顶部无操作按钮的纯标题栏并补齐安全区内边距；**Android 客户端**：新增现金 `Scheme A` 辅助采数服务与前端协同抽屉（`CashSchemeASyncDrawer`）。
 

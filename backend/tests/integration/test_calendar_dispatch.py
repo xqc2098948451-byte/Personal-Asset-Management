@@ -13,7 +13,8 @@ def setup_runtime(strategy_disk,monkeypatch):
     for row in collection_scope.expected_rows():
         JobDefinition.objects.create(**{**row,'start_at':datetime.fromisoformat(row['start_at']),
             'next_slot':at+timedelta(days=3)})
-    runtime=collection_worker.IndependentSchedulerRuntime(object(),handlers={})
+    runtime=collection_worker.IndependentSchedulerRuntime(object(),handlers={
+        'bond-quote-refresh': lambda context: None, 'fx-rate-refresh': lambda context: None})
     runtime.guard=lambda:None;runtime.token=acquire('calendar-dispatch-test')
     job=JobDefinition.objects.get(job_key='bond-quote-refresh')
     runtime.due={job.job_key:job.next_slot}
@@ -26,13 +27,18 @@ def setup_runtime(strategy_disk,monkeypatch):
 
 def test_reopening_refreshes_existing_scheduler_memory_and_future_db_only(strategy_disk,monkeypatch):
     runtime,job,at=setup_runtime(strategy_disk,monkeypatch)
-    from pam.jobs.models import JobRun
+    from pam.jobs.models import JobDefinition, JobRun
+    fx = JobDefinition.objects.create(job_key='fx-rate-refresh', handler_key='fx-rate-refresh',
+        enabled=True, start_at=at, next_slot=job.next_slot, interval_seconds=86400)
+    runtime.due[fx.job_key] = fx.next_slot
     fields=(job.config_version,job.start_at,job.version_bindings,job.config)
     old=JobRun.objects.create(definition=job,scheduled_slot=at-timedelta(days=1),status='FAILED',
         config_version=job.config_version,version_bindings=job.version_bindings,error_category='SOURCE_FAILED')
     try:
         runtime._refresh_calendar_due(at)
         job.refresh_from_db();old.refresh_from_db()
+        fx.refresh_from_db()
+        assert runtime.due[fx.job_key] == fx.next_slot == at + timedelta(minutes=30)
         assert runtime.due[job.job_key]==job.next_slot==at+timedelta(minutes=30)
         assert (job.config_version,job.start_at,job.version_bindings,job.config)==fields
         assert old.status=='FAILED'and JobRun.objects.count()==1

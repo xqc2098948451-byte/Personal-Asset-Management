@@ -398,6 +398,17 @@ def monitor(parent, shares, title, text, published, parser_version=None):
         expected = {c: data['shares'][c]['share_class'] for c in data['parents'][parent]['share_codes']
                     if data['shares'][c]['currency'] == 'CNY'}
         if shares == expected:
+            try:
+                reviewed = live._year_end_scope(parent, data['parents'][parent]['detail']['fields']['sp_fundName'],
+                                                 live.compact(title), live.compact(text), published, None, shares)
+            except ValueError:
+                return dict(disposition='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
+            if reviewed is not None:
+                reason, rules = reviewed
+                if reason:
+                    return dict(disposition='IRRELEVANT', reason=reason, events=[])
+                return dict(disposition='PARSED', reason='EXPLICIT_CODE_CHANNEL_DATE_RULE',
+                            events=[event for rule in rules for event in _monitor_rows(rule)])
             if parser_version == NOTICE_V11:
                 try:
                     rules = _v11_rules(parent, live.compact(title), live.compact(text), published, shares)

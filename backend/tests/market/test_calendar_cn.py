@@ -57,6 +57,25 @@ def api():
     return calendar_cn
 
 
+@pytest.mark.parametrize('reference', ['节假日休市安排公告', '节假日休市安排的通知'])
+def test_sge_10007750_new_year_risk_control(reference):
+    body = document('sge', '关于做好2027年元旦期间市场风险控制工作的通知', [
+        '各会员单位：',
+        f'根据交易所{reference}，交易所于2027年1月1日（星期五）至1月3日（星期日）休市，'
+        '1月4日（星期一）起照常开市，2026年12月31日（星期四）晚上不进行夜市交易。',
+        '一、2026年12月30日收盘清算时起，调整Au（T+D）合约保证金比例。',
+        '二、2027年1月4日（星期一）恢复交易后，自第一个未出现单边市的交易日收盘清算时起，'
+        'Au（T+D）等合约保证金比例下调为12%；Ag（T+D）合约保证金比例下调为18%。',
+    ], '2026-12-30')
+    url = 'https://www.sge.com.cn/jjsnotice/10007750'
+    row, = api().parse_cn('sge', url, '<html><body>' + body + '</body></html>', date(2027, 1, 1))
+    assert row['closed_dates'] == ['2027-01-01', '2027-01-02', '2027-01-03']
+    assert row['open_dates'] == ['2027-01-04']
+    for bad in ('不休市', '部分合约休市', '连续3天休市'):
+        with pytest.raises(ValueError):
+            api().parse_cn('sge', url, body.replace('（星期日）休市', bad), date(2027, 1, 1))
+
+
 def document(source, title, paragraphs, published='2025-12-22'):
     content = ''.join(f'<p>{text}</p>' for text in paragraphs)
     if source == 'chinamoney':

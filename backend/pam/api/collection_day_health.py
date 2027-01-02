@@ -14,7 +14,7 @@ from pam.market.trading_calendars import evaluate_calendar
 
 
 def _calendar_known(lane, day):
-    calendar = {'abc-bond': 'abc_counter_bond', 'yield-curve': 'cn_interbank_bond',
+    calendar = {schedule.FX_LANE: 'cn_interbank_bond', 'abc-bond': 'abc_counter_bond', 'yield-curve': 'cn_interbank_bond',
                 'dividend-nav': 'cn_sse_fund_subscription', 'dividend-fees': 'cn_sse_fund_subscription'}
     if lane in calendar:
         return evaluate_calendar(calendar[lane], day).status != 'UNKNOWN'

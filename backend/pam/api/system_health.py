@@ -140,6 +140,9 @@ def _scheduler():
 
 
 def _jobs():
+    from pam.jobs.collection_schedule import FX_JOB
+    from .collection_lane_health import closed_fx_run
+
     result = []
     ranked = JobRun.objects.annotate(latest_rank=Window(
         RowNumber(), partition_by=F('definition_id'),
@@ -157,7 +160,9 @@ def _jobs():
         accepted_date = max((d for d in (definition.last_success_data_date, accepted_date) if d), default=None)
         summary = safe_job_summary(SimpleNamespace(status=latest.status, error_category=latest.error_category,
             checkpoint={ERROR_SUMMARY_KEY: latest.summary_text})) if latest else None
-        result.append(state(latest.status if latest else 'UNKNOWN', None if latest else 'NEVER_RUN',
+        closed = latest and definition.job_key == FX_JOB and closed_fx_run(latest)
+        outcome = 'SUCCEEDED' if closed else latest.status if latest else None
+        result.append(state(outcome or 'UNKNOWN', None if latest else 'NEVER_RUN',
             job_id=str(definition.pk), job_key=identity(definition.job_key), enabled=definition.enabled,
             last_attempt_at=(latest.started_at if latest else None),
             **(dict(run_id=str(latest.pk), attempt=latest.attempt, finished_at=latest.finished_at,
@@ -165,11 +170,11 @@ def _jobs():
                     coalesced_slots=latest.coalesced_slots) if latest else {}),
             last_success_at=definition.last_success_at,
             scheduled_slot=latest.scheduled_slot if latest else None,
-            last_outcome=latest.status if latest else None,
-            error_category=category(latest.error_category) if latest else None,
+            last_outcome=outcome,
+            error_category=category(latest.error_category) if latest and not closed else None,
             schema_validation_status='NOT_APPLICABLE',
             last_success_data_date=accepted_date,
-            **({'error_summary': summary} if summary else {})))
+            **({'error_summary': summary} if summary and not closed else {})))
     return result
 
 

@@ -250,6 +250,8 @@ def _events(paragraphs, year, *, annual=False):
         clean = re.sub(r'^[一二三四五六七八九十]+、休市安排[:：]', '', clean)
         if not annual and re.search(r'不(?:休市|停市|暂停交易)',clean):
             raise ValueError('A negated closure needs explicit interpretation.')
+        # A reference to the holiday circular is not itself a closure.
+        clean = re.sub(r'节假日休市安排的?(?:公告|通知)', '节假日安排', clean)
         clean=re.sub(r'暂停交易|停市','休市',clean)
         for sentence in re.split(r'[。；;]', clean):
             # Night-session cancellation does not close the local business date.

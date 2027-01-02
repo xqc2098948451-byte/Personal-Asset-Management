@@ -39,6 +39,7 @@ def yield_handler(profile, *, scope_checker=None):
 
 def fx_handler(scope_checker, store):
     from h11 import ProtocolError
+    from pam.market.trading_calendars import evaluate_calendar
     from pam.market.fx_rates import SHANGHAI, collect_fx_rate, retry_is_due
     from pam.market.official_network import TransportRejected
     from .collection_context import current
@@ -47,6 +48,8 @@ def fx_handler(scope_checker, store):
     def run(context):
         _, slot, _, _ = current()
         day = slot.astimezone(SHANGHAI).date()
+        if evaluate_calendar('cn_interbank_bond', day).status == 'CLOSED':
+            return JobOutcome(True)
         if not retry_is_due(slot):
             return JobOutcome(True, day, day)
         try:
@@ -56,6 +59,8 @@ def fx_handler(scope_checker, store):
         except (OSError, ValueError, ProtocolError, TransportRejected):
             raise MarketJobFailure('FX_SOURCE_FAILED') from None
         if published_day < day:
+            if evaluate_calendar('cn_interbank_bond', day).status != 'OPEN':
+                return JobOutcome(True)
             raise MarketJobFailure('FX_NOT_PUBLISHED_TODAY')
         return JobOutcome(True, published_day, published_day)
 

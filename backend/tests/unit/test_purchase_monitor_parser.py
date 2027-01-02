@@ -4,6 +4,84 @@ from unittest import TestCase
 from pam.market.purchase_monitor_parser import parse_notice
 
 
+def _both(parent, title, body, stamp, instance):
+    from datetime import date
+    from hashlib import sha256
+    from pam.market.fund_announcements import CURRENT_PARSER_VERSION, parse_announcement
+    from pam.market.purchase_monitor_scope import universe
+    from pam.market.purchase_monitor_parser import NOTICE_V11
+    from pam.market.purchase_monitor_store import _validate_event
+
+    shares = universe()[parent]['shares']
+    report = parse_announcement(parent, title=title, text=body, source_date=stamp, instance_id=instance,
+        observed_on=date.fromisoformat(stamp), body_sha256=sha256(body.encode()).hexdigest(),
+        parser_version=CURRENT_PARSER_VERSION)
+    monitor = parse_notice(body, parent=parent, title=title, published_on=stamp,
+                           shares=shares, parser_version=NOTICE_V11)
+    assert report['parse_status'] == monitor['disposition'], (parent, report['reason'], monitor['reason'])
+    for event in monitor['events']:
+        _validate_event(event, shares, NOTICE_V11)
+    if report['parse_status'] == 'PARSED':
+        assert {(e['share_code'], e['operation'], e['limit'], e['effective_date']) for e in monitor['events']} == {
+            (e['share_code'], op, e['limit'], e['effective_date'])
+            for e in report['events'] for op in ('PURCHASE', 'DCA')}
+    return report
+
+
+def test_2027_foreign_holidays_both_paths():
+    from pam.market.confirmed_funds import catalog
+    cases = [
+        ('016452', '1665808', '关于', '境外主要市场节假日申购赎回安排', '南方基金管理股份有限公司'),
+        ('270042', '1700819', '关于', '境外主要交易市场节假日暂停申购赎回等业务', '广发基金管理有限公司'),
+        ('539001', '1678145', '建信基金管理有限责任公司关于', '因境外主要交易市场休市暂停申购、赎回等业务', '建信基金管理有限责任公司'),
+        ('019524', '1650056', '', '境外主要投资场所节假日暂停申购(含定期定额投资)和赎回业务', '华泰柏瑞基金管理有限公司'),
+    ]
+    for parent, doc, prefix, suffix, manager in cases:
+        title = prefix + catalog()['parents'][parent]['detail']['fields']['sp_fundName'] + '2027年' + suffix + '的公告'
+        for extra in ('', '申购金额为2元', '直销渠道', '限额调整', '继续暂停定投'):
+            body = title + '境外节假日暂停本基金申购、赎回。' + extra + manager + '2026年12月29日'
+            report = _both(parent, title, body, '2026-12-29', doc)
+            if extra:
+                assert report['parse_status'] == 'PENDING'
+            else:
+                assert report['reason'] == 'FOREIGN_HOLIDAY_CALENDAR_ONLY' and not report['events']
+
+
+def test_december_exact_cny_tables_both_paths():
+    from pam.market.confirmed_funds import catalog
+    cases = [
+        ('016452', '1691788', '关于调整', '申购、定投及转换转入业务金额限制的公告', '2026-12-30',
+         '调整大额申购起始日2026年12月31日调整大额定投起始日2026年12月31日'
+         '下属基金份额的代码016452016453032025021000该基金份额的限制金额2元2元2元40元'
+         '调整后本基金A类、C类、T类基金份额限额2元，I类基金份额限额40元，各类基金份额的申请金额每类单独计算。'
+         '不超过2元(含2元)。不超过40元(含40元)。', {'016452': '2', '016453': '2', '021000': '40'}),
+        ('019736', '1677460', '', '暂停申购、定期定额投资业务的公告', '2026-12-30',
+         '暂停申购起始日2026年12月31日暂停定期定额投资起始日2026年12月31日'
+         '下属分级基金的交易代码019736019737是否暂停申购是是', {'019736': None, '019737': None}),
+        ('019524', '1656273', '', 'I类份额暂停申购(含定期定额投资)业务的公告', '2026-12-28',
+         '下属分级基金的交易代码019524019525022664032048该分级基金是否暂否否是否停申购'
+         '决定自2027年1月4日起暂停本基金I类份额的基金申购(含定期定额投资)业务。', {'022664': None}),
+        ('018966', '1639326', '关于', 'T类份额暂停申购、定期定额投资业务的公告', '2026-12-01',
+         '基金主018966代码'
+         '基金份额018966018967018969018968021773030574该基金份额是否暂停-----是。'
+         '本基金人民币T暂停申购、定期定额投资业务期间，其他业务仍照常办理。', {}),
+    ]
+    for parent, doc, prefix, suffix, stamp, table, expected in cases:
+        title = prefix + catalog()['parents'][parent]['detail']['fields']['sp_fundName'] + suffix
+        main_clause = '' if '基金主' + parent + '代码' in table else '基金主代码' + parent
+        body = title + '公告送出日期:2026年12月' + stamp[-2:] + '日' + main_clause + table
+        report = _both(parent, title, body, stamp, doc)
+        if expected:
+            assert report['parse_status'] == 'PARSED'
+            assert {e['share_code']: e['limit'] for e in report['events']} == expected
+            assert {e['effective_date'] for e in report['events']} == {
+                '2027-01-04' if parent == '019524' else '2026-12-31'}
+        else:
+            assert report['reason'] == 'OUTSIDE_CNY_QUERY_SCOPE' and not report['events']
+        for extra in ('直销渠道', '各类基金份额合并计算', '另限额5元'):
+            assert _both(parent, title, body + extra, stamp, doc)['parse_status'] == 'PENDING'
+
+
 LIMIT_TITLE = '关于示例联接基金暂停大额申购、转换转入及定期定额投资业务的公告'
 REMOVE_TITLE = '关于示例联接基金恢复大额申购、转换转入及定期定额投资业务的公告'
 OPERATIONS = '申购、转换转入及定期定额投资业务'
