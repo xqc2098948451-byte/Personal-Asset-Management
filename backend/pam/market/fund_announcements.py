@@ -349,6 +349,8 @@ def _year_end_scope(parent, name, title, body, source, instance, codes):
     from .purchase_notices.us_equity import _rule, _EXCLUDED, _COMBINED
 
     holiday = '2027年' in title and '境外' in title and ('节假日' in title or '休市' in title)
+    if holiday and parent not in ('016452', '270042', '539001', '019524'):
+        return None
     if not holiday and parent not in _DECEMBER_NOTICES:
         return None
     name = compact(name)
